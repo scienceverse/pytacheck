@@ -559,12 +559,18 @@ async def _acquire(sem: asyncio.Semaphore, wait: float, gone: asyncio.Event) -> 
     left = asyncio.ensure_future(gone.wait())
     try:
         await asyncio.wait({take, left}, timeout=wait, return_when=asyncio.FIRST_COMPLETED)
-    finally:
+    except BaseException:  # this request was cancelled: give back a slot it took meanwhile
         left.cancel()
-        if not take.done():
+        if take.done() and not take.cancelled() and take.exception() is None:
+            sem.release()
+        else:
             take.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await take
+        raise
+    left.cancel()
+    if not take.done():
+        take.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await take
     return take.done() and not take.cancelled() and take.exception() is None
 
 

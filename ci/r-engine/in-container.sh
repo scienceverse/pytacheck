@@ -16,6 +16,19 @@ as_tester() {
 as_tester uv sync --locked --extra api --quiet
 pytest="/work/.venv/bin/python -m pytest -p no:cacheprovider -rs"
 
+# Runs a pytest command, shows its output, and fails on a failure or on any skip: also a
+# skip that METACHECK_REQUIRE_R cannot see (a whole file skipped while it is collected).
+checked() {
+  log=$(mktemp)
+  rc=$(mktemp)
+  { "$@"; echo $? >"$rc"; } 2>&1 | tee "$log"
+  [ "$(cat "$rc")" = 0 ] || exit 1
+  if grep -Eq '^=+ .*[0-9]+ skipped' "$log"; then
+    echo "in-container.sh: a real-R test was skipped" >&2
+    exit 1
+  fi
+}
+
 if [ -n "${METACHECK_R_RECORD:-}" ]; then  # record-answer.sh: R's answer for the six modules
   as_tester env METACHECK_R_RECORD="$METACHECK_R_RECORD" $pytest -m r \
     tests/rengine/test_r_engine_real.py::test_paper_check_runs_the_six_modules_in_r
@@ -24,11 +37,11 @@ fi
 
 echo "== 1. as an unprivileged user: -m r"
 # shellcheck disable=SC2086
-as_tester env METACHECK_REQUIRE_R=1 $pytest -m r $selection "$@"
+checked as_tester env METACHECK_REQUIRE_R=1 $pytest -m r $selection "$@"
 
 echo "== 2. as root, each run as the run user svr through Rscript-isolated: -m 'r or r_root'"
 # shellcheck disable=SC2086
-env METACHECK_REQUIRE_R=1 METACHECK_R_RUN_USER=svr \
+checked env METACHECK_REQUIRE_R=1 METACHECK_R_RUN_USER=svr \
   METACHECK_R_RUN_DIR=/var/lib/metacheck-r-run \
   METACHECK_R_ENGINE_RSCRIPT=/usr/local/bin/Rscript-isolated \
   $pytest -m "r or r_root" $selection "$@"

@@ -337,7 +337,7 @@ def test_an_isolated_run_gets_no_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     env = rengine._run_env(rengine._RunUser("svr", 4242, 4242), Path("/runs/x/tmp"), "abc")
     allowed = r"PATH|LANG|LANGUAGE|LC_[A-Z]+|TZ|R_\w+|TMPDIR|METACHECK_R_RUN_(?:USER|ID)"
     assert [k for k in env if not re.fullmatch(allowed, k)] == []
-    assert env["METACHECK_R_RUN_USER"] == "svr" and env["TMPDIR"] == "/runs/x/tmp"
+    assert env["METACHECK_R_RUN_USER"] == "svr" and env["TMPDIR"] == str(Path("/runs/x/tmp"))
     assert env["R_MAX_VSIZE"] == "1536M" and env["METACHECK_R_RUN_ID"] == "abc"
     # without a run user R gets this environment, as before (R reads the same keys)
     assert "GITHUB_TOKEN" in rengine._run_env(None, Path("/runs/x/tmp"), "abc")

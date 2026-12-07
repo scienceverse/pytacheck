@@ -84,9 +84,11 @@ starts (it ends every process of its run users).
 
 ## Isolation
 
-R metacheck runs the code of a paper's modules on a stranger's upload. A server that runs as
-root therefore never runs R as root: without a run user it refuses the R engine (503
-`engine_unavailable`, and `pytacheck serve --engine r` does not start). With one:
+R metacheck runs the code of a paper's modules on a stranger's upload. pytacheck running as
+root therefore never runs R as root: without a run user every caller (the REST API, the app,
+`pytacheck r-engine`, `metacheck.rengine.run()`) refuses the R engine (the API answers 503
+`engine_unavailable`, and `pytacheck serve --engine r` does not start; the app offers only
+Python). With one:
 
 * `METACHECK_R_RUN_USER`: the unprivileged users R runs as, separated by commas, one for
   each R run at a time (so at least `METACHECK_API_MAX_R_RUNS` of them). Each must be a user
@@ -141,7 +143,8 @@ modules the Platform runs (`power`, `marginal`, `stat_check`, `stat_effect_size`
 (also a processx child in a session of its own), and the `engine_build` fields. The tests
 marked `r_root` check the isolation as root, with a run user and a wrapper: R cannot read
 root's files, has no network and no server key, and a link left in place of the result is
-refused. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails.
+refused. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
+`ci/r-engine/in-container.sh` fails on any skip pytest reports, also a whole file's).
 
 `ci/r-engine/` runs them in Docker, as the r-engine CI job does:
 

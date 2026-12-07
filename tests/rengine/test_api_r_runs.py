@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import os
 import signal
 import socket
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -129,10 +131,8 @@ def test_r_runs_one_at_a_time(r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_
     assert log.read_text().split() == ["start", "end", "start", "end"]
 
 
-def test_the_client_going_away_stops_r(r_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("FAKE_R_MODE", "hang")
-    pidfile = r_env.parent / "pid"
-    app = create_app()
+def _asgi_check() -> tuple[dict[str, Any], bytes]:
+    """The ASGI scope and body of an ``engine=r`` check of the demo paper."""
     request = httpx.Request(
         "POST",
         "http://test/paper/check",
@@ -154,7 +154,11 @@ def test_the_client_going_away_stops_r(r_env: Path, monkeypatch: pytest.MonkeyPa
         "client": ("127.0.0.1", 50000),
         "server": ("test", 80),
     }
-    sent: list[dict[str, Any]] = []
+    return scope, body
+
+
+def _leaving_client(body: bytes, leave: Callable[[], bool]) -> Callable[[], Any]:
+    """An ASGI ``receive`` that sends *body*, then the client's going away once *leave()*."""
     delivered = False
 
     async def receive() -> dict[str, Any]:
@@ -162,18 +166,69 @@ def test_the_client_going_away_stops_r(r_env: Path, monkeypatch: pytest.MonkeyPa
         if not delivered:
             delivered = True
             return {"type": "http.request", "body": body, "more_body": False}
-        while not pidfile.exists():  # the client leaves once R runs
+        while not leave():
             await asyncio.sleep(0.05)
         return {"type": "http.disconnect"}
+
+    return receive
+
+
+def _statuses(sent: list[dict[str, Any]]) -> list[int]:
+    return [m["status"] for m in sent if m["type"] == "http.response.start"]
+
+
+def test_the_client_going_away_stops_r(r_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FAKE_R_MODE", "hang")
+    pidfile = r_env.parent / "pid"
+    app = create_app()
+    scope, body = _asgi_check()
+    sent: list[dict[str, Any]] = []
 
     async def send(message: dict[str, Any]) -> None:
         sent.append(message)
 
     start = time.monotonic()
+    receive = _leaving_client(body, pidfile.exists)  # the client leaves once R runs
     asyncio.run(asyncio.wait_for(app(scope, receive, send), 60))
     assert time.monotonic() - start < 30
     assert _gone(pidfile)
-    assert [m["status"] for m in sent if m["type"] == "http.response.start"] == [503]
+    assert _statuses(sent) == [503]
+
+
+def test_a_client_gone_while_waiting_for_the_r_slot_leaves_it_free(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_R_MODE", "slow")
+    monkeypatch.setenv("FAKE_R_SLEEP", "3")
+    monkeypatch.setenv("FAKE_R_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "20")
+    app = create_app()
+    with TestClient(app) as client:
+        first: dict[str, httpx.Response] = {}
+        thread = threading.Thread(target=lambda: first.update(r=r_check(client)))
+        thread.start()
+        _wait_for(log, "start")
+        # a second request waits for the R slot, and its client leaves after half a second
+        scope, body = _asgi_check()
+        sent: list[dict[str, Any]] = []
+
+        async def send(message: dict[str, Any]) -> None:
+            sent.append(message)
+
+        left_at = time.monotonic() + 0.5
+        receive = _leaving_client(body, lambda: time.monotonic() > left_at)
+        client.portal.call(app, scope, receive, send)  # type: ignore[union-attr]
+        assert _statuses(sent) == [503]
+        answer = json.loads(b"".join(m.get("body", b"") for m in sent if "body" in m))
+        assert answer["code"] == "engine_stopped"
+        assert "end" not in log.read_text()  # it was answered while the first still ran
+        thread.join(30)
+        assert first["r"].status_code == 200
+        # the slot is free again: the request that left neither kept it nor gave back one
+        # it never had
+        assert r_check(client).status_code == 200
+    assert log.read_text().split() == ["start", "end", "start", "end"]
 
 
 @pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
@@ -231,8 +286,6 @@ def test_a_stopping_server_leaves_no_r_behind(
 def test_engine_build_and_chain(
     r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import json
-
     seen = tmp_path / "seen.json"
     monkeypatch.setenv("FAKE_R_SEEN", str(seen))
     monkeypatch.setenv("METACHECK_BUILD_COMMIT", "1234567890abcdef1234567890abcdef12345678")
