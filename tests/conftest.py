@@ -60,6 +60,27 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) ->
         report.longrepr = f"skipped, but METACHECK_REQUIRE_R is set: {reason}"
 
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
+    """With METACHECK_REQUIRE_R set, a whole file skipped while it is collected (a
+    ``pytest.importorskip`` at its top) fails too: its real-R tests would never be seen."""
+    outcome = yield
+    report = outcome.get_result()  # type: ignore[attr-defined]
+    if report.skipped and _require_r() and isinstance(collector, pytest.Module):
+        reason = report.longrepr[-1] if isinstance(report.longrepr, tuple) else report.longrepr
+        report.outcome = "failed"
+        report.longrepr = f"skipped while collected, but METACHECK_REQUIRE_R is set: {reason}"
+
+
+@pytest.fixture(autouse=True)
+def _r_runs_allowed() -> None:
+    """A server stopped in one test (TestClient's lifespan) stops R runs for the whole process
+    (``rengine.stop_runs``): each test starts with them allowed."""
+    rengine = sys.modules.get("metacheck.rengine")
+    if rengine is not None:
+        rengine.allow_runs()
+
+
 @pytest.fixture(scope="session")
 def upstream_dir() -> Path:
     """The pinned metacheck checkout (git submodule)."""

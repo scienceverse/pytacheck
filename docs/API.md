@@ -94,7 +94,9 @@ Every `/paper/check` answer names what ran in `engine_build`:
 `bridge_commit` is `METACHECK_BUILD_COMMIT` (or `PYTACHECK_BUILD_COMMIT`), set by the
 deployment. With R, `metacheck_commit` is the `RemoteSha` of R metacheck's DESCRIPTION
 (`null` for a package installed from a folder) and `isolated` is `true` when R runs as
-a run user ([R_ENGINE.md](R_ENGINE.md#isolation)). With Python, `r_version` is `null`,
+a run user ([R_ENGINE.md](R_ENGINE.md#isolation)). The R values are what R said when asked
+with no paper (as `GET /engines` shows), never what the run itself wrote; a run that names
+another build is a 500 `engine_failed`. With Python, `r_version` is `null`,
 `metacheck_version` and `metacheck_commit` are the R metacheck it was ported from
 (`parity/UPSTREAM.toml`) and `isolated` is `false`.
 
@@ -107,24 +109,27 @@ An R run has its own limits (each a setting, [ENVIRONMENT.md](ENVIRONMENT.md#the
   started are ended.
 * A client that goes away (closes its connection) stops its R run, also while it waits for
   a slot.
-* A server that stops (SIGTERM) answers the requests in flight, each within its time limit,
-  then ends what is left of R.
+* A server told to stop (SIGTERM or SIGINT) stops its R runs at once, also a request that
+  waits for a slot (503 `engine_stopped`), starts no R run after that, answers its other
+  requests, then ends what is left of R ([R_ENGINE.md](R_ENGINE.md#limits)).
 
 The R engine's errors have a `code`:
 
 | Status | `code` | When |
 |---|---|---|
 | 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, or R would run as root without a run user. Also on `GET /paper/modules?engine=r`. |
-| 503 | `engine_busy` | No R slot came free within `METACHECK_R_SLOT_WAIT` seconds. |
+| 503 | `engine_busy` | No R slot came free within `METACHECK_R_SLOT_WAIT` seconds (10 seconds for `GET /engines?refresh=1` and a first look at R), or the run user still has a process that could not be ended. |
 | 503 | `engine_stopped` | The run was stopped: the server is stopping, or the client went away. |
 | 504 | `engine_timeout` | The run took longer than `METACHECK_R_TIMEOUT` seconds and was ended. |
-| 500 | `engine_failed` | R failed: an R error, a crash, or a result that was refused (a link, too large). |
+| 500 | `engine_failed` | R failed: an R error, a crash, a result that was refused (a link, too large), or a run that named another build than R did when asked with no paper. |
 
 A request refused before R runs (an unknown module or preset) is a 400 without a code.
 
 `GET /engines` says which engines this server can run, what they are, and the R limits;
 `?refresh=1` checks R again instead of answering what the server found at its last check
-(a working R is checked once; an R that failed is kept until a refresh):
+(a working R is checked once; an R that failed is kept until a refresh). Asking R takes an R
+slot, waited for at most 10 seconds; without one, `r` says `available: false` and
+`code: engine_busy`:
 
 ```json
 {

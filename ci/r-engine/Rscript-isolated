@@ -3,8 +3,11 @@
 # "Isolation"), used by the R engine's r_root tests. pytacheck starts it as root in the run's
 # folder, with METACHECK_R_RUN_USER naming this run's user and TMPDIR inside the folder. It
 # clears the environment, takes the network away (an empty network namespace), drops to the
-# run user with no privileges left, makes R the first process ended when memory runs out,
-# caps its address space (helper processes inherit the cap) and runs Rscript.
+# run user with no privileges left, bounds the run by a kill timer of its own (in case
+# pytacheck cannot end it: a server killed with SIGKILL), makes R the first process ended when
+# memory runs out, caps its address space and the run user's processes (helper processes
+# inherit both caps) and runs Rscript. The kill timer is above METACHECK_R_TIMEOUT (240) and
+# the version check's 60 seconds; a server with a longer limit needs a longer timer.
 set -eu
 user="${METACHECK_R_RUN_USER:?no run user}"
 tmp="${TMPDIR:?no run folder}"
@@ -14,4 +17,5 @@ exec env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC
   unshare --net -- \
   setpriv --reuid="$user" --regid="$user" --clear-groups --no-new-privs \
     --inh-caps=-all --bounding-set=-all -- \
-  choom -n 1000 -- prlimit --as=4294967296 -- /usr/bin/Rscript "$@"
+  timeout -s KILL 600 \
+  choom -n 1000 -- prlimit --as=4294967296 --nproc=256 -- /usr/bin/Rscript "$@"

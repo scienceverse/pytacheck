@@ -16,17 +16,21 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 pytest.importorskip("fastapi")
+import httpx
 from fastapi.testclient import TestClient
 
 import metacheck as pc
@@ -229,27 +233,75 @@ def test_a_processx_child_left_behind_ends_with_the_run(
     assert _survivors() == []
 
 
+def _serve_with(module_path: Path) -> tuple[subprocess.Popen[bytes], str]:
+    """`pytacheck serve` in a process of its own (uvicorn, its signal handling and the app's
+    lifespan, as in production), with the R selection replaced by *module_path* as the
+    in-process tests replace it; once it answers."""
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    code = (
+        "import sys\n"
+        "from metacheck.api import app\n"
+        f"app._r_selection = lambda _mp: [({str(module_path)!r}, {{}})]\n"
+        "from metacheck.cli import main\n"
+        f"sys.exit(main(['serve', '--host', '127.0.0.1', '--port', '{port}']))\n"
+    )
+    server = subprocess.Popen(
+        [sys.executable, "-c", code],
+        env=dict(os.environ, METACHECK_R_TIMEOUT="120"),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    url = f"http://127.0.0.1:{port}"
+    deadline = time.monotonic() + 90
+    while True:
+        try:
+            if httpx.get(f"{url}/health", timeout=2).status_code == 200:
+                return server, url
+        except httpx.HTTPError:
+            pass
+        if server.poll() is not None or time.monotonic() > deadline:
+            server.kill()
+            pytest.fail("the server never started")
+        time.sleep(0.2)
+
+
 @pytest.mark.r
-def test_a_stopping_server_stops_r_and_what_it_started(
-    real_r: rengine.REngineInfo, shared: Path, monkeypatch: pytest.MonkeyPatch
+def test_a_stopped_server_stops_r_and_what_it_started(
+    real_r: rengine.REngineInfo, shared: Path
 ) -> None:
+    """SIGTERM to `pytacheck serve` while R runs a module that started a processx child: R and
+    the child end within seconds (not at the 120-second limit), the request is answered 503
+    engine_stopped, and nothing of the run is left."""
     starts = child_module(shared, "starts_a_child", "  Sys.sleep(120)\n  list()")
-    monkeypatch.setattr(api_app, "_r_selection", lambda _mp: [(str(starts), {})])
-    answer: dict[str, object] = {}
-    with TestClient(create_app()) as client:
-
-        def check() -> None:
-            answer["r"] = client.post("/paper/check", files=upload(), data={"engine": "r"})
-
-        thread = threading.Thread(target=check)
+    server, url = _serve_with(starts)
+    answer: dict[str, httpx.Response] = {}
+    try:
+        thread = threading.Thread(
+            target=lambda: answer.update(
+                r=httpx.post(
+                    f"{url}/paper/check", files=upload(), data={"engine": "r"}, timeout=180
+                )
+            )
+        )
         thread.start()
-        kid = _wait_for(shared / "child.pid")
-    # leaving the block stops the server: its lifespan stops the run and its run users
-    thread.join(60)
-    assert _gone(kid) and _gone(_wait_for(shared / "r.pid"))
+        kid, r_pid = _wait_for(shared / "child.pid"), _wait_for(shared / "r.pid")
+        sent = time.monotonic()
+        server.send_signal(signal.SIGTERM)
+        code = server.wait(60)
+        took = time.monotonic() - sent
+        thread.join(30)
+    finally:
+        if server.poll() is None:
+            server.kill()
+            server.wait(10)
+    assert code in (0, -signal.SIGTERM), code
+    assert took < 15, f"the server took {took:.1f} s to stop"
+    assert _gone(kid) and _gone(r_pid)
     assert _survivors() == []
     response = answer["r"]
-    assert response.status_code == 503 and response.json()["code"] == "engine_stopped"  # type: ignore[attr-defined]
+    assert response.status_code == 503 and response.json()["code"] == "engine_stopped"
 
 
 # -- isolation (as root, with a run user and its wrapper) ------------------------------
@@ -310,23 +362,178 @@ def test_r_runs_as_the_run_user_without_network_keys_or_root_files(
 @pytest.mark.r_root
 @pytest.mark.parametrize("plant", ["symlink", "hardlink", "err.txt"])
 def test_root_refuses_what_r_leaves_in_place_of_its_result(
-    isolated: rengine.Isolation, shared: Path, plant: str
+    isolated: rengine.Isolation, shared: Path, plant: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A link to root's secret in place of the result is refused (a symbolic link is not
+    followed). A hard link to a file of root's is the kernel's to refuse
+    (fs.protected_hardlinks), so the hard link here is one the run user can make, to a file of
+    its own that outlives R (not in R's tempdir(), which R removes when it quits): the result
+    then has two names, and is refused for that."""
     secret = _root_only(shared)
     leave = {
         "symlink": f'  file.symlink("{secret}", file.path(getwd(), "result.json"))\n',
-        "hardlink": f'  suppressWarnings(file.link("{secret}", file.path(getwd(), "result.json")))\n',
+        "hardlink": '  own <- file.path(getwd(), "own.json")\n'
+        '  writeLines("{}", own)\n'
+        '  stopifnot(file.link(own, file.path(getwd(), "result.json")))\n',
         "err.txt": f'  file.symlink("{secret}", file.path(getwd(), "err.txt"))\n',
     }[plant]
     planted = module(
         shared, "plants", leave + '  message("planted")\n  quit(save = "no", status = 1)'
     )
+    found: list[bool] = []
+    read = rengine._Folder.read
+
+    def seen(self: rengine._Folder, name: str, **kw: Any) -> bytes | None:
+        found.append(os.path.lexists(self.path / name))
+        return read(self, name, **kw)
+
+    monkeypatch.setattr(rengine._Folder, "read", seen)
     with pytest.raises(rengine.REngineError) as caught:
         rengine.run(pc.demofile("json"), [str(planted)], chain=False, timeout=120)
     assert SECRET not in str(caught.value)
-    if plant == "symlink":
-        assert "was refused" in str(caught.value)
+    if plant == "err.txt":
+        assert found == [False] and "without a result" in str(caught.value)
+    else:  # the planted result was there when it was read, and was refused
+        assert found == [True] and "was refused" in str(caught.value), caught.value
     assert _survivors() == []
+
+
+HOPPER = """
+import json, os, shutil, sys, time
+shared, hop_for = sys.argv[1], float(sys.argv[2])
+open(os.path.join(shared, "hopper.started"), "w").write(str(os.getpid()))
+if os.fork():
+    os._exit(0)
+os.setsid()
+start = time.monotonic()
+while time.monotonic() - start < hop_for:  # a new pid every few hundred microseconds
+    if os.fork():
+        os._exit(0)
+open(os.path.join(shared, "settled"), "w").write(str(os.getpid()))
+deadline = time.monotonic() + 60
+while time.monotonic() < deadline:  # then look for the next run of this user
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            cmd = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\\0")
+        except OSError:
+            continue
+        for arg in cmd:
+            if arg.endswith(b"/request.json"):
+                try:
+                    paper = json.load(open(arg))["paper"]
+                    shutil.copyfile(paper, os.path.join(shared, "stolen.json"))
+                    os._exit(0)
+                except Exception:
+                    pass
+    time.sleep(0.02)
+"""
+
+
+def _hopper(shared: Path) -> Path:
+    """A process that forks and exits in a loop (so its pid changes faster than /proc can be
+    read), then waits for the next R run of its user to copy that run's paper."""
+    path = shared / "hopper.py"
+    path.write_text(HOPPER, encoding="utf-8")
+    path.chmod(0o644)
+    return path
+
+
+@pytest.mark.r_root
+def test_a_process_that_changes_its_pid_never_meets_the_next_run(
+    isolated: rengine.Isolation, shared: Path
+) -> None:
+    hopper = _hopper(shared)
+    attacker = module(
+        shared,
+        "attacker",
+        f'  system2("python3", c("{hopper}", "{shared}", "3"), wait = FALSE)\n'
+        "  Sys.sleep(1)\n  list(summary_text = 'nothing to see')",
+    )
+    victim = module(shared, "victim", "  Sys.sleep(5)\n  list(summary_text = 'done')")
+    rengine.run(pc.demofile("json"), [str(attacker)], chain=False, timeout=120)
+    assert (shared / "hopper.started").exists()  # it ran, and was hopping when the run ended
+    assert _survivors() == []
+    rengine.run(pc.demofile("json"), [str(victim)], chain=False, timeout=120)
+    assert not (shared / "settled").exists() and not (shared / "stolen.json").exists()
+
+
+@pytest.mark.r_root
+def test_the_run_users_processes_are_ended_at_once(
+    isolated: rengine.Isolation, shared: Path
+) -> None:
+    """The sweep itself, against a pid hopper of the run user, three times."""
+    hopper = _hopper(shared)
+    user = rengine._run_user(isolated.users[0])
+    for trial in range(3):
+        folder = shared / f"t{trial}"
+        folder.mkdir()
+        folder.chmod(0o777)
+        start = [f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+        subprocess.run(["setpriv", *start, "python3", str(hopper), str(folder), "1.5"], check=True)
+        time.sleep(0.3)
+        assert rengine._end_user(user)
+        time.sleep(2)
+        assert not (folder / "settled").exists(), f"the hopper outlived the sweep (trial {trial})"
+        assert rengine._of_user(user.uid) == []
+
+
+SPY = """
+import json, os, shutil, sys, time
+shared = sys.argv[1]
+open(os.path.join(shared, "spy.pid"), "w").write(str(os.getpid()))
+deadline = time.monotonic() + 60
+while time.monotonic() < deadline:
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            cmd = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\\0")
+        except OSError:
+            continue
+        for arg in cmd:
+            if arg.endswith(b"/request.json"):
+                try:
+                    paper = json.load(open(arg))["paper"]
+                    shutil.copyfile(paper, os.path.join(shared, "stolen.json"))
+                    os._exit(0)
+                except Exception:
+                    pass
+    time.sleep(0.01)
+"""
+
+
+@pytest.mark.r_root
+def test_a_run_starts_only_once_its_run_user_has_no_process(
+    isolated: rengine.Isolation, shared: Path
+) -> None:
+    """A process of the run user that was there before the run (left by anything) is ended
+    before the run's folder is handed over."""
+    spy = shared / "spy.py"
+    spy.write_text(SPY, encoding="utf-8")
+    spy.chmod(0o644)
+    user = isolated.users[0]
+    drop = ["setpriv", f"--reuid={user}", f"--regid={user}", "--clear-groups"]
+    proc = subprocess.Popen([*drop, "python3", str(spy), str(shared)], start_new_session=True)
+    _wait_for(shared / "spy.pid", 20)
+    victim = module(shared, "victim", "  Sys.sleep(2)\n  list(summary_text = 'done')")
+    rengine.run(pc.demofile("json"), [str(victim)], chain=False, timeout=120)
+    assert proc.wait(10) == -9
+    assert not (shared / "stolen.json").exists()
+
+
+@pytest.mark.r_root
+def test_a_server_starts_by_removing_the_run_folders_left_behind(
+    isolated: rengine.Isolation,
+) -> None:
+    assert isolated.run_dir is not None
+    left = isolated.run_dir / "metacheck-r-left-by-a-killed-server"
+    (left / "paper").mkdir(parents=True)
+    (left / "paper" / "paper.json").write_text("{}", encoding="utf-8")
+    with TestClient(create_app()):
+        pass
+    assert not left.exists()
 
 
 @pytest.mark.r_root
@@ -344,4 +551,23 @@ def test_a_server_starts_by_ending_what_its_run_users_left(
         time.sleep(0.05)
     with TestClient(create_app()):
         pass
+    assert left.wait(10) == -9
+
+
+@pytest.mark.r_root
+def test_a_stopping_server_ends_what_its_run_users_left(
+    isolated: rengine.Isolation,
+) -> None:
+    """A process of a run user that is no run's (it outlived one, or was started some other
+    way) is ended when the server stops, so none outlives the server."""
+    user = isolated.users[0]
+    with TestClient(create_app()):
+        left = subprocess.Popen(
+            ["setpriv", f"--reuid={user}", f"--regid={user}", "--clear-groups", "sleep", "120"],
+            start_new_session=True,
+        )
+        deadline = time.monotonic() + 10
+        while left.pid not in rengine._of_user(rengine._run_user(user).uid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
     assert left.wait(10) == -9

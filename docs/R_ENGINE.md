@@ -45,7 +45,8 @@ pytacheck r-engine
 ```
 
 Online and LLM modules need the same network access and keys in R as in Python (R reads
-the same environment).
+the same environment), except the server's own keys: R never gets the API's bearer key
+(`METACHECK_API_KEY`, `PYTACHECK_API_KEY`) or the hosted app's tokens (`METACHECK_APP_TOKENS`).
 
 ## Where it is used
 
@@ -76,11 +77,20 @@ Behind the REST API an R run has a time limit (`METACHECK_R_TIMEOUT`, 240 second
 503 `engine_busy`). A client that goes away stops its run. `GET /engines` reports the limits;
 the error codes are in [API.md](API.md#the-r-engine).
 
-A server that is stopped (SIGTERM) answers the requests in flight, each R run within its time
-limit, and then ends every R process that is left. A process manager must give it longer
-than `METACHECK_R_TIMEOUT` (supervisord's `stopwaitsecs`, systemd's `TimeoutStopSec`):
-otherwise it is killed first, and the R runs it started are ended only when the next server
-starts (it ends every process of its run users).
+`GET /engines?refresh=1`, and the first look at R of a server whose default engine is Python,
+start R too: they do it in an R slot, which they wait for at most 10 seconds (then
+`engine_busy`), so R never runs beside more R runs than the limit.
+
+A server that is told to stop (SIGTERM or SIGINT, under `pytacheck serve` or uvicorn) stops
+its R runs at once: R and everything it started are ended within a second or so, the request
+is answered 503 `engine_stopped`, a request waiting for an R slot is answered the same, and
+no R run starts after that. The server then answers its other requests (Python's checks run
+to their end) and ends every process of its run users. So a process manager's stop timeout
+(supervisord's `stopwaitsecs`, systemd's `TimeoutStopSec`) needs to cover Python's checks in
+flight, not R's time limit. A server killed with SIGKILL cannot end its R runs: R then runs
+until the wrapper's own kill timer (Isolation) ends it, and the next server, when it starts,
+ends every process of its run users and removes the run folders left behind. Without run
+users nothing but the server bounds R.
 
 ## Isolation
 
@@ -92,12 +102,15 @@ Python). With one:
 
 * `METACHECK_R_RUN_USER`: the unprivileged users R runs as, separated by commas, one for
   each R run at a time (so at least `METACHECK_API_MAX_R_RUNS` of them). Each must be a user
-  of its own: after every run, and when the server starts and stops, **every** process of the
-  run user is ended.
+  of its own, not root, not in root's group, and no two names of one uid: before and after
+  every run, and when the server starts and stops, **every** process of the run user is
+  ended. They belong to one server process: two servers, uvicorn's `--workers`, or a test run
+  (each test server ends every process of its run users when it starts) must not share them.
 * `METACHECK_R_RUN_DIR`: a folder of root's that only root may write to and others may pass
-  (mode 0711). Each run gets a folder in it (the request, a copy of the paper, the runner and
-  R's `TMPDIR`) that is handed to the run user without following links, and removed after the
-  run.
+  (mode 0711). Each run gets a folder in it (the request, a copy of the paper in `paper/`
+  under its own name, the runner and R's `TMPDIR`) that is handed to the run user without
+  following links, and removed after the run. A server that starts removes the run folders a
+  killed server left in it.
 * `METACHECK_R_ENGINE_RSCRIPT`: a wrapper that drops to the run user and starts `Rscript`.
   pytacheck does not change its own user: it starts the wrapper with only `PATH`, the locale
   variables, `R_*` variables, `TMPDIR`, `METACHECK_R_RUN_USER` (the user of this run) and
@@ -106,8 +119,16 @@ Python). With one:
 
 The run user is enforced as well as asked for: R's result must be a plain file of the run
 user's (one link, not a symbolic link, not a pipe) under 128 MiB, so a wrapper that did not drop
-to the run user fails every run. R's error output is never read from the run's folder.
-`engine_build.isolated` is `true` for a server with run users.
+to the run user fails every run. R's error output is never read from the run's folder: it is
+read from a pipe, of which only the last 64 KiB are kept. `engine_build.isolated` is `true`
+for a server with run users.
+
+A run user's processes are ended all at once: pytacheck sends SIGKILL with `kill(-1)` as the
+run user (`/bin/sh -c 'kill -s KILL -- -1'`), which reaches every process of that user in one
+step, so a process that forks and exits in a loop cannot slip between a look at `/proc` and a
+kill. Only then does `/proc` show whether they have ended. A run starts only once its run
+user has no process left; a run user a process of which could not be ended (one stuck in the
+kernel) is taken last, and a run on it is answered 503 `engine_busy` until it has none.
 
 `ci/r-engine/Rscript-isolated` is such a wrapper, the one the tests use (abridged):
 
@@ -116,20 +137,27 @@ exec env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC
   R_LIBS="$R_LIBS" R_LIBS_USER=/nonexistent R_LIBS_SITE=/nonexistent \
   R_ENVIRON_USER=/dev/null R_PROFILE_USER=/dev/null R_MAX_VSIZE=1536M \
   unshare --net -- setpriv --reuid="$user" --regid="$user" --clear-groups --no-new-privs \
-    --inh-caps=-all --bounding-set=-all -- choom -n 1000 -- prlimit --as=4294967296 -- \
-    /usr/bin/Rscript "$@"
+    --inh-caps=-all --bounding-set=-all -- timeout -s KILL 600 \
+    choom -n 1000 -- prlimit --as=4294967296 --nproc=256 -- /usr/bin/Rscript "$@"
 ```
 
 It gives R no network (`unshare --net`: online modules need a wrapper that allows what they
-reach), no groups or capabilities, a memory limit, and makes R the first process the kernel
+reach), no groups or capabilities, a kill timer of its own (`timeout -s KILL`, as the run
+user: the bound on R when the server was killed and could not end it; above
+`METACHECK_R_TIMEOUT` and the version check's 60 seconds), a memory limit, at most 256
+processes and threads of the run user (`--nproc`), and makes R the first process the kernel
 ends when memory runs out. A deployment that needs online modules or other limits writes its
-own; the contract is: run `Rscript` with the arguments given, as `METACHECK_R_RUN_USER`.
+own; the contract is: run `Rscript` with the arguments given, as `METACHECK_R_RUN_USER`, and
+end it by itself some time after `METACHECK_R_TIMEOUT`.
 
 ## Provenance
 
 `engine_build` on each `/paper/check` answer and `GET /engines` name the bridge
 (pytacheck's version and `METACHECK_BUILD_COMMIT`), R's version, R metacheck's version and
-commit, and whether R runs isolated. The commit is the `RemoteSha` of R metacheck's
+commit, and whether R runs isolated. They are what R said when asked with no paper
+(`metacheck.rengine.info()`), never what a run wrote: code run on a stranger's file could
+write anything there. A run that names another build is a 500 `engine_failed`, unless R,
+asked again, names the run's build (R metacheck was changed under the server). The commit is the `RemoteSha` of R metacheck's
 DESCRIPTION, which `pak` and `remotes` write when they install from GitHub; a package
 installed from a folder has none unless it is added (as `ci/r-engine/Dockerfile` does).
 `pytacheck r-engine` and `metacheck.rengine.info()` give the same.
@@ -140,10 +168,12 @@ The tests marked `r` run R metacheck itself: `/paper/check` with `engine=r` for 
 modules the Platform runs (`power`, `marginal`, `stat_check`, `stat_effect_size`,
 `stat_p_exact`, `stat_p_nonsig`) compared with the answer recorded in
 `tests/rengine/data/r_six_modules.json`, a 504 at a 2-second limit, no process left behind
-(also a processx child in a session of its own), and the `engine_build` fields. The tests
+(also a processx child in a session of its own, and when `pytacheck serve` is stopped with
+SIGTERM: within seconds, not at the time limit), and the `engine_build` fields. The tests
 marked `r_root` check the isolation as root, with a run user and a wrapper: R cannot read
-root's files, has no network and no server key, and a link left in place of the result is
-refused. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
+root's files, has no network and no server key, a link left in place of the result is
+refused, a process of the run user that changes its pid in a loop is ended with the run and
+never sees the next one, and a run does not start while its run user has a process. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
 `ci/r-engine/in-container.sh` fails on any skip pytest reports, also a whole file's).
 
 `ci/r-engine/` runs them in Docker, as the r-engine CI job does:

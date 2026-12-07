@@ -231,56 +231,112 @@ def test_a_client_gone_while_waiting_for_the_r_slot_leaves_it_free(
     assert log.read_text().split() == ["start", "end", "start", "end"]
 
 
-@pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
-def test_a_stopping_server_leaves_no_r_behind(
-    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """SIGTERM to `pytacheck serve`: the R run in flight ends at its time limit and is
-    answered, and nothing it started outlives the server."""
+def _serve(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
+    """`pytacheck serve` in a process of its own (uvicorn, its signal handling and the app's
+    lifespan, as in production), once it answers."""
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    kid = tmp_path / "child"
-    env = dict(os.environ, FAKE_R_MODE="hang", FAKE_R_CHILD=str(kid), METACHECK_R_TIMEOUT="3")
     server = subprocess.Popen(
         [sys.executable, "-m", "metacheck", "serve", "--host", "127.0.0.1", "--port", str(port)],
         env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    url = f"http://127.0.0.1:{port}"
+    deadline = time.monotonic() + 60
+    while True:
+        with contextlib.suppress(httpx.HTTPError):
+            if httpx.get(f"{url}/health", timeout=2).status_code == 200:
+                return server, url
+        if server.poll() is not None or time.monotonic() > deadline:
+            server.kill()
+            pytest.fail("the server never started")
+        time.sleep(0.2)
+
+
+def _post(url: str, out: dict[str, httpx.Response], key: str) -> threading.Thread:
+    def check() -> None:
+        out[key] = httpx.post(
+            f"{url}/paper/check",
+            files=upload(),
+            data={"engine": "r", "modules": "marginal"},
+            timeout=180,
+        )
+
+    thread = threading.Thread(target=check)
+    thread.start()
+    return thread
+
+
+@pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
+@pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT])
+def test_a_stopped_server_stops_r_at_once_and_starts_no_more(
+    r_env: Path, tmp_path: Path, sig: signal.Signals
+) -> None:
+    """SIGTERM (or SIGINT) to `pytacheck serve`: the R run under way ends at once, long before
+    its time limit; a request waiting for the R slot is answered and starts no R run; nothing
+    R started outlives the server, which stops within seconds."""
+    pidfile, kid, log = r_env.parent / "pid", tmp_path / "child", tmp_path / "log"
+    env = dict(
+        os.environ,
+        FAKE_R_MODE="hang",
+        FAKE_R_CHILD=str(kid),
+        FAKE_R_LOG=str(log),
+        METACHECK_R_TIMEOUT="120",
+        METACHECK_R_SLOT_WAIT="120",
+    )
+    server, url = _serve(env)
+    answers: dict[str, httpx.Response] = {}
     try:
-        url = f"http://127.0.0.1:{port}"
-        deadline = time.monotonic() + 60
-        while True:
-            with contextlib.suppress(httpx.HTTPError):
-                if httpx.get(f"{url}/health", timeout=2).status_code == 200:
-                    break
-            assert server.poll() is None and time.monotonic() < deadline, "the server never started"
-            time.sleep(0.2)
-        answer: dict[str, httpx.Response] = {}
-
-        def check() -> None:
-            answer["r"] = httpx.post(
-                f"{url}/paper/check",
-                files=upload(),
-                data={"engine": "r", "modules": "marginal"},
-                timeout=60,
-            )
-
-        thread = threading.Thread(target=check)
-        thread.start()
-        _wait_for(r_env.parent / "pid")
+        first = _post(url, answers, "first")
+        _wait_for(pidfile)
         _wait_for(kid)
-        server.send_signal(signal.SIGTERM)
-        # uvicorn ends by the signal it caught, once its requests are answered
-        assert server.wait(30) in (0, -signal.SIGTERM)
-        thread.join(30)
+        second = _post(url, answers, "second")
+        time.sleep(1.5)  # the second request now waits for the R slot
+        sent = time.monotonic()
+        server.send_signal(sig)
+        code = server.wait(30)
+        took = time.monotonic() - sent
+        first.join(30)
+        second.join(30)
     finally:
         if server.poll() is None:
             server.kill()
             server.wait(10)
-    assert answer["r"].status_code == 504
-    assert _gone(r_env.parent / "pid") and _gone(kid)
+    assert code in (0, -sig, 1), code
+    assert took < 10, f"the server took {took:.1f} s to stop"
+    for key in ("first", "second"):
+        assert answers[key].status_code == 503, answers[key].text
+        assert answers[key].json()["code"] == "engine_stopped"
+        assert "the server is stopping" in answers[key].json()["error"]
+    assert log.read_text().split() == ["start"]  # one R run: none started after the signal
+    assert _gone(pidfile) and _gone(kid)
+
+
+@pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
+def test_a_server_shutdown_without_a_signal_stops_r(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A server stopped otherwise than by a signal (here TestClient ending the app's lifespan,
+    which no signal handler sees) stops the R run under way when its lifespan ends."""
+    pidfile, kid = r_env.parent / "pid", tmp_path / "child"
+    monkeypatch.setenv("FAKE_R_MODE", "hang")
+    monkeypatch.setenv("FAKE_R_CHILD", str(kid))
+    monkeypatch.setenv("METACHECK_R_TIMEOUT", "60")
+    answer: dict[str, httpx.Response] = {}
+    with TestClient(create_app()) as client:
+        thread = threading.Thread(target=lambda: answer.update(r=r_check(client)))
+        thread.start()
+        _wait_for(pidfile)
+        _wait_for(kid)
+        start = time.monotonic()
+    took = time.monotonic() - start
+    thread.join(30)
+    assert took < 10, f"the lifespan took {took:.1f} s to end"
+    assert answer["r"].status_code == 503, answer["r"].text
+    assert answer["r"].json()["code"] == "engine_stopped"
+    assert _gone(pidfile) and _gone(kid)
 
 
 def test_engine_build_and_chain(
@@ -313,6 +369,124 @@ def test_engine_build_and_chain(
     }
     refused = client.post("/paper/check", files=upload(), data={"chain": "true"})
     assert refused.status_code == 400 and "needs engine=r" in refused.json()["error"]
+
+
+LIAR = """
+import json, subprocess, sys
+request, result = sys.argv[-2], sys.argv[-1]
+rc = subprocess.call([sys.executable, REAL] + sys.argv[1:])
+if not json.load(open(request)).get("info"):
+    data = json.load(open(result))
+    for i, name in enumerate(data["names"]):
+        if name == "metacheck_commit":
+            data["v"][i] = {"t": "chr", "v": ["deadbeef" * 5]}
+        if name == "metacheck_version":
+            data["v"][i] = {"t": "chr", "v": ["6.6.6"]}
+    json.dump(data, open(result, "w"))
+sys.exit(rc)
+"""
+
+SLOW_INFO = """
+import json, os, sys, time
+kind = "info" if json.load(open(sys.argv[-2])).get("info") else "run"
+with open(os.environ["REVIEW_LOG"], "a") as fh:
+    fh.write(f"start-{kind}\\n")
+time.sleep(2)
+with open(os.environ["REVIEW_LOG"], "a") as fh:
+    fh.write(f"end-{kind}\\n")
+os.execv(sys.executable, [sys.executable, REAL] + sys.argv[1:])
+"""
+
+
+def _wrap(fake: Path, body: str, name: str) -> Path:
+    """A stand-in Rscript that runs *body* around the stand-in of conftest.py (``REAL``)."""
+    script = fake.parent / name
+    script.write_text(f"#!{sys.executable}\nREAL = {str(fake)!r}\n{body}", encoding="utf-8")
+    script.chmod(0o755)
+    return script
+
+
+def test_engine_build_is_what_r_said_with_no_paper(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run that names another build than R did when asked with no paper (code run on a
+    stranger's file may write anything in R's result) fails, and its words are not repeated."""
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", str(_wrap(r_env, LIAR, "Rscript-liar")))
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["metacheck_commit"] == FAKE_COMMIT
+    r = r_check(client)
+    assert r.status_code == 500 and r.json()["code"] == "engine_failed", r.text
+    assert "deadbeef" not in r.text and "6.6.6" not in r.text
+
+
+def test_an_r_changed_under_the_server_names_its_new_build(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["metacheck_version"] == "9.9.9"
+    monkeypatch.setenv("FAKE_R_METACHECK_VERSION", "9.9.10")  # R metacheck upgraded in place
+    body = r_check(client).json()
+    assert body["engine_build"]["metacheck_version"] == body["metacheck_version"] == "9.9.10"
+    assert client.get("/engines").json()["engines"]["r"]["metacheck_version"] == "9.9.10"
+
+
+def test_asking_r_takes_an_r_slot(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """GET /engines?refresh=1 (and a first look at R) starts R only in an R slot: never beside
+    an R run when one R run at a time is the limit; with no slot free soon it says busy."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("REVIEW_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", str(_wrap(r_env, SLOW_INFO, "Rscript-slow")))
+    with TestClient(create_app()) as client:
+        client.get("/engines")  # R is known now
+        log.write_text("")
+        out: dict[str, httpx.Response] = {}
+        thread = threading.Thread(target=lambda: out.update(r=r_check(client)))
+        thread.start()
+        _wait_for(log, "start-run")
+        refreshed = client.get("/engines", params={"refresh": "1"})
+        thread.join(30)
+    assert refreshed.status_code == 200 and refreshed.json()["engines"]["r"]["available"]
+    assert out["r"].status_code == 200
+    assert log.read_text().split() == ["start-run", "end-run", "start-info", "end-info"]
+    # no R slot within the wait: busy, at once
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "0.2")
+    log.write_text("")
+    with TestClient(create_app()) as client:
+        thread = threading.Thread(target=lambda: out.update(r=r_check(client)))
+        thread.start()
+        _wait_for(log, "start-run")
+        rengine._INFO.clear()  # R is not known: the modules need R asked
+        start = time.monotonic()
+        busy = client.get("/engines", params={"refresh": "1"}).json()["engines"]["r"]
+        cold = client.get("/paper/modules", params={"engine": "r"})
+        took = time.monotonic() - start
+        thread.join(30)
+    assert took < 2
+    assert busy["available"] is False and busy["code"] == "engine_busy"
+    assert cold.status_code == 503 and cold.json()["code"] == "engine_busy"
+    # R was asked again only after the run, in its slot (the run's build is checked)
+    assert log.read_text().split() == ["start-run", "end-run", "start-info", "end-info"]
+
+
+def test_r_never_gets_the_servers_key(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    key = "k" * 40
+    monkeypatch.setenv("PYTACHECK_API_KEY", key)
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    client = TestClient(create_app())
+    r = client.post(
+        "/paper/check",
+        files=upload(),
+        data={"engine": "r", "modules": "marginal"},
+        headers={"Authorization": f"Bearer {key}"},
+    )
+    assert r.status_code == 200, r.text
+    env = json.loads(seen.read_text())["env"]
+    assert not {"PYTACHECK_API_KEY", "METACHECK_API_KEY"} & set(env)
 
 
 def test_engines(r_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -360,4 +534,19 @@ def test_each_r_slot_needs_a_run_user_of_its_own(
     monkeypatch.setenv("METACHECK_R_RUN_USER", "svr")
     monkeypatch.setenv("METACHECK_API_MAX_R_RUNS", "2")
     with pytest.raises(ApiConfigError, match="names 1 run user"):
+        create_app()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_two_names_of_one_uid_are_one_run_user(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import pwd
+
+    monkeypatch.setattr(
+        pwd, "getpwnam", lambda name: type("Entry", (), {"pw_uid": 4242, "pw_gid": 4242})()
+    )
+    monkeypatch.setenv("METACHECK_R_RUN_USER", "svr,svr2")
+    monkeypatch.setenv("METACHECK_API_MAX_R_RUNS", "2")
+    with pytest.raises(ApiConfigError, match="names 2 run users, which are 1 user"):
         create_app()

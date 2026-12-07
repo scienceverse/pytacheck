@@ -5,13 +5,16 @@ how: ``ok`` (each module a module output whose report holds one table marker), `
 (the result says the paper could not be read), ``crash`` (exit without a result, a message
 on stderr), ``hang`` (never ends; the version check still answers), ``orphan`` (starts a child in a session of its own and
 leaves it behind), ``slow`` (``ok`` after ``FAKE_R_SLEEP`` seconds, noting its start and
-end in ``FAKE_R_LOG``), or one of the hostile ones: ``symlink`` and ``hardlink`` (the
+end in ``FAKE_R_LOG``; ``hang`` notes its start there too), or one of the hostile ones: ``symlink`` and ``hardlink`` (the
 result is a link to ``FAKE_R_SECRET``), ``fifo`` (the result is a named pipe) and
-``plant`` (an ``err.txt`` link to the secret, a message on stderr, no result).
+``plant`` (an ``err.txt`` link to the secret, a message on stderr, no result), ``loud`` (64 MiB on
+stderr, then ``the end of R's errors``, no result) and ``scrubbed`` (``ok``, leaving ``sleep`` in
+R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``).
 
 With ``FAKE_R_CHILD`` set, ``hang`` and ``orphan`` start ``sleep`` in a session of its own
 (as processx does) and write its pid there. ``FAKE_R_SEEN`` gets what the run saw: its request,
-folder, ``TMPDIR`` and the variables of its environment.
+folder, ``TMPDIR`` and the variables of its environment. ``FAKE_R_METACHECK_VERSION`` is the
+version it names (default 9.9.9).
 """
 
 from __future__ import annotations
@@ -49,6 +52,9 @@ FAKE = textwrap.dedent(
         sys.stderr.write("Error in library(metacheck): there is no package called 'metacheck'\\n")
         sys.exit(1)
     if mode == "hang":
+        if os.environ.get("FAKE_R_LOG"):
+            with open(os.environ["FAKE_R_LOG"], "a") as fh:
+                fh.write("start\\n")
         child()
         with open(os.environ["FAKE_R_PIDFILE"], "w") as fh:
             fh.write(str(os.getpid()))
@@ -65,6 +71,16 @@ FAKE = textwrap.dedent(
         os.symlink(os.environ["FAKE_R_SECRET"], "err.txt")
         sys.stderr.write("R said no\\n")
         sys.exit(1)
+    if mode == "loud":
+        block = b"x" * (1 << 20)
+        for _ in range(64):
+            sys.stderr.buffer.write(block)
+        sys.stderr.buffer.write(b"\\nthe end of R's errors\\n")
+        sys.exit(1)
+    if mode == "scrubbed":  # no mark in its environment, no session of its own
+        kid = subprocess.Popen(["sleep", "120"], env={"PATH": "/usr/bin:/bin"})
+        with open(os.environ["FAKE_R_CHILD"], "w") as fh:
+            fh.write(str(kid.pid))
     if mode == "orphan":
         child()
     if mode == "slow":
@@ -78,7 +94,8 @@ FAKE = textwrap.dedent(
         return {"t": "chr", "v": list(v)}
 
     names = ["metacheck_version", "metacheck_commit", "r_version"]
-    values = [chr("9.9.9"), chr("c0ffee" * 6 + "abcd"), chr("4.5.3")]
+    values = [chr(os.environ.get("FAKE_R_METACHECK_VERSION", "9.9.9")), chr("c0ffee" * 6 + "abcd"),
+              chr("4.5.3")]
     if mode == "error":
         names.append("error")
         values.append(chr("cannot open file 'paper.json'"))
@@ -137,5 +154,6 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     for name in ("R_RUN_USER", "R_RUN_DIR", "R_TIMEOUT", "R_SLOT_WAIT", "API_MAX_R_RUNS"):
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
+    monkeypatch.setattr(rengine, "_HELD", set())
     monkeypatch.setattr(rengine, "_is_root", lambda: False)
     yield script

@@ -261,8 +261,9 @@ def test_a_run_has_a_folder_of_its_own(
     folder = Path(got["cwd"]).resolve()
     assert folder.parent == runs.resolve() and folder.name.startswith("metacheck-r-")
     assert Path(got["tmpdir"]).resolve() == folder / "tmp"  # R's temporary files go with it
-    # R reads a copy of the paper, under its own name
-    assert Path(got["request"]["paper"]).resolve() == folder / "to_err_is_human.json"
+    # R reads a copy of the paper, under its own name (R takes a paper's id from it), in a
+    # folder of its own
+    assert Path(got["request"]["paper"]).resolve() == folder / "paper" / "to_err_is_human.json"
     assert got["request"]["chain"] is False
     assert "METACHECK_R_RUN_ID" in got["env"]  # the mark that finds the run's processes
     assert list(runs.iterdir()) == []  # and the folder is gone
@@ -339,8 +340,13 @@ def test_an_isolated_run_gets_no_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     assert [k for k in env if not re.fullmatch(allowed, k)] == []
     assert env["METACHECK_R_RUN_USER"] == "svr" and env["TMPDIR"] == str(Path("/runs/x/tmp"))
     assert env["R_MAX_VSIZE"] == "1536M" and env["METACHECK_R_RUN_ID"] == "abc"
-    # without a run user R gets this environment, as before (R reads the same keys)
-    assert "GITHUB_TOKEN" in rengine._run_env(None, Path("/runs/x/tmp"), "abc")
+    # without a run user R gets this environment (R reads the same keys), but never the
+    # server's own keys
+    monkeypatch.setenv("METACHECK_API_KEY", "m" * 40)
+    monkeypatch.setenv("METACHECK_APP_TOKENS", "token")
+    plain = rengine._run_env(None, Path("/runs/x/tmp"), "abc")
+    assert "GITHUB_TOKEN" in plain
+    assert not {"PYTACHECK_API_KEY", "METACHECK_API_KEY", "METACHECK_APP_TOKENS"} & set(plain)
 
 
 def test_two_runs_never_share_a_run_user(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -376,6 +382,191 @@ def test_shutdown_stops_the_runs(fake_r: Path, monkeypatch: pytest.MonkeyPatch) 
     assert [type(e) for e in errors] == [rengine.REngineStopped]
     assert "the server is stopping" in str(errors[0])
     assert _gone(pidfile)
+
+
+def test_stop_runs_stops_a_run_at_once_and_starts_no_more(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What a server does at SIGTERM: the run under way ends now, not at its time limit, and
+    no run starts until runs are allowed again."""
+    monkeypatch.setenv("FAKE_R_MODE", "hang")
+    pidfile = fake_r.parent / "pid"
+    errors: list[Exception] = []
+
+    def go() -> None:
+        try:
+            rengine.run(pc.demofile("json"), ["marginal"], timeout=120)
+        except rengine.REngineError as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=go)
+    thread.start()
+    _wait_for(pidfile)
+    start = time.monotonic()
+    rengine.stop_runs()
+    thread.join(10)
+    assert time.monotonic() - start < 5
+    assert [type(e) for e in errors] == [rengine.REngineStopped]
+    assert "the server is stopping" in str(errors[0]) and _gone(pidfile)
+    monkeypatch.setenv("FAKE_R_MODE", "ok")
+    with pytest.raises(rengine.REngineStopped, match="the server is stopping"):
+        rengine.run(pc.demofile("json"), ["marginal"])
+    rengine.allow_runs()
+    assert list(rengine.run(pc.demofile("json"), ["marginal"]).outputs) == ["marginal"]
+
+
+@pytest.mark.parametrize("name", ["tmp", "bridge", "request.json", "result.json"])
+def test_a_paper_named_like_the_runs_own_files(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str
+) -> None:
+    """The copy keeps the paper's name, in a folder of its own: no name clashes with the
+    run's own files, and R is never told to read its own request as the paper."""
+    source = tmp_path / "in" / name
+    source.parent.mkdir()
+    source.write_bytes(pc.demofile("json").read_bytes())
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    r_run = rengine.run(source, ["marginal"])
+    assert r_run.outputs["marginal"].summary_text == f"marginal ran on {name}"
+    paper = Path(json.loads(seen.read_text())["request"]["paper"])
+    assert (paper.parent.name, paper.name) == ("paper", name)
+
+
+def test_r_error_output_is_read_from_a_pipe_and_capped(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FAKE_R_MODE", "loud")  # 64 MiB on stderr
+    kept: list[int] = []
+    real = rengine._ErrorTail.text
+
+    def text(self: rengine._ErrorTail, wait: float = 2.0) -> str:
+        out = real(self, wait)
+        kept.append(len(self._data))
+        return out
+
+    monkeypatch.setattr(rengine._ErrorTail, "text", text)
+    with pytest.raises(rengine.REngineError, match="the end of R's errors") as caught:
+        rengine.run(pc.demofile("json"), ["marginal"])
+    assert len(str(caught.value)) < 3 * rengine._STDERR_TAIL
+    assert kept and kept[0] <= 2 * rengine._ERRORS_KEPT
+
+
+def test_the_error_tail_keeps_only_the_end() -> None:
+    read, write = os.pipe()
+    with os.fdopen(read, "rb") as stream, os.fdopen(write, "wb") as out:
+        tail = rengine._ErrorTail(stream)
+        for i in range(200):
+            out.write(b"%06d" % i * 2000)
+        out.write(b"\nlast words")
+        out.close()
+        assert tail.text().endswith("last words")
+        assert len(tail._data) <= 2 * rengine._ERRORS_KEPT
+
+
+@pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
+def test_a_child_in_rs_group_without_the_mark_ends_with_the_run(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R's process group is ended also when R has ended by itself."""
+    monkeypatch.setenv("FAKE_R_MODE", "scrubbed")
+    kid = fake_r.parent / "child"
+    monkeypatch.setenv("FAKE_R_CHILD", str(kid))
+    rengine.run(pc.demofile("json"), ["marginal"])
+    _wait_for(kid)
+    assert _gone(kid)
+
+
+def test_kill_all_is_never_sent_as_root_or_as_this_user() -> None:
+    """kill(-1) as root would end every process of the machine, as this process's user every
+    process of this server: refused before anything runs (and never as anyone but root)."""
+    for uid in (0, os.getuid()):
+        assert rengine._kill_all_of(rengine._RunUser("svr", uid, uid)) is False
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_two_names_of_one_user_are_refused(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import pwd
+
+    def getpwnam(name: str) -> object:
+        if name not in ("svr", "svr2", "svr3"):
+            raise KeyError(name)
+        uid = 4243 if name == "svr3" else 4242
+        return type("Entry", (), {"pw_uid": uid, "pw_gid": uid})()
+
+    monkeypatch.setattr(pwd, "getpwnam", getpwnam)
+    monkeypatch.setattr(rengine, "_is_root", lambda: True)
+    monkeypatch.setattr(rengine, "_LINUX", True)
+    monkeypatch.setattr(rengine, "_check_run_dir", lambda folder: None)
+    two = rengine.Isolation(("svr", "svr2"), tmp_path)
+    with pytest.raises(rengine.REngineUnavailable, match=r"'svr' and 'svr2' .* are one user"):
+        rengine.check_isolation(two)
+    assert rengine.run_user_count(two) == 1
+    assert rengine.run_user_count(rengine.Isolation(("svr", "svr3", "nobody-here"))) == 3
+    assert rengine.check_isolation(rengine.Isolation(("svr", "svr3"), tmp_path)).users
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_run_user_in_roots_group_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    import pwd
+
+    monkeypatch.setattr(
+        pwd, "getpwnam", lambda name: type("Entry", (), {"pw_uid": 4242, "pw_gid": 0})()
+    )
+    with pytest.raises(rengine.REngineUnavailable, match="not in root's group"):
+        rengine._run_user("svr")
+
+
+def test_a_held_run_user_is_taken_last(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, 4242, 4242))
+    monkeypatch.setattr(rengine, "_HELD", {"svr"})
+    two = rengine.Isolation(("svr", "svr2"), None)
+    with rengine._run_user_slot(two, None, None) as first:
+        assert first is not None and first.name == "svr2"
+        with rengine._run_user_slot(two, None, None) as second:  # the only one free
+            assert second is not None and second.name == "svr"
+
+
+def test_no_run_starts_while_its_run_user_has_a_process(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A run user a process of which could not be ended gets no run's folder (it would see
+    the paper): the run is refused, and the user is held until it has no process."""
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    iso = rengine.Isolation(("svr",), runs)
+    monkeypatch.setattr(rengine, "check_isolation", lambda iso_=None: iso)
+    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, 4242, 4242))
+    monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: False)
+    with pytest.raises(rengine.REngineBusy, match="still has a process"):
+        rengine.run(pc.demofile("json"), ["marginal"])
+    assert {"svr"} == rengine._HELD and list(runs.iterdir()) == []
+    with pytest.raises(rengine.REngineBusy):  # not kept as "R unavailable"
+        rengine.info(refresh=True)
+    monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: True)
+    ran: list[str] = []
+    monkeypatch.setattr(rengine, "_run_in", lambda folder, request, **kw: ran.append("run") or b"")
+    with pytest.raises(rengine.REngineError, match="could not be read"):
+        rengine.run(pc.demofile("json"), ["marginal"])
+    assert ran == ["run"] and not rengine._HELD
+
+
+def test_a_starting_server_removes_the_run_folders_left_behind(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    left = tmp_path / "metacheck-r-abc123"
+    (left / "paper").mkdir(parents=True)
+    (left / "paper" / "paper.json").write_text("{}")
+    (tmp_path / "metacheck-r-file").write_text("not a run folder")
+    (tmp_path / "other").mkdir()
+    monkeypatch.setattr(rengine, "isolation", lambda: rengine.Isolation(("svr",), tmp_path))
+    monkeypatch.setattr(rengine, "_is_root", lambda: True)
+    monkeypatch.setattr(rengine, "_LINUX", True)
+    assert rengine.remove_left_runs() == 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["metacheck-r-file", "other"]
+    # without run users the folder may be shared: nothing is removed
+    (tmp_path / "metacheck-r-xyz").mkdir()
+    monkeypatch.setattr(rengine, "isolation", lambda: rengine.Isolation((), tmp_path))
+    assert rengine.remove_left_runs() == 0 and (tmp_path / "metacheck-r-xyz").exists()
 
 
 def test_the_r_engine_command_names_the_commit(

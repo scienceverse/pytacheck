@@ -15,19 +15,24 @@ only names the choice. What it needs is R with the metacheck R package installed
 
 A run is a separate process: R's start and ``library(metacheck)`` cost a few seconds, an R
 error or crash cannot take the caller down, and a run is ended cleanly at its time limit,
-when ``stop()`` says so, or when the process that started it is terminated.
+when ``stop()`` says so, when :func:`stop_runs` says the server is stopping, or when the
+process that started it is terminated.
 
 Each run has a folder of its own (``METACHECK_R_RUN_DIR``, else the temporary folder): the
-request, a copy of the paper, the runner and R's ``TMPDIR``. When a run ends, every process
-it started is ended too, also those that left R's session (processx starts its children with
-``setsid()``), and only then is R's result read, without following a link and only up to
-:data:`RESULT_MAX_BYTES`.
+request, a copy of the paper (in ``paper/``, under its own name), the runner and R's
+``TMPDIR``. When a run ends, every process it started is ended too, also those that left R's
+session (processx starts its children with ``setsid()``), and only then is R's result read,
+without following a link and only up to :data:`RESULT_MAX_BYTES`. R's error output is read
+from a pipe, of which only the end is kept.
 
 Isolation (docs/R_ENGINE.md): with ``METACHECK_R_RUN_USER`` (one user per R run at a time,
 separated by commas) a server that runs as root hands each run's folder to a run user and
 starts the configured ``Rscript``, a wrapper that drops to that user, with only the locale,
-``PATH`` and ``R_*`` variables of its environment. After the run every process of the run
-user is ended. A server that runs as root without a run user refuses to run R (fail closed).
+``PATH`` and ``R_*`` variables of its environment. Before and after each run every process
+of the run user is ended, all at once (``kill(-1)`` as that user), and no run starts while
+one is left. The run users belong to one process: two servers, or uvicorn's workers, must not
+share them. A server that runs as root without a run user refuses to run R (fail closed).
+Without isolation R gets this process's environment, less the server's own keys.
 """
 
 from __future__ import annotations
@@ -51,7 +56,7 @@ from typing import IO, Any
 
 import orjson
 
-from metacheck._env import env_get, env_name
+from metacheck._env import env_get, env_name, env_names
 from metacheck._logging import get_logger
 
 __all__ = [
@@ -65,15 +70,21 @@ __all__ = [
     "REngineTimeout",
     "REngineUnavailable",
     "RRun",
+    "allow_runs",
     "available",
     "check_isolation",
     "info",
     "isolation",
+    "known_info",
     "paper_file",
+    "remove_left_runs",
     "report_version",
     "rscript",
     "run",
+    "run_user_count",
     "shutdown",
+    "stop_runs",
+    "stopping",
     "sweep_run_users",
 ]
 
@@ -86,6 +97,12 @@ INFO_TIMEOUT = 60.0
 RESULT_MAX_BYTES = 128 * 1024 * 1024
 #: the last characters of R's error output kept in an error message
 _STDERR_TAIL = 2000
+#: the most bytes of R's error output kept while R runs (it is read from a pipe as R writes)
+_ERRORS_KEPT = 64 * 1024
+#: the start of the name of each run's folder
+_RUN_PREFIX = "metacheck-r-"
+#: the settings that are the server's own keys: R never gets them, isolated or not
+_SERVER_ONLY = ("API_KEY", "APP_TOKENS")
 #: seconds the processes of a run get to be gone once they are killed
 _SWEEP_SECONDS = 10.0
 #: the variables an isolated run's Rscript (a wrapper that clears them again) is given
@@ -190,9 +207,10 @@ def check_isolation(iso: Isolation | None = None) -> Isolation:
     Fails closed: raises :class:`REngineUnavailable` when this process runs as root and no run
     user is set (R would read strangers' files as root), and when run users are set but cannot
     be used: not on Linux, not running as root (only root hands a folder to another user), a
-    run user that does not exist or is root or this process's own user (every process of a run
-    user is ended after each run), or a run folder that is missing, not root's own, writable by
-    others or out of the run users' reach.
+    run user that does not exist, is root, is in root's group or is this process's own user
+    (every process of a run user is ended before and after each run), two names of one user, or
+    a run folder that is missing, not root's own, writable by others or out of the run users'
+    reach.
     """
     iso = isolation() if iso is None else iso
     users_var, dir_var = env_name("R_RUN_USER"), env_name("R_RUN_DIR")
@@ -215,8 +233,15 @@ def check_isolation(iso: Isolation | None = None) -> Isolation:
             "to others (mode 0711), for the runs' folders"
         )
     _check_run_dir(iso.run_dir)
+    seen: dict[int, str] = {}
     for name in iso.users:
-        _run_user(name)
+        user = _run_user(name)
+        if user.uid in seen:
+            raise REngineUnavailable(
+                f"The run users {seen[user.uid]!r} and {name!r} ({users_var}) are one user "
+                f"(uid {user.uid}): each R run at a time needs a user of its own"
+            )
+        seen[user.uid] = name
     return iso
 
 
@@ -250,17 +275,45 @@ def _run_user(name: str) -> _RunUser:
         entry = pwd.getpwnam(name)
     except KeyError:
         raise REngineUnavailable(f"The run user {name!r} ({var}) does not exist") from None
-    if entry.pw_uid in {0, os.getuid(), os.geteuid()}:
+    if entry.pw_uid in {0, os.getuid(), os.geteuid()} or entry.pw_gid == 0:
         raise REngineUnavailable(
-            f"The run user {name!r} ({var}) must be an unprivileged user of its own: every "
-            "process of it is ended after each run"
+            f"The run user {name!r} ({var}) must be an unprivileged user of its own, not in "
+            "root's group: every process of it is ended before and after each run"
         )
     return _RunUser(name, entry.pw_uid, entry.pw_gid)
+
+
+def run_user_count(iso: Isolation | None = None) -> int:
+    """How many users the run users of *iso* (default: :func:`isolation`) are: names of one
+    uid count once. A name that is no user counts as one (:func:`check_isolation` refuses it)."""
+    iso = isolation() if iso is None else iso
+    try:
+        import pwd
+    except ImportError:  # not Unix: isolation is refused anyway
+        return len(iso.users)
+    found: set[int | str] = set()
+    for name in iso.users:
+        try:
+            found.add(pwd.getpwnam(name).pw_uid)
+        except KeyError:
+            found.add(name)
+    return len(found)
 
 
 #: the run users taken by a run of this process, and what tells a waiting run one is free
 _SLOTS = threading.Condition()
 _BUSY: set[str] = set()
+#: the run users a process of which could not be ended: taken last, and a run starts as one
+#: only once it has no process left (checked before every run)
+_HELD: set[str] = set()
+
+
+def _hold(name: str, held: bool = True) -> None:
+    with _SLOTS:
+        if held:
+            _HELD.add(name)
+        else:
+            _HELD.discard(name)
 
 
 @contextlib.contextmanager
@@ -268,16 +321,20 @@ def _run_user_slot(
     iso: Isolation, wait: float | None, stop: Callable[[], bool] | None
 ) -> Iterator[_RunUser | None]:
     """A run user that no other run of this process has (``None`` without isolation): the
-    sweep after a run ends every process of its user, so two runs never share one."""
+    sweep after a run ends every process of its user, so two runs never share one. A user
+    that is held (:data:`_HELD`) is taken only when no other is free."""
     if not iso.on:
         yield None
         return
     deadline = None if wait is None else time.monotonic() + wait
     with _SLOTS:
         while True:
-            free = next((name for name in iso.users if name not in _BUSY), None)
-            if free is not None:
-                _BUSY.add(free)
+            if _stopping:
+                raise REngineStopped(_STOPPED)
+            free = [name for name in iso.users if name not in _BUSY]
+            if free:
+                taken = next((name for name in free if name not in _HELD), free[0])
+                _BUSY.add(taken)
                 break
             if stop is not None and stop():
                 raise REngineStopped("The R run was stopped")
@@ -286,10 +343,10 @@ def _run_user_slot(
                 raise REngineBusy(f"Every run user ({env_name('R_RUN_USER')}) is busy")
             _SLOTS.wait(0.25 if left is None else min(0.25, left))
     try:
-        yield _run_user(free)
+        yield _run_user(taken)
     finally:
         with _SLOTS:
-            _BUSY.discard(free)
+            _BUSY.discard(taken)
             _SLOTS.notify_all()
 
 
@@ -310,17 +367,12 @@ def info(
     """
     exe = exe or rscript()
     if not exe:
-        raise REngineUnavailable(
-            "R was not found: install R and the metacheck R package, or set "
-            "METACHECK_R_ENGINE_RSCRIPT to its Rscript"
-        )
+        raise _no_rscript()
     check_isolation()
-    with _INFO_LOCK:
-        known = None if refresh else _INFO.get(exe)
-    if isinstance(known, REngineUnavailable):
-        raise known
-    if known is not None:
-        return known
+    if not refresh:
+        known = _kept(exe)
+        if known is not None:
+            return known
     try:
         answer = _call({"info": True}, exe=exe, timeout=INFO_TIMEOUT, wait=wait)
     except (REngineBusy, REngineStopped):
@@ -343,6 +395,32 @@ def info(
     with _INFO_LOCK:
         _INFO[exe] = found
     return found
+
+
+def known_info(exe: str | None = None) -> REngineInfo | None:
+    """What :func:`info` answers without starting R: the answer it kept (a kept failure is
+    raised), or ``None`` when R has to be asked. Raises :class:`REngineUnavailable` as
+    :func:`info` does when there is no ``Rscript`` or R may not run here."""
+    exe = exe or rscript()
+    if not exe:
+        raise _no_rscript()
+    check_isolation()
+    return _kept(exe)
+
+
+def _kept(exe: str) -> REngineInfo | None:
+    with _INFO_LOCK:
+        known = _INFO.get(exe)
+    if isinstance(known, REngineUnavailable):
+        raise known
+    return known
+
+
+def _no_rscript() -> REngineUnavailable:
+    return REngineUnavailable(
+        "R was not found: install R and the metacheck R package, or set "
+        "METACHECK_R_ENGINE_RSCRIPT to its Rscript"
+    )
 
 
 def available(exe: str | None = None) -> bool:
@@ -445,8 +523,13 @@ def _parts(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def _env() -> dict[str, str]:
-    """The environment of an R run: this one, in a UTF-8 locale (papers are UTF-8)."""
+    """The environment of an R run: this one without the server's own keys (the API's bearer
+    key, the hosted app's tokens; R reads the other keys as Python does), in a UTF-8 locale
+    (papers are UTF-8)."""
     env = dict(os.environ)
+    for key in _SERVER_ONLY:
+        for name in env_names(key):
+            env.pop(name, None)
     if sys.platform != "win32":
         locale = env.get("LC_ALL") or env.get("LC_CTYPE") or env.get("LANG") or ""
         if "utf-8" not in locale.lower() and "utf8" not in locale.lower():
@@ -472,7 +555,7 @@ class _Folder:
     following a link. Inputs go in before the handover; after the run only R's result is read."""
 
     def __init__(self, base: Path | None) -> None:
-        self.path = Path(tempfile.mkdtemp(prefix="metacheck-r-", dir=base))
+        self.path = Path(tempfile.mkdtemp(prefix=_RUN_PREFIX, dir=base))
         self.fd: int | None = None
         if os.open in os.supports_dir_fd and hasattr(os, "O_DIRECTORY"):
             flags = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0)
@@ -546,7 +629,20 @@ def _call(
     from metacheck.rengine._decode import decode
 
     iso = check_isolation()
+    if _stopping:
+        raise REngineStopped(_STOPPED)
     with _run_user_slot(iso, wait, stop) as user:
+        # a run's folder goes only to a run user that has no process left: one that outlived
+        # an earlier run would see the next stranger's paper
+        if user is not None:
+            if not _end_user(user):
+                _hold(user.name)
+                LOG.error("A process of the run user %s could not be ended", user.name)
+                raise REngineBusy(
+                    f"The run user {user.name!r} still has a process that could not be ended: "
+                    "no R run starts as it until it has none"
+                )
+            _hold(user.name, False)
         folder = _Folder(iso.run_dir)
         try:
             data = _run_in(
@@ -580,7 +676,11 @@ def _run_in(
     ask = dict(request)
     if paper is not None:
         source = Path(paper).resolve()
-        target = folder.path / source.name
+        # in a folder of its own: the copy keeps the paper's name (R takes a paper's id from
+        # it), and no name can clash with the run's own files
+        papers = folder.path / "paper"
+        papers.mkdir()
+        target = papers / source.name
         try:
             shutil.copyfile(source, target)
         except OSError as exc:
@@ -604,52 +704,82 @@ def _run_in(
         str(folder.path / "request.json"),
         str(folder.path / "result.json"),
     ]
-    # R's error output goes to a file without a name: R cannot put anything in its place
-    with tempfile.TemporaryFile() as errors:
-        try:
-            proc = subprocess.Popen(  # noqa: S603 - the configured Rscript, our own script
-                command,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=errors,
-                cwd=folder.path,
-                env=_run_env(user, tmp, marker),
-                **_own_group(),
-            )
-        except OSError as exc:
-            raise REngineUnavailable(f"R could not be started ({exe}): {exc}") from exc
-        mark = f"{env_name('R_RUN_ID')}={marker}".encode()
-        cancel = threading.Event()
+    # R's error output goes to a pipe, of which only the end is kept: R cannot put anything in
+    # its place, nor fill this process's memory or disk with it
+    try:
+        proc = subprocess.Popen(  # noqa: S603 - the configured Rscript, our own script
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            cwd=folder.path,
+            env=_run_env(user, tmp, marker),
+            **_own_group(),
+        )
+    except OSError as exc:
+        raise REngineUnavailable(f"R could not be started ({exe}): {exc}") from exc
+    errors = _ErrorTail(proc.stderr)  # type: ignore[arg-type]
+    mark = f"{env_name('R_RUN_ID')}={marker}".encode()
+    token = object()
+    with _ACTIVE_LOCK:
+        _ACTIVE.add(token)
+    try:
+        with _ended_with_parent(lambda: _end_run(proc, mark, user)):
+            try:
+                _wait(proc, timeout, stop)
+            finally:
+                ended = _end_run(proc, mark, user)
+    finally:
         with _ACTIVE_LOCK:
-            _ACTIVE.add(cancel)
-        try:
-            with _ended_with_parent(lambda: _end_run(proc, mark, user)):
-                try:
-                    _wait(proc, timeout, stop, cancel)
-                finally:
-                    ended = _end_run(proc, mark, user)
-        finally:
-            with _ACTIVE_LOCK:
-                _ACTIVE.discard(cancel)
-        if not ended:
-            raise REngineError("A process the R run started could not be ended")
-        owner = user.uid if user is not None else (os.geteuid() if hasattr(os, "geteuid") else None)
-        data = folder.read("result.json", owner=owner, limit=RESULT_MAX_BYTES)
-        if data is None:
-            tail = _tail(errors)
-            raise REngineError(
-                f"R ended without a result (exit status {proc.returncode})"
-                + (f": {tail}" if tail else "")
-            )
+            _ACTIVE.discard(token)
+    if not ended:
+        raise REngineError("A process the R run started could not be ended")
+    owner = user.uid if user is not None else (os.geteuid() if hasattr(os, "geteuid") else None)
+    data = folder.read("result.json", owner=owner, limit=RESULT_MAX_BYTES)
+    if data is None:
+        tail = errors.text()
+        raise REngineError(
+            f"R ended without a result (exit status {proc.returncode})"
+            + (f": {tail}" if tail else "")
+        )
     return data
 
 
-def _tail(errors: IO[bytes]) -> str:
-    """The last characters of R's error output."""
-    errors.flush()
-    size = os.fstat(errors.fileno()).st_size
-    errors.seek(max(0, size - 4 * _STDERR_TAIL))
-    return errors.read().decode("utf-8", errors="replace")[-_STDERR_TAIL:].strip()
+class _ErrorTail:
+    """R's error output, read from its pipe while R runs; only the last :data:`_ERRORS_KEPT`
+    bytes are kept, however much R writes."""
+
+    def __init__(self, stream: IO[bytes]) -> None:
+        self._data = bytearray()
+        self._lock = threading.Lock()
+        self._thread = threading.Thread(
+            target=self._drain, args=(stream,), name="rengine-stderr", daemon=True
+        )
+        self._thread.start()
+
+    def _drain(self, stream: IO[bytes]) -> None:
+        try:
+            fd = stream.fileno()
+            while chunk := os.read(fd, 1 << 16):
+                with self._lock:
+                    self._data += chunk
+                    if len(self._data) > 2 * _ERRORS_KEPT:
+                        del self._data[:-_ERRORS_KEPT]
+        except (OSError, ValueError):
+            pass
+        finally:
+            # closed only here: a process that outlived the run may still hold the pipe, and
+            # its descriptor must not be reused while this thread reads it
+            with contextlib.suppress(OSError):
+                stream.close()
+
+    def text(self, wait: float = 2.0) -> str:
+        """The last characters of R's error output (once the pipe has ended, or after *wait*
+        seconds)."""
+        self._thread.join(wait)
+        with self._lock:
+            data = bytes(self._data[-_ERRORS_KEPT:])
+        return data.decode("utf-8", errors="replace")[-_STDERR_TAIL:].strip()
 
 
 def _own_group() -> dict[str, Any]:
@@ -660,12 +790,13 @@ def _own_group() -> dict[str, Any]:
 
 
 def _end(proc: subprocess.Popen[bytes]) -> None:
-    """End R and every process of its group."""
-    if proc.poll() is not None:
-        return
+    """End R and every process of its group, also once R has ended: a process it started in
+    its group may still run."""
     if sys.platform != "win32":
         with contextlib.suppress(OSError):
             os.killpg(proc.pid, signal.SIGKILL)
+    if proc.poll() is not None:
+        return
     with contextlib.suppress(OSError):
         proc.kill()
     with contextlib.suppress(subprocess.TimeoutExpired):
@@ -678,6 +809,12 @@ def _end(proc: subprocess.Popen[bytes]) -> None:
 # starts each child with setsid(). So a run's processes are found three ways: R's descendants
 # while R still runs, every process that carries the run's mark in its environment (what R
 # starts inherits it), and, for a run user, every process of that user.
+#
+# A run user's processes are not looked for one by one: a process that forks and exits in a
+# loop has a new pid by the time /proc is read again. They are all sent SIGKILL at once, by
+# kill(-1) as the run user: the kernel signals every process of the user in one pass, and a
+# fork under way when the signal comes fails, so none of them can start another process.
+# Only then does /proc show whether they have ended.
 
 
 def _pids() -> list[int]:
@@ -776,25 +913,99 @@ def _sweep(find: Callable[[], list[int]], within: float = _SWEEP_SECONDS) -> boo
         time.sleep(0.02)
 
 
+#: what ends every process of a run user at once: POSIX sh's kill, as the run user
+_KILL_ALL = ("/bin/sh", "-c", "kill -s KILL -- -1")
+
+
+def _kill_all_of(user: _RunUser) -> bool:
+    """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); False
+    when it could not be sent. Only as root, and never as root or this process's own user:
+    there, ``kill(-1)`` would end every process of the machine or of this server."""
+    me = (os.getuid(), os.geteuid()) if hasattr(os, "geteuid") else (None, None)
+    if not _LINUX or me[1] != 0 or user.uid == 0 or user.uid in me:
+        return False
+    try:
+        done = subprocess.run(  # noqa: S603 - a fixed command, as the run user
+            _KILL_ALL,
+            user=user.uid,
+            group=user.gid,
+            extra_groups=[],
+            env={"PATH": "/usr/bin:/bin"},
+            cwd="/",
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        LOG.error("Cannot signal the processes of the run user %s: %s", user.name, exc)
+        return False
+    return done.returncode in (0, 1)  # 1: there was nothing to signal
+
+
+def _end_user(user: _RunUser, within: float = _SWEEP_SECONDS) -> bool:
+    """End every process of *user*; False if one outlived *within* seconds, or they could not
+    be signalled. They are signalled all at once first, so none can start another process, and
+    /proc then only shows whether they have ended."""
+    deadline = time.monotonic() + within
+    while True:
+        if not _kill_all_of(user):
+            return False
+        if not _of_user(user.uid):
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.02)
+
+
 def _end_run(proc: subprocess.Popen[bytes], mark: bytes, user: _RunUser | None) -> bool:
-    """End R and every process the run started; False when one could not be ended."""
+    """End R and every process the run started; False when one could not be ended (its run
+    user is then held: no run starts as it while it has a process)."""
     family = _descendants(proc.pid) if _LINUX and proc.poll() is None else []
     _end(proc)
     for pid, start in family:
         _kill(pid, start)
     if not _LINUX:
         return True
-    ended = _sweep(lambda: _marked(mark))
-    if user is not None:
-        ended = _sweep(lambda: _of_user(user.uid)) and ended
+    ended = True
+    if user is not None and not _end_user(user):
+        _hold(user.name)
+        ended = False
+    ended = _sweep(lambda: _marked(mark)) and ended
     if not ended:
         LOG.error("A process of an R run could not be ended")
     return ended
 
 
-#: one event per running R run: set, it stops the run (the server is stopping)
-_ACTIVE: set[threading.Event] = set()
+#: the R runs of this process under way (:func:`shutdown` waits for them to end)
+_ACTIVE: set[object] = set()
 _ACTIVE_LOCK = threading.Lock()
+#: set when this process stops its R runs (:func:`stop_runs`): a plain flag, so that a
+#: signal handler may set it, which each run and each wait for a run user looks at
+_stopping = False
+_STOPPED = "The R run was stopped: the server is stopping"
+
+
+def stop_runs() -> None:
+    """Stop every R run of this process at once, and start no new one until :func:`allow_runs`:
+    what a server does as soon as it is told to stop. It only sets a flag (a signal handler may
+    call it): each run sees it within a quarter of a second, ends R and everything R started,
+    and raises :class:`REngineStopped`, as do a run that waits for a run user and one that
+    would start."""
+    global _stopping
+    _stopping = True
+
+
+def allow_runs() -> None:
+    """Let R runs start again after :func:`stop_runs` (a server that starts)."""
+    global _stopping
+    _stopping = False
+
+
+def stopping() -> bool:
+    """Whether this process stops its R runs (:func:`stop_runs`)."""
+    return _stopping
 
 
 def sweep_run_users() -> int:
@@ -813,18 +1024,39 @@ def sweep_run_users() -> int:
         except REngineUnavailable:
             continue
         found += len(_of_user(user.uid))
-        if not _sweep(lambda uid=user.uid: _of_user(uid)):  # type: ignore[misc]
+        if _end_user(user):
+            _hold(name, False)
+        else:
+            _hold(name)
             LOG.error("A process of the run user %s could not be ended", name)
     return found
 
 
+def remove_left_runs() -> int:
+    """Remove the run folders a server that was killed left in ``METACHECK_R_RUN_DIR`` (each
+    holds a copy of a stranger's paper); the number removed. For a server that starts, with run
+    users: their run folder belongs to it alone. Without run users, run folders may be in a
+    folder other processes share, and they are left alone."""
+    iso = isolation()
+    if not (iso.on and iso.run_dir is not None and _LINUX and _is_root()):
+        return 0
+    try:
+        entries = list(os.scandir(iso.run_dir))
+    except OSError:
+        return 0
+    removed = 0
+    for entry in entries:
+        if entry.name.startswith(_RUN_PREFIX) and entry.is_dir(follow_symlinks=False):
+            shutil.rmtree(entry.path, ignore_errors=True)  # never follows a link (Linux)
+            removed += 1
+    return removed
+
+
 def shutdown(wait: float = 15.0) -> int:
-    """Stop every R run of this process, then end every process of the run users (what a
-    server does when it stops); the number of run users' processes that were left."""
-    with _ACTIVE_LOCK:
-        runs = list(_ACTIVE)
-    for cancel in runs:
-        cancel.set()
+    """Stop every R run of this process (:func:`stop_runs`), wait up to *wait* seconds for
+    them to end, then end every process of the run users (what a server does when it stops);
+    the number of run users' processes that were left. R runs stay stopped."""
+    stop_runs()
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         with _ACTIVE_LOCK:
@@ -838,7 +1070,6 @@ def _wait(
     proc: subprocess.Popen[bytes],
     timeout: float | None,
     stop: Callable[[], bool] | None,
-    cancel: threading.Event,
 ) -> None:
     deadline = None if timeout is None else time.monotonic() + timeout
     while True:
@@ -847,8 +1078,8 @@ def _wait(
             return
         except subprocess.TimeoutExpired:
             pass
-        if cancel.is_set():
-            raise REngineStopped("The R run was stopped: the server is stopping")
+        if _stopping:
+            raise REngineStopped(_STOPPED)
         if stop is not None and stop():
             raise REngineStopped("The R run was stopped")
         if deadline is not None and time.monotonic() >= deadline:
