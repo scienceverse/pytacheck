@@ -16,7 +16,8 @@ runs the modules and writes their outputs as canonical JSON (`canonical.R`, the 
 of the parity tooling). pytacheck turns them into `ModuleOutput` objects and renders
 them as it renders its own. Starting R and loading metacheck take a few seconds per run.
 A run that reaches its time limit, is stopped, or whose process is ended (a hosted run
-at its limit) ends R and everything R started.
+at its limit) ends R and everything R started, also what left R's session (processx, which
+some modules use, starts its children with `setsid()`). Only then is R's result read.
 
 ## Installing R and metacheck
 
@@ -66,6 +67,96 @@ the same environment).
   the local concept classifier (D33), and does not report its progress. The report header
   names R metacheck's version and the results line says "with R metacheck 0.3.3.2" (or
   "with Python 0.4.0a2 (experimental)" after a Python run).
+
+## Limits
+
+Behind the REST API an R run has a time limit (`METACHECK_R_TIMEOUT`, 240 seconds; a 504
+`engine_timeout`) and a slot of its own: `METACHECK_API_MAX_R_RUNS` R runs at a time
+(default 1), for which a request waits at most `METACHECK_R_SLOT_WAIT` seconds (300; then a
+503 `engine_busy`). A client that goes away stops its run. `GET /engines` reports the limits;
+the error codes are in [API.md](API.md#the-r-engine).
+
+A server that is stopped (SIGTERM) answers the requests in flight, each R run within its time
+limit, and then ends every R process that is left. A process manager must give it longer
+than `METACHECK_R_TIMEOUT` (supervisord's `stopwaitsecs`, systemd's `TimeoutStopSec`):
+otherwise it is killed first, and the R runs it started are ended only when the next server
+starts (it ends every process of its run users).
+
+## Isolation
+
+R metacheck runs the code of a paper's modules on a stranger's upload. A server that runs as
+root therefore never runs R as root: without a run user it refuses the R engine (503
+`engine_unavailable`, and `pytacheck serve --engine r` does not start). With one:
+
+* `METACHECK_R_RUN_USER`: the unprivileged users R runs as, separated by commas, one for
+  each R run at a time (so at least `METACHECK_API_MAX_R_RUNS` of them). Each must be a user
+  of its own: after every run, and when the server starts and stops, **every** process of the
+  run user is ended.
+* `METACHECK_R_RUN_DIR`: a folder of root's that only root may write to and others may pass
+  (mode 0711). Each run gets a folder in it (the request, a copy of the paper, the runner and
+  R's `TMPDIR`) that is handed to the run user without following links, and removed after the
+  run.
+* `METACHECK_R_ENGINE_RSCRIPT`: a wrapper that drops to the run user and starts `Rscript`.
+  pytacheck does not change its own user: it starts the wrapper with only `PATH`, the locale
+  variables, `R_*` variables, `TMPDIR`, `METACHECK_R_RUN_USER` (the user of this run) and
+  `METACHECK_R_RUN_ID` (the mark of this run's processes). The server's keys stay with the
+  server.
+
+The run user is enforced as well as asked for: R's result must be a plain file of the run
+user's (one link, not a symbolic link, not a pipe) under 128 MiB, so a wrapper that did not drop
+to the run user fails every run. R's error output is never read from the run's folder.
+`engine_build.isolated` is `true` for a server with run users.
+
+`ci/r-engine/Rscript-isolated` is such a wrapper, the one the tests use (abridged):
+
+```sh
+exec env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+  R_LIBS="$R_LIBS" R_LIBS_USER=/nonexistent R_LIBS_SITE=/nonexistent \
+  R_ENVIRON_USER=/dev/null R_PROFILE_USER=/dev/null R_MAX_VSIZE=1536M \
+  unshare --net -- setpriv --reuid="$user" --regid="$user" --clear-groups --no-new-privs \
+    --inh-caps=-all --bounding-set=-all -- choom -n 1000 -- prlimit --as=4294967296 -- \
+    /usr/bin/Rscript "$@"
+```
+
+It gives R no network (`unshare --net`: online modules need a wrapper that allows what they
+reach), no groups or capabilities, a memory limit, and makes R the first process the kernel
+ends when memory runs out. A deployment that needs online modules or other limits writes its
+own; the contract is: run `Rscript` with the arguments given, as `METACHECK_R_RUN_USER`.
+
+## Provenance
+
+`engine_build` on each `/paper/check` answer and `GET /engines` name the bridge
+(pytacheck's version and `METACHECK_BUILD_COMMIT`), R's version, R metacheck's version and
+commit, and whether R runs isolated. The commit is the `RemoteSha` of R metacheck's
+DESCRIPTION, which `pak` and `remotes` write when they install from GitHub; a package
+installed from a folder has none unless it is added (as `ci/r-engine/Dockerfile` does).
+`pytacheck r-engine` and `metacheck.rengine.info()` give the same.
+
+## Testing against real R
+
+The tests marked `r` run R metacheck itself: `/paper/check` with `engine=r` for the six
+modules the Platform runs (`power`, `marginal`, `stat_check`, `stat_effect_size`,
+`stat_p_exact`, `stat_p_nonsig`) compared with the answer recorded in
+`tests/rengine/data/r_six_modules.json`, a 504 at a 2-second limit, no process left behind
+(also a processx child in a session of its own), and the `engine_build` fields. The tests
+marked `r_root` check the isolation as root, with a run user and a wrapper: R cannot read
+root's files, has no network and no server key, and a link left in place of the result is
+refused. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails.
+
+`ci/r-engine/` runs them in Docker, as the r-engine CI job does:
+
+```sh
+ci/r-engine/run-tests.sh          # builds the image if needed, then both runs below
+```
+
+The image (`ci/r-engine/Dockerfile`) is Debian 13 with Debian's own R (`r-base-core`,
+4.5.0), metacheck's imports as binaries from Posit's dated snapshot of CRAN, and R metacheck
+at the commit in `ci/r-engine/pins.env` (`METACHECK_R_COMMIT` overrides it;
+`METACHECK_SRC` builds from a local clone instead of GitHub). Inside it the tests run twice
+with no skip allowed: as an unprivileged user (`-m r`), then as root with the run user
+`svr` and `Rscript-isolated` (`-m "r or r_root"`). Moving the pin to another R metacheck
+needs the answer recorded again: `ci/r-engine/record-answer.sh` writes it, and the
+difference is reviewed with the change.
 
 ## What differs from Python
 

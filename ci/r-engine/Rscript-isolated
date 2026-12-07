@@ -1,0 +1,17 @@
+#!/bin/sh
+# A stand-in for the Rscript wrapper of a server whose R runs are isolated (docs/R_ENGINE.md,
+# "Isolation"), used by the R engine's r_root tests. pytacheck starts it as root in the run's
+# folder, with METACHECK_R_RUN_USER naming this run's user and TMPDIR inside the folder. It
+# clears the environment, takes the network away (an empty network namespace), drops to the
+# run user with no privileges left, makes R the first process ended when memory runs out,
+# caps its address space (helper processes inherit the cap) and runs Rscript.
+set -eu
+user="${METACHECK_R_RUN_USER:?no run user}"
+tmp="${TMPDIR:?no run folder}"
+exec env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+  R_LIBS="${R_LIBS:?no R library}" R_LIBS_USER=/nonexistent R_LIBS_SITE=/nonexistent \
+  R_ENVIRON_USER=/dev/null R_PROFILE_USER=/dev/null R_MAX_VSIZE="${R_MAX_VSIZE:-1536M}" \
+  unshare --net -- \
+  setpriv --reuid="$user" --regid="$user" --clear-groups --no-new-privs \
+    --inh-caps=-all --bounding-set=-all -- \
+  choom -n 1000 -- prlimit --as=4294967296 -- /usr/bin/Rscript "$@"

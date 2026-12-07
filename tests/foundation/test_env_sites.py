@@ -88,6 +88,12 @@ def _api() -> Any:
     return app
 
 
+def _rengine() -> Any:
+    from metacheck import rengine
+
+    return rengine
+
+
 def _llm_setup(ctx: Ctx) -> dict[str, Any]:
     """The model and call limit ``serve`` sets up, recorded instead of applied."""
     import metacheck.llm
@@ -392,6 +398,26 @@ def _read_api_engine(ctx: Ctx) -> Any:
         return _api().default_engine()
     except _api().ApiConfigError as exc:
         return str(exc)
+
+
+def _r_limits(ctx: Ctx) -> Any:
+    """The R engine's limits a server reports (``GET /engines``), where R cannot run."""
+    from fastapi.testclient import TestClient
+
+    from metacheck import rengine
+
+    ctx.monkeypatch.setattr(rengine, "_INFO", {})
+    ctx.monkeypatch.setattr(rengine, "_is_root", lambda: False)
+    ctx.no_config_files()
+    return TestClient(_api().create_app()).get("/engines").json()["limits"]
+
+
+def _read_r_run_id(ctx: Ctx) -> Any:
+    """The mark of an R run's processes in R's environment: the run's own, never this
+    process's (the variable is only ever set for R)."""
+    from metacheck import rengine
+
+    return rengine._run_env(None, ctx.tmp_path, "the-run")[_env.env_name("R_RUN_ID")]
 
 
 def _read_psyarxiv_api(ctx: Ctx) -> Any:
@@ -836,6 +862,55 @@ SITES: dict[str, Site] = {
         read=_read_app_r_engine,
         expect=lambda ctx, name: False,
         spaces=lambda ctx: True,
+    ),
+    "R_TIMEOUT": Site(
+        value=" 30 ",
+        other="",  # no other name
+        read=lambda ctx: _r_limits(ctx)["r_timeout_seconds"],
+        expect=lambda ctx, name: 30.0,
+        spaces=lambda ctx: 240.0,
+    ),
+    "R_SLOT_WAIT": Site(
+        value=" 5 ",
+        other="",  # no other name
+        read=lambda ctx: _r_limits(ctx)["r_slot_wait_seconds"],
+        expect=lambda ctx, name: 5.0,
+        spaces=lambda ctx: 300.0,
+    ),
+    "API_MAX_R_RUNS": Site(
+        value="2",
+        other="",  # no other name
+        read=lambda ctx: _r_limits(ctx)["max_r_runs"],
+        expect=lambda ctx, name: 2,
+        spaces=lambda ctx: 1,
+    ),
+    "R_RUN_USER": Site(
+        value=" svr, svr2 ,svr ",
+        other="",  # no other name
+        read=lambda ctx: _rengine().isolation().users,
+        expect=lambda ctx, name: ("svr", "svr2"),
+        spaces=lambda ctx: (),
+    ),
+    "R_RUN_DIR": Site(
+        value="<tmp>/runs",
+        other="",  # no other name
+        read=lambda ctx: _rengine().isolation().run_dir,
+        expect=lambda ctx, name: ctx.tmp_path / "runs",
+        spaces=lambda ctx: None,
+    ),
+    "R_RUN_ID": Site(
+        value="set-outside",
+        other="",  # no other name
+        read=_read_r_run_id,
+        expect=lambda ctx, name: "the-run",
+        spaces=lambda ctx: "the-run",
+    ),
+    "BUILD_COMMIT": Site(
+        value=" 0123abcd ",
+        other="feedbeef",
+        read=lambda ctx: _api()._bridge_build()["bridge_commit"],
+        expect=lambda ctx, name: "0123abcd",
+        spaces=lambda ctx: None,
     ),
     "PSYARXIV_API": Site(
         value=" https://staging.example.org/api/v1 ",

@@ -51,7 +51,7 @@ jobs:
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
       - run: uv sync --locked --all-extras
       - uses: ./.github/actions/xdist-workers
-      - run: uv run pytest -n auto -m "not network and not r"
+      - run: uv run pytest -n auto -m "not network and not r and not r_root"
       # the sdist and the pure-Python wheel; the wheels with the C reader of
       # .rds files come from the `wheels` job
       - run: uv build

@@ -1,0 +1,37 @@
+{
+  "metacheck_commit": "a106a118fa1d368fce5000266211b608de13c049",
+  "metacheck_version": "0.5.2.14",
+  "paper": "to_err_is_human.json (pytacheck's demo paper)",
+  "results": {
+    "power": {
+      "traffic_light": "yellow",
+      "summary_text": "We detected 3 potential power analyses.",
+      "rows": 3
+    },
+    "marginal": {
+      "traffic_light": "red",
+      "summary_text": "You described 2 effects with terms related to 'marginally significant'.",
+      "rows": 2
+    },
+    "stat_check": {
+      "traffic_light": "red",
+      "summary_text": "1 possible error in t-tests or F-tests",
+      "rows": 2
+    },
+    "stat_effect_size": {
+      "traffic_light": "yellow",
+      "summary_text": "We found 1 t-test and/or F-test where effect sizes are not reported. Check these tests in the table below, and consider adding effect sizes.",
+      "rows": 2
+    },
+    "stat_p_exact": {
+      "traffic_light": "red",
+      "summary_text": "We found 1 imprecise *p* value out of 3 detected *p* values.",
+      "rows": 3
+    },
+    "stat_p_nonsig": {
+      "traffic_light": "yellow",
+      "summary_text": "We found 2 non-significant p values that should be checked for appropriate interpretation.",
+      "rows": 2
+    }
+  }
+}

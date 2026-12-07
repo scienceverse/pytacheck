@@ -12,7 +12,8 @@
 #   info = TRUE     no paper: only the versions and the modules this installation has
 #
 # The result is canonical.R's encoding (next to this file) of a list: metacheck_version,
-# r_version, modules (info) or outputs (the module outputs, by name), tables (below), and
+# metacheck_commit (the commit metacheck was installed from, its DESCRIPTION's RemoteSha, or
+# ""), r_version, modules (info) or outputs (the module outputs, by name), tables (below), and
 # error (a message, when the paper could not be read or the run failed as a whole).
 #
 # scroll_table() is replaced while the modules run: instead of an R chunk holding the
@@ -27,6 +28,7 @@ local({
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[[1]])))
   source(file.path(here, "canonical.R"), local = TRUE)
 
+  `%||%` <- function(x, y) if (is.null(x)) y else x
   result <- list()
   write_result <- function() {
     json <- as.character(pc_to_json(pc_canonical(result)))
@@ -51,7 +53,6 @@ local({
     sprintf("\n<!-- pytacheck-r-table %d -->\n", length(tables))
   }
 
-  `%||%` <- function(x, y) if (is.null(x)) y else x
   failed <- function(module, e) {
     # metacheck's plumber POST /check: a module that fails is a "fail" output
     structure(
@@ -72,6 +73,7 @@ local({
   outcome <- tryCatch({
     suppressPackageStartupMessages(library(metacheck))
     result$metacheck_version <- as.character(utils::packageVersion("metacheck"))
+    result$metacheck_commit <- as.character(utils::packageDescription("metacheck")$RemoteSha %||% "")
     result$r_version <- paste(R.version$major, R.version$minor, sep = ".")
     if (isTRUE(request$info)) {
       result$modules <- tools::file_path_sans_ext(

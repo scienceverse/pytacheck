@@ -228,6 +228,7 @@ markers = [
     "network: tests that need live network access (deselected by default in CI)",
     "parity: comparisons against the R reference goldens",
     "r: tests that need a working R + metacheck installation",
+    "r_root: tests of the R engine's isolation: root, a run user and its Rscript wrapper (docs/R_ENGINE.md)",
 ]
 
 [tool.coverage.run]

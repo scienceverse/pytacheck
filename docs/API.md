@@ -15,7 +15,8 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
   column; a missing cell is `null`. A paper without that table gives `[]`.
 * Numbers are JSON numbers at full precision. `NaN` and infinities are `null`.
 * A missing value is `null`, for example a module's `summary_text` when it has none.
-* An error is `{"error": "<message>"}` with a 4xx or 5xx status.
+* An error is `{"error": "<message>"}` with a 4xx or 5xx status. An error of the R
+  engine also has a `code` (see [The R engine](#the-r-engine)).
 
 `POST /paper/info` on the demo paper:
 
@@ -70,8 +71,79 @@ and `cross_references` come from pytacheck's reading of the paper with either en
 
 With `r`, `modules`, `preset` and the default (every module) are R metacheck's
 modules: a module R does not have (a pack's, or `author_check`, `figure_table_refs`,
-`license_check`) is a 400. `GET /paper/modules?engine=r` lists them. A server where R
-cannot run metacheck answers `engine=r` with a 400; one that fails while R runs is a 500.
+`license_check`) is a 400. `GET /paper/modules?engine=r` lists them.
+
+`chain` (`true` or `false`, default `false`) runs R's modules as R metacheck's
+`report()` does (`report_module_run()`: in order, each seeing the earlier outputs, sorted
+by section); without it each module runs on its own, as plumber's `/check` does. `chain=true` with the Python engine is a 400. The answer
+repeats it: `"chain": false`.
+
+Every `/paper/check` answer names what ran in `engine_build`:
+
+```json
+"engine_build": {
+  "bridge_version": "0.4.0a3",
+  "bridge_commit": "<the commit of this pytacheck build, or null>",
+  "r_version": "4.5.0",
+  "metacheck_version": "0.5.2.14",
+  "metacheck_commit": "a106a118fa1d368fce5000266211b608de13c049",
+  "isolated": true
+}
+```
+
+`bridge_commit` is `METACHECK_BUILD_COMMIT` (or `PYTACHECK_BUILD_COMMIT`), set by the
+deployment. With R, `metacheck_commit` is the `RemoteSha` of R metacheck's DESCRIPTION
+(`null` for a package installed from a folder) and `isolated` is `true` when R runs as
+a run user ([R_ENGINE.md](R_ENGINE.md#isolation)). With Python, `r_version` is `null`,
+`metacheck_version` and `metacheck_commit` are the R metacheck it was ported from
+(`parity/UPSTREAM.toml`) and `isolated` is `false`.
+
+An R run has its own limits (each a setting, [ENVIRONMENT.md](ENVIRONMENT.md#the-table)):
+
+* At most `METACHECK_API_MAX_R_RUNS` (default 1) R runs at a time, in slots of their own:
+  an R run never takes one of the `METACHECK_API_MAX_CHECKS` slots of Python's checks.
+* A request waits for an R slot for at most `METACHECK_R_SLOT_WAIT` seconds (default 300).
+* An R run may take `METACHECK_R_TIMEOUT` seconds (default 240); then R and everything it
+  started are ended.
+* A client that goes away (closes its connection) stops its R run, also while it waits for
+  a slot.
+* A server that stops (SIGTERM) answers the requests in flight, each within its time limit,
+  then ends what is left of R.
+
+The R engine's errors have a `code`:
+
+| Status | `code` | When |
+|---|---|---|
+| 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, or R would run as root without a run user. Also on `GET /paper/modules?engine=r`. |
+| 503 | `engine_busy` | No R slot came free within `METACHECK_R_SLOT_WAIT` seconds. |
+| 503 | `engine_stopped` | The run was stopped: the server is stopping, or the client went away. |
+| 504 | `engine_timeout` | The run took longer than `METACHECK_R_TIMEOUT` seconds and was ended. |
+| 500 | `engine_failed` | R failed: an R error, a crash, or a result that was refused (a link, too large). |
+
+A request refused before R runs (an unknown module or preset) is a 400 without a code.
+
+`GET /engines` says which engines this server can run, what they are, and the R limits;
+`?refresh=1` checks R again instead of answering what the server found at its last check
+(a working R is checked once; an R that failed is kept until a refresh):
+
+```json
+{
+  "default": "r",
+  "engines": {
+    "python": {"available": true, "bridge_version": "0.4.0a3", "bridge_commit": null,
+               "r_version": null, "metacheck_version": "0.4.4.6",
+               "metacheck_commit": "7dda1462…", "isolated": false},
+    "r": {"available": true, "error": null, "code": null,
+          "modules": ["all_p_values", "…"], "bridge_version": "0.4.0a3",
+          "bridge_commit": null, "r_version": "4.5.0", "metacheck_version": "0.5.2.14",
+          "metacheck_commit": "a106a118…", "isolated": true}
+  },
+  "limits": {"max_checks": 8, "max_r_runs": 1, "r_timeout_seconds": 240.0,
+             "r_slot_wait_seconds": 300.0}
+}
+```
+
+Where R cannot run, `engines.r.available` is `false` and `error` and `code` say why.
 
 `pytacheck serve --engine r` (or `METACHECK_API_ENGINE=r`) makes `r` the default for
 requests that name no engine; the server does not start where R cannot run metacheck. R
