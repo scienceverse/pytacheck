@@ -74,8 +74,9 @@ def pytest_make_collect_report(collector: pytest.Collector) -> Iterator[None]:
 
 @pytest.fixture(autouse=True)
 def _r_runs_allowed() -> None:
-    """A server stopped in one test (TestClient's lifespan) stops R runs for the whole process
-    (``rengine.stop_runs``): each test starts with them allowed."""
+    """A test that calls ``rengine.stop_runs`` or ``rengine.shutdown`` stops R runs for the
+    whole process until ``allow_runs`` (a server's lifespan allows them again when it ends):
+    each test starts with them allowed."""
     rengine = sys.modules.get("metacheck.rengine")
     if rengine is not None:
         rengine.allow_runs()

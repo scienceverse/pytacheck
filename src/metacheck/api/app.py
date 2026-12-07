@@ -919,6 +919,9 @@ def create_app() -> FastAPI:
             # R runs stopped (at the signal, or here for a server stopped otherwise) and no
             # process of a run user outlives the server
             await run_in_threadpool(rengine.shutdown)
+            # the server is done, so this process may run R again (another app, a caller of
+            # metacheck.rengine): uvicorn ends the lifespan only once no request is left
+            rengine.allow_runs()
             options(old)
 
     app = FastAPI(
