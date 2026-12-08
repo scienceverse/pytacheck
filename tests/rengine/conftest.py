@@ -131,6 +131,37 @@ FAKE = textwrap.dedent(
                       {"t": "dbl", "v": [2]}, {"t": "lgl", "v": [False]}, chr("body")],
             }]},
         ]
+        if ask.get("report_style") == "checklist":
+            cmode = os.environ.get("FAKE_R_CHECKLIST_MODE", "ok")
+            if cmode == "ok":
+                names += ["report_html", "report_seconds"]
+                values += [
+                    chr(
+                        "<!DOCTYPE html><html><head><title>MetaCheck Report</title></head>"
+                        f"<body><main class=\\"mc-main\\">Checklist for {label}</main></body></html>"
+                    ),
+                    {"t": "dbl", "v": [0.125]},
+                ]
+            elif cmode == "empty":
+                names += ["report_html", "report_seconds"]
+                values += [chr(""), {"t": "dbl", "v": [0.05]}]
+            elif cmode == "oversize":
+                cap = int(ask.get("checklist_max_bytes") or 1024)
+                names += ["report_html", "report_seconds"]
+                values += [
+                    chr("<html><body>" + ("x" * (cap + 128)) + "</body></html>"),
+                    {"t": "dbl", "v": [0.2]},
+                ]
+            elif cmode == "r_oversize":
+                cap = int(ask.get("checklist_max_bytes") or 1024)
+                names += ["report_error", "report_seconds"]
+                values += [
+                    chr(f"rendered checklist report ({cap + 128} bytes) exceeds cap ({cap} bytes)"),
+                    {"t": "dbl", "v": [0.2]},
+                ]
+            elif cmode in ("fail", "missing"):
+                names += ["report_error", "report_seconds"]
+                values += [chr("pandoc is not available"), {"t": "dbl", "v": [0.01]}]
     with open(result, "w", encoding="utf-8") as fh:
         json.dump({"t": "list", "names": names, "v": values}, fh)
     """
@@ -163,9 +194,11 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
         "R_TIMEOUT",
         "PACKAGE_R_TIMEOUT",
         "R_SLOT_WAIT",
+        "R_CHECKLIST_MAX_BYTES",
         "API_MAX_R_RUNS",
     ):
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
+    monkeypatch.delenv("FAKE_R_CHECKLIST_MODE", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
     monkeypatch.setattr(rengine, "_HELD", set())
     monkeypatch.setattr(rengine, "_is_root", lambda: False)

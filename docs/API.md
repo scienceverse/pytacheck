@@ -67,7 +67,19 @@ handed to R as bibr JSON), each module on its own as metacheck's plumber `/check
 does, and answers in the same shape as above. `engine` says which engine ran and
 `metacheck_version` is R metacheck's version; `paper_info`, `authors`, `references`
 and `cross_references` come from pytacheck's reading of the paper with either engine.
-`report_html` is pytacheck's report of R's results, so the server needs no Quarto.
+`report_html` is pytacheck's report of R's results by default, so the server needs no Quarto.
+
+`report_style` (`pytacheck` or `checklist`, default `pytacheck`) selects how `report_html`
+is rendered when `report=true`. `report_style=checklist` is valid only with `engine=r` and
+`report=true` (otherwise 400): `run.R` runs the selected modules once under
+`metacheck::report_type("checklist")` (keeping `chain` as requested, `false` by default) and
+renders R metacheck's static, JS-free checklist report via `metacheck::report_qmd()` and
+`rmarkdown::render()` using Pandoc on `PATH`. The HTML is capped at
+`METACHECK_R_CHECKLIST_MAX_BYTES` (default 8 MiB). If checklist rendering fails (for example,
+Pandoc is missing, `rmarkdown` errors, or the HTML exceeds the cap), the check run still
+succeeds and falls back to pytacheck's layout. When `report=true`, every `/paper/check`
+response carries `report_style_used` (`"checklist"` when R rendered the checklist page cleanly,
+`"pytacheck"` otherwise or on fallback).
 
 With `r`, `modules`, `preset` and the default (every module) are R metacheck's
 modules: a module R does not have (a pack's, or `author_check`, `figure_table_refs`,
