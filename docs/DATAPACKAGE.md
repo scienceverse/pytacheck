@@ -136,14 +136,30 @@ Dataverse, Figshare and 4TU are not understood yet.
 
 What a download may do is limited, whatever the link says:
 
-* Only these hosts are asked, over https on the default port. A redirect that leads
-  anywhere else (another host, a plain-http address, an address of this computer or of
-  a private network, such as a cloud's metadata service) is not followed. A name is
-  checked to resolve to public addresses only, unless an HTTPS proxy is configured for
-  the computer, which then decides where connections go.
+* Only these hosts are asked, over https on the default port. Every redirect hop is checked
+  against a per-kind host allowlist (`github.com`, `api.github.com`, `codeload.github.com`,
+  `*.githubusercontent.com` for GitHub; `gitlab.com` for GitLab; `osf.io` and `*.osf.io`
+  for OSF; `zenodo.org` and `*.zenodo.org` for Zenodo); a redirect to any other host, a
+  plain-http address, an IP literal, or a name that resolves to an address of this computer,
+  of a private network or of a cloud's metadata service is refused with
+  `PackageError(code="refused_link")`. When no HTTPS or ALL proxy is configured, each hop's name
+  is looked up once and the connection goes to an address that passed the check (keeping TLS
+  SNI and the `Host` header), so a second lookup cannot send it elsewhere. When the name has
+  several addresses, the next one is tried if one cannot be connected to; a lookup that fails
+  is tried again like a connection that fails. When an HTTPS proxy is configured, the host
+  allowlist still applies and the proxy decides where connections go.
 * A download is stopped at the download limit (5 GB, or 50 MB on the hosted app) or after its time limit (15 minutes, 5 on the hosted app), and a page that is returned in
   place of an archive is refused. Busy hosts (429 and 5xx answers) are asked again, up to
   three times.
+* When Zenodo's `files-archive` endpoint answers 403 (not rate-limited), the fetcher falls
+  back to listing `/api/records/<id>/files` (or `/api/records/<id>`), downloading up to 50
+  files through the same safe fetcher within the same byte and time limits, and assembling
+  them into a `.zip` archive (`FetchedArchive.truncated_files` records when more than 50
+  files were present). The files are served by `zenodo.org` itself, so the allowlist needs
+  no other Zenodo host.
+* Every `PackageError` raised while parsing, fetching or unpacking carries a machine-readable
+  `code` (`not_found`, `private`, `too_large`, `not_archive`, `host_limit`, `unreachable`,
+  `refused_link`, `unpack_limit`), and link refusal messages never embed the raw link URL.
 * On your own computer a token you have set for the host is sent to the host's API
   only: `GITHUB_PAT_GITHUB_COM` (or git's credentials for GitHub), `GITLAB_PAT` and
   `OSF_PAT`. That is how a private repository you can read is checked. A shared

@@ -10,6 +10,7 @@ import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -17,9 +18,12 @@ import respx
 
 from metacheck import http
 from metacheck.datapackage import (
+    PACKAGE_ERROR_CODES,
+    ZENODO_MAX_FILES,
     PackageError,
     check_package,
     fetch_archive,
+    fetch_archive_info,
     is_link,
     open_link,
     parse_link,
@@ -27,6 +31,14 @@ from metacheck.datapackage import (
 from metacheck.datapackage import _remote as remote
 
 PUBLIC = "140.82.112.3"
+
+
+def _pinned(router: respx.MockRouter, url: str, ip: str = PUBLIC) -> respx.Route:
+    """Mock a pinned GET request: URL rewritten to *ip* with ``Host`` set to the original host."""
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    pinned_host = f"[{ip}]" if ":" in ip else ip
+    return router.get(parts._replace(netloc=pinned_host).geturl(), headers__contains={"host": host})
 
 
 def _zip_bytes(members: dict[str, str] | None = None) -> bytes:
@@ -241,7 +253,7 @@ def test_the_links_that_are_understood(
         ("https://github.com:8443/o/r", "login or a port"),
         ("https://127.0.0.1/o/r", "not a repository this can fetch from"),
         ("ftp://github.com/o/r", "not a web link"),
-        ("https://github.com/o", "owner and the repository"),
+        ("https://github.com/secretorg", "owner and the repository"),
         ("https://github.com/o/r/blob/main/data.csv", "one file"),
         ("https://gitlab.com/onlyone", "group and the project"),
         ("https://osf.io/preprints/psyarxiv/abcde", "address of a project"),
@@ -252,8 +264,11 @@ def test_the_links_that_are_understood(
     ],
 )
 def test_the_links_that_are_refused_say_why(text: str, message: str) -> None:
-    with pytest.raises(PackageError, match=message):
+    with pytest.raises(PackageError, match=message) as exc_info:
         parse_link(text)
+    assert exc_info.value.code == "refused_link"
+    if text.startswith("http"):
+        assert text not in str(exc_info.value)
 
 
 def test_what_is_a_link() -> None:
@@ -280,8 +295,9 @@ def test_what_is_a_link() -> None:
     ],
 )
 def test_a_hop_to_somewhere_that_is_not_a_repository_host_is_refused(url: str) -> None:
-    with pytest.raises(PackageError, match="not allowed to fetch from"):
+    with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
         remote._check_hop(url, "github")
+    assert exc_info.value.code == "refused_link"
 
 
 @pytest.mark.parametrize(
@@ -304,9 +320,10 @@ def test_a_hop_to_somewhere_that_is_not_a_repository_host_is_refused(url: str) -
 def test_a_name_that_resolves_to_a_private_address_is_refused(
     address: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(socket, "getaddrinfo", lookup({"rebind.example": address}))
-    with pytest.raises(PackageError, match="not allowed to fetch from"):
-        remote._check_hop("https://rebind.example/x", "github")
+    monkeypatch.setattr(socket, "getaddrinfo", lookup({"codeload.github.com": address}))
+    with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
+        remote._check_hop("https://codeload.github.com/o/r/zip/main", "github")
+    assert exc_info.value.code == "refused_link"
 
 
 def test_a_name_with_one_private_address_among_public_ones_is_refused(
@@ -319,19 +336,68 @@ def test_a_name_with_one_private_address_among_public_ones_is_refused(
         ]
 
     monkeypatch.setattr(socket, "getaddrinfo", mixed)
-    with pytest.raises(PackageError, match="not allowed"):
-        remote._check_hop("https://sneaky.example/x", "zenodo")
+    with pytest.raises(PackageError, match="not allowed") as exc_info:
+        remote._check_hop("https://zenodo.org/api/records/1/files-archive", "zenodo")
+    assert exc_info.value.code == "refused_link"
 
 
 def test_a_public_name_passes_and_a_proxy_decides_for_itself(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    remote._check_hop("https://codeload.github.com/o/r/zip/main", "github")
-    monkeypatch.setattr(socket, "getaddrinfo", lookup({"internal.example": "10.0.0.1"}))
+    assert remote._check_hop("https://codeload.github.com/o/r/zip/main", "github") == PUBLIC
+    monkeypatch.setattr(socket, "getaddrinfo", lookup({"codeload.github.com": "10.0.0.1"}))
     monkeypatch.setenv("HTTPS_PROXY", "http://proxy.example:3128")
-    remote._check_hop("https://internal.example/x", "github")  # the proxy's rules apply, not ours
-    with pytest.raises(PackageError):  # but a name that says it is local is never fetched
+    # under a proxy, DNS/IP checks are skipped for allowlisted hosts so the proxy decides
+    assert remote._check_hop("https://codeload.github.com/o/r/zip/main", "github") is None
+    # but a host outside the allowlist or a local name is still refused even with a proxy
+    with pytest.raises(PackageError) as exc_info:
+        remote._check_hop("https://internal.example/x", "github")
+    assert exc_info.value.code == "refused_link"
+    with pytest.raises(PackageError) as exc_info:
         remote._check_hop("https://localhost/x", "github")
+    assert exc_info.value.code == "refused_link"
+
+
+@pytest.mark.parametrize(
+    ("kind", "url"),
+    [
+        ("github", "https://github.com/o/r/archive/refs/heads/main.zip"),
+        ("github", "https://api.github.com/repos/o/r/zipball"),
+        ("github", "https://codeload.github.com/o/r/legacy.zip/refs/heads/main"),
+        ("github", "https://raw.githubusercontent.com/o/r/main/data.zip"),
+        ("github", "https://release-assets.githubusercontent.com/asset.tar.gz"),
+        ("github", "https://objects.githubusercontent.com/obj.zip"),
+        ("gitlab", "https://gitlab.com/api/v4/projects/g%2Fp/repository/archive.zip"),
+        ("osf", "https://osf.io/download/abc12/"),
+        ("osf", "https://files.osf.io/v1/resources/abc12/providers/osfstorage/?zip="),
+        ("osf", "https://files.de-1.osf.io/v1/resources/abc12/providers/osfstorage/?zip="),
+        ("zenodo", "https://zenodo.org/api/records/12345/files-archive"),
+        ("zenodo", "https://files.zenodo.org/records/12345/data.zip"),
+    ],
+)
+def test_per_kind_allowlist_accepts_permitted_hosts(kind: str, url: str) -> None:
+    assert remote._check_hop(url, kind) == PUBLIC
+
+
+@pytest.mark.parametrize(
+    ("kind", "url"),
+    [
+        ("github", "https://example.com/o/r.zip"),
+        ("github", "https://gitlab.com/g/p/archive.zip"),
+        ("github", "https://githubusercontent.com/o/r.zip"),  # bare apex, not subdomain
+        ("github", "https://evilgithub.com/o/r.zip"),
+        ("gitlab", "https://codeload.github.com/o/r/zip/main"),
+        ("gitlab", "https://sub.gitlab.com/archive.zip"),
+        ("osf", "https://evil-osf.io/zip"),
+        ("osf", "https://zenodo.org/api/records/1/files-archive"),
+        ("zenodo", "https://codeload.github.com/o/r/zip/main"),
+        ("zenodo", "https://evilzenodo.org/files-archive"),
+    ],
+)
+def test_per_kind_allowlist_refuses_cross_host_or_unknown_hosts(kind: str, url: str) -> None:
+    with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
+        remote._check_hop(url, kind)
+    assert exc_info.value.code == "refused_link"
 
 
 # -- the download -------------------------------------------------------------------------------
@@ -342,8 +408,8 @@ CODELOAD = "https://codeload.github.com/o/repo/legacy.zip/refs/heads/main"
 
 
 def _github_ok(router: respx.MockRouter, body: bytes | None = None) -> respx.Route:
-    router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-    return router.get(CODELOAD).respond(
+    _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+    return _pinned(router, CODELOAD).respond(
         200, content=body or _zip_bytes(), headers={"content-type": "application/zip"}
     )
 
@@ -363,8 +429,8 @@ def test_the_download_reports_the_share_it_knows_and_none_it_does_not(tmp_path: 
     body = _zip_bytes()
     seen: list[tuple[float, str]] = []
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200,
             content=body,
             headers={"content-type": "application/zip", "content-length": str(len(body))},
@@ -376,8 +442,8 @@ def test_the_download_reports_the_share_it_knows_and_none_it_does_not(tmp_path: 
     assert seen[-1] == (0.0, "Unpacking the archive")
     seen.clear()
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200, content=body, headers={"content-type": "application/zip", "content-length": "x"}
         )
         with open_link("https://github.com/o/repo", progress=lambda f, t: seen.append((f, t))):
@@ -406,8 +472,8 @@ def test_a_token_goes_to_the_hosts_own_api_only_and_not_at_all_on_a_shared_serve
     monkeypatch.setattr("metacheck.archives.github._TOKEN_CACHE", {})
     link = parse_link("https://github.com/o/repo")
     with respx.mock(assert_all_called=False) as router:
-        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        storage = router.get(CODELOAD).respond(200, content=_zip_bytes())
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        storage = _pinned(router, CODELOAD).respond(200, content=_zip_bytes())
         fetch_archive(link, tmp_path / "a")
         assert api.calls[0].request.headers["authorization"] == "token ghp_secret"
         assert "authorization" not in storage.calls[0].request.headers  # not beyond the API host
@@ -417,59 +483,70 @@ def test_a_token_goes_to_the_hosts_own_api_only_and_not_at_all_on_a_shared_serve
 
 def test_a_redirect_to_a_private_address_is_not_followed(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(
+        _pinned(router, GITHUB_API).respond(
             302, headers={"location": "https://169.254.169.254/latest/meta-data/"}
         )
         meta = router.get("https://169.254.169.254/latest/meta-data/").respond(200, text="secret")
-        with pytest.raises(PackageError, match="not allowed to fetch from"):
+        with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+        assert exc_info.value.code == "refused_link"
         assert not meta.called
 
 
 def test_a_redirect_to_a_name_that_resolves_privately_or_to_plain_http_is_not_followed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(socket, "getaddrinfo", lookup({"storage.rebind.example": "10.9.9.9"}))
+    monkeypatch.setattr(socket, "getaddrinfo", lookup({"codeload.github.com": "10.9.9.9"}))
     link = parse_link("https://github.com/o/repo")
-    for target in ("https://storage.rebind.example/zip", "http://codeload.github.com/o/repo"):
+    for target in (
+        "https://codeload.github.com/o/repo/zip/main",
+        "https://evil.example/zip",
+        "https://gitlab.com/g/p/archive.zip",
+        "http://codeload.github.com/o/repo",
+    ):
         with respx.mock(assert_all_called=False) as router:
-            router.get(GITHUB_API).respond(302, headers={"location": target})
+            _pinned(router, GITHUB_API).respond(302, headers={"location": target})
             followed = router.get(target).respond(200, content=_zip_bytes())
-            with pytest.raises(PackageError, match="not allowed to fetch from"):
+            with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
                 fetch_archive(link, tmp_path)
+            assert exc_info.value.code == "refused_link"
             assert not followed.called
 
 
 def test_a_redirect_loop_ends(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(302, headers={"location": GITHUB_API})
-        with pytest.raises(PackageError, match="in circles"):
+        _pinned(router, GITHUB_API).respond(302, headers={"location": GITHUB_API})
+        with pytest.raises(PackageError, match="in circles") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+        assert exc_info.value.code == "unreachable"
 
 
 @pytest.mark.parametrize(
-    ("status", "headers", "message"),
+    ("status", "headers", "message", "code"),
     [
-        (404, {}, r"GitHub did not find https://github\.com/o/repo"),
-        (410, {}, "did not find"),
-        (403, {"x-ratelimit-remaining": "0"}, "limit on requests is used up"),
-        (403, {}, "private, or needs a login"),
-        (401, {}, "private, or needs a login"),
-        (500, {}, r"did not answer well \(500\)"),
+        (404, {}, r"GitHub did not find the repository", "not_found"),
+        (410, {}, "did not find", "not_found"),
+        (403, {"x-ratelimit-remaining": "0"}, "limit on requests is used up", "host_limit"),
+        (429, {}, "limit on requests is used up", "host_limit"),
+        (403, {}, "private, or needs a login", "private"),
+        (401, {}, "private, or needs a login", "private"),
+        (500, {}, r"did not answer well \(500\)", "unreachable"),
     ],
 )
 def test_what_the_host_says_is_said_in_plain_words(
-    status: int, headers: dict[str, str], message: str, tmp_path: Path
+    status: int, headers: dict[str, str], message: str, code: str, tmp_path: Path
 ) -> None:
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(status, headers=headers)
-        with pytest.raises(PackageError, match=message):
+        _pinned(router, GITHUB_API).respond(status, headers=headers)
+        with pytest.raises(PackageError, match=message) as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert exc_info.value.code == code
+    assert "https://github.com/o/repo" not in str(exc_info.value)
 
 
 def test_a_busy_host_is_asked_again(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        route = router.get(GITHUB_API).mock(
+        route = _pinned(router, GITHUB_API).mock(
             side_effect=[
                 httpx.Response(503),
                 httpx.Response(429, headers={"retry-after": "1"}),
@@ -482,27 +559,97 @@ def test_a_busy_host_is_asked_again(tmp_path: Path) -> None:
 
 def test_a_host_that_cannot_be_reached_is_a_plain_message(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        route = router.get(GITHUB_API).mock(side_effect=httpx.ConnectError("no route"))
-        with pytest.raises(PackageError, match="Could not reach GitHub"):
+        route = _pinned(router, GITHUB_API).mock(side_effect=httpx.ConnectError("no route"))
+        with pytest.raises(PackageError, match="Could not reach GitHub") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+        assert exc_info.value.code == "unreachable"
         assert route.call_count == remote.TRIES
     assert not (tmp_path / "download.part").exists()
+
+
+V6 = "2606:50c0:8000::154"
+
+
+def test_an_address_that_cannot_be_connected_to_hands_on_to_the_next(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def both(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        return [
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", (V6, 443, 0, 0)),
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (PUBLIC, 443)),
+        ]
+
+    monkeypatch.setattr(socket, "getaddrinfo", both)
+    with respx.mock(assert_all_called=False) as router:
+        over_v6 = _pinned(router, GITHUB_API, V6).mock(side_effect=httpx.ConnectError("no route"))
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD, V6).mock(side_effect=httpx.ConnectTimeout("no answer"))
+        _pinned(router, CODELOAD).respond(
+            200, content=_zip_bytes(), headers={"content-type": "application/zip"}
+        )
+        saved = fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert saved.is_file() and over_v6.call_count == 1  # one attempt, two addresses
+
+
+def test_a_name_that_does_not_resolve_is_looked_up_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    answers = lookup({})
+    calls: list[str] = []
+
+    def flaky(host: str, *args: Any, **kwargs: Any) -> list[tuple[Any, ...]]:
+        calls.append(host)
+        if len(calls) == 1:
+            raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
+        return answers(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", flaky)
+    with respx.mock(assert_all_called=False) as router:
+        _github_ok(router)
+        saved = fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert saved.is_file() and calls[:2] == ["api.github.com", "api.github.com"]
+
+    def down(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        calls.append("down")
+        raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
+
+    calls.clear()
+    monkeypatch.setattr(socket, "getaddrinfo", down)
+    with pytest.raises(PackageError, match="Could not reach GitHub") as exc_info:
+        fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert exc_info.value.code == "unreachable" and len(calls) == remote.TRIES
+
+
+def test_the_pinned_connection_trusts_the_certificates_the_environment_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # like the shared client, which reads SSL_CERT_FILE because it trusts the environment
+    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "no-such-bundle.pem"))
+    with pytest.raises(OSError):
+        remote._pinned_client()
+    monkeypatch.delenv("SSL_CERT_FILE")
+    monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+    remote._pinned_client().close()
 
 
 def test_a_web_page_or_a_file_that_is_no_archive_is_not_taken_for_one(tmp_path: Path) -> None:
     link = parse_link("https://github.com/o/repo")
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(
+        _pinned(router, GITHUB_API).respond(
             200,
             content=b"<html>Sign in</html>",
             headers={"content-type": "text/html; charset=utf-8"},
         )
-        with pytest.raises(PackageError, match="a web page, not an archive"):
+        with pytest.raises(PackageError, match="a web page, not an archive") as exc_info:
             fetch_archive(link, tmp_path)
+        assert exc_info.value.code == "not_archive"
+        assert link.url not in str(exc_info.value)
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(200, content=b"just some text " * 100)
-        with pytest.raises(PackageError, match="did not give an archive"):
+        _pinned(router, GITHUB_API).respond(200, content=b"just some text " * 100)
+        with pytest.raises(PackageError, match="did not give an archive") as exc_info:
             fetch_archive(link, tmp_path)
+        assert exc_info.value.code == "not_archive"
+        assert link.url not in str(exc_info.value)
     assert list(tmp_path.iterdir()) == []
 
 
@@ -514,23 +661,26 @@ def test_a_download_is_stopped_at_its_limit_whatever_the_host_announces(tmp_path
         yield from (big[i : i + 50_000] for i in range(0, len(big), 50_000))
 
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(200, content=unannounced())  # no length is announced
-        with pytest.raises(PackageError, match="bigger than the 98 KB"):
+        _pinned(router, GITHUB_API).respond(200, content=unannounced())  # no length is announced
+        with pytest.raises(PackageError, match="bigger than the 98 KB") as exc_info:
             fetch_archive(link, tmp_path, max_bytes=100_000)
+        assert exc_info.value.code == "too_large"
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(
+        _pinned(router, GITHUB_API).respond(
             200, content=b"PK\x03\x04", headers={"content-length": str(10**12)}
         )  # a length is announced, and it is refused before anything is read
-        with pytest.raises(PackageError, match="more than the 98 KB"):
+        with pytest.raises(PackageError, match="more than the 98 KB") as exc_info:
             fetch_archive(link, tmp_path, max_bytes=100_000)
+        assert exc_info.value.code == "too_large"
     assert list(tmp_path.iterdir()) == []  # no part of it is left
 
 
 def test_a_download_that_takes_too_long_is_stopped(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(200, content=_zip_bytes())
-        with pytest.raises(PackageError, match="took too long"):
+        _pinned(router, GITHUB_API).respond(200, content=_zip_bytes())
+        with pytest.raises(PackageError, match="took too long") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=-1.0)
+        assert exc_info.value.code == "unreachable"
     assert list(tmp_path.iterdir()) == []
 
 
@@ -543,9 +693,281 @@ def test_each_host_is_asked_at_its_own_address(tmp_path: Path) -> None:
     }
     for link, url in wanted.items():
         with respx.mock(assert_all_called=False) as router:
-            route = router.get(url).respond(200, content=_zip_bytes())
+            route = _pinned(router, url).respond(200, content=_zip_bytes())
             saved = fetch_archive(parse_link(link), tmp_path / link.rsplit("/", 1)[-1][:6])
             assert route.called and saved.suffix == ".zip"
+
+
+# -- pinned IP connections ------------------------------------------------------------------------
+
+
+def test_unproxied_fetch_resolves_dns_once_per_hop_and_pins_ip_with_host_and_sni(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    resolved: list[str] = []
+    table = {"api.github.com": "140.82.112.6", "codeload.github.com": "2606:50c0:8000::154"}
+
+    def counting_lookup(host: str, port: Any, *args: Any, **kwargs: Any) -> list[tuple[Any, ...]]:
+        resolved.append(host)
+        ip = table[host]
+        family = socket.AF_INET6 if ":" in ip else socket.AF_INET
+        return [(family, socket.SOCK_STREAM, 6, "", (ip, 443))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", counting_lookup)
+    with respx.mock(assert_all_called=False) as router:
+        api = _pinned(router, GITHUB_API, ip="140.82.112.6").respond(
+            302, headers={"location": CODELOAD}
+        )
+        cdn = _pinned(router, CODELOAD, ip="2606:50c0:8000::154").respond(
+            200, content=_zip_bytes(), headers={"content-type": "application/zip"}
+        )
+        fetched = fetch_archive_info(parse_link("https://github.com/o/repo"), tmp_path)
+
+    assert resolved == ["api.github.com", "codeload.github.com"]
+    api_req = api.calls[0].request
+    assert api_req.url.host == "140.82.112.6"
+    assert api_req.headers["host"] == "api.github.com"
+    assert api_req.extensions["sni_hostname"] == "api.github.com"
+    cdn_req = cdn.calls[0].request
+    assert cdn_req.url.host == "2606:50c0:8000::154"
+    assert cdn_req.headers["host"] == "codeload.github.com"
+    assert cdn_req.extensions["sni_hostname"] == "codeload.github.com"
+    assert fetched.ref == "main"
+    assert fetched.truncated_files is None
+
+
+@pytest.mark.parametrize("proxy_var", ["HTTPS_PROXY", "ALL_PROXY"])
+def test_proxied_fetch_skips_pinning_and_uses_hostname_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, proxy_var: str
+) -> None:
+    def no_dns(*_args: Any, **_kwargs: Any) -> None:
+        raise AssertionError("DNS should not be resolved locally when a proxy is configured")
+
+    monkeypatch.setattr(socket, "getaddrinfo", no_dns)
+    monkeypatch.setenv(proxy_var, "http://proxy.example:3128")
+    http.close_client()
+    with respx.mock(assert_all_called=False) as router:
+        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
+        cdn = router.get(CODELOAD).respond(200, content=_zip_bytes())
+        saved = fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert saved.suffix == ".zip"
+    assert api.calls[0].request.url.host == "api.github.com"
+    assert "sni_hostname" not in api.calls[0].request.extensions
+    assert cdn.calls[0].request.url.host == "codeload.github.com"
+
+
+# -- Zenodo per-file fallback ---------------------------------------------------------------------
+
+
+def test_zenodo_403_falls_back_to_per_file_listing_and_zips(tmp_path: Path) -> None:
+    archive_url = "https://zenodo.org/api/records/7655195/files-archive"
+    files_url = "https://zenodo.org/api/records/7655195/files"
+    f1 = "https://zenodo.org/api/records/7655195/files/README.md/content"
+    f2 = "https://zenodo.org/api/records/7655195/files/data/results.csv/content"
+    listing = {
+        "enabled": True,
+        "entries": [
+            {"key": "README.md", "size": 10, "links": {"content": f1}},
+            {"key": "data/results.csv", "size": 14, "links": {"content": f2}},
+        ],
+    }
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json=listing)
+        _pinned(router, f1).respond(200, content=b"# Study\n\n")
+        _pinned(router, f2).respond(200, content=b"id,val\n1,2\n")
+        fetched = fetch_archive_info(parse_link("https://zenodo.org/records/7655195"), tmp_path)
+
+    assert fetched.path.name == "zenodo-7655195.zip"
+    assert fetched.truncated_files is None
+    assert fetched.size == fetched.path.stat().st_size
+    with zipfile.ZipFile(fetched.path) as zf:
+        assert sorted(zf.namelist()) == ["README.md", "data/results.csv"]
+        assert zf.read("README.md") == b"# Study\n\n"
+        assert zf.read("data/results.csv") == b"id,val\n1,2\n"
+
+
+def test_zenodo_fallback_lost_connection_or_foreign_file_link_is_a_plain_refusal(
+    tmp_path: Path,
+) -> None:
+    archive_url = "https://zenodo.org/api/records/7655195/files-archive"
+    files_url = "https://zenodo.org/api/records/7655195/files"
+    f1 = "https://zenodo.org/api/records/7655195/files/README.md/content"
+
+    class Broken(httpx.SyncByteStream):
+        def __iter__(self) -> Iterator[bytes]:
+            yield b"# Stu"
+            raise httpx.ReadError("connection lost")
+
+    listing = {"entries": [{"key": "README.md", "size": 10, "links": {"content": f1}}]}
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json=listing)
+        _pinned(router, f1).mock(return_value=httpx.Response(200, stream=Broken()))
+        with pytest.raises(PackageError, match="Could not reach Zenodo") as exc_info:
+            fetch_archive_info(parse_link("https://zenodo.org/records/7655195"), tmp_path)
+    assert exc_info.value.code == "unreachable"
+    assert list(tmp_path.iterdir()) == []
+
+    foreign = {"entries": [{"key": "a.csv", "links": {"content": "https://example.com/a.csv"}}]}
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json=foreign)
+        elsewhere = router.get("https://example.com/a.csv").respond(200, content=b"a\n")
+        with pytest.raises(PackageError, match="not allowed to fetch from") as exc_info:
+            fetch_archive_info(parse_link("https://zenodo.org/records/7655195"), tmp_path)
+    assert exc_info.value.code == "refused_link" and not elsewhere.called
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_zenodo_403_falls_back_to_record_endpoint_when_files_404s(tmp_path: Path) -> None:
+    archive_url = "https://zenodo.org/api/records/1209198/files-archive"
+    files_url = "https://zenodo.org/api/records/1209198/files"
+    record_url = "https://zenodo.org/api/records/1209198"
+    f1 = "https://zenodo.org/api/records/1209198/files/notes.txt/content"
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(404)
+        _pinned(router, record_url).respond(
+            200,
+            json={"files": [{"key": "notes.txt", "size": 5, "links": {"self": f1}}]},
+        )
+        _pinned(router, f1).respond(200, content=b"hello")
+        fetched = fetch_archive_info(parse_link("https://zenodo.org/records/1209198"), tmp_path)
+
+    with zipfile.ZipFile(fetched.path) as zf:
+        assert zf.namelist() == ["notes.txt"]
+        assert zf.read("notes.txt") == b"hello"
+
+
+def test_zenodo_fallback_caps_at_50_files_and_sets_truncated_flag(tmp_path: Path) -> None:
+    archive_url = "https://zenodo.org/api/records/999/files-archive"
+    files_url = "https://zenodo.org/api/records/999/files"
+    entries = [
+        {
+            "key": f"file_{i:03d}.txt",
+            "size": 4,
+            "links": {
+                "content": f"https://zenodo.org/api/records/999/files/file_{i:03d}.txt/content"
+            },
+        }
+        for i in range(ZENODO_MAX_FILES + 5)
+    ]
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json={"entries": entries})
+        for i in range(ZENODO_MAX_FILES):
+            _pinned(router, entries[i]["links"]["content"]).respond(
+                200, content=f"f{i:03d}".encode()
+            )
+        # files beyond 50 must not be fetched
+        extra = _pinned(router, entries[ZENODO_MAX_FILES]["links"]["content"]).respond(
+            200, content=b"never"
+        )
+        fetched = fetch_archive_info(parse_link("https://zenodo.org/records/999"), tmp_path)
+
+    assert not extra.called
+    assert fetched.truncated_files == ZENODO_MAX_FILES
+    with zipfile.ZipFile(fetched.path) as zf:
+        assert len(zf.namelist()) == ZENODO_MAX_FILES
+        assert zf.namelist()[0] == "file_000.txt"
+        assert zf.namelist()[-1] == f"file_{ZENODO_MAX_FILES - 1:03d}.txt"
+
+
+def test_zenodo_fallback_enforces_max_bytes_announced_and_streamed(tmp_path: Path) -> None:
+    archive_url = "https://zenodo.org/api/records/888/files-archive"
+    files_url = "https://zenodo.org/api/records/888/files"
+    f1 = "https://zenodo.org/api/records/888/files/a.bin/content"
+    f2 = "https://zenodo.org/api/records/888/files/b.bin/content"
+
+    # announced total > max_bytes fails before downloading any file
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(
+            200,
+            json={
+                "entries": [
+                    {"key": "a.bin", "size": 600, "links": {"content": f1}},
+                    {"key": "b.bin", "size": 600, "links": {"content": f2}},
+                ]
+            },
+        )
+        route_f1 = _pinned(router, f1).respond(200, content=b"x" * 600)
+        with pytest.raises(PackageError, match="more than") as exc_info:
+            fetch_archive_info(
+                parse_link("https://zenodo.org/records/888"), tmp_path, max_bytes=1000
+            )
+        assert exc_info.value.code == "too_large"
+        assert not route_f1.called
+
+    # streamed total > max_bytes when sizes and content-length are omitted
+    def _chunks(data: bytes) -> Iterator[bytes]:
+        yield data[:300]
+        yield data[300:]
+
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(
+            200,
+            json={
+                "entries": [
+                    {"key": "a.bin", "links": {"content": f1}},
+                    {"key": "b.bin", "links": {"content": f2}},
+                ]
+            },
+        )
+        _pinned(router, f1).respond(200, content=_chunks(b"a" * 600))
+        _pinned(router, f2).respond(200, content=_chunks(b"b" * 600))
+        with pytest.raises(PackageError, match="bigger than") as exc_info:
+            fetch_archive_info(
+                parse_link("https://zenodo.org/records/888"), tmp_path, max_bytes=1000
+            )
+        assert exc_info.value.code == "too_large"
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_zenodo_403_respects_rate_limit_and_truly_private_records(tmp_path: Path) -> None:
+    archive_url = "https://zenodo.org/api/records/777/files-archive"
+    files_url = "https://zenodo.org/api/records/777/files"
+
+    # rate-limited 403 -> host_limit without calling /files
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403, headers={"x-ratelimit-remaining": "0"})
+        files_route = _pinned(router, files_url).respond(200, json={"entries": []})
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive_info(parse_link("https://zenodo.org/records/777"), tmp_path)
+        assert exc_info.value.code == "host_limit"
+        assert not files_route.called
+
+    # private record -> /files also 403 -> private
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(403)
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive_info(parse_link("https://zenodo.org/records/777"), tmp_path)
+        assert exc_info.value.code == "private"
+
+    # restricted record payload -> private
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json={"enabled": False, "entries": []})
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive_info(parse_link("https://zenodo.org/records/777"), tmp_path)
+        assert exc_info.value.code == "private"
+
+
+def test_package_error_codes_cover_all_eight_classifications() -> None:
+    expected = {
+        "not_found",
+        "private",
+        "too_large",
+        "not_archive",
+        "host_limit",
+        "unreachable",
+        "refused_link",
+        "unpack_limit",
+    }
+    assert set(PACKAGE_ERROR_CODES) == expected
 
 
 # -- through the checks --------------------------------------------------------------------------
@@ -560,8 +982,9 @@ def test_check_package_takes_a_link_and_the_report_names_the_link(tmp_path: Path
 
 
 def test_an_offline_run_does_not_download(tmp_path: Path) -> None:
-    with pytest.raises(PackageError, match="offline"):
+    with pytest.raises(PackageError, match="offline") as exc_info:
         check_package("https://github.com/o/repo", offline=True)
+    assert exc_info.value.code == "refused_link"
 
 
 def test_a_zip_bomb_behind_a_link_is_refused_like_one_that_was_uploaded(
@@ -573,5 +996,66 @@ def test_a_zip_bomb_behind_a_link_is_refused_like_one_that_was_uploaded(
     bomb = _zip_bytes({"repo-abc/zeros.bin": "\0" * (20 * 1024 * 1024)})
     with respx.mock(assert_all_called=False) as router:
         _github_ok(router, bomb)
-        with pytest.raises(PackageError, match="zip bomb"), open_link("https://github.com/o/repo"):
+        with (
+            pytest.raises(PackageError, match="zip bomb") as exc_info,
+            open_link("https://github.com/o/repo"),
+        ):
             pass
+    assert exc_info.value.code == "unpack_limit"
+
+
+# -- live network tests (skipped by default in CI via -m "not network") ---------------------------
+
+
+@pytest.mark.network
+@pytest.mark.parametrize(
+    "url",
+    [
+        # every link form parse_link accepts, on small public repositories
+        "https://github.com/octocat/Hello-World",
+        "https://github.com/octocat/Hello-World/tree/master",
+        "https://github.com/octocat/Hello-World/commit/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+        "https://github.com/sindresorhus/slugify/releases/tag/v4.0.1",
+        "https://github.com/octocat/Hello-World/archive/refs/heads/master.zip",
+        # a release asset and a raw file: both are redirected to *.githubusercontent.com
+        "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-windows_amd64.zip",
+        "https://github.com/scienceverse/metacheck/raw/5cdb9d3159d505da4b681f140b36a22a7093204b/tests/testthat/fixtures/demo/folder/Archive.zip",
+        "https://gitlab.com/gitlab-org/gitlab-test",
+        "https://gitlab.com/gitlab-org/gitlab-test/-/tree/master",
+        "https://gitlab.com/gitlab-org/security-products/tests/express-fork",  # a subgroup
+        "https://gitlab.com/gitlab-org/gitlab-test/-/archive/master/gitlab-test-master.zip",
+        "https://osf.io/629bx/",
+        "https://zenodo.org/records/17754445",
+        "https://zenodo.org/record/17754445",
+        "https://doi.org/10.5281/zenodo.17754445",
+        "10.5281/zenodo.17754445",
+        "https://zenodo.org/records/17754445/files/ResearchBox_4377.zip",
+    ],
+)
+def test_live_links_pass_allowlist_and_download(
+    url: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # restore real DNS for live network tests
+    monkeypatch.undo()
+    fetched = fetch_archive_info(
+        parse_link(url), tmp_path, max_bytes=50 * 1024 * 1024, timeout=120.0, credentials=False
+    )
+    assert fetched.path.is_file() and fetched.size > 0
+
+
+@pytest.mark.network
+def test_live_zenodo_record_is_fetched_file_by_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Zenodo answers files-archive with 403: the record's files come one by one, as a zip
+    monkeypatch.undo()
+    fetched = fetch_archive_info(
+        parse_link("https://zenodo.org/records/17754445"),
+        tmp_path,
+        max_bytes=50 * 1024 * 1024,
+        timeout=120.0,
+        credentials=False,
+    )
+    assert fetched.truncated_files is None
+    with zipfile.ZipFile(fetched.path) as zf:
+        assert zf.namelist() == ["ResearchBox_4377.zip"]

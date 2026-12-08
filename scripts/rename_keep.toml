@@ -249,7 +249,7 @@ why = "old option names, still accepted as aliases; removed with the alias"
 action = "keep"
 files = "tests/*.py"
 match = 'logger="pytacheck(\.api)?"'
-count = 3
+count = 4
 why = "old logger names still receive records; emitters flip at the alias sunset"
 
 # --- the command name

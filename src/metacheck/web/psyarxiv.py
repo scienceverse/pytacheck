@@ -133,7 +133,8 @@ def _download(http: Any, address: str, dest: Path) -> None:
     """Save *address* as *dest*, at most 50 MB, and only if it is a PDF.
 
     A redirect is followed (the OSF hands a file on to its storage), but only to https
-    addresses of public hosts, as for a repository link (``datapackage._remote``).
+    addresses of public hosts, as for a repository link (``datapackage._remote``), without
+    its host allowlist: the API's address is a setting and the storage's is the OSF's choice.
     """
     import httpx
 
@@ -144,7 +145,7 @@ def _download(http: Any, address: str, dest: Path) -> None:
     try:
         for _hop in range(MAX_REDIRECTS + 1):
             try:
-                _check_hop(url, "psyarxiv")
+                _check_hop(url, "psyarxiv", allowlist=False)
             except PackageError as exc:
                 raise PsyArxivError(
                     "PsyArXiv sent the file from an address that is not allowed."

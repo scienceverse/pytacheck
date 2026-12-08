@@ -102,6 +102,7 @@ ENV_VARS: dict[str, EnvVar] = {
     "PACKAGE_MAX_FILES": EnvVar(("METACHECK_PACKAGE_MAX_FILES",)),
     "PACKAGE_MAX_RATIO": EnvVar(("METACHECK_PACKAGE_MAX_RATIO",)),
     "PACKAGE_MAX_DEPTH": EnvVar(("METACHECK_PACKAGE_MAX_DEPTH",)),
+    "PACKAGE_LINKS": EnvVar(("METACHECK_PACKAGE_LINKS",)),
     # data_check's local concept classifier: new, so no old names
     "CONCEPTS": EnvVar(("METACHECK_CONCEPTS",)),
     "CONCEPT_MODEL": EnvVar(("METACHECK_CONCEPT_MODEL",)),

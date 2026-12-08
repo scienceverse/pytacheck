@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import asyncio
 import dataclasses
 import io
 import logging
 import socket
 import tempfile
+import threading
+import time
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+import httpx
 import pytest
 
 pytest.importorskip("fastapi")
@@ -21,7 +26,7 @@ from fastapi.testclient import TestClient
 from metacheck import http
 from metacheck.api.app import create_app
 from metacheck.app import package as hosted_package
-from metacheck.datapackage import PackageError
+from metacheck.datapackage import ZENODO_MAX_FILES, PackageError
 
 KEY = "k" * 32
 PUBLIC = "140.82.112.3"
@@ -44,6 +49,13 @@ def zip_bytes(members: dict[str, str] = PACKAGE) -> bytes:
 
 def upload(data: bytes, name: str = "study.zip") -> dict[str, Any]:
     return {"file": (name, data, "application/zip")}
+
+
+def _pinned(router: respx.MockRouter, url: str, ip: str = PUBLIC) -> respx.Route:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    pinned_host = f"[{ip}]" if ":" in ip else ip
+    return router.get(parts._replace(netloc=pinned_host).geturl(), headers__contains={"host": host})
 
 
 @pytest.fixture(autouse=True)
@@ -159,7 +171,11 @@ def test_a_link_to_a_host_that_is_not_allowed_is_refused(client: TestClient, tex
     with respx.mock(assert_all_called=False, assert_all_mocked=True) as router:
         r = client.post("/package/check", data={"link": text})
     assert r.status_code == 400
-    assert isinstance(r.json()["error"], str) and r.json()["error"]
+    body = r.json()
+    assert isinstance(body["error"], str) and body["error"]
+    assert body["code"] == "refused_link"
+    if text.startswith("http"):
+        assert text not in body["error"]
     assert router.calls.call_count == 0  # refused before anything is fetched
 
 
@@ -167,8 +183,8 @@ def test_a_link_to_a_repository_is_fetched_and_checked(
     client: TestClient, scratch: Path, hermetic_link: None
 ) -> None:
     with respx.mock(assert_all_called=False) as router:
-        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200, content=zip_bytes(), headers={"content-type": "application/zip"}
         )
         r = client.post("/package/check", data={"link": "https://github.com/o/repo"})
@@ -220,7 +236,7 @@ def test_a_request_with_both_says_so(client: TestClient) -> None:
         data={"link": "https://github.com/o/repo"},
     )
     assert r.status_code == 400
-    assert r.json() == {"error": "Give a file or a link, not both."}
+    assert r.json() == {"error": "Give a file or a link, not both.", "code": "invalid_request"}
 
 
 def test_a_request_with_neither_says_so(client: TestClient) -> None:
@@ -272,12 +288,15 @@ def test_a_package_error_is_400_with_its_message(
     client: TestClient, scratch: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(target: Any, **kwargs: Any) -> None:
-        raise PackageError("The archive holds more than 20,000 files")
+        raise PackageError("The archive holds more than 20,000 files", code="unpack_limit")
 
     monkeypatch.setattr("metacheck.datapackage.check_package", refuse)
     r = client.post("/package/check", files=upload(zip_bytes()))
     assert r.status_code == 400
-    assert r.json() == {"error": "The archive holds more than 20,000 files"}
+    assert r.json() == {
+        "error": "The archive holds more than 20,000 files",
+        "code": "unpack_limit",
+    }
     assert list(scratch.iterdir()) == []
 
 
@@ -291,18 +310,22 @@ def test_a_long_package_error_is_cut_to_300_characters(
     r = client.post("/package/check", files=upload(zip_bytes()))
     assert r.status_code == 400
     assert len(r.json()["error"]) == 300
+    assert r.json()["code"]
 
 
 def test_a_package_error_that_names_the_upload_folder_gives_a_fixed_message(
     client: TestClient, scratch: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def refuse(target: Any, **kwargs: Any) -> None:
-        raise PackageError(f"No folder or archive found at {target}")
+        raise PackageError(f"No folder or archive found at {target}", code="not_found")
 
     monkeypatch.setattr("metacheck.datapackage.check_package", refuse)
     r = client.post("/package/check", files=upload(zip_bytes()))
     assert r.status_code == 400
-    assert r.json() == {"error": "The archive could not be opened as a data package."}
+    assert r.json() == {
+        "error": "The archive could not be opened as a data package.",
+        "code": "not_found",
+    }
     assert str(scratch) not in r.text
     assert list(scratch.iterdir()) == []
 
@@ -356,3 +379,395 @@ def test_the_report_is_empty_when_it_cannot_be_rendered(
     assert r.status_code == 200
     assert r.json()["report_html"] == ""
     assert {row["check"] for row in r.json()["checks"]} >= CHECKS
+
+
+# -- METACHECK_PACKAGE_LINKS=off -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("value", ["off", "OFF", "false", "0", "no"])
+def test_package_links_off_refuses_links_on_check_but_allows_uploads(
+    monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
+    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    monkeypatch.setenv("METACHECK_PACKAGE_LINKS", value)
+    c = TestClient(create_app())
+    secret_link = "https://github.com/secret-org/secret-repo"
+    with respx.mock(assert_all_called=False, assert_all_mocked=True) as router:
+        r = c.post("/package/check", data={"link": secret_link})
+        r_engine = c.post("/package/check", data={"link": secret_link, "engine": "r"})
+    assert router.calls.call_count == 0
+    for resp in (r, r_engine):
+        assert resp.status_code == 400
+        body = resp.json()
+        assert body["code"] == "refused_link"
+        assert secret_link not in body["error"]
+    # archive uploads still succeed
+    up = c.post("/package/check", files=upload(zip_bytes()))
+    assert up.status_code == 200
+    assert up.json()["name"] == "study"
+
+
+# -- POST /package/fetch -------------------------------------------------------------------------
+
+
+def test_package_fetch_returns_archive_bytes_and_source_headers(
+    client: TestClient, scratch: Path, hermetic_link: None
+) -> None:
+    payload = zip_bytes()
+    with respx.mock(assert_all_called=False) as router:
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
+            200, content=payload, headers={"content-type": "application/zip"}
+        )
+        r = client.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+    assert r.status_code == 200, r.text
+    assert r.content == payload
+    assert r.headers["content-type"] == "application/zip"
+    assert r.headers["x-package-name"] == "repo"
+    assert r.headers["x-package-host"] == "github"
+    assert r.headers["x-package-canonical-link"] == "https://github.com/o/repo"
+    assert r.headers["x-package-ref"] == "main"
+    assert r.headers["x-package-size"] == str(len(payload))
+    assert r.headers["x-package-filename"] == "repo.zip"
+    assert "x-package-truncated-files" not in r.headers
+    assert "authorization" not in api.calls[0].request.headers
+    assert list(scratch.iterdir()) == []
+
+
+def test_package_fetch_reports_explicit_ref_and_omits_ref_when_unknown(
+    client: TestClient, hermetic_link: None
+) -> None:
+    payload = zip_bytes()
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://api.github.com/repos/o/repo/zipball/v2.0").respond(
+            200, content=payload
+        )
+        r_gh = client.post("/package/fetch", data={"link": "https://github.com/o/repo/tree/v2.0"})
+    assert r_gh.status_code == 200
+    assert r_gh.headers["x-package-ref"] == "v2.0"
+
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(
+            router, "https://files.osf.io/v1/resources/abc12/providers/osfstorage/?zip="
+        ).respond(200, content=payload)
+        r_osf = client.post("/package/fetch", data={"link": "https://osf.io/abc12/"})
+    assert r_osf.status_code == 200
+    assert r_osf.headers["x-package-host"] == "osf"
+    assert r_osf.headers["x-package-canonical-link"] == "https://osf.io/abc12"
+    assert "x-package-ref" not in r_osf.headers
+
+
+def test_package_fetch_zenodo_fallback_sets_truncated_header(
+    client: TestClient, scratch: Path, hermetic_link: None
+) -> None:
+    archive_url = "https://zenodo.org/api/records/555/files-archive"
+    files_url = "https://zenodo.org/api/records/555/files"
+    entries = [
+        {
+            "key": f"f{i:02d}.txt",
+            "size": 3,
+            "links": {"content": f"https://zenodo.org/api/records/555/files/f{i:02d}.txt/content"},
+        }
+        for i in range(ZENODO_MAX_FILES + 3)
+    ]
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, archive_url).respond(403)
+        _pinned(router, files_url).respond(200, json={"entries": entries})
+        for i in range(ZENODO_MAX_FILES):
+            _pinned(router, entries[i]["links"]["content"]).respond(200, content=b"abc")
+        r = client.post("/package/fetch", data={"link": "https://zenodo.org/records/555"})
+    assert r.status_code == 200, r.text
+    assert r.headers["x-package-host"] == "zenodo"
+    assert r.headers["x-package-canonical-link"] == "https://zenodo.org/records/555"
+    assert r.headers["x-package-filename"] == "zenodo-555.zip"
+    assert r.headers["x-package-truncated-files"] == str(ZENODO_MAX_FILES)
+    with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+        assert len(zf.namelist()) == ZENODO_MAX_FILES
+    assert list(scratch.iterdir()) == []
+
+
+def test_package_fetch_scratch_is_removed_when_the_body_is_never_sent(tmp_path: Path) -> None:
+    import asyncio
+
+    from starlette.requests import ClientDisconnect
+
+    from metacheck.api import app as app_module
+
+    folder = tmp_path / "pytacheck-fetch-x"
+    folder.mkdir()
+    archive = folder / "repo.zip"
+    archive.write_bytes(zip_bytes())
+    response = app_module._ScratchFileResponse(
+        archive, str(folder), media_type="application/zip", headers={}
+    )
+
+    async def receive() -> dict[str, Any]:
+        return {"type": "http.disconnect"}
+
+    async def send(message: dict[str, Any]) -> None:
+        raise OSError("the client is gone")  # before the first byte of the body
+
+    scope = {"type": "http", "method": "POST", "asgi": {"version": "3.0", "spec_version": "2.4"}}
+    with pytest.raises((OSError, ClientDisconnect)):  # Starlette may say it in its own words
+        asyncio.run(response(scope, receive, send))
+    assert not folder.exists()
+
+
+def test_package_fetch_never_unpacks_the_archive(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    import metacheck.datapackage._open as open_mod
+
+    def forbid_unpack(*_args: Any, **_kwargs: Any) -> None:
+        raise AssertionError("/package/fetch must never unpack archives")
+
+    monkeypatch.setattr(open_mod, "unpack_package", forbid_unpack)
+    monkeypatch.setattr(open_mod, "open_package", forbid_unpack)
+    # a zip bomb still downloads cleanly through /package/fetch without unpacking
+    bomb = zip_bytes({"repo/zeros.bin": "\0" * (20 * 1024 * 1024)})
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(200, content=bomb)
+        r = client.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+    assert r.status_code == 200
+    assert r.content == bomb
+
+
+def test_package_fetch_requires_auth_and_works_when_package_links_off(
+    monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    monkeypatch.setenv("PYTACHECK_API_KEY", KEY)
+    monkeypatch.setenv("METACHECK_PACKAGE_LINKS", "off")
+    c = TestClient(create_app())
+    assert c.post("/package/fetch", data={"link": "https://github.com/o/repo"}).status_code == 401
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(200, content=zip_bytes())
+        r = c.post(
+            "/package/fetch",
+            data={"link": "https://github.com/o/repo"},
+            headers={"Authorization": f"Bearer {KEY}"},
+        )
+    assert r.status_code == 200
+
+
+def test_package_fetch_honors_max_checks_semaphore(
+    monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
+    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    monkeypatch.setenv("PYTACHECK_API_MAX_CHECKS", "1")
+    app = create_app()
+    assert app.state.max_checks == 1
+
+    import metacheck.datapackage._remote as remote
+
+    active = 0
+    peak = 0
+    lock = threading.Lock()
+    real_fetch = remote.fetch_archive_info
+
+    def tracked(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        time.sleep(0.15)
+        try:
+            return real_fetch(*args, **kwargs)
+        finally:
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(remote, "fetch_archive_info", tracked)
+    payload = zip_bytes()
+    results: list[int] = []
+    with respx.mock(assert_all_called=False) as router, TestClient(app) as c:
+        _pinned(router, GITHUB_API).respond(200, content=payload)
+
+        def call() -> None:
+            r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+            results.append(r.status_code)
+
+        t1, t2 = threading.Thread(target=call), threading.Thread(target=call)
+        t1.start()
+        t2.start()
+        t1.join()
+        t2.join()
+    assert results == [200, 200]
+    assert peak == 1
+
+
+def test_package_fetch_stops_on_client_disconnect(
+    scratch: Path, monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
+    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    app = create_app()
+
+    started = threading.Event()
+    interrupted = threading.Event()
+
+    def slow_stream() -> Iterator[bytes]:
+        started.set()
+        try:
+            for _ in range(40):
+                yield b"PK\x03\x04" + b"\0" * 1024
+                time.sleep(0.1)
+        finally:
+            interrupted.set()
+
+    async def run_asgi() -> tuple[int | None, bytes]:
+        body = b"link=https%3A%2F%2Fgithub.com%2Fo%2Frepo"
+        sent_body = False
+        disconnect = asyncio.Event()
+
+        async def receive() -> dict[str, Any]:
+            nonlocal sent_body
+            if not sent_body:
+                sent_body = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            await disconnect.wait()
+            return {"type": "http.disconnect"}
+
+        status_seen: int | None = None
+        chunks = bytearray()
+
+        async def send(msg: dict[str, Any]) -> None:
+            nonlocal status_seen
+            if msg["type"] == "http.response.start":
+                status_seen = msg["status"]
+            elif msg["type"] == "http.response.body":
+                chunks.extend(msg.get("body", b""))
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": "/package/fetch",
+            "raw_path": b"/package/fetch",
+            "query_string": b"",
+            "headers": [
+                (b"content-type", b"application/x-www-form-urlencoded"),
+                (b"content-length", str(len(body)).encode()),
+            ],
+            "client": ("127.0.0.1", 12345),
+            "server": ("testserver", 80),
+        }
+
+        async def trigger_disconnect() -> None:
+            while not started.is_set():
+                await asyncio.sleep(0.05)
+            disconnect.set()
+
+        with respx.mock(assert_all_called=False) as router:
+            _pinned(router, GITHUB_API).respond(200, content=slow_stream())
+            task = asyncio.create_task(app(scope, receive, send))
+            trig = asyncio.create_task(trigger_disconnect())
+            await asyncio.wait_for(task, timeout=5.0)
+            await trig
+        return status_seen, bytes(chunks)
+
+    status, _raw = asyncio.run(run_asgi())
+    assert status == 503
+    assert interrupted.is_set()
+    assert list(scratch.iterdir()) == []
+
+
+# -- classified 400 error codes and no link.url leak across both routes --------------------------
+
+
+@pytest.mark.parametrize("route", ["/package/fetch", "/package/check"])
+@pytest.mark.parametrize(
+    ("scenario", "expected_code"),
+    [
+        ("not_found", "not_found"),
+        ("private", "private"),
+        ("too_large", "too_large"),
+        ("not_archive", "not_archive"),
+        ("host_limit", "host_limit"),
+        ("unreachable", "unreachable"),
+        ("refused_link_bad_host", "refused_link"),
+        ("refused_link_redirect", "refused_link"),
+    ],
+)
+def test_classified_400_codes_and_no_link_leak_on_both_routes(
+    client: TestClient,
+    hermetic_link: None,
+    caplog: pytest.LogCaptureFixture,
+    route: str,
+    scenario: str,
+    expected_code: str,
+) -> None:
+    secret_repo = "https://github.com/private-org-xyz/secret-study-999"
+    api_url = "https://api.github.com/repos/private-org-xyz/secret-study-999/zipball"
+    link = (
+        "https://evil-host-999.example/secret-path"
+        if scenario == "refused_link_bad_host"
+        else secret_repo
+    )
+
+    with (
+        caplog.at_level(logging.DEBUG, logger="pytacheck"),
+        respx.mock(assert_all_called=False) as router,
+    ):
+        if scenario == "not_found":
+            _pinned(router, api_url).respond(404)
+        elif scenario == "private":
+            _pinned(router, api_url).respond(403)
+        elif scenario == "too_large":
+            _pinned(router, api_url).respond(
+                200, content=b"PK\x03\x04", headers={"content-length": str(10**12)}
+            )
+        elif scenario == "not_archive":
+            _pinned(router, api_url).respond(
+                200, content=b"<html>nope</html>", headers={"content-type": "text/html"}
+            )
+        elif scenario == "host_limit":
+            _pinned(router, api_url).respond(403, headers={"x-ratelimit-remaining": "0"})
+        elif scenario == "unreachable":
+            _pinned(router, api_url).mock(side_effect=httpx.ConnectError("down"))
+        elif scenario == "refused_link_redirect":
+            _pinned(router, api_url).respond(
+                302, headers={"location": "https://evil.example/archive.zip"}
+            )
+        r = client.post(route, data={"link": link})
+
+    assert r.status_code == 400, r.text
+    body = r.json()
+    assert body["code"] == expected_code
+    assert body["error"]
+    assert "private-org-xyz" not in body["error"]
+    assert "secret-study-999" not in body["error"]
+    assert "evil-host-999" not in body["error"]
+    assert "private-org-xyz" not in caplog.text
+    assert "secret-study-999" not in caplog.text
+    assert "evil-host-999" not in caplog.text
+
+
+def test_unpack_limit_code_on_package_check(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    small = dataclasses.replace(hosted_package.HOSTED, files=1)
+    monkeypatch.setattr(hosted_package, "HOSTED", small)
+    r = client.post("/package/check", files=upload(zip_bytes()))
+    assert r.status_code == 400
+    assert r.json()["code"] == "unpack_limit"
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        None,
+        {"link": "   "},
+        {"link": ["https://github.com/o/a", "https://github.com/o/b"]},
+    ],
+)
+def test_package_fetch_invalid_form_inputs_return_invalid_request(
+    client: TestClient, data: dict[str, Any] | None
+) -> None:
+    r = client.post("/package/fetch", data=data)
+    assert r.status_code == 400
+    assert r.json()["code"] == "invalid_request"
+    assert r.json()["error"]

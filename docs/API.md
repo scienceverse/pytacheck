@@ -15,8 +15,9 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
   column; a missing cell is `null`. A paper without that table gives `[]`.
 * Numbers are JSON numbers at full precision. `NaN` and infinities are `null`.
 * A missing value is `null`, for example a module's `summary_text` when it has none.
-* An error is `{"error": "<message>"}` with a 4xx or 5xx status. An error of the R
-  engine also has a `code` (see [The R engine](#the-r-engine)).
+* An error is `{"error": "<message>"}` with a 4xx or 5xx status. Errors of the R
+  engine (see [The R engine](#the-r-engine)) and 400 errors of `/package/check` and
+  `/package/fetch` also carry a machine-readable `code`.
 
 `POST /paper/info` on the demo paper:
 
@@ -154,12 +155,15 @@ Where R cannot run, `engines.r.available` is `false` and `error` and `code` say 
 requests that name no engine; the server does not start where R cannot run metacheck. R
 needs the metacheck R package; see [R_ENGINE.md](R_ENGINE.md).
 
-### Data packages (`POST /package/check`)
+### Data packages (`POST /package/check` and `POST /package/fetch`)
 
 `POST /package/check` takes `file` (a zip or tar archive) or `link` (a public repository on
 GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always defaulting to
-`python`) and `deadline_seconds` (a positive number of seconds). Every 200 response carries
-`name`, `checks` (`check`, `status`, `result`), `report_html`, `engine` and `engine_build`:
+`python`) and `deadline_seconds` (a positive number of seconds). `METACHECK_PACKAGE_LINKS=off`
+(or `0`, `false`, `no`) refuses `link` on `/package/check` with 400 `refused_link`: the server
+then checks uploaded archives only, for a deployment that downloads links with `/package/fetch`
+in another process and uploads the archive it got. Every 200 response carries `name`, `checks` (`check`, `status`, `result`),
+`report_html`, `engine` and `engine_build`:
 
 * **`engine=python` (default):** runs pytacheck's `datapackage` checks under the hosted limits
   of `metacheck.app.package.HOSTED` (50 MB download, 1 GB unpacked, 20,000 files, no server
@@ -176,6 +180,40 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
   seconds remaining is answered with 503 `engine_busy` before R starts, and R's time limit is
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
+
+`POST /package/fetch` takes a single form field `link` (same bearer authentication as every
+other route except `/health`, bounded by `METACHECK_API_MAX_CHECKS` / `PYTACHECK_API_MAX_CHECKS`,
+and stopping on client disconnect). It runs `parse_link` and `fetch_archive_info` under `HOSTED`
+limits with `credentials=False` and **never unpacks** the archive. Its scratch copy is removed
+when the answer ends, also when the client goes away before the answer is sent. On success (200) it streams
+the raw archive bytes with the detected archive media type (or `application/octet-stream`) and
+source metadata headers:
+
+| Header | Meaning |
+|---|---|
+| `X-Package-Name` | Package name derived from the repository or archive link |
+| `X-Package-Host` | Repository kind (`github`, `gitlab`, `osf`, `zenodo`) |
+| `X-Package-Canonical-Link` | Canonical HTTPS link of the repository or archive |
+| `X-Package-Ref` | Branch, tag or commit ref when known from the link or redirect (omitted otherwise) |
+| `X-Package-Size` | Archive size in bytes |
+| `X-Package-Filename` | Archive filename with detected extension (for example `repo.zip`) |
+| `X-Package-Truncated-Files` | Set (for example `50`) when Zenodo's per-file fallback capped the record's files (omitted otherwise) |
+
+Every 400 error on both `POST /package/check` and `POST /package/fetch` includes a classified
+`code` alongside `error` (`{"error": "...", "code": "..."}`) and never includes the visitor's
+link in error text or logs:
+
+| `code` | When |
+|---|---|
+| `not_found` | The host returned 404/410, or the archive path does not exist |
+| `private` | The repository or Zenodo record is private or requires a login (401/403) |
+| `too_large` | The download exceeds the hosted download byte cap |
+| `not_archive` | The host returned HTML or non-archive bytes, the uploaded file is not a valid archive, or a Zenodo record has no files |
+| `host_limit` | The host's request rate limit is exhausted (429 or remaining quota 0) |
+| `unreachable` | Network/DNS error, redirect loop, download timeout, or upstream 5xx |
+| `refused_link` | Unsupported or malformed link, redirect outside the host kind's allowlist or to a non-public address, or `METACHECK_PACKAGE_LINKS=off` on `/package/check` |
+| `unpack_limit` | Unpacking exceeds hosted unpacked bytes, file count, compression ratio (zip bomb), or free-space limits |
+| `invalid_request` | Malformed form fields (on `/package/fetch`: no `link`, or more than one), an invalid `engine`, or an invalid `deadline_seconds` |
 
 ### Migrating from metacheck's plumber API
 

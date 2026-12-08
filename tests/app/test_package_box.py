@@ -18,6 +18,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 import respx
@@ -99,10 +100,20 @@ def zip_bytes(files: dict[str, str] | None = None) -> bytes:
     return buffer.getvalue()
 
 
+PUBLIC = "140.82.112.3"
+
+
+def _pinned(router: respx.MockRouter, url: str, ip: str = PUBLIC) -> respx.Route:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    pinned_host = f"[{ip}]" if ":" in ip else ip
+    return router.get(parts._replace(netloc=pinned_host).geturl(), headers__contains={"host": host})
+
+
 def github(router: respx.MockRouter, body: bytes | None = None) -> respx.Route:
     """GitHub as it answers for ``o/repo``: the API redirects to the host of the zip."""
-    router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-    return router.get(CODELOAD).respond(
+    _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+    return _pinned(router, CODELOAD).respond(
         200,
         content=zip_bytes() if body is None else body,
         headers={"content-type": "application/zip"},
@@ -347,9 +358,11 @@ def test_a_link_with_spaces_around_it_is_the_same_link(tmp_path: Path) -> None:
 
 def test_a_repository_that_is_not_there_says_so(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(404)
-        with pytest.raises(UserError, match=r"did not find https://github\.com/o/repo"):
+        _pinned(router, GITHUB_API).respond(404)
+        with pytest.raises(UserError, match=r"GitHub did not find the repository") as exc_info:
             run_link(tmp_path)
+    assert exc_info.value.code == "not_found"
+    assert "https://github.com/o/repo" not in str(exc_info.value)
 
 
 def test_a_zip_bomb_behind_a_link_is_refused_like_an_upload(tmp_path: Path) -> None:
@@ -376,8 +389,8 @@ def test_the_tokens_of_this_computer_go_to_the_hosts_api_when_the_person_runs_it
     monkeypatch.setenv("GITHUB_PAT_GITHUB_COM", "ghp_secret")
     monkeypatch.setattr("metacheck.archives.github._TOKEN_CACHE", {})
     with respx.mock(assert_all_called=False) as router:
-        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(200, content=zip_bytes())
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(200, content=zip_bytes())
         run_link(tmp_path, limits=pk.LOCAL)
         assert api.calls[0].request.headers["authorization"] == "token ghp_secret"
         run_link(tmp_path, limits=pk.HOSTED)  # a shared server uses none for what a visitor names
@@ -425,8 +438,8 @@ def test_a_hosted_run_unpacks_into_its_own_folder_and_uses_no_token(
 
     monkeypatch.setattr(tempfile, "mkdtemp", watching)
     with respx.mock(assert_all_called=False) as router:
-        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(200, content=zip_bytes())
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(200, content=zip_bytes())
         result = ui.analyse_package(
             "https://github.com/o/repo", DEFAULT, str(work), pk.HOSTED, lambda _f, _t: None
         )
