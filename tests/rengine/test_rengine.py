@@ -482,6 +482,7 @@ def test_a_child_in_rs_group_without_the_mark_ends_with_the_run(
     assert _gone(kid)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
 def test_kill_all_is_never_sent_as_root_or_as_this_user() -> None:
     """kill(-1) as root would end every process of the machine, as this process's user every
     process of this server: refused before anything runs (and never as anyone but root)."""
