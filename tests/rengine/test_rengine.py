@@ -194,9 +194,15 @@ def _gone(pidfile: Path) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return True
-    # a zombie is gone too: it was reaped by nobody only because it is not our child
-    stat = Path(f"/proc/{pid}/stat")
-    return stat.exists() and stat.read_text().split()[2] == "Z"
+    # A zombie or dying process (Z/X/x) is gone too (not our direct child, so
+    # unreaped), and if /proc/<pid>/stat vanishes between kill(0) and open(),
+    # the kernel has already finished reaping it.
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+    except FileNotFoundError:
+        return True
+    fields = stat.rsplit(")", 1)[-1].split()
+    return not fields or fields[0] in ("Z", "X", "x")
 
 
 def test_a_run_ends_at_its_time_limit(fake_r: Path, monkeypatch: pytest.MonkeyPatch) -> None:
