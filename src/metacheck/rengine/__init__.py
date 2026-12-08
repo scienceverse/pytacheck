@@ -1014,17 +1014,33 @@ def _kill(pid: int, start: str | None = None) -> None:
 
 
 def _sweep(find: Callable[[], list[int]], within: float = _SWEEP_SECONDS) -> bool:
-    """Kill what *find* finds until it finds nothing; False if something outlived *within*."""
+    """Kill what *find* finds until it finds nothing and what was killed has ended; False if
+    something outlived *within*.
+
+    A killed process can drop out of what *find* reads (its environment goes with its memory)
+    a moment before it has ended, so each one killed is waited for until ``/proc`` shows it
+    gone (ended, a zombie, or its pid taken by a newer process).
+    """
     deadline = time.monotonic() + within
+    killed: dict[int, str | None] = {}
     while True:
         pids = find()
-        if not pids:
-            return True
         for pid in pids:
+            if pid not in killed:
+                fields = _stat_fields(pid)
+                killed[pid] = None if fields is None else fields[19]
             _kill(pid)
+        if not pids and all(_ended(pid, start) for pid, start in killed.items()):
+            return True
         if time.monotonic() >= deadline:
             return False
         time.sleep(0.02)
+
+
+def _ended(pid: int, start: str | None) -> bool:
+    """Whether *pid*, which started at *start*, has ended (a newer process may have its pid)."""
+    fields = _stat_fields(pid)
+    return _gone(fields) or (fields is not None and start is not None and fields[19] != start)
 
 
 #: what ends every process of a run user at once: POSIX sh's kill, as the run user
