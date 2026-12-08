@@ -625,6 +625,7 @@ def test_root_without_run_user_fails_closed_before_download_or_r(
     assert router.calls.call_count == 0
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
 def test_recursive_hand_over_uses_lchown_on_deep_package_tree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
