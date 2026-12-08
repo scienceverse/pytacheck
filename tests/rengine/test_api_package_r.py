@@ -317,6 +317,51 @@ def test_engine_r_link_downloads_without_token_and_runs_r(
     assert list(scratch.iterdir()) == []
 
 
+def test_engine_r_link_download_takes_a_checks_slot(
+    r_env: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a link's download is the server's own work, not R's: like the Python route's, it takes
+    # one of the checks' slots, so no more downloads run at a time than API_MAX_CHECKS
+    import metacheck.datapackage._remote as remote
+
+    monkeypatch.setenv("METACHECK_API_MAX_CHECKS", "1")
+    lock = threading.Lock()
+    running, peak = [0], [0]
+
+    def fetch(link: Any, folder: str, **kwargs: Any) -> Path:
+        with lock:
+            running[0] += 1
+            peak[0] = max(peak[0], running[0])
+        try:
+            time.sleep(0.4)
+            target = Path(folder) / "repo.zip"
+            target.write_bytes(zip_bytes())
+            return target
+        finally:
+            with lock:
+                running[0] -= 1
+
+    monkeypatch.setattr(remote, "fetch_archive", fetch)
+    answers: list[httpx.Response] = []
+    with TestClient(create_app()) as client:
+
+        def post() -> None:
+            answers.append(
+                client.post(
+                    "/package/check", data={"link": "https://github.com/o/repo", "engine": "r"}
+                )
+            )
+
+        threads = [threading.Thread(target=post) for _ in range(3)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(60)
+    assert [a.status_code for a in answers] == [200, 200, 200], [a.text for a in answers]
+    assert peak[0] == 1
+    assert list(scratch.iterdir()) == []
+
+
 @pytest.mark.parametrize(
     "data",
     [

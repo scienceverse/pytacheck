@@ -164,7 +164,8 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
 * **`engine=python` (default):** runs pytacheck's `datapackage` checks under the hosted limits
   of `metacheck.app.package.HOSTED` (50 MB download, 1 GB unpacked, 20,000 files, no server
   tokens, rules-only concepts).
-* **`engine=r`:** keeps pytacheck's download (for `link`), unpacking and hosted limits,
+* **`engine=r`:** keeps pytacheck's download (for `link`, in one of the checks' slots of
+  `METACHECK_API_MAX_CHECKS`, as with Python), unpacking and hosted limits,
   unpacking straight into the R run folder (`METACHECK_R_RUN_DIR`) before handing ownership
   to the run user without following symlinks. Runs R metacheck's repository chain
   (`repo_check`, `code_check`, `data_check`, `codebook_check`) in `repository` mode with

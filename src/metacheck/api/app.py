@@ -1618,17 +1618,6 @@ def create_app() -> FastAPI:
                     return _error(400, _package_refusal(exc, ""))
                 if not is_link(link):
                     return _error(400, _PACKAGE_NOT_LINK)
-                dl_timeout = limits.download_seconds
-                if deadline_at is not None:
-                    rem = deadline_at - time.monotonic()
-                    if rem < PACKAGE_R_MIN_REMAINING:
-                        return _error(
-                            503,
-                            f"The R engine is busy: only {max(0.0, rem):.0f} seconds left of the "
-                            f"deadline (at least {PACKAGE_R_MIN_REMAINING:g} needed).",
-                            "engine_busy",
-                        )
-                    dl_timeout = min(dl_timeout, rem)
                 folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
 
                 def _stop_check(_fraction: float, _text: str) -> None:
@@ -1639,21 +1628,42 @@ def create_app() -> FastAPI:
                     if stop.is_set():
                         raise rengine.REngineStopped("The R run was stopped")
 
-                try:
-                    downloaded = await run_in_threadpool(
-                        fetch_archive,
-                        found,
-                        folder,
-                        max_bytes=limits.download,
-                        timeout=dl_timeout,
-                        credentials=False,
-                        progress=_stop_check,
-                    )
-                except PackageError as exc:
-                    return _error(400, _package_refusal(exc, folder))
-                except rengine.REngineStopped as exc:
-                    failure = _r_failure(exc, package_r_timeout)
-                    return _error(failure.status, failure.message, failure.code)
+                # the download is this server's own work, not R's: like the Python route's, it
+                # takes one of the checks' slots, so the downloads at a time stay bounded
+                async with semaphore():
+                    if gone.is_set() or stop.is_set() or rengine.stopping():
+                        why = (
+                            "the server is stopping"
+                            if rengine.stopping()
+                            else "the client went away"
+                        )
+                        return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                    dl_timeout = limits.download_seconds
+                    if deadline_at is not None:
+                        rem = deadline_at - time.monotonic()
+                        if rem < PACKAGE_R_MIN_REMAINING:
+                            return _error(
+                                503,
+                                f"The R engine is busy: only {max(0.0, rem):.0f} seconds left of "
+                                f"the deadline (at least {PACKAGE_R_MIN_REMAINING:g} needed).",
+                                "engine_busy",
+                            )
+                        dl_timeout = min(dl_timeout, rem)
+                    try:
+                        downloaded = await run_in_threadpool(
+                            fetch_archive,
+                            found,
+                            folder,
+                            max_bytes=limits.download,
+                            timeout=dl_timeout,
+                            credentials=False,
+                            progress=_stop_check,
+                        )
+                    except PackageError as exc:
+                        return _error(400, _package_refusal(exc, folder))
+                    except rengine.REngineStopped as exc:
+                        failure = _r_failure(exc, package_r_timeout)
+                        return _error(failure.status, failure.message, failure.code)
                 archive_path, link_name, fallback = str(downloaded), found.name, found.name
 
             if gone.is_set() or stop.is_set() or rengine.stopping():
