@@ -229,6 +229,31 @@ def _wait_for(path: Path, seconds: float = 20) -> None:
         time.sleep(0.05)
 
 
+def test_a_killed_process_is_waited_for_until_it_has_ended(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A killed process drops out of what is looked for (its environment goes with its memory)
+    a moment before it has ended: the sweep waits until /proc shows it gone."""
+    states = iter(["S", "S", "R", "R", "Z"])  # when killed, then exiting, then a zombie
+    seen: list[str] = []
+    found = [[4242]]
+    killed: list[int] = []
+
+    def stat(_pid: int) -> list[str]:
+        seen.append(next(states, "Z"))
+        return [seen[-1], *["0"] * 18, "777"]
+
+    monkeypatch.setattr(rengine, "_stat_fields", stat)
+    monkeypatch.setattr(rengine, "_kill", lambda pid, start=None: killed.append(pid))
+    monkeypatch.setattr(rengine.time, "sleep", lambda _s: None)
+    assert rengine._sweep(lambda: found.pop() if found else [], within=60)
+    assert killed == [4242] and seen == ["S", "S", "R", "R", "Z"]
+
+    # a pid that a newer process has taken is not waited for
+    found = [[4242]]
+    starts = iter(["777", "999"])
+    monkeypatch.setattr(rengine, "_stat_fields", lambda _pid: ["S", *["0"] * 18, next(starts)])
+    assert rengine._sweep(lambda: found.pop() if found else [], within=60)
+
+
 @pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
 def test_a_child_in_a_session_of_its_own_ends_with_the_run(
     fake_r: Path, monkeypatch: pytest.MonkeyPatch
