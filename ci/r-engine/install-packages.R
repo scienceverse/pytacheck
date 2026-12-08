@@ -1,8 +1,8 @@
 # Installs what R metacheck needs into the library named by R_LIBS, without a compiler:
 # its Imports (read from the DESCRIPTION of the metacheck source given as the first
 # argument) and their dependencies, as Debian 13 binaries from the dated Posit Package
-# Manager snapshot given as the second argument, plus callr and processx (data_check's
-# helper processes, and the R engine's tests start a processx child).
+# Manager snapshot given as the second argument, plus the Suggests called by the repository
+# modules (repo_check, code_check, data_check, codebook_check) and callr/processx.
 #
 #   Rscript install-packages.R <metacheck source folder> <snapshot date, YYYY-MM-DD>
 #
@@ -29,7 +29,12 @@ options(
 imports <- read.dcf(file.path(source_dir, "DESCRIPTION"), fields = "Imports")[1, 1]
 imports <- trimws(sub("\\(.*", "", strsplit(gsub("\n", " ", imports), ",")[[1]]))
 base <- rownames(installed.packages(priority = "base"))
-wanted <- unique(c(setdiff(imports[nzchar(imports)], base), "callr", "processx"))
+repo_suggests <- c(
+  "readxl", "haven", "readODS", "data.table", "bit64", "officer",
+  "pdftools", "zip", "archive", "careless", "DBI", "RSQLite",
+  "digest", "callr", "processx", "SnowballC", "ggplot2"
+)
+wanted <- unique(c(setdiff(imports[nzchar(imports)], base), repo_suggests))
 message("Installing ", length(wanted), " packages and their dependencies from ", repo)
 
 # Ncpus = 1: R installs in parallel through make, and this image has no make

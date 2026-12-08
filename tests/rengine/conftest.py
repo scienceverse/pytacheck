@@ -104,7 +104,13 @@ FAKE = textwrap.dedent(
         values.append(chr("marginal", "stat_check", "data_check"))
     else:
         outputs = []
-        for module in ask["modules"]:
+        modules = ask.get("modules") or []
+        label = (
+            ask["repository"]
+            if ask.get("mode") == "repository"
+            else os.path.basename(ask["paper"])
+        )
+        for module in modules:
             outputs.append({
                 "t": "module_output",
                 "names": ["module", "title", "section", "table", "report", "traffic_light",
@@ -113,12 +119,12 @@ FAKE = textwrap.dedent(
                       {"t": "df", "nrow": 2, "names": ["text", "p"],
                        "v": [chr("a", None), {"t": "dbl", "v": [0.04, "NaN"]}]},
                       chr("Found 2.\\n<!-- pytacheck-r-table 1 -->\\nThe end."),
-                      chr("yellow"), chr(f"{module} ran on " + os.path.basename(ask["paper"])),
+                      chr("yellow"), chr(f"{module} ran on " + label),
                       {"t": "lgl", "v": [None]}],
             })
         names += ["outputs", "tables"]
         values += [
-            {"t": "list", "names": list(ask["modules"]), "v": outputs},
+            {"t": "list", "names": list(modules), "v": outputs},
             {"t": "list", "names": None, "v": [{
                 "t": "list", "names": ["table", "colwidths", "maxrows", "escape", "column"],
                 "v": [{"t": "df", "nrow": 1, "names": ["x"], "v": [chr("cell")]}, chr("auto"),
@@ -151,7 +157,14 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setenv("FAKE_R_MODE", "ok")
     monkeypatch.setenv("FAKE_R_PIDFILE", str(tmp_path / "pid"))
     monkeypatch.setenv("FAKE_R_SECRET", str(secret))
-    for name in ("R_RUN_USER", "R_RUN_DIR", "R_TIMEOUT", "R_SLOT_WAIT", "API_MAX_R_RUNS"):
+    for name in (
+        "R_RUN_USER",
+        "R_RUN_DIR",
+        "R_TIMEOUT",
+        "PACKAGE_R_TIMEOUT",
+        "R_SLOT_WAIT",
+        "API_MAX_R_RUNS",
+    ):
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
     monkeypatch.setattr(rengine, "_HELD", set())

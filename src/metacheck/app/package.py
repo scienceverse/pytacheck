@@ -121,6 +121,15 @@ class Limits:
             "credentials": self.credentials,
         }
 
+    def unpack_kwargs(self) -> dict[str, Any]:
+        """The archive unpacking limits as the arguments of :func:`metacheck.datapackage._open.unpack_package`."""
+        return {
+            "max_bytes": self.unpacked,
+            "max_files": self.files,
+            "max_ratio": self.ratio,
+            "max_depth": self.depth,
+        }
+
 
 #: the local app: the person's own computer and connection, and their own tokens for private
 #: repositories they can read

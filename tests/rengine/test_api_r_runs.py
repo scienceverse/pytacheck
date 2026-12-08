@@ -498,6 +498,7 @@ def test_engines(r_env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         "max_checks": os.cpu_count() or 1,
         "max_r_runs": 1,
         "r_timeout_seconds": 120.0,
+        "package_r_timeout_seconds": 300.0,
         "r_slot_wait_seconds": 300.0,
     }
     r = body["engines"]["r"]

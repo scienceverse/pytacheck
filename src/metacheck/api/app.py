@@ -16,7 +16,8 @@ Routes, parameters and status codes follow the plumber API:
                            own keys, used for this request instead of the server's
 ``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``,
                            ``chain``)
-``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository)
+``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository),
+                           ``engine`` (``python`` | ``r``, default ``python``), ``deadline_seconds``
 ``GET  /engines``          the engines, their builds and the R engine's limits (``refresh``)
 ========================  ====================================================
 
@@ -30,11 +31,17 @@ pytacheck extension, PDF/DOCX/HTML uploads are accepted too when the
 ``bibr`` extra is installed (extracted in-process).
 
 ``POST /package/check`` takes exactly one of a ``file`` field (a zip or tar of a data
-package) or a ``link`` field (the link of a public repository), and runs the
-``datapackage`` checks under the hosted limits of ``metacheck.app.package.HOSTED``
-(50 MB downloaded, 1 GB unpacked, no token of this server, concepts by rules). It answers
-``name``, ``checks`` (``check``, ``status`` and ``result`` for each module) and
-``report_html``.
+package) or a ``link`` field (the link of a public repository), and optional ``engine``
+(``python`` or ``r``, default ``python``) and ``deadline_seconds`` fields. Under
+``engine=python`` it runs the ``datapackage`` checks under the hosted limits of
+``metacheck.app.package.HOSTED`` (50 MB downloaded, 1 GB unpacked, no token of this server,
+concepts by rules). Under ``engine=r`` it downloads and unpacks under the same hosted limits
+straight into the R run folder, runs R metacheck's repository modules
+(``repo_check``, ``code_check``, ``data_check``, ``codebook_check``) in an R slot under the
+same isolation, stops on client disconnect, and caps slot wait (60 s) and R timeout
+(``METACHECK_PACKAGE_R_TIMEOUT``, default 300 s) against ``deadline_seconds``. It answers
+``name``, ``checks`` (``check``, ``status`` and ``result`` for each module), ``report_html``,
+``engine`` and ``engine_build``.
 
 Module system (pytacheck extensions): the server runs built-in modules (bare
 names) and the modules of active packs (``pack::name``); it always runs with
@@ -102,9 +109,10 @@ import shutil
 import signal
 import tempfile
 import threading
+import time
 import uuid
 import weakref
-from collections.abc import AsyncIterator, Callable, Iterator, Mapping
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from types import FrameType
 from typing import TYPE_CHECKING, Any
@@ -542,6 +550,11 @@ def _python_build() -> dict[str, Any]:
 
 #: seconds ``GET /engines?refresh=1`` (or a first look at R) waits for an R slot
 R_INFO_SLOT_WAIT = 10.0
+#: package R runs: max seconds waiting for an R slot, minimum seconds left of ``deadline_seconds``
+#: required to start R, and margin held back from ``deadline_seconds`` for the response
+PACKAGE_R_SLOT_WAIT = 60.0
+PACKAGE_R_MIN_REMAINING = 60.0
+PACKAGE_R_MARGIN = 15.0
 
 
 async def _watch_request(request: Request, stop: threading.Event, gone: asyncio.Event) -> None:
@@ -772,11 +785,73 @@ async def _store_upload(upload: Any, path: Path, limit: int) -> bool:
     return True
 
 
-def _package_refusal(exc: Exception, folder: str) -> str:
-    """The text of a refusal: short, and never the folder an upload was copied to."""
+def _parse_deadline(value: Any) -> float | None:
+    """The optional ``deadline_seconds`` field of ``/package/check`` (a positive finite float)."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ApiError(400, "Invalid deadline_seconds: give a positive number of seconds.")
+    raw = value.strip()
+    if not raw:
+        return None
+    try:
+        seconds = float(raw)
+    except ValueError:
+        seconds = -1.0
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ApiError(400, "Invalid deadline_seconds: give a positive number of seconds.")
+    return seconds
+
+
+def _package_r_slot_wait(
+    deadline_at: float | None, r_wait: float, *, now: float | None = None
+) -> float:
+    """Seconds a package R run may wait for an R slot (capped at 60 s and ``r_wait``).
+
+    Raises :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
+    :data:`PACKAGE_R_MIN_REMAINING` seconds before R starts.
+    """
+    cap = min(PACKAGE_R_SLOT_WAIT, r_wait)
+    if deadline_at is None:
+        return cap
+    remaining = deadline_at - (time.monotonic() if now is None else now)
+    if remaining < PACKAGE_R_MIN_REMAINING:
+        raise ApiError(
+            503,
+            f"The R engine is busy: only {max(0.0, remaining):.0f} seconds left of the deadline "
+            f"(at least {PACKAGE_R_MIN_REMAINING:g} needed).",
+            "engine_busy",
+        )
+    return min(cap, max(0.0, remaining - PACKAGE_R_MIN_REMAINING))
+
+
+def _package_r_timeout(
+    deadline_at: float | None, package_r_timeout: float, *, now: float | None = None
+) -> float:
+    """Seconds a package R run may take: ``min(package_r_timeout, remaining - 15)``.
+
+    Raises :class:`~metacheck.rengine.REngineBusy` when *deadline_at* leaves less than
+    :data:`PACKAGE_R_MIN_REMAINING` seconds (or within the :data:`PACKAGE_R_MARGIN` margin).
+    """
+    from metacheck.rengine import REngineBusy
+
+    if deadline_at is None:
+        return package_r_timeout
+    remaining = deadline_at - (time.monotonic() if now is None else now)
+    if remaining < PACKAGE_R_MIN_REMAINING or remaining <= PACKAGE_R_MARGIN:
+        raise REngineBusy(
+            f"only {max(0.0, remaining):.0f} seconds left of the deadline "
+            f"(at least {PACKAGE_R_MIN_REMAINING:g} needed)"
+        )
+    return min(package_r_timeout, remaining - PACKAGE_R_MARGIN)
+
+
+def _package_refusal(exc: Exception, folder: str, extra: Sequence[str] = ()) -> str:
+    """The text of a refusal: short, and never the folder an upload or run used."""
     text = " ".join(str(exc).split())
-    if folder and folder in text:
-        return _PACKAGE_UNREADABLE
+    for hidden in (folder, *extra):
+        if hidden and hidden in text:
+            return _PACKAGE_UNREADABLE
     return text[:_PACKAGE_MESSAGE_MAX] or _PACKAGE_UNREADABLE
 
 
@@ -826,18 +901,130 @@ def _run_package(target: str, fallback: str, folder: str, limits: Limits, reques
     except Exception as exc:
         LOG.error("Package check failed (%s): %s", request_id, type(exc).__name__)
         return _error(500, _PACKAGE_FAILED)
-    return _json({"name": name, "checks": checks, "report_html": report_html})
+    return _json(
+        {
+            "name": name,
+            "checks": checks,
+            "report_html": report_html,
+            "engine": "python",
+            "engine_build": _python_build(),
+        }
+    )
 
 
-def _without_folders(text: Any) -> Any:
-    """*text* with this server's temporary package folders taken out of it.
+def _run_package_r(
+    archive_path: str,
+    fallback: str,
+    folder: str,
+    limits: Limits,
+    request_id: str,
+    *,
+    link_name: str | None = None,
+    deadline_at: float | None = None,
+    package_r_timeout: float = 300.0,
+    stop: threading.Event | None = None,
+) -> Any:
+    """Check the package archive at *archive_path* using R metacheck's repository modules.
+
+    Unpacks directly into the R run folder under *limits* before handing ownership to the run
+    user, runs ``run.R`` in ``repository`` mode (``repo_check``, ``code_check``, ``data_check``,
+    ``codebook_check``), verifies the build, and scrubs internal folder paths from the answer.
+    """
+    from metacheck import rengine
+    from metacheck.datapackage._check import _stand_in_paper
+    from metacheck.datapackage._open import PackageError, unpack_package
+
+    if rengine.stopping() or (stop is not None and stop.is_set()):
+        why = "the server is stopping" if rengine.stopping() else "the client went away"
+        return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+
+    scrub: list[str] = []
+    chosen_name: list[str] = []
+    last_timeout = [package_r_timeout]
+
+    def _note_path(path: Path) -> None:
+        scrub.append(str(path))
+        with contextlib.suppress(OSError):
+            scrub.append(str(path.resolve()))
+
+    def prepare(pkg_dir: Path) -> tuple[Path, str]:
+        _note_path(pkg_dir.parent)
+        _note_path(pkg_dir)
+        opened = unpack_package(archive_path, pkg_dir, **limits.unpack_kwargs())
+        _note_path(opened.base_dir)
+        pkg_name = link_name or opened.name or fallback or "package"
+        chosen_name.append(pkg_name)
+        return opened.base_dir, pkg_name
+
+    def compute_timeout() -> float:
+        timeout = _package_r_timeout(deadline_at, package_r_timeout)
+        last_timeout[0] = timeout
+        return timeout
+
+    try:
+        # fail before touching R when the deadline already leaves too little time
+        _package_r_timeout(deadline_at, package_r_timeout)
+        # ensure R can run metacheck (raises REngineUnavailable -> 503 on a broken R install)
+        rengine.info()
+        r_run = rengine.run_repository(
+            prepare,
+            rengine.REPOSITORY_MODULES,
+            timeout=compute_timeout,
+            stop=None if stop is None else stop.is_set,
+        )
+        known = _checked_build(r_run)
+        by_name = dict(r_run.outputs)
+        outputs = [by_name.pop(m) for m in rengine.REPOSITORY_MODULES if m in by_name]
+        outputs.extend(by_name.values())
+        name = chosen_name[0] if chosen_name else (link_name or fallback or "package")
+        label = rengine.report_version(known.metacheck_version, known.r_version)
+        report_html = _without_folders(
+            _render_report_html(outputs, _stand_in_paper(name), request_id, label),
+            extra=scrub,
+        )
+        checks = [
+            {
+                "check": str(o.module),
+                "status": str(o.traffic_light),
+                "result": _without_folders(o.summary_text, extra=scrub),
+            }
+            for o in outputs
+        ]
+    except PackageError as exc:
+        return _error(400, _package_refusal(exc, folder, scrub))
+    except ApiError as exc:
+        return _error(exc.status, exc.message, exc.code)
+    except rengine.REngineError as exc:
+        failure = _r_failure(exc, last_timeout[0])
+        return _error(failure.status, failure.message, failure.code)
+    except Exception as exc:
+        LOG.error("Package check failed (%s): %s", request_id, type(exc).__name__)
+        return _error(500, _PACKAGE_FAILED)
+    return _json(
+        {
+            "name": name,
+            "checks": checks,
+            "report_html": report_html,
+            "engine": "r",
+            "engine_build": _r_build(
+                known.r_version, known.metacheck_version, known.metacheck_commit
+            ),
+        }
+    )
+
+
+def _without_folders(text: Any, extra: Sequence[str] = ()) -> Any:
+    """*text* with this server's temporary package and R run folders taken out of it.
 
     A module can name the folder it was given: data_check's report names each repository by its
     local path, which is the folder the package was unpacked to. Those folders (the library's
-    ``metacheck-package-`` folder and the upload's own) are shown as ``package`` instead.
+    ``metacheck-package-`` folder, the upload's own, and an R run's folder) are shown as
+    ``package`` instead.
     """
     if not isinstance(text, str):
         return text
+    for folder in sorted({f.rstrip("/\\") for f in extra if f}, key=len, reverse=True):
+        text = text.replace(folder, "package")
     prefix = re.escape(tempfile.gettempdir().rstrip("/\\"))
     sep = r"[\\/]"  # a Windows path is written with backslashes, a posix one with slashes
     segment = r"[^\\/\s\"'<>]+"
@@ -869,6 +1056,7 @@ def create_app() -> FastAPI:
     limit = max_checks()
     r_limit = max_r_runs()
     r_timeout = _seconds("R_TIMEOUT", 240.0, zero=False)
+    package_r_timeout = _seconds("PACKAGE_R_TIMEOUT", 300.0, zero=False)
     r_wait = _seconds("R_SLOT_WAIT", 300.0)
     iso = rengine.isolation()
     users = rengine.run_user_count(iso)
@@ -1067,6 +1255,7 @@ def create_app() -> FastAPI:
                     "max_checks": limit,
                     "max_r_runs": r_limit,
                     "r_timeout_seconds": r_timeout,
+                    "package_r_timeout_seconds": package_r_timeout,
                     "r_slot_wait_seconds": r_wait,
                 },
             }
@@ -1312,8 +1501,9 @@ def create_app() -> FastAPI:
     async def package_check(request: Request) -> Any:
         from metacheck.app import package as hosted
         from metacheck.datapackage import PackageError, is_link, parse_link
-        from metacheck.datapackage._remote import _normalise
+        from metacheck.datapackage._remote import _normalise, fetch_archive
 
+        started = time.monotonic()
         request_id = str(uuid.uuid4())
         LOG.info("Request started (package check): %s", request_id)
         limits = hosted.HOSTED  # read per request, so the limits can be changed in one place
@@ -1324,6 +1514,15 @@ def create_app() -> FastAPI:
             form = await request.form()
         except Exception:
             return _error(400, _PACKAGE_FORM)
+        engine_raw = form.get("engine")
+        if engine_raw is not None and not isinstance(engine_raw, str):
+            return _error(400, _PACKAGE_FORM)
+        try:
+            engine = _engine({"engine": engine_raw}, "python")
+            deadline = _parse_deadline(form.get("deadline_seconds"))
+        except ApiError as exc:
+            return _error(exc.status, exc.message, exc.code)
+        deadline_at = None if deadline is None else started + deadline
         files, fields = form.getlist("file"), form.getlist("link")
         if any(isinstance(f, str) for f in files) or any(not isinstance(v, str) for v in fields):
             return _error(400, _PACKAGE_FORM)
@@ -1333,8 +1532,10 @@ def create_app() -> FastAPI:
             return _error(400, _PACKAGE_BOTH)
         if len(uploads) > 1 or len(links) > 1:
             return _error(400, _PACKAGE_MANY)
+        if not uploads and not links:
+            return _error(400, _PACKAGE_NEITHER)
 
-        async def checked_upload(upload: Any) -> Any:
+        async def checked_upload_python(upload: Any) -> Any:
             name = _upload_name(getattr(upload, "filename", None))
             folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
             try:
@@ -1354,7 +1555,7 @@ def create_app() -> FastAPI:
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
 
-        async def checked_link(text: str) -> Any:
+        async def checked_link_python(text: str) -> Any:
             # check_package reads a value that is not a web link as a folder or archive path, so
             # the text is read the way parse_link reads it and passed on in that https form
             link = _normalise(text)
@@ -1375,11 +1576,128 @@ def create_app() -> FastAPI:
                     request_id,
                 )
 
-        if uploads:
-            return await checked_upload(uploads[0])
-        if links:
-            return await checked_link(links[0])
-        return _error(400, _PACKAGE_NEITHER)
+        if engine == "python":
+            return (
+                await checked_upload_python(uploads[0])
+                if uploads
+                else await checked_link_python(links[0])
+            )
+
+        # -- engine == "r" --------------------------------------------------------------
+        try:
+            await run_in_threadpool(rengine.known_info)
+        except rengine.REngineError as exc:
+            failure = _r_failure(exc, package_r_timeout)
+            return _error(failure.status, failure.message, failure.code)
+        if rengine.stopping():
+            return _error(503, "The request was stopped: the server is stopping.", "engine_stopped")
+
+        stop, gone = threading.Event(), asyncio.Event()
+        watcher = asyncio.create_task(_watch_request(request, stop, gone))
+        folder = ""
+        try:
+            # fail fast if the deadline already leaves too little time for an R run
+            try:
+                _package_r_slot_wait(deadline_at, r_wait)
+            except ApiError as exc:
+                return _error(exc.status, exc.message, exc.code)
+
+            if uploads:
+                upload = uploads[0]
+                fallback = _upload_name(getattr(upload, "filename", None))
+                folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
+                path = Path(folder) / fallback
+                if not await _store_upload(upload, path, limits.download):
+                    return _too_big(limits.download)
+                archive_path, link_name = str(path), None
+            else:
+                link = _normalise(links[0])
+                try:
+                    found = parse_link(link)
+                except PackageError as exc:
+                    return _error(400, _package_refusal(exc, ""))
+                if not is_link(link):
+                    return _error(400, _PACKAGE_NOT_LINK)
+                dl_timeout = limits.download_seconds
+                if deadline_at is not None:
+                    rem = deadline_at - time.monotonic()
+                    if rem < PACKAGE_R_MIN_REMAINING:
+                        return _error(
+                            503,
+                            f"The R engine is busy: only {max(0.0, rem):.0f} seconds left of the "
+                            f"deadline (at least {PACKAGE_R_MIN_REMAINING:g} needed).",
+                            "engine_busy",
+                        )
+                    dl_timeout = min(dl_timeout, rem)
+                folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
+
+                def _stop_check(_fraction: float, _text: str) -> None:
+                    if rengine.stopping():
+                        raise rengine.REngineStopped(
+                            "The R run was stopped: the server is stopping"
+                        )
+                    if stop.is_set():
+                        raise rengine.REngineStopped("The R run was stopped")
+
+                try:
+                    downloaded = await run_in_threadpool(
+                        fetch_archive,
+                        found,
+                        folder,
+                        max_bytes=limits.download,
+                        timeout=dl_timeout,
+                        credentials=False,
+                        progress=_stop_check,
+                    )
+                except PackageError as exc:
+                    return _error(400, _package_refusal(exc, folder))
+                except rengine.REngineStopped as exc:
+                    failure = _r_failure(exc, package_r_timeout)
+                    return _error(failure.status, failure.message, failure.code)
+                archive_path, link_name, fallback = str(downloaded), found.name, found.name
+
+            if gone.is_set() or stop.is_set() or rengine.stopping():
+                why = "the server is stopping" if rengine.stopping() else "the client went away"
+                return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+
+            try:
+                slot_wait = _package_r_slot_wait(deadline_at, r_wait)
+            except ApiError as exc:
+                return _error(exc.status, exc.message, exc.code)
+
+            r_slot = semaphore(r=True)
+            if not await _acquire(r_slot, slot_wait, gone):
+                if gone.is_set():
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                return _error(
+                    503,
+                    f"The R engine is busy: no R run could start within {slot_wait:g} seconds.",
+                    "engine_busy",
+                )
+            try:
+                if gone.is_set() or stop.is_set() or rengine.stopping():
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                return await run_in_threadpool(
+                    contextvars.copy_context().run,
+                    _run_package_r,
+                    archive_path,
+                    fallback,
+                    folder,
+                    limits,
+                    request_id,
+                    link_name=link_name,
+                    deadline_at=deadline_at,
+                    package_r_timeout=package_r_timeout,
+                    stop=stop,
+                )
+            finally:
+                r_slot.release()
+        finally:
+            watcher.cancel()
+            if folder:
+                shutil.rmtree(folder, ignore_errors=True)
 
     return app
 

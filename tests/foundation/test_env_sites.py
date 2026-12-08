@@ -870,6 +870,13 @@ SITES: dict[str, Site] = {
         expect=lambda ctx, name: 30.0,
         spaces=lambda ctx: 240.0,
     ),
+    "PACKAGE_R_TIMEOUT": Site(
+        value=" 45 ",
+        other="",  # no other name
+        read=lambda ctx: _r_limits(ctx)["package_r_timeout_seconds"],
+        expect=lambda ctx, name: 45.0,
+        spaces=lambda ctx: 300.0,
+    ),
     "R_SLOT_WAIT": Site(
         value=" 5 ",
         other="",  # no other name

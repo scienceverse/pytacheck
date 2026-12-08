@@ -51,12 +51,15 @@ the same environment), except the server's own keys: R never gets the API's bear
 ## Where it is used
 
 * **In Python:** `metacheck.rengine.run("paper.json", ["stat_check", "marginal"])` gives
-  the module outputs by name; `render_module_outputs(outputs, paper,
-  version=rengine.report_version(...))` makes the report.
-* **The REST API:** `engine=r` or `engine=python` on `POST /paper/check`; a request that
-  names neither uses Python, so clients such as the Platform keep Python's results when
-  R is installed. `pytacheck serve --engine r` makes R the server's default. See
-  [API.md](API.md#the-r-engine).
+  the module outputs by name; `metacheck.rengine.run_repository("repo.zip")` runs R's
+  repository chain (`repo_check`, `code_check`, `data_check`, `codebook_check`) on a folder
+  or archive; `render_module_outputs(outputs, paper, version=rengine.report_version(...))`
+  makes the report.
+* **The REST API:** `engine=r` or `engine=python` on `POST /paper/check` and
+  `POST /package/check`; a request that names neither uses Python, so clients such as the
+  Platform keep Python's results when R is installed. `pytacheck serve --engine r` makes R
+  the server's default for `/paper/check` (`/package/check` always defaults to `python`).
+  See [API.md](API.md#the-r-engine).
 * **The app:** "Run checks with: R metacheck 0.3.3.2 / Python 0.4.0a2 (experimental)"
   under "Read PDFs with", with R chosen; each choice names the version it runs, and so
   does the page's title ("R metacheck 0.3.3.2 · Python 0.4.0a2 (experimental)"). It is
@@ -71,11 +74,15 @@ the same environment), except the server's own keys: R never gets the API's bear
 
 ## Limits
 
-Behind the REST API an R run has a time limit (`METACHECK_R_TIMEOUT`, 240 seconds; a 504
-`engine_timeout`) and a slot of its own: `METACHECK_API_MAX_R_RUNS` R runs at a time
-(default 1), for which a request waits at most `METACHECK_R_SLOT_WAIT` seconds (300; then a
-503 `engine_busy`). A client that goes away stops its run. `GET /engines` reports the limits;
-the error codes are in [API.md](API.md#the-r-engine).
+Behind the REST API an R run has a time limit (`METACHECK_R_TIMEOUT`, 240 seconds for
+`/paper/check`; `METACHECK_PACKAGE_R_TIMEOUT`, 300 seconds for `/package/check`, further
+bounded by `deadline_seconds - 15` when a deadline is sent; a 504 `engine_timeout`) and a
+slot of its own: `METACHECK_API_MAX_R_RUNS` R runs at a time (default 1), shared between
+paper and package R runs. A paper request waits for an R slot at most `METACHECK_R_SLOT_WAIT`
+seconds (300); a package request waits at most 60 seconds (and refuses with 503 `engine_busy`
+before starting R if fewer than 60 seconds of `deadline_seconds` remain). A client that goes
+away stops its run. `GET /engines` reports the limits; the error codes are in
+[API.md](API.md#the-r-engine).
 
 `GET /engines?refresh=1`, and the first look at R of a server whose default engine is Python,
 start R too: they do it in an R slot, which they wait for at most 10 seconds (then
@@ -108,9 +115,9 @@ Python). With one:
   (each test server ends every process of its run users when it starts) must not share them.
 * `METACHECK_R_RUN_DIR`: a folder of root's that only root may write to and others may pass
   (mode 0711). Each run gets a folder in it (the request, a copy of the paper in `paper/`
-  under its own name, the runner and R's `TMPDIR`) that is handed to the run user without
-  following links, and removed after the run. A server that starts removes the run folders a
-  killed server left in it.
+  under its own name or the unpacked package in `package/`, the runner and R's `TMPDIR`)
+  that is recursively handed to the run user without following links, and removed after the
+  run. A server that starts removes the run folders a killed server left in it.
 * `METACHECK_R_ENGINE_RSCRIPT`: a wrapper that drops to the run user and starts `Rscript`.
   pytacheck does not change its own user: it starts the wrapper with only `PATH`, the locale
   variables, `R_*` variables, `TMPDIR`, `METACHECK_R_RUN_USER` (the user of this run) and
@@ -167,14 +174,18 @@ installed from a folder has none unless it is added (as `ci/r-engine/Dockerfile`
 The tests marked `r` run R metacheck itself: `/paper/check` with `engine=r` for the six
 modules the Platform runs (`power`, `marginal`, `stat_check`, `stat_effect_size`,
 `stat_p_exact`, `stat_p_nonsig`) compared with the answer recorded in
-`tests/rengine/data/r_six_modules.json`, a 504 at a 2-second limit, no process left behind
-(also a processx child in a session of its own, and when `pytacheck serve` is stopped with
-SIGTERM: within seconds, not at the time limit), and the `engine_build` fields. The tests
-marked `r_root` check the isolation as root, with a run user and a wrapper: R cannot read
-root's files, has no network and no server key, a link left in place of the result is
-refused, a process of the run user that changes its pid in a loop is ended with the run and
-never sees the next one, and a run does not start while its run user has a process. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
-`ci/r-engine/in-container.sh` fails on any skip pytest reports, also a whole file's).
+`tests/rengine/data/r_six_modules.json`, `/package/check` with `engine=r` on `demofile("repo")`,
+multi-format data archives (`.xlsx`, `.xls`, `.sav`, `.dta`, `.ods`, `.rds`, `.RData`,
+`.jasp`, `.zip`, `.7z`) and an unreadable `.xls` file, a 504 at a 2-second limit, no process
+left behind (also a processx child in a session of its own, and when `pytacheck serve` is
+stopped with SIGTERM: within seconds, not at the time limit), and the `engine_build` fields.
+The tests marked `r_root` check the isolation as root, with a run user and a wrapper (for
+both `/paper/check` and `/package/check`): R cannot read root's files, has no network and no
+server key, a link left in place of the result is refused, a process of the run user that
+changes its pid in a loop is ended with the run and never sees the next one, and a run does
+not start while its run user has a process. Both skip where they cannot run; with
+`METACHECK_REQUIRE_R=1` a skip fails (and `ci/r-engine/in-container.sh` fails on any skip
+pytest reports, also a whole file's).
 
 `ci/r-engine/` runs them in Docker, as the r-engine CI job does:
 

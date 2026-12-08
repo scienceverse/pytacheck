@@ -114,6 +114,7 @@ ENV_VARS: dict[str, EnvVar] = {
     "APP_R_ENGINE": EnvVar(("METACHECK_APP_R_ENGINE",)),
     # the R engine behind the REST API: limits, the R slot, isolation and provenance (new)
     "R_TIMEOUT": EnvVar(("METACHECK_R_TIMEOUT",)),
+    "PACKAGE_R_TIMEOUT": EnvVar(("METACHECK_PACKAGE_R_TIMEOUT",)),
     "R_SLOT_WAIT": EnvVar(("METACHECK_R_SLOT_WAIT",)),
     "API_MAX_R_RUNS": EnvVar(("METACHECK_API_MAX_R_RUNS",)),
     "R_RUN_USER": EnvVar(("METACHECK_R_RUN_USER",)),

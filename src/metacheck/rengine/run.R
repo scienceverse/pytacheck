@@ -9,6 +9,11 @@
 #                   failed module a "fail" output, sorted by section (what report() runs)
 #   chain = FALSE   module_run() for each module on its own, a failed module the "fail"
 #                   output of metacheck's plumber POST /check
+#   mode = "repository"
+#                   no paper: test_paper() titled with `name`, running `modules` (default
+#                   repo_check, code_check, data_check, codebook_check) via
+#                   report_module_run() with local_path = `repository` and local_only = TRUE
+#                   on the first module (what report_repository() runs)
 #   info = TRUE     no paper: only the versions and the modules this installation has
 #
 # The result is canonical.R's encoding (next to this file) of a list: metacheck_version,
@@ -79,6 +84,26 @@ local({
       result$modules <- tools::file_path_sans_ext(
         list.files(system.file("modules", package = "metacheck"), pattern = "\\.R$")
       )
+    } else if (identical(request$mode, "repository")) {
+      utils::assignInNamespace("scroll_table", capture_table, ns = "metacheck")
+
+      repo_path <- normalizePath(request$repository, winslash = "/", mustWork = TRUE)
+      modules <- as.character(unlist(request$modules))
+      if (!length(modules)) {
+        modules <- c("repo_check", "code_check", "data_check", "codebook_check")
+      }
+      margs <- request$args
+      if (!is.list(margs)) margs <- list()
+      first <- modules[[1]]
+      margs[[first]] <- utils::modifyList(
+        margs[[first]] %||% list(),
+        list(local_path = repo_path, local_only = TRUE)
+      )
+      paper <- metacheck::test_paper()
+      paper$info$title <- as.character(request$name %||% basename(repo_path))[[1]]
+      outputs <- metacheck::report_module_run(paper, modules, args = margs)
+      result$outputs <- unclass(outputs)[names(outputs)]
+      result$tables <- tables
     } else {
       utils::assignInNamespace("scroll_table", capture_table, ns = "metacheck")
 

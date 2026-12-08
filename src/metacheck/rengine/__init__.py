@@ -61,6 +61,7 @@ from metacheck._logging import get_logger
 
 __all__ = [
     "ENGINES",
+    "REPOSITORY_MODULES",
     "RESULT_MAX_BYTES",
     "Isolation",
     "REngineBusy",
@@ -81,6 +82,7 @@ __all__ = [
     "report_version",
     "rscript",
     "run",
+    "run_repository",
     "run_user_count",
     "shutdown",
     "stop_runs",
@@ -91,6 +93,8 @@ __all__ = [
 LOG = get_logger("rengine")
 #: the engines a run can use; "python" is pytacheck's own modules
 ENGINES = ("python", "r")
+#: the repository modules run for a data package (what R's ``report_repository()`` runs)
+REPOSITORY_MODULES = ("repo_check", "code_check", "data_check", "codebook_check")
 #: seconds a version check may take (R and library(metacheck) start in a few)
 INFO_TIMEOUT = 60.0
 #: the most bytes of R's result that are read back (a paper's result is a few hundred kB)
@@ -454,6 +458,39 @@ def paper_file(paper: Any, folder: str | os.PathLike[str]) -> Path:
         raise REngineError(f"This paper cannot be handed to R: {exc}") from exc
 
 
+def _decode_run(raw: dict[str, Any], start: float) -> RRun:
+    from metacheck.rengine._decode import decode, module_output
+    from metacheck.report.report import ReportOutput
+
+    parts = _parts(raw)
+    tables = [decode(t) for t in parts.get("tables", {}).get("v", [])]
+    outs = parts.get("outputs") or {"names": [], "v": []}
+    outputs = ReportOutput(
+        (str(name), module_output(value, tables))
+        for name, value in zip(outs.get("names") or [], outs.get("v") or [], strict=True)
+    )
+    return RRun(
+        outputs=outputs,
+        metacheck_version=str(decode(parts.get("metacheck_version")) or ""),
+        r_version=str(decode(parts.get("r_version")) or ""),
+        seconds=time.perf_counter() - start,
+        metacheck_commit=str(decode(parts.get("metacheck_commit")) or ""),
+    )
+
+
+def _copy_tree_no_symlinks(src: Path, dst: Path) -> None:
+    """Copy regular files and directories from *src* into *dst*, skipping symlinks and specials."""
+    for entry in os.scandir(src):
+        if entry.is_symlink():
+            continue
+        target = dst / entry.name
+        if entry.is_dir(follow_symlinks=False):
+            target.mkdir(exist_ok=True)
+            _copy_tree_no_symlinks(Path(entry.path), target)
+        elif entry.is_file(follow_symlinks=False):
+            shutil.copyfile(entry.path, target)
+
+
 def run(
     paper: str | os.PathLike[str],
     modules: Sequence[str],
@@ -478,9 +515,6 @@ def run(
     ``stop()`` is true, and :class:`REngineBusy` when no run user was free within ``wait``
     seconds (``None``: as long as it takes).
     """
-    from metacheck.rengine._decode import decode, module_output
-    from metacheck.report.report import ReportOutput
-
     exe = exe or rscript()
     if not exe:
         info(exe)  # raises the "R was not found" error
@@ -493,20 +527,69 @@ def run(
     raw = _call(
         request, exe=str(exe), timeout=timeout, stop=stop, decoded=False, paper=paper, wait=wait
     )
-    parts = _parts(raw)
-    tables = [decode(t) for t in parts.get("tables", {}).get("v", [])]
-    outs = parts.get("outputs") or {"names": [], "v": []}
-    outputs = ReportOutput(
-        (str(name), module_output(value, tables))
-        for name, value in zip(outs.get("names") or [], outs.get("v") or [], strict=True)
+    return _decode_run(raw, start)
+
+
+def run_repository(
+    repository: str | os.PathLike[str] | Callable[[Path], Path | tuple[Path, str]],
+    modules: Sequence[str] = REPOSITORY_MODULES,
+    *,
+    name: str | None = None,
+    args: Mapping[str, Mapping[str, Any]] | None = None,
+    timeout: float | Callable[[], float] | None = None,
+    stop: Callable[[], bool] | None = None,
+    exe: str | None = None,
+    wait: float | None = None,
+) -> RRun:
+    """Run R metacheck's repository *modules* on a local folder or archive, as
+    ``metacheck::report_repository()`` does (chained, with ``local_path`` and
+    ``local_only = TRUE`` on the first module, and ``metacheck::test_paper()`` as the stand-in
+    paper).
+
+    *repository* is a folder (copied into the run's folder without following symlinks), an
+    archive (unpacked straight into the run's folder), or a callable ``prepare(pkg_dir)`` that
+    populates ``pkg_dir`` inside the run's folder and returns ``base_dir`` (or
+    ``(base_dir, package_name)``) before ownership is handed to the run user. *timeout* may be
+    a callable evaluated right before R starts (so time spent unpacking counts against a
+    deadline, and raising :class:`REngineBusy` stops before R starts).
+    """
+    exe = exe or rscript()
+    if not exe:
+        info(exe)  # raises the "R was not found" error
+    start = time.perf_counter()
+
+    def _prepare(pkg_dir: Path) -> tuple[Path, str]:
+        if callable(repository):
+            prepared = repository(pkg_dir)
+            if isinstance(prepared, tuple):
+                return prepared
+            return prepared, name or prepared.name
+        source = Path(repository).expanduser()
+        if source.is_dir():
+            _copy_tree_no_symlinks(source, pkg_dir)
+            return pkg_dir, name or source.resolve().name
+        from metacheck.datapackage._open import unpack_package
+
+        opened = unpack_package(source, pkg_dir)
+        return opened.base_dir, name or opened.name
+
+    request: dict[str, Any] = {
+        "mode": "repository",
+        "modules": list(modules),
+        "args": {k: dict(v) for k, v in (args or {}).items() if k in modules},
+    }
+    if name:
+        request["name"] = name
+    raw = _call(
+        request,
+        exe=str(exe),
+        timeout=timeout,
+        stop=stop,
+        decoded=False,
+        prepare_repository=_prepare,
+        wait=wait,
     )
-    return RRun(
-        outputs=outputs,
-        metacheck_version=str(decode(parts.get("metacheck_version")) or ""),
-        r_version=str(decode(parts.get("r_version")) or ""),
-        seconds=time.perf_counter() - start,
-        metacheck_commit=str(decode(parts.get("metacheck_commit")) or ""),
-    )
+    return _decode_run(raw, start)
 
 
 def _strings(value: Any) -> list[str]:
@@ -562,13 +645,20 @@ class _Folder:
             self.fd = os.open(self.path, flags)
 
     def hand_over(self, user: _RunUser) -> None:
-        """Give the folder and what this process wrote in it to *user*, never through a link."""
-        for entry in os.scandir(self.path):
-            os.chown(entry.path, user.uid, user.gid, follow_symlinks=False)
-            if entry.is_dir(follow_symlinks=False):
-                for inner in os.scandir(entry.path):
-                    os.chown(inner.path, user.uid, user.gid, follow_symlinks=False)
-        os.chown(self.path, user.uid, user.gid, follow_symlinks=False)
+        """Give the folder and everything this process wrote in it to *user*, never through a link."""
+        dirs = [self.path]
+        seen = [self.path]
+        while dirs:
+            current = dirs.pop()
+            for entry in os.scandir(current):
+                if entry.is_dir(follow_symlinks=False):
+                    sub = Path(entry.path)
+                    dirs.append(sub)
+                    seen.append(sub)
+                else:
+                    os.chown(entry.path, user.uid, user.gid, follow_symlinks=False)
+        for folder in reversed(seen):
+            os.chown(folder, user.uid, user.gid, follow_symlinks=False)
 
     def read(self, name: str, *, owner: int | None, limit: int) -> bytes | None:
         """The file *name* of the folder, or ``None`` when there is none.
@@ -618,14 +708,15 @@ def _call(
     request: dict[str, Any],
     *,
     exe: str,
-    timeout: float | None = None,
+    timeout: float | Callable[[], float] | None = None,
     stop: Callable[[], bool] | None = None,
     decoded: bool = True,
     paper: str | os.PathLike[str] | None = None,
+    prepare_repository: Callable[[Path], tuple[Path, str]] | None = None,
     wait: float | None = None,
 ) -> dict[str, Any]:
-    """Run ``run.R`` on *request* (with a copy of *paper* as its paper); its result list
-    (decoded, or as canonical JSON)."""
+    """Run ``run.R`` on *request* (with a copy of *paper* or an unpacked repository); its
+    result list (decoded, or as canonical JSON)."""
     from metacheck.rengine._decode import decode
 
     iso = check_isolation()
@@ -646,7 +737,14 @@ def _call(
         folder = _Folder(iso.run_dir)
         try:
             data = _run_in(
-                folder, request, exe=exe, timeout=timeout, stop=stop, paper=paper, user=user
+                folder,
+                request,
+                exe=exe,
+                timeout=timeout,
+                stop=stop,
+                paper=paper,
+                prepare_repository=prepare_repository,
+                user=user,
             )
         finally:
             folder.remove()
@@ -667,9 +765,10 @@ def _run_in(
     request: dict[str, Any],
     *,
     exe: str,
-    timeout: float | None,
+    timeout: float | Callable[[], float] | None,
     stop: Callable[[], bool] | None,
     paper: str | os.PathLike[str] | None,
+    prepare_repository: Callable[[Path], tuple[Path, str]] | None,
     user: _RunUser | None,
 ) -> bytes:
     """Fill *folder*, hand it over, run R in it, end everything R started; R's result."""
@@ -686,6 +785,16 @@ def _run_in(
         except OSError as exc:
             raise REngineError(f"The paper could not be handed to R: {exc.strerror}") from exc
         ask["paper"] = str(target)
+    if prepare_repository is not None:
+        pkg_root = folder.path / "package"
+        pkg_root.mkdir()
+        repo_target, pkg_name = prepare_repository(pkg_root)
+        resolved_root = pkg_root.resolve()
+        resolved_target = repo_target.resolve()
+        if not resolved_target.is_relative_to(resolved_root) or not repo_target.is_dir():
+            raise REngineError("The package folder could not be handed to R")
+        ask["repository"] = str(repo_target)
+        ask["name"] = ask.get("name") or pkg_name
     (folder.path / "request.json").write_bytes(orjson.dumps(ask))
     bridge = folder.path / "bridge"  # not the run's own folder, where R also looks for modules
     bridge.mkdir()
@@ -695,6 +804,11 @@ def _run_in(
     tmp.mkdir()
     if user is not None:
         folder.hand_over(user)
+    if _stopping:
+        raise REngineStopped(_STOPPED)
+    if stop is not None and stop():
+        raise REngineStopped("The R run was stopped")
+    run_timeout = timeout() if callable(timeout) else timeout
     marker = uuid.uuid4().hex
     command = [
         exe,
@@ -726,7 +840,7 @@ def _run_in(
     try:
         with _ended_with_parent(lambda: _end_run(proc, mark, user)):
             try:
-                _wait(proc, timeout, stop)
+                _wait(proc, run_timeout, stop)
             finally:
                 ended = _end_run(proc, mark, user)
     finally:

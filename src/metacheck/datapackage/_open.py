@@ -55,6 +55,7 @@ __all__ = [
     "PackageError",
     "is_archive",
     "open_package",
+    "unpack_package",
 ]
 
 #: Archive types :func:`open_package` extracts (lower-case name endings).
@@ -224,6 +225,57 @@ def _size(n: float) -> str:
     return f"{int(n)} B"
 
 
+def _archive_limits(
+    max_bytes: int | None = None,
+    max_files: int | None = None,
+    max_ratio: float | None = None,
+    max_depth: int | None = None,
+) -> _Limits:
+    return _Limits(
+        setting("PACKAGE_MAX_UNPACKED", MAX_BYTES, "size") if max_bytes is None else max_bytes,
+        setting("PACKAGE_MAX_FILES", MAX_FILES) if max_files is None else max_files,
+        setting("PACKAGE_MAX_RATIO", MAX_RATIO, "float") if max_ratio is None else max_ratio,
+        setting("PACKAGE_MAX_DEPTH", MAX_DEPTH) if max_depth is None else max_depth,
+    )
+
+
+def unpack_package(
+    path: str | os.PathLike[str],
+    dest: str | os.PathLike[str],
+    *,
+    max_bytes: int | None = None,
+    max_files: int | None = None,
+    max_ratio: float | None = None,
+    max_depth: int | None = None,
+) -> OpenedPackage:
+    """Unpack the archive at *path* directly into the existing or new folder *dest*.
+
+    Applies the same safety guards and limits as :func:`open_package` (path traversal, links,
+    device files, bytes, files, ratio, depth and nested bombs), without creating a temporary
+    folder of its own: the caller owns *dest* and removes it when done.
+    """
+    p = Path(path).expanduser()
+    if not p.exists():
+        raise PackageError(f"No folder or archive found at {os.fspath(path)}")
+    if not p.is_file() or not is_archive(p):
+        raise PackageError(
+            f"{p.name} is neither a folder nor an archive "
+            f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it."
+        )
+    limits = _archive_limits(max_bytes, max_files, max_ratio, max_depth)
+    target = Path(dest)
+    target.mkdir(parents=True, exist_ok=True)
+    skipped = _extract(p, target, limits)
+    _scan_nested(target, limits)
+    return OpenedPackage(
+        source=os.fspath(path),
+        root=target,
+        base=_wrapper(target),
+        archive=True,
+        skipped=tuple(skipped),
+    )
+
+
 @contextlib.contextmanager
 def open_package(
     path: str | os.PathLike[str],
@@ -258,24 +310,16 @@ def open_package(
             f"{p.name} is neither a folder nor an archive "
             f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it."
         )
-    limits = _Limits(
-        setting("PACKAGE_MAX_UNPACKED", MAX_BYTES, "size") if max_bytes is None else max_bytes,
-        setting("PACKAGE_MAX_FILES", MAX_FILES) if max_files is None else max_files,
-        setting("PACKAGE_MAX_RATIO", MAX_RATIO, "float") if max_ratio is None else max_ratio,
-        setting("PACKAGE_MAX_DEPTH", MAX_DEPTH) if max_depth is None else max_depth,
-    )
     tmp = Path(tempfile.mkdtemp(prefix="metacheck-package-"))
     try:
         dest = tmp / "package"
-        dest.mkdir()
-        skipped = _extract(p, dest, limits)
-        _scan_nested(dest, limits)
-        yield OpenedPackage(
-            source=os.fspath(path),
-            root=dest,
-            base=_wrapper(dest),
-            archive=True,
-            skipped=tuple(skipped),
+        yield unpack_package(
+            path,
+            dest,
+            max_bytes=max_bytes,
+            max_files=max_files,
+            max_ratio=max_ratio,
+            max_depth=max_depth,
         )
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

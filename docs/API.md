@@ -144,7 +144,7 @@ slot, waited for at most 10 seconds; without one, `r` says `available: false` an
           "metacheck_commit": "a106a118…", "isolated": true}
   },
   "limits": {"max_checks": 8, "max_r_runs": 1, "r_timeout_seconds": 240.0,
-             "r_slot_wait_seconds": 300.0}
+             "package_r_timeout_seconds": 300.0, "r_slot_wait_seconds": 300.0}
 }
 ```
 
@@ -153,6 +153,28 @@ Where R cannot run, `engines.r.available` is `false` and `error` and `code` say 
 `pytacheck serve --engine r` (or `METACHECK_API_ENGINE=r`) makes `r` the default for
 requests that name no engine; the server does not start where R cannot run metacheck. R
 needs the metacheck R package; see [R_ENGINE.md](R_ENGINE.md).
+
+### Data packages (`POST /package/check`)
+
+`POST /package/check` takes `file` (a zip or tar archive) or `link` (a public repository on
+GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always defaulting to
+`python`) and `deadline_seconds` (a positive number of seconds). Every 200 response carries
+`name`, `checks` (`check`, `status`, `result`), `report_html`, `engine` and `engine_build`:
+
+* **`engine=python` (default):** runs pytacheck's `datapackage` checks under the hosted limits
+  of `metacheck.app.package.HOSTED` (50 MB download, 1 GB unpacked, 20,000 files, no server
+  tokens, rules-only concepts).
+* **`engine=r`:** keeps pytacheck's download (for `link`), unpacking and hosted limits,
+  unpacking straight into the R run folder (`METACHECK_R_RUN_DIR`) before handing ownership
+  to the run user without following symlinks. Runs R metacheck's repository chain
+  (`repo_check`, `code_check`, `data_check`, `codebook_check`) in `repository` mode with
+  `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
+  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops.
+  Wait for the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower); when
+  `deadline_seconds` is given, download and slot-wait time count against it, less than 60
+  seconds remaining is answered with 503 `engine_busy` before R starts, and R's time limit is
+  `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
+  300 seconds; 504 `engine_timeout` when exceeded).
 
 ### Migrating from metacheck's plumber API
 

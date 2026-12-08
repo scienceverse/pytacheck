@@ -102,6 +102,9 @@ def test_an_archive_is_checked_and_answered(client: TestClient, scratch: Path) -
     assert r.status_code == 200
     body = r.json()
     assert body["name"] == "study"
+    assert body["engine"] == "python"
+    assert body["engine_build"]["r_version"] is None
+    assert body["engine_build"]["isolated"] is False
     assert {row["check"] for row in body["checks"]} >= CHECKS
     assert all(set(row) == {"check", "status", "result"} for row in body["checks"])
     assert {row["check"]: row["status"] for row in body["checks"]}["package_files"] == "green"
