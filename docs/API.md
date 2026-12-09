@@ -183,13 +183,12 @@ in another process and uploads the archive it got. Every 200 response carries `n
   R's time limit is `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default
   `METACHECK_PACKAGE_R_TIMEOUT` 300 seconds; 504 `engine_timeout` when exceeded). A link's
   download may take what is left less the 60 seconds kept for R (at least 10 seconds, at most
-  the hosted download limit), but that limit is looked at only once each MiB of the download has
-  arrived: the waits for the host (up to 20 seconds to connect and 60 seconds for each answer or
-  piece of data, for each redirect and each of up to 3 tries, with up to 30 seconds between
-  tries) are not cut by it, and a host that sends less than a MiB in the time left keeps the
-  download going until it has sent that MiB or the whole archive. So a slow host can take all
-  of R's minute, and the answer (503 `engine_busy`, or a 400 for the slow download) can come
-  after `deadline_seconds`, with no fixed bound on how long after.
+  the hosted download limit), and it is held to that limit as every repository download is
+  ([DATAPACKAGE.md](DATAPACKAGE.md#repository-links)): name lookups, connecting, the waits
+  before another try, response headers and the body all count, and its connections are shut
+  down when the time is up. Behind a configured HTTPS proxy the limit holds less strictly, so
+  there a slow host can take some of R's minute, and the answer (503 `engine_busy`, or a 400
+  for the slow download) can come after `deadline_seconds`.
 
 With either engine, `report_html` shows the package's file names and what its files say (a
 codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless

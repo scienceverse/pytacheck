@@ -1022,11 +1022,12 @@ def _package_r_download_timeout(
 
     The hosted limit (*download_seconds*), and not the time R needs: no more than the
     deadline leaves once :data:`PACKAGE_R_MIN_REMAINING` seconds are held back for R, but at
-    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. The download looks at it only once each MiB has
-    arrived, and it does not cut the waits for the host (to connect, and for each answer or piece
-    of data, for each redirect and try): a slow host can take all of R's time, and the answer
-    can come after the deadline, with no fixed bound on how long after. Raises
-    :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
+    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. The download is held to it as every repository
+    download is (name lookups, connecting, the waits before another try, response headers and
+    the body all count; see :mod:`metacheck.datapackage._remote`). Behind a configured HTTPS
+    proxy it holds less strictly: there a slow host can take some of R's time, and the answer
+    can come after the deadline.
+    Raises :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
     :data:`PACKAGE_R_MIN_REMAINING` seconds.
     """
     if deadline_at is None:
