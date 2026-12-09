@@ -25,10 +25,11 @@ is careful about it (:func:`fetch_archive`, :func:`fetch_archive_info`):
 * a response must be an archive: it is stopped past ``max_bytes`` (counted as it arrives, not
   only as announced), past ``timeout`` seconds (the name lookups, connecting, the waits before
   another try, the headers and the body included: no wait is set longer than the time left,
-  and the TLS connections are shut down at the deadline whatever they wait for; only a
-  configured proxy that trickles in its answer to ``CONNECT`` is limited per read, not by the
-  deadline), if it is a web page, or if it comes compressed in transit
-  (``Accept-Encoding: identity`` is sent);
+  and the TLS connections are shut down at the deadline whatever they wait for), if it is a
+  web page, or if it comes compressed in transit (``Accept-Encoding: identity`` is sent).
+  Behind a configured proxy the deadline holds less strictly: the proxy's answer to
+  ``CONNECT``, and with an ``https://`` proxy the whole tunnelled connection, are not shut
+  down at the deadline, only limited read by read (each read at most the time left);
 * a token on this computer (``GITHUB_PAT_GITHUB_COM``, ``GITLAB_PAT``, ``OSF_PAT``, or git's
   credentials for GitHub) is sent to the host's own API only and, with ``credentials=False``
   (a shared server must), not at all, so that a link cannot be used to read a private
@@ -896,8 +897,9 @@ class _Watchdog:
     this reaches a read that waits. Each TLS connection of the download is watched from its
     handshake on (:meth:`ssl_context`); a shut-down connection fails its read at once, and one
     whose handshake starts after the deadline is shut down then. What comes before the
-    handshake (the TCP connect, a proxy's answer to ``CONNECT``) is held to the deadline by the
-    request's own time limits (:func:`_timeouts`).
+    handshake (the TCP connect, a proxy's answer to ``CONNECT``) has the request's own time
+    limits instead, none longer than the time left (:func:`_timeouts`). A connection tunnelled
+    through an ``https://`` proxy is not watched: its TLS runs over the proxy's own connection.
     """
 
     def __init__(self, deadline: float) -> None:

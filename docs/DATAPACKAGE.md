@@ -159,9 +159,10 @@ What a download may do is limited, whatever the link says:
 * A download is stopped at the download limit (5 GB, or 50 MB on the hosted app) or after its
   time limit (15 minutes, 5 on the hosted app), whatever it is waiting for: name lookups,
   connecting, the waits before another try, response headers and the body all count. No wait
-  is set longer than the time left, and the connections are shut down at the deadline. The one
-  exception is a configured HTTPS proxy that trickles in its answer to `CONNECT`: each of its
-  reads has its own limit (60 seconds, or the time left), but the deadline does not cut it off.
+  is set longer than the time left, and the connections are shut down at the deadline. Behind a
+  configured HTTPS proxy the deadline holds less strictly: the proxy's answer to `CONNECT`, and
+  with an `https://` proxy address the whole tunnelled connection, are not shut down at the
+  deadline; each read there has its own limit (60 seconds, or the time left).
   A page that is returned in place of an archive is refused, and so is an answer compressed in
   transit (the download asks for `Accept-Encoding: identity`, so what is counted is what is
   kept). Busy hosts (429 and 5xx answers) are asked again, up to three times, after the
