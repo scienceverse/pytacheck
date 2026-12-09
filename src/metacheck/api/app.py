@@ -1587,6 +1587,7 @@ def create_app() -> FastAPI:
                 }
                 for name, o in full.items()
             }
+            report_style_used: str | None
             if include_report:
                 if report_style == "checklist" and r_report_html:
                     report_html = r_report_html
@@ -1602,7 +1603,7 @@ def create_app() -> FastAPI:
                     report_style_used = "pytacheck"
             else:
                 report_html = ""
-                report_style_used = ""
+                report_style_used = None
             response: dict[str, Any] = {
                 "metacheck_version": version,
                 "engine": engine,
@@ -1617,9 +1618,9 @@ def create_app() -> FastAPI:
                 "modules_run": names,
                 "results": results,
                 "report_html": report_html,
+                # null when report=false: no page was made
+                "report_style_used": report_style_used,
             }
-            if include_report:
-                response["report_style_used"] = report_style_used
             return response
 
         def uses_r(mp: dict[str, Any]) -> bool:

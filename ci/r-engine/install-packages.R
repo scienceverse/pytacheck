@@ -32,7 +32,7 @@ base <- rownames(installed.packages(priority = "base"))
 repo_suggests <- c(
   "readxl", "haven", "readODS", "data.table", "bit64", "officer",
   "pdftools", "zip", "archive", "careless", "DBI", "RSQLite",
-  "digest", "callr", "processx", "SnowballC", "ggplot2", "rmarkdown"
+  "digest", "callr", "processx", "SnowballC", "ggplot2"
 )
 wanted <- unique(c(setdiff(imports[nzchar(imports)], base), repo_suggests))
 message("Installing ", length(wanted), " packages and their dependencies from ", repo)
