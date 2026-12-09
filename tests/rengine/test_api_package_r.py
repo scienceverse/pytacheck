@@ -309,7 +309,7 @@ def test_engine_r_link_downloads_without_token_and_runs_r(
         )
         r = client.post(
             "/package/check",
-            data={"link": "https://github.com/o/repo", "engine": "r", "deadline_seconds": "690"},
+            data={"link": "https://github.com/o/repo", "engine": "r", "deadline_seconds": "700"},
         )
     assert r.status_code == 200, r.text
     body = r.json()
@@ -409,11 +409,11 @@ def test_deadline_arithmetic_helpers() -> None:
     # 90s left: wait capped at 30s, timeout = 75s
     assert _package_r_slot_wait(now + 90.0, 300.0, now=now) == 30.0
     assert _package_r_timeout(now + 90.0, 300.0, now=now) == 75.0
-    # 390s (Platform upload) and 690s (link): wait capped at 60s, timeout capped at 300s
-    assert _package_r_slot_wait(now + 390.0, 300.0, now=now) == 60.0
-    assert _package_r_timeout(now + 390.0, 300.0, now=now) == 300.0
-    assert _package_r_slot_wait(now + 690.0, 300.0, now=now) == 60.0
-    assert _package_r_timeout(now + 690.0, 300.0, now=now) == 300.0
+    # deadlines with time to spare (more than 60s + 300s): wait capped at 60s, timeout at 300s
+    assert _package_r_slot_wait(now + 400.0, 300.0, now=now) == 60.0
+    assert _package_r_timeout(now + 400.0, 300.0, now=now) == 300.0
+    assert _package_r_slot_wait(now + 700.0, 300.0, now=now) == 60.0
+    assert _package_r_timeout(now + 700.0, 300.0, now=now) == 300.0
     # smaller configured package_r_timeout wins over remaining - 15
     assert _package_r_timeout(now + 200.0, 120.0, now=now) == 120.0
 
@@ -472,7 +472,7 @@ def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
     now = 1000.0
     assert _package_r_download_timeout(None, 300.0, now=now) == 300.0
     # the hosted limit while the deadline leaves more than it and R's minute
-    assert _package_r_download_timeout(now + 690.0, 300.0, now=now) == 300.0
+    assert _package_r_download_timeout(now + 700.0, 300.0, now=now) == 300.0
     assert _package_r_download_timeout(now + 360.0, 300.0, now=now) == 300.0
     # else what is left once R's minute is held back
     assert _package_r_download_timeout(now + 150.0, 300.0, now=now) == 90.0
@@ -489,8 +489,8 @@ def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
 
 @pytest.mark.parametrize(
     ("deadline", "low", "high"),
-    [(None, 300.0, 300.0), ("690", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
-    ids=["none", "690", "150", "62"],
+    [(None, 300.0, 300.0), ("700", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
+    ids=["none", "700", "150", "62"],
 )
 def test_link_download_is_given_the_deadline_less_rs_minute(
     r_env: Path,
@@ -548,7 +548,7 @@ def test_deadline_bounds_r_timeout_to_remaining_minus_15(
     assert 65.0 <= seen_timeouts[-1] <= 75.0
 
     r2 = client.post(
-        "/package/check", files=upload(), data={"engine": "r", "deadline_seconds": "390"}
+        "/package/check", files=upload(), data={"engine": "r", "deadline_seconds": "400"}
     )
     assert r2.status_code == 200, r2.text
     assert seen_timeouts[-1] == 300.0
@@ -1266,7 +1266,7 @@ def test_real_r_package_check_demofile_repo(
     r = client.post(
         "/package/check",
         files=upload(archive, "stroop_effect_paper.zip"),
-        data={"engine": "r", "deadline_seconds": "390"},
+        data={"engine": "r", "deadline_seconds": "400"},
     )
     assert r.status_code == 200, r.text
     body = r.json()
@@ -1466,7 +1466,7 @@ def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> N
     r = client.post(
         "/package/check",
         files=upload(buf.getvalue(), "stroop_effect_paper.zip"),
-        data={"engine": "r", "deadline_seconds": "390"},
+        data={"engine": "r", "deadline_seconds": "400"},
     )
     assert r.status_code == 200, r.text
     body = r.json()
