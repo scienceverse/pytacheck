@@ -1050,6 +1050,9 @@ def test_a_zip_bomb_behind_a_link_is_refused_like_one_that_was_uploaded(
         "https://gitlab.com/gitlab-org/security-products/tests/express-fork",  # a subgroup
         "https://gitlab.com/gitlab-org/gitlab-test/-/archive/master/gitlab-test-master.zip",
         "https://osf.io/629bx/",
+        # a file's own link: OSF sends it on to its storage (in Germany, in Australia)
+        "https://osf.io/download/6jys8/",
+        "https://osf.io/download/xm5g7/",
         "https://zenodo.org/records/17754445",
         "https://zenodo.org/record/17754445",
         "https://doi.org/10.5281/zenodo.17754445",
@@ -1084,3 +1087,265 @@ def test_live_zenodo_record_is_fetched_file_by_file(
     assert fetched.truncated_files is None
     with zipfile.ZipFile(fetched.path) as zf:
         assert zf.namelist() == ["ResearchBox_4377.zip"]
+
+
+# -- OSF file links are sent on to OSF's own storage, and no one else's -----------------------------
+
+OSF_HOP = "https://files.de-1.osf.io/v1/resources/629bx/providers/osfstorage/abc123"
+OSF_STORAGE = "https://idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/n/osf/o/abc"
+
+
+def test_an_osf_file_link_is_followed_to_osf_s_storage(tmp_path: Path) -> None:
+    link = parse_link("https://osf.io/download/6jys8/")
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://osf.io/download/6jys8/").respond(
+            302, headers={"location": OSF_HOP}
+        )
+        _pinned(router, OSF_HOP).respond(302, headers={"location": OSF_STORAGE})
+        stored = _pinned(router, OSF_STORAGE).respond(200, content=_zip_bytes())
+        fetched = fetch_archive_info(link, tmp_path)
+    assert stored.called
+    assert fetched.path.name == "osf-6jys8.zip"
+
+
+@pytest.mark.parametrize(
+    ("link", "elsewhere"),
+    [
+        # another tenant of the same storage service
+        (
+            "https://osf.io/download/6jys8/",
+            "https://another0tenant.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/n/x/o/y",
+        ),
+        # OSF's storage host as the start of a name somewhere else
+        (
+            "https://osf.io/download/6jys8/",
+            "https://idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com.example.org/o",
+        ),
+        # OSF's storage is OSF's: a GitHub link may not be sent there
+        ("https://github.com/o/repo", OSF_STORAGE),
+    ],
+)
+def test_object_storage_that_is_not_osf_s_own_is_refused(
+    link: str, elsewhere: str, tmp_path: Path
+) -> None:
+    found = parse_link(link)
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, found.archive_url).respond(302, headers={"location": elsewhere})
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive_info(found, tmp_path)
+    assert exc_info.value.code == "refused_link"
+
+
+# -- the body as it is, not compressed in transit -----------------------------------------------
+
+
+def test_every_hop_asks_for_the_body_as_it_is(tmp_path: Path) -> None:
+    with respx.mock(assert_all_called=False) as router:
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        load = _pinned(router, CODELOAD).respond(
+            200, content=_zip_bytes(), headers={"content-type": "application/zip"}
+        )
+        fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    for route in (api, load):  # the first request and the one after the redirect
+        assert route.calls.last.request.headers["accept-encoding"] == "identity"
+
+
+def test_a_body_compressed_in_transit_is_refused(tmp_path: Path) -> None:
+    import gzip
+
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(
+            200, content=gzip.compress(_zip_bytes()), headers={"content-encoding": "gzip"}
+        )
+        with pytest.raises(PackageError, match="compressed in transit") as exc_info:
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert exc_info.value.code == "not_archive"
+    assert list(tmp_path.iterdir()) == []
+
+
+# -- which addresses are public ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("address", "public"),
+    [
+        ("140.82.112.3", True),
+        ("2606:50c0:8000::154", True),
+        ("64:ff9b::8c52:7003", True),  # 140.82.112.3 through NAT64
+        ("64:ff9b::a00:1", False),  # 10.0.0.1 through NAT64
+        ("64:ff9b::7f00:1", False),  # 127.0.0.1 through NAT64
+        ("64:ff9b::a9fe:a9fe", False),  # 169.254.169.254 through NAT64
+        ("::a00:1", False),  # IPv4-compatible 10.0.0.1
+        ("::7f00:1", False),
+        ("::", False),
+        ("::1", False),
+        ("::ffff:10.0.0.1", False),
+        ("fec0::1", False),  # site-local
+        ("fec0:1:2::3", False),
+        ("feff::1", False),
+        ("10.0.0.1", False),
+        ("169.254.169.254", False),
+        ("not an address", False),
+    ],
+)
+def test_public_addresses(address: str, public: bool) -> None:
+    assert remote._public(address) is public
+
+
+# -- the host's limit on requests ---------------------------------------------------------------
+
+
+def test_a_403_that_says_when_to_try_again_is_the_host_s_limit(tmp_path: Path) -> None:
+    # GitHub's secondary limit: Retry-After, and no count of the requests that remain
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(403, headers={"retry-after": "60"})
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert exc_info.value.code == "host_limit"
+
+
+def test_zenodo_s_limit_on_requests_is_reported_not_worked_round(tmp_path: Path) -> None:
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://zenodo.org/api/records/555/files-archive").respond(
+            403, headers={"retry-after": "60"}
+        )
+        listing = _pinned(router, "https://zenodo.org/api/records/555/files").respond(
+            200, json={"entries": []}
+        )
+        with pytest.raises(PackageError) as exc_info:
+            fetch_archive(parse_link("https://zenodo.org/records/555"), tmp_path)
+    assert exc_info.value.code == "host_limit"
+    assert not listing.called
+
+
+# -- addresses and local names, whatever the allowlist ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://127.0.0.1/x",
+        "https://10.0.0.8/x",
+        "https://[::1]/x",
+        "https://[fd00::1]/x",
+        "https://140.82.112.3/x",  # a public address is still an address, not a name
+        "https://localhost/x",
+        "https://LocalHost./x",
+        "https://a.localhost/x",
+        "https://printer.local/x",
+        "https://db.internal/x",
+    ],
+)
+def test_an_address_or_a_local_name_is_refused_before_it_is_looked_up(
+    url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    looked_up: list[str] = []
+
+    def answer(host: str, *_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        looked_up.append(host)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (PUBLIC, 443))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", answer)
+    with pytest.raises(PackageError) as exc_info:
+        remote._hop_addresses(url, "psyarxiv", allowlist=False)  # no allowlist to hide behind
+    assert exc_info.value.code == "refused_link"
+    assert looked_up == []
+
+
+# -- Zenodo's file listing is read up to its cap ------------------------------------------------
+
+
+def test_zenodo_s_file_listing_is_read_up_to_its_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert remote._ZENODO_LISTING_MAX_BYTES == 10 * 1024 * 1024
+    monkeypatch.setattr(remote, "_ZENODO_LISTING_MAX_BYTES", 1000)
+    entries = [
+        {"key": f"f{i:03d}.txt", "size": 1, "links": {"content": f"https://zenodo.org/f/{i}"}}
+        for i in range(40)
+    ]
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://zenodo.org/api/records/555/files-archive").respond(403)
+        _pinned(router, "https://zenodo.org/api/records/555/files").respond(
+            200, json={"entries": entries}
+        )
+        with pytest.raises(PackageError, match="file listing that is too large") as exc_info:
+            # the cap holds below a download limit that is far larger
+            fetch_archive(parse_link("https://zenodo.org/records/555"), tmp_path, max_bytes=1024**3)
+    assert exc_info.value.code == "too_large"
+
+
+# -- the deadline, while the body arrives and while a name is looked up -------------------------
+
+
+class _Clock:
+    """A clock for the module under test that moves only when the test moves it."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+
+def _slow_body(clock: _Clock, pulled: list[int]) -> Iterator[bytes]:
+    for i in range(20):  # a second of the clock for each piece
+        pulled.append(i)
+        clock.now += 1.0
+        yield b"PK\x03\x04" + b"\0" * 100
+
+
+def test_the_deadline_is_kept_while_the_body_arrives(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock, pulled = _Clock(), []
+    monkeypatch.setattr(remote, "time", clock)
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(200, content=_slow_body(clock, pulled))
+        with pytest.raises(PackageError, match="took too long") as exc_info:
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=5.0)
+    assert exc_info.value.code == "unreachable"
+    assert len(pulled) < 20  # stopped, not read to the end
+
+
+def test_the_deadline_is_kept_while_a_zenodo_file_arrives(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock, pulled = _Clock(), []
+    monkeypatch.setattr(remote, "time", clock)
+    content = "https://zenodo.org/api/records/555/files/a.csv/content"
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://zenodo.org/api/records/555/files-archive").respond(403)
+        _pinned(router, "https://zenodo.org/api/records/555/files").respond(
+            200, json={"entries": [{"key": "a.csv", "links": {"content": content}}]}
+        )
+        _pinned(router, content).respond(200, content=_slow_body(clock, pulled))
+        with pytest.raises(PackageError, match="took too long"):
+            fetch_archive(parse_link("https://zenodo.org/records/555"), tmp_path, timeout=5.0)
+    assert len(pulled) < 20
+
+
+def test_a_name_lookup_that_hangs_is_given_up_at_the_deadline(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+    import time
+
+    let_go = threading.Event()
+
+    def hang(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        let_go.wait(20)
+        raise OSError("answered too late")
+
+    monkeypatch.setattr(socket, "getaddrinfo", hang)
+    started = time.monotonic()
+    try:
+        with pytest.raises(PackageError, match="took too long") as exc_info:
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=0.5)
+        # without a deadline, after LOOKUP_SECONDS
+        monkeypatch.setattr(remote, "LOOKUP_SECONDS", 0.2)
+        assert remote._check_hop("https://codeload.github.com/o/r/zip/main", "github") is None
+    finally:
+        let_go.set()
+    assert exc_info.value.code == "unreachable"
+    assert time.monotonic() - started < 10

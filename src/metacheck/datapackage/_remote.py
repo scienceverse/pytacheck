@@ -19,11 +19,13 @@ is careful about it (:func:`fetch_archive`, :func:`fetch_archive_info`):
   tailnet included), or of a cloud's metadata service. Without an HTTPS proxy, the TCP
   connection goes to an address that passed the check (keeping TLS SNI and the ``Host``
   header; the name's next address when one cannot be connected to), so a second lookup cannot
-  send it elsewhere. When an HTTPS proxy is configured the
-  proxy decides where connections go, and the addresses are not looked up here (the host
-  allowlist still applies);
+  send it elsewhere. When an HTTPS proxy is configured (and the host is not one it is bypassed
+  for) the connection goes through that proxy, named to the client explicitly, and the proxy
+  decides where it goes: the addresses are not looked up here (the host allowlist still applies);
 * a response must be an archive: it is stopped past ``max_bytes`` (counted as it arrives, not
-  only as announced), past ``timeout`` seconds, or if it is a web page;
+  only as announced), past ``timeout`` seconds (the name lookups, the headers and the body
+  included: the connections are shut down at the deadline whatever they wait for), if it is
+  a web page, or if it comes compressed in transit (``Accept-Encoding: identity`` is sent);
 * a token on this computer (``GITHUB_PAT_GITHUB_COM``, ``GITLAB_PAT``, ``OSF_PAT``, or git's
   credentials for GitHub) is sent to the host's own API only and, with ``credentials=False``
   (a shared server must), not at all, so that a link cannot be used to read a private
@@ -39,7 +41,9 @@ import os
 import re
 import shutil
 import socket
+import ssl
 import tempfile
+import threading
 import time
 import urllib.request
 import zipfile
@@ -80,6 +84,8 @@ MAX_DOWNLOAD = 5 * 1024**3
 #: Seconds one download may take, and redirects it may be sent on.
 TIMEOUT = 900.0
 MAX_REDIRECTS = 5
+#: Seconds a host name's lookup may take (less when the download's deadline is nearer).
+LOOKUP_SECONDS = 20.0
 #: Maximum number of files downloaded in the Zenodo per-file fallback.
 ZENODO_MAX_FILES = 50
 #: Maximum bytes read for a Zenodo file-listing JSON response.
@@ -128,7 +134,16 @@ ALLOWED_HOSTS: dict[str, tuple[str, ...]] = {
         ".githubusercontent.com",
     ),
     "gitlab": ("gitlab.com", "www.gitlab.com"),
-    "osf": ("osf.io", ".osf.io"),
+    # OSF serves a file's download link (osf.io/download/<id>) from object storage under its
+    # own namespace, one host per storage region (United States, Germany, Australia, Canada)
+    "osf": (
+        "osf.io",
+        ".osf.io",
+        "idvyorynw6xy.compat.objectstorage.us-ashburn-1.oraclecloud.com",
+        "idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com",
+        "idvyorynw6xy.compat.objectstorage.ap-sydney-1.oraclecloud.com",
+        "idvyorynw6xy.compat.objectstorage.ca-montreal-1.oraclecloud.com",
+    ),
     "zenodo": ("zenodo.org", ".zenodo.org"),
 }
 
@@ -383,10 +398,24 @@ def _zenodo_link(segments: list[str], page: str) -> RepositoryLink:
 # -- a link is only followed to where a link may lead ----------------------------------------
 
 
-def _proxied(host: str) -> bool:
-    """Whether a proxy sets up the connection to *host* (then the proxy decides where it goes)."""
+def _proxy() -> str | None:
+    """The proxy that https connections go through (``HTTPS_PROXY``, ``ALL_PROXY``, or the
+    system's setting, as urllib reads them), as a URL; ``None`` when there is none."""
     proxies = urllib.request.getproxies()
-    return ("https" in proxies or "all" in proxies) and not urllib.request.proxy_bypass(host)
+    proxy = proxies.get("https") or proxies.get("all")
+    if not proxy:
+        return None
+    return proxy if "://" in proxy else f"http://{proxy}"
+
+
+def _proxied(host: str) -> bool:
+    """Whether a proxy sets up the connection to *host* (then the proxy decides where it goes).
+
+    This alone decides it: the client of proxied hops is given the proxy explicitly and reads
+    nothing from the environment (see :func:`_proxied_client`), so a host that is not proxied
+    here is never sent to the proxy, and one that is never bypasses it.
+    """
+    return _proxy() is not None and not urllib.request.proxy_bypass(host)
 
 
 def _host_allowed(host: str, kind: str) -> bool:
@@ -400,14 +429,60 @@ def _host_allowed(host: str, kind: str) -> bool:
     return False
 
 
+#: IPv6 ranges that carry an IPv4 address in their last 32 bits (NAT64's well-known prefix and
+#: the deprecated IPv4-compatible form): the address is as public as the IPv4 one inside
+_EMBEDS_IPV4 = (ipaddress.IPv6Network("64:ff9b::/96"), ipaddress.IPv6Network("::/96"))
+#: deprecated site-local IPv6 (a private network's, never globally routed)
+_SITE_LOCAL = ipaddress.IPv6Network("fec0::/10")
+
+
 def _public(address: str) -> bool:
     try:
         ip = ipaddress.ip_address(address.split("%", 1)[0])
     except ValueError:
         return False
-    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
-        ip = ip.ipv4_mapped
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip in _SITE_LOCAL:
+            return False
+        if ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        elif any(ip in net for net in _EMBEDS_IPV4):
+            ip = ipaddress.IPv4Address(int(ip) & 0xFFFF_FFFF)
     return ip.is_global and not ip.is_multicast
+
+
+def _lookup(host: str, deadline: float | None = None) -> list[Any]:
+    """``socket.getaddrinfo(host, 443)``, given up on after :data:`LOOKUP_SECONDS` or at
+    *deadline* (``OSError``), and watching for a stop meanwhile.
+
+    The lookup runs in a daemon thread of its own: one the system's resolver keeps waiting is
+    left to the resolver's own time limit, holding nothing, while the download returns on time.
+    """
+    from metacheck import http
+
+    found: list[Any] = []
+    failed: list[Exception] = []
+    done = threading.Event()
+
+    def run() -> None:
+        try:
+            found.extend(socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM))
+        except Exception as exc:  # a lookup error of any kind is "could not look it up"
+            failed.append(exc)
+        finally:
+            done.set()
+
+    threading.Thread(target=run, name="pytacheck-lookup", daemon=True).start()
+    end = time.monotonic() + LOOKUP_SECONDS
+    if deadline is not None:
+        end = min(end, deadline)
+    while not done.wait(max(0.0, min(0.25, end - time.monotonic()))):
+        http.check_interrupt()
+        if time.monotonic() >= end:
+            raise OSError("the name lookup took too long")
+    if failed:
+        raise OSError("the name could not be looked up") from failed[0]
+    return found
 
 
 class _Unresolved(PackageError):
@@ -430,7 +505,9 @@ def _check_hop(url: str, kind: str, *, allowlist: bool = True) -> str | None:
     return None if found is None else found[0]
 
 
-def _hop_addresses(url: str, kind: str, *, allowlist: bool = True) -> list[str] | None:
+def _hop_addresses(
+    url: str, kind: str, *, allowlist: bool = True, deadline: float | None = None
+) -> list[str] | None:
     """Validate an address a download may be sent to, returning the validated IPs to pin.
 
     Every hop must be https on port 443, to a hostname on :data:`ALLOWED_HOSTS` for *kind*
@@ -438,7 +515,8 @@ def _hop_addresses(url: str, kind: str, *, allowlist: bool = True) -> list[str] 
     resolved here and every returned address must be globally routable (non-multicast); all of
     them are returned, in the resolver's order, so the caller can pin the connection to one and
     try the next when it cannot connect (as a socket connect without pinning does). When a proxy
-    applies, ``None`` is returned so httpx connects through the proxy.
+    applies, ``None`` is returned so httpx connects through the proxy. The lookup is given up
+    on at *deadline* (or after :data:`LOOKUP_SECONDS`) like one that failed.
     """
     where = NAMES.get(kind, "the repository")
     refusal = PackageError(
@@ -466,7 +544,7 @@ def _hop_addresses(url: str, kind: str, *, allowlist: bool = True) -> list[str] 
     if _proxied(host):
         return None
     try:
-        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+        infos = _lookup(host, deadline)
     except OSError:
         raise _Unresolved(
             f"Could not reach {where}. Check the internet connection and try again.",
@@ -530,16 +608,27 @@ def _ratelimit_remaining(resp: httpx.Response) -> str | None:
     return str(value) if value is not None else None
 
 
-def _failure(
-    link: RepositoryLink, status: int, limit: str | None, credentials: bool
-) -> PackageError:
+def _rate_limited(resp: httpx.Response) -> bool:
+    """Whether *resp* says the host's limit on requests is used up: a 429, no requests remaining,
+    or a 403 that says when to try again (GitHub's secondary limit has ``Retry-After`` and
+    no count of what remains)."""
+    status = resp.status_code
+    return (
+        status == 429
+        or (status in (401, 403) and _ratelimit_remaining(resp) == "0")
+        or (status == 403 and "retry-after" in resp.headers)
+    )
+
+
+def _failure(link: RepositoryLink, resp: httpx.Response, credentials: bool) -> PackageError:
     where = link.host_name
+    status = resp.status_code
     if status in (404, 410):
         return PackageError(
             f"{where} did not find the repository. Check the link, and that the repository is public.",
             code="not_found",
         )
-    if status in (401, 403, 429) and (limit == "0" or status == 429):
+    if _rate_limited(resp):
         tip = (
             ""
             if not credentials
@@ -559,6 +648,24 @@ def _failure(
         f"{where} did not answer well ({status}). Try again in a few minutes.",
         code="unreachable",
     )
+
+
+def _too_long() -> PackageError:
+    return PackageError(
+        "The download took too long, so it was stopped. Try again later.", code="unreachable"
+    )
+
+
+def _check_encoding(resp: httpx.Response, host_name: str) -> None:
+    """Refuse a body compressed in transit (``identity`` was asked for): it would be expanded in
+    memory before it is counted."""
+    encoding = resp.headers.get("content-encoding", "").strip().lower()
+    if encoding not in ("", "identity"):
+        raise PackageError(
+            f"{host_name} sent the download compressed in transit, which is not taken from a "
+            "link. Download it yourself and give the archive.",
+            code="not_archive",
+        )
 
 
 def _suffix(head: bytes, ustar: bytes) -> str | None:
@@ -584,17 +691,19 @@ def _open_response(
     credentials: bool,
     deadline: float,
     pinned_client: httpx.Client,
-    proxied_client: httpx.Client,
+    proxied_client: httpx.Client | None,
 ) -> tuple[httpx.Response, str | None]:
     """Send GET to *url*, validating every hop, pinning IP when unproxied, and retrying 429/5xx.
 
-    The caller owns the returned open streaming response and must close it.
+    The caller owns the returned open streaming response and must close it. Every hop asks for
+    the body as it is (``Accept-Encoding: identity``), so what is counted is what is kept.
     """
     import httpx
 
     from metacheck import http
 
-    headers = {"Accept": accept}
+    plain = {"Accept": accept, "Accept-Encoding": "identity"}
+    headers = dict(plain)
     if credentials and urlsplit(url).hostname == API_HOSTS.get(link.kind):
         headers = {**headers, **_tokens(link)}  # to the host's own API, never beyond it
     redirects = 0
@@ -603,16 +712,17 @@ def _open_response(
     while True:
         http.check_interrupt()
         if time.monotonic() > deadline:
-            raise PackageError(
-                "The download took too long, so it was stopped. Try again later.",
-                code="unreachable",
-            )
+            raise _too_long()
         resp: httpx.Response | None = None
         try:
-            addresses = _hop_addresses(url, link.kind)
+            addresses = _hop_addresses(url, link.kind, deadline=deadline)
             if addresses is not None:
                 resp = _send_pinned(pinned_client, url, addresses, headers, deadline)
             else:
+                if proxied_client is None:  # the proxy settings changed during the download
+                    raise _Unresolved(
+                        f"Could not reach {link.host_name}. Try again.", code="unreachable"
+                    )
                 request = proxied_client.build_request("GET", url, headers=headers)
                 resp = proxied_client.send(request, stream=True, follow_redirects=False)
             status = resp.status_code
@@ -628,7 +738,7 @@ def _open_response(
                 url = urljoin(url, location)
                 if detected_ref is None:
                     detected_ref = _ref_from_url(url, link.kind)
-                headers = {"Accept": accept}  # a token goes to the host's own API only
+                headers = dict(plain)  # a token goes to the host's own API only
                 continue
             if status in RETRY_STATUSES and attempt < TRIES:
                 wait = _retry_after(resp)
@@ -641,6 +751,8 @@ def _open_response(
         except (httpx.TransportError, httpx.TimeoutException, _Unresolved):
             if resp is not None:
                 resp.close()
+            if time.monotonic() >= deadline:  # the watchdog shut the connection down
+                raise _too_long() from None
             if attempt >= TRIES:
                 raise PackageError(
                     f"Could not reach {link.host_name}. Check the internet connection and try again.",
@@ -684,13 +796,21 @@ def _send_pinned(
     raise AssertionError("unreachable: addresses is never empty")
 
 
-def _pinned_client() -> httpx.Client:
+def _ssl_context() -> ssl.SSLContext:
+    """The usual certificates, with the settings the shared client reads from the environment
+    (``SSL_CERT_FILE``, ``SSL_CERT_DIR``), read here explicitly for clients that trust nothing
+    else from it."""
+    import httpx
+
+    return httpx.create_ssl_context(trust_env=True)
+
+
+def _pinned_client(context: ssl.SSLContext | None = None) -> httpx.Client:
     """The client for pinned hops: no proxy, no kept connections, the usual certificates.
 
     ``trust_env=False`` keeps proxies out (a pinned hop is one no proxy applies to), so the
-    certificate settings that the shared client reads from the environment (``SSL_CERT_FILE``,
-    ``SSL_CERT_DIR``) are read here explicitly. Keep-alive is off, so two names that share an
-    address never share a TLS session.
+    certificates come from :func:`_ssl_context` (or *context*, one made by it). Keep-alive is
+    off, so two names that share an address never share a TLS session.
     """
     import httpx
 
@@ -700,25 +820,110 @@ def _pinned_client() -> httpx.Client:
         http2=False,
         follow_redirects=False,
         trust_env=False,
-        verify=httpx.create_ssl_context(trust_env=True),
+        verify=context if context is not None else _ssl_context(),
         timeout=httpx.Timeout(60.0, connect=20.0),
         limits=httpx.Limits(max_keepalive_connections=0),
         headers={"User-Agent": http._user_agent()},
     )
 
 
+def _proxied_client(proxy: str, context: ssl.SSLContext) -> httpx.Client:
+    """The client for hops a proxy sets up: through *proxy*, named explicitly.
+
+    ``trust_env=False``: httpx does not choose by the proxy settings itself (it reads
+    ``NO_PROXY`` otherwise than :func:`_proxied` does), so a hop goes through the proxy exactly
+    when :func:`_proxied` says so, and has its addresses checked here exactly when not.
+    """
+    import httpx
+
+    from metacheck import http
+
+    return httpx.Client(
+        proxy=proxy,
+        http2=False,
+        follow_redirects=False,
+        trust_env=False,
+        verify=context,
+        timeout=httpx.Timeout(60.0, connect=20.0),
+        limits=httpx.Limits(max_keepalive_connections=0),
+        headers={"User-Agent": http._user_agent()},
+    )
+
+
+def _shut(sock: socket.socket) -> None:
+    with contextlib.suppress(OSError):  # already closed
+        socket.socket.shutdown(sock, socket.SHUT_RDWR)
+
+
+class _Watchdog:
+    """Shut down a download's connections at its deadline, whatever they are waiting for.
+
+    A read timeout counts one read, so a host that sends a byte at a time (of the headers, say)
+    could hold a download open for ever; the deadline is checked between reads as well, but only
+    this reaches a read that waits. Each TLS connection of the download is watched from its
+    handshake on (:meth:`ssl_context`); a shut-down connection fails its read at once.
+    """
+
+    def __init__(self, deadline: float) -> None:
+        self._lock = threading.Lock()
+        self._sockets: list[socket.socket] = []
+        self.fired = False
+        self._deadline = deadline
+        self._timer: threading.Timer | None = None
+
+    def __enter__(self) -> _Watchdog:
+        self._timer = threading.Timer(max(0.0, self._deadline - time.monotonic()), self._fire)
+        self._timer.daemon = True
+        self._timer.start()
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.cancel()
+
+    def watch(self, sock: socket.socket) -> None:
+        with self._lock:
+            if not self.fired:
+                self._sockets.append(sock)
+                return
+        _shut(sock)
+
+    def _fire(self) -> None:
+        with self._lock:
+            self.fired = True
+            sockets, self._sockets = self._sockets, []
+        for sock in sockets:
+            _shut(sock)
+
+    def cancel(self) -> None:
+        if self._timer is not None:
+            self._timer.cancel()
+        with self._lock:
+            self._sockets.clear()
+
+    def ssl_context(self) -> ssl.SSLContext:
+        """:func:`_ssl_context`, whose connections this watches."""
+        context = _ssl_context()
+        watchdog = self
+
+        class _Watched(ssl.SSLSocket):
+            def do_handshake(self, block: bool = False) -> None:
+                watchdog.watch(self)
+                super().do_handshake(block)
+
+        context.sslsocket_class = _Watched
+        return context
+
+
 def _read_json_capped(resp: httpx.Response, max_bytes: int, deadline: float, host_name: str) -> Any:
     """Read a JSON response body up to *max_bytes* within *deadline*."""
     from metacheck import http
 
+    _check_encoding(resp, host_name)
     buf = bytearray()
     for chunk in resp.iter_bytes():
         http.check_interrupt()
         if time.monotonic() > deadline:
-            raise PackageError(
-                "The download took too long, so it was stopped. Try again later.",
-                code="unreachable",
-            )
+            raise _too_long()
         buf.extend(chunk)
         if len(buf) > max_bytes:
             raise PackageError(
@@ -823,7 +1028,7 @@ def _fetch_zenodo_files(
     credentials: bool,
     tick: Callable[[float, str], None],
     pinned_client: httpx.Client,
-    proxied_client: httpx.Client,
+    proxied_client: httpx.Client | None,
 ) -> FetchedArchive:
     """Fallback when Zenodo's ``files-archive`` returns 403: list and download files into a zip."""
     from metacheck import http
@@ -848,7 +1053,7 @@ def _fetch_zenodo_files(
             if status in (404, 405) and i + 1 < len(listing_urls):
                 continue
             if status >= 400:
-                raise _failure(link, status, _ratelimit_remaining(resp), credentials)
+                raise _failure(link, resp, credentials)
             payload = _read_json_capped(
                 resp, min(max_bytes, _ZENODO_LISTING_MAX_BYTES), deadline, link.host_name
             )
@@ -878,10 +1083,7 @@ def _fetch_zenodo_files(
             for idx, (key, file_url, _hint) in enumerate(selected, 1):
                 http.check_interrupt()
                 if time.monotonic() > deadline:
-                    raise PackageError(
-                        "The download took too long, so it was stopped. Try again later.",
-                        code="unreachable",
-                    )
+                    raise _too_long()
                 member = _unique_member(key, idx, seen)
                 resp, _ = _open_response(
                     file_url,
@@ -894,9 +1096,8 @@ def _fetch_zenodo_files(
                 )
                 try:
                     if resp.status_code >= 400:
-                        raise _failure(
-                            link, resp.status_code, _ratelimit_remaining(resp), credentials
-                        )
+                        raise _failure(link, resp, credentials)
+                    _check_encoding(resp, link.host_name)
                     announced = resp.headers.get("content-length", "")
                     if announced.isdigit() and written + int(announced) > max_bytes:
                         raise PackageError(
@@ -917,10 +1118,7 @@ def _fetch_zenodo_files(
                                     code="too_large",
                                 )
                             if time.monotonic() > deadline:
-                                raise PackageError(
-                                    "The download took too long, so it was stopped. Try again later.",
-                                    code="unreachable",
-                                )
+                                raise _too_long()
                             out.write(chunk)
                             if written - reported >= _TICK_BYTES:
                                 reported = written
@@ -968,16 +1166,21 @@ def fetch_archive_info(
     """
     import httpx
 
-    from metacheck import http
-
     tick = progress or (lambda _fraction, _text: None)
     dest = Path(folder)
     dest.mkdir(parents=True, exist_ok=True)
     part = dest / "download.part"
     deadline = time.monotonic() + timeout
-    proxied_client = http.client()
-    # Unproxied hops pin the TCP connection to a validated IP with explicit Host and TLS SNI.
-    with _pinned_client() as pinned_client:
+    watchdog = _Watchdog(deadline)
+    context = watchdog.ssl_context()
+    proxy = _proxy()
+    # Unproxied hops pin the TCP connection to a validated IP with explicit Host and TLS SNI;
+    # proxied ones go through the proxy, named explicitly.
+    with (
+        watchdog,
+        _pinned_client(context) as pinned_client,
+        _proxied_client(proxy, context) if proxy else contextlib.nullcontext() as proxied_client,
+    ):
         resp, detected_ref = _open_response(
             link.archive_url,
             link,
@@ -990,14 +1193,15 @@ def fetch_archive_info(
         fallback_record: str | None = None
         try:
             status = resp.status_code
-            limit_rem = _ratelimit_remaining(resp)
-            if status == 403 and limit_rem != "0":
+            # a 403 that is the host's limit on requests is reported as one, not worked round
+            if status == 403 and not _rate_limited(resp):
                 matched = _ZENODO_FILES_ARCHIVE.fullmatch(link.archive_url)
                 if matched is not None:
                     fallback_record = matched.group(1)
             if fallback_record is None:
                 if status >= 400:
-                    raise _failure(link, status, limit_rem, credentials)
+                    raise _failure(link, resp, credentials)
+                _check_encoding(resp, link.host_name)
                 media = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
                 if media in _PAGE:
                     raise PackageError(
@@ -1015,6 +1219,8 @@ def fetch_archive_info(
                     _stream(resp, part, max_bytes, deadline, announced, tick)
                 except (httpx.TransportError, httpx.TimeoutException):
                     part.unlink(missing_ok=True)
+                    if time.monotonic() >= deadline:  # the watchdog shut the connection down
+                        raise _too_long() from None
                     raise PackageError(
                         f"Could not reach {link.host_name}. Check the internet connection and try again.",
                         code="unreachable",
@@ -1041,6 +1247,8 @@ def fetch_archive_info(
                 )
             except (httpx.TransportError, httpx.TimeoutException):
                 # a connection lost while a listing or a file was being read
+                if time.monotonic() >= deadline:  # the watchdog shut the connection down
+                    raise _too_long() from None
                 raise PackageError(
                     f"Could not reach {link.host_name}. Check the internet connection and try again.",
                     code="unreachable",
@@ -1127,10 +1335,7 @@ def _stream(
                     code="too_large",
                 )
             if time.monotonic() > deadline:
-                raise PackageError(
-                    "The download took too long, so it was stopped. Try again later.",
-                    code="unreachable",
-                )
+                raise _too_long()
             out.write(chunk)
             if written - reported >= _TICK_BYTES:
                 reported = written

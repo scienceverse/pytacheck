@@ -126,7 +126,7 @@ and removed when the run ends. The links that are understood:
 |---|---|---|
 | GitHub | `https://github.com/owner/repo`, with `/tree/<branch or tag>`, `/releases/tag/<tag>` or `/commit/<sha>` for another version | the repository's zip at that version |
 | GitLab | `https://gitlab.com/group/project` (subgroups too), with `/-/tree/<ref>` for another version | the project's `archive.zip` |
-| OSF | `https://osf.io/abcde/` (the project's id) | the project's osfstorage files, as a zip |
+| OSF | `https://osf.io/abcde/` (the project's id), or a file's own link `https://osf.io/download/<id>/` | the project's osfstorage files, as a zip; the file as it is |
 | Zenodo | `https://zenodo.org/records/<id>`, `/record/<id>`, or its DOI (`10.5281/zenodo.<id>`, as a link or on its own) | the record's files, as a zip |
 
 A direct link to an archive (`.zip`, `.tar.gz` and so on) on one of these hosts is
@@ -139,18 +139,30 @@ What a download may do is limited, whatever the link says:
 * Only these hosts are asked, over https on the default port. Every redirect hop is checked
   against a per-kind host allowlist (`github.com`, `api.github.com`, `codeload.github.com`,
   `*.githubusercontent.com` for GitHub; `gitlab.com` for GitLab; `osf.io` and `*.osf.io`
-  for OSF; `zenodo.org` and `*.zenodo.org` for Zenodo); a redirect to any other host, a
-  plain-http address, an IP literal, or a name that resolves to an address of this computer,
-  of a private network or of a cloud's metadata service is refused with
+  for OSF, and OSF's own object storage, where a file's download link is sent on to: one host
+  per storage region, under OSF's namespace (`ALLOWED_HOSTS["osf"]`); `zenodo.org` and
+  `*.zenodo.org` for Zenodo); a redirect to any other host, a
+  plain-http address, an IP literal, a local name (`localhost`, `*.local`, `*.internal`), or
+  a name that resolves to an address of this computer, of a private network or of a cloud's
+  metadata service (an IPv6 address that carries such an IPv4 address, as NAT64's
+  `64:ff9b::/96` does, included) is refused with
   `PackageError(code="refused_link")`. When no HTTPS or ALL proxy is configured, each hop's name
   is looked up once and the connection goes to an address that passed the check (keeping TLS
-  SNI and the `Host` header), so a second lookup cannot send it elsewhere. When the name has
+  SNI and the `Host` header, and checking the certificate for that name), so a second lookup
+  cannot send it elsewhere. When the name has
   several addresses, the next one is tried if one cannot be connected to; a lookup that fails
-  is tried again like a connection that fails. When an HTTPS proxy is configured, the host
-  allowlist still applies and the proxy decides where connections go.
-* A download is stopped at the download limit (5 GB, or 50 MB on the hosted app) or after its time limit (15 minutes, 5 on the hosted app), and a page that is returned in
-  place of an archive is refused. Busy hosts (429 and 5xx answers) are asked again, up to
-  three times.
+  or takes more than 20 seconds is tried again like a connection that fails. When an HTTPS
+  proxy is configured (as urllib reads `HTTPS_PROXY`, `ALL_PROXY` and `NO_PROXY`), a host it
+  is not bypassed for goes through that proxy, named to the client explicitly, and the proxy
+  decides where the connection goes; the host allowlist still applies.
+* A download is stopped at the download limit (5 GB, or 50 MB on the hosted app) or after its
+  time limit (15 minutes, 5 on the hosted app), whatever it is waiting for: name lookups,
+  response headers and the body all count, and the connections are shut down at the deadline.
+  A page that is returned in place of an archive is refused, and so is an answer compressed in
+  transit (the download asks for `Accept-Encoding: identity`, so what is counted is what is
+  kept). Busy hosts (429 and 5xx answers) are asked again, up to three times; a 403 that says
+  when to try again (GitHub's secondary limit) is the host's limit (`host_limit`), not a private
+  repository.
 * When Zenodo's `files-archive` endpoint answers 403 (not rate-limited), the fetcher falls
   back to listing `/api/records/<id>/files` (or `/api/records/<id>`), downloading up to 50
   files through the same safe fetcher within the same byte and time limits, and assembling
