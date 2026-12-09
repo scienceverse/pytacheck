@@ -104,8 +104,9 @@ change can only land when it matches R.
 `.github/workflows/upstream-watch.yml` only reports. Once a week,
 `scripts/upstream_watch.py` lists the `dev` commits the pin does not have and the files
 they change (module files and R helpers first, with their Python homes from `porting/`)
-in the run's summary and in one tracking issue, which it closes once a port has caught
-up. It ports nothing and needs no secret.
+in the run's summary. When the repository variable `UPSTREAM_WATCH_ISSUE` is `true`, it
+also keeps one tracking issue, which it closes once a port has caught up. It ports
+nothing and needs no secret.
 
 ## Performance
 

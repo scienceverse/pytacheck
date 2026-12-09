@@ -574,7 +574,10 @@ U- or D-entry). Changing the matrix means `--generate` with the reference R.
   metacheck `dev` commits the pin does not have yet (`scripts/upstream_watch.py`,
   through GitHub's API with the job's own token): the commits and the changed files,
   module files (`inst/modules/`) and R helpers (`R/`) first with their Python files
-  from `porting/map/`, in the run's summary and in one issue labelled
-  `upstream-watch`, opened or reopened while the pin is behind and closed once a port
-  has caught up. It only detects: it changes no file, ports nothing and needs no
+  from `porting/map/` (or, for a file it does not list, from `porting/symbols.json`),
+  in the run's summary. When the repository variable `UPSTREAM_WATCH_ISSUE` is `true`
+  (or a run by hand asks for it), it also keeps one issue labelled `upstream-watch`:
+  opened while the pin is behind, closed once a port has caught up, and reopened only
+  when `dev` moves past the head it last described, so an issue someone closes stays
+  closed until then. It only detects: it changes no file, ports nothing and needs no
   secret, so it runs whether or not the upstream-sync workflow does.
