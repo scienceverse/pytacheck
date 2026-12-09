@@ -13,12 +13,13 @@ import pytest
 import respx
 
 import metacheck as pc
+from metacheck.archives import download as _download
 from metacheck.archives import zenodo
+from metacheck.archives.download import _archive_verify_downloads
 from metacheck.archives.zenodo import (
     _zenodo_id,
     _zenodo_info,
     _zenodo_unread,
-    _zenodo_verify_downloads,
     zenodo_file_download,
     zenodo_info,
     zenodo_links,
@@ -424,7 +425,7 @@ def test_zenodo_file_download_extracts_wanted_members(
         )  # fmt: skip
 
     monkeypatch.setattr(zenodo, "zenodo_info", _zip_record)
-    monkeypatch.setattr(zenodo, "_zenodo_zip_members", members)
+    monkeypatch.setattr(_download, "_archive_zip_members", members)
 
     dl = zenodo_file_download(
         "13579", download_to=str(tmp_path), unzip_types="data", max_file_size=10
@@ -444,7 +445,7 @@ def test_zenodo_file_download_falls_back_when_zip_unreadable(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, respx_mock: respx.MockRouter
 ) -> None:
     monkeypatch.setattr(zenodo, "zenodo_info", _zip_record)
-    monkeypatch.setattr(zenodo, "_zenodo_zip_members", lambda *a, **k: None)
+    monkeypatch.setattr(_download, "_archive_zip_members", lambda *a, **k: None)
     respx_mock.get("https://files.example/bundle.zip").mock(
         return_value=httpx.Response(200, content=b"PK-not-a-real-zip")
     )
@@ -510,14 +511,14 @@ def test_zenodo_verify_downloads(tmp_path: Path) -> None:
             "extracted": pd.Series([None, None, None, 3], dtype="Int64"),
         }
     )
-    out = _zenodo_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["downloaded"].tolist() == [True, False, False, True]
     assert out["checksum_ok"].tolist()[0] is True
     assert out["size_on_disk"].tolist()[:2] == [4.0, 4.0]
     assert "size_on_disk" not in files.columns  # the input is not modified
 
-    assert _zenodo_verify_downloads(None, str(tmp_path)) is None
-    no_path = _zenodo_verify_downloads(pd.DataFrame({"size": [1.0]}), str(tmp_path))
+    assert _archive_verify_downloads(None, str(tmp_path)) is None
+    no_path = _archive_verify_downloads(pd.DataFrame({"size": [1.0]}), str(tmp_path))
     assert no_path["downloaded"].tolist() == [False]
 
 

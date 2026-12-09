@@ -1,0 +1,149 @@
+{
+  "id": "merge_description.unnamed_both",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "value"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "name",
+          "variableMeasured",
+          "license"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Own name"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "description",
+                  "@type"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "x"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@type",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "c"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@type",
+                  "name",
+                  "unitText"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "a"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ms"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@type",
+                  "name",
+                  "description",
+                  "minValue"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "b"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "made"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      1
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CC-BY-4.0"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -9,7 +9,7 @@
     "v": [
       {
         "t": "df",
-        "nrow": 8,
+        "nrow": 4,
         "names": [
           "id",
           "title",
@@ -19,47 +19,35 @@
           {
             "t": "chr",
             "v": [
-              "<a href='https://osf.io/bdvxs' target='_blank'>bdvxs<\/a>",
               "<a href='https://osf.io/wrh4x' target='_blank'>wrh4x<\/a>",
-              "<a href='https://osf.io/trwb4' target='_blank'>trwb4<\/a>",
-              "<a href='https://osf.io/z2bsa' target='_blank'>z2bsa<\/a>",
               "<a href='https://osf.io/jez3g' target='_blank'>jez3g<\/a>",
               "<a href='https://osf.io/9bg3z' target='_blank'>9bg3z<\/a>",
-              "<a href='https://osf.io/7qcxa' target='_blank'>7qcxa<\/a>",
-              "<a href='https://osf.io/a6y7r' target='_blank'>a6y7r<\/a>"
+              "<a href='https://osf.io/7qcxa' target='_blank'>7qcxa<\/a>"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Ethical Free-Riding",
               "Time's up? Time spent using digital technology and adolescent well-being",
-              "Rationality in joint action: Maximizing co-efficiency in coordination",
-              "On the limited generality of air pollution and anxiety as causal determinants of unethical behavior: Commentary on Lu, Lee, Gino, &amp; Galinsky (2018)",
               "Does Honesty Require Time? A preregistered replication of SEB2012 Exp2",
               "RR4_Does Honesty Require Time? A preregistered direct replication of SEB2012 Exp2",
-              "Ego depletion pre-registered study",
-              "WVS Dishonesty"
+              "Ego depletion pre-registered study"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Open-Ended Registration",
               "Pre-Registration in Social Psychology (van 't Veer & Giner-Sorolla, 2016): Pre-Registration",
-              "Open-Ended Registration",
-              "Open-Ended Registration",
               "Prereg Challenge",
               "OSF Preregistration",
-              "OSF Preregistration",
-              "Open-Ended Registration"
+              "OSF Preregistration"
             ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 8,
+        "nrow": 4,
         "names": [
           "id",
           "sample_size"
@@ -68,27 +56,19 @@
           {
             "t": "chr",
             "v": [
-              "bdvxs",
               "wrh4x",
-              "trwb4",
-              "z2bsa",
               "jez3g",
               "9bg3z",
-              "7qcxa",
-              "a6y7r"
+              "7qcxa"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null,
               "In this study we implement a Smallest Effect Size of Interest (SESOI) as proposed by Ferguson (2009). We propose a SESOI of r = 0.1 (95% CI [0.90, 0.011]). Due to the large sample size, we expect well above 5,000 participants (all cohort members in Wales, Scotland and Ireland were invited to complet…",
-              null,
-              null,
               "Based upon our power-analysis, we will test a minimum of 366 participants. We have two conditions in our design (time-pressure vs. no-time-pressure), implying we will have a minimum of 183 participants in each condition. Given the setup of Testweek (i.e., mass sessions of about 250 students each), w…",
               "A minimum of N=148 and a maximum of N=475 participants will be tested.",
-              "We used within-subjects designs in four studies (total N = 686).",
-              null
+              "We used within-subjects designs in four studies (total N = 686)."
             ]
           }
         ]
@@ -101,11 +81,7 @@
           "Preregistration 1",
           "Preregistration 2",
           "Preregistration 3",
-          "Preregistration 4",
-          "Preregistration 5",
-          "Preregistration 6",
-          "Preregistration 7",
-          "Preregistration 8"
+          "Preregistration 4"
         ],
         "v": [
           {
@@ -166,61 +142,6 @@
           {
             "t": "chr",
             "v": [
-              "Open-Ended Registration",
-              "Ethical Free-Riding",
-              "bdvxs",
-              "https://osf.io/bdvxs",
-              "2018-06-18T17:47:30.234150",
-              "2018-06-18T17:40:24.618785",
-              "2018-06-18T17:47:30.213534",
-              "",
-              "https://archive.org/details/osf-registrations-bdvxs-v1",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "p_many"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "Pre-Registration in Social Psychology (van 't Veer & Giner-Sorolla, 2016): Pre-Registration",
               "Time's up? Time spent using digital technology and adolescent well-being",
               "wrh4x",
@@ -258,116 +179,6 @@
               "After the data are released from embargo on Wednesday the 9th of May 2018.<br>",
               "None.",
               null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "p_many"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "Open-Ended Registration",
-              "Rationality in joint action: Maximizing co-efficiency in coordination",
-              "trwb4",
-              "https://osf.io/trwb4",
-              "2019-02-05T19:00:45.011954",
-              "2022-08-22T18:09:59.007380",
-              "2019-02-05T19:00:44.981065",
-              "",
-              "https://archive.org/details/osf-registrations-trwb4-v1",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "This is a registration of data made available to the public for the paper entitled \"Rationality in joint action: Maximizing co-efficiency in coordination\" by Török, G., Pomiechowska, B., Csibra, G., &amp; Sebanz, N.",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "p_many"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "Open-Ended Registration",
-              "On the limited generality of air pollution and anxiety as causal determinants of unethical behavior: Commentary on Lu, Lee, Gino, &amp; Galinsky (2018)",
-              "z2bsa",
-              "https://osf.io/z2bsa",
-              "2019-06-26T22:56:09.594764",
-              "2024-10-18T12:26:04.886587",
-              "2019-06-26T22:56:09.551127",
-              "",
-              "https://archive.org/details/osf-registrations-z2bsa-v1",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "R scripts for the reanalyses reported in the paper:<br>Heck, Thielmann, Klein &amp; Hilbig (2019). On the limited generality of air pollution and anxiety as causal determinants of unethical behavior: Commentary on Lu, Lee, Gino, &amp; Galinsky (2018).",
               null,
               null,
               null,
@@ -547,66 +358,11 @@
               null,
               "p_many"
             ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "Open-Ended Registration",
-              "WVS Dishonesty",
-              "a6y7r",
-              "https://osf.io/a6y7r",
-              "2020-08-24T02:39:48.759898",
-              "2023-01-10T15:34:55.292980",
-              "2020-08-24T02:39:48.740831",
-              "2024-08-22T00:00:00Z",
-              "https://archive.org/details/osf-registrations-a6y7r-v1",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "p_many"
-            ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

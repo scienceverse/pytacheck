@@ -41,16 +41,25 @@
         "t": "df",
         "nrow": 3,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "The effect was marginally significant, p = .06.",
+              "There was a trend towards significance.",
+              "Results approached statistical significance."
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -60,27 +69,27 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "The effect was marginally significant, p = .06.",
-              "There was a trend towards significance.",
-              "Results approached statistical significance."
+              null,
+              null,
+              null
             ]
           },
           {
@@ -97,11 +106,6 @@
               "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3~2"
-            ],
-            "names": [
-              "",
-              "",
-              "6c4258abe0fec3"
             ]
           },
           {
@@ -174,6 +178,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

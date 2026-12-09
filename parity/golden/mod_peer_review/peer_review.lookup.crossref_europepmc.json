@@ -1,0 +1,339 @@
+{
+  "id": "peer_review.lookup.crossref_europepmc",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "review_text",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "peer_review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Peer Review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 5,
+        "names": [
+          "paper_id",
+          "review_id",
+          "review_type",
+          "stage",
+          "round",
+          "date",
+          "reviewer",
+          "title",
+          "doi",
+          "where",
+          "source",
+          "has_text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p_b",
+              "p_b",
+              "p_b",
+              "p_b",
+              "p_b"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "referee_report",
+              "referee_report",
+              "decision_letter",
+              "author_response",
+              "editor_report"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pre-publication",
+              "pre-publication",
+              "pre-publication",
+              "pre-publication",
+              "pre-publication"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              2,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2025-01-10",
+              "2025-01-12",
+              "2025-01-20",
+              "2025-03-01",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Rita Reviewer",
+              null,
+              "Eddie Editorson",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Review for: A test",
+              "Review for: A test",
+              "Decision letter for: A test",
+              "Author response for: A test",
+              "Editor's evaluation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1234/test.0001.r1",
+              "10.1234/test.0001.r1b",
+              "10.1234/test.0001.d1",
+              "10.1234/test.0001.r2",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1",
+              "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b",
+              "https://doi.org/10.1234/test.0001.d1",
+              "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r2",
+              "https://europepmc.org/article/PMC/PMC0000001"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "crossref, europepmc",
+              "crossref",
+              "crossref",
+              "crossref, europepmc",
+              "europepmc"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false,
+              false,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 5 documents, 3 with their text.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = c(\"Reviewer report\", \"Reviewer report\", \n\"Decision letter\", \"Author response\", \"Editor's report\"), Round = c(\"1\", \n\"1\", \"1\", \"2\", \"\"), Date = c(\"2025-01-10\", \"2025-01-12\", \"2025-01-20\", \n\"2025-03-01\", \"\"), Reviewer = c(\"Rita Reviewer\", \"\", \"Eddie Editorson\", \n\"\", \"\"), Where = c(\"<a href='https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1' target='_blank'>www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1<\/a>\", \n\"<a href='https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b' target='_blank'>www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b<\/a>\", \n\"<a href='https://doi.org/10.1234/test.0001.d1' target='_blank'>doi.org/10.1234/test.0001.d1<\/a>\", \n\"<a href='https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r2' target='_blank'>www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r2<\/a>\", \n\"<a href='https://europepmc.org/article/PMC/PMC0000001' target='_blank'>europepmc.org/article/PMC/PMC0000001<\/a>\"\n)), row.names = c(NA, -5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n",
+          "These reviews are on Web of Science (earlier on Publons): we give their address and do not show their text.",
+          "::: {.callout-note title=\"Reviewer report, round 1, by Rita Reviewer (2025-01-10)\" collapse=\"true\"}\n\nThe design is sound.\n\nThe sample is small.\n\n:::\n",
+          "::: {.callout-note title=\"Author response, round 2 (2025-03-01)\" collapse=\"true\"}\n\nWe added a second sample.\n\n:::\n",
+          "::: {.callout-note title=\"Editor's report\" collapse=\"true\"}\n\nAn important test.\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 5 documents, 3 with their text."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "peer_review_open",
+          "review_n",
+          "review_text_n",
+          "peer_review_where",
+          "pubpeer_comments",
+          "pubpeer_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p_b"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1; https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b; https://doi.org/10.1234/test.0001.d1; https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r2; https://europepmc.org/article/PMC/PMC0000001"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "paper_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p_b",
+              "p_b",
+              "p_b",
+              "p_b"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              4,
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The design is sound.",
+              "The sample is small.",
+              "We added a second sample.",
+              "An important test."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "peer_review_open",
+          "review_n",
+          "review_text_n"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -11,6 +11,8 @@ API = "https://api.osf.io/v2"
 BLOCKS = "aaaaaaaaaaaaaaaaaaaaaaa1"
 PAGES = "bbbbbbbbbbbbbbbbbbbbbbb2"
 PRSP = "5730e99a9ad5a102c5745a8a"
+# the mock-file suffix of "?embed=registrations" (httptest2's hash of the query)
+EMBED = "8977b0"
 
 
 def write(path, data):
@@ -68,14 +70,36 @@ def reg(
         "registration_responses": responses,
     }
     a.update(attrs)
+    record = {
+        "id": i,
+        "type": "registrations",
+        "attributes": a,
+        "relationships": {"registration_schema": rel},
+        "links": {"html": f"https://osf.io/{i}/"},
+    }
+    write(f"registrations/{i}", {"data": record, "meta": {"version": "2.0"}})
+    # metacheck 0.5 (#749) asks guids/<id>/?embed=registrations once: for a
+    # registration the answer is its record
+    write(f"guids/{i}-{EMBED}", {"data": record, "meta": {"version": "2.0"}})
+    return record
+
+
+def project(i, registrations):
+    """A project (``nodes``) with the registrations made from it embedded, as
+    ``guids/<id>/?embed=registrations`` answers (#749)."""
     write(
-        f"registrations/{i}",
+        f"guids/{i}-{EMBED}",
         {
             "data": {
                 "id": i,
-                "type": "registrations",
-                "attributes": a,
-                "relationships": {"registration_schema": rel},
+                "type": "nodes",
+                "attributes": {"title": f"Synthetic project {i}", "category": "project"},
+                "embeds": {
+                    "registrations": {
+                        "data": registrations,
+                        "links": {"meta": {"total": len(registrations), "per_page": 10}},
+                    }
+                },
                 "links": {"html": f"https://osf.io/{i}/"},
             },
             "meta": {"version": "2.0"},
@@ -257,4 +281,25 @@ guid("emptr")
 reg("emptr", {}, title="No responses")
 guid("nosch")
 reg("nosch", {"300-5": "unread"}, schema_href=False, title="No schema link")
+
+# metacheck 0.5 (#749, #324): a project with a registration made from it, a
+# project without one, and an Open-Ended Registration
+project(
+    "projr",
+    [
+        reg(
+            "prjrg",
+            {"300-5": "H1: registered from the project."},
+            title="Registered from a project",
+        )
+    ],
+)
+project("projn", [])
+guid("opend")
+reg(
+    "opend",
+    {"300-5": "Files stored here."},
+    supplement="Open-Ended Registration",
+    title="A fixed copy of files",
+)
 print("ok")

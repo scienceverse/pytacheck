@@ -66,7 +66,7 @@
           20,
           21,
           25,
-          31
+          37
         ]
       },
       {
@@ -91,32 +91,32 @@
           8,
           9,
           12,
-          17
+          22
         ]
       },
       {
         "t": "int",
         "v": [
-          13,
-          13,
           14,
           14,
-          17,
-          17,
+          15,
+          15,
+          18,
+          18,
+          2,
+          11,
+          11,
+          11,
+          14,
+          14,
+          15,
           1,
-          10,
-          10,
-          10,
-          13,
-          13,
-          14,
-          0,
-          0,
-          4,
+          1,
           5,
-          5,
-          8,
-          11
+          6,
+          6,
+          9,
+          null
         ]
       },
       {
@@ -163,9 +163,9 @@
           null,
           null,
           null,
-          "Data and analysis code is available on GitHub from <ref type=\"url\" target=\"https://github.com/Lak-\">https://github.com/Lak-<\/ref>ens/to_err_is_human and from <ref type=\"url\" target=\"https://researchbox.org/4377\">https://researchbox.org/4377<\/ref>.",
-          "Data is also available from <ref type=\"url\" target=\"https://osf.io/5tbm9\">https://osf.io/5tbm9<\/ref> and code is also available from <ref type=\"url\" target=\"https://osf.io/629bx\">https://osf.io/629bx<\/ref>.",
-          "We simulated the data using Faux (DeBruine 2025) (Table <ref type=\"table\">1<\/ref>, Figure <ref type=\"figure\" target=\"#fig_1\">1<\/ref>).2",
+          null,
+          null,
+          null,
           null
         ]
       },
@@ -216,32 +216,32 @@
           "Data Availability",
           "Data Availability",
           "Results",
-          "Figure 1 :"
+          null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "contribution",
-          "contribution",
+          "author_contributions",
+          "author_contributions",
           "discussion",
           "discussion",
-          "contribution",
-          "contribution",
+          "author_contributions",
+          "author_contributions",
           "intro",
           "discussion",
           "discussion",
           "discussion",
-          "contribution",
-          "contribution",
-          "annex",
+          "author_contributions",
+          "author_contributions",
+          "appendix",
           "abstract",
           "abstract",
           "discussion",
-          "availability",
-          "availability",
-          "annex",
-          "figure"
+          "data_availability",
+          "data_availability",
+          "appendix",
+          null
         ]
       },
       {
@@ -265,12 +265,12 @@
           "Since our data are simulated for demonstration purposes, of course they confirm our hypotheses. It seems automated tools can help prevent errors by providing researchers with feedback about potential mistakes, and researchers feel the app",
           "Data and analysis code is available on GitHub from https://github.com/Lak-ens/to_err_is_human and from https://researchbox.org/4377.",
           "Data is also available from https://osf.io/5tbm9 and code is also available from https://osf.io/629bx.",
-          "We simulated the data using Faux (DeBruine 2025) (Table 1, Figure 1).2",
-          "The simulated data."
+          "We simulated the data using Faux (DeBruine 2025) (Table 1, Figure 1). 2",
+          "Figure 1: The simulated data."
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -102,6 +102,57 @@ def _split_order(keys: Sequence[str | None]) -> list[tuple[str, list[int]]]:
 # ---------------------------------------------------------------------------
 
 _NUM_CHARS = frozenset("0123456789.eE+-")
+# a minus sign before a number, with the spaces after it, is "-" before a decimal comma is
+# read: an en or em dash ("\u20130.16" was NA), and every other minus that _sci_text() reads
+# (the minus sign, the superscript minus, GROBID's "\u00c0"). R turns only the dashes into "-"
+# here and keeps the space, so "\u22120,5", "\u2013 0,5" and "- 0,5" were -5 (U266)
+_LEADING_DASH = re.compile("^[-\u2212\u2013\u2014\u00c0\u207b]\\s*(?=[0-9.,])")
+_DOT_THOUSANDS = re.compile(r"^-?[0-9]{1,3}(\.[0-9]{3})+,[0-9]+$")
+_DECIMAL_COMMA = re.compile(r"^-?[0-9]*,[0-9]+$")
+_COMMA_THOUSANDS = re.compile(r"^-?[1-9][0-9]{0,2},[0-9]{3}$")
+
+
+def _norm_num_text(s: str, ten_power: bool = False) -> str:
+    """The text of a number as R reads it (port of ``.norm_num_text()``).
+
+    For :func:`_norm_value` and :func:`_norm_num`, so that the rules stand here once.
+    *s* is a value string without its ``"<"`` or ``">"``; what follows the number (a
+    unit, a star) is cut off. A decimal comma is read as a decimal point (``"0,05"``,
+    ``"12,5"``, ``"1.234,5"``); ``"1,234"`` and ``"1,234.5"`` stay thousands.
+    """
+    s = _LEADING_DASH.sub("-", s, count=1)
+    if _DOT_THOUSANDS.match(s):
+        s = s.replace(".", "").replace(",", ".", 1)
+    elif _DECIMAL_COMMA.match(s) and not _COMMA_THOUSANDS.match(s):
+        s = s.replace(",", ".", 1)
+    s = s.replace(",", "")
+    # "1.8 x 10 -6" was read as 1.8, so a reported p never matched its own output (#642)
+    s = _sci_text(s, ten_power)
+    # sub("[^0-9.eE+-].*$", "", s): cut at the first character outside the set
+    for i, ch in enumerate(s):
+        if ch not in _NUM_CHARS:
+            return s[:i]
+    return s
+
+
+def _to_num(s: str) -> float | None:
+    """``as.numeric(sub("^(-?)\\.", "\\10.", s))`` of a :func:`_norm_num_text` result."""
+    if s.startswith("-."):
+        s = "-0." + s[2:]
+    elif s.startswith("."):
+        s = "0." + s[1:]
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _norm_num(x: Any) -> list[float | None]:
+    """The numbers of a whole vector of value strings (port of ``.norm_num()``).
+
+    What ``_norm_value(v)["num"]`` gives for each value (``None`` for NA or text).
+    """
+    return [None if v is None or is_missing(v) else _norm_value_str(as_str(v))[0] for v in x]
 
 
 @functools.lru_cache(maxsize=65536)
@@ -111,14 +162,7 @@ def _norm_value_str(s: str, ten_power: bool = False) -> tuple[float | None, int,
     if s[:1] in ("<", ">") and s != "":
         cens = s[0]
         s = trimws(sub(r"^[<>]\s*", "", s))
-    s = s.replace(",", "")
-    # "1.8 x 10 -6" was read as 1.8, so a reported p never matched its own output (#642)
-    s = _sci_text(s, ten_power)
-    # sub("[^0-9.eE+-].*$", "", s): cut at the first character outside the set
-    for i, ch in enumerate(s):
-        if ch not in _NUM_CHARS:
-            s = s[:i]
-            break
+    s = _norm_num_text(s, ten_power)
     dm = regextract(r"\.[0-9]+", s)
     dec = len(dm) - 1 if dm is not None else 0
     # the decimals of the number, not of its mantissa: 1.5e-05 is written to
@@ -127,17 +171,7 @@ def _norm_value_str(s: str, ten_power: bool = False) -> tuple[float | None, int,
     em = regextract(r"[eE][+-]?[0-9]+$", s)
     if em is not None:
         dec = max(0, dec - int(em[1:]))
-    if s.startswith("-."):
-        s2 = "-0." + s[2:]
-    elif s.startswith("."):
-        s2 = "0." + s[1:]
-    else:
-        s2 = s
-    try:
-        num: float | None = float(s2)
-    except ValueError:
-        num = None
-    return num, dec, cens
+    return _to_num(s), dec, cens
 
 
 def _norm_value(x: Any, ten_power: bool = False) -> dict[str, Any]:
@@ -221,69 +255,51 @@ def _norm_df(x: Any) -> dict[str, Any] | None:
 # statistic families
 # ---------------------------------------------------------------------------
 
-# (pattern(s), family) in dplyr::case_when() order; the first two cases test
-# the name BEFORE the jamovi bracket suffix is stripped.
-_FAMILY_CASES: tuple[tuple[tuple[str, ...], tuple[str, ...], str], ...] = (
-    # (regexes, exact strings, family)
-    ((r"^p$|^pval$|p-value|p value|pr\(>",), (), "p"),
-    ((r"^df1$",), (), "df1"),
-    ((r"^df2$",), (), "df2"),
-    ((r"^df$",), (), "df"),
-    # "tval" and "zval" are metafor::rma()'s (#648)
-    ((r"^t($| |-|value|stat)|^tval$", r"t-?test|student'?s t"), ("student's t",), "t"),
-    ((r"^f($| |-|value| change)", r"\banova\b|f-?test"), (), "F"),
-    (("chi|χ|x-squared|x²|goodness of fit",), (), "chisq"),
-    ((r"^z($| |value)|^zval$",), (), "z"),
-    ((r"^w$|wilcoxon|mann-whitney",), (), "W"),
-    ((r"^u$",), (), "U"),
-    ((r"^q$",), (), "Q"),
-    ((r"cohen'?s d|^d$|^ds$|^es$|effect size",), (), "d"),
-    (("hedge",), (), "g"),
-    ((r"mean difference|^md$",), (), "meandiff"),
-    ((r"^median|^med$",), (), "median"),
-    (("η|ηp²|(^|[^a-z])eta",), (), "eta2"),
-    (("ω|omega",), (), "omega2"),
-    (("odds",), (), "or"),
-    ((r"^rb$|rank.?biserial|biserial",), (), "rb"),
-    (("bf|bayes",), (), "bf"),
-    ((r"^r$|correlation|pearson|^rs$",), (), "r"),
-    (("^rho|^ρ|spearman",), (), "rho"),
-    (("^β|beta|standardi|^std\\.?coef$",), (), "beta"),
-    ((r"^b$|estimate|unstandardi",), (), "b"),
-    ((r"^se$|std\. error|standard error",), (), "se"),
-    ((r"^m$|^mean$",), (), "mean"),
-    ((r"^sd$|std\. dev",), (), "sd"),
-    ((r"^n$|^ns$|sample size",), (), "n"),
-    (("^α|alpha|cronbach",), (), "alpha"),
-    ((r"^r2m?c?$|^rsq$|r-?squared|r sq(uared)?$",), (), "rsq"),
-    (
-        (r"^lcl$|^ci_?lower$|^conf\.?low$|^ci\.lb$|^cilow$|^cil$|^ciles$",),
-        (),
-        "ci_lower",
-    ),
-    (
-        (r"^ucl$|^ci_?upper$|^conf\.?high$|^ci\.ub$|^cihig?h?$|^ciu$|^ciues$",),
-        (),
-        "ci_upper",
-    ),
-    (("ci|lower|upper|interval",), (), "ci"),
-)
+
+@functools.lru_cache(maxsize=1)
+def _family_patterns() -> tuple[
+    tuple[tuple[str, str | None], ...], tuple[tuple[str, str | None], ...]
+]:
+    """The pattern rows of ``_STAT_VOCAB``: those tried on the name as written, and the others."""
+    from metacheck.statout.stato_map import _STAT_VOCAB
+
+    rows = [r for r in _STAT_VOCAB if r.pattern is not None]
+    return (
+        tuple((r.pattern, r.family) for r in rows if r.tried_on == "as written"),  # type: ignore[misc]
+        tuple((r.pattern, r.family) for r in rows if r.tried_on == "without bracket"),  # type: ignore[misc]
+    )
 
 
 @functools.lru_cache(maxsize=16384)
 def _stat_family_str(name: str) -> str | None:
-    from metacheck.statout.stato_map import _stato_strip_variant
+    from metacheck.statout.stato_map import (
+        _KEY_ROWS,
+        _stat_strip_variable_one,
+        _stato_strip_variant,
+    )
 
-    n = _tolower(trimws(name))
-    n = gsub("[[:space:]]+", " ", n)
+    as_written, without_bracket = _family_patterns()
+    n = gsub("[[:space:]]+", " ", _tolower(trimws(name)))
     n_pre_strip = n
-    n = _stato_strip_variant(n)
-    if grepl(r"^stat\[(stud|welc)\]$", n_pre_strip):
-        return "t"
-    if n_pre_strip == "stat[mann]":
-        return "W"
-    for patterns, exact, fam in _FAMILY_CASES:
-        if n in exact or any(grepl(p, n) for p in patterns):
+    n = _stat_strip_variable_one(_stato_strip_variant(n))
+    # 1. the patterns tried on the name as written (jamovi's stat[stud])
+    for pattern, fam in as_written:
+        if grepl(pattern, n_pre_strip):
+            return fam
+    # 2. a key of the table: the family its row states, also when that is none
+    row = _KEY_ROWS.get(n)
+    if row is not None:
+        return row.family
+    # 3. a name in parts joined by " / " (SPSS): the family of the last part, when it
+    # has one (the "/" of Mplus's "Est./S.E." is no joint)
+    if " / " in n:
+        last = _stat_family_str(sub("^.* / ", "", n_pre_strip))
+        if last is not None:
+            return last
+    # 4. the other patterns, in the order of the table; a pattern without a family
+    # says that such a name has none
+    for pattern, fam in without_bracket:
+        if grepl(pattern, n):
             return fam
     return None
 
@@ -303,8 +319,14 @@ def _stat_family(name: Any) -> Any:
     Port of ``R/match-reported.R::.stat_family()``. ``None`` (R ``NA``) when
     unrecognised -- used to drop junk reported components whose "name" is
     prose or a variable, and to require a type-consistent output cell when
-    matching. jamovi's bracket suffixes are stripped first (``p[stud]`` is a
-    p), except ``stat[stud]``/``stat[welc]`` (a t) and ``stat[mann]`` (a W).
+    matching. The answer comes from the one table of statistic names,
+    ``_STAT_VOCAB`` (:mod:`metacheck.statout.stato_map`), which also gives an
+    output value its type. The rows are tried in this order: the patterns
+    tried on the name as written (``stat[stud]`` is a t, ``stat[mann]`` a W);
+    the key rows, on the name without a trailing jamovi bracket (``p[hf]`` is
+    a p) and without a variable in brackets (``"mean (y)"``); for a name in
+    parts joined by ``" / "`` (SPSS), the family of the last part when it has
+    one; then the other patterns in the table's order.
 
     Vectorised: a scalar gives a scalar, a list/Series gives a list.
     """
@@ -506,6 +528,7 @@ class _Sites:
         sf: list[Any],
         an: list[Any],
         rl: list[Any],
+        lt: list[bool] | None = None,
     ) -> None:
         self.names = names
         self.rows = rows
@@ -514,7 +537,10 @@ class _Sites:
         self.sf = sf
         self.an = an
         self.rl = rl
+        # a cell written "< .001" holds a value below the number read from it
+        self.lt = lt if lt is not None else [False] * len(val)
         self._cache: dict[tuple[Any, ...], np.ndarray] = {}
+        self._ltmin: dict[str | None, np.ndarray] = {}
         self._flat: dict[str | None, tuple[list[float], np.ndarray]] = {}
         self._raw: dict[str | None, np.ndarray] = {}
         self._has: dict[str, np.ndarray] = {}
@@ -594,6 +620,18 @@ class _Sites:
             self._minmax[fam] = got
         return got
 
+    def _lt_min(self, fam: str | None) -> np.ndarray:
+        """Per site, the smallest value of family *fam* written as a bound ("< .001")."""
+        got = self._ltmin.get(fam)
+        if got is None:
+            got = np.full(len(self.names), np.inf)
+            for s, rows in enumerate(self.rows):
+                for r in rows:
+                    if self.lt[r] and (fam is None or self.fam[r] == fam):
+                        got[s] = min(got[s], self.val[r])
+            self._ltmin[fam] = got
+        return got
+
     @staticmethod
     def _key(comp: Mapping[str, Any]) -> tuple[Any, float, int, str]:
         return (comp.get("family"), float(comp["value"]), int(comp["dec"]), comp["censored"])
@@ -607,7 +645,14 @@ class _Sites:
         fam, value, dec, censored = key
         if censored != "":
             lo, hi = self._bounds(fam)
-            got = lo < value if censored == "<" else hi > value
+            if censored == "<":
+                # An output cell written "< .001" is below .001, so a reported "p < .001"
+                # matches it, and so does any reported bound above it; a reported
+                # "p < .0001" does not, since the cell may hold .0005 (metacheck S-4)
+                with np.errstate(invalid="ignore", over="ignore"):
+                    got = (lo < value) | (self._lt_min(fam) <= value * (1 + 1e-9))
+            else:
+                got = hi > value
         else:
             # 10.0**dec overflows beyond 1e308 (a reported "p = 1e-310" has
             # 310 decimals, U143); the tolerance is then a subnormal or 0
@@ -620,13 +665,28 @@ class _Sites:
         return got
 
     def best_site_for(
-        self, comp: Mapping[str, Any], used: set[int], exclude_used: bool = True
+        self,
+        comp: Mapping[str, Any],
+        used: set[int],
+        exclude_used: bool = True,
+        others: Sequence[Mapping[str, Any]] = (),
     ) -> int | None:
-        """The first site (in ``by_site`` order), not already used, that matches."""
-        for s in np.flatnonzero(self.match(comp)).tolist():
-            if not (exclude_used and s in used):
-                return int(s)
-        return None
+        """Of the sites (not already used) where *comp* fits, the one where most of *others* fit.
+
+        The first of these (in ``by_site`` order) when several fit equally. Taking the first
+        site where the anchor alone fits cut a sentence in two when two analyses share a
+        t-value to two decimals (metacheck S-5).
+        """
+        ok = self.match(comp).copy()
+        if exclude_used and used:
+            ok[list(used)] = False
+        cand = np.flatnonzero(ok)
+        if not len(cand):
+            return None
+        counts = np.zeros(len(self.names), dtype=np.int64)
+        for c in others:
+            counts += self.match(c)
+        return int(cand[int(np.argmax(counts[cand]))])
 
     def count(self, comps: Sequence[Mapping[str, Any]]) -> tuple[list[np.ndarray], np.ndarray]:
         """Per component match vectors, and the per-site count of matches."""
@@ -739,8 +799,22 @@ def _regroup_by_evidence(
     tids = [sentence_of(t) for t in taggable]
     used_sites: set[int] = set()
 
-    def best_site_for(comp: Mapping[str, Any], exclude_used: bool = False) -> int | None:
-        return by_site.best_site_for(comp, used_sites, exclude_used)
+    def best_site_for(
+        comp: Mapping[str, Any],
+        others: Sequence[Mapping[str, Any]] = (),
+        exclude_used: bool = False,
+    ) -> int | None:
+        return by_site.best_site_for(comp, used_sites, exclude_used, others)
+
+    def near(c: Mapping[str, Any], anchor: Mapping[str, Any]) -> bool:
+        """Is *c* near enough to *anchor* in the text (always, without a ``text_proximity``)?"""
+        if text_proximity is None:
+            return True
+        pc = c.get("pos")
+        pa = anchor.get("pos")
+        gap = abs((math.inf if pc is None else pc) - (-math.inf if pa is None else pa))
+        # an unknown (NA) position is not near (R: if (NA > x) errors)
+        return not math.isnan(gap) and gap <= text_proximity
 
     regrouped: list[dict[str, Any]] = []
     for _tid, idx in _split_order(tids):
@@ -767,7 +841,10 @@ def _regroup_by_evidence(
         for ai in (j for j, a in enumerate(is_anch) if a):
             if claimed[ai]:
                 continue
-            site = best_site_for(pool[ai], exclude_used=True)
+            # the others: what this anchor could still claim (not claimed by an earlier
+            # anchor, and near enough in the text, as for `candidate` below)
+            others = [c for j, c in enumerate(pool) if not claimed[j] and near(c, pool[ai])]
+            site = best_site_for(pool[ai], others, exclude_used=True)
             if site is None:
                 continue
             used_sites.add(site)
@@ -1086,13 +1163,30 @@ def _build_sites(out_long: pd.DataFrame) -> _Sites:
     sf = _col_values(out_long, "source_file") or [None] * n
     an = _col_values(out_long, "analysis") or ["(all)"] * n
     values = _col_values(out_long, "value") or [None] * n
-    ovals = [_norm_value(x)["num"] for x in values]
+    ovals = _norm_num(values)
+    # A cell written "< .001" (JASP, jamovi, R's "<2e-16") holds a value below the
+    # number read from it, not that number
+    olt = [isinstance(v, str) and v.lstrip().startswith("<") for v in values]
     stat = _col_values(out_long, "statistic")
     ofam = _stat_family(stat) if stat is not None else [None] * n
+    # An output name the family rules do not know can still carry a type the output
+    # side resolved from the call that produced it: a printed scipy result names its
+    # values "statistic" and "pvalue", and stato_type_column() types TtestResult's
+    # "statistic" as a t-statistic. Without this, the reported t and p could never
+    # match a Python result.
+    labels = _col_values(out_long, "stato_label")
+    if labels is not None:
+        from metacheck.statout.stato_map import _stato_label_family
+
+        ofam = [
+            f if f is not None or not isinstance(lab, str) else _stato_label_family.get(lab)
+            for f, lab in zip(ofam, labels, strict=True)
+        ]
     rl = _col_values(out_long, "row_label") or [None] * n
-    keep = [i for i, v in enumerate(ovals) if v is not None]
+    keep = [i for i, v in enumerate(ovals) if v is not None and not math.isnan(v)]
     k_val = [float(ovals[i]) for i in keep]  # type: ignore[arg-type]
     k_fam = [ofam[i] for i in keep]
+    k_lt = [olt[i] for i in keep]
     k_sf = [sf[i] for i in keep]
     k_an = [an[i] for i in keep]
     k_rl = [rl[i] for i in keep]
@@ -1157,7 +1251,7 @@ def _build_sites(out_long: pd.DataFrame) -> _Sites:
                         name_pos[sib_tid] = len(names) - 1  # type: ignore[index]
                     else:
                         rows[pos] = site_rows
-    return _Sites(names, rows, k_val, k_fam, k_sf, k_an, k_rl)
+    return _Sites(names, rows, k_val, k_fam, k_sf, k_an, k_rl, k_lt)
 
 
 def match_reported_output(

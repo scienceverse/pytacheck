@@ -336,6 +336,10 @@ def rc_run_mocked(name: str, **kwargs: Any) -> Any:
         mock.patch.object(core, "repro_install_deps", fake_install),
         mock.patch.object(docker, "repro_install_deps_docker", fake_install),
         mock.patch.object(docker, "repro_docker_available", lambda: {"ok": True, "msg": ""}),
+        # no image with the system libraries the packages need is built (#652, point 2)
+        mock.patch.object(
+            docker, "_repro_docker_image_with_sysreqs", lambda image, pkgs, timeout=900: image
+        ),
         mock.patch.object(docker, "repro_run_scripts_docker", run_docker),
         warnings.catch_warnings(),
     ):

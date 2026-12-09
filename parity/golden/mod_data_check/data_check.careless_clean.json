@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -234,11 +251,11 @@
             "t": "chr",
             "v": [
               "identifier",
+              "design",
               "measure",
               "measure",
               "measure",
-              "measure",
-              "measure",
+              "design",
               "measure",
               "measure",
               "measure",
@@ -426,11 +443,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              3,
               2.75,
               3.15,
               2.825,
-              null,
+              3,
               2.975,
               2.825,
               2.95,
@@ -442,11 +459,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              2.02547873416733,
               1.48064435037847,
               1.36907230428454,
               1.39389695384871,
-              null,
+              1.01273936708367,
               1.42302494707577,
               1.44803137804223,
               1.33877096334948,
@@ -458,11 +475,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              0.320256307610174,
               0.234110427592818,
               0.216469338149712,
               0.220394459886627,
-              null,
+              0.160128153805087,
               0.225,
               0.228953863900288,
               0.211678275474108,
@@ -474,11 +491,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
               3,
               3,
               3,
-              null,
+              3,
+              3,
               3,
               3,
               3,
@@ -490,11 +507,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
               1,
               1,
               1,
-              null,
+              1,
+              2,
               1,
               1,
               1,
@@ -506,11 +523,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
               5,
               5,
               5,
-              null,
+              5,
+              4,
               5,
               5,
               5,
@@ -522,11 +539,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
               4,
               4,
               4,
-              null,
+              4,
+              2,
               4,
               4,
               4,
@@ -538,11 +555,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              1,
               1,
               2,
               2,
-              null,
+              2,
               2,
               1.75,
               2,
@@ -554,11 +571,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              5,
               4,
               4,
               4,
-              null,
+              4,
               4,
               4,
               4,
@@ -570,11 +587,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              4,
               3,
               2,
               2,
-              null,
+              2,
               2,
               2.25,
               2,
@@ -586,11 +603,11 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              0,
               0.144407257164106,
               0.0289345880182399,
               0.1384301449078,
-              null,
+              0,
               -0.00933717786490064,
               0.149414580511142,
               -0.0365702788663121,
@@ -602,16 +619,272 @@
             "t": "dbl",
             "v": [
               null,
-              null,
+              -2.049375,
               -1.48877250692521,
               -1.44637431787687,
               -1.32097441165528,
-              null,
+              -2.049375,
               -1.42343421353452,
               -1.38146509727705,
               -1.34818640746744,
               -1.50839202524362,
               -1.52705406684554
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "1",
+              "1",
+              "2",
+              "1",
+              "2",
+              "4",
+              "1",
+              "4",
+              "5",
+              "4"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              20,
+              12,
+              13,
+              9,
+              20,
+              10,
+              10,
+              12,
+              14,
+              13
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "{\"1\":20,\"5\":20}",
+              "{\"1\":12,\"2\":7,\"3\":6,\"4\":9,\"5\":6}",
+              "{\"1\":4,\"2\":13,\"3\":5,\"4\":9,\"5\":9}",
+              "{\"1\":9,\"2\":9,\"3\":8,\"4\":8,\"5\":6}",
+              "{\"2\":20,\"4\":20}",
+              "{\"1\":8,\"2\":9,\"3\":6,\"4\":10,\"5\":7}",
+              "{\"1\":10,\"2\":8,\"3\":8,\"4\":7,\"5\":7}",
+              "{\"1\":7,\"2\":10,\"3\":6,\"4\":12,\"5\":5}",
+              "{\"1\":7,\"2\":7,\"3\":6,\"4\":6,\"5\":14}",
+              "{\"1\":10,\"2\":6,\"3\":4,\"4\":13,\"5\":7}"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "all different",
+              "two values",
+              "few whole numbers",
+              "few whole numbers",
+              "few whole numbers",
+              "two values",
+              "few whole numbers",
+              "few whole numbers",
+              "few whole numbers",
+              "few whole numbers",
+              "few whole numbers"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "two values",
+              "numbered items with the same range",
+              "numbered items with the same range",
+              "numbered items with the same range",
+              "two values",
+              "numbered items with the same range",
+              "numbered items with the same range",
+              "numbered items with the same range",
+              "numbered items with the same range",
+              "numbered items with the same range"
             ]
           }
         ]
@@ -627,7 +900,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(participant_id = 1:40, panas_1 = c(1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L), panas_2 = c(5L, 3L, 5L, 1L, 4L, 2L, 2L, \n5L, 2L, 5L, 1L, 1L, 4L, 4L, 1L, 3L, 5L, 4L, 4L, 2L, 1L, 1L, 1L, \n4L, 3L, 2L, 1L, 2L, 1L, 1L, 3L, 1L, 4L, 3L, 4L, 5L, 4L, 1L, 2L, \n3L), panas_3 = c(2L, 5L, 2L, 5L, 3L, 2L, 4L, 2L, 2L, 5L, 1L, \n5L, 1L, 4L, 3L, 3L, 5L, 2L, 4L, 5L, 2L, 4L, 1L, 5L, 4L, 2L, 4L, \n5L, 4L, 2L, 3L, 4L, 2L, 1L, 3L, 2L, 4L, 2L, 5L, 2L), panas_4 = c(3L, \n1L, 1L, 3L, 2L, 2L, 4L, 3L, 5L, 2L, 4L, 2L, 1L, 3L, 2L, 5L, 1L, \n4L, 2L, 4L, 3L, 4L, 5L, 4L, 1L, 3L, 2L, 5L, 3L, 2L, 1L, 1L, 4L, \n5L, 5L, 2L, 4L, 3L, 1L, 1L), panas_5 = c(2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L), panas_6 = c(4L, 5L, 4L, 4L, 4L, 3L, 1L, 2L, 5L, \n2L, 4L, 3L, 3L, 4L, 3L, 2L, 2L, 4L, 2L, 2L, 4L, 1L, 5L, 1L, 3L, \n1L, 5L, 5L, 2L, 4L, 4L, 2L, 2L, 1L, 3L, 5L, 1L, 5L, 1L, 1L), \n    panas_7 = c(3L, 3L, 3L, 5L, 3L, 2L, 3L, 5L, 1L, 1L, 3L, 2L, \n    1L, 5L, 2L, 4L, 2L, 3L, 2L, 1L, 1L, 5L, 3L, 4L, 1L, 4L, 5L, \n    4L, 5L, 4L, 2L, 1L, 1L, 2L, 4L, 4L, 5L, 2L, 1L, 1L), panas_8 = c(1L, \n    4L, 4L, 2L, 4L, 1L, 2L, 4L, 1L, 4L, 3L, 1L, 2L, 1L, 1L, 4L, \n    4L, 5L, 4L, 2L, 2L, 3L, 2L, 3L, 5L, 3L, 4L, 2L, 1L, 5L, 5L, \n    3L, 2L, 4L, 5L, 2L, 2L, 4L, 3L, 4L), panas_9 = c(5L, 2L, \n    4L, 2L, 5L, 1L, 1L, 2L, 5L, 4L, 5L, 5L, 5L, 5L, 2L, 5L, 4L, \n    5L, 3L, 3L, 4L, 3L, 5L, 5L, 5L, 1L, 4L, 3L, 3L, 4L, 1L, 2L, \n    1L, 2L, 1L, 5L, 3L, 1L, 2L, 5L), panas_10 = c(4L, 3L, 5L, \n    4L, 1L, 4L, 1L, 5L, 5L, 5L, 3L, 1L, 1L, 2L, 4L, 3L, 1L, 5L, \n    4L, 1L, 2L, 2L, 4L, 4L, 4L, 4L, 4L, 1L, 1L, 2L, 4L, 4L, 4L, \n    2L, 3L, 2L, 5L, 5L, 1L, 1L)), row.names = c(NA, 40L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"panas_1\", \"panas_10\", \"panas_2\", \"panas_3\", \n\"panas_4\", \"panas_5\", \"panas_6\", \"panas_7\", \"panas_8\", \"panas_9\", \n\"participant_id\"), Representation = c(\"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"text\"), Level = c(\"nominal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"ordinal\", \"nominal\", \"ordinal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"nominal\"), Concept = c(\"\", \"likert\", \"likert\", \"likert\", \n\"likert\", \"\", \"likert\", \"likert\", \"likert\", \"likert\", \"id\"), \n    Role = c(\"measure\", \"measure\", \"measure\", \"measure\", \"measure\", \n    \"measure\", \"measure\", \"measure\", \"measure\", \"measure\", \"identifier\"\n    ), Unit = c(\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"), \n    Rows = c(40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, \n    40L), \"% Missing\" = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), \"N Unique\" = c(2L, \n    5L, 5L, 5L, 5L, 2L, 5L, 5L, 5L, 5L, 40L), Mean = c(NA, 3.025, \n    2.75, 3.15, 2.825, NA, 2.975, 2.825, 2.95, 3.325, NA), SD = c(NA, \n    1.493, 1.481, 1.369, 1.394, NA, 1.423, 1.448, 1.339, 1.542, \n    NA), Min = c(NA, 1, 1, 1, 1, NA, 1, 1, 1, 1, NA), Max = c(NA, \n    5, 5, 5, 5, NA, 5, 5, 5, 5, NA)), row.names = c(\"panas_1\", \n\"panas_10\", \"panas_2\", \"panas_3\", \"panas_4\", \"panas_5\", \"panas_6\", \n\"panas_7\", \"panas_8\", \"panas_9\", \"participant_id\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"panas_1\", \"panas_10\", \"panas_2\", \"panas_3\", \n\"panas_4\", \"panas_5\", \"panas_6\", \"panas_7\", \"panas_8\", \"panas_9\", \n\"participant_id\"), Representation = c(\"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"text\"), Level = c(\"nominal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"ordinal\", \"nominal\", \"ordinal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"nominal\"), Concept = c(\"\", \"likert\", \"likert\", \"likert\", \n\"likert\", \"\", \"likert\", \"likert\", \"likert\", \"likert\", \"id\"), \n    Role = c(\"design\", \"measure\", \"measure\", \"measure\", \"measure\", \n    \"design\", \"measure\", \"measure\", \"measure\", \"measure\", \"identifier\"\n    ), Unit = c(\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"), \n    Rows = c(40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, \n    40L), \"% Missing\" = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), \"N Unique\" = c(2L, \n    5L, 5L, 5L, 5L, 2L, 5L, 5L, 5L, 5L, 40L), Mean = c(3, 3.025, \n    2.75, 3.15, 2.825, 3, 2.975, 2.825, 2.95, 3.325, NA), SD = c(2.025, \n    1.493, 1.481, 1.369, 1.394, 1.013, 1.423, 1.448, 1.339, 1.542, \n    NA), Min = c(1, 1, 1, 1, 1, 2, 1, 1, 1, 1, NA), Max = c(5, \n    5, 5, 5, 5, 4, 5, 5, 5, 5, NA)), row.names = c(\"panas_1\", \n\"panas_10\", \"panas_2\", \"panas_3\", \"panas_4\", \"panas_5\", \"panas_6\", \n\"panas_7\", \"panas_8\", \"panas_9\", \"participant_id\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 11 columns across 1 data file.",
           "#### Careless Responding",
@@ -1507,6 +1780,34 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1645,6 +1946,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

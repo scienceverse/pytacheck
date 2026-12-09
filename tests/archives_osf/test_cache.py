@@ -71,7 +71,7 @@ def test_metacheck_cache_info(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.delenv("METACHECK_LLM_CACHE_DIR", raising=False)
     with local_options({"metacheck.cache.dir": str(tmp_path)}):
         info = metacheck_cache_info()
-    assert info["cache"].tolist() == ["repo_files", "repo_info", "llm"]
+    assert info["cache"].tolist() == ["repo_files", "repo_info", "llm", "metadata"]
     assert list(info.columns) == ["cache", "path", "size_mb"]
 
 

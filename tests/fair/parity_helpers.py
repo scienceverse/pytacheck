@@ -10,7 +10,13 @@ the same names and shapes. What is masked, and why:
 * the file the checks' results are saved in: metacheck writes an R data file
   (``logs/<folder>.rds``), pytacheck a JSON file (``logs/<folder>.json``, D138). Both are written
   ``<folder>.<results>`` wherever the name occurs (the file list, the RO-Crate, the README's
-  tree), and the RO-Crate's ``encodingFormat`` of that one file is ``<results>``.
+  tree), and the RO-Crate's ``encodingFormat`` of that one file is ``<results>``;
+* in the RO-Crate, the ``contentSize`` and ``sha256`` of the three files of ``logs/`` metacheck
+  writes itself: the results file (above, D138), ``log.md`` (which says what format that file
+  has) and ``<folder>.files.json`` (which holds the time it was written and the version of R or
+  Python that made it); of ``README.md``, whose tree names the results file; and the ``sha256``
+  of ``CHANGES.md`` and ``dataset_description.json``, which hold today's date, so that their
+  hashes do not depend on the day the goldens were made.
 
 Nothing else is changed.
 """
@@ -114,14 +120,29 @@ def ff_clean(x: Any, subs: Subs) -> Any:
 
 def ff_mask_results(crate: Any, pid: str) -> Any:
     """The RO-Crate entity of the results file has the format of that file in R
-    (``application/x-r-rds``) and here (``application/json``): both ``<results>``."""
+    (``application/x-r-rds``) and here (``application/json``): both ``<results>``; the size and
+    hash of the files of ``logs/`` metacheck writes itself are masked (see the top of this file)."""
     graph = crate.get("@graph") if isinstance(crate, dict) else None
     if not isinstance(graph, list):
         return crate
     target = f"logs/{pid}.<results>"
+    logs = {target, "logs/log.md", f"logs/{pid}.files.json"}
     for entity in graph:
-        if isinstance(entity, dict) and entity.get("@id") == target and "encodingFormat" in entity:
+        if not isinstance(entity, dict):
+            continue
+        if entity.get("@id") == target and "encodingFormat" in entity:
             entity["encodingFormat"] = "<results>"
+        eid = entity.get("@id") if isinstance(entity.get("@id"), str) else ""
+        name = eid.rsplit("/", 1)[-1]
+        if eid in logs or name == "README.md":
+            mask: tuple[str, ...] = ("contentSize", "sha256")
+        elif name in ("CHANGES.md", "dataset_description.json"):
+            mask = ("sha256",)
+        else:
+            mask = ()
+        for f in mask:
+            if f in entity:
+                entity[f] = "<masked>"
     return crate
 
 
@@ -266,11 +287,12 @@ def ff_run(
     execute: bool = False,
     drop: Sequence[str] = (),
     existing: bool = False,
+    psychds: bool = True,
 ) -> dict[str, Any]:
     """``FAIR_repo()`` on a copy of a fixture, the language model off, as a summary.
 
     *drop*: paths (in the copy) to delete first; *existing*: make the output folder first,
-    holding a file ``mine.txt``.
+    holding a file ``mine.txt``; *psychds*: passed on to ``FAIR_repo()``.
     """
     from metacheck.fair.repo import FAIR_repo
 
@@ -289,7 +311,12 @@ def ff_run(
             (out / "mine.txt").write_text("keep\n", encoding="utf-8")
         with _llm_off(), _quiet():
             res = FAIR_repo(
-                str(work), output_dir=str(out), paper=paper, overwrite=overwrite, execute=execute
+                str(work),
+                output_dir=str(out),
+                paper=paper,
+                overwrite=overwrite,
+                execute=execute,
+                psychds=psychds,
             )
         return ff_summary(res, out, work.name, ff_subs(base, work.name))
     finally:

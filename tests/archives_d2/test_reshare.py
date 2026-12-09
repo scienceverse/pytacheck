@@ -10,11 +10,11 @@ import pandas as pd
 import pytest
 
 import metacheck as pc
+from metacheck.archives.download import _archive_verify_downloads
 from metacheck.archives.reshare import (
     _reshare_headers,
     _reshare_id,
     _reshare_info,
-    _reshare_verify_downloads,
     reshare_file_download,
     reshare_info,
     reshare_links,
@@ -112,7 +112,7 @@ def test_verify_downloads(tmp_path: Path) -> None:
             "extracted": pd.Series([None, None, None, 2], dtype="Int64"),
         }
     )
-    out = _reshare_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["downloaded"].tolist() == [True, False, False, True]
     assert out["checksum_ok"].tolist()[0] is True
     assert out["size_on_disk"].tolist()[:2] == [4.0, 4.0]

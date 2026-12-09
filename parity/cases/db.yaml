@@ -1163,7 +1163,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({FLoRA <- suppressMessages(readr::read_csv(file.path(root, \"tests/db/data/flora.csv\"), show_col_types = FALSE)); has_doi_o <- !is.na(FLoRA$doi_o) & FLoRA$doi_o != \"\"; has_doi_r <- !is.na(FLoRA$doi_r) & FLoRA$doi_r != \"\"; has_url_r <- !is.na(FLoRA$url_r) & FLoRA$url_r != \"\"; rows <- has_doi_o & (has_doi_r | has_url_r); cols <- c(\"doi_o\", \"apa_ref_o\", \"doi_r\", \"apa_ref_r\", \"url_r\", \"outcome\", \"outcome_quote\", \"type\"); as.data.frame(dplyr::distinct(FLoRA[rows, cols]))})"
+        "r": "local({raw <- readr::read_csv(file.path(root, \"tests/db/data/flora.csv\"), col_types = readr::cols(.default = \"c\"), na = c(\"\", \"NA\"), progress = FALSE); as.data.frame(metacheck:::.FLoRA_summarise(raw))})"
         "py": "__import__('metacheck.db.replications', fromlist=['x']).summarise_flora('tests/db/data/flora.csv')"
 - "id": "check_orcid.valid"
   "r": "check_orcid"
@@ -1359,3 +1359,19 @@
     "paper_text": "paper text"
     "prereg_text": "prereg text"
     "client": "gpt5"
+- "id": "FLoRA.release"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({x <- FLoRA(); list(date = format(attr(x, \"date\")), version = attr(x, \"version\"), doi = attr(x, \"doi\"))})"
+        "py": "(lambda x: {'date': x.attrs['date'].isoformat(), 'version': x.attrs['version'], 'doi': x.attrs['doi']})(__import__('metacheck.db.replications', fromlist=['x']).FLoRA())"
+- "id": "FLoRA_summarise.reproduction_outcomes"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.FLoRA_summarise(data.frame(doi_o = c(\"10.1/a\", \"10.1/b\", NA, \"10.1/d\", \"10.1/a\", \"10.1/e\"), apa_ref_o = \"Ref O\", doi_r = c(\"10.2/a\", NA, \"10.2/c\", NA, \"10.2/a\", \"10.2/e\"), apa_ref_r = \"Ref R\", url_r = c(NA, \"https://osf.io/abcde/\", NA, NA, NA, NA), title_r = \"Title R\", alt_identifier_r = c(\"10.31234/osf.io/abcde\", NA, NA, NA, \"10.31234/osf.io/abcde\", NA), outcome = c(\"successful\", NA, \"failed\", \"failed\", \"successful\", \"\"), outcome_quote = c(\"q\", NA, \"q\", \"q\", \"q\", NA), type = c(\"replication\", \"reproduction\", \"replication\", \"replication\", \"replication\", \"reproduction\"), outcome_computation = c(NA, \"computationally reproducible\", NA, NA, NA, \"not checked\"), outcome_computational_quote = c(NA, \"same numbers\", NA, NA, NA, \"\"), outcome_robustness = c(NA, \"not checked\", NA, NA, NA, \"robustness challenges\"), outcome_robustness_quote = c(NA, NA, NA, NA, NA, \"other model\"), source = \"FReD\"))"
+        "py": "__import__('metacheck.db.replications', fromlist=['x'])._summarise(pd.DataFrame({'doi_o': ['10.1/a', '10.1/b', None, '10.1/d', '10.1/a', '10.1/e'], 'apa_ref_o': 'Ref O', 'doi_r': ['10.2/a', None, '10.2/c', None, '10.2/a', '10.2/e'], 'apa_ref_r': 'Ref R', 'url_r': [None, 'https://osf.io/abcde/', None, None, None, None], 'title_r': 'Title R', 'alt_identifier_r': ['10.31234/osf.io/abcde', None, None, None, '10.31234/osf.io/abcde', None], 'outcome': ['successful', None, 'failed', 'failed', 'successful', ''], 'outcome_quote': ['q', None, 'q', 'q', 'q', None], 'type': ['replication', 'reproduction', 'replication', 'replication', 'replication', 'reproduction'], 'outcome_computation': [None, 'computationally reproducible', None, None, None, 'not checked'], 'outcome_computational_quote': [None, 'same numbers', None, None, None, ''], 'outcome_robustness': [None, 'not checked', None, None, None, 'robustness challenges'], 'outcome_robustness_quote': [None, None, None, None, None, 'other model'], 'source': 'FReD'}))"

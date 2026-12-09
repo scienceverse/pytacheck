@@ -1,9 +1,7 @@
 {
 ".qsf_option_display.displaylogic": {"r": "75391717aeaad0a7", "py": "d33e6a78120356d0", "diff": ["<root>"]},
-"match_column_labels.qsf_chr_na_colname": {"r": "ac5146cf65ca52a8", "py": "61587fad55816af0", "diff": ["<R error, Python value>"]},
-"match_column_labels.qsf_na_after_match": {"r": "ac5146cf65ca52a8", "py": "c818d32fc6467ce8", "diff": ["<R error, Python value>"]},
 "match_column_labels.qsf_no_value_labels_col": {"r": "ac5146cf65ca52a8", "py": "6d8cc5e52a95a2ff", "diff": ["<R error, Python value>"]},
 "match_column_labels.qsf_numeric_colname": {"r": "ac5146cf65ca52a8", "py": "3cd836408adf5f74", "diff": ["<R error, Python value>"]},
-"parse_codebook.edge.qsf": {"r": "4800d3c0d810e981", "py": "278158fb554ffc06", "diff": ["label[]"]},
-"parse_qsf.edge.qsf": {"r": "4800d3c0d810e981", "py": "278158fb554ffc06", "diff": ["label[]"]}
+"parse_codebook.edge.qsf": {"r": "fd89e4f3e5d0a79a", "py": "d401a11fda96626c", "diff": ["label[]"]},
+"parse_qsf.edge.qsf": {"r": "fd89e4f3e5d0a79a", "py": "d401a11fda96626c", "diff": ["label[]"]}
 }

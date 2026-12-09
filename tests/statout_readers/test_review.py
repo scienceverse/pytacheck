@@ -141,6 +141,9 @@ def test_fit_function_evaluates_arithmetic_only() -> None:
         ".5 * x + 1.5e-3": [0.5015, 1.0015, 2.0015],
         "exp(x) / 10": [math.exp(v) / 10 for v in xs],
         "log(x, 2)": [0.0, 1.0, 2.0],
+        # metacheck 0.5.x accepts log10() and abs() too (S-1)
+        "log10(x * 25)": [math.log10(25.0), math.log10(50.0), 2.0],
+        "abs(1 - x)": [0.0, 1.0, 3.0],
         "sqrt(x) + log(x)": [1.0, math.sqrt(2) + math.log(2), 2.0 + math.log(4)],
         "\tx\n": xs,
     }.items():
@@ -160,7 +163,7 @@ def test_fit_function_evaluates_arithmetic_only() -> None:
     [
         "", "   ", "x +", "TRUE", "NULL", "a * x", "1; 2", "1_000", "2L * x", "1i * x", "x // 2",
         "x % 2", "x %% 2", "1 if x else 2", "x > 1", "!x", "not x", "x[0]", "x.real", "x$y",
-        "'abc'", "abs(x)", "log(x, base=2)", "log()", "exp(x, 2)", "max(x, 1)", "y = x", "y <- x",
+        "'abc'", "abs(x, 2)", "log(x, base=2)", "log()", "exp(x, 2)", "max(x, 1)", "y = x", "y <- x",
         "(lambda: 1)()", "__import__('os')", "x if 1 else 2", "[x]", "{x}", "-x if x else 1",
         "True", "x * True",
     ],

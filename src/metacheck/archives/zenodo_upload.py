@@ -398,10 +398,12 @@ def _zenodo_classify(files: list[str]) -> list[str]:
 
 
 def _zenodo_regex_escape(x: Any) -> Any:
-    """Port of R/archive-zenodo-upload.R::.zenodo_regex_escape(): escape regex metacharacters."""
-    from metacheck._r import gsub
+    """Escape regex metacharacters: metacheck 0.5 replaced ``.zenodo_regex_escape()`` with
+    the shared R/utils.R::.regex_escape() (:func:`metacheck.utils._regex_escape`); kept for
+    the callers that import it."""
+    from metacheck.utils import _regex_escape
 
-    return gsub(r"([.\\|()\[\]{}^$*+?])", r"\\\1", x, perl=True)
+    return _regex_escape(x)
 
 
 def _duplicated(values: list[Any]) -> list[bool]:
@@ -1123,7 +1125,16 @@ def zenodo_upload(
             # publish, only when asked ----
             doi = field(dep, "metadata", "prereserve_doi", "doi")
             published = False
-            if publish is True and meta_ok:
+            # a record with a file missing is left as a draft: publishing cannot be undone on
+            # Zenodo, and a draft can still be completed or deleted (metacheck 0.5, A2-1)
+            all_uploaded = uploaded == n_up
+            if publish is True and meta_ok and not all_uploaded:
+                warnings.warn(
+                    f"{_r_basename(folder)} was left as a draft, because not every file was "
+                    "uploaded.",
+                    stacklevel=2,
+                )
+            if publish is True and meta_ok and all_uploaded:
                 try:
                     resp = _request(
                         "POST",

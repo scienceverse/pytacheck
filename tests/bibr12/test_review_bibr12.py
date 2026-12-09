@@ -183,7 +183,9 @@ def test_paper_write_recycles_file_names_over_a_paper_list(tmp_path: Path) -> No
 
 
 def test_paper_write_auto_mixes_formats_in_a_paper_list(tmp_path: Path) -> None:
-    papers = pc.PaperList([pc.demopaper(), pc.read(FX / "edge_minimal.json")])
+    older = pc.paper("older")  # a paper whose info names no schema version
+    older.info["schema_version"] = pd.Series([None], dtype="string")
+    papers = pc.PaperList([older, pc.read(FX / "edge_minimal.json")])
     paths = pc.paper_write(papers, None, tmp_path)
     data = [orjson.loads(Path(x).read_bytes()) for x in paths]  # type: ignore[union-attr]
     assert "schema_version" not in data[0]  # the older paper object
@@ -227,15 +229,15 @@ def test_paper_validate_names_r_types() -> None:
 
 
 def test_older_info_array_keywords_are_the_column() -> None:
+    # the older form is brought to 12.x (.bibr10_to_bibr12()): the keywords are the cell,
+    # and the matches' persons are the 12.x author/editor lists
     p = pc.read(FX / "legacy_arrays.json")
-    assert p.info["keywords"].iloc[0] == [["a", "b"]]
-    # an empty cell of a column of record arrays is a 0 x 0 data frame
-    authors = p.bib_match["authors"].tolist()
-    assert isinstance(authors[0], pd.DataFrame) and authors[0].shape == (0, 0)
-    assert authors[1] == [{"given": "A", "family": "B"}]
-    # ... unless a cell is null
+    assert list(p.info["keywords"].iloc[0]) == ["a", "b"]
+    assert p.bib_match["author"].tolist() == [[], [{"given": "A", "family": "B"}], []]
+    assert p.bib_match["editor"].tolist() == [[], [], [{"given": "E", "family": "F"}]]
+    # a null person list is no person
     p = pc.read(FX / "legacy_arrays_null.json")
-    assert p.bib_match["authors"].tolist()[0] == []
+    assert p.bib_match["author"].tolist()[0] == []
 
 
 def test_older_file_without_bib_has_no_references() -> None:
@@ -256,5 +258,34 @@ def test_root_schema_version_key_must_match_exactly(tmp_path: Path) -> None:
     path = write_json(tmp_path, {"paper_id": "p", "schema_version_x": "11.0"})
     p = pc.papers.io.read_bibr(path)
     assert p.paper_id == "p"
-    assert not bibr12.is_bibr12(p)
-    assert p.extra["schema_version_x"] == "11.0"
+    # read as the older form: an empty paper, brought to 12.0 (the key is not read)
+    assert p.info["schema_version"].tolist() == ["12.0"]
+    assert len(p.text) == 0
+    assert "schema_version_x" not in p.extra
+
+
+# -- U259: a 12.x paper saved as a paper object reads back as it was ------------------
+
+
+@pytest.mark.parametrize("name", ["xml", "json"])
+def test_a_12x_paper_object_reads_back_unchanged(tmp_path: Path, name: str) -> None:
+    from metacheck.io.bibr12 import BIBR12_TABLES
+
+    paper = pc.read(pc.demofile(name))
+    path = pc.paper_write(paper, None, tmp_path, schema_version=None)
+    data = orjson.loads(Path(path).read_bytes())  # type: ignore[arg-type]
+    assert "schema_version" not in data  # metacheck's default: the paper object
+    again = pc.read(path)  # type: ignore[arg-type]
+    # metacheck converts it again as its older form: cross-references point at their own
+    # row, the footnote, the abstract and the SHA-256 are lost, and every figure and table
+    # without a section gets all caption rows as its caption
+    assert list(again.keys()) == list(paper.keys())
+    for table in ["info", *BIBR12_TABLES.values()]:
+        pd.testing.assert_frame_equal(again[table], paper[table], check_dtype=False)
+    assert again.extraction == paper.extraction
+
+
+def test_a_paper_object_without_a_schema_version_is_the_older_form() -> None:
+    # info without schema_version (metacheck before 0.5): converted as the older form
+    older = pc.read(FX / "legacy_arrays.json")
+    assert older.extraction["warnings"][0]["code"] == "METACHECK_FROM_OLDER_FORM"

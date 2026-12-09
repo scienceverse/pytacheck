@@ -77,7 +77,6 @@ for r, py in [
     ("metacheck:::.eprints_host_regex", f"{PKG}.reshare._eprints_host_regex"),
     ("metacheck:::.eprints_doi_prefixes", f"{PKG}.reshare._eprints_doi_prefixes"),
     ("metacheck:::.invenio_hosts", f"{PKG}.zenodo._invenio_hosts"),
-    ("metacheck:::.invenio_host_regex", f"{PKG}.zenodo._invenio_host_regex"),
     ("metacheck:::.ckan_hosts", f"{PKG}.ckan._ckan_hosts"),
     ("metacheck:::.ckan_doi_prefixes_all", f"{PKG}.ckan._ckan_doi_prefixes_all"),
     ("metacheck:::.dspace7_doi_prefixes", f"{PKG}.dspace7._dspace7_doi_prefixes"),

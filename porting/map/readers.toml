@@ -1,0 +1,233 @@
+# R source -> Python location for the readers area (metacheck 0.5.2.26's JATS, publisher XML,
+# HTML, Office and Word readers and add_xml(); see docs/PORTING.md).
+# A few small R helpers are folded into their caller in Python: the entry names the caller.
+[files]
+"R/import-add-xml.R" = ["src/metacheck/io/add_xml.py"]
+"R/import-bits.R" = ["src/metacheck/io/xml_formats.py"]
+"R/import-docbook.R" = ["src/metacheck/io/xml_formats.py"]
+"R/import-docx-equations.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-footnotes.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-headings.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-endnote.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-extract.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-fallback.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-fields.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-mendeley.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-word-native.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-zotero.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-sections.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-unzip.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-xref.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx.R" = ["src/metacheck/io/docx.py"]
+"R/import-elsevier.R" = ["src/metacheck/io/elsevier.py"]
+"R/import-html.R" = ["src/metacheck/io/xml_formats.py"]
+"R/import-jats-extras.R" = ["src/metacheck/io/jats_extras.py"]
+"R/import-jats.R" = ["src/metacheck/io/jats.py"]
+"R/import-office.R" = ["src/metacheck/io/docx.py", "src/metacheck/io/xml_formats.py"]
+"R/import-ojs.R" = ["src/metacheck/io/xml_formats.py"]
+"R/import-wiley.R" = ["src/metacheck/io/wiley.py"]
+"R/import-xml-blocks.R" = ["src/metacheck/io/jats.py", "src/metacheck/io/xml_blocks.py"]
+"R/import-xml-generic.R" = ["src/metacheck/io/xml_formats.py"]
+"R/import-xml-records.R" = ["src/metacheck/io/xml_records.py"]
+"R/import-xml-text.R" = ["src/metacheck/io/xml_text.py"]
+
+[functions]
+# R/import-add-xml.R
+add_xml = "metacheck.io.add_xml:add_xml"
+".complement_log" = "metacheck.io.add_xml:_complement_log"
+".complement_table" = "metacheck.io.add_xml:_complement_table"
+".complement_key" = "metacheck.io.add_xml:_complement_key"
+".complement_match" = "metacheck.io.add_xml:_complement_match"
+".complement_fill" = "metacheck.io.add_xml:_complement_fill"
+".complement_paper" = "metacheck.io.add_xml:_complement_paper"
+".complement_empty" = "metacheck.io.add_xml:_empty"
+# R/import-bits.R
+".bits_to_jats" = "metacheck.io.xml_formats:_bits_to_jats"
+".bits_to_bibr12" = "metacheck.io.xml_formats:_bits_to_bibr12"
+# R/import-docbook.R
+".docbook_inline" = "metacheck.io.xml_formats:_docbook_inline"
+".docbook_blocks" = "metacheck.io.xml_formats:_docbook_blocks"
+".docbook_to_bibr12" = "metacheck.io.xml_formats:_docbook_to_bibr12"
+# R/import-docx-equations.R
+".omml_to_mathml" = "metacheck.io.docx:_omml_to_mathml"
+".omml_convert_node" = "metacheck.io.docx:_omml_node"
+".omml_convert_children" = "metacheck.io.docx:_omml_children"
+".omml_add_run" = "metacheck.io.docx:_omml_run"
+".omml_add_fraction" = "metacheck.io.docx:_omml_node"
+".omml_add_script" = "metacheck.io.docx:_omml_node"
+".omml_add_mrow_for" = "metacheck.io.docx:_omml_mrow"
+".omml_add_radical" = "metacheck.io.docx:_omml_radical"
+".omml_add_nary" = "metacheck.io.docx:_omml_nary"
+".omml_add_delimiter" = "metacheck.io.docx:_omml_delimiter"
+# R/import-docx-footnotes.R
+".docx_note_blocks" = "metacheck.io.docx:_docx_note_blocks"
+# R/import-docx-headings.R
+".word_style_traits" = "metacheck.io.docx:_word_style_traits"
+".word_on" = "metacheck.io.docx:_word_on"
+".word_bold_or_centred" = "metacheck.io.docx:_word_bold_or_centred"
+".word_reads_as_heading" = "metacheck.io.docx:_word_reads_as_heading"
+".word_heading_key" = "metacheck.io.docx:_word_heading_key"
+".word_hand_headings" = "metacheck.io.docx:_word_hand_headings"
+# R/import-docx-refs-endnote.R
+".endnote_parse_citation" = "metacheck.io.docx:_endnote_parse_citation"
+".endnote_record_to_ref" = "metacheck.io.docx:_endnote_record_to_ref"
+# R/import-docx-refs-extract.R
+".docx_refs_extract_all" = "metacheck.io.docx:_docx_refs_extract_all"
+".docx_refs_deduplicate" = "metacheck.io.docx:_docx_refs_deduplicate"
+".docx_ref_keys" = "metacheck.io.docx:_docx_ref_keys"
+".docx_refs_from_csl_citation_items" = "metacheck.io.docx:_docx_refs_extract_all"
+# R/import-docx-refs-fallback.R
+".fallback_parse_reference_list" = "metacheck.io.docx:_fallback_parse_reference_list"
+".fallback_parse_one_reference" = "metacheck.io.docx:_fallback_parse_one_reference"
+".fallback_extract_doi" = "metacheck.io.docx:_fallback_extract_doi"
+".fallback_split_authors" = "metacheck.io.docx:_fallback_split_authors"
+# R/import-docx-refs-fields.R
+".docx_find_fields" = "metacheck.io.docx:_docx_find_fields"
+".docx_field_data_text" = "metacheck.io.docx:_docx_field_data_text"
+# R/import-docx-refs-mendeley.R
+".mendeley_parse_legacy_citation" = "metacheck.io.docx:_mendeley_parse_legacy_citation"
+".mendeley_parse_sdt_citation" = "metacheck.io.docx:_mendeley_parse_sdt_citation"
+".mendeley_csl_to_ref" = "metacheck.io.docx:_zotero_csl_to_ref"
+# R/import-docx-refs-word-native.R
+".word_native_extract_refs" = "metacheck.io.docx:_word_native_extract_refs"
+".word_native_source_to_ref" = "metacheck.io.docx:_word_native_source_to_ref"
+".word_native_is_citation_field" = "metacheck.io.docx:_docx_refs_extract_all"
+# R/import-docx-refs-zotero.R
+".zotero_parse_citation" = "metacheck.io.docx:_zotero_parse_citation"
+".zotero_csl_to_ref" = "metacheck.io.docx:_zotero_csl_to_ref"
+# R/import-docx-refs.R
+".json_extract_first_object" = "metacheck.io.docx:_json_extract_first_object"
+".docx_pages_split" = "metacheck.io.docx:_docx_pages_split"
+".docx_regmatches_first" = "metacheck.io.docx:_docx_regmatches_first"
+".docx_publication_type" = "metacheck.io.docx:_docx_publication_type"
+".docx_ref_to_element_citation" = "metacheck.io.docx:_docx_ref_to_element_citation"
+# R/import-docx-sections.R
+".docx_starts_bibliography" = "metacheck.io.docx:_docx_starts_bibliography"
+".docx_bibliography_rows" = "metacheck.io.docx:_docx_bibliography_rows"
+".docx_strip_bibliography" = "metacheck.io.docx:_docx_strip_bibliography"
+".docx_table_grid" = "metacheck.io.docx:_docx_table_grid"
+".docx_is_caption" = "metacheck.io.docx:_docx_is_caption"
+".docx_style_id_for_name" = "metacheck.io.docx:_docx_style_id_for_name"
+".docx_body_blocks" = "metacheck.io.docx:_docx_body_blocks"
+".docx_reference_blocks" = "metacheck.io.docx:_docx_reference_blocks"
+# R/import-docx-unzip.R
+".docx_rels_by_type" = "metacheck.io.docx:_docx_rels_by_type"
+".docx_read_parts" = "metacheck.io.docx:_docx_read_parts"
+# R/import-docx-xref.R
+".docx_cite_author_year" = "metacheck.io.docx:_docx_cite_author_year"
+".docx_cite_text" = "metacheck.io.docx:_docx_cite_text"
+# R/import-docx.R
+".docx_to_bibr12" = "metacheck.io.docx:_docx_to_bibr12"
+# R/import-elsevier.R
+".elsevier_read" = "metacheck.io.elsevier:_elsevier_read"
+".els_cals_to_xhtml" = "metacheck.io.elsevier:_els_cals_to_xhtml"
+".els_rename" = "metacheck.io.elsevier:_els_rename"
+".elsevier_to_jats" = "metacheck.io.elsevier:_elsevier_to_jats"
+".elsevier_to_bibr12" = "metacheck.io.elsevier:_elsevier_to_bibr12"
+# R/import-html.R
+".html_to_bibr12" = "metacheck.io.xml_formats:_html_to_bibr12"
+# R/import-jats-extras.R
+".jats_iso_date" = "metacheck.io.jats_extras:_jats_iso_date"
+".jats_find_doi" = "metacheck.io.jats_extras:_jats_find_doi"
+".jats_extra_statement" = "metacheck.io.jats_extras:_jats_extra_statement"
+".jats_sec_type" = "metacheck.io.jats_extras:_jats_sec_type"
+".jats_extras" = "metacheck.io.jats_extras:_jats_extras"
+".jats_apply_extras" = "metacheck.io.jats_extras:_jats_apply_extras"
+".table_links" = "metacheck.io.jats_extras:_table_links"
+".text_links" = "metacheck.io.jats_extras:_text_links"
+".mathml_eq" = "metacheck.io.jats_extras:_mathml_eq"
+# R/import-jats.R
+".xml_format" = "metacheck.io.jats:_xml_format"
+".xml_read_publisher" = "metacheck.io.jats:_xml_read_publisher"
+".tei_esc" = "metacheck.io.jats:_tei_esc"
+".tei_attr" = "metacheck.io.jats:_tei_attr"
+".tei_squish" = "metacheck.io.jats:_tei_squish"
+".tei_markup_text" = "metacheck.io.jats:_tei_markup_text"
+".mathml_text" = "metacheck.io.jats:_mathml_text"
+".mathml_walk" = "metacheck.io.jats:_mathml_walk"
+".mathml_relation" = "metacheck.io.jats:_mathml_relation"
+".jats_math_text" = "metacheck.io.jats:_jats_math_text"
+".jats_inline" = "metacheck.io.jats:_jats_inline"
+".jats_xref" = "metacheck.io.jats:_jats_xref"
+".jats_link" = "metacheck.io.jats:_jats_link"
+".jats_href" = "metacheck.io.jats:_jats_href"
+".jats_paragraphs" = "metacheck.io.jats:_jats_paragraphs"
+".jats_head" = "metacheck.io.jats:_jats_head"
+".jats_flatten" = "metacheck.io.jats:_jats_flatten"
+".tei_divs" = "metacheck.io.jats:_tei_divs"
+".jats_back_type" = "metacheck.io.jats:_jats_back_type"
+".statement_heading" = "metacheck.io.jats:_statement_heading"
+".jats_table_grid" = "metacheck.io.jats:_jats_table_grid"
+".jats_table_tei" = "metacheck.io.jats:_jats_table_tei"
+".jats_spaced_text" = "metacheck.io.jats:_jats_spaced_text"
+".jats_fn_titles" = "metacheck.io.jats:_jats_fn_titles"
+".jats_bibl" = "metacheck.io.jats:_jats_bibl"
+".jats_is_author" = "metacheck.io.jats:_jats_is_author"
+".jats_aff_text" = "metacheck.io.jats:_jats_aff_text"
+".jats_to_tei" = "metacheck.io.jats:_jats_to_tei"
+".jats_to_bibr12" = "metacheck.io.jats:_jats_to_bibr12"
+".xml_copy" = "metacheck.io.jats:_copy"
+".mathml_rel" = "metacheck.io.jats:_mathml_relation"
+# R/import-office.R
+".word_inline" = "metacheck.io.docx:_word_inline"
+".word_blocks" = "metacheck.io.docx:_word_blocks"
+".word_to_bibr12" = "metacheck.io.docx:_word_to_bibr12"
+".odf_to_bibr12" = "metacheck.io.xml_formats:_odf_to_bibr12"
+# R/import-ojs.R
+".ojs_meta" = "metacheck.io.xml_formats:_ojs_meta"
+".ojs_to_bibr12" = "metacheck.io.xml_formats:_ojs_to_bibr12"
+# R/import-wiley.R
+".wly_id" = "metacheck.io.wiley:_wly_id"
+".wly_inner" = "metacheck.io.wiley:_wly_inner"
+".wly_date" = "metacheck.io.wiley:_wly_date"
+".wly_rename" = "metacheck.io.wiley:_wly_rename"
+".wly_figure" = "metacheck.io.wiley:_wly_figure"
+".wly_table" = "metacheck.io.wiley:_wly_table"
+".wly_ref" = "metacheck.io.wiley:_wly_ref"
+".wiley_to_jats" = "metacheck.io.wiley:_wiley_to_jats"
+".wiley_to_bibr12" = "metacheck.io.wiley:_wiley_to_bibr12"
+# R/import-xml-blocks.R
+".xml_text1" = "metacheck.io.jats:_xml_text1"
+".xml_wrap" = "metacheck.io.xml_blocks:_xml_wrap"
+".xml_read_plain" = "metacheck.io.xml_blocks:_xml_read_plain"
+".xml_parse_lenient" = "metacheck.io.jats:_xml_parse_lenient"
+".xml_text_utf8" = "metacheck.io.jats:_xml_text_utf8"
+".blk_inline" = "metacheck.io.xml_blocks:_blk_inline"
+".blk_plain" = "metacheck.io.jats:_blk_plain"
+".blk_h" = "metacheck.io.xml_blocks:_blk_h"
+".blk_p" = "metacheck.io.xml_blocks:_blk_p"
+".blk_list" = "metacheck.io.xml_blocks:_blk_list"
+".blk_table" = "metacheck.io.xml_blocks:_blk_table"
+".blk_fig" = "metacheck.io.xml_blocks:_blk_fig"
+".blk_note" = "metacheck.io.xml_blocks:_blk_note"
+".blk_ref" = "metacheck.io.xml_blocks:_blk_ref"
+".blk_heading_kind" = "metacheck.io.xml_blocks:_blk_heading_kind"
+".blk_not_title" = "metacheck.io.xml_blocks:_blk_not_title"
+".jats_from_blocks" = "metacheck.io.xml_blocks:_jats_from_blocks"
+".blocks_to_bibr12" = "metacheck.io.xml_blocks:_blocks_to_bibr12"
+".xml_first" = "metacheck.io.jats:_first"
+".xml_all" = "metacheck.io.jats:_all"
+# R/import-xml-generic.R
+".pdf_to_bibr12" = "metacheck.io.xml_formats:_pdf_to_bibr12"
+".xml_without_prefix" = "metacheck.io.xml_formats:_xml_without_prefix"
+".generic_key" = "metacheck.io.xml_formats:_generic_key"
+".generic_kind" = "metacheck.io.xml_formats:_generic_kind"
+".generic_xml_to_bibr12" = "metacheck.io.xml_formats:_generic_xml_to_bibr12"
+# R/import-xml-records.R
+".rec_first" = "metacheck.io.xml_records:_rec_first"
+".rec_abstract" = "metacheck.io.xml_records:_rec_abstract"
+".pubmed_to_bibr12" = "metacheck.io.xml_records:_pubmed_to_bibr12"
+".crossref_to_bibr12" = "metacheck.io.xml_records:_crossref_to_bibr12"
+".doaj_to_bibr12" = "metacheck.io.xml_records:_doaj_to_bibr12"
+".endnote_to_bibr12" = "metacheck.io.xml_records:_endnote_to_bibr12"
+".isc_to_bibr12" = "metacheck.io.xml_records:_isc_to_bibr12"
+# R/import-xml-text.R
+".taggedpdf_to_bibr12" = "metacheck.io.xml_text:_taggedpdf_to_bibr12"
+".scielo_to_bibr12" = "metacheck.io.xml_text:_scielo_to_bibr12"
+".positions_to_blocks" = "metacheck.io.xml_text:_positions_to_blocks"
+".pdf2xml_to_bibr12" = "metacheck.io.xml_text:_pdf2xml_to_bibr12"
+".aps_to_bibr12" = "metacheck.io.xml_text:_aps_to_bibr12"
+".ocr_lines_to_bibr12" = "metacheck.io.xml_text:_ocr_lines_to_bibr12"
+".segments_to_bibr12" = "metacheck.io.xml_text:_segments_to_bibr12"
+".spreadsheet_to_bibr12" = "metacheck.io.xml_text:_spreadsheet_to_bibr12"

@@ -171,9 +171,62 @@ def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
     links = links.assign(url=pd.Series(url, index=links.index, dtype="object")).loc[
         [u is not None for u in url]
     ]
-    keep = ["paper_id", "text_id", "url", "link_text", "start"]
+    if "end" not in links.columns:
+        links = links.assign(end=pd.Series(pd.NA, index=links.index, dtype="object"))
+    keep = ["paper_id", "text_id", "url", "link_text", "start", "end"]
     rows = links.loc[:, keep].merge(sentences, on=["paper_id", "text_id"], how="inner")
+    rows = _whole_links(rows).drop(columns="end")
     return rows.assign(text=rows["url"], source="link")
+
+
+def _whole_links(rows: pd.DataFrame) -> pd.DataFrame:
+    """The links of *rows* (with their sentence's ``text``) made whole.
+
+    A reader that finds the URLs in a PDF's text cuts one that a line break split
+    before a hyphen into two links (``https://CRAN.R`` and
+    ``https://-project.org/package=x`` of "https://CRAN.R -project.org/package=x"):
+    a link whose address starts with a hyphen, right after another link with at
+    most a space between them, is joined to it. Of two links found at the same
+    place where one is the other with text glued after a closing bracket it did
+    not open (``https://osf.io/abc).2``), the longer one is left out.
+    """
+    if not len(rows):
+        return rows
+    url = rows["url"].astype("object").tolist()
+    start = [None if pd.isna(s) else int(s) for s in rows["start"]]
+    end = [None if pd.isna(e) else int(e) for e in rows["end"]]
+    where = list(zip(rows["paper_id"], rows["text_id"], strict=True))
+    sentence = [s if isinstance(s, str) else "" for s in rows["text"].astype("object")]
+    at = {(where[i], start[i], u) for i, u in enumerate(url) if start[i] is not None}
+    drop: set[int] = set()
+    for i, u in enumerate(url):
+        scheme = _SCHEME.match(u)
+        if start[i] is None or scheme is None:
+            continue
+        cut = scheme.group(0) + _cut(u[scheme.end() :])
+        if cut != u and (where[i], start[i], cut) in at:
+            drop.add(i)
+    placed = [i for i in range(len(url)) if i not in drop and start[i] is not None]
+    placed = [i for i in placed if end[i] is not None]
+    placed.sort(key=lambda i: (str(where[i][0]), str(where[i][1]), start[i]))
+    prev: int | None = None
+    for i in placed:
+        scheme = _SCHEME.match(url[i])
+        piece = url[i][scheme.end() :] if scheme else url[i]
+        if (
+            prev is not None
+            and where[prev] == where[i]
+            and piece.startswith("-")
+            and end[prev] <= start[i] <= end[prev] + 1  # type: ignore[operator]
+            and not sentence[i][end[prev] : start[i]].strip()
+        ):
+            url[prev] = url[prev] + piece
+            end[prev] = end[i]
+            drop.add(i)
+            continue
+        prev = i
+    rows = rows.assign(url=pd.Series(url, index=rows.index, dtype="object"))
+    return rows.iloc[[i for i in range(len(url)) if i not in drop]]
 
 
 def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
@@ -199,7 +252,12 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
         same = None
         for i in by_sentence.get((row.paper_id, row.text_id), []):
             lk = _key(url[i])
-            if k == lk or k.startswith(lk) or (lk.startswith(k) and not _is_bare_host(written)):
+            if (
+                k == lk
+                or k.startswith(lk)
+                or (lk.startswith(k) and not _is_bare_host(written))
+                or (k.startswith("-") and lk.endswith(k))  # the part after a joined line break
+            ):
                 same = i
                 break
         if same is None:

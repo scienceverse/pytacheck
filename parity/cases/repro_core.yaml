@@ -1246,6 +1246,56 @@
   "py": "metacheck.repro.core._repro_classify_install_message"
   "args":
     "msg": "package not found in the CRAN Archive"
+- "id": "repro_classify_install_message.19"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "installation of package 'magick' had non-zero exit status: Magick++.h: No such file or directory"
+- "id": "repro_classify_install_message.20"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "ERROR: configuration failed for package 'tesseract'\nPackage 'tesseract' was not found in the pkg-config search path"
+- "id": "repro_classify_install_message.21"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "No package 'libgit2' found\nconfigure: error: ..."
+- "id": "repro_classify_install_message.22"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "unable to load shared object '/lib/R/library/sf/libs/sf.so': libgdal.so.34: cannot open shared object file: No such file or directory"
+- "id": "repro_classify_install_message.23"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "fatal error: jq.h: No such file or directory\ncompilation terminated."
+- "id": "repro_classify_install_message.24"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "/usr/bin/ld: cannot find -lgsl: No such file or directory"
+- "id": "repro_classify_install_message.25"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "configure: error: failed to find the GDAL library"
+- "id": "repro_classify_install_message.26"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "error: 'Rf_allocSExp' was not declared in this scope\nmake: *** [foo.o] Error 1\nERROR: compilation failed for package 'foo'"
+- "id": "repro_classify_install_message.27"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "docker install timed out after 600s"
+- "id": "repro_classify_install_message.28"
+  "r": "metacheck:::.repro_classify_install_message"
+  "py": "metacheck.repro.core._repro_classify_install_message"
+  "args":
+    "msg": "package 'x' is not available for this version of R; found nowhere else: Bioconductor, R-universe"
 - "id": "repro_not_loadable_msg.not_available"
   "r": "metacheck:::.repro_not_loadable_msg"
   "py": "metacheck.repro.core._repro_not_loadable_msg"
@@ -2288,3 +2338,217 @@
       "$expr":
         "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_place_by_tail() }"
         "py": "lambda m: m.place_by_tail()"
+- "id": "repro_redirect_writes.sync05_data_var"
+  "r": "metacheck:::.repro_redirect_writes"
+  "py": "metacheck.repro.core._repro_redirect_writes"
+  "args":
+    "code_text":
+      "$chr":
+      - "d <- read.csv(\"../data/raw.csv\")"
+      - "write.csv(d, \"../data/clean.csv\")"
+      - "saveRDS(d, out)"
+      - "out <- file.path(\"res\", \"d.rds\")"
+- "id": "repro_write_scripts.sync05_writes_in_place"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_write_scripts(list(clean.R = c('d <- read.csv(\"../data/raw.csv\")', 'write.csv(d, \"../data/clean.csv\")', 'saveRDS(d, \"../../out.rds\")', 'write.csv(d, \"/Users/a/x.csv\")')), list(clean.R = data.frame(ref = character(0), basename = character(0), matched = logical(0), target = character(0), ambiguous = logical(0), n_candidates = integer(0), is_call = logical(0))), data.frame(file_name = 'clean.R', target_path = 'code/clean.R'), writes_in_place = TRUE, run_dirs = 'code') }"
+        "py": "lambda m: m.write_scripts({'clean.R': ['d <- read.csv(\"../data/raw.csv\")', 'write.csv(d, \"../data/clean.csv\")', 'saveRDS(d, \"../../out.rds\")', 'write.csv(d, \"/Users/a/x.csv\")']}, {'clean.R': m.core._rewrite_frame([])}, m.pd.DataFrame({'file_name': ['clean.R'], 'target_path': ['code/clean.R']}), writes_in_place=True, run_dirs=['code'])"
+- "id": "repro_write_scripts.sync05_call_over_lines"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_write_scripts(list(a.R = c('write.csv(d, # the table', '', '  \"out/x.csv\")', 'y <- 1')), list(a.R = data.frame(ref = character(0), basename = character(0), matched = logical(0), target = character(0), ambiguous = logical(0), n_candidates = integer(0), is_call = logical(0))), data.frame(file_name = 'a.R', target_path = 'a.R')) }"
+        "py": "lambda m: m.write_scripts({'a.R': ['write.csv(d, # the table', '', '  \"out/x.csv\")', 'y <- 1']}, {'a.R': m.core._rewrite_frame([])}, m.pd.DataFrame({'file_name': ['a.R'], 'target_path': ['a.R']}))"
+- "id": "repro_elsewhere_not_reached.sync05_timeout"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_elsewhere_not_reached(data.frame(package = c('a', 'b', 'c', 'd', 'e'), source = c('cran', 'cran', 'cran', 'github', 'cran'), installed = c(FALSE, FALSE, FALSE, FALSE, TRUE), message = c('package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''), elsewhere = c('not tried', 'round 1', 'round 2', 'not tried', 'not tried')), list(status = NA, timeout = TRUE), 600) }"
+        "py": "lambda m: m.docker._repro_elsewhere_not_reached(m.pd.DataFrame({'package': ['a', 'b', 'c', 'd', 'e'], 'source': ['cran', 'cran', 'cran', 'github', 'cran'], 'installed': [False, False, False, False, True], 'message': ['package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''], 'elsewhere': ['not tried', 'round 1', 'round 2', 'not tried', 'not tried']}), {'status': None, 'timeout': True}, 600)"
+- "id": "repro_elsewhere_not_reached.sync05_stopped"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_elsewhere_not_reached(data.frame(package = c('a', 'b', 'c', 'd', 'e'), source = c('cran', 'cran', 'cran', 'github', 'cran'), installed = c(FALSE, FALSE, FALSE, FALSE, TRUE), message = c('package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''), elsewhere = c('not tried', 'round 1', 'round 2', 'not tried', 'not tried')), list(status = 137L, timeout = FALSE), 600) }"
+        "py": "lambda m: m.docker._repro_elsewhere_not_reached(m.pd.DataFrame({'package': ['a', 'b', 'c', 'd', 'e'], 'source': ['cran', 'cran', 'cran', 'github', 'cran'], 'installed': [False, False, False, False, True], 'message': ['package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''], 'elsewhere': ['not tried', 'round 1', 'round 2', 'not tried', 'not tried']}), {'status': 137, 'timeout': False}, 600)"
+- "id": "repro_elsewhere_not_reached.sync05_ok"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_elsewhere_not_reached(data.frame(package = c('a', 'b', 'c', 'd', 'e'), source = c('cran', 'cran', 'cran', 'github', 'cran'), installed = c(FALSE, FALSE, FALSE, FALSE, TRUE), message = c('package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''), elsewhere = c('not tried', 'round 1', 'round 2', 'not tried', 'not tried')), list(status = 0L, timeout = FALSE), 600) }"
+        "py": "lambda m: m.docker._repro_elsewhere_not_reached(m.pd.DataFrame({'package': ['a', 'b', 'c', 'd', 'e'], 'source': ['cran', 'cran', 'cran', 'github', 'cran'], 'installed': [False, False, False, False, True], 'message': ['package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''], 'elsewhere': ['not tried', 'round 1', 'round 2', 'not tried', 'not tried']}), {'status': 0, 'timeout': False}, 600)"
+- "id": "repro_elsewhere_not_reached.sync05_not_started"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_elsewhere_not_reached(data.frame(package = c('a', 'b', 'c', 'd', 'e'), source = c('cran', 'cran', 'cran', 'github', 'cran'), installed = c(FALSE, FALSE, FALSE, FALSE, TRUE), message = c('package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''), elsewhere = c('not tried', 'round 1', 'round 2', 'not tried', 'not tried')), NULL, 600) }"
+        "py": "lambda m: m.docker._repro_elsewhere_not_reached(m.pd.DataFrame({'package': ['a', 'b', 'c', 'd', 'e'], 'source': ['cran', 'cran', 'cran', 'github', 'cran'], 'installed': [False, False, False, False, True], 'message': ['package a is not available', 'package b is not available', 'package c is not available; found nowhere else: x', 'there is no package called d', ''], 'elsewhere': ['not tried', 'round 1', 'round 2', 'not tried', 'not tried']}), None, 600)"
+- "id": "repro_write_leaves.sync05_top"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_write_leaves(metacheck:::.repro_redirect_writes(c('write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)')), '.') }"
+        "py": "lambda m: m.core._repro_write_leaves(m.core._repro_redirect_writes(['write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)']), '.')"
+- "id": "repro_write_leaves.sync05_code"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_write_leaves(metacheck:::.repro_redirect_writes(c('write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)')), 'code') }"
+        "py": "lambda m: m.core._repro_write_leaves(m.core._repro_redirect_writes(['write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)']), 'code')"
+- "id": "repro_write_leaves.sync05_deep"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_write_leaves(metacheck:::.repro_redirect_writes(c('write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)')), 'a/b') }"
+        "py": "lambda m: m.core._repro_write_leaves(m.core._repro_redirect_writes(['write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")', 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)']), 'a/b')"
+- "id": "repro_placed_text.sync05_folder"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_placed_text(data.frame(script = c('a.R', 'a.R'), file = c('x.csv', 'site1/'), from = c('d/site1/x.csv', 'd/site1/'), to = c('code/site1/x.csv', 'code/site1/'))) }"
+        "py": "lambda m: m.layout._repro_placed_text(m.pd.DataFrame({'script': ['a.R', 'a.R'], 'file': ['x.csv', 'site1/'], 'from': ['d/site1/x.csv', 'd/site1/'], 'to': ['code/site1/x.csv', 'code/site1/']}))"
+- "id": "repro_placed_text.sync05_folder_only"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_placed_text(data.frame(script = 'a.R', file = 'site1/', from = 'd/site1/', to = 'code/site1/')) }"
+        "py": "lambda m: m.layout._repro_placed_text(m.pd.DataFrame({'script': ['a.R'], 'file': ['site1/'], 'from': ['d/site1/'], 'to': ['code/site1/']}))"
+- "id": "repro_install_error_lines.sync05_two_sections"
+  "r": "metacheck:::.repro_install_error_lines"
+  "py": "metacheck.repro.docker._repro_install_error_lines"
+  "args":
+    "txt": "* installing *source* package 'xfun' ...\nfoo.c:1: error: 'Rf_allocSExp' was not declared\nERROR: compilation failed for package 'xfun'\n* installing *source* package 'xfun' ...\n** testing if installed package can be loaded\n* DONE (xfun)"
+    "pkg": "xfun"
+- "id": "repro_recorded_report.sync05_snapshot"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_recorded_report('snapshot') }"
+        "py": "lambda m: m.recorded_report('snapshot')"
+- "id": "repro_recorded_report.sync05_no_build"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_recorded_report('no_build') }"
+        "py": "lambda m: m.recorded_report('no_build')"
+- "id": "repro_recorded_report.sync05_no_build_declared"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_recorded_report('no_build_declared') }"
+        "py": "lambda m: m.recorded_report('no_build_declared')"
+- "id": "repro_recorded_report.sync05_no_build_shared"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_recorded_report('no_build_shared') }"
+        "py": "lambda m: m.recorded_report('no_build_shared')"
+- "id": "repro_recorded_report.sync05_requirements"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_recorded_report('requirements') }"
+        "py": "lambda m: m.recorded_report('requirements')"
+- "id": "repro_load_check_apply.sync05_moved_and_unmet"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_load_check_apply() }"
+        "py": "lambda m: m.load_check_apply()"
+- "id": "repro_unmet_requirements.sync05_folders"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_unmet_requirements() }"
+        "py": "lambda m: m.unmet_requirements()"
+- "id": "repro_snapshot_date.sync05_found"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_snapshot_date('found') }"
+        "py": "lambda m: m.snapshot_date('found')"
+- "id": "repro_snapshot_date.sync05_never"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_snapshot_date('never') }"
+        "py": "lambda m: m.snapshot_date('never')"
+- "id": "repro_snapshot_date.sync05_unreadable"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_snapshot_date('unreadable') }"
+        "py": "lambda m: m.snapshot_date('unreadable')"
+- "id": "repro_snapshot_date.sync05_no_dates"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); rc_snapshot_date('no_dates') }"
+        "py": "lambda m: m.snapshot_date('no_dates')"
+- "id": "repro_load_check_lines.sync05_snapshot"
+  "r": "metacheck:::.repro_load_check_lines"
+  "py": "metacheck.repro.recorded._repro_load_check_lines"
+  "args":
+    "lib": "/rlib"
+    "pkgs":
+      "$chr":
+      - "knitr"
+      - "xfun"
+    "recorded":
+      "$chr":
+      - "xfun"
+    "results_file": "/sandbox/results.rds"
+    "snapshot_date": "2025-11-18"
+- "id": "repro_failure_reason.sync05_version_too_old"
+  "r": "identity"
+  "py": "tests.repro_core.parity_support.run"
+  "args":
+    "x":
+      "$expr":
+        "r": "{ source(\"tests/repro_core/parity_helpers.R\", local = TRUE); metacheck:::.repro_failure_reason(rep('errored', 2), c(\"Error: namespace 'xfun' 0.52 is already loaded, but >= 0.54 is required\", \"Error in loadNamespace(j <- i[[1L]], c(lib.loc, .libPaths()), versionCheck = vI[[j]]) :\\n  namespace 'scales' 1.2.1 is being loaded, but >= 1.4.0 is required\")) }"
+        "py": "lambda m: m.outcomes._repro_failure_reason(['errored'] * 2, [\"Error: namespace 'xfun' 0.52 is already loaded, but >= 0.54 is required\", \"Error in loadNamespace(j <- i[[1L]], c(lib.loc, .libPaths()), versionCheck = vI[[j]]) :\\n  namespace 'scales' 1.2.1 is being loaded, but >= 1.4.0 is required\"])"

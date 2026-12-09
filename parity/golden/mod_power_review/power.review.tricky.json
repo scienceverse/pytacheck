@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 14,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -52,6 +53,25 @@
           "power_id"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "An A PRİORİ power analysis required 50 participants.",
+              "A PoSt HoC power analysis with 12 people, a-posteriori, retrospective power.",
+              "Compromise Power analysis: 12 people, G-Power.",
+              "A prior power analysis with 12 people; power = 0.8.",
+              "Effect sizes were 1.000,5 for power.",
+              "We used GPower 3 to achieve power.",
+              "Sensitivity power was 12% (a priori).",
+              "power 12 aprioriposthoc",
+              "We achieved power of 0.9 with 1999 people.",
+              "We achieved power of 0.9 with 19999 people.",
+              "We achieved power of 0.9 with 1999.5 people.",
+              "Achieved POWERS: 12.",
+              "Observed power: 12; retrospective power 13; observedpower 14.",
+              "The power = 0.80 was fine with 4 groups."
+            ]
+          },
           {
             "t": "lgl",
             "v": [
@@ -69,25 +89,6 @@
               null,
               null,
               null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
             ]
           },
           {
@@ -110,22 +111,41 @@
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "An A PRİORİ power analysis required 50 participants.",
-              "A PoSt HoC power analysis with 12 people, a-posteriori, retrospective power.",
-              "Compromise Power analysis: 12 people, G-Power.",
-              "A prior power analysis with 12 people; power = 0.8.",
-              "Effect sizes were 1.000,5 for power.",
-              "We used GPower 3 to achieve power.",
-              "Sensitivity power was 12% (a priori).",
-              "power 12 aprioriposthoc",
-              "We achieved power of 0.9 with 1999 people.",
-              "We achieved power of 0.9 with 19999 people.",
-              "We achieved power of 0.9 with 1999.5 people.",
-              "Achieved POWERS: 12.",
-              "Observed power: 12; retrospective power 13; observedpower 14.",
-              "The power = 0.80 was fine with 4 groups."
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -327,6 +347,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

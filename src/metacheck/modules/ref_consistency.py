@@ -166,7 +166,15 @@ def ref_consistency(paper: Any) -> dict[str, Any]:
     v12 = xref_all["paper_id"].isin(_bibr12_paper_ids(paper)).to_numpy(dtype=bool)
     if v12.any():
         xref_all = xref_all.copy()
-        xref_all.loc[v12, "xref_id"] = xref_all.loc[v12, "target_id"]
+        if v12.all():
+            # R's `xref_id[v12] <- target_id[v12]` takes target_id's type
+            xref_all["xref_id"] = xref_all["target_id"]
+        elif xref_all["xref_id"].dtype == xref_all["target_id"].dtype:
+            xref_all["xref_id"] = xref_all["xref_id"].where(~v12, xref_all["target_id"])
+        else:
+            # different types (R coerces both to the more general one)
+            xref_all["xref_id"] = xref_all["xref_id"].astype(object)
+            xref_all.loc[v12, "xref_id"] = xref_all.loc[v12, "target_id"].astype(object)
     xref_type = xref_all["xref_type"]
     # In the older formats a citation is a "bibr" xref in Grobid TEI and a "bib" xref in
     # bibr exports (whose xref_id is the bib_id); metacheck keeps only "bibr", so every

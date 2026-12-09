@@ -784,6 +784,28 @@ def _new_helper_cases() -> list[dict[str, Any]]:
             f"{dl}._run_download_want(__import__('pandas').DataFrame("
             "{'file_name': [], 'repo_url': []}))",
         ),
+        # metacheck 0.5: a Dryad dataset by any address is taken as a whole archive
+        _expr_case(
+            "run_download_want.dryad_doi",
+            'metacheck:::.run_download_want(data.frame(file_name = c("fig.png", "a.R", '
+            '"fig.png", "doc.pdf"), repo_url = c("https://doi.org/10.5061/dryad.abc123", '
+            '"https://doi.org/10.5061/dryad.abc123", "https://osf.io/abcde", '
+            '"10.25338/B8XS6Q")))',
+            f"{dl}._run_download_want(__import__('pandas').DataFrame({{'file_name': ['fig.png', "
+            "'a.R', 'fig.png', 'doc.pdf'], 'repo_url': ['https://doi.org/10.5061/dryad.abc123', "
+            "'https://doi.org/10.5061/dryad.abc123', 'https://osf.io/abcde', '10.25338/B8XS6Q']}))",
+        ),
+        # metacheck 0.5: another host that could not list every file
+        _expr_case(
+            "repos_not_listed_text.listing_incomplete",
+            "metacheck:::.repos_not_listed_text(data.frame(repo_url = "
+            'c("https://doi.org/10.5061/dryad.x1", "https://osf.io/abcde"), reason = '
+            'c("listing incomplete", "request limit"), files_listed = c(12L, 1L)), NULL, '
+            "character(0))",
+            f"{dl}._repos_not_listed_text(__import__('pandas').DataFrame({{'repo_url': "
+            "['https://doi.org/10.5061/dryad.x1', 'https://osf.io/abcde'], 'reason': "
+            "['listing incomplete', 'request limit'], 'files_listed': [12, 1]}), None, [])",
+        ),
     ]
 
 

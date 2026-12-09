@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 8,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -51,9 +52,23 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Data are available On request.",
+              "Data are available on Request.",
+              "Data are available upon reasonable request from the authors.",
+              "Data are available upon Reasonable request.",
+              "Code is available by request.",
+              "Code is available by request.",
+              "Materials are available on reasonable request.",
+              "Scripts are available on request, see https://github.com/q."
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -68,42 +83,42 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "Data are available On request.",
-              "Data are available on Request.",
-              "Data are available upon reasonable request from the authors.",
-              "Data are available upon Reasonable request.",
-              "Code is available by request.",
-              "Code is available by request.",
-              "Materials are available on reasonable request.",
-              "Scripts are available on request, see https://github.com/q."
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -222,6 +237,19 @@
               true,
               true
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "on_request",
+              "on_request",
+              "on_request",
+              "on_request",
+              "on_request",
+              "on_request",
+              "on_request",
+              "repository"
+            ]
           }
         ]
       },
@@ -230,19 +258,19 @@
         "v": [
           "We did not detect open sharing of data, which could be because there is no data related to this article, or the repository is not recognized by our code. If there is data, please consider sharing it in a repository.",
           "Code was openly shared for this article, based on the following text:\n\n> Scripts are available on request, see https://github.com/q.",
-          "Some materials are shared on request, which is not an acceptable method of sharing. This is based on the following text:\n\n> Data are available On request.\n\n> Data are available on Request.\n\n> Data are available upon reasonable request from the authors.\n\n> Data are available upon Reasonable request.\n\n> Code is available by request.\n\n> Materials are available on reasonable request.\n\n> Scripts are available on request, see https://github.com/q."
+          "Data available upon request is too often not available after some years have passed. Upload the data to a repository, under restriction if need be, so that files are stored and in principle accessible in the future. This is based on the following text:\n\n> Data are available On request.\n\n> Data are available on Request.\n\n> Data are available upon reasonable request from the authors.\n\n> Data are available upon Reasonable request.\n\n> Code is available by request.\n\n> Materials are available on reasonable request.\n\n> Scripts are available on request, see https://github.com/q."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "red"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Shared code detected; some sharing is only on request."
+          "Shared code detected; data is available only on request."
         ]
       },
       {
@@ -255,10 +283,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -295,6 +344,24 @@
             "t": "lgl",
             "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "on_request"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "on_request"
             ]
           },
           {
@@ -348,6 +415,114 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -374,6 +549,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

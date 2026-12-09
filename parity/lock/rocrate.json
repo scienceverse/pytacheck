@@ -1,0 +1,14 @@
+{
+"metadata_cache.data_check_only": {"r": "272cfedf7ebdf80c", "py": "fdad9bba7141360b", "diff": ["crates.data_check.@graph[].metacheck:dataType[]"]},
+"metadata_cache.option_true": {"r": "a7647dd8608339f1", "py": "2b2939c009c86745", "diff": ["crates.codebook_check.@graph[].metacheck:dataType[]", "crates.codebook_check.@graph[].metacheck:labelSource[]", "crates.data_check.@graph[].metacheck:dataType[]", "crates.repo_check.@graph[].metacheck:dataType[]", "crates.repo_check.@graph[].variableMeasured"]},
+"metadata_cache.three_modules": {"r": "6588a0203239fa9c", "py": "d47cac4bea21e71f", "diff": ["crates.codebook_check.@graph[].metacheck:dataType[]", "crates.codebook_check.@graph[].metacheck:labelSource[]", "crates.data_check.@graph[].metacheck:dataType[]", "crates.repo_check.@graph[].metacheck:dataType[]", "crates.repo_check.@graph[].variableMeasured"]},
+"repo_archive_pack.demo": {"r": "1949e63ee05b7dd0", "py": "e703a54307606b21", "diff": ["contents.type[]", "sizes[]", "tsv[]"]},
+"repo_file_metadata.demo": {"r": "cf6f77e15bf5ad61", "py": "13c76c71dc022726", "diff": ["rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.demo.paper": {"r": "bced09b1f1163e8a", "py": "26ead8ac80c6c68b", "diff": ["rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.demo.psychds": {"r": "67468aefa67c7a63", "py": "86dfc127b15ead5d", "diff": ["description.variableMeasured[].metacheck:labelSource[]", "rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.demo.refs": {"r": "2009a28f63722881", "py": "0e18c31dfe2c1fc3", "diff": ["rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.demo.refs_nodoi": {"r": "7edc34a136924412", "py": "c304fbbc6faeb346", "diff": ["rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.demo.url": {"r": "21d53b14824f48b1", "py": "d22e56d4122b9809", "diff": ["rocrate.@graph[].metacheck:dataType[]", "rocrate.@graph[].metacheck:labelSource[]"]},
+"repo_file_metadata.empty": {"r": "d4b31ce1a3b9b4bb", "py": "49b478efd65d6090", "diff": ["rocrate.@graph[].variableMeasured"]},
+"repo_file_metadata.fair.code_only": {"r": "ff379e83da922e44", "py": "e08408cfafdf44ab", "diff": ["rocrate.@graph[].variableMeasured"]}
+}

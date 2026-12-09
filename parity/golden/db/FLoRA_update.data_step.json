@@ -5,13 +5,15 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 3,
+    "nrow": 4,
     "names": [
       "doi_o",
       "apa_ref_o",
       "doi_r",
       "apa_ref_r",
       "url_r",
+      "title_r",
+      "alt_identifier_r",
       "outcome",
       "outcome_quote",
       "type"
@@ -22,6 +24,7 @@
         "v": [
           "10.1037/0003-066x.54.6.408",
           "10.1002/acp.1376",
+          "10.9/repro",
           "10.1177/0956797614520714"
         ]
       },
@@ -30,6 +33,7 @@
         "v": [
           "Eagly, A. H., & Wood, W. (1999). The origins.",
           "Garry, M. (2007). Eyewitness.",
+          "Orig",
           "Gino, F. (2014). Evil genius."
         ]
       },
@@ -38,6 +42,7 @@
         "v": [
           "10.1177/rep1",
           null,
+          "10.9/repro.r",
           "10.1525/collabra.1"
         ]
       },
@@ -46,6 +51,7 @@
         "v": [
           "Rep, A. (2020). A replication. https://doi.org/10.1177/rep1",
           "Only URL (2021).",
+          "Repro",
           "Replicator, B. (2022). Evil genius replicated."
         ]
       },
@@ -54,6 +60,25 @@
         "v": [
           null,
           "https://osf.io/abcde",
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "A replication",
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.31234/osf.io/abcde, https://osf.io/xyz",
+          null,
+          null,
           null
         ]
       },
@@ -62,6 +87,7 @@
         "v": [
           "successful",
           "failed",
+          "computational issues, robustness not checked",
           "failed"
         ]
       },
@@ -70,6 +96,7 @@
         "v": [
           "We replicated\nthe effect.",
           "no effect",
+          "Robustness: not robust",
           "The \"effect\" was not found"
         ]
       },
@@ -78,11 +105,12 @@
         "v": [
           "replication",
           "replication",
+          "reproduction",
           "replication"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

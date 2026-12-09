@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 7,
         "names": [
           "text",
           "text_id",
@@ -52,84 +52,209 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
+              "All studies were preregistered (see https://aspredicted.org/3tq2y.pdf, https://aspredicted.org/i9vw6.pdf, https://aspredicted.org/ej26f.pdf).",
+              "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
+              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/3tq2y.pdf).",
+              "The entire stimulus and data sets are available on OSF.",
+              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/i9vw6.pdf).2",
+              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/ej26f.pdf)."
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              22,
+              23,
+              136,
+              147,
+              178,
+              254,
+              361
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              3,
+              3,
+              39,
+              40,
+              48,
+              66,
+              83
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2,
+              2,
+              6,
+              7,
+              11,
+              15,
+              23
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "published.cermine",
+              "published.cermine",
+              "published.cermine",
+              "published.cermine",
+              "published.cermine",
+              "published.cermine",
+              "published.cermine"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "-",
+              "-",
+              "The Current Research",
+              "Study 1",
+              "Results",
+              "Study 2",
+              "Study 3"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "intro",
+              "intro",
+              "intro",
+              "intro",
+              "results",
+              "discussion",
+              "discussion"
+            ]
           },
           {
             "t": "lgl",
-            "v": []
+            "v": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              false
+            ]
           },
           {
             "t": "lgl",
-            "v": []
+            "v": [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
           },
           {
             "t": "lgl",
-            "v": []
+            "v": [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ]
           },
           {
             "t": "lgl",
-            "v": []
+            "v": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true
+            ]
           },
           {
             "t": "lgl",
-            "v": []
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              "repository",
+              null,
+              "repository",
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We did not detect open sharing of data, which could be because there is no data related to this article, or the repository is not recognized by our code. If there is data, please consider sharing it in a repository.",
-          "We did not detect open sharing of code, which could be because there is no code related to this article, or the repository is not recognized by our code. If there is code, please consider sharing it in a repository."
+          "Data was openly shared for this article, based on the following text:\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> The entire stimulus and data sets are available on OSF.",
+          "Code was openly shared for this article, based on the following text:\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/)."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "green"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Neither shared data nor code detected."
+          "Shared data and code detected."
         ]
       },
       {
@@ -142,10 +267,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -157,7 +303,125 @@
           {
             "t": "lgl",
             "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
+                  "The entire stimulus and data sets are available on OSF."
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/)."
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/)."
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "All studies were preregistered (see https://aspredicted.org/3tq2y.pdf, https://aspredicted.org/i9vw6.pdf, https://aspredicted.org/ej26f.pdf).",
+                  "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/3tq2y.pdf).",
+                  "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/i9vw6.pdf).2",
+                  "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/ej26f.pdf)."
+                ]
+              }
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
             ]
           },
           {
@@ -185,51 +449,63 @@
             ]
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "chr",
-                "v": [
-                  null
-                ]
-              }
+              "text"
             ]
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "chr",
-                "v": [
-                  null
-                ]
-              }
+              "text"
             ]
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "chr",
-                "v": [
-                  null
-                ]
-              }
+              "text"
             ]
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "chr",
-                "v": [
-                  null
-                ]
-              }
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -257,6 +533,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

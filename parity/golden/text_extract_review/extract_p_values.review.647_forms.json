@@ -1,0 +1,247 @@
+{
+  "id": "extract_p_values.review.647_forms",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 15,
+    "names": [
+      "text",
+      "text_id",
+      "section_id",
+      "paragraph_id",
+      "paper_id",
+      "header",
+      "section_type",
+      "place",
+      "p_comp",
+      "p_value",
+      "p_name"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "p = 1.5e–5",
+          "p = 2.64 × 10–14",
+          "p < 10–4",
+          "p = 3e—15",
+          "P = 2.05 × 10⁻¹⁵¹",
+          "P = 2.05 × 10 -¹⁵¹",
+          "p < 1 × 10⁻¹⁰",
+          "p = 0,037",
+          "p<0,001",
+          "p = 1",
+          "P = 0",
+          "p = .03",
+          "p = 0,037 ",
+          "p = 0,05",
+          "p=0,04 "
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body",
+          "body"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "=",
+          "=",
+          "<",
+          "=",
+          "=",
+          "=",
+          "<",
+          "=",
+          "<",
+          "=",
+          "=",
+          "=",
+          "=",
+          "=",
+          "="
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1.5e-05,
+          2.64e-14,
+          0.0001,
+          3e-15,
+          2.05e-151,
+          2.05e-151,
+          1e-10,
+          0.037,
+          0.001,
+          1,
+          0,
+          0.03,
+          null,
+          0.05,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

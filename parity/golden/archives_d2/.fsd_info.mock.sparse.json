@@ -8,6 +8,7 @@
     "nrow": 1,
     "names": [
       "fsd_url",
+      "title",
       "FSD_title",
       "FSD_doi",
       "FSD_access",
@@ -18,6 +19,12 @@
         "t": "chr",
         "v": [
           "FSD1111"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
         ]
       },
       {
@@ -74,6 +81,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

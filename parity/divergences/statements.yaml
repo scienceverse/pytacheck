@@ -1,0 +1,6 @@
+# Cases of the statement modules (coi_check, funding_check, ethics_check, prereg_check,
+# open_practices, peer_review) that differ from R on purpose, added in the metacheck 0.5
+# sync (lane L8). Format (see parity/cases.py): "<area>/<id>": {kind, ref, reason}.
+#
+# (The D84 marks of mod_funding funding_check{,_oi}.{bibr12_full,wiley_cases} were removed:
+# the bibr fallback skips a paper that declares funders, and both papers do.)

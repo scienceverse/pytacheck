@@ -41,7 +41,14 @@
           "affiliation",
           "footnote",
           "affiliation_match",
-          "funding_match"
+          "funding_match",
+          "subject",
+          "related",
+          "contributor",
+          "supplement",
+          "review",
+          "review_text",
+          "complement"
         ]
       },
       {
@@ -84,10 +91,17 @@
           "figure",
           "table",
           "eq",
+          "complement",
           "footnote",
           "affiliation_match",
           "funding_match",
-          "person"
+          "person",
+          "subject",
+          "related",
+          "contributor",
+          "supplement",
+          "review",
+          "review_text"
         ],
         "v": [
           {
@@ -127,7 +141,24 @@
               "language",
               "published_date",
               "license_url",
-              "license_spdx"
+              "license_spdx",
+              "title_formatted",
+              "abstract_formatted",
+              "article_type",
+              "received_date",
+              "revised_date",
+              "accepted_date",
+              "copyright_statement",
+              "copyright_holder",
+              "copyright_year",
+              "significance_statement",
+              "ai_statement",
+              "open_practices_statement",
+              "word_count",
+              "figure_count",
+              "table_count",
+              "ref_count",
+              "page_count"
             ],
             "v": [
               {
@@ -338,6 +369,108 @@
                 "t": "chr",
                 "v": [
                   "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
                 ]
               }
             ]
@@ -539,7 +672,8 @@
               "text_id",
               "url_id",
               "start",
-              "end"
+              "end",
+              "table_id"
             ],
             "v": [
               {
@@ -552,6 +686,12 @@
                 "t": "chr",
                 "v": [
                   "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
                 ]
               },
               {
@@ -630,7 +770,8 @@
               "pmid",
               "series",
               "access_date",
-              "note"
+              "note",
+              "relation"
             ],
             "v": [
               {
@@ -751,6 +892,12 @@
                 "t": "chr",
                 "v": [
                   "boolean"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
                 ]
               },
               {
@@ -1173,7 +1320,9 @@
             "names": [
               "funder",
               "award_ids",
-              "funding_id"
+              "funding_id",
+              "funder_doi",
+              "recipients"
             ],
             "v": [
               {
@@ -1192,6 +1341,18 @@
                 "t": "chr",
                 "v": [
                   "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "array"
                 ]
               }
             ]
@@ -1205,7 +1366,8 @@
               "department",
               "city",
               "country",
-              "author_ids"
+              "author_ids",
+              "ror"
             ],
             "v": [
               {
@@ -1248,6 +1410,12 @@
                 "t": "chr",
                 "v": [
                   "array"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
                 ]
               }
             ]
@@ -1317,7 +1485,9 @@
               "caption",
               "page_number",
               "label",
-              "text_id"
+              "text_id",
+              "alt_text",
+              "image_file"
             ],
             "v": [
               {
@@ -1361,6 +1531,18 @@
                 "v": [
                   "integer"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
               }
             ]
           },
@@ -1374,7 +1556,8 @@
               "caption",
               "page_number",
               "label",
-              "text_id"
+              "text_id",
+              "header_rows"
             ],
             "v": [
               {
@@ -1417,6 +1600,12 @@
                 "t": "chr",
                 "v": [
                   "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
                 ]
               },
               {
@@ -1494,6 +1683,41 @@
                 "t": "chr",
                 "v": [
                   "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "table",
+              "id",
+              "column",
+              "file"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
                 ]
               },
               {
@@ -1685,6 +1909,300 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "subject_id",
+              "scheme",
+              "term",
+              "code"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "related_id",
+              "relation",
+              "doi",
+              "url",
+              "title"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "contributor_id",
+              "given",
+              "family",
+              "literal",
+              "orcid",
+              "role",
+              "affiliation"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "array"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "supplement_id",
+              "label",
+              "text_id",
+              "caption",
+              "doi",
+              "url",
+              "file_name",
+              "media_type"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "review_id",
+              "review_type",
+              "title",
+              "round",
+              "date",
+              "doi",
+              "url",
+              "contributor_ids"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "array"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "review_text_id",
+              "review_id",
+              "paragraph_id",
+              "text"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "integer"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "string"
+                ]
+              }
+            ]
           }
         ]
       },
@@ -1871,6 +2389,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -294,8 +294,8 @@ def filetype(filename: Any) -> pd.Series:
     Looks up the text after the last ``.`` of each file name (lower-cased) in
     ``metacheck::file_types``. Returns a ``string`` Series (R's named vector:
     the index holds the file names) of the matching type (``"data"`` for
-    ``.json``), or the string ``"NA"`` when the extension
-    is unknown (R pastes the ``NA`` of an unmatched join).
+    ``.json``), or ``NA`` when the extension is unknown (metacheck 0.5.2; it pasted
+    the ``NA`` of an unmatched join into the text ``"NA"``).
 
     As in R, a name without a dot is taken whole as its extension, and an
     empty name is an error.
@@ -304,10 +304,10 @@ def filetype(filename: Any) -> pd.Series:
 
     names = _chr_list(filename)
     table = ext_types()
-    types: list[str] = []
+    types: list[str | None] = []
     for name in names:
         if name is None:
-            types.append("NA")
+            types.append(None)
             continue
-        types.append(table.get(_tolower(_last_ext(name)), "NA"))
+        types.append(table.get(_tolower(_last_ext(name))))
     return pd.Series(types, index=pd.Index(names, dtype=object), dtype="string")

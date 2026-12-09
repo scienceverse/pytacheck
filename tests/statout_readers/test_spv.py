@@ -24,9 +24,7 @@ from metacheck.statout.spv import (
     _make_unique,
     _spv_decode_legacy_data,
     _spv_decode_light_table,
-    _spv_display_value,
     _spv_export_syntax,
-    _spv_html_escape,
     _spv_read_structure,
     _spv_table_html,
     _spvbin_cursor,
@@ -44,6 +42,7 @@ from metacheck.statout.spv import (
     import_spv,
     spv_assemble_table,
 )
+from metacheck.stats.helpers import _stat_display_value, _stat_html_escape
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "spv"
 
@@ -352,20 +351,20 @@ def test_spv_export_syntax(tmp_path: Path) -> None:
 
 
 def test_display_value() -> None:
-    assert _spv_display_value("0.840583589880873") == "0.841"
-    assert _spv_display_value("397") == "397"
-    assert _spv_display_value("4.7e-108") == "4.7e-108"
-    assert _spv_display_value("-0.0001") == "-0.0001"
-    assert _spv_display_value("1e20") == "100000000000000000000"
-    assert _spv_display_value("abc") == "abc"
-    assert _spv_display_value(None) == ""
-    assert _spv_display_value(pd.NA) == ""
-    assert _spv_display_value(0.5) == "0.500"
+    assert _stat_display_value("0.840583589880873") == "0.841"
+    assert _stat_display_value("397") == "397"
+    assert _stat_display_value("4.7e-108") == "4.7e-108"
+    assert _stat_display_value("-0.0001") == "-0.0001"
+    assert _stat_display_value("1e20") == "100000000000000000000"
+    assert _stat_display_value("abc") == "abc"
+    assert _stat_display_value(None) == ""
+    assert _stat_display_value(pd.NA) == ""
+    assert _stat_display_value(0.5) == "0.500"
 
 
 def test_html_escape() -> None:
-    assert _spv_html_escape("a < b & c > d") == "a &lt; b &amp; c &gt; d"
-    assert _spv_html_escape(None) == ""
+    assert _stat_html_escape("a < b & c > d") == "a &lt; b &amp; c &gt; d"
+    assert _stat_html_escape(None) == ""
 
 
 def test_table_html_pivot_and_flat() -> None:

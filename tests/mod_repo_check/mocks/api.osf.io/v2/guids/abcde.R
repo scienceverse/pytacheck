@@ -1,0 +1,1 @@
+structure(list(method = "GET", url = "https://api.osf.io/v2/guids/abcde", status_code = 404L, headers = structure(list(`content-type` = "application/vnd.api+json; charset=utf-8"), class = "httr2_headers"), body = charToRaw("{\"errors\":[{\"detail\":\"Not found.\"}],\"meta\":{\"version\":\"2.0\"}}"), cache = new.env(parent = emptyenv())), class = "httr2_response")

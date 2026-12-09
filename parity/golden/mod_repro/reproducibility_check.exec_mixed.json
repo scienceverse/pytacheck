@@ -637,61 +637,13 @@
           0,
           0,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         "names": [
           "repro_code_n",
           "repro_runnable",
           "repro_missing_inputs",
-          "repro_deps",
-          "repro_ran_ok",
-          "repro_scripts_n",
-          "repro_not_analysis_n",
-          "repro_not_downloaded_n",
-          "repro_ran_n",
-          "repro_code_error_n",
-          "repro_dependency_n",
-          "repro_time_n",
-          "repro_not_checkable_n",
-          "repro_fail_file",
-          "repro_fail_package",
-          "repro_fail_undefined",
-          "repro_fail_syntax",
-          "repro_fail_environment",
-          "repro_fail_settings",
-          "repro_fail_platform",
-          "repro_fail_how_to_run",
-          "repro_fail_from_report",
-          "repro_fail_internet",
-          "repro_fail_download",
-          "repro_fail_interactive",
-          "repro_fail_time",
-          "repro_fail_no_message",
-          "repro_fail_other"
+          "repro_deps"
         ]
       },
       {
@@ -930,7 +882,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 0,
         "names": [
           "file_name",
           "change_type",
@@ -941,33 +893,23 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "writes_then_reads.R"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "path_rewrite"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "\"data.csv\" -> \"data.csv\""
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              null
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "d2d49238bec0ad689efb1cc7c65c7429dfb6926d1b80de5d8fe2a24fe5cd3aec"
-            ]
+            "v": []
           }
         ]
       },
@@ -1096,7 +1038,7 @@
           {
             "t": "chr",
             "v": [
-              "0.4.4.40"
+              "0.5.2.26"
             ]
           },
           {
@@ -1191,6 +1133,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

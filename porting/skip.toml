@@ -168,6 +168,70 @@
 ".exact_double_json" = "Writes a double that 15 significant digits would change with the digits it needs (U22). orjson, which paper_write() uses, always writes the shortest text that reads back as the same double."
 ".json_exact_doubles" = "Applies .exact_double_json() to every double of a paper before write_json(); not needed with orjson (see .exact_double_json)."
 
+# metacheck 0.5.2.26 (wave 1 of the sync): refactor-only or speed-only helpers with nothing of
+# their own to port; the behaviour they share is ported where pytacheck already has it
+".json_strings" = "Speed-only helper of R's .json_text (R/json-text.R): escapes a whole character vector at once. pytacheck's own writer of that JSON, metacheck.fair.metadata._json_text, writes each string with json.dumps; the output is the same."
+".tar_extract_one" = "Pulls one tar member out under another disk name (#752). pytacheck's _untar_all() writes each member under its disk name from a stored-to-disk map (metacheck.archives.zip_peek), with the same files on disk and in the listing."
+".zip_extract_local" = "Reads the members of a local zip by position because utils::unzip() cannot find some names. Python's zipfile extracts any member by its entry (metacheck.archives.zip_peek._unzip_all)."
+".cache_rds_get" = "R's shared reader of its .rds cache entries (R/cache.R). pytacheck's caches (archives/info_cache.py, archives/zip_peek_cache.py, the LLM cache) read and write their own JSON entries; an .rds file is an R serialisation."
+".cache_rds_put" = "R's shared atomic writer of its .rds cache entries (see .cache_rds_get)."
+".cache_rds_clear" = "R's shared clearing of an .rds cache folder (see .cache_rds_get)."
+".repo_info_table" = "R refactor helper shared by the *_info() functions; pytacheck keeps the per-host loops (for example _info_loop in archives/psycharchives.py, _info_table in archives/dataverse.py) with the same results."
+".info_links_input" = "Folded into metacheck.archives.info_cache._info_links_input_text."
+".id_from_patterns" = "R vectorised regex helper for the per-host id functions; pytacheck's per-host id functions give the same answers."
+".json_get" = "R httr2 request helper; pytacheck sends the requests with metacheck.http."
+".seq_first" = "R idiom for the first element of a possibly empty vector; Python indexes directly."
+".github_dir_files" = "R split so that github_files() checks the repository once; pytacheck's _github_files() already recurses without checking again."
+".dspace_file_listing" = "R refactor shared by psycharchives and dspace7; the per-host listings in pytacheck give the same results."
+".text_precount" = "R's speed-up: counts each distinct value of a text column once and hands the counts to the column checks. The Python column checks work on the whole column with pandas; the results are the same (the datacheck parity cases)."
+".repro_folders_of" = "R refactor helper (P2-19): one loop shared by five path-rewrite functions. pytacheck keeps the loop where it is used (for example metacheck.repro.core._repro_relocate_relative_paths), with the same results."
+".repro_stat_files" = "inst/modules/reproducibility_check.R refactor helper (P2-21, 401678e0): one function for three copies of the lines that read saved results (JASP, jamovi, SPSS Viewer and notebook files, Stata logs, Mplus output); the results are the same. pytacheck reads all of them in one place already (self_repro() in metacheck.modules._reproducibility); the testthat block of P2-21 is ported in tests/mod_repro/test_upstream_0526_r2.py."
+".repro_py_docker_err_line" = "Escapes pip's error text for the JSON line R's Docker install driver prints with printf (P2-6). pytacheck's driver writes only '<i> ok|pinned|failed' and reads each error file from the sandbox in Python (metacheck.repro.docker._py_install_driver), so a backslash or a tab cannot break the line."
+
+# R/repo-archive.R -- optional sf (GDAL) and 'archive' packages (metacheck 0.5.2)
+".archive_tif_unwrap" = "Needs GDAL (sf): stores a compressed .tif grid without its compression. pytacheck has no GDAL binding and stores every .tif as it is, as metacheck without sf (D167)."
+".archive_tif_rewrap" = "Needs GDAL (sf): puts a tif-content grid's compression back. pytacheck restores such a row as a valid .tif without compression, as metacheck without sf (D167)."
+".tif_values_hash" = "Needs GDAL (sf): the hash of a grid's values, used only for the tif-content form (D167)."
+".tif_description" = "Needs GDAL (sf): a grid's description, used only for the tif-content form (D167)."
+".tif_same_description" = "Needs GDAL (sf): compares two grid descriptions for the tif-content form (D167)."
+".tif_compression" = "Needs GDAL (sf): a grid's compression, used only for the tif-content form (D167)."
+".archive_7z_rar_files" = "Needs the optional 'archive' package: lists a 7-Zip or RAR file. pytacheck stores such files whole, as metacheck without 'archive' (D168)."
+".archive_7z_rar_worth_unpacking" = "Needs the optional 'archive' package: decides whether to unpack a 7-Zip or RAR file. pytacheck stores such files whole (D168)."
+
+# metacheck 0.5.2.26 (upstream sync): helpers not ported as functions
+# R/app.R
+".run_app" = "Shared launcher of the Shiny apps (report_app(), osf_app()): checks that shiny, shinydashboard, shinyjs and DT are installed and calls shiny::runApp(). The apps are skipped (report_app, osf_app); pytacheck has the CLI and metacheck.api instead."
+
+# R/repo-tables.R -- generated survey tables, converted by scripts/convert_repo_tables.py
+".ckan_doi_prefixes" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.ckan_doi_prefixes (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".ckan_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.ckan_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".dataverse_doi_prefix_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.dataverse_doi_prefix_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".dataverse_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.dataverse_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".dspace7_doi_prefixes" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.dspace7_doi_prefixes (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".dspace7_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.dspace7_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".dspace_legacy_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.dspace_legacy_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".eprints_doi_prefixes" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.eprints_doi_prefixes (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".eprints_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.eprints_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".invenio_doi_prefixes" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.invenio_doi_prefixes (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+".invenio_hosts_survey" = "Generated table of the repository survey (R/repo-tables.R, built from data-raw/repo_tables/). scripts/convert_repo_tables.py converts it as data into metacheck.archives._repo_tables.invenio_hosts_survey (listed under [data] in porting/map/archives_d2.toml); `convert_repo_tables.py --check` is clean at 0.5.2.26."
+
+# R/data_check_helpers.R -- a readxl crash workaround
+".xlsx_safe_path" = "Works around readxl 1.5.0, which crashes the R process on a cell marked t=\"s\" with no value (LIONESS sheets): the file is read from a repaired copy, remembered per session. pytacheck reads .xlsx with its own XML reader (metacheck.datacheck._files_readers.read_excel), which reads such a cell as empty, as the repaired copy reads (tests/datacheck_files/test_sync_04418.py::test_an_xlsx_with_text_cells_without_a_value_reads_them_as_empty)."
+".xlsx_without_empty_text_cells" = "Writes the repaired copy for .xlsx_safe_path() (0.5.2.26 only adds a faster pre-check for the cell's mark). Not needed: pytacheck's own .xlsx reader reads the cell as empty (see .xlsx_safe_path)."
+
+# R/keys.R -- speed only (D160)
+".tolower_long" = "R lowercases a long text a line or 10,000 characters at a time because tolower() takes quadratic time on non-ASCII text (#702). Python's str.lower() is linear and gives the same result (D160)."
+
+# R/tar-peek.R, R/zip-peek.R -- name decoding Python does itself (D151)
+".tar_unescape" = "Decodes the octal escapes with which GNU tar (utils::untar's listing) writes a member name that is not UTF-8, so R's .expand_tar() can unpack it. pytacheck lists and unpacks a .tar with Python's tarfile in _expand_tar() (metacheck.archives.zip_peek), which gives the stored name without escapes, and reads a name that is not UTF-8 as Latin-1 with _utf8_names() (also in _tar_list_file(), metacheck.archives.tar_peek) (D151)."
+".unzip_list" = "utils::unzip(list = TRUE) with a non-UTF-8 name read as CP437 by iconv(). Python's zipfile reads CP437 names itself (U76, D151). (metacheck.archives.zenodo._unzip_list is an unrelated helper.)"
+
+# R/text_search.R -- PCRE's step limit (D147)
+".search_kept" = "Searches with grepl() and counts a sentence on which PCRE stopped (match limit exceeded) or that is invalid UTF-8 as not matching, with one warning. Python's re has no step limit, so no sentence is left unsearched and there is nothing to warn about (D147)."
+
+# R/reproducibility_check.R -- inlined in the R install script
+".repro_on_cran" = "Is a package on CRAN (available.packages(), cached per session), for the CRAN/Bioconductor fallback after a failed GitHub or URL install (#598). pytacheck asks the same question inside the R install script it writes (mode 'fallback' in metacheck.repro.core, with the same repository default: cloud.r-project.org when repos is unset or @CRAN@)."
+
 [skip_files]
 "R/app.R" = "Shiny app launchers (see [skip])."
 "inst/app" = "Shiny apps: report_app.R, osf_app.R, shiny_app/, tabs/, www/ (including the app's usage telemetry)."

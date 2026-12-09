@@ -119,22 +119,22 @@
           {
             "t": "int",
             "v": [
-              4,
-              2,
+              5,
               3,
               4,
+              5,
+              5,
+              5,
+              5,
+              7,
+              null,
               4,
-              4,
-              4,
-              6,
-              14,
+              null,
               3,
-              23,
-              2,
-              3,
               4,
-              4,
-              0
+              5,
+              5,
+              1
             ]
           },
           {
@@ -211,9 +211,9 @@
               "Procedure",
               "Procedure",
               "Data acquisition",
-              "Fig 1",
+              null,
               "Participants",
-              "Fig 6",
+              null,
               "Method",
               "Participants",
               "Procedure",
@@ -232,9 +232,9 @@
               "method",
               "method",
               "method",
-              "figure",
+              null,
               "method",
-              "figure",
+              null,
               "method",
               "method",
               "method",
@@ -335,7 +335,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -451,6 +452,15 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              null,
+              "text",
+              null
+            ]
           }
         ]
       },
@@ -470,6 +480,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

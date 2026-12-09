@@ -200,11 +200,15 @@ rc_fake_install <- function(install_deps, ...) {
 rc_run_mocked <- function(name, ...) {
   ns <- "metacheck"
   fakes <- list(
+    # snapshot_date: the dated copy of CRAN of recorded versions (metacheck #652)
     repro_install_deps = function(install_deps, lib_dir, cran_to_main_lib = FALSE,
-                                  deadline = NULL)
+                                  deadline = NULL, snapshot_date = NULL)
       rc_fake_install(install_deps),
-    repro_install_deps_docker = function(install_deps, lib_dir, image = "", timeout = 600, deposit_pkgs = NULL)
+    repro_install_deps_docker = function(install_deps, lib_dir, image = "", timeout = 600, deposit_pkgs = NULL,
+                                         snapshot_date = NULL)
       rc_fake_install(install_deps),
+    # no image with the system libraries the packages need is built (#652, point 2)
+    .repro_docker_image_with_sysreqs = function(image, pkgs, timeout = 900) image,
     repro_docker_available = function() list(ok = TRUE, msg = ""),
     repro_run_scripts_docker = function(run_tbl, order, sandbox_root, lib_dir = NULL,
                                         image = "", timeout = 600, skip = character(0),

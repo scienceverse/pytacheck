@@ -46,6 +46,7 @@ rw_update = "metacheck.db.retractionwatch:rw_update"
 FLoRA = "metacheck.db.replications:FLoRA"
 FLoRA_date = "metacheck.db.replications:FLoRA_date"
 FLoRA_update = "metacheck.db.replications:FLoRA_update"
+".FLoRA_summarise" = "metacheck.db.replications:_summarise"
 # inst/databases/miscite.Rds (read with readRDS() by the ref_miscitation module)
 miscite = "metacheck.db.databases:miscite"
 # R/db-regcheck.R

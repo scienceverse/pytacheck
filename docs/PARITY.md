@@ -221,7 +221,7 @@ overrides the rule: `tier: {level: 1 | 2, reason: ...}` on a case or at the top 
 hand-written case file, or an `[[override]]` table in `parity/corpus.toml` for
 generated files (a case that runs a real input through made-up test modules or
 edited module output). `check --tier` and the pytest markers `tier1`/`tier2` select
-them. Today 1,424 cases are tier 1 and 8,432 tier 2.
+them. Today 1,518 cases are tier 1 and 9,242 tier 2.
 
 ## Marks: cases that differ from R on purpose
 
@@ -448,11 +448,14 @@ parity/
 **What runs.** `parity/accuracy/matrix.toml` lists the inputs, each of which must be
 in the corpus (`parity/corpus.toml`): 21 real papers (the demo paper as TEI and JSON,
 Grobid TEI of published papers and preprints, the problem papers, the psychsci JSONs
-and the bibr 12.0 exports) through the 19 offline paper modules, and 10 real
+and the bibr 12.0 exports) through the 17 offline paper modules and 2 variants, and 10 real
 repositories (the `tests/mod_data_check` repositories and metacheck's `demo`,
 `code_files`, `notebooks` and `parse-errors` fixtures) through `code_check`,
 `data_check`, `repo_check` and `codebook_check`, on the demo paper with `local_path`
-and `local_only = TRUE`. Every module runs with its default arguments: 439 outputs.
+and `local_only = TRUE`. Every module runs with its default arguments, and a variant
+runs a module with other arguments under a name of its own (`coi_check_oi` and
+`funding_check_oi`: `coi_check` and `funding_check` with `overinclusive = TRUE`),
+which names its golden and its outputs in the report and in expected.yaml: 439 outputs.
 Python reads each paper once and gives every module its own copy, runs offline (an
 output that uses the network or starts R is a problem that fails the gate) and uses
 pytacheck's port of R's parser (`PYTACHECK_R_PARSER=python`), so the result does not
@@ -515,9 +518,9 @@ floors:
 `table` (their columns or row counts), or `summary_table.<column>` / `table.<column>`.
 An entry is validated like a mark on a tier-1 case: `r_bug_fixed` cites a fixed or
 partly fixed U-entry, `better_logic` and `deliberate` a D-entry, and `c_quirk` and
-`type_detail` are not allowed. Today 20 entries explain the 188 differences, all of
-them metacheck bugs pytacheck fixes (Grobid clean-up and URL handling U16/U28, U3,
-U30, U80, U82, U83, U86, U98, U99, U115, U123, U125, U158).
+`type_detail` are not allowed. Today 5 entries explain the 53 differences: four are a metacheck bug pytacheck
+fixes (Grobid clean-up and URL handling, U28) and one is a deliberate difference in
+`all_urls` (D82).
 
 **The gate** (`--gate`) fails on a difference no entry explains, an entry that
 explains none (stale; checked on full runs, not with `-m`), a missing golden, a golden

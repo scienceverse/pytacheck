@@ -11,7 +11,7 @@
 # Review cases (area datacheck_checks_review: fixed divergences, error paths, seeded
 # batteries for strptime() and the value classifiers): tests/datacheck_checks/gen_review_cases.py.
 [files]
-"R/data_check_helpers.R" = ["src/metacheck/datacheck/checks.py", "src/metacheck/datacheck/_checks_quality.py", "src/metacheck/datacheck/_checks_pii.py", "src/metacheck/datacheck/_checks_facets.py", "src/metacheck/datacheck/_checks_format.py", "src/metacheck/datacheck/_checks_blocks.py", "src/metacheck/datacheck/_kinds.py"]
+"R/data_check_helpers.R" = ["src/metacheck/datacheck/checks.py", "src/metacheck/datacheck/_checks_quality.py", "src/metacheck/datacheck/_checks_pii.py", "src/metacheck/datacheck/_checks_facets.py", "src/metacheck/datacheck/_checks_format.py", "src/metacheck/datacheck/_checks_blocks.py", "src/metacheck/datacheck/_kinds.py", "src/metacheck/datacheck/_relations.py"]
 "R/scales.R" = ["src/metacheck/datacheck/scales.py"]
 "R/tasks.R" = ["src/metacheck/datacheck/tasks.py"]
 "data/scales.rda" = ["src/metacheck/resources/data/scales.json.gz", "scripts/convert_datacheck_data.R"]
@@ -79,6 +79,12 @@
 ".scale_block_range" = "metacheck.datacheck.checks:_scale_block_range"
 ".detect_scale_blocks" = "metacheck.datacheck.checks:_detect_scale_blocks"
 ".scale_block_is_ratinglike" = "metacheck.datacheck.checks:_scale_block_is_ratinglike"
+# metacheck 0.5.2.26 (3b373fb)
+".detect_item_blocks" = "metacheck.datacheck._checks_blocks:_runs"  # the shared loop of the two block detectors
+".item_runs" = "metacheck.datacheck._relations:_item_runs"
+".col_shape_level" = "metacheck.datacheck._relations:_col_shape_level"
+".table_relations" = "metacheck.datacheck._relations:_table_relations"
+".text_holds_json" = "metacheck.datacheck.checks:_text_holds_json"
 # constants and data sets
 ".data_missing_sentinels" = "metacheck.datacheck.checks:_DATA_MISSING_SENTINELS"
 ".pii_value_patterns" = "metacheck.datacheck.checks:_PII_VALUE_PATTERNS"

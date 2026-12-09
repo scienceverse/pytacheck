@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Aps>
+<Page>
+<Glyphs RenderTransform="1 0 0 1 50 80"><Font SizePoints="18"/><Size Width="250"/><Text>A page description article</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 50 130"><Font SizePoints="10"/><Size Width="120"/><Text>The participants com-</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 50 142"><Font SizePoints="10"/><Size Width="80"/><Text>pleted the task,</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 132 142"><Font SizePoints="10"/><Size Width="90"/><Text>t(38) = 2.50,</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 50 154"><Font SizePoints="10"/><Size Width="150"/><Text>p = .017, as expected.</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 50 200"><Font SizePoints="10"/><Size Width="150"/><Text>A second paragraph follows.</Text></Glyphs>
+</Page>
+<Page>
+<Glyphs RenderTransform="1 0 0 1 50 80"><Font SizePoints="14"/><Size Width="100"/><Text>Discussion</Text></Glyphs>
+<Glyphs RenderTransform="1 0 0 1 50 110"><Font SizePoints="10"/><Size Width="200"/><Text>The effect was as expected.</Text></Glyphs>
+</Page>
+</Aps>

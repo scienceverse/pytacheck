@@ -62,6 +62,14 @@
                 "names": [
                   "metacheck",
                   "ddi",
+                  "caseQuantity",
+                  "classificationLevel",
+                  "missingValue",
+                  "summaryStatistic",
+                  "categoryStatistic",
+                  "codeList",
+                  "concept",
+                  "questionText",
                   "populationOfConcern",
                   "targetSampleSize",
                   "obtainedDate",
@@ -80,6 +88,54 @@
                     "t": "chr",
                     "v": [
                       "https://ddialliance.org/Specification/DDI-Lifecycle/3.3/"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CaseQuantity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:ClassificationLevel"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:MissingValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:SummaryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CategoryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CodeList"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:Concept"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:QuestionText"
                     ]
                   },
                   {
@@ -187,7 +243,9 @@
                   "author",
                   "license",
                   "dateCreated",
+                  "datePublished",
                   "hasPart",
+                  "variableMeasured",
                   "about"
                 ],
                 "v": [
@@ -225,6 +283,12 @@
                     "t": "chr",
                     "v": [
                       "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<date>"
                     ]
                   },
                   {
@@ -308,6 +372,26 @@
                           {
                             "t": "chr",
                             "v": [
+                              "#variable-"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
                               "#study-design"
                             ]
                           }
@@ -351,7 +435,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "encodingFormat"
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -377,6 +463,18 @@
                     "v": [
                       "<results>"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -385,7 +483,9 @@
                 "names": [
                   "@id",
                   "@type",
-                  "name"
+                  "name",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -405,6 +505,18 @@
                     "v": [
                       "log.md"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -413,7 +525,9 @@
                 "names": [
                   "@id",
                   "@type",
-                  "name"
+                  "name",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -433,6 +547,18 @@
                     "v": [
                       "CHANGES.md"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "146"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -441,7 +567,9 @@
                 "names": [
                   "@id",
                   "@type",
-                  "name"
+                  "name",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -460,6 +588,18 @@
                     "t": "chr",
                     "v": [
                       "README.md"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
                     ]
                   }
                 ]
@@ -798,6 +938,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

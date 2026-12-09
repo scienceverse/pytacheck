@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -518,7 +519,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='github.com/scienceverse/demo' target='_blank'>github.com/scienceverse/demo<\/a>\", \n    Platform = \"github\", \"All Files\" = 29L, \"Data Files\" = 0L, \n    \"Code Files\" = 26L, READMEs = 1L, Archives = 1L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\"\n), File = c(\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/good-example.R' target='_blank'>good-example.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/01.R' target='_blank'>01.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/02.R' target='_blank'>02.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/03.R' target='_blank'>03.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/04.R' target='_blank'>04.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/05.R' target='_blank'>05.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/06.R' target='_blank'>06.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/07.R' target='_blank'>07.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/08.R' target='_blank'>08.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/09.R' target='_blank'>09.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/10.R' target='_blank'>10.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/11.R' target='_blank'>11.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/12.R' target='_blank'>12.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/13.R' target='_blank'>13.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/14.R' target='_blank'>14.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/15.R' target='_blank'>15.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/16.R' target='_blank'>16.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/17.R' target='_blank'>17.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/18.R' target='_blank'>18.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/19.R' target='_blank'>19.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/20.R' target='_blank'>20.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/21.R' target='_blank'>21.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/22.R' target='_blank'>22.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/23.R' target='_blank'>23.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/24.R' target='_blank'>24.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/25.R' target='_blank'>25.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/Archive.zip' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/file.txt' target='_blank'>file.txt<\/a>\"\n), Size = c(\"227 B\", \"36 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"31.3 kB\", \"17 B\"), Type = c(\"code\", \n\"readme\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"archive\", \"text\")), row.names = c(NA, -29L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\", \n\"github.com/scienceverse/demo\", \"github.com/scienceverse/demo\"\n), File = c(\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/good-example.R' target='_blank'>good-example.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/01.R' target='_blank'>01.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/02.R' target='_blank'>02.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/03.R' target='_blank'>03.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/04.R' target='_blank'>04.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/05.R' target='_blank'>05.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/06.R' target='_blank'>06.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/07.R' target='_blank'>07.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/08.R' target='_blank'>08.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/09.R' target='_blank'>09.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/10.R' target='_blank'>10.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/11.R' target='_blank'>11.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/12.R' target='_blank'>12.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/13.R' target='_blank'>13.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/14.R' target='_blank'>14.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/15.R' target='_blank'>15.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/16.R' target='_blank'>16.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/17.R' target='_blank'>17.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/18.R' target='_blank'>18.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/19.R' target='_blank'>19.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/20.R' target='_blank'>20.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/21.R' target='_blank'>21.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/22.R' target='_blank'>22.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/23.R' target='_blank'>23.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/24.R' target='_blank'>24.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/25.R' target='_blank'>25.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/Archive.zip' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/file.txt' target='_blank'>file.txt<\/a>\"\n), Size = c(\"227 B\", \"36 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \n\"33 B\", \"33 B\", \"33 B\", \"33 B\", \"33 B\", \"31.3 kB\", \"17 B\"), Type = c(\"code\", \n\"readme\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"archive\", \"text\")), row.names = c(NA, 29L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "README files were found in all repositories.",
           "#### File Classification",
           "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (26 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"good-example.R\", \"01.R\", \"02.R\", \"03.R\", \n\"04.R\", \"05.R\", \"06.R\", \"07.R\", \"08.R\", \"09.R\", \"10.R\", \"11.R\", \n\"12.R\", \"13.R\", \"14.R\", \"15.R\", \"16.R\", \"17.R\", \"18.R\", \"19.R\", \n\"20.R\", \"21.R\", \"22.R\", \"23.R\", \"24.R\", \"25.R\"), Group = c(\"ex1\", \n\"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \n\"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \n\"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\", \"ex1\"), Path = c(\"good-example.R\", \n\"code/01.R\", \"code/02.R\", \"code/03.R\", \"code/04.R\", \"code/05.R\", \n\"code/06.R\", \"code/07.R\", \"code/08.R\", \"code/09.R\", \"code/10.R\", \n\"code/11.R\", \"code/12.R\", \"code/13.R\", \"code/14.R\", \"code/15.R\", \n\"code/16.R\", \"code/17.R\", \"code/18.R\", \"code/19.R\", \"code/20.R\", \n\"code/21.R\", \"code/22.R\", \"code/23.R\", \"code/24.R\", \"code/25.R\"\n)), row.names = c(NA, -26L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**documentation** (2 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"README.md\", \"file.txt\"), Group = c(\"—\", \n\"ex1\"), Path = c(\"README.md\", \"folder/file.txt\")), row.names = c(NA, \n-2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**unknown** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"Archive.zip\", Group = \"—\", Path = \"folder/Archive.zip\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
@@ -554,6 +555,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -677,10 +679,104 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -969,6 +1065,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -1034,6 +1131,12 @@
             "t": "chr",
             "v": [
               "a link in the main text, not shown to be anyone else's"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -1429,6 +1532,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

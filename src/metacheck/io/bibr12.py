@@ -101,6 +101,8 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "abstract": "chr",
         "keywords": "chr[]",
         "doi": "chr",
+        "title_formatted": "chr",  # 12.6: inline formatting
+        "abstract_formatted": "chr",
         "pmid": "chr",
         "pmcid": "chr",
         "arxiv": "chr",
@@ -124,6 +126,22 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "coi_statement": "chr",
         "ethics_statement": "chr",
         "data_availability": "chr",
+        # 12.6: what a publisher's XML declares
+        "article_type": "chr",
+        "received_date": "chr",
+        "revised_date": "chr",
+        "accepted_date": "chr",
+        "copyright_statement": "chr",
+        "copyright_holder": "chr",
+        "copyright_year": "int",
+        "significance_statement": "chr",
+        "ai_statement": "chr",
+        "open_practices_statement": "chr",
+        "word_count": "int",
+        "figure_count": "int",
+        "table_count": "int",
+        "ref_count": "int",
+        "page_count": "int",
     },
     "author": {
         "author_id": "int",
@@ -145,8 +163,15 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "city": "chr",
         "country": "chr",
         "author_ids": "int[]",
+        "ror": "chr",  # 12.6
     },
-    "funding": {"funding_id": "int", "funder": "chr", "award_ids": "chr[]"},
+    "funding": {
+        "funding_id": "int",
+        "funder": "chr",
+        "award_ids": "chr[]",
+        "funder_doi": "chr",  # 12.6
+        "recipients": "chr[]",  # 12.6
+    },
     "text": {
         "text": "chr",
         "text_id": "int",
@@ -169,6 +194,7 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "text_id": "int",
         "start": "int",
         "end": "int",
+        "table_id": "int",  # 12.5: a link printed in a table cell
     },
     "bib": {
         "bib_id": "int",
@@ -197,6 +223,7 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "series": "chr",
         "access_date": "chr",
         "note": "chr",
+        "relation": "chr",  # 12.6
     },
     "xref": {
         "xref_id": "int",
@@ -215,6 +242,8 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "image": "chr",
         "caption": "chr",
         "page_number": "int",
+        "alt_text": "chr",  # 12.6
+        "image_file": "chr",  # 12.6
     },
     "table": {
         "table_id": "int",
@@ -225,8 +254,53 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "contents": "chr[][]",
         "caption": "chr",
         "page_number": "int",
+        "header_rows": "int",  # 12.6
     },
     "footnote": {"footnote_id": "int", "label": "chr", "text_id": "int"},
+    # 12.6: what a publisher's XML declares beyond the text
+    "subject": {"subject_id": "int", "scheme": "chr", "term": "chr", "code": "chr"},
+    "related": {
+        "related_id": "int",
+        "relation": "chr",
+        "doi": "chr",
+        "url": "chr",
+        "title": "chr",
+    },
+    "contributor": {
+        "contributor_id": "int",
+        "given": "chr",
+        "family": "chr",
+        "literal": "chr",
+        "orcid": "chr",
+        "role": "chr[]",
+        "affiliation": "chr",
+    },
+    "supplement": {
+        "supplement_id": "int",
+        "label": "chr",
+        "text_id": "int",
+        "caption": "chr",
+        "doi": "chr",
+        "url": "chr",
+        "file_name": "chr",
+        "media_type": "chr",
+    },
+    "review": {
+        "review_id": "int",
+        "review_type": "chr",
+        "title": "chr",
+        "round": "int",
+        "date": "chr",
+        "doi": "chr",
+        "url": "chr",
+        "contributor_ids": "int[]",
+    },
+    "review_text": {
+        "review_text_id": "int",
+        "review_id": "int",
+        "paragraph_id": "int",
+        "text": "chr",
+    },
     "eq": {
         "eq_id": "int",
         "text_id": "int",
@@ -274,6 +348,12 @@ BIBR12_TABLES: dict[str, str] = {
     "table": "table",
     "footnote": "footnote",
     "eq": "eq",
+    "subject": "subject",
+    "related": "related",
+    "contributor": "contributor",
+    "supplement": "supplement",
+    "review": "review",
+    "review_text": "review_text",
     "metadata_match": "info_match",
     "affiliation_match": "affiliation_match",
     "funding_match": "funding_match",
@@ -321,6 +401,48 @@ _WRITE_ORDER = (
     "affiliation_match",
     "funding_match",
     "bib_match",
+)
+
+# What bibr export schema 12.6 added to 12.0: the columns of existing tables (and of the
+# metadata), and the new tables. A 12.0 export leaves all of them out; a 12.6 export writes
+# them all, so a paper read from a publisher's XML, written and read back, keeps everything.
+_V126_COLS: dict[str, tuple[str, ...]] = {
+    "metadata": (
+        "title_formatted",
+        "abstract_formatted",
+        "article_type",
+        "received_date",
+        "revised_date",
+        "accepted_date",
+        "copyright_statement",
+        "copyright_holder",
+        "copyright_year",
+        "significance_statement",
+        "ai_statement",
+        "open_practices_statement",
+        "word_count",
+        "figure_count",
+        "table_count",
+        "ref_count",
+        "page_count",
+    ),
+    "affiliation": ("ror",),
+    "funding": ("funder_doi", "recipients"),
+    "url": ("table_id",),
+    "bib": ("relation",),
+    "figure": ("alt_text", "image_file"),
+    "table": ("header_rows",),
+}
+# the order 12.6 writes its record tables in (bibr's order)
+_WRITE_ORDER_126 = (
+    *_WRITE_ORDER[:12],
+    "supplement",
+    "subject",
+    "related",
+    "contributor",
+    "review",
+    "review_text",
+    *_WRITE_ORDER[12:],
 )
 
 _SCALAR_SCHEMA = {"chr": "string", "int": "integer", "num": "number", "lgl": "boolean"}
@@ -987,6 +1109,17 @@ def _bibr12_paper(
         p._set_raw(name, records, columns)
     if extraction is not None:
         p["extraction"] = extraction
+    # the elements in R's order: paper_id, info, the 12.x tables, extraction
+    order = ["info", *BIBR12_TABLES.values(), "extraction"]
+    tables_now = p._tables
+    object.__setattr__(
+        p,
+        "_tables",
+        {
+            **{k: tables_now[k] for k in order if k in tables_now},
+            **{k: v for k, v in tables_now.items() if k not in order},
+        },
+    )
     # links split by a space when the PDF was read (see metacheck.io.read._repair_links())
     from metacheck.io.read import _paper_repair_text
 
@@ -1106,6 +1239,44 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
     for tbl in BIBR12_TABLES:
         drop = ("image",) if tbl == "figure" and not include_images else ()
         tables[tbl] = _bibr12_records(raw[tbl], BIBR12_COLS[tbl], drop)
+    return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction)
+
+
+def _written_paper_version(x: Mapping[str, Any]) -> str | None:
+    """The 12.x schema version of a paper object ``paper_write(schema_version = NULL)`` saved.
+
+    Such a file has no root ``schema_version``; its ``info`` (one row) names the
+    form of the paper it holds. ``None`` for any other file (metacheck's older form,
+    bibr 10.x and before, whose info has no ``schema_version``).
+    """
+    info = _field(x, "info")
+    row = info[0] if isinstance(info, list) and info else info
+    version = _chr_first(_field(row, "schema_version")) if isinstance(row, Mapping) else None
+    return version if version is not None and version.startswith("12.") else None
+
+
+def _bibr12_from_paper_object(x: Mapping[str, Any], include_images: bool) -> Paper:
+    """A 12.x paper saved as a paper object (``paper_write(schema_version = NULL)``), as it was.
+
+    metacheck reads such a file as its older form and converts it again
+    (``.bibr10_to_bibr12()``), which loses what the 12.x paper had: cross-references
+    point at their own row, footnotes and the abstract are dropped and every figure and
+    table without a section gets all caption rows as its caption (U259). The paper's
+    tables are kept as they were written instead.
+    """
+    info_rows = _field(x, "info")
+    row = info_rows[0] if isinstance(info_rows, list) and info_rows else info_rows
+    row = row if isinstance(row, Mapping) else {}
+    extraction = _field(x, "extraction")
+    version = _written_paper_version(x) or "12.0"
+    info = _bibr12_info(row, row, version, extraction)
+    for col in ("file_hash", "bibr_version"):
+        if col in row:
+            info[col] = pd.Series([_chr_first(row[col])], dtype=info[col].dtype)
+    tables: dict[str, list[dict[str, Any]]] = {}
+    for tbl, name in BIBR12_TABLES.items():
+        drop = ("image",) if tbl == "figure" and not include_images else ()
+        tables[tbl] = _bibr12_records(_as_rows(x.get(name)), BIBR12_COLS[tbl], drop)
     return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction)
 
 
@@ -1272,15 +1443,17 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
             f"'{'NA' if pid is None else pid}' is in metacheck's older format"
         )
     version = paper.info["schema_version"].iloc[0]
-    if version != "12.0":
+    ext_in = paper.get("extraction")
+    ext_in = ext_in if isinstance(ext_in, Mapping) else {}
+    # a 12.6 paper pytacheck converted itself (from a publisher's XML) is written as 12.6
+    converted = _field(_field(ext_in, "producer"), "name") != "bibr"
+    if version != "12.0" and not (version == "12.6" and converted):
         raise ValueError(
             f"paper_write(schema_version = \"12.0\") cannot rewrite '{pid}': it was read from "
             f"bibr export schema {version}, and a rewrite keeps every key, including those "
             "metacheck does not know"
         )
 
-    ext_in = paper.get("extraction")
-    ext_in = ext_in if isinstance(ext_in, Mapping) else {}
     warns = ext_in.get("warnings")
     warnings_out: list[Any] = (
         list(warns) if isinstance(warns, list) else [] if warns is None else [warns]
@@ -1333,9 +1506,14 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
         rows["bib_type"] = _bibr12_bib_type(rows["bib_type"])
         rows["doi"] = _bibr12_doi(rows["doi"])
 
+    # a 12.0 export has none of the 12.6 columns and tables: its strict schema rejects them
+    v126 = version == "12.6"
     out_tables: dict[str, list[dict[str, Any]]] = {}
-    for tbl in _WRITE_ORDER:
-        out_tables[tbl] = _rows_out(tables[tbl], BIBR12_COLS[tbl])
+    for tbl in _WRITE_ORDER_126 if v126 else _WRITE_ORDER:
+        cols = BIBR12_COLS[tbl]
+        if not v126:
+            cols = {c: t for c, t in cols.items() if c not in _V126_COLS.get(tbl, ())}
+        out_tables[tbl] = _rows_out(tables[tbl], cols)
 
     info = paper.info
     meta_cols = _bibr12_columns(
@@ -1345,16 +1523,22 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
     )
     metadata: dict[str, Any] = {}
     for col, typ in BIBR12_COLS["metadata"].items():
+        if not v126 and col in _V126_COLS["metadata"]:
+            continue
         v = meta_cols[col]
         if typ in _SCALAR_SCHEMA:
             metadata[col] = _json_scalar(v[0]) if v else None
         else:
             metadata[col] = _Array(v[0]) if v else _Array()
 
+    # bibr's input formats; another (a publisher's own XML, "xml") is written as "unknown"
+    input_format = _info_first(info, "input_format")
+    if input_format not in _BIBR12_VOCAB["source"]["input_format"]:
+        input_format = "unknown"
     source = {
         "file_name": _info_first(info, "file_name"),
         "sha256": _info_first(info, "sha256", na_if_missing=True),
-        "input_format": _info_first(info, "input_format"),
+        "input_format": input_format,
     }
 
     extraction = {k: v for k, v in ext_in.items() if k in _EXTRACTION_KEYS}
@@ -1374,7 +1558,7 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
 
     return {
         "paper_id": pid,
-        "schema_version": "12.0",
+        "schema_version": version,
         "source": source,
         "metadata": metadata,
         **out_tables,

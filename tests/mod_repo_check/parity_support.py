@@ -190,6 +190,8 @@ def run_repo(
     tables: bool = False,
     rbox: str | None = None,
     nopaper: bool = False,
+    scenario: str | None = None,
+    build: Mapping[str, Any] | None = None,
 ) -> Any:
     """``module_run(<paper>, "repo_check", ...)`` on recorded responses (a parity case).
 
@@ -206,6 +208,8 @@ def run_repo(
 
     if nopaper:
         paper = None
+    elif build:
+        paper = BUILDERS[build["name"]](build)
     elif read:
         got = pc.read([ROOT / r for r in read])
         items = list(got) if isinstance(got, pc.PaperList) else [got]
@@ -217,7 +221,7 @@ def run_repo(
         MOCKS if m == "local" else (ROOT / m if m.startswith("tests/") else m)
         for m in (mocks or ["local", "apis"])
     ]
-    with in_root(), mocked(*dirs), _rbox_scenario(rbox):
+    with in_root(), mocked(*dirs), _rbox_scenario(rbox), _scenario(scenario):
         mo = pc.module_run(paper, "repo_check", **dict(args or {}))
     if tables:
         return report_tables(mo)
@@ -269,6 +273,204 @@ def _rbox_scenario(name: str | None) -> Iterator[None]:
         umock.patch.object(rb, "_rbox_box_meta", meta),
     ):
         yield
+
+
+@contextlib.contextmanager
+def _scenario(name: str | None) -> Iterator[None]:
+    """The stand-ins of a case's scenario (see ``make_cases.py``, ``SCENARIO_R``): the
+    publisher's supplementary files, archive and CRAN records, an LDbase listing the host could
+    not give in full, GitHub and GitLab trees with a symbolic link."""
+    if name is None:
+        yield
+        return
+    import pandas as pd
+
+    from metacheck.archives import cran, github, gitlab, ldbase, seq, supplements
+    from metacheck.archives import registry as reg
+    from tests.mod_repo_check.make_cases import GEO_URL, REGISTRY_ROWS, SUPP_DOI_URL, SUPP_FILES
+
+    if name == "registry":
+        saved = dict(reg._REGISTRY_CACHE)
+        reg._REGISTRY_CACHE.clear()
+        reg._REGISTRY_CACHE["table"] = pd.DataFrame(REGISTRY_ROWS)
+        try:
+            yield
+        finally:
+            reg._REGISTRY_CACHE.clear()
+            reg._REGISTRY_CACHE.update(saved)
+        return
+
+    def as_list(x: Any) -> list[Any]:
+        return [x] if isinstance(x, str) else list(x)
+
+    def supp_files(paper: Any, lookup: bool = True, cache: bool = False) -> Any:
+        fname, size = SUPP_FILES[name]  # type: ignore[misc]
+        return pd.DataFrame(
+            {
+                "paper_id": [paper.paper_id],
+                "repo_url": [SUPP_DOI_URL],
+                "file_name": [fname],
+                "file_path": [fname],
+                "file_url": [SUPP_DOI_URL + ".s001"],
+                "file_size": [size],
+                "label": ["S1 Data"],
+                "caption": ["Raw counts"],
+                "source": ["address in the XML"],
+                "page_url": [SUPP_DOI_URL],
+                "holds": [None],
+            }
+        )
+
+    def seq_info(seq_url: Any, *a: Any, **k: Any) -> Any:
+        urls = as_list(seq_url)
+        n = len(urls)
+        return pd.DataFrame(
+            {
+                "seq_url": urls,
+                "accession": ["GSE149523"] * n,
+                "repo_type": ["geo"] * n,
+                "title": ["Leaf fungal microbiome"] * n,
+                "creators": ["Acer Vanwallendael; David Lowry"] * n,
+                "organisation": ["Michigan State University"] * n,
+                "publication_date": ["2021-05-10"] * n,
+                "description": ["Sequencing of leaf samples"] * n,
+                "resource_type": ["Dataset"] * n,
+                "related": [None] * n,
+                "error": [None] * n,
+            }
+        )
+
+    def cran_info(cran_url: Any, *a: Any, **k: Any) -> Any:
+        urls = as_list(cran_url)
+        n = len(urls)
+        return pd.DataFrame(
+            {
+                "cran_url": urls,
+                "package": ["leafmicro"] * n,
+                "title": ["Leaf Microbiome Tools"] * n,
+                "creators": ["Acer Vanwallendael; David Lowry"] * n,
+                "version": ["1.0.0"] * n,
+                "publication_date": ["2021-05-10"] * n,
+                "error": [None] * n,
+            }
+        )
+
+    def ldbase_info(ldbase_url: Any, *a: Any, **k: Any) -> Any:
+        urls = as_list(ldbase_url)
+        n = len(urls)
+        files = pd.DataFrame(
+            {
+                "file_name": ["data.csv", "analysis.R"],
+                "file_path": ["Study/data.csv", "Study/analysis.R"],
+                "file_url": [f"https://ldbase.org/f/{i}" for i in (1, 2)],
+            }
+        )
+        return pd.DataFrame(
+            {
+                "ldbase_url": urls,
+                "doi": [None] * n,
+                "license": [None] * n,
+                "files_incomplete": [True] * n,
+                "files": [files] * n,
+            }
+        )
+
+    def tree(raw: str) -> Any:
+        def files(repo: str) -> dict[str, Any]:
+            return {
+                "gated": False,
+                "reason": None,
+                "default_branch": "main",
+                "license": None,
+                "files": pd.DataFrame(
+                    {
+                        "repo": [repo],
+                        "clean_repo": ["a/b"],
+                        "name": ["analysis.R"],
+                        "path": ["analysis.R"],
+                        "download_url": [f"{repo}/{raw}/analysis.R"],
+                        "size": [10.0],
+                        "type": ["code"],
+                    }
+                ),
+                "links": pd.DataFrame(
+                    {"path": ["data.csv"], "target": ["../big/data.csv"], "broken": [True]}
+                ),
+            }
+
+        return files
+
+    patches: list[Any] = []
+    if name in SUPP_FILES:
+        patches.append(umock.patch.object(supplements, "supplement_files", supp_files))
+    if name == "supp":
+        patches += [
+            umock.patch.object(seq, "seq_archive_info", seq_info),
+            umock.patch.object(cran, "cran_info", cran_info),
+        ]
+    if name == "ldbase_incomplete":
+        patches.append(umock.patch.object(ldbase, "ldbase_info", ldbase_info))
+    if name == "symlinks":
+        patches += [
+            umock.patch.object(github, "github_tree_files", tree("raw/main")),
+            umock.patch.object(gitlab, "gitlab_tree_files", tree("-/raw/main")),
+        ]
+    assert patches, f"unknown scenario {name!r} ({GEO_URL})"
+    with contextlib.ExitStack() as stack:
+        for patch in patches:
+            stack.enter_context(patch)
+        yield
+
+
+def _ref_paper(build: Mapping[str, Any]) -> Any:
+    """metacheck's test paper with a reference list (test-file-share.R): a sentence (*citing*)
+    that cites reference b1, whose entry holds a Google Docs link."""
+    import pandas as pd
+
+    from metacheck.papers.model import Paper
+    from tests.mod_repo_check.make_cases import REF_LINK
+
+    ids = pd.Series([1, 2], dtype="Int64")
+    return Paper(
+        "p1",
+        text=pd.DataFrame(
+            {
+                "text": [build["citing"], REF_LINK],
+                "text_id": ids,
+                "paragraph_id": ids,
+                "section_id": ids,
+                "paper_id": ["p1", "p1"],
+            }
+        ),
+        section=pd.DataFrame(
+            {
+                "section_id": ids,
+                "header": ["Methods", "References"],
+                "section_type": ["method", "references"],
+            }
+        ),
+        bib=pd.DataFrame(
+            {
+                "bib_id": ["b1"],
+                "authors": ["Lee, T"],
+                "year": ["2020"],
+                "title": ["Coding manual"],
+                "doi": [None],
+                "text_id": pd.Series([2], dtype="Int64"),
+            }
+        ),
+        xref=pd.DataFrame(
+            {
+                "xref_id": ["b1"],
+                "xref_type": ["bibr"],
+                "contents": ["Lee, 2020"],
+                "text_id": pd.Series([1], dtype="Int64"),
+            }
+        ),
+    )
+
+
+BUILDERS = {"ref_paper": _ref_paper}
 
 
 def report_tables(mo: Any) -> list[Any]:

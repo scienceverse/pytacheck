@@ -538,7 +538,13 @@ def _dspace7_info(host: Any, uuid: Any = None, handle: Any = None, pb: Any = Non
         _field_cell,
         _paste,
     )
-    from metacheck.archives.psycharchives import _chr1, _obj_cell, _url_piece
+    from metacheck.archives.psycharchives import (
+        _chr1,
+        _dspace_access_word,
+        _dspace_md_val,
+        _obj_cell,
+        _url_piece,
+    )
 
     uuid = None if is_missing(uuid) else uuid
     handle = None if is_missing(handle) else handle
@@ -568,22 +574,21 @@ def _dspace7_info(host: Any, uuid: Any = None, handle: Any = None, pb: Any = Non
             md = {}
 
         def md_val(keys: tuple[str, ...]) -> str | None:
-            for key in keys:
-                entries = _bracket(md, key)
-                if entries is not None and not (
-                    isinstance(entries, list | dict) and len(entries) == 0
-                ):
-                    vals = [_chr1(_empty_or(field(m, "value"), None)) for m in _elements(entries)]
-                    vals = [v for v in vals if v is not None]
-                    if vals:
-                        return "; ".join(cast("list[str]", vals))
-            return None
+            return _dspace_md_val(md, keys)
 
         name = _empty_or(field(item, "name"), None)
         obj["title"] = _field_cell(name if name is not None else md_val(("dc.title",)))
         obj["authors"] = _cell(md_val(("dc.contributor.author",)))
         obj["doi"] = _cell(md_val(("dc.identifier.doi",)))
-        obj["license"] = _cell(md_val(("dc.rights", "dc.rights.uri", "dc.rights.license")))
+        # dc.rights first; but a word for the level of access ("openAccess") is no licence,
+        # as for DSpace 6, so the licence is then looked for in dc.rights.uri and
+        # dc.rights.license (metacheck 0.5)
+        rights = md_val(("dc.rights",))
+        obj["license"] = _cell(
+            rights
+            if rights is not None and not _dspace_access_word(rights)
+            else md_val(("dc.rights.uri", "dc.rights.license"))
+        )
         obj["publication_date"] = _cell(md_val(("dc.date.issued", "dc.date.available")))
         obj["updated_date"] = _field_cell(_empty_or(field(item, "lastModified"), None))
         # what the item is (dc.type: "Dataset", "Article", "Doctoral thesis", ...): repo_check
@@ -674,6 +679,9 @@ def _dspace7_file_lists(dspace7_url: Any, pb: Any = None) -> tuple[pd.DataFrame 
     from metacheck.utils import left_join
 
     urls = _url_values(dspace7_url)
+    # no link: nothing to list (metacheck stopped with "subscript out of bounds")
+    if not urls:
+        return None, []
     with _spinner(pb) as bar:
         if len(urls) > 1:
             unique_urls = [u for u in dict.fromkeys(urls) if u is not None]

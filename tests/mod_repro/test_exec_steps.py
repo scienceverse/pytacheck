@@ -636,6 +636,63 @@ def test_a_file_a_script_could_not_open_is_fetched_and_the_script_runs_again(
     assert [c.files for c in runner.calls] == [["named.R", "built.R"], ["built.R"]]
 
 
+def test_after_a_file_is_fetched_only_the_scripts_that_could_not_open_it_run_again(
+    paper_p1: pc.Paper, tmp_path: Path, runner: Runner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the scripts to run again were found by searching the file's path as text in the error,
+    # so "slate.csv" was taken for the fetched "late.csv" (P2-4)
+    from metacheck.archives import download
+
+    d = deposit(
+        tmp_path,
+        {
+            "built.R": 'f <- paste0(substr("xla", 2, 3), "te.csv")\nx <- read.csv(f)\n',
+            "other.R": 'f <- paste0(substr("xsla", 2, 4), "te.csv")\nx <- read.csv(f)\n',
+        },
+    )
+    code_tbl = code_tbl_row(
+        paper_p1, ["built.R", "other.R"], [str(d / "built.R"), str(d / "other.R")]
+    )
+    structure_df = pd.DataFrame(
+        {
+            "paper_id": "p1",
+            "repo_url": "https://zenodo.org/records/1",
+            "file_name": ["late.csv"],
+            "file_path": ["late.csv"],
+            "file_url": ["https://zenodo.org/f/2"],
+            "file_location": [None],
+            "file_size": [100],
+        }
+    )
+    got = tmp_path / "got"
+    got.mkdir()
+
+    def fake_download(files: pd.DataFrame, **kw: Any) -> pd.DataFrame:
+        out = files.copy()
+        for f in files["file_name"]:
+            (got / f).write_text("a\n1\n")
+        out["file_location"] = [str(got / f) for f in files["file_name"]]
+        return out
+
+    monkeypatch.setattr(download, "download_repo_files", fake_download)
+
+    def respond(n: int, f: str, call: Call) -> Mapping[str, Any] | None:
+        need = {"built.R": "late.csv", "other.R": "slate.csv"}[f]
+        return None if exists_from(call, f, need) else errored(NOT_FOUND.format(need))
+
+    runner.respond = respond
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        mo = module_run(
+            chain(paper_p1, code_tbl, structure_df),
+            "reproducibility_check",
+            execute=True,
+            sandbox="process",
+        )
+    assert [c.files for c in runner.calls] == [["built.R", "other.R"], ["built.R"]]
+    assert outcomes(mo) == {"built.R": "ran_ok", "other.R": "errored"}
+
+
 def test_a_file_that_was_not_downloaded_means_the_script_could_not_be_tried(
     paper_p1: pc.Paper, tmp_path: Path, runner: Runner
 ) -> None:
@@ -805,6 +862,52 @@ def test_installs_have_a_limit_only_when_one_was_asked_for(
     assert calls[0]["deadline"] is not None
 
 
+def test_install_timeout_also_limits_a_package_installed_after_a_script_stopped_on_it(
+    tmp_path: Path, runner: Runner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the install after a script stopped on a package ignored install_timeout (P2-12)
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(core, "repro_install_deps", _installs(calls, failed=("notapkgxyz",)))
+    d = deposit(tmp_path, {"analysis.R": 'loadNamespace(paste0("nota", "pkgxyz"))\n'})
+    runner.respond = lambda n, f, call: errored(
+        "Error in loadNamespace(x) : there is no package called ‘notapkgxyz’"
+    )
+    start = time.time()
+    mo = run(d, install_missing=True, install_timeout=300)
+    assert [c["packages"] for c in calls] == [["notapkgxyz"]]
+    assert abs(calls[0]["deadline"] - (start + 300)) < 60
+    assert outcomes(mo) == {"analysis.R": "dependency_unavailable"}
+
+
+def test_an_error_of_the_r_install_is_recorded_and_the_check_goes_on(
+    tmp_path: Path, runner: Runner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the error stopped the whole check, so the paper's Python scripts never ran (P2-16)
+    def broken(*args: Any, **kwargs: Any) -> pd.DataFrame:
+        raise OSError("the library folder cannot be written")
+
+    monkeypatch.setattr(core, "repro_install_deps", broken)
+    d = deposit(tmp_path, {"needs.R": "library(notapkgxyz)\n", "fine.R": "x <- 1\n"})
+    runner.respond = lambda n, f, call: (
+        errored("Error in library(notapkgxyz) : there is no package called \u2018notapkgxyz\u2019")
+        if f == "needs.R"
+        else None
+    )
+    mo = run(d, install_missing=True)
+    ir = mo.get("install_results")
+    assert ir["package"].tolist() == ["notapkgxyz"]
+    assert ir["installed"].tolist() == [False]
+    assert ir["category"].tolist() == ["install_error"]
+    assert "the library folder cannot be written" in ir["message"].iloc[0]
+    # the runner is told the package is not there, so a script that needs it is
+    # dependency_unavailable; the others still run
+    assert runner.calls[0].kwargs["failed_deps"] == ["notapkgxyz"]
+    assert outcomes(mo)["fine.R"] == "ran_ok"
+    text = report_text(mo)
+    assert "**The packages could not be installed.**" in text
+    assert "notapkgxyz [the installation stopped on our side]" in text
+
+
 def test_nothing_installed_means_a_missing_package_is_unavailable_not_an_error(
     tmp_path: Path, runner: Runner, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -818,8 +921,17 @@ def test_docker_installs_in_its_image_within_the_per_script_time(
 ) -> None:
     calls: list[dict[str, Any]] = []
     monkeypatch.setattr(docker, "repro_install_deps_docker", _installs(calls))
+    # the image already has the system libraries digest needs (#652, point 2)
+    asked: list[tuple[str, list[str]]] = []
+
+    def with_libs(image: str, pkgs: list[str], timeout: float = 900) -> str:
+        asked.append((image, list(pkgs)))
+        return image
+
+    monkeypatch.setattr(docker, "_repro_docker_image_with_sysreqs", with_libs)
     d = deposit(tmp_path, {"a.R": 'install.packages("digest")\nlibrary(digest)\nx <- 1\n'})
     mo = run(d, sandbox="docker", install_missing=True)
+    assert asked == [("ghcr.io/scienceverse/metacheck_r_large:latest", ["digest"])]
     assert calls[0]["image"] == "ghcr.io/scienceverse/metacheck_r_large:latest"
     assert calls[0]["timeout"] == 600
     # the library is a host folder in the sandbox, mounted into the containers, and the
@@ -829,6 +941,34 @@ def test_docker_installs_in_its_image_within_the_per_script_time(
     # the network is off in Docker: the scripts' own installs are replaced
     assert 'install.packages("digest")' not in runner.calls[0].texts["a.R"]
     assert "**Calls that install packages in the code**" in report_text(mo)
+
+
+def test_docker_uses_an_image_with_the_system_libraries_and_removes_it(
+    tmp_path: Path, runner: Runner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """the install and the run use the derived image, which is removed at the end unless
+    keep_sandbox (#652, point 2)"""
+    calls: list[dict[str, Any]] = []
+    removed: list[str] = []
+    monkeypatch.setattr(docker, "repro_install_deps_docker", _installs(calls))
+    monkeypatch.setattr(
+        docker,
+        "_repro_docker_image_with_sysreqs",
+        lambda image, pkgs, timeout=900: docker._ImageWithLibs(
+            "metacheck_run_0123456789ab", ["libtesseract-dev"]
+        ),
+    )
+    monkeypatch.setattr(docker, "_repro_docker_remove_image", removed.append)
+    d = deposit(tmp_path, {"a.R": "library(tesseract)\nx <- 1\n"})
+    run(d, sandbox="docker", install_missing=True)
+    assert calls[0]["image"] == "metacheck_run_0123456789ab"
+    assert runner.calls[0].kwargs["image"] == "metacheck_run_0123456789ab"
+    assert removed == ["metacheck_run_0123456789ab"]
+    calls.clear()
+    removed.clear()
+    run(d, sandbox="docker", install_missing=True, keep_sandbox=True)
+    assert calls[0]["image"] == "metacheck_run_0123456789ab"
+    assert removed == []
 
 
 def test_recorded_versions_are_installed_load_checked_and_reported(
@@ -843,6 +983,8 @@ def test_recorded_versions_are_installed_load_checked_and_reported(
         return install_results
 
     monkeypatch.setattr(recorded, "_repro_load_check", load_check)
+    # the copy of CRAN of one date, which needs the network (#652)
+    monkeypatch.setattr(recorded, "_repro_snapshot_date", lambda versions: "2025-11-18")
     # the checklist joins this sentence to its text as a list, which fails (not this step)
     monkeypatch.setattr(recorded, "_repro_recorded_summary", lambda *a, **k: None)
     lock = {
@@ -874,8 +1016,12 @@ def test_recorded_versions_are_installed_load_checked_and_reported(
     assert calls[0]["packages"] == ["R6"]  # only the loaded package
     assert calls[0]["deadline"] is not None  # recorded versions have a limit
     assert checked and checked[0]["image"] is None
+    # every package from the copy of CRAN of one date, also in the load check (#652)
+    assert calls[0]["snapshot_date"] == "2025-11-18"
+    assert checked[0]["snapshot_date"] == "2025-11-18"
     text = report_text(mo)
     assert "Recorded package versions" in text
+    assert "installed from CRAN as it was on 2025-11-18" in text
     assert "Running against current package versions" not in text
 
 

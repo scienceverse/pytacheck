@@ -1,0 +1,16 @@
+{
+  "id": "text_peek.utf16le_nobom.txt",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "subject\trt",
+      "1\t512",
+      "2\t640"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

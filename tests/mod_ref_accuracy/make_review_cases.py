@@ -24,10 +24,8 @@ OUT = ROOT / "parity" / "cases" / "mod_ref_accuracy_review.yaml"
 R_PRE = 'source(file.path(root, "tests/mod_ref_accuracy/edits.R")); '
 PY_WRAP = '(lambda E: {})(__import__("tests.mod_ref_accuracy.edits", fromlist=["x"]))'
 
-SUGGEST_R = 'ra_demo(list(list("bib", 0L, "doi", ""), list("bib", 4L, "doi", ""), list("bib_match", 3L, "title", "")))'
-SUGGEST_PY = (
-    "E.ra_demo([('bib', 0, 'doi', ''), ('bib', 4, 'doi', ''), ('bib_match', 3, 'title', '')])"
-)
+SUGGEST_R = 'ra_demo(list(list("bib", 1L, "doi", ""), list("bib", 5L, "doi", ""), list("bib_match", 4L, "title", ""), list("bib_match", 4L, "score", 0.618)))'
+SUGGEST_PY = "E.ra_demo([('bib', 1, 'doi', ''), ('bib', 5, 'doi', ''), ('bib_match', 4, 'title', ''), ('bib_match', 4, 'score', 0.618)])"
 
 # (id, module, R paper expression, Python paper expression, extra args, report tables?)
 CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
@@ -67,40 +65,40 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_accuracy.max_authors_negative",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 1L, "authors", "Nobody, X")))',
-        "E.ra_demo([('bib', 1, 'authors', 'Nobody, X')])",
+        'ra_demo(list(list("bib", 2L, "authors", "Nobody, X")))',
+        "E.ra_demo([('bib', 2, 'authors', 'Nobody, X')])",
         {"max_authors": -1},
         True,
     ),
     (
         "ref_accuracy.max_authors_0",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 1L, "authors", "Nobody, X")))',
-        "E.ra_demo([('bib', 1, 'authors', 'Nobody, X')])",
+        'ra_demo(list(list("bib", 2L, "authors", "Nobody, X")))',
+        "E.ra_demo([('bib', 2, 'authors', 'Nobody, X')])",
         {"max_authors": 0},
         False,
     ),
     (
         "ref_accuracy.max_authors_fractional",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib", 3L, "authors", "Nobody, X"), list("bib", 1L, "authors", "Nobody, X")))',
-        "E.ra_demo([('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib', 3, 'authors', 'Nobody, X'), ('bib', 1, 'authors', 'Nobody, X')])",
+        'ra_demo(list(list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib", 4L, "authors", "Nobody, X"), list("bib", 2L, "authors", "Nobody, X")))',
+        "E.ra_demo([('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib', 4, 'authors', 'Nobody, X'), ('bib', 2, 'authors', 'Nobody, X')])",
         {"max_authors": -1.5},
         True,
     ),
     (
         "ref_accuracy.max_authors_fractional_small",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib", 3L, "authors", "Nobody, X"), list("bib", 1L, "authors", "Nobody, X")))',
-        "E.ra_demo([('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib', 3, 'authors', 'Nobody, X'), ('bib', 1, 'authors', 'Nobody, X')])",
+        'ra_demo(list(list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib", 4L, "authors", "Nobody, X"), list("bib", 2L, "authors", "Nobody, X")))',
+        "E.ra_demo([('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib', 4, 'authors', 'Nobody, X'), ('bib', 2, 'authors', 'Nobody, X')])",
         {"max_authors": -0.5},
         True,
     ),
     (
         "ref_accuracy.max_authors_inf",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib", 3L, "authors", "Lakens, D; Scheel, A")))',
-        "E.ra_demo([('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib', 3, 'authors', 'Lakens, D; Scheel, A')])",
+        'ra_demo(list(list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib", 4L, "authors", "Lakens, D; Scheel, A")))',
+        "E.ra_demo([('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib', 4, 'authors', 'Lakens, D; Scheel, A')])",
         {"max_authors": float("inf")},
         True,
     ),
@@ -131,88 +129,88 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_accuracy.suggest.zero",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 0L, "doi", ""), list("bib", 4L, "doi", ""), list("bib_match", 3L, "title", ""), list("bib_match", 3L, "doi", "")))',
-        "E.ra_demo([('bib', 0, 'doi', ''), ('bib', 4, 'doi', ''), ('bib_match', 3, 'title', ''), ('bib_match', 3, 'doi', '')])",
+        'ra_demo(list(list("bib", 1L, "doi", ""), list("bib", 5L, "doi", ""), list("bib_match", 4L, "title", ""), list("bib_match", 4L, "doi", "")))',
+        "E.ra_demo([('bib', 1, 'doi', ''), ('bib', 5, 'doi', ''), ('bib_match', 4, 'title', ''), ('bib_match', 4, 'doi', '')])",
         {"suggest_score": 0},
         True,
     ),
     (
         "ref_accuracy.doi.url",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 0L, "doi", "https://doi.org/10.5281/zenodo.2669586"), list("bib", 2L, "doi", "HTTPS://doi.org/10.1177/0956797614520714")))',
-        "E.ra_demo([('bib', 0, 'doi', 'https://doi.org/10.5281/zenodo.2669586'), ('bib', 2, 'doi', 'HTTPS://doi.org/10.1177/0956797614520714')])",
+        'ra_demo(list(list("bib", 1L, "doi", "https://doi.org/10.5281/zenodo.2669586"), list("bib", 3L, "doi", "HTTPS://doi.org/10.1177/0956797614520714")))',
+        "E.ra_demo([('bib', 1, 'doi', 'https://doi.org/10.5281/zenodo.2669586'), ('bib', 3, 'doi', 'HTTPS://doi.org/10.1177/0956797614520714')])",
         {},
         True,
     ),
     (
         "ref_accuracy.doi.record_missing",
         "ref_accuracy",
-        'ra_demo(list(list("bib_match", 2L, "doi", NA), list("bib", 2L, "title", "Zzz totally different"), list("bib_match", 3L, "doi", ""), list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib", 3L, "year", 2010L)))',
-        "E.ra_demo([('bib_match', 2, 'doi', None), ('bib', 2, 'title', 'Zzz totally different'), ('bib_match', 3, 'doi', ''), ('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib', 3, 'year', 2010)])",
+        'ra_demo(list(list("bib_match", 3L, "doi", NA), list("bib", 3L, "title", "Zzz totally different"), list("bib_match", 4L, "doi", ""), list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib", 4L, "year", 2010L)))',
+        "E.ra_demo([('bib_match', 3, 'doi', None), ('bib', 3, 'title', 'Zzz totally different'), ('bib_match', 4, 'doi', ''), ('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib', 4, 'year', 2010)])",
         {},
         True,
     ),
     (
         "ref_accuracy.report.line_breaks",
         "ref_accuracy",
-        'ra_text(ra_text(ra_demo(list(list("bib", 2L, "title", "Zzz"), list("bib", 4L, "doi", ""))), 35L, "Gino, F.\\nEvil genius.\\n"), 37L, "Line one\\nline two")',
-        "E.ra_text(E.ra_text(E.ra_demo([('bib', 2, 'title', 'Zzz'), ('bib', 4, 'doi', '')]), 35, 'Gino, F.\\nEvil genius.\\n'), 37, 'Line one\\nline two')",
+        'ra_text(ra_text(ra_demo(list(list("bib", 3L, "title", "Zzz"), list("bib", 5L, "doi", ""))), 32L, "Gino, F.\\nEvil genius.\\n"), 34L, "Line one\\nline two")',
+        "E.ra_text(E.ra_text(E.ra_demo([('bib', 3, 'title', 'Zzz'), ('bib', 5, 'doi', '')]), 32, 'Gino, F.\\nEvil genius.\\n'), 34, 'Line one\\nline two')",
         {},
         True,
     ),
     (
         "ref_accuracy.authors.metacharacters",
         "ref_accuracy",
-        'ra_demo(list(list("bib_match", 1L, "authors", data.frame(given = c("A", "B", "C", "D", "E"), family = c("O\'Brien (Jr.)", "Smith+Jones", "Ng.", "[x]", "-"))), list("bib", 1L, "authors", "O’Brien (Jr.), A; Smith+Jones, B; Ng., C; [x], D"), list("bib_match", 2L, "authors", data.frame(given = c("F", "S"), family = c("Gino", "Wilter.muth")))))',
-        "E.ra_demo([('bib_match', 1, 'authors', [{'given': g, 'family': f} for g, f in zip('ABCDE', [\"O'Brien (Jr.)\", 'Smith+Jones', 'Ng.', '[x]', '-'])]), ('bib', 1, 'authors', 'O’Brien (Jr.), A; Smith+Jones, B; Ng., C; [x], D'), ('bib_match', 2, 'authors', [{'given': 'F', 'family': 'Gino'}, {'given': 'S', 'family': 'Wilter.muth'}])])",
+        'ra_demo(list(list("bib_match", 2L, "authors", data.frame(given = c("A", "B", "C", "D", "E"), family = c("O\'Brien (Jr.)", "Smith+Jones", "Ng.", "[x]", "-"))), list("bib", 2L, "authors", "O’Brien (Jr.), A; Smith+Jones, B; Ng., C; [x], D"), list("bib_match", 3L, "authors", data.frame(given = c("F", "S"), family = c("Gino", "Wilter.muth")))))',
+        "E.ra_demo([('bib_match', 2, 'authors', [{'given': g, 'family': f} for g, f in zip('ABCDE', [\"O'Brien (Jr.)\", 'Smith+Jones', 'Ng.', '[x]', '-'])]), ('bib', 2, 'authors', 'O’Brien (Jr.), A; Smith+Jones, B; Ng., C; [x], D'), ('bib_match', 3, 'authors', [{'given': 'F', 'family': 'Gino'}, {'given': 'S', 'family': 'Wilter.muth'}])])",
         {},
         True,
     ),
     (
         "ref_accuracy.journal.whitespace",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 1L, "container", "\\t"), list("bib", 2L, "container", " "), list("bib_match", 3L, "container", "Psychological Science"), list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib", 3L, "container", "Adv. Methods  Pract.\\nPsychol. Sci.")))',
-        "E.ra_demo([('bib', 1, 'container', '\\t'), ('bib', 2, 'container', ' '), ('bib_match', 3, 'container', 'Psychological Science'), ('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib', 3, 'container', 'Adv. Methods  Pract.\\nPsychol. Sci.')])",
+        'ra_demo(list(list("bib", 2L, "container", "\\t"), list("bib", 3L, "container", " "), list("bib_match", 4L, "container", "Psychological Science"), list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib", 4L, "container", "Adv. Methods  Pract.\\nPsychol. Sci.")))',
+        "E.ra_demo([('bib', 2, 'container', '\\t'), ('bib', 3, 'container', ' '), ('bib_match', 4, 'container', 'Psychological Science'), ('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib', 4, 'container', 'Adv. Methods  Pract.\\nPsychol. Sci.')])",
         {},
         False,
     ),
     (
         "ref_accuracy.title.empty_after_normalising",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 1L, "title", "—?!"), list("bib_match", 2L, "title", "<i></i>"), list("bib", 3L, "doi", "10.1177/2515245918770963"), list("bib_match", 3L, "title", "<b>")))',
-        "E.ra_demo([('bib', 1, 'title', '—?!'), ('bib_match', 2, 'title', '<i></i>'), ('bib', 3, 'doi', '10.1177/2515245918770963'), ('bib_match', 3, 'title', '<b>')])",
+        'ra_demo(list(list("bib", 2L, "title", "—?!"), list("bib_match", 3L, "title", "<i></i>"), list("bib", 4L, "doi", "10.1177/2515245918770963"), list("bib_match", 4L, "title", "<b>")))',
+        "E.ra_demo([('bib', 2, 'title', '—?!'), ('bib_match', 3, 'title', '<i></i>'), ('bib', 4, 'doi', '10.1177/2515245918770963'), ('bib_match', 4, 'title', '<b>')])",
         {},
         False,
     ),
     (
         "ref_accuracy.authors.cited_missing",
         "ref_accuracy",
-        'ra_demo(list(list("bib", 1L, "authors", NA), list("bib", 2L, "authors", "   ")))',
-        "E.ra_demo([('bib', 1, 'authors', None), ('bib', 2, 'authors', '   ')])",
+        'ra_demo(list(list("bib", 2L, "authors", NA), list("bib", 3L, "authors", "   ")))',
+        "E.ra_demo([('bib', 2, 'authors', None), ('bib', 3, 'authors', '   ')])",
         {},
         True,
     ),
     (
         "ref_accuracy.paperlist.unsorted",
         "ref_accuracy",
-        'paperlist(ra_demo(paper_id = "zeta"), ra_demo(list(list("bib", 1L, "container", "Other Journal")), paper_id = "Alpha"), ra_test_paper("No refs.", "beta"), ra_demo(drop = "bib_match", paper_id = "_first"))',
-        "pc.PaperList([E.ra_demo(paper_id='zeta'), E.ra_demo([('bib', 1, 'container', 'Other Journal')], paper_id='Alpha'), E.ra_test_paper('No refs.', 'beta'), E.ra_demo(drop=['bib_match'], paper_id='_first')])",
+        'paperlist(ra_demo(paper_id = "zeta"), ra_demo(list(list("bib", 2L, "container", "Other Journal")), paper_id = "Alpha"), ra_test_paper("No refs.", "beta"), ra_demo(drop = "bib_match", paper_id = "_first"))',
+        "pc.PaperList([E.ra_demo(paper_id='zeta'), E.ra_demo([('bib', 2, 'container', 'Other Journal')], paper_id='Alpha'), E.ra_test_paper('No refs.', 'beta'), E.ra_demo(drop=['bib_match'], paper_id='_first')])",
         {},
         True,
     ),
     (
         "ref_accuracy.bib_match.extra_rows",
         "ref_accuracy",
-        "ra_match_copy(ra_match_copy(ra_demo(), 1L, 99L), 2L, NA_integer_)",
-        "E.ra_match_copy(E.ra_match_copy(E.ra_demo(), 1, 99), 2, None)",
+        "ra_match_copy(ra_match_copy(ra_demo(), 2L, 99L), 3L, NA_integer_)",
+        "E.ra_match_copy(E.ra_match_copy(E.ra_demo(), 2, 99), 3, None)",
         {},
         False,
     ),
     (
         "ref_accuracy.bib_match.double_key",
         "ref_accuracy",
-        'ra_setcol(ra_demo(), "bib_match", "bib_id", c(1, 2, 3))',
-        "E.ra_setcol(E.ra_demo(), 'bib_match', 'bib_id', [1.0, 2.0, 3.0], 'float64')",
+        'ra_setcol(ra_demo(), "bib_match", "bib_id", c(2, 3, 4))',
+        "E.ra_setcol(E.ra_demo(), 'bib_match', 'bib_id', [2.0, 3.0, 4.0], 'float64')",
         {},
         False,
     ),
@@ -227,8 +225,8 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_accuracy.error.character_key",
         "ref_accuracy",
-        'ra_setcol(ra_demo(), "bib_match", "bib_id", c("1", "2", "3"))',
-        "E.ra_setcol(E.ra_demo(), 'bib_match', 'bib_id', ['1', '2', '3'], 'string')",
+        'ra_setcol(ra_demo(), "bib_match", "bib_id", c("2", "3", "4"))',
+        "E.ra_setcol(E.ra_demo(), 'bib_match', 'bib_id', ['2', '3', '4'], 'string')",
         {},
         False,
     ),
@@ -243,25 +241,25 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_accuracy.single_reference",
         "ref_accuracy",
-        'ra_set(ra_keep(ra_demo(), "bib", 2L), "bib", 2L, "container", "Other Journal")',
-        "E.ra_set(E.ra_keep(E.ra_demo(), 'bib', [2]), 'bib', 2, 'container', 'Other Journal')",
+        'ra_set(ra_keep(ra_demo(), "bib", 3L), "bib", 3L, "container", "Other Journal")',
+        "E.ra_set(E.ra_keep(E.ra_demo(), 'bib', [3]), 'bib', 3, 'container', 'Other Journal')",
         {},
         True,
     ),
     (
         "ref_accuracy.single_reference_no_doi",
         "ref_accuracy",
-        'ra_keep(ra_keep(ra_demo(list(list("bib", 4L, "doi", ""))), "bib", 4L), "bib_match", 3L)',
-        "E.ra_keep(E.ra_keep(E.ra_demo([('bib', 4, 'doi', '')]), 'bib', [4]), 'bib_match', [3])",
+        'ra_keep(ra_keep(ra_demo(list(list("bib", 5L, "doi", ""))), "bib", 5L), "bib_match", 4L)',
+        "E.ra_keep(E.ra_keep(E.ra_demo([('bib', 5, 'doi', '')]), 'bib', [5]), 'bib_match', [4])",
         {},
         True,
     ),
     # ---- ref_consistency ----------------------------------------------------
     (
-        "ref_consistency.error.character_xref_id",
+        "ref_consistency.error.character_target_id",
         "ref_consistency",
-        'ra_setcol(ra_demo(), "xref", "xref_id", c("2", "0", "0", NA, "1"))',
-        "E.ra_setcol(E.ra_demo(), 'xref', 'xref_id', ['2', '0', '0', None, '1'], 'string')",
+        'ra_setcol(ra_demo(), "xref", "target_id", c("3", "1", "1", NA, "2"))',
+        "E.ra_setcol(E.ra_demo(), 'xref', 'target_id', ['3', '1', '1', None, '2'], 'string')",
         {},
         False,
     ),
@@ -292,24 +290,24 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_consistency.double_key",
         "ref_consistency",
-        'ra_setcol(ra_demo(), "xref", "xref_id", c(2, 0, 0, NA, 1))',
-        "E.ra_setcol(E.ra_demo(), 'xref', 'xref_id', [2.0, 0.0, 0.0, None, 1.0], 'float64')",
+        'ra_setcol(ra_demo(), "xref", "target_id", c(3, 1, 1, NA, 2))',
+        "E.ra_setcol(E.ra_demo(), 'xref', 'target_id', [3.0, 1.0, 1.0, None, 2.0], 'float64')",
         {},
         True,
     ),
     (
         "ref_consistency.na_with_xrefs",
         "ref_consistency",
-        'ra_xrefs(c(NA, 1L), c("(Ghost 2020)", "(Eagly 1999)"), paper = ra_demo(empty = "bib"))',
-        "E.ra_xrefs([None, 1], ['(Ghost 2020)', '(Eagly 1999)'], paper=E.ra_demo(empty=['bib']))",
+        'ra_xrefs(c(NA, 2L), c("(Ghost 2020)", "(Eagly 1999)"), paper = ra_demo(empty = "bib"))',
+        "E.ra_xrefs([None, 2], ['(Ghost 2020)', '(Eagly 1999)'], paper=E.ra_demo(empty=['bib']))",
         {},
         True,
     ),
     (
         "ref_consistency.contents_na",
         "ref_consistency",
-        "ra_xrefs(c(0L, NA), c(NA, NA))",
-        "E.ra_xrefs([0, None], [None, None])",
+        "ra_xrefs(c(1L, NA), c(NA, NA))",
+        "E.ra_xrefs([1, None], [None, None])",
         {},
         True,
     ),
@@ -348,16 +346,16 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
     (
         "ref_consistency.duplicate_match",
         "ref_consistency",
-        "ra_demo(dup_match = c(2L, 3L))",
-        "E.ra_demo(dup_match=[2, 3])",
+        "ra_demo(dup_match = c(3L, 4L))",
+        "E.ra_demo(dup_match=[3, 4])",
         {},
         False,
     ),
     (
         "ref_consistency.single_reference",
         "ref_consistency",
-        'ra_keep(ra_demo(), "bib", 0L)',
-        "E.ra_keep(E.ra_demo(), 'bib', [0])",
+        'ra_keep(ra_demo(), "bib", 1L)',
+        "E.ra_keep(E.ra_demo(), 'bib', [1])",
         {},
         True,
     ),
@@ -412,12 +410,20 @@ PLAIN_CASES: list[dict[str, Any]] = [
     {
         "id": "ref_consistency.bibr_golden",
         "module": "ref_consistency",
-        "args": {"paper": {"$paper": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"}},
+        "args": {
+            "paper": {
+                "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"
+            }
+        },
     },
     {
         "id": "ref_accuracy.bibr_golden",
         "module": "ref_accuracy",
-        "args": {"paper": {"$paper": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"}},
+        "args": {
+            "paper": {
+                "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"
+            }
+        },
     },
 ] + [
     # module_help() text: title, usage with defaults, @param texts (R keeps
@@ -464,12 +470,21 @@ def _yaml_value(v: Any) -> Any:
     return v
 
 
+# a note on a case, written after its id
+NOTES: dict[str, str] = {
+    "ref_consistency.error.character_target_id": (
+        "both stop: in a bibr 12.x paper a citation's target_id is its bib_id, and a character one does not join the integer bib_id (_align_key keeps dplyr's join rule, as for a character text_id; this case was error.character_xref_id before metacheck 0.5.2)"
+    ),
+}
+
+
 def build() -> dict[str, Any]:
     cases: list[dict[str, Any]] = []
     for cid, module, r_code, py_code, args, tables in CASES:
         cases.append(
             {
                 "id": cid,
+                **({"note": NOTES[cid]} if cid in NOTES else {}),
                 "module": module,
                 "args": {
                     "paper": {"$expr": {"r": R_PRE + r_code, "py": PY_WRAP.format(py_code)}},

@@ -2,6 +2,6 @@
 "r_captures_to_tables.synthetic": {"r": "d1fbb359ec2ede91", "py": "9aac31612d0710d2", "diff": ["[].line_seq[]"]},
 "read_stat_tables.spv.charts": {"r": "4241bfc2fc660d14", "py": "2077021c48a83a3d", "diff": ["[].data"]},
 "read_stat_tables.spv.modern": {"r": "682775a24a7d0787", "py": "a9ea01a9a4122d7f", "diff": ["[].data.value[]"]},
-"stat_output_json.spv": {"r": "b2a74dc1b046c898", "py": "5ff36fc9e178a524", "diff": ["analyses"]},
+"stat_output_json.spv": {"r": "53fbf954d26d50ff", "py": "bda56a9cdc699e72", "diff": ["analyses"]},
 "stat_results_long.spv": {"r": "9c6410dfb712a590", "py": "f5fd6027fc700fb2", "diff": ["<root>"]}
 }

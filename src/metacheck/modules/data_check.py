@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import os
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import pandas as pd
@@ -322,7 +322,7 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         as documentation when the file has another table.
         Following DDI, a column is described by orthogonal facets
         rather than a single type: `representation` (numeric/text/datetime/code — how
-        it is stored), `measurement_level` (Stevens: nominal/ordinal/interval/ratio),
+        it is stored), `measurement_level` (nominal/ordinal/interval/ratio, "continuous" for interval or ratio, "empty", "constant" and "unknown"),
         `concept` (what it measures: reaction_time/age/gender/likert/id/…), `role`
         (identifier/measure/condition/timestamp), `unit`, and a `quality` state
         (ok/empty/constant). Concepts are detected by name+value rules (the demographic
@@ -396,6 +396,13 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "max_files_per_repo": "largest file COUNT a single repository may have\n"
         "before it is refused outright (default 100,000; `Inf` for no cap), before\n"
         "data_check looks at its files one by one (#702).",
+        "max_previews_size": "largest total size in memory, in MB, of the tables\n"
+        "data_check keeps after reading them (default 1000), for its data-quality\n"
+        "checks, the report's data preview and later modules (returned as\n"
+        "`previews`). Each file is still read whole and its columns are described\n"
+        "from all its rows; a table that would take the kept tables over this size\n"
+        "is kept with its first 1000 rows only, and is listed in `previews_partial`.\n"
+        "Set `Inf` for no limit.",
         "osf_max_requests": "the largest number of requests to the OSF for listing one OSF project,\n"
         "passed to `repo_check()` when this module runs it (default 50; `Inf` for no limit). A\n"
         "project listed only in part is named in a warning before anything is downloaded.",
@@ -408,6 +415,11 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "column and embed it in the report.",
         "max_facets": "the most distribution panels to draw in one plot when\n"
         "`plot_distributions = TRUE`.",
+        "describe_only": "if TRUE, return only what describes the files and\n"
+        "their columns (`table`, `structure`, `previews`, `doc_sheets`, ...),\n"
+        "without the report, the search for keys and the data validation\n"
+        "(findings, spreadsheet formatting, careless responding). Used by\n"
+        "`repo_file_metadata()`; FALSE (default) runs the whole module.",
         "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`) used only when\n`llm_use(TRUE)`",
         "params": "a named list passed to `llm()` (e.g., `list(seed = 123)`),\n"
         "used only when `llm_use(TRUE)`",
@@ -429,12 +441,14 @@ def data_check(
     max_file_size: float = 100,
     max_download_size: float = 500,
     max_files_per_repo: float = 100000,
+    max_previews_size: float = 1000,
     osf_max_requests: float = 50,
     cache: Any = False,
     skip_on_api_limit: bool = False,
     manifest: str | os.PathLike[str] | None = None,
     plot_distributions: bool = False,
     max_facets: int = h.DV_MAX_FACETS,
+    describe_only: bool = False,
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
     *,
@@ -628,6 +642,7 @@ def data_check(
     state = _classify(all_files, paper, model, params, llm_use())
     state["concepts"] = concept_tier
     state["concept_model_used"] = None
+    state["max_previews_size"] = max_previews_size
     all_files = state["all_files"]
 
     # -- 2c. download what the checks read ----------------------------------------
@@ -667,7 +682,34 @@ def data_check(
     all_files = ex["all_files"]
     columns_df = ex["columns_df"]
     file_previews = ex["previews"]
+    previews_partial = ex["previews_partial"]
     n_columns = len(columns_df) if columns_df is not None else 0
+
+    # Only the description of the files and their columns (repo_file_metadata()): nothing
+    # below changes `columns_df`, `all_files`, the previews or the documentation sheets, so
+    # they are returned as they are, without the report, the keys search and the data
+    # validation, which read every file again.
+    if describe_only:
+        return {
+            "table": columns_df if columns_df is not None else pd.DataFrame(),
+            "structure": all_files,
+            "previews": file_previews,
+            "previews_partial": previews_partial,
+            "gated_repos": listing_gated,
+            "count_refused": count_refused,
+            "group_no_evidence": state["group_no_evidence"],
+            "doc_sheets": ex["doc_sheets"],
+            "traffic_light": "na",
+            "report": [],
+            "summary_text": "Files and columns described only (describe_only = TRUE).",
+            "summary_table": pd.DataFrame(
+                {
+                    "paper_id": _str_series([_pid(paper, all_files)]),
+                    "data_file_n": pd.Series([ex["n_extracted"]], dtype="int64"),
+                    "column_n": pd.Series([n_columns], dtype="int64"),
+                }
+            ),
+        }
 
     # -- 5. reporting -----------------------------------------------------------
     data_type = h._col(all_files, "data_type") or []
@@ -784,11 +826,33 @@ def data_check(
     summary_trial = []
     if trial:
         n_tl = len(trial)
+        # a trial-level file that is not read as a table is said to be unchecked
+        n_unread = len(
+            h._unique(
+                [
+                    nm
+                    for nm, t, tb in zip(
+                        h._col(all_files, "file_name") or [],
+                        ex["is_trial"],
+                        ex["is_tab"],
+                        strict=False,
+                    )
+                    if t and not tb
+                ]
+            )
+        )
         summary_trial = [
             f"{n_tl:d} trial-level data file{plural(n_tl)} (E-Prime / Inquisit / jsPsych / "
             f"Behaverse) {'was' if n_tl == 1 else 'were'} recognised. These are "
-            "per-participant records of a behavioural task, so they are not listed as "
-            "separate datasets. Nothing is deleted."
+            "per-participant records of a behavioural task; they are checked like other "
+            "data files."
+            + (
+                f" {n_unread:d} of them {'is' if n_unread == 1 else 'are'} in a format we "
+                f"cannot read as a table, so {'it was' if n_unread == 1 else 'they were'} "
+                "not checked."
+                if n_unread > 0
+                else ""
+            )
         ]
 
     report: list[Any] = [_INTRO]
@@ -805,7 +869,19 @@ def data_check(
         report.extend(tree_block)
     if file_previews:
         report.append("#### Data Files")
-        report.extend(h.data_file_tabset(file_previews) or [])
+        report.extend(h.data_file_tabset(file_previews, previews_partial=previews_partial) or [])
+        if len(previews_partial) > 0:
+            from metacheck.report.blocks import _cap_num
+
+            n_part = len(previews_partial)
+            report.append(
+                f"{n_part:d} table{plural(n_part)} could not be kept whole in memory, where all "
+                f"kept tables together may take {_cap_num(max_previews_size)} MB "
+                f"(`max_previews_size`): {', '.join(previews_partial['source_file'].tolist())}. "
+                "The columns are described from all rows, but the data-quality checks below, "
+                "and later modules, saw only the first 1000 rows of "
+                f"{'this table' if n_part == 1 else 'these tables'}."
+            )
     if n_columns > 0:
         assert columns_df is not None
         report.extend(_descriptives_report(columns_df))
@@ -940,6 +1016,8 @@ def data_check(
         "qualtrics": dv["qualtrics"],
         "structure": all_files,
         "previews": file_previews,
+        # tables kept with their first rows only (max_previews_size, #733)
+        "previews_partial": previews_partial,
         "gated_repos": listing_gated,
         # repos refused for their number of files (max_files_per_repo), whose rows `structure` no
         # longer has: the later checks name them (#706)
@@ -1148,7 +1226,7 @@ def _classify(
     paths = h._col(all_files, "file_path")
     data_type = list(data_classify_files(names, paths, group=h._col(all_files, "repo_url")))
     _set(all_files, "data_type", data_type)
-    doc_role = list(_data_doc_role(names))
+    doc_role = list(_data_doc_role(names, data_type))
     _set(all_files, "doc_role", doc_role)
     ext = [h._file_ext(nm) for nm in names]
     fmt = data_format(ext)
@@ -1693,15 +1771,17 @@ def _file_columns(
     pid_fallback: Any,
     source_file: Any,
     sheet: Any = None,
+    blocks: list[list[int]] | None = None,
 ) -> pd.DataFrame:
     """The per-column rows of one table (a file, or one sheet of a spreadsheet): the
     ``data.frame(...)`` of step 4."""
+    from metacheck.datacheck._relations import _table_relations
     from metacheck.datacheck.checks import (
         _qualtrics_is_display_order,
         _qualtrics_tag_cols,
         data_check_is_qualtrics,
     )
-    from metacheck.datacheck.columns import _col_stats, _stats_frame
+    from metacheck.datacheck.columns import _col_stats, _plain_number, _stats_frame
 
     names = [str(c) for c in df.columns]
     p = len(names)
@@ -1725,8 +1805,17 @@ def _file_columns(
         x_for_stats = c.get("numeric_values")
         if x_for_stats is None and is_true(c.get("ambiguous")) and is_true(c.get("is_numeric")):
             x_for_stats = df.iloc[:, j]
-        stats.append(_col_stats(x_for_stats, df.iloc[:, j]))
+        # A number column with one or two distinct values has statistics too (the mean of a
+        # 0/1 column is the proportion of ones); an identifier has none, and its values are
+        # not copied.
+        identifier = c.get("role") == "identifier"
+        if x_for_stats is None and not identifier and _plain_number(df.iloc[:, j]):
+            x_for_stats = df.iloc[:, j]
+        stats.append(_col_stats(x_for_stats, df.iloc[:, j], counts=not identifier))
     stats_mat = _stats_frame(stats)
+    # what the columns say about each other: codes that pair with a text column, scores of
+    # item blocks, and the unit of the table
+    relations = _table_relations(df, cls, stats, blocks or [])
 
     rep_counts = df.attrs.get("utf8_repaired") or {}
     utf8_fixed = [int(rep_counts[nm]) if nm in rep_counts else 0 for nm in names]
@@ -1746,6 +1835,7 @@ def _file_columns(
     for field in ("role", "unit", "quality", "parse_note"):
         data[field] = _str_series(getf(field))
     data["ambiguous"] = pd.Series([is_true(c.get("ambiguous")) for c in cls], dtype="boolean")
+    data["free_text"] = pd.Series([is_true(c.get("free_text")) for c in cls], dtype="boolean")
     data["is_numeric"] = pd.Series(is_numeric, dtype="boolean")
     data["is_qualtrics"] = pd.Series([file_is_qualtrics] * p, dtype="boolean")
     data["qualtrics_display_order"] = pd.Series(qdo, dtype="boolean")
@@ -1755,15 +1845,25 @@ def _file_columns(
     # values need an R package ("Period, from the R package lubridate")
     s4 = df.attrs.get("s4_converted") or {}
     data["needs_package"] = _str_series([str(s4[nm]) if nm in s4 else "" for nm in names])
-    return pd.concat([pd.DataFrame(data), stats_mat], axis=1)
+    return pd.concat([pd.DataFrame(data), stats_mat, relations], axis=1)
+
+
+def _frame_mb(df: pd.DataFrame) -> float:
+    """A table's size in memory, in MB (R: ``object.size(df) / 1e6``)."""
+    try:
+        return float(df.memory_usage(deep=True).sum()) / 1e6
+    except Exception:
+        return 0.0
 
 
 def _extract(
     all_files: pd.DataFrame, paper: Any, model: Any, params: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
+    from metacheck.datacheck._relations import _col_shape_level
     from metacheck.datacheck.checks import (
         _bh_is_trial_level_file,
         _tabular_usable,
+        _text_holds_json,
         data_check_is_qualtrics,
         data_strip_qualtrics_header,
     )
@@ -1820,15 +1920,28 @@ def _extract(
             except Exception:
                 return False
 
-        is_trial = [hl and trial(loc) for hl, loc in zip(has_local, locs, strict=True)]
+        # A delimited-text file that holds JSON (a jsPsych result saved as .txt) is no
+        # table: it is neither screened nor read as one.
+        json_text = _text_holds_json(
+            [loc if hl else None for loc, hl in zip(locs, has_local, strict=True)]
+        )
+        is_json_text = [hl and js for hl, js in zip(has_local, json_text, strict=True)]
+        is_trial = [
+            hl and not js and trial(loc)
+            for hl, js, loc in zip(has_local, is_json_text, locs, strict=True)
+        ]
         trial_level_files = [nm for nm, t in zip(names, is_trial, strict=True) if t]
-        if any(is_trial):
+        # A trial-level file that data_read_head() can read gets the checks of any other
+        # data file (DC-3); the label "trial_level" is kept only for one that is not read
+        # as a table (an .iqdat), where the manifest said "raw".
+        if any(t and not tb for t, tb in zip(is_trial, is_tab, strict=True)):
             data_format = [
-                "trial_level" if t else f for f, t in zip(data_format, is_trial, strict=True)
+                "trial_level" if t and not tb else f
+                for f, t, tb in zip(data_format, is_trial, is_tab, strict=True)
             ]
             _set(all_files, "data_format", data_format)
-        data_rows = [i for i in range(n) if is_tab[i] and has_local[i] and not is_trial[i]]
-        n_tabular_all = sum(1 for t, tr in zip(is_tab, is_trial, strict=True) if t and not tr)
+        data_rows = [i for i in range(n) if is_tab[i] and has_local[i] and not is_json_text[i]]
+        n_tabular_all = sum(is_tab)
         n_no_local = sum(
             1
             for t, hl, lf in zip(is_tab, has_local, is_lfs, strict=True)
@@ -1844,6 +1957,11 @@ def _extract(
     rds_workspace_files: list[Any] = []
     non_tabular: dict[str, Any] = {}
     previews: dict[str, pd.DataFrame] = {}
+    # the size in memory of the tables kept so far, in MB, and the tables kept with their
+    # first rows only once they would exceed `max_previews_size` (#733)
+    max_previews_size = float(state.get("max_previews_size", 1000))
+    previews_mb = 0.0
+    previews_partial: list[dict[str, Any]] = []
     scale_blocks: dict[str, list[list[int]]] = {}
     columns_df: pd.DataFrame | None = None
     llm_col_updates = 0
@@ -1899,6 +2017,9 @@ def _extract(
                     return {"manifest": True}
                 if data_check_is_qualtrics(d):
                     d = data_strip_qualtrics_header(d)
+                # a table without rows has nothing to describe, and is not usable
+                if len(d) == 0:
+                    return {"manifest": False, "df": d, "cls": [], "usable": _tabular_usable([], d)}
                 cls_, blocks_ = _facets(d)
                 return {
                     "manifest": False,
@@ -1980,12 +2101,35 @@ def _extract(
             # with one name on two sheets stay apart.
             table_keys = [f"{skey} [{sh}]" for sh in table_sheets] if len(tables) > 1 else [skey]
             for tb, tkey in zip(tables, table_keys, strict=True):
-                previews[tkey] = tb["df"]
+                # Every table kept whole stayed in memory until the module ended, so a
+                # deposit of many large tables ran out of memory (#733). The columns are
+                # still described from the whole table.
+                d_full = tb["df"]
+                kept = d_full
+                df_mb = _frame_mb(d_full)
+                if previews_mb + df_mb > max_previews_size and len(d_full) > 1000:
+                    kept = d_full.head(1000)
+                    previews_partial.append(
+                        {
+                            # (R: f$paper_id %||% .pid(): an NA id stays NA)
+                            "paper_id": pid_fallback
+                            if "paper_id" not in f
+                            else (None if f["paper_id"] is None else str(f["paper_id"])),
+                            "source_file": tkey,
+                            "n_rows": len(d_full),
+                            "kept_rows": len(kept),
+                        }
+                    )
+                    df_mb = _frame_mb(kept)
+                previews_mb += df_mb
+                previews[tkey] = kept
                 scale_blocks[tkey] = tb["blocks"]
             per_file.append(
                 bind_rows(
                     [
-                        _file_columns(f, tb["df"], tb["cls"], pid_fallback, tkey, tsheet)
+                        _file_columns(
+                            f, tb["df"], tb["cls"], pid_fallback, tkey, tsheet, tb.get("blocks")
+                        )
                         for tb, tkey, tsheet in zip(tables, table_keys, table_sheets, strict=True)
                     ]
                 )
@@ -2018,7 +2162,12 @@ def _extract(
                 t == "data" and f == "tabular" for t, f in zip(data_type, data_format, strict=True)
             ]
             n_tabular_all = sum(is_tab)
-            n_no_local = sum(1 for t, hl in zip(is_tab, has_local, strict=True) if t and not hl)
+            # (not a Git LFS pointer, which has its own line in the summary)
+            n_no_local = sum(
+                1
+                for t, hl, lf in zip(is_tab, has_local, is_lfs, strict=True)
+                if t and not hl and not lf
+            )
 
         tier = state["concepts"]
         clf = None
@@ -2050,14 +2199,11 @@ def _extract(
                 ("numeric" if nm else "text") if r is None else r
                 for r, nm in zip(rep, isnum, strict=True)
             ]
-            lvl = [None if h._na(v) else v for v in columns_df["measurement_level"].tolist()]
-            lvl = [
-                "ratio" if lv is None and r == "numeric" else lv
-                for lv, r in zip(lvl, rep, strict=True)
-            ]
             columns_df["representation"] = _str_series(rep)
-            columns_df["measurement_level"] = _str_series(lvl)
-            columns_df = columns_df.drop(columns=["ambiguous", "is_numeric"])
+            # The shape of the values, and the level and role that follow from it: a level no
+            # rule decided is "unknown" (it was "ratio" for every number).
+            columns_df = _col_shape_level(columns_df)
+            columns_df = columns_df.drop(columns=["free_text", "ambiguous", "is_numeric"])
 
     # tabular_usable / non_tabular_reason
     _set(all_files, "tabular_usable", [True] * n, dtype="boolean")
@@ -2069,6 +2215,14 @@ def _extract(
         "all_files": all_files,
         "columns_df": columns_df,
         "previews": previews,
+        "previews_partial": pd.DataFrame(
+            {
+                "paper_id": _str_series([r["paper_id"] for r in previews_partial]),
+                "source_file": _str_series([r["source_file"] for r in previews_partial]),
+                "n_rows": pd.Series([r["n_rows"] for r in previews_partial], dtype="int64"),
+                "kept_rows": pd.Series([r["kept_rows"] for r in previews_partial], dtype="int64"),
+            }
+        ),
         "scale_blocks": scale_blocks,
         "n_tabular_all": n_tabular_all,
         "n_no_local": n_no_local,
@@ -2420,13 +2574,8 @@ def _summary_table(
 
     if af_pid is None:
         raise ValueError("object 'paper_id' not found")
-    is_tab = ex["is_tab"]
-    is_trial = ex["is_trial"]
-    if len(is_trial) != n:
-        raise ValueError(f"`.__is_tab` must be size {n} or 1, not {len(is_trial)}.")
-    k1, v1 = _summarise_by(
-        af_pid, [t and not tr for t, tr in zip(is_tab, is_trial, strict=True)], sum
-    )
+    # every tabular data file, a trial-level one too (it is checked like the others)
+    k1, v1 = _summarise_by(af_pid, list(ex["is_tab"]), sum)
     data_file_n = _frame_by("data_file_n", k1, v1)
     if n_columns > 0 and columns_df is not None:
         cpid = [None if h._na(v) else v for v in columns_df["paper_id"].tolist()]
@@ -2517,11 +2666,9 @@ def _validate(
         }
 
     labels = _label_lookup(labels_df)
-    utf8 = _utf8_lookup(columns_df)
-    needs = _needs_lookup(columns_df)
 
     # -- 2. per-column checks ------------------------------------------------------
-    findings, plot_specs = _column_findings(previews, labels, utf8, needs)
+    findings, plot_specs = _column_findings(previews, labels, columns_df)
 
     # -- 2a. demographics ------------------------------------------------------------
     demo_df = _demographics(previews, columns_df)
@@ -2688,6 +2835,9 @@ def _validate(
         [None if h._na(v) else v for v in column_n_dv["paper_id"].tolist()]
         + [None if h._na(v) else v for v in sp_files_by_paper["paper_id"].tolist()]
     )
+    if not ids:
+        # (R: %empty_or% .pid(columns_df), the run's first paper)
+        ids = [None if h._na(v) else v for v in list(paper_ids)[:1]]
     dv_summary = pd.DataFrame({"paper_id": _str_series(ids)})
     for y in (column_n_dv, flagged_by_paper, sp_files_by_paper, sp_flagged_by_paper):
         dv_summary = _left_join(dv_summary, y)
@@ -2778,48 +2928,49 @@ def _label_lookup(labels_df: Any) -> dict[tuple[Any, Any], Any]:
     return out
 
 
-def _utf8_lookup(columns_df: pd.DataFrame | None) -> dict[tuple[Any, Any], Any]:
-    """``utf8_repaired_of()``: (source_file, column_name) -> repaired-value count."""
-    if columns_df is None or not all(
-        c in columns_df.columns for c in ("source_file", "column_name", "utf8_repaired")
-    ):
-        return {}
-    out: dict[tuple[Any, Any], Any] = {}
-    for s, c, n in zip(
-        h._col(columns_df, "source_file") or [],
-        h._col(columns_df, "column_name") or [],
-        h._col(columns_df, "utf8_repaired") or [],
-        strict=True,
-    ):
-        if (s, c) not in out:
-            out[(s, c)] = 0 if n is None else n
-    return out
+def _cols_of_table(
+    columns_df: pd.DataFrame | None, fields: tuple[str, ...]
+) -> Callable[[Any, list[str]], list[dict[str, Any]] | None]:
+    """``cols_of_table()``: the rows of ``columns_df`` that describe the columns of one table,
+    in the order of that table's columns, as dicts of *fields*.
 
+    They are looked up once for a table and then used by position, so that two columns with
+    one name each get their own row (by name, the second column got the row of the first);
+    when the rows are not one per column in the same order, each column gets the first row of
+    its name. ``None`` without a column table.
+    """
+    by_file: dict[Any, list[dict[str, Any]]] = {}
+    if columns_df is not None and all(
+        c in columns_df.columns for c in ("source_file", "column_name")
+    ):
+        cols = {f: h._col(columns_df, f) or [None] * len(columns_df) for f in fields}
+        for i, (s, c) in enumerate(
+            zip(
+                h._col(columns_df, "source_file") or [],
+                h._col(columns_df, "column_name") or [],
+                strict=True,
+            )
+        ):
+            by_file.setdefault(s, []).append({"column_name": c, **{f: cols[f][i] for f in fields}})
 
-def _needs_lookup(columns_df: pd.DataFrame | None) -> dict[tuple[Any, Any], str]:
-    """``needs_package_of()``: (source_file, column_name) -> the value type and R package a
-    column needs to be read ("" when it needs none, or the run has no such column)."""
-    if columns_df is None or not all(
-        c in columns_df.columns for c in ("source_file", "column_name", "needs_package")
-    ):
-        return {}
-    out: dict[tuple[Any, Any], str] = {}
-    for s, c, n in zip(
-        h._col(columns_df, "source_file") or [],
-        h._col(columns_df, "column_name") or [],
-        h._col(columns_df, "needs_package") or [],
-        strict=True,
-    ):
-        if (s, c) not in out:
-            out[(s, c)] = "" if n is None else str(n)
-    return out
+    def of(file: Any, names: list[str]) -> list[dict[str, Any]] | None:
+        if columns_df is None:
+            return None
+        rows = by_file.get(file, [])
+        if [r["column_name"] for r in rows] == names:
+            return rows
+        first: dict[Any, dict[str, Any]] = {}
+        for r in rows:
+            first.setdefault(r["column_name"], r)
+        return [first.get(nm, {}) for nm in names]
+
+    return of
 
 
 def _column_findings(
     previews: dict[str, pd.DataFrame],
     labels: dict[tuple[Any, Any], Any],
-    utf8: dict[tuple[Any, Any], Any],
-    needs: dict[tuple[Any, Any], str] | None = None,
+    columns_df: pd.DataFrame | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     from metacheck.datacheck.checks import (
         data_check_case_issues,
@@ -2837,15 +2988,19 @@ def _column_findings(
 
     findings: list[dict[str, Any]] = []
     plot_specs: list[dict[str, Any]] = []
+    cols_of_table = _cols_of_table(columns_df, ("needs_package", "utf8_repaired"))
     for file, df in previews.items():
         if df is None or df.shape[1] == 0:
             continue
         names = [str(c) for c in df.columns]
-        first = _first_positions(names)
         coll = data_check_colname_collisions(names)
-        for col in names:
-            x = df.iloc[:, first[col]]  # df[[col]]: the first column of that name
+        file_cols = cols_of_table(file, names)
+        # by position: df[[name]] is the first column of that name, so the second of two
+        # columns with one name was never checked
+        for j, col in enumerate(names):
+            x = df.iloc[:, j]
             lbl = labels.get((file, col))
+            fc = file_cols[j] if file_cols is not None else {}
             finds: dict[str, str] = {}
             numeric = _is_numeric_vec(x)
             if numeric:
@@ -2888,16 +3043,16 @@ def _column_findings(
             # Values that need an R package to be read: anyone without that package cannot
             # use the file, so it is a reproducibility problem
             # (Lakens/tue_datamanager_check#4, item 8a).
-            pkg_need = (needs or {}).get((file, col), "")
-            if pkg_need != "":
+            pkg_need = fc.get("needs_package")
+            if pkg_need is not None and not h._na(pkg_need) and str(pkg_need) != "":
                 finds["Needs an R package"] = (
                     f"This column holds values of type {pkg_need}, so the file cannot be read "
                     "without that package. metacheck read the plain stored numbers to "
                     "continue. Share the data in an open format such as CSV, with this column "
                     "as plain numbers or text."
                 )
-            n_enc = utf8.get((file, col), 0)
-            if n_enc is not None and n_enc > 0:
+            n_enc = fc.get("utf8_repaired")
+            if n_enc is not None and not h._na(n_enc) and n_enc > 0:
                 n_enc = int(n_enc)
                 finds["Mixed encoding"] = (
                     f"{n_enc:d} value{plural(n_enc)} {'is' if n_enc == 1 else 'are'} not valid "
@@ -2936,14 +3091,6 @@ def _column_findings(
     return findings, plot_specs
 
 
-def _first_positions(names: list[str]) -> dict[str, int]:
-    """Each name's first column position (R's ``df[[name]]`` with duplicated names)."""
-    out: dict[str, int] = {}
-    for j, nm in enumerate(names):
-        out.setdefault(nm, j)
-    return out
-
-
 def _findings_df(findings: list[dict[str, Any]]) -> pd.DataFrame:
     cols = ("source_file", "column", "label", "check", "detail")
     return pd.DataFrame({c: pd.Series([f.get(c) for f in findings], dtype="string") for c in cols})
@@ -2957,29 +3104,19 @@ def _demographics(
     tagged = columns_df is not None and all(
         c in columns_df.columns for c in ("source_file", "column_name", "concept")
     )
-    concept_of: dict[tuple[Any, Any], Any] = {}
-    if tagged:
-        assert columns_df is not None
-        for s, c, v in zip(
-            h._col(columns_df, "source_file") or [],
-            h._col(columns_df, "column_name") or [],
-            h._col(columns_df, "concept") or [],
-            strict=True,
-        ):
-            if (s, c) not in concept_of:
-                concept_of[(s, c)] = v
+    cols_of_table = _cols_of_table(columns_df if tagged else None, ("concept",))
     rows = []
     for file, df in previews.items():
         if df is None or df.shape[1] == 0:
             continue
         names = [str(c) for c in df.columns]
-        first = _first_positions(names)
-        for col in names:
-            if tagged:
-                v = concept_of.get((file, col))
-                kind = None if v is None or v == "" else v
+        file_cols = cols_of_table(file, names)
+        for j, col in enumerate(names):
+            if file_cols is not None:
+                v = file_cols[j].get("concept")
+                kind = None if v is None or h._na(v) or v == "" else v
             else:
-                kind = data_check_demographic(col, df.iloc[:, first[col]])
+                kind = data_check_demographic(col, df.iloc[:, j])
             if kind is not None and kind not in ("age", "gender", "race"):
                 kind = None
             if kind is not None:
@@ -3111,7 +3248,7 @@ def _careless(
                 "scale_range": _str_series([]),
             }
         )
-    careless_df = h.dv_careless_by_respondent(block_df, previews, columns_df)
+    careless_df = h.dv_careless_by_respondent(block_df)
 
     report: list[Any] = []
     if len(careless_df) > 0:

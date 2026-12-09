@@ -70,6 +70,12 @@ def write_read(xml_path: str) -> Any:
     return pc.read(f)
 
 
+def legacy_roundtrip(xml_path: str) -> Any:
+    """``read(paper_write(grobid_to_bibr(xml_path, NULL), NULL, <dir>))``: the paper object."""
+    p = pc.grobid_to_bibr(str(_path(xml_path)), None, schema_version="12.0")
+    return pc.read(pc.paper_write(p, None, _tempdir(), schema_version=None))  # type: ignore[arg-type]
+
+
 def paper_tables(xml_paths: Sequence[str], tables: Sequence[str]) -> dict[str, Any]:
     """``paper_table()`` of each of *tables* over the 12.0 conversions of *xml_paths*."""
     papers = pc.grobid_to_bibr(paths(xml_paths), None, schema_version="12.0")

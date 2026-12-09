@@ -39,9 +39,15 @@
 ".utf8_repair_df" = "metacheck.datacheck.files:_utf8_repair_df"
 "data_read_head" = "metacheck.datacheck.files:data_read_head"
 ".plain_s4_columns" = "metacheck.datacheck._files_rdata:_plain_s4_columns"
+# .plain_column() works on R objects; the Python reader applies it to the attributes it keeps
+# per column (D150), and .plain_table() is r_frame_to_pandas(plain=True)
+".plain_column" = "metacheck.datacheck._files_rdata:_plain_column_attrs"
+".plain_table" = "metacheck.datacheck._files_rdata:r_frame_to_pandas"
 ".read_rdata_isolated" = "metacheck.datacheck.files:_read_rdata_isolated"
 "rscript_path" = "metacheck.datacheck.files:rscript_path"
 ".detect_likert_scale" = "metacheck.datacheck.files:_detect_likert_scale"
+# metacheck 0.5.2.26 (3b373fb)
+".read_sheet_head" = "metacheck.datacheck._files_readers:read_sheet_head"
 
 # constants (R objects that are not functions)
 # metacheck 0.4.3.7 (4a61888)

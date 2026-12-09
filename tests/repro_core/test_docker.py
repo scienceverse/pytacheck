@@ -324,7 +324,8 @@ def test_install_deps_docker_partial_results(
     assert out["installed"].tolist() == [True, False, False]
     assert out["message"].tolist()[2] == "docker install timed out after 5s"
     assert out["via_archive"].tolist() == [False, False, False]
-    assert _na(out["category"]) == [None, "transitive_dependency_missing", "network"]
+    # our own time limit says nothing about the network (R: "other")
+    assert _na(out["category"]) == [None, "transitive_dependency_missing", "other"]
     assert seen["stopped"].startswith("repro_repro_")
     assert seen["script"].startswith('.repro_docker_pkgs <- c("a", "b", "c")\n')
     args = seen["args"]
@@ -1098,7 +1099,8 @@ def test_install_deps_py_docker_driver_pins_failures_and_messages(
     assert out["installed"].tolist() == [True, False, True, False]
     assert out["message"].tolist() == [
         "",
-        'ERROR: No matching distribution for "tqdm"other',
+        # line ends become spaces (metacheck 0.5, P2-6)
+        'ERROR: No matching distribution for "tqdm" other ',
         "",
         "docker install failed (status 1): pip says\nno",
     ]

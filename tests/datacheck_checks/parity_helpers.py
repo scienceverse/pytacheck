@@ -14,7 +14,10 @@ from metacheck.datacheck import checks as C
 def detect_header_row(rows: Any, max_scan: int = 4) -> dict[str, Any]:
     """``.detect_header_row()`` with R's 1-based ``header_row``."""
     det = C._detect_header_row(rows, max_scan=max_scan)
-    return {**det, "header_row": det["header_row"] + 1}
+    out = {**det, "header_row": det["header_row"] + 1}
+    if "data_row" in det:
+        out["data_row"] = det["data_row"] + 1
+    return out
 
 
 def detect_scale_blocks(df: Any, min_items: int = C._SCALE_MIN_ITEMS) -> list[list[int]]:

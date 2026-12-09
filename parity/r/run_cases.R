@@ -250,10 +250,25 @@ unwritten <- 0
 #   results the same way) and R's session temporary directory "<tempdir>";
 # * the random names tempfile() gives ("file1a2b3c4d5e") are "<tempfile>",
 #   wherever they appear (a paper converted from a temporary file is named
-#   after it);
+#   after it). A name is known from a "<tempdir>/" path in the result or from
+#   tempfile() itself, which records every name it gives while a case runs:
+#   metacheck 0.5.2.26's convert_grobid() names the paper after the base name of
+#   its temporary TEI file, with no directory before it;
 # * a date-time stamp from while the case ran (a conversion's completed_at, a
 #   listing's retrieved) is "<now>".
 .pc_tempfile_name <- "^[A-Za-z_.-]*[0-9a-f]{8,}$"
+# tempfile() writes the process id and a random number in hex after the prefix
+# ("rv_" + "7" + "c0a16"). R in a container has a one-digit pid, so a small
+# random number leaves fewer than 8 hex digits: the names of this session are
+# also known by its pid followed by at least 3 more hex digits (names made by
+# another R process still need 8).
+.pc_tempfile_pid <- paste0("^[A-Za-z_.-]*", sprintf("%x", Sys.getpid()), "[0-9a-f]{3,}$")
+.pc_tempfiles <- new.env()
+.pc_tempfiles$names <- character(0)
+invisible(suppressMessages(trace(
+  "tempfile", where = baseenv(), print = FALSE,
+  exit = quote(.pc_tempfiles$names <- c(.pc_tempfiles$names, returnValue()))
+)))
 .pc_stamp <- "[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?"
 
 portable_json <- function(json, started, finished) {
@@ -270,10 +285,10 @@ portable_json <- function(json, started, finished) {
     json <- gsub(subs[[i]], names(subs)[[i]], json, fixed = TRUE)
   }
   entries <- regmatches(json, gregexpr("<tempdir>/[^/\"'\\\\[:space:]]+", json))[[1]]
-  entries <- unique(sub("^<tempdir>/", "", entries))
+  entries <- unique(c(sub("^<tempdir>/", "", entries), basename(.pc_tempfiles$names)))
   for (name in entries) {
     stem <- tools::file_path_sans_ext(name)
-    if (!grepl(.pc_tempfile_name, stem)) next
+    if (!grepl(.pc_tempfile_name, stem) && !grepl(.pc_tempfile_pid, stem)) next
     json <- gsub(stem, "<tempfile>", json, fixed = TRUE)
   }
   stamps <- unique(regmatches(json, gregexpr(.pc_stamp, json))[[1]])
@@ -317,6 +332,7 @@ for (f in files) {
     if (!is.null(only) && !(case$id %in% only)) next
     if (isTRUE(case$skip_r)) next
     total <- total + 1
+    .pc_tempfiles$names <- character(0)
     started <- Sys.time()
     res <- run_case(case)
     finished <- Sys.time()

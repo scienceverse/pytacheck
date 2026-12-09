@@ -1,0 +1,15 @@
+{
+  "id": "repro_recorded_report.sync05_no_build_shared",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "#### Recorded package versions",
+      "The repository records package versions in an `renv.lock` file. Of the 3 packages the scripts load and the repository lists, 0 were installed at the recorded version, 2 got another version, and 1 could not be installed. A script that uses a package with another version is not an exact reproduction. The scripts also load c, which is not listed and got the current version. The R version is not changed: this run uses the R version of the Docker image, while the repository records R 4.3.1, so an old package may not install, or may give other results than it gave the authors. Packages that the installed packages depend on are not at their recorded versions, which can also change results. Packages that come with R keep R's own version: Matrix. Bioconductor versions follow the R version, so these get their current version: d."
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

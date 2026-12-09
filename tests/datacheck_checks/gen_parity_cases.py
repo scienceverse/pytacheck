@@ -997,6 +997,14 @@ def formats() -> None:
     add(".bh_is_trial_level_file.missing", ".bh_is_trial_level_file", {"path": fpath("nope.csv")})
     add(".bh_is_trial_level_file.directory", ".bh_is_trial_level_file", {"path": {"$file": DATA}})
     add(".eprime_is_export.missing", ".eprime_is_export", {"path": fpath("nope.txt")})
+    # metacheck 0.5.2: JSON records saved as text are not read as a table
+    fdata = "tests/datacheck_files/data"
+    add(".text_holds_json.mixed", ".text_holds_json", {"paths": chr_(
+        f"{fdata}/json_records.csv", f"{fdata}/json_object.txt", f"{DATA}/plain.csv",
+        f"{DATA}/jspsych.csv", f"{fdata}/utf16le_nobom.txt", f"{fdata}/nope.json.csv",
+        f"{DATA}/eprime_utf16.txt",
+    )})  # fmt: skip
+    add(".text_holds_json.empty", ".text_holds_json", {"paths": ex("character(0)", "[]")})
 
     for name in ("qualtrics.csv", "offset_header.csv", "blank_top_header.csv", "psychopy.csv"):
         add(f"data_read_head.{name}", "data_read_head", {"path": fpath(name), "n_rows": float("inf")},

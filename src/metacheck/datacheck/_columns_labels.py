@@ -309,7 +309,7 @@ _MISSING_COL_RE = (
 _VALUE_LABEL_COL_RE = (
     "^(value labels?|values?|coding|categor(y|ies)|"
     "response options?|response codes?|levels?|value meanings?|"
-    "valid values|value codes?|scoring|answers|"
+    "valid values|value codes?|answers|"
     "variable levels|allowe?d values|allowable values|"
     "possible values|permitted values)$"
 )
@@ -906,7 +906,8 @@ def _extract_structured_codebook(
         return None
     var_all = _chr_vec(_col(df, cols["var_col"]))
     lab_all = _chr_vec(_col(df, cols["lab_col"]))
-    sel = [i for i, v in enumerate(var_all) if _nzchar(trimws(v))]
+    # (a blank cell read from a spreadsheet is NA: no variable named NA)
+    sel = [i for i, v in enumerate(var_all) if v is not None and _nzchar(trimws(v))]
     if not sel:
         return None
     name_key = [trimws(var_all[i]) for i in sel]

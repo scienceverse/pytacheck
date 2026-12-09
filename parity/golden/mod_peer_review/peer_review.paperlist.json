@@ -1,0 +1,368 @@
+{
+  "id": "peer_review.paperlist",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "review_text",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "peer_review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Peer Review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 6,
+        "names": [
+          "paper_id",
+          "review_id",
+          "review_type",
+          "stage",
+          "round",
+          "date",
+          "reviewer",
+          "title",
+          "doi",
+          "where",
+          "source",
+          "has_text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases",
+              "jats_cases",
+              "wiley_cases",
+              "europepmc_cases",
+              "europepmc_cases",
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              1,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "referee_report",
+              "author_response",
+              "history",
+              "author_response",
+              "editor_report",
+              "decision_letter"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pre-publication",
+              "pre-publication",
+              "pre-publication",
+              "pre-publication",
+              "pre-publication",
+              "pre-publication"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "2023-01-13",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Rita Reviewer",
+              null,
+              null,
+              null,
+              "Eddie Editorson",
+              "Eddie Editorson; Rita Reviewer"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Review 1",
+              "Author response",
+              null,
+              "Author response",
+              "Editor's evaluation",
+              "Decision letter"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1234/jtc.2026.001.r001",
+              null,
+              null,
+              "10.7554/elife.00001.sa2",
+              "10.7554/elife.00001.sa0",
+              "10.7554/elife.00001.sa1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.1234/jtc.2026.001.r001",
+              "in the article's XML",
+              "https://publons.com/publon/10.1111/tst.10101",
+              "https://doi.org/10.7554/elife.00001.sa2",
+              "https://doi.org/10.7554/elife.00001.sa0",
+              "https://doi.org/10.7554/elife.00001.sa1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "xml",
+              "xml",
+              "xml",
+              "xml",
+              "xml",
+              "xml"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "3 of 3 papers have public peer review."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "3 of 3 papers have public peer review."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "peer_review_open",
+          "review_n",
+          "review_text_n",
+          "peer_review_where",
+          "pubpeer_comments",
+          "pubpeer_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases",
+              "wiley_cases",
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              1,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              0,
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.1234/jtc.2026.001.r001; in the article's XML",
+              "https://publons.com/publon/10.1111/tst.10101",
+              "https://doi.org/10.7554/elife.00001.sa2; https://doi.org/10.7554/elife.00001.sa0; https://doi.org/10.7554/elife.00001.sa1"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 6,
+        "names": [
+          "paper_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases",
+              "jats_cases",
+              "jats_cases",
+              "europepmc_cases",
+              "europepmc_cases",
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              2,
+              2,
+              3,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The reviewer liked it.",
+              "We thank the reviewer.",
+              "We changed the analysis.",
+              "This study shows something.",
+              "Thank you for submitting your article.",
+              "We changed the analysis."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "peer_review_open",
+          "review_n",
+          "review_text_n"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

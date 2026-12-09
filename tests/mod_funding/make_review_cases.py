@@ -58,7 +58,12 @@ def expr_case(id_: str, r: str, py: str, **extra: Any) -> None:
 
 
 def module_case(id_: str, module: str, paper: Any, **extra: Any) -> None:
-    CASES.append({"id": id_, "module": module, "args": {"paper": paper}, **extra})
+    # metacheck 0.5 folded funding_check_oi into funding_check(overinclusive = TRUE); the
+    # funding_check_oi.* cases keep their ids
+    args: dict[str, Any] = {"paper": paper}
+    if module == "funding_check_oi":
+        module, args = "funding_check", {"overinclusive": True, "paper": paper}
+    CASES.append({"id": id_, "module": module, "args": args, **extra})
 
 
 # ---------------------------------------------------------------------------

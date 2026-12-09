@@ -1,0 +1,349 @@
+{
+  "id": "stat_p_exact.review.m11_sentence",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "stat_p_exact"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Exact P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 7,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name",
+          "expanded",
+          "imprecise",
+          "not_a_test",
+          "zero",
+          "impossible"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p ≤ .001",
+              "p ≈ .04",
+              "p ≤ .05",
+              "p ≤ .001",
+              "p <= .001",
+              "p =< .05",
+              "p = -.13"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              2,
+              3,
+              4,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "OK p-value example; p ≤ .001",
+              "OK p-value example; p <= .001",
+              "Bad, p =< .05",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Test",
+              "Test",
+              "Test",
+              "Test",
+              "Test",
+              "Test",
+              "Test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<",
+              "≈",
+              "<",
+              "<",
+              "<",
+              "<",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.001,
+              0.04,
+              0.05,
+              0.001,
+              0.001,
+              0.05,
+              -0.13
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "OK p-value example; p ≤ .001",
+              "OK p-value example; p <= .001",
+              "Bad, p =< .05",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05)."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "*P* values lie between 0 and 1, so a negative *p* value or one above 1 cannot be right. Often the value of the test statistic before it, or its minus sign, was copied into the *p* value. Check the analysis output and report the *p* value it gives.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"P-Value\" = \"p = -.13\", Text = \"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.1, 0.9), 2, FALSE)\n```\n",
+          "Reporting *p* values imprecisely (e.g., *p* < .05) reduces transparency, reproducibility, and re-use (e.g., in *p* value meta-analyses). Best practice is to report exact p-values with three decimal places (e.g., *p* = .032) unless *p* values are smaller than 0.001, in which case you can use *p* < .001.",
+          "This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (e.g., \"decreased at the *p* < .05 significance threshold\").",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"P-Value\" = c(\"p ≈ .04\", \"p ≤ .05\", \"p =< .05\"\n), Text = c(\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\", \n\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\", \n\"Bad, p =< .05\")), row.names = c(NA, -3L), class = c(\"tbl_df\", \n\"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.1, 0.9), 2, FALSE)\n```\n",
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nThe APA manual states: Report exact *p* values (e.g., *p* = .031) to two or three decimal places. However, report *p* values less than .001 as *p* < .001. However, 2 decimals is too imprecise for many use-cases (e.g., a *p* value meta-analysis), so report *p* values with three digits.\n\nAmerican Psychological Association (2020). <em>Publication manual of the American Psychological Association<\/em>, 7 edition. American Psychological Association.\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "red"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 impossible *p* value and 3 imprecise *p* values out of 7 detected *p* values."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "n_imprecise",
+          "n_zero",
+          "n_impossible"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

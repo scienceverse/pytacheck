@@ -124,29 +124,25 @@ def test_expand_zip_and_tar_follow_r(tmp_path: Path) -> None:
             out = (_expand_zip if name.endswith(".zip") else _expand_tar)(str(f), row)
         paths = out["file_path"].tolist()
         if name == "hostile.tar.gz":
-            # GNU tar skips "../" members and strips a leading "/"
+            # GNU tar skips "../" members and strips a leading "/"; "\\" separates folders on
+            # every system (#752: the file is written where every system can write it)
             assert paths == [
                 "hostile.tar.gz/a/b.csv",
                 "hostile.tar.gz/abs.csv",
                 "hostile.tar.gz/last.csv",
                 "hostile.tar.gz/ok/data.csv",
-                # on Windows "\\" separates folders
-                "hostile.tar.gz/sub/win.csv" if os.name == "nt" else "hostile.tar.gz/sub\\win.csv",
+                "hostile.tar.gz/sub/win.csv",
             ]
         else:
-            # a path from the root or a drive letter, or with a ".." folder, is never unpacked:
-            # it is named in `unpack_failed` instead (metacheck #680)
-            assert not any("drive.csv" in p or "evil" in p or "abs.csv" in p for p in paths)
+            # a drive letter or a ".." folder is never unpacked: it is named in `unpack_failed`
+            # instead (metacheck #680); a path from the root is unpacked inside the folder (#756)
+            assert not any("drive.csv" in p or "evil" in p for p in paths)
+            assert "climb.zip//abs.csv" in paths
             failed = out.attrs["unpack_failed"]
             assert "C:/drive.csv" in failed["file_name"].tolist()
-            # (Windows cannot make a folder named "....", so such members are not written there)
-            expected = {"its path leads outside the folder"}
-            if os.name == "nt":
-                expected.add("the file could not be written to disk")
-            assert set(failed["reason"]) == expected
-            assert (
-                "climb.zip/sub/win.csv" if os.name == "nt" else "climb.zip/sub\\win.csv"
-            ) in paths
+            # (a folder named "...." is written as "_", which every system can make, #752)
+            assert set(failed["reason"]) == {"its path leads outside the folder"}
+            assert "climb.zip/sub/win.csv" in paths
 
 
 # -- httr2's error messages -----------------------------------------------------

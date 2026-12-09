@@ -17,8 +17,6 @@ from metacheck.io.bibr_convert import (
     BibrRequestError,
     _bibr_isalive,
     _bibr_save_result,
-    _coerce_bib_authors,
-    _parse_author_string,
     convert_bibr,
     format_bib_authors,
 )
@@ -1339,28 +1337,3 @@ def test_format_bib_authors() -> None:
         "DeBruine, L; Lakens, D",
         "Werner, J",
     ]
-
-
-def test_parse_author_string() -> None:
-    obs = _parse_author_string("Eagly, Alice H.; Wood, Wendy")
-    assert obs.to_dict("list") == {"given": ["Alice H.", "Wendy"], "family": ["Eagly", "Wood"]}
-    obs = _parse_author_string("Smith, John, and Jane Doe")
-    assert obs.to_dict("list") == {"given": ["John", "Jane"], "family": ["Smith", "Doe"]}
-    assert len(_parse_author_string(None)) == 0
-    assert len(_parse_author_string("  ")) == 0
-
-
-def test_coerce_bib_authors() -> None:
-    assert _coerce_bib_authors(None) is None
-    out = _coerce_bib_authors(
-        [
-            "Eagly, Alice H.",
-            None,
-            pd.DataFrame({"family": ["Doe"], "given": ["Jane"], "orcid": ["x"]}),
-            ["a", "b"],
-        ]
-    )
-    assert [len(x) for x in out] == [1, 0, 1, 0]
-    assert list(out[2].columns) == ["given", "family"]
-    # a zero-column data frame (jsonlite's simplified empty arrays) gives empty tables
-    assert [len(x) for x in _coerce_bib_authors(pd.DataFrame(index=range(2)))] == [0, 0]

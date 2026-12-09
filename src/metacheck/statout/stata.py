@@ -21,10 +21,10 @@ from metacheck.statout.spv import (
     _as_integer,
     _file_path,
     _file_path_sans_ext,
+    _html_escape,
     _html_page,
     _make_unique,
     _read_utf8_lines,
-    _spv_html_escape,
     _spv_table_html,
     _write_lines,
 )
@@ -178,10 +178,9 @@ def _smcl_command_chunks(rendered: Sequence[str]) -> list[dict[str, Any]]:
     """Port of R/stata.R::.smcl_command_chunks(): ``{"command", "output"}`` per command.
 
     A chunk's command is its ``". "`` line and the echo lines right after it
-    (``"> "`` continuations, numbered loop lines). R counts the echo-looking
-    lines anywhere in the chunk, so output rows such as ``list``'s
-    ``"  1. | ... |"`` were taken as command text and dropped from the output
-    (as ``.r_echo_chunks()`` does for R output, UPSTREAM_ISSUES U140).
+    (``"> "`` continuations, numbered loop lines): a row of ``list`` output
+    (``"  1. | ... |"``) looks like a numbered command line, and was taken as part
+    of the command before metacheck S-9 (UPSTREAM_ISSUES U140).
     """
     rendered = list(rendered)
     is_echo = grepl(_ECHO_RE, rendered)
@@ -368,6 +367,10 @@ def _one_row_frame(stat: list[str], val: list[str]) -> pd.DataFrame:
     return df
 
 
+_THOUSANDS_COMMA = re.compile(r"(?<=[0-9]),(?=[0-9]{3}(?![0-9]))")
+_PROB_GT = re.compile(r"Prob\s*>\s*(F|chi2|\|?[tz]\|?)")
+
+
 def _stata_output_oneline(
     lines: Sequence[str],
     source_label: str | None = None,  # noqa: ARG001 - kept for R's signature
@@ -376,6 +379,10 @@ def _stata_output_oneline(
     pattern = _stat_pattern()
     results = []
     for ln in lines:
+        # "Number of obs = 1,234" was read as 1: a comma between digit groups of three is
+        # removed. "Prob > F = 0.0000" was stored under the name F (metacheck S-9).
+        ln = _THOUSANDS_COMMA.sub("", ln)
+        ln = _PROB_GT.sub("p", ln)
         fr = regextract_all(pattern, ln, perl=True)
         if not fr:
             continue
@@ -469,7 +476,7 @@ def export_stata_smcl_html(
         for k, tb in enumerate(tables):
             heading = ""
             if k == 0 or tb["analysis"] != last_cmd:
-                heading = f"<h3><code>{_spv_html_escape(tb['analysis'])}</code></h3>"
+                heading = f"<h3><code>{_html_escape(tb['analysis'])}</code></h3>"
                 last_cmd = tb["analysis"]
             sections.append(heading + _spv_table_html(tb["data"]))
         body = "\n".join(sections)

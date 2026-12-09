@@ -10,7 +10,6 @@ against the sizes and MD5 checksums Zenodo publishes. Uploading lives in
 from __future__ import annotations
 
 import contextlib
-import hashlib
 import math
 import os
 import shutil
@@ -22,6 +21,7 @@ import pandas as pd
 
 from metacheck._values import field, field_or_value, is_missing
 from metacheck.archives import _repo_tables as _tables
+from metacheck.archives import download as _download
 from metacheck.archives._atomic import atomic_write
 from metacheck.archives._memo import session_memo
 
@@ -82,11 +82,6 @@ INVENIO_HOSTS: tuple[str, ...] = tuple(
 def _invenio_hosts() -> list[str]:
     """Port of R/archive-zenodo.R::.invenio_hosts(): the known Invenio installations."""
     return list(INVENIO_HOSTS)
-
-
-def _invenio_host_regex() -> str:
-    """Port of R/archive-zenodo.R::.invenio_host_regex(): any known host, as a regex."""
-    return "|".join(h.replace(".", r"\.") for h in INVENIO_HOSTS)
 
 
 def invenio_links(paper: Any) -> pd.DataFrame:
@@ -597,9 +592,8 @@ def _zenodo_info(zenodo_id: Any, pb: Any = None, resp: Any = _UNSET) -> pd.DataF
 
         if resp is _UNSET:
             resp = http.batch_query([_record_url(shown)], msg=None)[0]
-        if resp is None:
-            raise TypeError("`resp` must be an HTTP response object, not `NULL`.")
-        if resp.status_code != 200:
+        # a connection failure comes back from batch_query() as None (metacheck 0.5: U33)
+        if resp is None or resp.status_code != 200:
             warnings.warn(f"{''.join(shown_ids)} could not be found", stacklevel=2)
             return unread("unfound")
         try:
@@ -898,7 +892,7 @@ def _zenodo_download_one(
                 if unzippable[i]:
                     _tick(pb, f"Reading zip contents of {_na(keys[i])}")
                     try:
-                        got = _zenodo_zip_members(
+                        got = _download._archive_zip_members(
                             selfs[i],
                             dest=target,
                             keep_types=unzip_types,
@@ -963,7 +957,7 @@ def _zenodo_download_one(
 
     # --- check what actually reached the disk ----
     if target != "":
-        files = cast("pd.DataFrame", _zenodo_verify_downloads(files, target))
+        files = cast("pd.DataFrame", _download._archive_verify_downloads(files, target))
     else:
         files = files.assign(
             size_on_disk=pd.Series([math.nan] * len(files), dtype="float64"),
@@ -1089,138 +1083,3 @@ def _download_file(url: str, path: str) -> bool:
     except Exception:
         return False
     return resp is not None and resp.status_code == 200
-
-
-def _zenodo_zip_members(
-    url: str,
-    dest: str,
-    keep_types: Any = ("data", "documentation"),
-    max_file_size: float | None = 100,
-    size: Any = None,
-) -> pd.DataFrame | None:
-    """Port of R/archive-zenodo.R::.zenodo_zip_members(): pull chosen members out of a zip.
-
-    Reads the zip's central directory with byte-range requests, keeps the
-    members whose category (as
-    :func:`~metacheck.datacheck.files.data_classify_files` names it) is in
-    *keep_types* and whose size is known and at most *max_file_size* MB, and
-    fetches only those into *dest*. Returns one row per member (``name``,
-    ``path``, ``size``, ``ok``), a zero-row table when nothing is wanted, or
-    ``None`` when the archive cannot be listed (the caller then downloads it
-    whole). *size*, the zip's size as the record lists it, saves the peek a
-    ``HEAD`` request.
-    """
-    from metacheck.archives.github import _as_list, _r_basename
-    from metacheck.archives.zip_peek import (  # type: ignore[import-not-found]
-        _zip_fetch_members,
-        zip_peek,
-    )
-    from metacheck.datacheck.files import data_classify_files
-
-    try:
-        listing = zip_peek(url, size=size)
-    except Exception:
-        listing = None
-    if listing is None or len(listing) == 0:
-        return None
-
-    names = listing["name"].tolist()
-    types = data_classify_files([_r_basename(str(nm)) for nm in names])
-    wanted = set(_as_list(keep_types))
-    keep = [t in wanted for t in types]
-    if _limit(max_file_size):
-        assert max_file_size is not None
-        sizes = listing["size"].tolist()
-        keep = [
-            k and not is_missing(s) and s <= max_file_size * _MB
-            for k, s in zip(keep, sizes, strict=True)
-        ]
-    if not any(keep):
-        return listing.iloc[0:0][["name", "size"]]
-    return _zip_fetch_members(  # type: ignore[no-any-return]
-        url, names=[nm for nm, k in zip(names, keep, strict=True) if k], dest=dest
-    )
-
-
-def _md5sum(path: str) -> str | None:
-    """``tools::md5sum()`` of one file."""
-    h = hashlib.md5(usedforsecurity=False)
-    try:
-        with open(path, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                h.update(chunk)
-    except OSError:
-        return None
-    return h.hexdigest()
-
-
-def _zenodo_verify_downloads(files: pd.DataFrame | None, download_to: str) -> pd.DataFrame | None:
-    """Port of R/archive-zenodo.R::.zenodo_verify_downloads(): check files on disk.
-
-    A file counts as downloaded only if it is present at ``download_to/path``,
-    has the size Zenodo reported, and (when Zenodo published an
-    ``md5:<32 hex>`` checksum) matches it. Adds ``size_on_disk`` and
-    ``checksum_ok``. Rows whose zip members were extracted (``extracted``
-    set) keep ``downloaded = TRUE``: the members were CRC-checked instead.
-    """
-    from metacheck._r import grepl, sub
-
-    if files is None or len(files) == 0:
-        return files
-    files = files.copy()
-    n = len(files)
-    unzipped = (
-        [not is_missing(v) for v in files["extracted"].tolist()]
-        if "extracted" in files.columns
-        else [False] * n
-    )
-    size_on_disk: list[float | None] = [None] * n
-    checksum_ok: list[bool | None] = [None] * n
-    files["size_on_disk"] = pd.Series(size_on_disk, dtype="float64", index=files.index)
-    files["checksum_ok"] = pd.Series(checksum_ok, dtype="boolean", index=files.index)
-    if "path" not in files.columns:
-        files["downloaded"] = pd.Series([False] * n, dtype="boolean", index=files.index)
-        return files
-
-    paths = files["path"].tolist()
-    full = [None if is_missing(p) else os.path.join(download_to, str(p)) for p in paths]
-    on_disk = [f is not None and os.path.exists(f) and not os.path.isdir(f) for f in full]
-    for i, f in enumerate(full):
-        if on_disk[i] and f is not None:
-            size_on_disk[i] = float(os.path.getsize(f))
-    ok = [d and s is not None for d, s in zip(on_disk, size_on_disk, strict=True)]
-
-    # size: a file present at the wrong length looks complete downstream
-    expected = (
-        [_as_double(v) if not is_missing(v) else None for v in files["size"].tolist()]
-        if "size" in files.columns
-        else [None] * n
-    )
-    ok = [
-        o and (e is None or (s is not None and s == e))
-        for o, e, s in zip(ok, expected, size_on_disk, strict=True)
-    ]
-
-    # checksum, only for files that passed so far
-    checksums = files["checksum"].tolist() if "checksum" in files.columns else [None] * n
-    md5 = [None if is_missing(c) else sub("^md5:", "", str(c)) for c in checksums]
-    is_hex = grepl("^[0-9a-f]{32}$", md5, ignore_case=True)
-    for i in range(n):
-        if ok[i] and md5[i] is not None and is_hex[i]:
-            got = _md5sum(cast("str", full[i])) if full[i] is not None else None
-            checksum_ok[i] = got is not None and got.lower() == str(md5[i]).lower()
-    ok = [o and c is not False for o, c in zip(ok, checksum_ok, strict=True)]
-
-    from metacheck.archives.dataverse import _is_true
-
-    if "downloaded" not in files.columns:
-        # R: `files$downloaded <- ok & files$downloaded %in% TRUE` is a length-0 value
-        raise ValueError(f"replacement has 0 rows, data has {n}")
-    was = files["downloaded"].tolist()
-    downloaded = [o and _is_true(w) for o, w in zip(ok, was, strict=True)]
-    downloaded = [True if u else d for d, u in zip(downloaded, unzipped, strict=True)]
-
-    files["size_on_disk"] = pd.Series(size_on_disk, dtype="float64", index=files.index)
-    files["checksum_ok"] = pd.Series(checksum_ok, dtype="boolean", index=files.index)
-    files["downloaded"] = pd.Series(downloaded, dtype="boolean", index=files.index)
-    return files

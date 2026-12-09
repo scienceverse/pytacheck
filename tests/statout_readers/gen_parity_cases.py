@@ -223,28 +223,28 @@ DISPLAY = [
     "0.0004999",
 ]
 add(
-    id="spv_display_value.vector",
+    id="stat_display_value.vector",
     r="identity",
     py="copy.copy",
     args={
         "x": {
             "$expr": {
-                "r": f'c(vapply({{v <- c({", ".join(q(s) for s in DISPLAY)}, NA); v}}, metacheck:::.spv_display_value, "", USE.NAMES = FALSE), '
-                "metacheck:::.spv_display_value(0.5), metacheck:::.spv_display_value(3), metacheck:::.spv_display_value(NaN))",
-                "py": f'[pc.statout.spv._spv_display_value(v) for v in [{", ".join(q(s) for s in DISPLAY)}, None, 0.5, 3.0, float("nan")]]',
+                "r": f'c(vapply({{v <- c({", ".join(q(s) for s in DISPLAY)}, NA); v}}, metacheck:::.stat_display_value, "", USE.NAMES = FALSE), '
+                "metacheck:::.stat_display_value(0.5), metacheck:::.stat_display_value(3), metacheck:::.stat_display_value(NaN))",
+                "py": f'[pc.stats.helpers._stat_display_value(v) for v in [{", ".join(q(s) for s in DISPLAY)}, None, 0.5, 3.0, float("nan")]]',
             }
         }
     },
 )
 add(
-    id="spv_html_escape.vector",
+    id="stat_html_escape.vector",
     r="identity",
     py="copy.copy",
     args={
         "x": {
             "$expr": {
-                "r": 'c(metacheck:::.spv_html_escape("a < b & c > d"), metacheck:::.spv_html_escape(NULL), metacheck:::.spv_html_escape(1.5))',
-                "py": '[pc.statout.spv._spv_html_escape("a < b & c > d"), pc.statout.spv._spv_html_escape(None), pc.statout.spv._spv_html_escape(1.5)]',
+                "r": 'c(metacheck:::.stat_html_escape("a < b & c > d"), metacheck:::.stat_html_escape(NULL), metacheck:::.stat_html_escape(1.5))',
+                "py": '[pc.stats.helpers._stat_html_escape("a < b & c > d"), pc.stats.helpers._stat_html_escape(None), pc.stats.helpers._stat_html_escape(1.5)]',
             }
         }
     },
@@ -790,14 +790,12 @@ add(
                 "r": f"{{x <- c({', '.join(q(s) for s in MP_LINES)}, NA); list(stat = vapply(x, metacheck:::.mplus_is_stat_header_line, TRUE, USE.NAMES = FALSE), "
                 "looks = vapply(x, metacheck:::.mplus_looks_header, TRUE, USE.NAMES = FALSE), "
                 "level = vapply(x, metacheck:::.mplus_is_level_label, TRUE, USE.NAMES = FALSE), "
-                "group = vapply(x, metacheck:::.mplus_is_group_label, TRUE, USE.NAMES = FALSE), "
                 "stats = vapply(x, metacheck:::.mplus_is_stats_header_line, TRUE, USE.NAMES = FALSE), "
                 "section = vapply(x, metacheck:::.mplus_is_section_header, TRUE, USE.NAMES = FALSE), "
                 "numlike = metacheck:::.mplus_is_numlike(x))}",
                 "py": f'(lambda x: {{"stat": [pc.statout.mplus._mplus_is_stat_header_line(v) for v in x], '
                 '"looks": [pc.statout.mplus._mplus_looks_header(v) for v in x], '
                 '"level": [pc.statout.mplus._mplus_is_level_label(v) for v in x], '
-                '"group": [pc.statout.mplus._mplus_is_group_label(v) for v in x], '
                 '"stats": [pc.statout.mplus._mplus_is_stats_header_line(v) for v in x], '
                 '"section": [pc.statout.mplus._mplus_is_section_header(v) for v in x], '
                 f'"numlike": pc.statout.mplus._mplus_is_numlike(x)}})([{", ".join(q(s) for s in MP_LINES)}, None])',

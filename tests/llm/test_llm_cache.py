@@ -216,3 +216,46 @@ def test_a_cache_hit_needs_no_sdk_and_no_key(llm_on: Path, monkeypatch: pytest.M
         C._llm_cache_put(key, "TRUE")
         out = L.llm("hello", "A number?", model="groq/test-model")
     assert out["answer"].tolist() == ["TRUE"]
+
+
+# ---------------------------------------------------------------------------
+# metacheck 0.5.2: the reasoning setting and control characters (C-7)
+# ---------------------------------------------------------------------------
+
+
+def test_cache_key_holds_the_reasoning_setting() -> None:
+    # without one it is the key of before (C-7)
+    k0 = C._llm_cache_key("hi", "sys", None, "m", {"temperature": 0})
+    assert k0 == C._llm_cache_key("hi", "sys", None, "m", {"temperature": 0}, {})
+    low = C._llm_cache_key("hi", "sys", None, "m", {"temperature": 0}, {"reasoning_effort": "low"})
+    high = C._llm_cache_key(
+        "hi", "sys", None, "m", {"temperature": 0}, {"reasoning_effort": "high"}
+    )
+    assert low != high
+    assert low != k0
+
+
+def test_llm_gives_a_stored_answer_back_for_the_right_setting_and_text(
+    llm_on: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # C-7 (a) and (b); (c), the .reasoning column, is not ported (D73)
+    asked = Asked({"a": "answer 1"}, {"a": "answer 2"}, {"a": "answer 3"}, {"a": "answer 4"})
+    monkeypatch.setattr(_backend, "complete", asked)
+    ty = L.type_object(a=L.type_string())
+    with local_options({"metacheck.llm.cache": True, "metacheck.llm_reasoning": "low"}):
+        # (a) an answer made with reasoning "low" is not given after a change to "high"
+        r = L.llm("a text", "prompt", type=ty, model="groq/openai/gpt-oss-20b")
+        assert r["a"].tolist() == ["answer 1"]
+        r = L.llm("a text", "prompt", type=ty, model="groq/openai/gpt-oss-20b")
+        assert r["a"].tolist() == ["answer 1"]
+        assert len(asked.calls) == 1
+        with local_options({"metacheck.llm_reasoning": "high"}):
+            r = L.llm("a text", "prompt", type=ty, model="groq/openai/gpt-oss-20b")
+        assert r["a"].tolist() == ["answer 2"]
+        # (b) two texts that differ only by a control character are one question
+        # (the control character is not sent): one row each, with its own text,
+        # and the one answer (metacheck gave 3 rows for 2 texts)
+        r = L.llm(["some\x01 text", "some text"], "prompt", type=ty, model="groq/x")
+    assert r["text"].tolist() == ["some\x01 text", "some text"]
+    assert r["a"].tolist() == ["answer 3", "answer 3"]
+    assert len(asked.calls) == 3

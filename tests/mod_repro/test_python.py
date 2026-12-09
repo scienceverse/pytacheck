@@ -224,7 +224,9 @@ def test_python_files_are_not_unassessed_code(paper: pc.Paper) -> None:
     assert nonr_lang == ["Julia"]
     note = h.non_r_note(pd.DataFrame({"file_name": fnames}), nonr_lang)
     assert "contain 1 code file in other languages" in note
-    assert "only RUNS R and Python code" in note
+    assert "this phase only runs R and Python code (see below for what we found" in note
+    assert note.endswith("for those files).")
+    assert h.non_r_note(pd.DataFrame({"file_name": fnames})).endswith("R and Python code.")
 
 
 def test_spss_data_without_syntax_still_counts_for_a_python_paper(paper: pc.Paper) -> None:

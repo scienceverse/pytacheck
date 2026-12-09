@@ -1,0 +1,12 @@
+{
+ "status": "good",
+ "feedbacks": [
+  {
+   "id": "10.7554/elife.00001",
+   "title": "A test article as Europe PMC writes it",
+   "total_comments": 3,
+   "url": "https://pubpeer.com/publications/ABC123",
+   "users": "Statcheck, A Person, Another Person"
+  }
+ ]
+}

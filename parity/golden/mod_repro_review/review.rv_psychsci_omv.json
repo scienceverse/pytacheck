@@ -2,7 +2,10 @@
   "id": "review.rv_psychsci_omv",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)",
+    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)"
+  ],
   "value": {
     "t": "module_output",
     "names": [
@@ -14,9 +17,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "na_replace",
-      "stat_output",
-      "match_table"
+      "per_paper"
     ],
     "v": [
       {
@@ -46,20 +47,19 @@
       {
         "t": "chr",
         "v": [
-          "#### Self-reproducible output (JASP / jamovi / SPSS Viewer / Jupyter notebook)",
-          "1 JASP/jamovi/SPSS-Viewer/notebook file bundles the analyses and their saved results together, so the reported statistics are recoverable from the file itself, with nothing re-run. We extracted 3 result tables (14 individual statistics), typed with the STATO ontology, and export them as a statistical-output JSON document (in the logs) and as queryable rows."
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n-  We assessed 1 self-reproducible output file (JASP/jamovi/SPSS-Viewer/Mplus) instead of R code.\n-  14 statistics stored from the extracted output.\n-  We found no R or Python code files to assess for reproducibility."
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
         ]
       },
       {
@@ -71,8 +71,32 @@
           "repro_runnable",
           "repro_missing_inputs",
           "repro_deps",
+          "repro_ran_ok",
           "repro_tests_reported",
-          "repro_tests_matched"
+          "repro_tests_matched",
+          "repro_scripts_n",
+          "repro_not_analysis_n",
+          "repro_not_downloaded_n",
+          "repro_ran_n",
+          "repro_code_error_n",
+          "repro_dependency_n",
+          "repro_time_n",
+          "repro_not_checkable_n",
+          "repro_fail_file",
+          "repro_fail_package",
+          "repro_fail_undefined",
+          "repro_fail_syntax",
+          "repro_fail_environment",
+          "repro_fail_settings",
+          "repro_fail_platform",
+          "repro_fail_how_to_run",
+          "repro_fail_from_report",
+          "repro_fail_internet",
+          "repro_fail_download",
+          "repro_fail_interactive",
+          "repro_fail_time",
+          "repro_fail_no_message",
+          "repro_fail_other"
         ],
         "v": [
           {
@@ -85,7 +109,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               0,
               0,
@@ -94,7 +118,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               0,
               0,
@@ -103,7 +127,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               0,
               0,
@@ -112,12 +136,228 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               0,
               0,
               0,
               0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -141,914 +381,1462 @@
         ]
       },
       {
-        "t": "dbl",
-        "v": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "names": [
-          "repro_code_n",
-          "repro_runnable",
-          "repro_missing_inputs",
-          "repro_deps"
-        ]
-      },
-      {
         "t": "list",
-        "names": null,
+        "names": [
+          "0956797613520608",
+          "0956797614522816",
+          "0956797614527830",
+          "to_err_is_human"
+        ],
         "v": [
           {
-            "t": "list",
+            "t": "module_output",
             "names": [
-              "file",
-              "n_tables",
-              "json",
-              "long"
+              "module",
+              "title",
+              "section",
+              "table",
+              "report",
+              "traffic_light",
+              "summary_text",
+              "summary_table",
+              "na_replace",
+              "brief",
+              "run_results",
+              "install_results",
+              "recorded_versions",
+              "stat_output",
+              "match_table",
+              "modifications",
+              "artifacts",
+              "environment",
+              "checklist_section"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "sample.omv"
+                  "reproducibility_check"
                 ]
               },
               {
-                "t": "int",
+                "t": "chr",
                 "v": [
-                  3
+                  "Reproducibility Check"
                 ]
               },
               {
-                "t": "list",
-                "names": [
-                  "schema",
-                  "schema_version",
-                  "paper_id",
-                  "source_file",
-                  "source_format",
-                  "analyses"
-                ],
+                "t": "chr",
                 "v": [
-                  {
-                    "t": "chr",
-                    "v": [
-                      "metacheck-statistical-output"
-                    ]
-                  },
-                  {
-                    "t": "chr",
-                    "v": [
-                      "1.0"
-                    ]
-                  },
-                  {
-                    "t": "chr",
-                    "v": [
-                      "0956797613520608"
-                    ]
-                  },
-                  {
-                    "t": "chr",
-                    "v": [
-                      "sample.omv"
-                    ]
-                  },
-                  {
-                    "t": "chr",
-                    "v": [
-                      "jamovi"
-                    ]
-                  },
-                  {
-                    "t": "list",
-                    "names": null,
-                    "v": [
-                      {
-                        "t": "list",
-                        "names": [
-                          "analysis",
-                          "results"
-                        ],
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "ttestOneS"
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": null,
-                            "v": [
-                              {
-                                "t": "list",
-                                "names": [
-                                  "result_id",
-                                  "test_id",
-                                  "row_label",
-                                  "values"
-                                ],
-                                "v": [
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_t1_r1"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W"
-                                    ]
-                                  },
-                                  {
-                                    "t": "list",
-                                    "names": [
-                                      "stat_stud",
-                                      "df_stud",
-                                      "p_stud",
-                                      "md_stud",
-                                      "cil_stud",
-                                      "ciu_stud",
-                                      "es_stud"
-                                    ],
-                                    "v": [
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              3.74627189026507
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "t-statistic"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000176"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              67
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "number of degrees of freedom"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000069"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.000187879807141863
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "p-value"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000700"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.632352941176471
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "mean difference"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "https://scienceverse.org/schema/metacheck/statistics/meanDifference"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.350816605511086
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "confidence interval"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000196"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "Inf"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "confidence interval"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000196"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.454302197230741
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "effect size estimate"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000085"
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": [
-                          "analysis",
-                          "results"
-                        ],
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "ttestOneS"
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": null,
-                            "v": [
-                              {
-                                "t": "list",
-                                "names": [
-                                  "result_id",
-                                  "test_id",
-                                  "row_label",
-                                  "values"
-                                ],
-                                "v": [
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_t2_r1"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_a5_h4_test"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "H4 test"
-                                    ]
-                                  },
-                                  {
-                                    "t": "list",
-                                    "names": [
-                                      "w",
-                                      "p"
-                                    ],
-                                    "v": [
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.938269121128085
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.00220590179992331
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "p-value"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000700"
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": [
-                          "analysis",
-                          "results"
-                        ],
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "ttestOneS"
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": null,
-                            "v": [
-                              {
-                                "t": "list",
-                                "names": [
-                                  "result_id",
-                                  "test_id",
-                                  "row_label",
-                                  "values"
-                                ],
-                                "v": [
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_t3_r1"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "sample_omv_a5_h4_test"
-                                    ]
-                                  },
-                                  {
-                                    "t": "chr",
-                                    "v": [
-                                      "H4 test"
-                                    ]
-                                  },
-                                  {
-                                    "t": "list",
-                                    "names": [
-                                      "num",
-                                      "mean",
-                                      "median",
-                                      "sd",
-                                      "se"
-                                    ],
-                                    "v": [
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              68
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "study group population size"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000088"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.632352941176471
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "sample mean"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000401"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              1
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "median"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "https://scienceverse.org/schema/metacheck/statistics/median"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              1.3919213797139
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "standard deviation for sample"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000684"
-                                            ]
-                                          }
-                                        ]
-                                      },
-                                      {
-                                        "t": "list",
-                                        "names": [
-                                          "value",
-                                          "stato_label",
-                                          "stato_iri"
-                                        ],
-                                        "v": [
-                                          {
-                                            "t": "dbl",
-                                            "v": [
-                                              0.168795260915173
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "standard error of the mean"
-                                            ]
-                                          },
-                                          {
-                                            "t": "chr",
-                                            "v": [
-                                              "http://purl.obolibrary.org/obo/STATO_0000037"
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
+                  "results"
                 ]
               },
               {
                 "t": "df",
-                "nrow": 14,
+                "nrow": 0,
+                "names": [],
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "na"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 1,
                 "names": [
                   "paper_id",
-                  "source_file",
-                  "test_id",
-                  "result_id",
-                  "analysis",
-                  "table_title",
-                  "row_label",
-                  "statistic",
-                  "stato_label",
-                  "stato_iri",
-                  "value",
-                  "model_ref"
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps",
+                  "repro_ran_ok",
+                  "repro_tests_reported",
+                  "repro_tests_matched",
+                  "repro_scripts_n",
+                  "repro_not_analysis_n",
+                  "repro_not_downloaded_n",
+                  "repro_ran_n",
+                  "repro_code_error_n",
+                  "repro_dependency_n",
+                  "repro_time_n",
+                  "repro_not_checkable_n",
+                  "repro_fail_file",
+                  "repro_fail_package",
+                  "repro_fail_undefined",
+                  "repro_fail_syntax",
+                  "repro_fail_environment",
+                  "repro_fail_settings",
+                  "repro_fail_platform",
+                  "repro_fail_how_to_run",
+                  "repro_fail_from_report",
+                  "repro_fail_internet",
+                  "repro_fail_download",
+                  "repro_fail_interactive",
+                  "repro_fail_time",
+                  "repro_fail_no_message",
+                  "repro_fail_other"
                 ],
                 "v": [
                   {
                     "t": "chr",
                     "v": [
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
-                      "0956797613520608",
                       "0956797613520608"
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv",
-                      "sample.omv"
+                      0
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test_student_s_t_h4_test_bayes_factor_h4_test_wilcoxon_w",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test",
-                      "sample_omv_a5_h4_test"
+                      0
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "sample_omv_t1_r1_stat_stud",
-                      "sample_omv_t1_r1_df_stud",
-                      "sample_omv_t1_r1_p_stud",
-                      "sample_omv_t1_r1_md_stud",
-                      "sample_omv_t1_r1_cil_stud",
-                      "sample_omv_t1_r1_ciu_stud",
-                      "sample_omv_t1_r1_es_stud",
-                      "sample_omv_t2_r1_w",
-                      "sample_omv_t2_r1_p",
-                      "sample_omv_t3_r1_num",
-                      "sample_omv_t3_r1_mean",
-                      "sample_omv_t3_r1_median",
-                      "sample_omv_t3_r1_sd",
-                      "sample_omv_t3_r1_se"
+                      0
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS",
-                      "ttestOneS"
+                      0
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "One Sample T-Test",
-                      "Test of Normality (Shapiro-Wilk)",
-                      "Test of Normality (Shapiro-Wilk)",
-                      "Descriptives",
-                      "Descriptives",
-                      "Descriptives",
-                      "Descriptives",
-                      "Descriptives"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test Student's t H4 test Bayes factor₁₀ H4 test Wilcoxon W",
-                      "H4 test",
-                      "H4 test",
-                      "H4 test",
-                      "H4 test",
-                      "H4 test",
-                      "H4 test",
-                      "H4 test"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "stat[stud]",
-                      "df[stud]",
-                      "p[stud]",
-                      "md[stud]",
-                      "cil[stud]",
-                      "ciu[stud]",
-                      "es[stud]",
-                      "w",
-                      "p",
-                      "num",
-                      "mean",
-                      "median",
-                      "sd",
-                      "se"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "t-statistic",
-                      "number of degrees of freedom",
-                      "p-value",
-                      "mean difference",
-                      "confidence interval",
-                      "confidence interval",
-                      "effect size estimate",
-                      "w",
-                      "p-value",
-                      "study group population size",
-                      "sample mean",
-                      "median",
-                      "standard deviation for sample",
-                      "standard error of the mean"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "http://purl.obolibrary.org/obo/STATO_0000176",
-                      "http://purl.obolibrary.org/obo/STATO_0000069",
-                      "http://purl.obolibrary.org/obo/STATO_0000700",
-                      "https://scienceverse.org/schema/metacheck/statistics/meanDifference",
-                      "http://purl.obolibrary.org/obo/STATO_0000196",
-                      "http://purl.obolibrary.org/obo/STATO_0000196",
-                      "http://purl.obolibrary.org/obo/STATO_0000085",
-                      "",
-                      "http://purl.obolibrary.org/obo/STATO_0000700",
-                      "http://purl.obolibrary.org/obo/STATO_0000088",
-                      "http://purl.obolibrary.org/obo/STATO_0000401",
-                      "https://scienceverse.org/schema/metacheck/statistics/median",
-                      "http://purl.obolibrary.org/obo/STATO_0000684",
-                      "http://purl.obolibrary.org/obo/STATO_0000037"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "3.74627189026507",
-                      "67",
-                      "0.000187879807141863",
-                      "0.632352941176471",
-                      "0.350816605511086",
-                      "Inf",
-                      "0.454302197230741",
-                      "0.938269121128085",
-                      "0.00220590179992331",
-                      "68",
-                      "0.632352941176471",
-                      "1",
-                      "1.3919213797139",
-                      "0.168795260915173"
+                      null
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
-                      null,
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
                       null
                     ]
                   }
                 ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "names": [
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "file_name",
+                  "change_type",
+                  "detail"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "module_output",
+            "names": [
+              "module",
+              "title",
+              "section",
+              "table",
+              "report",
+              "traffic_light",
+              "summary_text",
+              "summary_table",
+              "na_replace",
+              "brief",
+              "run_results",
+              "install_results",
+              "recorded_versions",
+              "stat_output",
+              "match_table",
+              "modifications",
+              "artifacts",
+              "environment",
+              "checklist_section"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "reproducibility_check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Reproducibility Check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "results"
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [],
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "na"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 1,
+                "names": [
+                  "paper_id",
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps",
+                  "repro_ran_ok",
+                  "repro_tests_reported",
+                  "repro_tests_matched",
+                  "repro_scripts_n",
+                  "repro_not_analysis_n",
+                  "repro_not_downloaded_n",
+                  "repro_ran_n",
+                  "repro_code_error_n",
+                  "repro_dependency_n",
+                  "repro_time_n",
+                  "repro_not_checkable_n",
+                  "repro_fail_file",
+                  "repro_fail_package",
+                  "repro_fail_undefined",
+                  "repro_fail_syntax",
+                  "repro_fail_environment",
+                  "repro_fail_settings",
+                  "repro_fail_platform",
+                  "repro_fail_how_to_run",
+                  "repro_fail_from_report",
+                  "repro_fail_internet",
+                  "repro_fail_download",
+                  "repro_fail_interactive",
+                  "repro_fail_time",
+                  "repro_fail_no_message",
+                  "repro_fail_other"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0956797614522816"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "names": [
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "file_name",
+                  "change_type",
+                  "detail"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "module_output",
+            "names": [
+              "module",
+              "title",
+              "section",
+              "table",
+              "report",
+              "traffic_light",
+              "summary_text",
+              "summary_table",
+              "na_replace",
+              "brief",
+              "run_results",
+              "install_results",
+              "recorded_versions",
+              "stat_output",
+              "match_table",
+              "modifications",
+              "artifacts",
+              "environment",
+              "checklist_section"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "reproducibility_check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Reproducibility Check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "results"
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [],
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "na"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 1,
+                "names": [
+                  "paper_id",
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps",
+                  "repro_ran_ok",
+                  "repro_tests_reported",
+                  "repro_tests_matched",
+                  "repro_scripts_n",
+                  "repro_not_analysis_n",
+                  "repro_not_downloaded_n",
+                  "repro_ran_n",
+                  "repro_code_error_n",
+                  "repro_dependency_n",
+                  "repro_time_n",
+                  "repro_not_checkable_n",
+                  "repro_fail_file",
+                  "repro_fail_package",
+                  "repro_fail_undefined",
+                  "repro_fail_syntax",
+                  "repro_fail_environment",
+                  "repro_fail_settings",
+                  "repro_fail_platform",
+                  "repro_fail_how_to_run",
+                  "repro_fail_from_report",
+                  "repro_fail_internet",
+                  "repro_fail_download",
+                  "repro_fail_interactive",
+                  "repro_fail_time",
+                  "repro_fail_no_message",
+                  "repro_fail_other"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0956797614527830"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "names": [
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "file_name",
+                  "change_type",
+                  "detail"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "module_output",
+            "names": [
+              "module",
+              "title",
+              "section",
+              "table",
+              "report",
+              "traffic_light",
+              "summary_text",
+              "summary_table",
+              "na_replace",
+              "brief",
+              "run_results",
+              "install_results",
+              "recorded_versions",
+              "stat_output",
+              "match_table",
+              "modifications",
+              "artifacts",
+              "environment",
+              "checklist_section"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "reproducibility_check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Reproducibility Check"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "results"
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [],
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "na"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We found no R or Python code files to assess for reproducibility."
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 1,
+                "names": [
+                  "paper_id",
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps",
+                  "repro_ran_ok",
+                  "repro_tests_reported",
+                  "repro_tests_matched",
+                  "repro_scripts_n",
+                  "repro_not_analysis_n",
+                  "repro_not_downloaded_n",
+                  "repro_ran_n",
+                  "repro_code_error_n",
+                  "repro_dependency_n",
+                  "repro_time_n",
+                  "repro_not_checkable_n",
+                  "repro_fail_file",
+                  "repro_fail_package",
+                  "repro_fail_undefined",
+                  "repro_fail_syntax",
+                  "repro_fail_environment",
+                  "repro_fail_settings",
+                  "repro_fail_platform",
+                  "repro_fail_how_to_run",
+                  "repro_fail_from_report",
+                  "repro_fail_internet",
+                  "repro_fail_download",
+                  "repro_fail_interactive",
+                  "repro_fail_time",
+                  "repro_fail_no_message",
+                  "repro_fail_other"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "to_err_is_human"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "names": [
+                  "repro_code_n",
+                  "repro_runnable",
+                  "repro_missing_inputs",
+                  "repro_deps"
+                ]
+              },
+              {
+                "t": "lgl",
+                "v": [
+                  false
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "file_name",
+                  "change_type",
+                  "detail"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
               }
             ]
           }
         ]
-      },
-      {
-        "t": "null"
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

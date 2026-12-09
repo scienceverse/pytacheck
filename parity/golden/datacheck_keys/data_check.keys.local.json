@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -153,7 +170,7 @@
             "t": "chr",
             "v": [
               "identifier",
-              "measure"
+              "design"
             ]
           },
           {
@@ -237,11 +254,165 @@
             "t": "dbl",
             "v": [
               null,
-              null
+              1.5
             ]
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              0.512989176042577
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0.114707866935281
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1.5
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              -2.0975
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "2"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              10
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "{\"1\":10,\"2\":10}"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "few rows",
+              "few rows"
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null
@@ -255,66 +426,24 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
               null,
               null
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null
+              "too few values",
+              "too few values"
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null
+              "identifier",
+              "two values"
             ]
           }
         ]
@@ -334,7 +463,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:20, worry = c(2L, 1L, 2L, 1L, 2L, 1L, 2L, \n1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L)), row.names = c(NA, \n20L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"worry\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"nominal\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(20L, \n20L), \"% Missing\" = c(0, 0), \"N Unique\" = c(20L, 2L), Mean = c(NA_real_, \nNA_real_), SD = c(NA_real_, NA_real_), Min = c(NA_real_, NA_real_\n), Max = c(NA_real_, NA_real_)), row.names = c(\"id\", \"worry\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"worry\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"nominal\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"design\"), Unit = c(\"\", \"\"), Rows = c(20L, \n20L), \"% Missing\" = c(0, 0), \"N Unique\" = c(20L, 2L), Mean = c(NA, \n1.5), SD = c(NA, 0.513), Min = c(NA, 1), Max = c(NA, 2)), row.names = c(\"id\", \n\"worry\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 2 columns across 1 data file.",
           "#### Careless Responding",
@@ -652,7 +781,7 @@
               "code",
               "data",
               "readme",
-              null
+              "survey"
             ]
           },
           {
@@ -830,6 +959,34 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
           }
         ]
       },
@@ -1037,6 +1194,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

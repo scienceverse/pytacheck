@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import functools
 import importlib
+import json
 import math
 import re
 from collections.abc import Sequence
@@ -84,6 +85,7 @@ from metacheck.datacheck._columns_qsf import (
     _qsf_option_display,
     _qsf_strip_html,
     _qsf_value_labels,
+    parse_lss,
     parse_qsf,
 )
 
@@ -94,6 +96,7 @@ __all__ = [
     "normalize_label",
     "normalize_varname",
     "parse_codebook",
+    "parse_lss",
     "parse_qsf",
 ]
 
@@ -464,13 +467,17 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
         n_unique = len(uniq)
         char_sample = [_chr(v) for v in uniq[:20]]
     name = _chr(col_name) if not isinstance(col_name, list | tuple) else _chr(col_name[0])
-    if grepl(_ID_PAT, name, perl=True):
+    # The words of a name are also separated by a space or by a capital letter
+    # after a small letter or digit ("Response ID", "subjID", "workerId").
+    if grepl(_ID_PAT, name, perl=True) or grepl(_ID_PAT, _id_name(name), perl=True):
         return out("id")
     if n_unique == 1:
         return out("constant")
     if n_unique == 2:
         return out("binary")
-    n_date_ok = sum(_r_is_date(v) for v in char_sample)
+    # as.Date() reads only year-month-day and year/month/day: only values written
+    # that way are asked
+    n_date_ok = sum(_r_is_date(v) for v in char_sample if v is not None and _DATE_LIKE.match(v))
     if n_date_ok / len(char_sample) >= 0.70:
         return out("date")
     if arr is not None:
@@ -482,12 +489,12 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
     strs: list[str] = [_chr(v) for v in x_nona]  # type: ignore[misc]
     if float(np.median([len(s) for s in strs])) > 40:
         return out("text")
-    comma_num = _comma_numeric()
-    x_sub = [comma_num(s) for s in strs]
+    # the values as numbers, worked out once for the whole column
+    num_vec = _parse_comma_texts([None if v is None else _chr(v) for v in vals])
+    x_sub = [f for v, f in zip(vals, num_vec, strict=True) if v is not None]
     n_na_sub = sum(v is None or math.isnan(v) for v in x_sub)
     pct_ok = (n_nona - n_na_sub) / n_nona
     if pct_ok >= 0.80:
-        num_vec = [math.nan if v is None else comma_num(_chr(v)) for v in vals]
         col_type = "continuous_comma_decimal" if pct_ok >= 0.95 else "continuous_outliers_excluded"
         return out(
             col_type,
@@ -495,6 +502,38 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
             n_coerced=n_na_sub,
         )
     return out(None, ambiguous=True)
+
+
+#: a value written as year-month-day or year/month/day (what as.Date() reads)
+_DATE_LIKE = re.compile(r"^[ \t\r\n]*[0-9]{1,4}[-/][0-9]{1,2}[-/][0-9]{1,2}")
+#: "1,200,000" and "3,400.50": commas that can only separate thousands
+_GROUPED_RE = re.compile(r"^-?[0-9]{1,3}(,[0-9]{3})+(\.[0-9]+)?$")
+_GROUPED_SURE_RE = re.compile(r",.*[,.]")
+
+
+def _id_name(name: str | None) -> str | None:
+    """A column name with its words joined by ``_`` where a space or a capital letter
+    after a small letter or digit separates them (``"subjID"`` -> ``"subj_ID"``)."""
+    if name is None:
+        return None
+    return re.sub(r"\s+", "_", re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name.strip(" \t\r\n")))
+
+
+def _parse_comma_texts(texts: Sequence[str | None]) -> list[float | None]:
+    """Port of ``.parse_comma_numeric()`` for a column as text (``None`` = NA).
+
+    ``as.numeric(gsub(",", ".", x))``, except that when one value of the column shows
+    that its commas separate thousands (``"1,200,000"``, ``"3,400.50"``) the commas of
+    every such grouped value are removed instead (``"12,500"`` is then 12500).
+    """
+    uniq = [s for s in dict.fromkeys(texts) if s is not None]
+    grouped = {s for s in uniq if _GROUPED_RE.match(s)}
+    thousands = any(_GROUPED_SURE_RE.search(s) for s in grouped)
+    conv: dict[str, float | None] = {}
+    for s in uniq:
+        t = s.replace(",", "") if thousands and s in grouped else s
+        conv[s] = _as_numeric_str(t.replace(",", "."))
+    return [None if s is None else conv[s] for s in texts]
 
 
 def _comma_numeric() -> Any:
@@ -538,6 +577,12 @@ def _stats_frame(rows: Sequence[dict[str, Any]]) -> pd.DataFrame:
     }
     for k in _STAT_COLS:
         data[k] = pd.Series([r[k] for r in rows], dtype="float64")
+    for k in ("whole", "all_different", "equal_counts"):
+        data[k] = pd.Series([r.get(k) for r in rows], dtype="boolean")
+    data["mode"] = pd.Series([r.get("mode") for r in rows], dtype="string")
+    data["mode_n"] = pd.Series([r.get("mode_n") for r in rows], dtype="Int64")
+    for k in ("value_counts", "ordered_text"):
+        data[k] = pd.Series([r.get(k) for r in rows], dtype="string")
     return pd.DataFrame(data)
 
 
@@ -662,21 +707,194 @@ def _numeric_values(x: Any) -> list[float | None]:
     return [_as_numeric(v) for v in _vec(x)]
 
 
-def data_col_stats(x_for_stats: Any, x_raw: Any) -> pd.DataFrame:
-    """Summary statistics for a numeric column.
+#: R: .value_counts_max / .value_counts_nchar
+_VALUE_COUNTS_MAX = 20
+_VALUE_COUNTS_NCHAR = 40
+
+#: R: .ordered_neutral_re / .ordered_series_re
+_ORDERED_NEUTRAL_RE = (
+    "^(neutral|neither.*|undecided|prefer not to (say|answer)|don.?t know|"
+    "do not know|not sure|unsure|n/?a|none|unknown|other|not applicable|"
+    "no answer|)$"
+)
+_ORDERED_SERIES_RE = (
+    r"\b(agree|disagree)\b",
+    r"\b(never|rarely|seldom|sometimes|occasionally|often|frequently|usually|always"
+    r"|most of the time|every day|daily|weekly|monthly|yearly|once|twice)\b",
+    r"\b(not at all|a little|slightly|somewhat|moderately|quite a bit|very much|extremely"
+    r"|a lot|completely)\b",
+    r"\b(satisfied|dissatisfied)\b",
+    r"\b(likely|unlikely)\b",
+    r"^(very )?(poor|fair|good|bad|excellent)$",
+    r"^(very )?(low|medium|moderate|high)$",
+)
+# a number, with a currency sign before it or a unit after it
+_ORD_NUM = r"[^\s\w.,<>=+-]?\s?\d[\d,.]*\s?[%k]?"
+_ORD_RANGE_RE = (
+    "^(" + _ORD_NUM + r"\s?(-|\p{Pd}|to|bis)\s?" + _ORD_NUM
+    + "|" + _ORD_NUM + r"\s?\+"
+    + r"|(<|>|<=|>=|under|over|below|above|less than|more than|fewer than|"
+    + r"at least|up to|unter|mehr als|weniger als)\s?" + _ORD_NUM
+    + "|" + _ORD_NUM + r"\s?(or|and|oder|und)\s?(more|less|older|younger|above|"
+    + "below|over|under|mehr|weniger)"
+    + r")(\s?[a-z.]+){0,3}$"
+)  # fmt: skip
+_ORD_PLAIN_RE = "^" + _ORD_NUM + r"(\s?[a-z.]+){0,2}$"
+
+
+def _col_ordered_text(u: Sequence[str | None]) -> str | None:
+    """Are the distinct text values of a column ordered answers?
+
+    Port of ``.col_ordered_text()``: ``"ranges of numbers"`` (``"18-29"``, ``"65+"``),
+    ``"ordered answer words"`` (one series of English answers, such as "strongly
+    disagree" to "strongly agree") or ``None``. Neutral answers ("other", "n/a")
+    are left out; at least three values must remain.
+    """
+    v = [s.strip(" \t\r\n") for s in (gsub('^"|"$', "", (t or "").strip(" \t\r\n")) for t in u)]
+    v = [s.lower() for s in v]
+    v = [s for s in v if not grepl(_ORDERED_NEUTRAL_RE, s, perl=True)]
+    if len(v) < 3:
+        return None
+    is_range = [bool(grepl(_ORD_RANGE_RE, s, perl=True)) for s in v]
+    plain = [bool(grepl(_ORD_PLAIN_RE, s, perl=True)) for s in v]
+    if sum(is_range) >= 2 and all(r or p for r, p in zip(is_range, plain, strict=True)):
+        return "ranges of numbers"
+    # (a number before the answer, "1. Agree", is not part of the answer)
+    w = [sub(r"^[-0-9]+[.):]?\s+", "", s) for s in v]
+    w = [s for s in w if not grepl(_ORDERED_NEUTRAL_RE, s, perl=True)]
+    if len(w) < 3:
+        return None
+    for rx in _ORDERED_SERIES_RE:
+        if all(grepl(rx, s, perl=True) for s in w):
+            return "ordered answer words"
+    return None
+
+
+def _plain_number(x: Any) -> bool:
+    """R ``.plain_number()``: a column of numbers without a class of its own."""
+    return _double_array(x) is not None and not _r_classes(x)
+
+
+_NO_FACTS: dict[str, Any] = {
+    "whole": None,
+    "all_different": None,
+    "equal_counts": None,
+    "mode": None,
+    "mode_n": None,
+    "value_counts": None,
+    "ordered_text": None,
+}
+
+
+def _col_value_facts(x_raw: Any, counts: bool = True, x_for_stats: Any = None) -> dict[str, Any]:
+    """What can be said of a column's values without interpreting them.
+
+    Port of ``.col_value_facts()``: ``whole`` (every number is whole; ``None``
+    without numbers), ``all_different``, ``equal_counts``, the ``mode`` and
+    ``mode_n``, and ``value_counts`` (each value with its frequency, as JSON: numbers
+    in ascending order, other values from the most to the least frequent) for a
+    column of at most 20 distinct values; ``ordered_text`` (see
+    :func:`_col_ordered_text`). The values of a column with *counts* ``False``, of
+    one in which every value differs and of free text are not copied.
+    """
+    out = dict(_NO_FACTS)
+    if x_raw is None or _is_non_atomic(x_raw):
+        return out
+    plain = _plain_number(x_raw)
+    if plain:
+        arr = cast(np.ndarray, _double_array(x_raw))
+        vals = arr[~np.isnan(arr)] + 0.0
+        if vals.size == 0:
+            return out
+        codes, uniq = pd.factorize(vals)
+        u_text: list[str] | None = None
+        num = vals[np.isfinite(vals)]
+    else:
+        texts = [s for s in _texts_of(x_raw) if s is not None]
+        if not texts:
+            return out
+        codes, uniq = pd.factorize(np.array(texts, dtype=object))
+        u_text = [str(s) for s in uniq]
+        if x_for_stats is None:
+            num = np.array([], dtype="float64")
+        else:
+            nv = np.array(
+                [math.nan if v is None else v for v in _numeric_values(x_for_stats)],
+                dtype="float64",
+            )
+            num = nv[np.isfinite(nv)]
+    n = len(codes)
+    k = len(uniq)
+    cnt = np.bincount(codes, minlength=k)
+    out["whole"] = bool(np.all(num == np.floor(num))) if num.size else None
+    out["all_different"] = k == n and n > 1
+    out["equal_counts"] = bool(k > 1 and cnt[0] > 1 and np.all(cnt == cnt[0]))
+    if not counts or out["all_different"]:
+        return out
+    if not plain:
+        lens = sorted(len(s) for s in np.asarray(texts, dtype=object))
+        if float(np.median(lens)) > _VALUE_COUNTS_NCHAR:
+            return out
+    u_txt = u_text if u_text is not None else _double_texts_of(uniq)
+    top = int(np.argmax(cnt))
+    out["mode"] = u_txt[top][:_VALUE_COUNTS_NCHAR]
+    out["mode_n"] = int(cnt[top])
+    if k > _VALUE_COUNTS_MAX:
+        return out
+    if not plain and k >= 3:
+        out["ordered_text"] = _col_ordered_text(u_txt)
+    if num.size == n and k > 1:
+        keys = list(uniq.astype("float64")) if plain else _parse_comma_texts(u_txt)
+        ord_ = sorted(range(k), key=lambda i: (keys[i] is None or keys[i] != keys[i], keys[i] or 0))
+    else:
+        ord_ = sorted(range(k), key=lambda i: -cnt[i])
+    agg: dict[str, int] = {}
+    for i in ord_:
+        key = u_txt[i][:_VALUE_COUNTS_NCHAR] or "(blank)"
+        agg[key] = agg.get(key, 0) + int(cnt[i])
+    out["value_counts"] = json.dumps(agg, ensure_ascii=False, separators=(",", ":"))
+    return out
+
+
+def _texts_of(x: Any) -> list[str | None]:
+    """``as.character(x)`` of a column (``None`` = NA)."""
+    from metacheck.datacheck._kinds import as_text
+
+    return as_text(x if not isinstance(x, list | tuple) else pd.Series(list(x), dtype=object))
+
+
+def _double_texts_of(u: Any) -> list[str]:
+    from metacheck.datacheck._kinds import as_text
+
+    return [s or "" for s in as_text(pd.Series(np.asarray(u, dtype="float64")))]
+
+
+def data_col_stats(x_for_stats: Any, x_raw: Any, counts: bool = True) -> pd.DataFrame:
+    """Summary statistics for a column.
 
     Port of ``R/data_check_helpers.R::data_col_stats()``: a one-row data frame
     of ``n``, ``n_missing``, ``n_unique``, mean, sd (n - 1), se, median,
-    min / max / range, the type-7 quartiles, IQR, skewness and excess kurtosis.
+    min / max / range, the type-7 quartiles, IQR, skewness and excess kurtosis
+    (only when *x_for_stats* holds numbers), then the facts about the values of
+    *x_raw*: ``whole``, ``all_different``, ``equal_counts``, ``mode``, ``mode_n``,
+    ``value_counts`` (JSON, at most 20 distinct values) and ``ordered_text``.
+    *counts* ``False`` (an identifier, free text) keeps the values out of it.
     A nested (data-frame / matrix / list) column gets counts only. The
     arithmetic follows R's (long-double accumulation, ``powl``), so the
     statistics agree with R to the last bit on the same platform.
     """
-    return _stats_frame([_col_stats(x_for_stats, x_raw)])
+    return _stats_frame([_col_stats(x_for_stats, x_raw, counts)])
 
 
-def _col_stats(x_for_stats: Any, x_raw: Any) -> dict[str, Any]:
+def _col_stats(x_for_stats: Any, x_raw: Any, counts: bool = True) -> dict[str, Any]:
     """:func:`data_col_stats` as a dict (one row); :func:`_stats_frame` stacks them."""
+    row = _col_numbers(x_for_stats, x_raw)
+    row.update(_col_value_facts(x_raw, counts, x_for_stats))
+    return row
+
+
+def _col_numbers(x_for_stats: Any, x_raw: Any) -> dict[str, Any]:
+    """The counts and numeric statistics of :func:`data_col_stats` (R: ``.data_col_numbers()``)."""
     if _is_non_atomic(x_raw):
         n_val = x_raw.shape[0] if isinstance(x_raw, np.ndarray) else len(x_raw)
         return _stats_row(n_val, 0, None)
@@ -1263,44 +1481,61 @@ def match_column_labels(
         ci_out[i] = first_present(applicable, "coding_instructions")
         sg_out[i] = first_present(applicable, "scale_group")
 
-    # -- deterministic .qsf question-tag fallback ------------------------------
-    qsf_tags: list[str] = []
+    # -- deterministic survey-file (.qsf / .lss) question-tag fallback ---------
+    # the codebook rows that carry the question tag of a survey file
     sg_all = carry["scale_group"]
+    qsf_rows: list[int] = []
     if sg_all is not None and "question" in cb.columns:
         keep = (
-            [m is not None and _chr(m) == "qsf" for m in cb_method]
+            [m is not None and _chr(m) in ("qsf", "lss") for m in cb_method]
             if cb_method is not None else [True] * ncb
         )  # fmt: skip
-        for k, g in zip(keep, sg_all, strict=True):
-            gs = _chr(g)
-            if k and gs is not None and gs != "" and gs not in qsf_tags:
-                qsf_tags.append(gs)
-    if qsf_tags:
+        qsf_rows = [
+            k for k, (kp, g) in enumerate(zip(keep, sg_all, strict=True))
+            if kp and _chr(g) is not None and _chr(g) != ""
+        ]  # fmt: skip
+    if qsf_rows:
         sg_chr = [_chr(g) for g in sg_all]  # type: ignore[union-attr]
-        tag_row = [sg_chr.index(t) for t in qsf_tags]
-        ord_ = sorted(range(len(qsf_tags)), key=lambda t: -len(qsf_tags[t]))
         cb_q = carry["question"] or [None] * ncb
         cb_vl = carry["value_labels"]
+
+        def same_paper(k: int, i: int) -> bool:
+            if var_paper is None:
+                return True
+            a, b = var_paper[k], col_paper[i]
+            return (a is None and b is None) or (
+                a is not None and b is not None and _chr(a) == _chr(b)
+            )
+
         for i in [k for k in range(n) if status_out[k] == "unlabelled"]:
-            # an absent or NA column name cannot carry a question tag (R fails
-            # on both, and on a column_name that is not character)
+            # an absent or NA column name cannot carry a question tag
             cn = None if colname is None else _chr(colname[i])
             if cn is None or grepl(_QSF_PARADATA_RE, cn, perl=True, ignore_case=True):
                 continue
-            hit = next(
-                (t for t in ord_ if cn.startswith(qsf_tags[t] + "_") or cn == qsf_tags[t]), None
-            )
-            if hit is None:
+            # only the survey files of the column's own paper: the question "Q5"
+            # of another paper labelled this paper's column "Q5_1"
+            tags = [
+                t for k in qsf_rows
+                if same_paper(k, i) and (cn.startswith(f"{(t := cast(str, sg_chr[k]))}_") or cn == t)
+            ]  # fmt: skip
+            if not tags:
                 continue
-            r = tag_row[hit]
+            # the longest tag is the most specific question; the first codebook
+            # row of that tag carries the question wording and the value labels
+            best = max(tags, key=len)
+            r = next(k for k in range(ncb) if sg_chr[k] == best and same_paper(k, i))
+            # A LimeSurvey column that is not named as the survey names it was
+            # renamed by the authors, who often recode it as well, so the question
+            # is given but not the coded answers.
+            from_lss = cb_method is not None and _chr(cb_method[r]) == "lss"
             status_out[i] = "labelled"
             label_out[i] = cb_q[r]
-            cbk_out[i] = qsf_tags[hit]
+            cbk_out[i] = sg_chr[r]
             src_out[i] = cb_src[r] if cb_src is not None else None
-            method_out[i] = "qsf_question_tag"
-            vl_out[i] = cb_vl[r] if cb_vl is not None else None
+            method_out[i] = "lss_question_tag" if from_lss else "qsf_question_tag"
+            vl_out[i] = None if from_lss or cb_vl is None else cb_vl[r]
             q_out[i] = cb_q[r]
-            sg_out[i] = qsf_tags[hit]
+            sg_out[i] = sg_chr[r]
 
     method_out = [
         "rules" if s == "labelled" and m is None else m
@@ -1314,13 +1549,6 @@ def match_column_labels(
 # -----------------------------------------------------------------------------
 # Scale typos (used by data_check_scale_values)
 # -----------------------------------------------------------------------------
-
-
-def _r_colon(lo: float, hi: float) -> list[float]:
-    """R's ``lo:hi``."""
-    n = math.floor(abs(hi - lo) + 1e-10)
-    step = 1 if hi >= lo else -1
-    return [lo + step * k for k in range(n + 1)]
 
 
 def _scale_typo_of(v: Any, lo: float, hi: float) -> float | int | None:
@@ -1337,7 +1565,8 @@ def _scale_typo_of(v: Any, lo: float, hi: float) -> float | int | None:
         return None
     is_int = isinstance(v, int | np.integer) and not isinstance(v, bool | np.bool_)
     v = int(v) if is_int else float(v)
-    if v in _r_colon(lo, hi):
+    # (v %in% lo:hi wrote out every whole number in the range)
+    if lo <= v <= hi and (v - lo) == round(v - lo):
         return None
     cand: list[float | int | None] = []
     av = abs(v)

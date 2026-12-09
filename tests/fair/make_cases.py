@@ -182,6 +182,9 @@ def fair_cases() -> list[Case]:
         run("run.empty", "empty"),
         run("run.existing_keep", "basic", existing=True),
         run("run.existing_overwrite", "basic", existing=True, overwrite=True),
+        # psychds = FALSE (metacheck 0.5.2): no dataset_description.json is written or completed
+        run("run.no_psychds", "basic", psychds=False),
+        run("run.studies_no_psychds", "studies", paper=paper_py(), psychds=False),
     ]
     demo_path = Raw("demofile('repo')", "str(pc.demofile('repo'))")
     demo_paper = Raw("demopaper('stroop_effect')", "pc.demopaper('stroop_effect')")
@@ -208,6 +211,19 @@ def fair_cases() -> list[Case]:
     )
     # Without the repository's own dataset_description.json (R moves it into data/, pytacheck
     # keeps it where it is, U112) both write the description from the data: that one is compared.
+    # psychds = FALSE: the repository's own dataset_description.json is kept as it is, not
+    # completed (metacheck 0.5.2)
+    cases.append(
+        make(
+            "demo_repo.no_psychds",
+            "parity_helpers",
+            "ff_run",
+            demo_path,
+            psychds=False,
+            tier=DEMO_REASON,
+            needs_r=True,
+        )
+    )
     cases.append(
         make(
             "demo_repo.no_description",
@@ -590,8 +606,10 @@ def review_cases() -> list[Case]:
         c.append(fr(f"still_unknown.{kind}", "fr_still_unknown", kind))
     for kind in ("list", "frame", "windows", "text", "no_folder", "web_urls"):
         c.append(fr(f"drop_local.{kind}", "fr_drop_local", kind))
-    for kind in ("numeric_and_empty", "categorical", "labelled"):
+    for kind in ("numeric_and_empty", "categorical", "labelled", "stats"):
         c.append(fr(f"variable_measured.{kind}", "fr_variable_measured", kind))
+    for kind in ("fill", "no_variables", "unnamed", "unnamed_both"):
+        c.append(fr(f"merge_description.{kind}", "fr_merge_description", kind))
 
     # files
     for name, written, fixture in (

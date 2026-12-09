@@ -802,8 +802,8 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { d <- tempfile(); dir.create(d); on.exit(unlink(d, recursive = TRUE)); x <- testthat::with_mocked_bindings(metacheck::zenodo_file_download(\"5550005\", unzip_types = \"data\", download_to = d), online = function(...) TRUE, .zenodo_zip_members = function(url, dest, ...) { writeLines(\"a,b\", file.path(dest, \"a.csv\")); data.frame(name = c(\"a.csv\", \"b.csv\"), path = c(file.path(dest, \"a.csv\"), NA), size = c(4, 9), ok = c(TRUE, FALSE), error = c(NA, \"HTTP 403 (range not honoured)\"), stringsAsFactors = FALSE) }, .package = \"metacheck\"); list(value = x, failed = attr(x, \"failed\")) })()"
-        "py": "lambda: __import__(\"tests.archives_gz.parity_support\", fromlist=[\"_\"]).with_tmpdir(lambda d: __import__(\"tests.archives_d1._failed_members\", fromlist=[\"_\"]).run(__import__(\"metacheck.archives.zenodo\", fromlist=[\"_\"]), \"_zenodo_zip_members\", lambda: __import__(\"metacheck.archives.zenodo\", fromlist=[\"_\"]).zenodo_file_download(\"5550005\", unzip_types=\"data\", download_to=d)))"
+        "r": "(function() { d <- tempfile(); dir.create(d); on.exit(unlink(d, recursive = TRUE)); x <- testthat::with_mocked_bindings(metacheck::zenodo_file_download(\"5550005\", unzip_types = \"data\", download_to = d), online = function(...) TRUE, .archive_zip_members = function(url, dest, ...) { writeLines(\"a,b\", file.path(dest, \"a.csv\")); data.frame(name = c(\"a.csv\", \"b.csv\"), path = c(file.path(dest, \"a.csv\"), NA), size = c(4, 9), ok = c(TRUE, FALSE), error = c(NA, \"HTTP 403 (range not honoured)\"), stringsAsFactors = FALSE) }, .package = \"metacheck\"); list(value = x, failed = attr(x, \"failed\")) })()"
+        "py": "lambda: __import__(\"tests.archives_gz.parity_support\", fromlist=[\"_\"]).with_tmpdir(lambda d: __import__(\"tests.archives_d1._failed_members\", fromlist=[\"_\"]).run(__import__(\"metacheck.archives.download\", fromlist=[\"_\"]), \"_archive_zip_members\", lambda: __import__(\"metacheck.archives.zenodo\", fromlist=[\"_\"]).zenodo_file_download(\"5550005\", unzip_types=\"data\", download_to=d)))"
   "mock_dir": "tests/archives_gz/mocks"
 - "id": "zenodo_file_download.zip_no_unzip"
   "r": "identity"
@@ -854,7 +854,7 @@
           \ = c(\"a.txt\", \"b.txt\", \"missing.txt\", NA, \"sub\", \"a.txt\"), size = c(4, 4, 3, 1, 0,\
           \ 5), checksum = c(paste0(\"md5:\", unname(tools::md5sum(file.path(d, \"a.txt\")))), \"md5:00000000000000000000000000000000\"\
           , NA, NA, NA, \"sha1:x\"), downloaded = c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE), extracted =\
-          \ c(NA, NA, NA, 2L, NA, NA)); metacheck:::.zenodo_verify_downloads(files, d) })"
+          \ c(NA, NA, NA, 2L, NA, NA)); metacheck:::.archive_verify_downloads(files, d) })"
         "py": "lambda: __import__(\"tests.archives_gz.parity_support\", fromlist=[\"_\"]).verify_case()"
 - "id": ".zenodo_verify_downloads.no_path"
   "r": "identity"
@@ -862,12 +862,12 @@
   "args":
     "x":
       "$expr":
-        "r": "metacheck:::.zenodo_verify_downloads(data.frame(size = c(1, 2), downloaded = TRUE), tempdir())"
-        "py": "lambda: __import__(\"metacheck.archives.zenodo\", fromlist=[\"_\"])._zenodo_verify_downloads(pd.DataFrame({\"\
+        "r": "metacheck:::.archive_verify_downloads(data.frame(size = c(1, 2), downloaded = TRUE), tempdir())"
+        "py": "lambda: __import__(\"metacheck.archives.download\", fromlist=[\"_\"])._archive_verify_downloads(pd.DataFrame({\"\
           size\": [1.0, 2.0], \"downloaded\": [True, True]}), \"/tmp\")"
 - "id": ".zenodo_verify_downloads.empty"
-  "r": ".zenodo_verify_downloads"
-  "py": "metacheck.archives.zenodo._zenodo_verify_downloads"
+  "r": ".archive_verify_downloads"
+  "py": "metacheck.archives.download._archive_verify_downloads"
   "args":
     "files":
       "$expr":
@@ -969,8 +969,8 @@
     "osf_license":
       "$null": true
 - "id": ".zenodo_regex_escape"
-  "r": ".zenodo_regex_escape"
-  "py": "metacheck.archives.zenodo_upload._zenodo_regex_escape"
+  "r": ".regex_escape"
+  "py": "metacheck.utils._regex_escape"
   "args":
     "x":
       "$chr":

@@ -201,16 +201,22 @@ def xml_ns(x: XmlLike) -> dict[str, str]:
     return dict(zip(_make_unique(names), (u for _, u in entries), strict=True))
 
 
-def _xpath(node: Any, xpath: str) -> list[Any]:
+_AUTO_NS: Any = object()
+
+
+def _xpath(node: Any, xpath: str, namespaces: Any = _AUTO_NS) -> list[Any]:
     """Evaluate *xpath* as xml2's ``xpath_search()`` does.
 
-    The document's namespaces are registered (``ns = xml_ns(x)``), and an
-    invalid expression gives a warning and no nodes instead of an error.
+    The document's namespaces are registered (``ns = xml_ns(x)``) unless *namespaces*
+    gives them (``{}``: none, so a path with a prefix finds nothing), and an invalid
+    expression gives a warning and no nodes instead of an error.
     """
     from lxml import etree
 
     ns = None
-    if _PREFIX_RX.search(_STRING_LITERAL_RX.sub("''", xpath)):
+    if namespaces is not _AUTO_NS:
+        ns = {k: v for k, v in (namespaces or {}).items() if k != "xml"} or None
+    elif _PREFIX_RX.search(_STRING_LITERAL_RX.sub("''", xpath)):
         ns = {k: v for k, v in xml_ns(node).items() if k != "xml"} or None
     try:
         res = node.xpath(xpath, namespaces=ns)
@@ -223,22 +229,26 @@ def _xpath(node: Any, xpath: str) -> list[Any]:
     return res if isinstance(res, list) else [res]
 
 
-def xml_find_all(x: XmlLike, xpath: str) -> list[Any]:
-    """``xml2::xml_find_all()``: matching nodes, in document order, without duplicates."""
+def xml_find_all(x: XmlLike, xpath: str, ns: Any = _AUTO_NS) -> list[Any]:
+    """``xml2::xml_find_all()``: matching nodes, in document order, without duplicates.
+
+    *ns* are the namespaces the xpath's prefixes refer to (xml2's ``ns``); by default those
+    of the document (``xml_ns(x)``).
+    """
     if x is None:
         return []
     if isinstance(x, list | tuple):
         if len(x) == 1:
-            return xml_find_all(x[0], xpath)
+            return xml_find_all(x[0], xpath, ns)
         out: list[Any] = []
         seen: set[int] = set()
         for node in x:
-            for hit in xml_find_all(node, xpath):
+            for hit in xml_find_all(node, xpath, ns):
                 if id(hit) not in seen:
                     seen.add(id(hit))
                     out.append(hit)
         return out
-    return _xpath(x, xpath)
+    return _xpath(x, xpath, ns)
 
 
 def xml_find_first(x: XmlLike, xpath: str) -> Any:
@@ -367,14 +377,18 @@ def html_text(text: str, noblanks: bool = False) -> str:
 # ---------------------------------------------------------------------------
 
 
-def _xml_find_text(xml: XmlLike, xpath: str, join: str | None = None) -> Any:
+def _xml_find_text(
+    xml: XmlLike, xpath: str, join: str | None = None, ns: dict[str, str] | None = None
+) -> Any:
     """Port of ``R/svutils-xml.R::.xml_find_text()``.
 
     The trimmed text of every node matching *xpath*, with runs of spaces
     collapsed; joined with *join* when given (a string), otherwise a list
-    (``[""]`` when nothing matches).
+    (``[""]`` when nothing matches). *ns* are the namespaces the xpath's prefixes refer
+    to; by default none, which is right for paths without a prefix: a path with a prefix
+    (``//common:path``) needs ``ns=xml_ns(xml)``.
     """
-    nodes = xml_find_all(xml, xpath)
+    nodes = xml_find_all(xml, xpath, {} if ns is None else ns)
     spaces = _rx(" +")
     text: list[str] = [spaces.sub(" ", xml_text(n, trim=True)) for n in nodes]
     if join is not None:
@@ -424,7 +438,6 @@ _GROBID_FIXES: tuple[tuple[str, str], ...] = (
     # Hedges' g_z (metacheck writes "\\bd\\g+z\\b", which matches "dgz"; U16)
     ("\\bg\\s+z\\b", "gz"),
     ("\\bBF\\s+([10]{2})\\b", "BF\\1"),
-    ("(https?://)\\s+", "\\1"),
     ("(\\d\\.)\\s+(\\d)", "\\1\\2"),
     ("\\b[Ff]ig\\. (\\D?\\d)", "Fig \\1"),
     ("\\b[Ff]igure\\. (\\d)", "Figure \\1"),
@@ -470,7 +483,16 @@ def _strip_default_namespaces(tree: etree._ElementTree) -> None:
     etree.cleanup_namespaces(tree, keep_ns_prefixes=sorted(prefixes))
 
 
-def _xml_read_grobid(path: str | PathLike[str]) -> etree._ElementTree:
+# The clean-ups that undo what reading a PDF does to numbers (spaces inside a number split by a
+# line break, before a full stop that ends an element, before a number in front of a comparison):
+# left out for TEI translated from a publisher's XML, whose text has none of these.
+_PDF_REPAIRS = frozenset({_GROBID_FIXES[0][0], _GROBID_FIXES[1][0], "(\\d\\.)\\s+(\\d)"})
+# web addresses, set aside while the text is repaired
+_ADDRESS_RX = "(?:https?|ftp)://[^\\s<>\"']+"
+_MARK = ("\ue000", "\ue001")
+
+
+def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etree._ElementTree:
     """Port of ``R/svutils-xml.R::.xml_read_grobid()``.
 
     Reads a Grobid/TEI XML file, applies metacheck's text fixes for common
@@ -478,6 +500,11 @@ def _xml_read_grobid(path: str | PathLike[str]) -> etree._ElementTree:
     ``"rp²"``, ``"Fig. 1"`` -> ``"Fig 1"``, ...) to the raw file text, parses
     it (blank text nodes dropped) and strips the TEI default namespace so
     XPath needs no prefixes.
+
+    Web addresses are set aside while the text is repaired, so that a repair meant for a
+    statistic does not change an address ("github.com/ajrp2/..." got a superscript two). With
+    *pdf_repairs* false (TEI translated from a publisher's XML) the repairs of numbers a PDF
+    split are left out.
 
     Differences from metacheck (bug fixes): a number printed before a tag is
     not glued to the word before it, the omega and Hedges' g_z fixes do what
@@ -487,10 +514,22 @@ def _xml_read_grobid(path: str | PathLike[str]) -> etree._ElementTree:
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError("The XML file does not exist.")
-    text = _read_lines_joined(p)
+    text = gsub("(https?://)\\s+", "\\1", _read_lines_joined(p))  # whitespace in url
+    addresses: list[str] = []
+
+    def set_aside(m: Any) -> str:
+        addresses.append(m.group(0))
+        return f"{_MARK[0]}{len(addresses)}{_MARK[1]}"
+
+    text = compile_r(_ADDRESS_RX, perl=True).sub(set_aside, text)
     for pattern, replacement in _GROBID_FIXES:
-        text = gsub(pattern, replacement, text)
+        if pdf_repairs or pattern not in _PDF_REPAIRS:
+            text = gsub(pattern, replacement, text)
     text = text.replace("</ref><ref", "</ref> <ref")
+    if addresses:
+        text = re.sub(
+            f"{_MARK[0]}([0-9]+){_MARK[1]}", lambda m: addresses[int(m.group(1)) - 1], text
+        )
     tree = read_xml(text)
     _strip_default_namespaces(tree)
     _unwrap_sentences(tree)

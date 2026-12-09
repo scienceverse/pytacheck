@@ -39,13 +39,13 @@
         "t": "df",
         "nrow": 0,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
-          "page_number",
           "header",
           "section_type",
           "ethics",
@@ -54,31 +54,31 @@
         ],
         "v": [
           {
-            "t": "int",
-            "v": []
-          },
-          {
-            "t": "dbl",
-            "v": []
-          },
-          {
-            "t": "dbl",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
             "t": "chr",
             "v": []
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           },
           {
@@ -131,7 +131,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -204,6 +205,13 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
           }
         ]
       },
@@ -223,6 +231,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,0 +1,28 @@
+{
+  "id": "stat_strip_variable.vector",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "mean",
+      "mean (sd)",
+      "prob (f-statistic)",
+      "mean",
+      "mean of (x)",
+      null,
+      "sd",
+      "length",
+      "median",
+      "m (se)",
+      "n (%)",
+      "mean (95% ci)",
+      "",
+      "(y)",
+      "t"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

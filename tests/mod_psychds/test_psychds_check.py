@@ -475,8 +475,8 @@ def test_tree_orders_directories_first_and_escapes() -> None:
 def test_tree_empty_inputs() -> None:
     assert mod.psychds_tree_html(None) == ""
     assert mod.psychds_tree_html(pd.DataFrame({"path": [], "status": [], "note": []})) == ""
-    with pytest.raises(IndexError):
-        mod.psychds_tree_html(pd.DataFrame({"path": [""], "status": ["present"]}))
+    # a node without a path has no place in the tree (metacheck 0.5.2)
+    assert mod.psychds_tree_html(pd.DataFrame({"path": [""], "status": ["present"]})) == ""
 
 
 # -- real repositories on disk (needs the data_check port) -------------------------------

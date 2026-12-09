@@ -9,6 +9,8 @@
       "paper_id",
       "info",
       "author",
+      "affiliation",
+      "funding",
       "text",
       "section",
       "url",
@@ -16,7 +18,19 @@
       "xref",
       "figure",
       "table",
-      "eq"
+      "footnote",
+      "eq",
+      "subject",
+      "related",
+      "contributor",
+      "supplement",
+      "review",
+      "review_text",
+      "info_match",
+      "affiliation_match",
+      "funding_match",
+      "bib_match",
+      "extraction"
     ],
     "v": [
       {
@@ -30,23 +44,67 @@
         "nrow": 1,
         "names": [
           "title",
+          "abstract",
           "keywords",
           "doi",
-          "file_hash",
-          "input_format",
-          "file_name",
-          "bibr_version",
+          "title_formatted",
+          "abstract_formatted",
+          "pmid",
+          "pmcid",
+          "arxiv",
+          "language",
           "paper_type",
-          "paper_type_confidence",
           "oecd_l1",
           "oecd_l2",
-          "oecd_confidence"
+          "journal",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "issn",
+          "publisher",
+          "published",
+          "published_date",
+          "license",
+          "license_url",
+          "license_spdx",
+          "funding_statement",
+          "coi_statement",
+          "ethics_statement",
+          "data_availability",
+          "article_type",
+          "received_date",
+          "revised_date",
+          "accepted_date",
+          "copyright_statement",
+          "copyright_holder",
+          "copyright_year",
+          "significance_statement",
+          "ai_statement",
+          "open_practices_statement",
+          "word_count",
+          "figure_count",
+          "table_count",
+          "ref_count",
+          "page_count",
+          "file_name",
+          "sha256",
+          "input_format",
+          "schema_version",
+          "file_hash",
+          "bibr_version"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "A pervasive bias in learning leads people to change their beliefs about their future more readily when confronted with good news compared with bad news"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "For instance, people readily change their beliefs when learning that their chance of developing cancer during their lifetime is lower than expected but resist updating these same beliefs if they learn that their chance of developing cancer is higher than expected. This learning bias appears to arise from self-enhancing motivations that enable people to develop and maintain positive beliefs about themselves and their future (Greenwald, 1980; Taylor & Brown, 1988; Weinstein, 1980). By contrast, depressed people (who lack self-enhancing motivations) do not show an optimistic learning bias (Garrett et al., 2014;Korn, Sharot, Walter, Heekeren, & Dolan, 2014). In addition to caring about themselves, people also care about the welfare of others: family, friends, and sometimes even strangers (Engel, 2011; Fehr & Fischbacher, 2003; Hein, Silani, Preuschoff, Batson, & Singer, 2010). Correspondingly, there is evidence that people experience vicarious emotions in response to others' successes and misfortunes, as reflected in both self-reports of emotions ("
             ]
           },
           {
@@ -76,37 +134,13 @@
           {
             "t": "chr",
             "v": [
-              "c8f5822f93de4d6c"
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "grobid 0.9.0"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "<repo>/upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "10.5"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "unknown"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0
+              null
             ]
           },
           {
@@ -122,7 +156,253 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0956797617737129.xml"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "abbc10f658d4e9006d55fcb77f1b489e324c66a652fa94d22486f9b1b308c4c5"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "tei"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "12.0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "abbc10f658d4e900"
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null
             ]
@@ -136,11 +416,13 @@
           "author_id",
           "given",
           "family",
-          "affiliation",
+          "suffix",
+          "literal",
           "email",
           "corresponding",
           "orcid",
-          "role"
+          "role",
+          "credit_roles"
         ],
         "v": [
           {
@@ -176,11 +458,21 @@
           {
             "t": "chr",
             "v": [
-              "Department of Experimental Psychology\n\t\t\t\t\t\t\t\tUniversity of Oxford",
-              "Department of Psychology, City\n\t\t\t\t\t\t\t\tUniversity of London",
-              "Department of Experimental Psychology\n\t\t\t\t\t\t\t\tUniversity of Oxford",
-              "Oxford Uehiro Centre for Practical Ethics\n\t\t\t\t\t\t\t\tUniversity of Oxford",
-              "Oxford Uehiro Centre for Practical Ethics\n\t\t\t\t\t\t\t\tUniversity of Oxford"
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -188,9 +480,9 @@
             "v": [
               "mj.crockett@yale.edu",
               "andreas.kappes@city.ac.uk",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null
             ]
           },
           {
@@ -206,11 +498,37 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
             ]
           },
           {
@@ -243,7 +561,154 @@
       },
       {
         "t": "df",
-        "nrow": 280,
+        "nrow": 4,
+        "names": [
+          "affiliation_id",
+          "text",
+          "institution",
+          "department",
+          "city",
+          "country",
+          "author_ids",
+          "ror"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Department of Experimental Psychology\n\t\t\t\t\t\t\t\tUniversity of Oxford",
+              "Department of Psychology\n\t\t\t\t\t\t\t\tYale University",
+              "Department of Psychology, City\n\t\t\t\t\t\t\t\tUniversity of London",
+              "Oxford Uehiro Centre for Practical Ethics\n\t\t\t\t\t\t\t\tUniversity of Oxford"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  1
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  2
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "funder",
+          "award_ids",
+          "funder_doi",
+          "recipients"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 268,
         "names": [
           "text",
           "text_id",
@@ -483,21 +948,6 @@
               "Additional supporting information can be found at http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 Note 1.",
               "We ran another conceptually similar preregistered study.",
               "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm).",
-              "Fig 2.",
-              "Results from Study 1 (N = 68): mean learning rate as a function of whether participants received good news versus bad news, separately for the self and friend conditions.",
-              "The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update.",
-              "Error bars represent standard errors of the mean.",
-              "Asterisks indicate significant differences between conditions (p < .05).",
-              "Fig 3.",
-              "Results from (a) Study 2a (N = 170), (b) Study 2b (N = 470), and Study 3 (N = 285): mean learning rate as a function of whether participants received good versus bad news.",
-              "Results are shown separately for the friend, identifiable-stranger, and unidentifiable-stranger conditions (Study 2a); the identifiable-and unidentifiable-stranger conditions (Study 2b); and the liked-and disliked-stranger conditions (Study 3).",
-              "The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update.",
-              "Error bars represent standard errors of the mean.",
-              "Asterisks indicate significant differences between conditions (p < .05).",
-              "Fig 4.",
-              "Results from Study 4 (N = 76): mean donation amount as a function of participants' learning rate bias.",
-              "Error bars represent standard errors of the mean.",
-              "The asterisk indicates that the difference between conditions was significant (p < .05).",
               "Beck, A. T., Steer, R. A., Ball, R., & Ranieri, W. F. (1996). Comparison of Beck Depression Inventories-IA and -II in psychiatric outpatients. Journal of Personality Assessment, 67, 588-597. doi:10.1207/s15327752jpa6703_13",
               "Eil, D., & Rao, J. M. (2011). The good news-bad news effect: Asymmetric processing of objective information about yourself. American Economic Journal: Microeconomics, 3, 114-138. doi:10.1257/mic.3.2.114",
               "Engel, C. (2011). Dictator games: A meta study. Experimental Economics, 14, 583-610. doi:10.1007/s10683-011-9283-7",
@@ -535,7 +985,10 @@
               "Taylor, S. E., & Brown, J. D. (1988). Illusion and well-being: A social psychological perspective on mental health. Psychological Bulletin, 103, 193-210. doi:10.1037/0033-2909.103.2.193",
               "Verhaert, G. A., & Van den Poel, D. (2011). Empathy as added value in predicting donation behavior. Journal of Business Research, 64, 1288-1295. doi:10.1016/j.jbusres.2010.12.024",
               "Weinstein, N. D. (1980). Unrealistic optimism about future life events. Journal of Personality and Social Psychology, 39, 806-820. doi:10.1037/0022-3514.39.5.806",
-              "Zaki, J., Wager, T. D., Singer, T., Keysers, C., & Gazzola, V. (2016). The anatomy of suffering: Understanding the relationship between nociceptive and empathic pain. Trends in Cognitive Sciences, 20, 249-259. doi:10.1016/j.tics.2016.02.003"
+              "Zaki, J., Wager, T. D., Singer, T., Keysers, C., & Gazzola, V. (2016). The anatomy of suffering: Understanding the relationship between nociceptive and empathic pain. Trends in Cognitive Sciences, 20, 249-259. doi:10.1016/j.tics.2016.02.003",
+              "Fig 2. Results from Study 1 (N = 68): mean learning rate as a function of whether participants received good news versus bad news, separately for the self and friend conditions. The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update. Error bars represent standard errors of the mean. Asterisks indicate significant differences between conditions (p < .05).",
+              "Fig 3. Results from (a) Study 2a (N = 170), (b) Study 2b (N = 470), and Study 3 (N = 285): mean learning rate as a function of whether participants received good versus bad news. Results are shown separately for the friend, identifiable-stranger, and unidentifiable-stranger conditions (Study 2a); the identifiable-and unidentifiable-stranger conditions (Study 2b); and the liked-and disliked-stranger conditions (Study 3). The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update. Error bars represent standard errors of the mean. Asterisks indicate significant differences between conditions (p < .05).",
+              "Fig 4. Results from Study 4 (N = 76): mean donation amount as a function of participants' learning rate bias. Error bars represent standard errors of the mean. The asterisk indicates that the difference between conditions was significant (p < .05)."
             ]
           },
           {
@@ -808,19 +1261,7 @@
               265,
               266,
               267,
-              268,
-              269,
-              270,
-              271,
-              272,
-              273,
-              274,
-              275,
-              276,
-              277,
-              278,
-              279,
-              280
+              268
             ]
           },
           {
@@ -1054,19 +1495,7 @@
               48,
               48,
               49,
-              49,
-              49,
-              49,
-              49,
               50,
-              50,
-              50,
-              50,
-              50,
-              50,
-              51,
-              51,
-              51,
               51,
               52,
               53,
@@ -1111,31 +1540,6 @@
           {
             "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
-              1,
               1,
               1,
               1,
@@ -1143,55 +1547,73 @@
               1,
               2,
               2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
               3,
               3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
               4,
               4,
               4,
@@ -1206,25 +1628,17 @@
               5,
               5,
               5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
-              5,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
+              6,
               6,
               6,
               6,
@@ -1247,6 +1661,14 @@
               7,
               7,
               7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
               8,
               8,
               8,
@@ -1254,19 +1676,20 @@
               8,
               8,
               8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
-              8,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
               9,
               9,
               9,
@@ -1276,14 +1699,9 @@
               10,
               10,
               10,
-              11,
-              11,
-              11,
-              11,
-              11,
-              11,
-              11,
-              11,
+              10,
+              10,
+              10,
               11,
               11,
               11,
@@ -1298,15 +1716,6 @@
               12,
               12,
               12,
-              12,
-              12,
-              12,
-              13,
-              13,
-              13,
-              13,
-              13,
-              13,
               13,
               13,
               13,
@@ -1322,92 +1731,88 @@
               13,
               13,
               14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
+              14,
               15,
               16,
-              16,
-              16,
-              16,
-              16,
+              17,
+              17,
+              17,
+              17,
               17,
               18,
-              18,
-              18,
-              18,
-              18,
-              18,
+              19,
+              19,
+              19,
               19,
               19,
               19,
               20,
               20,
               20,
-              20,
-              20,
               21,
               21,
               21,
               21,
               21,
               21,
-              22,
-              22,
-              22,
-              22,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23,
-              23
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              21,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
               null,
               null,
               null,
@@ -1682,43 +2087,28 @@
             "t": "chr",
             "v": [
               null,
-              "This learning bias appears to arise from self-enhancing motivations that enable people to develop and maintain positive beliefs about themselves and their future <ref type=\"bibr\" target=\"#b10\">(Greenwald, 1980;<\/ref> <ref type=\"bibr\" target=\"#b34\">Taylor &amp; Brown, 1988;<\/ref> <ref type=\"bibr\" target=\"#b36\">Weinstein, 1980)<\/ref>.",
-              "By contrast, depressed people (who lack self-enhancing motivations) do not show an optimistic learning bias (Garrett et al., 2014;<ref type=\"bibr\" target=\"#b13\">Korn, Sharot, Walter, Heekeren, &amp; Dolan, 2014)<\/ref>.",
-              "In addition to caring about themselves, people also care about the welfare of others: family, friends, and sometimes even strangers <ref type=\"bibr\" target=\"#b2\">(Engel, 2011;<\/ref> <ref type=\"bibr\" target=\"#b4\">Fehr &amp; Fischbacher, 2003;<\/ref> <ref type=\"bibr\" target=\"#b11\">Hein, Silani, Preuschoff, Batson, &amp; Singer, 2010)<\/ref>.",
               null,
-              "For instance, people care more about, and experience more vicarious (empathic) pain, for a fair person compared with an unfair person <ref type=\"bibr\" target=\"#b33\">(Singer et al., 2006)<\/ref> and for in-group compared with out-group members <ref type=\"bibr\" target=\"#b11\">(Hein et al., 2010)<\/ref>.",
               null,
               null,
-              "We further predicted that increasing concern for others would increase vicarious optimism just as it increases vicarious emotional responses to negative outcomes for others <ref type=\"bibr\" target=\"#b11\">(Hein et al., 2010;<\/ref> <ref type=\"bibr\" target=\"#b18\">Mathur, Richeson, Paice, Muzyka, &amp; Chiao, 2014;<\/ref> <ref type=\"bibr\" target=\"#b33\">Singer et al., 2006)<\/ref>.",
               null,
-              "Updating from good news conforms closely to Bayesian inference, whereas updating from bad news is reduced compared with normative predictions <ref type=\"bibr\" target=\"#b1\">(Eil &amp; Rao, 2011)<\/ref>.",
-              "Moreover, individual differences in optimistic learning track more closely with updating from bad news than good news <ref type=\"bibr\" target=\"#b16\">(Lefebvre, Lebreton, Meyniel, Bourgeois-Gironde, &amp; Palminteri, 2017;<\/ref> <ref type=\"bibr\" target=\"#b21\">Moutsiana et al., 2013;<\/ref> <ref type=\"bibr\" target=\"#b30\">Sharot et al., 2011)<\/ref>, and interventions that alter optimistic learning affect updating from bad news but not good news <ref type=\"bibr\" target=\"#b28\">(Sharot, Guitart-Masip, Korn, Chowdhury, &amp; Dolan, 2012;<\/ref> <ref type=\"bibr\" target=\"#b29\">Sharot, Kanai, et al., 2012)<\/ref>.",
               null,
-              "To test whether people indeed optimistically bias their learning about future outcomes for others, we adapted an experimental paradigm previously used to measure learning about the likelihood of negative future events happening to oneself <ref type=\"bibr\" target=\"#b15\">(Kuzmanovic, Jefferson, &amp; Vogeley, 2015;<\/ref> <ref type=\"bibr\" target=\"#b30\">Sharot et al., 2011)<\/ref>.",
-              "In our vicarious optimism task, participants estimated the likelihood of negative future events happening to another person (see Fig. <ref type=\"figure\">1<\/ref>).",
               null,
               null,
               null,
               null,
               null,
               null,
-              "Following past work <ref type=\"bibr\" target=\"#b30\">(Sharot et al., 2011)<\/ref>, we measured participants' optimistic learning bias using (a) the difference in learning rate for good and bad news and (b) the difference in updating for good and bad news.",
               null,
               null,
               null,
               null,
-              "Given that both indicators were associated with the same pattern of results, we report the learning rate <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">results here and the update bias results in the Supple- mental Material available online<\/ref>.",
               null,
-              "This also excluded the possibility that the results presented below were a statistical artifact resulting from skewed base rates at the individual level <ref type=\"bibr\" target=\"#b7\">(Garrett &amp; Sharot, 2017)<\/ref>.",
               null,
               null,
               null,
               null,
               null,
-              "We excluded 12 participants with a score higher than 12 on the Beck Depression Inventory (BDI; <ref type=\"bibr\" target=\"#b0\">Beck, Steer, Ball, &amp; Ranieri, 1996<\/ref>; a score indicating mild depression) because depression has been shown to eliminate the optimistic learning bias <ref type=\"bibr\">(Garrett et al., 2014;<\/ref> <ref type=\"bibr\" target=\"#b13\">Korn et al., 2014)<\/ref>.",
               null,
-              "We used G*Power 3.1 <ref type=\"bibr\" target=\"#b3\">(Faul, Erdfelder, Buchner, &amp; Lang, 2009)<\/ref> to calculate desired sample sizes.",
-              "We based our power analysis on previous research on the optimistic learning bias <ref type=\"bibr\">(Garrett &amp; Sharot, 2014;<\/ref> <ref type=\"bibr\">Garrett et al., 2014;<\/ref> <ref type=\"bibr\" target=\"#b13\">Korn et al., 2014;<\/ref> <ref type=\"bibr\" target=\"#b15\">Kuzmanovic et al., 2015;<\/ref> <ref type=\"bibr\" target=\"#b21\">Moutsiana et al., 2013;<\/ref> <ref type=\"bibr\" target=\"#b28\">Sharot, Guitart-Masip, et al., 2012;<\/ref> <ref type=\"bibr\" target=\"#b29\">Sharot, Kanai, et al., 2012;<\/ref> <ref type=\"bibr\" target=\"#b30\">Sharot et al., 2011)<\/ref>,",
               null,
               null,
               null,
@@ -1726,7 +2116,6 @@
               null,
               null,
               null,
-              "Time Fig. <ref type=\"figure\">1<\/ref>.",
               null,
               null,
               null,
@@ -1744,11 +2133,9 @@
               null,
               null,
               null,
-              "To rule out the possibility that observed differences in learning from good versus bad news could reflect a statistical artifact <ref type=\"bibr\" target=\"#b7\">(Garrett &amp; Sharot, 2017)<\/ref>, we used credible feedback for participants' estimations, taken from sources such as the Office for National Statistics <ref type=\"bibr\" target=\"#b28\">(Sharot, Guitart-Masip, et al., 2012)<\/ref>.",
               null,
               null,
               null,
-              "Using the Shapiro-Wilk test of normality, we found that for both lists, the distributions of base rates did not significantly differ from normal distributions, ps &lt; .16.",
               null,
               null,
               null,
@@ -1758,19 +2145,13 @@
               null,
               null,
               null,
-              "Participants then estimated and reestimated the likelihood of 30 different negative life events happening to themselves or their friend (see Fig. <ref type=\"figure\">1<\/ref>).",
               null,
               null,
               null,
               null,
-              "We examined the learning rate (the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update) for good and bad news for the self and a friend using repeated measures analyses of variance, controlling for the differences in estimation errors between good and bad news for both conditions (see Fig. <ref type=\"figure\" target=\"#fig_0\">2<\/ref>).",
               null,
-              "Nevertheless, participants showed optimistic learning not only for themselves but also for their friends, indicated by a main effect of valence, F(1, 66) = 25.39, p &lt; .001, ηp² = .29, with higher learning rates for good news (M = 0.55, SE = 0.04) than for bad news (M = 0.36, SE = 0.03).",
-              "Simple-effects analyses showed that the bias in learning rates was significantly greater than zero for both the self condition, t(67) = 4.68, p &lt; .001, 95% confidence interval (CI) = [0.11, 0.30], and the friend condition, t(67) = 3.19, p = .002, 95% CI = [0.07, 0.28].",
               null,
-              "Overall, 69.1% of participants showed an optimistic bias in their learning rates for themselves (i.e., the difference between learning from good news and learning from bad news was greater than zero), and 63.2% showed an optimistic bias for their friend; there was a strong correlation between <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">both indices, r(68) = .58, p &lt; .001 (see Fig<\/ref>. <ref type=\"figure\" target=\"#fig_1\">S3a<\/ref> <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">in the  Supplemental Material). Having found that participants<\/ref> indeed showed vicarious optimism for another person they care about, we next investigated the causal role of concern for others in vicarious optimism.",
               null,
-              "We utilized the identifiability effect, whereby people have much greater concern for an identifiable person than for an unidentifiable person <ref type=\"bibr\" target=\"#b12\">(Kogut &amp; Ritov, 2005;<\/ref> <ref type=\"bibr\" target=\"#b17\">Loewenstein, Small, &amp; Strnad, 2005)<\/ref>.",
               null,
               null,
               null,
@@ -1781,11 +2162,9 @@
               null,
               null,
               null,
-              "For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (<ref type=\"url\" target=\"https://osf.io/a5bmw/\">https://osf.io/  a5bmw/<\/ref>).",
               null,
               null,
               null,
-              "We report the preregistered analyses in the <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Supplemental Material,<\/ref> which produced the same results as reported here.",
               null,
               null,
               null,
@@ -1795,32 +2174,23 @@
               null,
               null,
               null,
-              "Participants' beliefs about their friends were more resistant to new information than their beliefs about strangersmain effect of target: F(1, 167) = 62.49, p &lt; .001, ηp² = .27.",
               null,
               null,
-              "We also found tentative support for the predicted two-way interaction between valence and identifiability, F(1, 167) = 3.25, p = .073 (see Fig. <ref type=\"figure\" target=\"#fig_1\">3a<\/ref>).",
               null,
               null,
               null,
-              "Because the predicted interaction between valence and identifiability was only at trend level, we conducted a preregistered replication study using a larger sample on the basis of the effect size found in Study 2a (<ref type=\"url\" target=\"https://osf.io/a5bmw/\">osf.io/  a5bmw/<\/ref>).",
               null,
-              "As predicted, participants showed greater vicarious optimism, as indicated by biased learning rates, for the identifiable stranger than for the unidentifiable stranger (see Fig. <ref type=\"figure\" target=\"#fig_1\">3b<\/ref>).",
               null,
               null,
               null,
-              "One possible alternative explanation for our finding that identifiability increases vicarious optimism is that participants may have felt that they had more information about the identifiable person <ref type=\"bibr\" target=\"#b19\">(Moore &amp; Small, 2007)<\/ref> rather than increased concern for that person.",
               null,
-              "People show more concern for those they like compared with those they do not like <ref type=\"bibr\" target=\"#b5\">(Fiske, Cuddy, &amp; Glick, 2007)<\/ref>.",
-              "Thus, we predicted that manipulating likability by providing information about others' moral decisions <ref type=\"bibr\" target=\"#b31\">(Siegel, Crockett, &amp; Dolan, 2017)<\/ref> would increase vicarious optimism.",
               null,
               null,
               null,
-              "Consistent with previous findings <ref type=\"bibr\" target=\"#b31\">(Siegel et al., 2017)<\/ref>, a pilot study showed that participants rated the liked stranger higher in likability, but not in health or intelligence, than the disliked stranger.",
               null,
               null,
               null,
               null,
-              "We ended up recruiting 285 participants (mean age = 36.57 years, SD = 12.09; male = 132, female = 150, other = 3) via Prolific, a crowdsourcing site similar to Amazon MTurk <ref type=\"bibr\" target=\"#b23\">(Peer, Brandimarte, Samat, &amp; Acquisti, 2017)<\/ref>.",
               null,
               null,
               null,
@@ -1834,18 +2204,12 @@
               null,
               null,
               null,
-              "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Supplemental Material<\/ref> for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
-              "Using paired-samples t tests, we found a main effect of stranger (liked vs. disliked) on the likability dimension, t(39) = 7.79, p &lt; .001, but not on intelligence, t(39) = 0.75, p = .45, or health, t(39) = 1.43, p = .16.",
               null,
-              "We found the expected main effect of valence, F(1, 282) = 64.61, p &lt; .0001, ηp² = .18; no main effect of person, F(1, 282) = .003, p = .95; and the predicted interaction effect between valence and likability, F(1, 282) = 50.73, p &lt; .001, ηp² = .15.",
               null,
               null,
-              "Consistent with Studies 2a and 2b, likability reduced updating from bad news, F(1, 283) = 36.52, p &lt; .001.",
-              "In addition, likability increased updating from good news, F(1, 283) = 48.14, p &lt; .001.",
               null,
               null,
               null,
-              "Because concern for others predicts prosocial behavior such as donations <ref type=\"bibr\" target=\"#b35\">(Verhaert &amp; Van den Poel, 2011)<\/ref>, we reasoned that the stronger participants' vicarious optimism for an American stranger (indicating the concern they feel for the stranger's outcomes), the more money they would donate to American strangers in need.",
               null,
               null,
               null,
@@ -1857,14 +2221,9 @@
               null,
               null,
               null,
-              "Again, participants' beliefs about themselves were more resistant to new information than their beliefs about others-main effect of target, F(1, 74) = 45.89, p &lt; .001, ηp² = .38.",
               null,
-              "Simple-effects analyses showed that, across all participants, the bias in learning rates was significantly greater than zero for the self, t(75) = 4.5, p &lt; .001, 95% CI = [0.10, 0.24], and for the stranger, t(75) = 2.61, p = .01, 95% CI = [0.02, 0.15].",
               null,
               null,
-              "The learning bias for the self condition and the learning bias for the stranger condition were not significantly correlated, r(76) = .10, p = .386 (see <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Fig<\/ref>. <ref type=\"figure\" target=\"#fig_1\">S3b<\/ref> <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">in the Supplemental Material<\/ref>).",
-              "Strikingly, we found that participants with an optimistic learning bias for strangers donated on average almost 3 times as much to charity as participants with a pessimistic learning bias for strangers, t(74) = 2.26, p = .026 (see Fig. <ref type=\"figure\" target=\"#fig_2\">4<\/ref>).",
-              "Individual differences in the magnitude of vicarious optimism for strangers were positively correlated with donations to charity, r(76) = .26, p = .02 (see <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Fig<\/ref>. <ref type=\"figure\" target=\"#fig_2\">S4b<\/ref> <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">in the Supplemental Material). This  relationship was robust to controlling for the magnitude  of the optimistic learning bias for self, age, gender,  education, and income, partial r(70) = .29, p = .012 (see  the Supplemental Material<\/ref> for details).",
               null,
               null,
               null,
@@ -1877,27 +2236,17 @@
               null,
               null,
               null,
-              "Consistent with findings showing that manipulations of optimistic learning reduce updating from bad news <ref type=\"bibr\" target=\"#b28\">(Sharot, Guitart-Masip, et al., 2012;<\/ref> <ref type=\"bibr\" target=\"#b29\">Sharot, Kanai, et al., 2012)<\/ref>, our results showed that increasing concern for others via identifiability and likability reduced updating from bad news.",
               null,
               null,
               null,
               null,
-              "Because people have richer and more reliable information about themselves than about others, from a rational (Bayesian) perspective, they should be more reluctant to change their beliefs about themselves than about others because the former are more precise than the latter <ref type=\"bibr\" target=\"#b22\">(Nassar et al., 2012)<\/ref>.",
               null,
-              "Optimism is a self-centered phenomenon in which people underestimate the likelihood of negative future events for themselves compared with others <ref type=\"bibr\" target=\"#b36\">(Weinstein, 1980)<\/ref>.",
               null,
-              "When past studies asked participants to estimate the likelihood of an event happening to either themselves or the average population, participants did not show a learning bias for the average population <ref type=\"bibr\">(Garrett &amp; Sharot, 2014)<\/ref>.",
-              "These findings are unsurprising given that people typically feel little concern for anonymous groups or anonymous individual strangers <ref type=\"bibr\" target=\"#b12\">(Kogut &amp; Ritov, 2005;<\/ref> <ref type=\"bibr\" target=\"#b17\">Loewenstein et al., 2005)<\/ref>.",
               null,
               null,
               null,
               null,
-              "This work was supported by a <rs type=\"funder\">Wellcome Trust Institutional Strategic Support Fund<\/rs> grant (<rs type=\"grantNumber\">204826/Z/16/Z<\/rs>) awarded to <rs type=\"person\">J. Savulescu<\/rs>, <rs type=\"person\">M. J. Crockett<\/rs>, <rs type=\"person\">N. S. Faber<\/rs>, and <rs type=\"person\">G. Kahane<\/rs> and by the <rs type=\"programName\">Oxford Martin Programme for Collective Responsibility for Infectious Disease<\/rs>. <rs type=\"person\">J. Savulescu<\/rs>'s work on this article was funded by a <rs type=\"funder\">Wellcome Trust<\/rs> grant (<rs type=\"grantNumber\">104848/Z/14/Z<\/rs>).",
-              "All data and materials have been made publicly available via the Open Science Framework and can be accessed at <ref type=\"url\" target=\"file://localhost/opt/grobid/grobid-home/tmp/osf.io/6b4ag\">osf  .io/6b4ag<\/ref>.",
-              "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: <ref type=\"url\" target=\"http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67\">osf.io/a5bmw/register/565fb3678c5e4a66b5582f67;<\/ref> Study 3: <ref type=\"url\" target=\"http://www.osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be\">osf  .io/zmf4c/register/564d31db8c5e4a7c9694b2be<\/ref>).",
-              "The complete Open Practices Disclosure for this article can be found at <ref type=\"url\" target=\"http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129<\/ref>.",
               null,
-              "More information about the Open Practices badges can be found at <ref type=\"url\" target=\"http://www.psychologicalscience.org/publications/badges\">http://www.psychologicalscience.org/  publications/badges<\/ref>.",
               null,
               null,
               null,
@@ -1905,24 +2254,68 @@
               null,
               null,
               null,
-              "Additional supporting information can be found at <ref type=\"url\" target=\"http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129<\/ref> Note 1.",
               null,
-              "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (<ref type=\"url\" target=\"http://www.osf.io/n7sfm\">osf.io/n7sfm<\/ref>).",
               null,
               null,
               null,
               null,
-              "Asterisks indicate significant differences between conditions (p &lt; .05).",
               null,
               null,
               null,
               null,
               null,
-              "Asterisks indicate significant differences between conditions (p &lt; .05).",
               null,
               null,
               null,
-              "The asterisk indicates that the difference between conditions was significant (p &lt; .05).",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -1967,19 +2360,18 @@
       },
       {
         "t": "df",
-        "nrow": 24,
+        "nrow": 21,
         "names": [
           "section_id",
           "header",
+          "level",
           "parent_section_id",
-          "section_type",
-          "classification_score"
+          "section_type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              0,
               1,
               2,
               3,
@@ -2000,16 +2392,14 @@
               18,
               19,
               20,
-              21,
-              22,
-              23
+              21
             ]
           },
           {
             "t": "chr",
             "v": [
               "Abstract",
-              "[div-01]",
+              null,
               "Study 1: Vicarious Optimism in Learning About Friends",
               "Method",
               "Results",
@@ -2028,18 +2418,38 @@
               "Declaration of Conflicting Interests",
               "Author Contributions",
               "Supplemental Material",
-              "Fig 2.",
-              "Fig 3.",
-              "Fig 4.",
               "References"
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
-              null,
-              null,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null,
               null,
@@ -2082,43 +2492,11 @@
               "discussion",
               "discussion",
               "funding",
-              "availability",
-              "conflict",
-              "contribution",
-              "annex",
-              "figure",
-              "figure",
-              "figure",
+              "data_availability",
+              "coi",
+              "author_contributions",
+              "appendix",
               "references"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           }
         ]
@@ -2127,11 +2505,38 @@
         "t": "df",
         "nrow": 18,
         "names": [
+          "url_id",
           "href",
           "link_text",
-          "text_id"
+          "text_id",
+          "start",
+          "end",
+          "table_id"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
           {
             "t": "chr",
             "v": [
@@ -2160,7 +2565,7 @@
             "v": [
               "results here and the update bias results in the Supple- mental Material available online",
               "both indices, r(68) = .58, p < .001 (see Fig",
-              "in the  Supplemental Material). Having found that participants",
+              "in the Supplemental Material). Having found that participants",
               null,
               "Supplemental Material,",
               null,
@@ -2168,10 +2573,10 @@
               "Fig",
               "in the Supplemental Material",
               "Fig",
-              "in the Supplemental Material). This  relationship was robust to controlling for the magnitude  of the optimistic learning bias for self, age, gender,  education, and income, partial r(70) = .29, p = .012 (see  the Supplemental Material",
-              "osf  .io/6b4ag",
+              "in the Supplemental Material). This relationship was robust to controlling for the magnitude of the optimistic learning bias for self, age, gender, education, and income, partial r(70) = .29, p = .012 (see the Supplemental Material",
+              "osf .io/6b4ag",
               "osf.io/a5bmw/register/565fb3678c5e4a66b5582f67;",
-              "osf  .io/zmf4c/register/564d31db8c5e4a7c9694b2be",
+              "osf .io/zmf4c/register/564d31db8c5e4a7c9694b2be",
               null,
               null,
               null,
@@ -2200,6 +2605,75 @@
               225,
               227
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              105,
+              null,
+              null,
+              87,
+              44,
+              null,
+              193,
+              null,
+              null,
+              null,
+              null,
+              null,
+              111,
+              null,
+              72,
+              65,
+              50,
+              136
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              168,
+              null,
+              null,
+              108,
+              107,
+              null,
+              256,
+              null,
+              null,
+              null,
+              null,
+              null,
+              168,
+              null,
+              134,
+              120,
+              112,
+              159
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -2207,6 +2681,8 @@
         "t": "df",
         "nrow": 38,
         "names": [
+          "bib_id",
+          "text_id",
           "bib_type",
           "doi",
           "title",
@@ -2214,57 +2690,153 @@
           "editors",
           "publisher",
           "year",
+          "year_suffix",
+          "date",
+          "published_date",
+          "container",
           "volume",
           "issue",
           "first_page",
           "last_page",
-          "container",
-          "bib_id",
-          "year_suffix",
-          "text_id"
+          "edition",
+          "version",
+          "url",
+          "is_in_press",
+          "arxiv",
+          "pmid",
+          "series",
+          "access_date",
+          "note",
+          "relation"
         ],
         "v": [
           {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              228,
+              229,
+              230,
+              231,
+              232,
+              233,
+              234,
+              235,
+              236,
+              237,
+              238,
+              239,
+              240,
+              241,
+              242,
+              243,
+              244,
+              245,
+              246,
+              247,
+              248,
+              249,
+              250,
+              251,
+              252,
+              253,
+              254,
+              255,
+              256,
+              257,
+              258,
+              259,
+              260,
+              261,
+              262,
+              263,
+              264,
+              265
+            ]
+          },
+          {
             "t": "chr",
             "v": [
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
               "book",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
               "book",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article",
-              "article"
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article"
             ]
           },
           {
@@ -2273,34 +2845,34 @@
               "10.1207/s15327752jpa6703_13",
               "10.1257/mic.3.2.114",
               "10.1007/s10683-011-9283-7",
-              "10.3758/BRM.41.4.1149",
+              "10.3758/brm.41.4.1149",
               "10.1038/nature02043",
-              "",
+              null,
               "10.1371/journal.pone.0098848",
-              "",
+              null,
               "10.3389/fnhum.2014.00639",
               "10.1016/j.pain.2005.10.025",
-              "10.1037/0003-066X.35.7.603",
+              "10.1037/0003-066x.35.7.603",
               "10.1016/j.neuron.2010.09.003",
-              "",
-              "10.1017/S0033291713001074",
+              null,
+              "10.1017/s0033291713001074",
               "10.1111/jofi.12223",
               "10.1002/bdm.1849",
               "10.1038/s41562-017-0067",
-              "",
+              null,
               "10.1016/j.jpain.2014.01.488",
               "10.1037/0022-3514.92.6.972",
               "10.1016/j.neuroimage.2014.12.056",
-              "",
+              null,
               "10.1038/nn.3130",
               "10.1016/j.jesp.2017.01.006",
               "10.1287/mnsc.2015.2233",
               "10.1038/nrn3776",
               "10.1006/obhd.1996.0041",
               "10.1016/j.tics.2015.11.002",
-              "",
-              "",
-              "",
+              null,
+              null,
+              null,
               "10.1016/j.cognition.2017.05.004",
               "10.1016/j.cub.2014.06.054",
               "10.1038/nature04271",
@@ -2399,87 +2971,87 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -2528,6 +3100,178 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1996",
+              "2011",
+              "2011",
+              "2009",
+              "2003",
+              "2007",
+              "2014",
+              "2017",
+              "2014",
+              "2005",
+              "1980",
+              "2010",
+              "2005",
+              "2014",
+              "2015",
+              "2015",
+              "2017",
+              "2005",
+              "2014",
+              "2007",
+              "2015",
+              "2013",
+              "2012",
+              "2017",
+              "2016",
+              "2014",
+              "1996",
+              "2016",
+              "2012",
+              "2012",
+              "2011",
+              "2017",
+              "2014",
+              "2006",
+              "1988",
+              "2011",
+              "1980",
+              "2016"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Journal of Personality Assessment",
+              "American Economic Journal: Microeconomics",
+              "Experimental Economics",
+              "Behavior Research Methods",
+              "Nature",
+              "Trends in Cognitive Sciences",
+              "PLOS ONE",
+              null,
+              "Frontiers in Human Neuroscience",
+              "Pain",
+              "American Psychologist",
+              "Neuron",
+              "Journal of Behavioral Decision Making",
+              "Psychological Medicine",
+              "The Journal of Finance",
+              "Journal of Behavioral Decision Making",
+              "Nature Human Behaviour",
+              null,
+              "The Journal of Pain",
+              "Journal of Personality and Social Psychology",
+              "NeuroImage",
+              "Proceedings of the National Academy of Sciences",
+              "Nature Neuroscience",
+              "Journal of Experimental Social Psychology",
+              "Management Science",
+              "Nature Reviews Neuroscience",
+              "Organizational Behavior and Human Decision Processes",
+              "Trends in Cognitive Sciences",
+              "Current Biology",
+              "Proceedings of the National Academy of Sciences",
+              "Nature Neuroscience",
+              "Cognition",
+              "Current Biology",
+              "Nature",
+              "Psychological Bulletin",
+              "Journal of Business Research",
+              "Journal of Personality and Social Psychology",
+              "Trends in Cognitive Sciences"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "67",
               "3",
               "14",
@@ -2545,7 +3289,7 @@
               "70",
               "28",
               "1",
-              "",
+              null,
               "15",
               "92",
               "112",
@@ -2571,44 +3315,44 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               "6",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -2700,50 +3444,451 @@
           {
             "t": "chr",
             "v": [
-              "Journal of Personality Assessment",
-              "American Economic Journal: Microeconomics",
-              "Experimental Economics",
-              "Behavior Research Methods",
-              "Nature",
-              "Trends in Cognitive Sciences",
-              "PLOS ONE",
               null,
-              "Frontiers in Human Neuroscience",
-              "Pain",
-              "American Psychologist",
-              "Neuron",
-              "Journal of Behavioral Decision Making",
-              "Psychological Medicine",
-              "The Journal of Finance",
-              "Journal of Behavioral Decision Making",
-              "Nature Human Behaviour",
               null,
-              "The Journal of Pain",
-              "Journal of Personality and Social Psychology",
-              "NeuroImage",
-              "Proceedings of the National Academy of Sciences",
-              "Nature Neuroscience",
-              "Journal of Experimental Social Psychology",
-              "Management Science",
-              "Nature Reviews Neuroscience",
-              "Organizational Behavior and Human Decision Processes",
-              "Trends in Cognitive Sciences",
-              "Current Biology",
-              "Proceedings of the National Academy of Sciences",
-              "Nature Neuroscience",
-              "Cognition",
-              "Current Biology",
-              "Nature",
-              "Psychological Bulletin",
-              "Journal of Business Research",
-              "Journal of Personality and Social Psychology",
-              "Trends in Cognitive Sciences"
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 61,
+        "names": [
+          "xref_id",
+          "target_id",
+          "xref_type",
+          "contents",
+          "text_id",
+          "start",
+          "end"
+        ],
+        "v": [
+          {
             "t": "int",
             "v": [
-              0,
               1,
               2,
               3,
@@ -2780,237 +3925,163 @@
               34,
               35,
               36,
-              37
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              "",
-              ""
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61
             ]
           },
           {
             "t": "int",
             "v": [
-              243,
-              244,
-              245,
-              246,
-              247,
-              248,
-              249,
-              250,
-              251,
-              252,
-              253,
-              254,
-              255,
-              256,
-              257,
-              258,
-              259,
-              260,
-              261,
-              262,
-              263,
-              264,
-              265,
-              266,
-              267,
-              268,
-              269,
-              270,
-              271,
-              272,
-              273,
-              274,
-              275,
-              276,
-              277,
-              278,
-              279,
-              280
-            ]
-          }
-        ]
-      },
-      {
-        "t": "df",
-        "nrow": 61,
-        "names": [
-          "xref_id",
-          "xref_type",
-          "contents",
-          "text_id"
-        ],
-        "v": [
-          {
-            "t": "int",
-            "v": [
-              10,
-              34,
-              36,
-              13,
-              2,
-              4,
               11,
-              33,
-              11,
-              11,
-              18,
-              33,
-              1,
-              16,
-              21,
-              30,
-              28,
-              29,
-              15,
-              30,
-              null,
-              30,
-              7,
-              0,
-              null,
-              13,
-              3,
-              null,
-              null,
-              13,
-              15,
-              21,
-              28,
-              29,
-              30,
-              null,
-              7,
-              28,
-              null,
-              0,
-              1,
-              12,
-              17,
-              1,
-              1,
-              19,
-              5,
-              31,
-              31,
-              23,
               35,
+              37,
+              14,
+              3,
+              5,
+              12,
+              34,
+              12,
+              12,
+              19,
+              34,
+              2,
+              17,
+              22,
+              31,
+              29,
+              30,
+              16,
+              31,
+              null,
+              31,
+              8,
+              1,
+              null,
+              14,
+              4,
+              null,
+              null,
+              14,
+              16,
+              22,
+              29,
+              30,
+              31,
+              null,
+              8,
+              29,
+              null,
               1,
               2,
+              13,
+              18,
               2,
-              28,
-              29,
-              22,
+              2,
+              20,
+              6,
+              32,
+              32,
+              24,
               36,
+              2,
+              3,
+              3,
+              29,
+              30,
+              23,
+              37,
               null,
-              12,
-              17
+              13,
+              18
             ]
           },
           {
             "t": "chr",
             "v": [
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
               "figure",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
               "figure",
-              "bibr",
-              "bibr",
-              "figure",
-              "figure",
-              "figure",
-              "bibr",
-              "bibr",
-              "figure",
-              "figure",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
+              "bib",
+              "bib",
               "figure",
               "figure",
               "figure",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr",
-              "bibr"
+              "bib",
+              "bib",
+              "figure",
+              "figure",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "figure",
+              "figure",
+              "figure",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib",
+              "bib"
             ]
           },
           {
@@ -3144,6 +4215,138 @@
               207,
               207
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              162,
+              180,
+              202,
+              130,
+              132,
+              146,
+              172,
+              134,
+              205,
+              173,
+              193,
+              241,
+              142,
+              118,
+              187,
+              211,
+              330,
+              386,
+              239,
+              280,
+              134,
+              20,
+              153,
+              95,
+              243,
+              266,
+              20,
+              81,
+              106,
+              128,
+              147,
+              172,
+              196,
+              233,
+              262,
+              10,
+              129,
+              274,
+              146,
+              376,
+              359,
+              142,
+              164,
+              144,
+              178,
+              199,
+              82,
+              103,
+              34,
+              173,
+              73,
+              217,
+              null,
+              221,
+              105,
+              143,
+              274,
+              146,
+              203,
+              135,
+              157
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              179,
+              201,
+              218,
+              176,
+              145,
+              171,
+              221,
+              155,
+              224,
+              192,
+              240,
+              261,
+              159,
+              186,
+              210,
+              231,
+              385,
+              414,
+              279,
+              300,
+              135,
+              41,
+              177,
+              129,
+              265,
+              284,
+              60,
+              105,
+              127,
+              146,
+              171,
+              195,
+              232,
+              261,
+              282,
+              11,
+              153,
+              311,
+              147,
+              377,
+              362,
+              163,
+              199,
+              146,
+              180,
+              220,
+              111,
+              136,
+              55,
+              217,
+              104,
+              220,
+              null,
+              224,
+              142,
+              171,
+              295,
+              163,
+              227,
+              156,
+              182
+            ]
           }
         ]
       },
@@ -3152,9 +4355,14 @@
         "nrow": 3,
         "names": [
           "figure_id",
+          "label",
           "section_id",
+          "text_id",
           "image",
-          "page_number"
+          "caption",
+          "page_number",
+          "alt_text",
+          "image_file"
         ],
         "v": [
           {
@@ -3166,11 +4374,27 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "2",
+              "3",
+              "4"
+            ]
+          },
+          {
             "t": "int",
             "v": [
-              20,
-              21,
-              22
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              266,
+              267,
+              268
             ]
           },
           {
@@ -3182,7 +4406,31 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "Fig 2. Results from Study 1 (N = 68): mean learning rate as a function of whether participants received good news versus bad news, separately for the self and friend conditions. The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update. Error bars represent standard errors of the mean. Asterisks indicate significant differences between conditions (p < .05).",
+              "Fig 3. Results from (a) Study 2a (N = 170), (b) Study 2b (N = 470), and Study 3 (N = 285): mean learning rate as a function of whether participants received good versus bad news. Results are shown separately for the friend, identifiable-stranger, and unidentifiable-stranger conditions (Study 2a); the identifiable-and unidentifiable-stranger conditions (Study 2b); and the liked-and disliked-stranger conditions (Study 3). The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update. Error bars represent standard errors of the mean. Asterisks indicate significant differences between conditions (p < .05).",
+              "Fig 4. Results from Study 4 (N = 76): mean donation amount as a function of participants' learning rate bias. Error bars represent standard errors of the mean. The asterisk indicates that the difference between conditions was significant (p < .05)."
+            ]
+          },
+          {
             "t": "int",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -3196,12 +4444,24 @@
         "nrow": 0,
         "names": [
           "table_id",
+          "label",
           "section_id",
+          "text_id",
           "html",
           "contents",
-          "page_number"
+          "caption",
+          "page_number",
+          "header_rows"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
           {
             "t": "int",
             "v": []
@@ -3220,6 +4480,37 @@
             "v": []
           },
           {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "footnote_id",
+          "label",
+          "text_id"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
             "t": "int",
             "v": []
           }
@@ -3229,14 +4520,156 @@
         "t": "df",
         "nrow": 133,
         "names": [
+          "eq_id",
           "text_id",
+          "start",
+          "end",
           "grp_id",
+          "verbatim",
           "lhs",
           "df",
           "comp",
           "rhs"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              75,
+              76,
+              77,
+              78,
+              79,
+              80,
+              81,
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130,
+              131,
+              132,
+              133
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -3365,14 +4798,290 @@
               187,
               188,
               188,
-              229,
-              232,
-              234,
-              234,
-              234,
-              238,
-              240,
-              242
+              266,
+              266,
+              267,
+              267,
+              267,
+              267,
+              268,
+              268
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -3504,13 +5213,151 @@
               35,
               35,
               36,
+              36,
+              37,
+              37,
+              37,
               37,
               38,
-              38,
-              38,
-              39,
-              40,
-              41
+              38
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -4066,9 +5913,714 @@
             ]
           }
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "subject_id",
+          "scheme",
+          "term",
+          "code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "related_id",
+          "relation",
+          "doi",
+          "url",
+          "title"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "contributor_id",
+          "given",
+          "family",
+          "literal",
+          "orcid",
+          "role",
+          "affiliation"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "supplement_id",
+          "label",
+          "text_id",
+          "caption",
+          "doi",
+          "url",
+          "file_name",
+          "media_type"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_id",
+          "review_type",
+          "title",
+          "round",
+          "date",
+          "doi",
+          "url",
+          "contributor_ids"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_text_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "service",
+          "service_id",
+          "score",
+          "bib_type",
+          "doi",
+          "title",
+          "author",
+          "editor",
+          "publisher",
+          "year",
+          "published_date",
+          "container",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "affiliation_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code",
+          "funder_doi"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "bib_id",
+          "service",
+          "service_id",
+          "score",
+          "bib_type",
+          "doi",
+          "title",
+          "author",
+          "editor",
+          "publisher",
+          "year",
+          "published_date",
+          "container",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "producer",
+          "converter",
+          "completed_at",
+          "ocr",
+          "llm",
+          "warnings"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "grobid"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.9.0"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "metacheck"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.5.2.26"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2026-04-09T10:09:00Z"
+            ]
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_SOURCE_IS_TEI"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "The PDF Grobid read was not found next to the TEI file, so source is the TEI file."
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_FLOAT_SECTION_UNKNOWN"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Grobid lists figures and tables after the body, so the section each is printed in is unknown: their section_id is null."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

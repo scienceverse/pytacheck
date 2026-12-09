@@ -24,6 +24,47 @@ def identity(x: Any) -> Any:
     return x
 
 
+def older_paper(paper_id: str) -> Any:
+    """``local({p <- paper(id); p$info$schema_version <- NA_character_; p})``."""
+    p = pc.paper(paper_id)
+    info = p.info.copy()
+    info["schema_version"] = pd.Series([None] * len(info), dtype=object)
+    p["info"] = info
+    return p
+
+
+def notice_papers(types: list[str | None]) -> Any:
+    r"""A paper list of empty papers ``p_<type>`` with the given ``info$article_type``.
+
+    R: ``paperlist(lapply(types, \(t) {p <- paper(paste0("p_", make.names(t)));
+    p$info$article_type <- t; p}))``.
+    """
+    import re
+
+    out = []
+    for t in types:
+        name = "NA." if t is None else re.sub(r"[^A-Za-z0-9._]", ".", t)
+        p = pc.paper(f"p_{name}")
+        info = p.info.copy()
+        info["article_type"] = pd.Series([t] * len(info), dtype=object)
+        p["info"] = info
+        out.append(p)
+    return pc.PaperList(out)
+
+
+def older_layout_file() -> str:
+    """A JSON file in another older layout (sentences without ids), as test-import-bibr12.R
+    writes one: ``{"paper_id": "other", "info": {"title": "T"}, "text": [...]}``."""
+    path = _tempdir() / "other.json"
+    data = {
+        "paper_id": "other",
+        "info": {"title": "T"},
+        "text": [{"text": "A sentence.", "section": "intro"}],
+    }
+    path.write_bytes(orjson.dumps(data))
+    return str(path)
+
+
 def _path(path: str | Path) -> Path:
     p = Path(path)
     return p if p.is_absolute() else ROOT / p

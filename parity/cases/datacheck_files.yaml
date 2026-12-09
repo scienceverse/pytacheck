@@ -262,6 +262,24 @@
   "args":
     "path":
       "$file": "tests/datacheck_files/data/does_not_exist.txt"
+- "id": "text_peek.utf16le_nobom.txt"
+  "r": "text_peek"
+  "py": "metacheck.datacheck.files.text_peek"
+  "args":
+    "path":
+      "$file": "tests/datacheck_files/data/utf16le_nobom.txt"
+- "id": "text_peek.utf16be_nobom.txt"
+  "r": "text_peek"
+  "py": "metacheck.datacheck.files.text_peek"
+  "args":
+    "path":
+      "$file": "tests/datacheck_files/data/utf16be_nobom.txt"
+- "id": "text_peek.utf8_cut.txt"
+  "r": "text_peek"
+  "py": "metacheck.datacheck.files.text_peek"
+  "args":
+    "path":
+      "$file": "tests/datacheck_files/data/utf8_cut.txt"
 - "id": "text_peek.n2"
   "r": "text_peek"
   "py": "metacheck.datacheck.files.text_peek"
@@ -417,6 +435,12 @@
   "args":
     "path":
       "$file": "tests/datacheck_files/data/whitespace.csv"
+- "id": "sniff_delimiter.sniff_second_line.csv"
+  "r": ".sniff_delimiter"
+  "py": "metacheck.datacheck.files._sniff_delimiter"
+  "args":
+    "path":
+      "$file": "tests/datacheck_files/data/sniff_second_line.csv"
 - "id": "detect_header.rwrite.csv"
   "r": ".detect_header"
   "py": "metacheck.datacheck.files._detect_header"

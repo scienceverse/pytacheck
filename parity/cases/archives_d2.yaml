@@ -1318,24 +1318,24 @@
   "args":
     "x":
       "$expr":
-        "r": "(function(f) { d <- tempfile(); dir.create(d); on.exit(unlink(d, recursive = TRUE)); f(d) })(function(d) { writeLines(\"abc\", file.path(d, \"a.txt\")); dir.create(file.path(d, \"sub\")); files <- data.frame(path = c(\"a.txt\", \"a.txt\", \"missing.txt\", NA, \"sub\", \"a.txt\"), size = c(4, 5, 5, NA, 1, NA), checksum = c(\"0BEE89B07A248E27C83FC3D5951213C1\", NA, NA, NA, NA, \"00000000000000000000000000000000\"), checksum_type = c(\"md5\", \"md5\", \"md5\", NA, \"md5\", \"md5\"), downloaded = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE), extracted = c(NA, NA, NA, 2L, NA, NA)); metacheck:::.reshare_verify_downloads(files, d) })"
-        "py": "lambda m: m.tmp(lambda d: (open(d + '/a.txt', 'w').write('abc\\n'), __import__('os').mkdir(d + '/sub'), m.reshare._reshare_verify_downloads(m.pd.DataFrame({'path': m.pd.Series(['a.txt', 'a.txt', 'missing.txt', None, 'sub', 'a.txt'], dtype='string'), 'size': [4.0, 5.0, 5.0, None, 1.0, None], 'checksum': m.pd.Series(['0BEE89B07A248E27C83FC3D5951213C1', None, None, None, None, '00000000000000000000000000000000'], dtype='string'), 'checksum_type': m.pd.Series(['md5', 'md5', 'md5', None, 'md5', 'md5'], dtype='string'), 'downloaded': [True, True, True, False, True, True], 'extracted': m.pd.Series([None, None, None, 2, None, None], dtype='Int64')}), d))[-1])"
+        "r": "(function(f) { d <- tempfile(); dir.create(d); on.exit(unlink(d, recursive = TRUE)); f(d) })(function(d) { writeLines(\"abc\", file.path(d, \"a.txt\")); dir.create(file.path(d, \"sub\")); files <- data.frame(path = c(\"a.txt\", \"a.txt\", \"missing.txt\", NA, \"sub\", \"a.txt\"), size = c(4, 5, 5, NA, 1, NA), checksum = c(\"0BEE89B07A248E27C83FC3D5951213C1\", NA, NA, NA, NA, \"00000000000000000000000000000000\"), checksum_type = c(\"md5\", \"md5\", \"md5\", NA, \"md5\", \"md5\"), downloaded = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE), extracted = c(NA, NA, NA, 2L, NA, NA)); metacheck:::.archive_verify_downloads(files, d) })"
+        "py": "lambda m: m.tmp(lambda d: (open(d + '/a.txt', 'w').write('abc\\n'), __import__('os').mkdir(d + '/sub'), m.download._archive_verify_downloads(m.pd.DataFrame({'path': m.pd.Series(['a.txt', 'a.txt', 'missing.txt', None, 'sub', 'a.txt'], dtype='string'), 'size': [4.0, 5.0, 5.0, None, 1.0, None], 'checksum': m.pd.Series(['0BEE89B07A248E27C83FC3D5951213C1', None, None, None, None, '00000000000000000000000000000000'], dtype='string'), 'checksum_type': m.pd.Series(['md5', 'md5', 'md5', None, 'md5', 'md5'], dtype='string'), 'downloaded': [True, True, True, False, True, True], 'extracted': m.pd.Series([None, None, None, 2, None, None], dtype='Int64')}), d))[-1])"
 - "id": ".reshare_verify_downloads.empty"
   "r": "identity"
   "py": "tests.archives_d2.parity_support.run"
   "args":
     "x":
       "$expr":
-        "r": "metacheck:::.reshare_verify_downloads(data.frame(path = character(0)), tempdir())"
-        "py": "lambda m: m.reshare._reshare_verify_downloads(m.pd.DataFrame({'path': m.pd.Series([], dtype='string')}), '/tmp')"
+        "r": "metacheck:::.archive_verify_downloads(data.frame(path = character(0)), tempdir())"
+        "py": "lambda m: m.download._archive_verify_downloads(m.pd.DataFrame({'path': m.pd.Series([], dtype='string')}), '/tmp')"
 - "id": ".reshare_verify_downloads.no_path"
   "r": "identity"
   "py": "tests.archives_d2.parity_support.run"
   "args":
     "x":
       "$expr":
-        "r": "metacheck:::.reshare_verify_downloads(data.frame(size = 1, downloaded = TRUE), tempdir())"
-        "py": "lambda m: m.reshare._reshare_verify_downloads(m.pd.DataFrame({'size': [1.0], 'downloaded': [True]}), '/tmp')"
+        "r": "metacheck:::.archive_verify_downloads(data.frame(size = 1, downloaded = TRUE), tempdir())"
+        "py": "lambda m: m.download._archive_verify_downloads(m.pd.DataFrame({'size': [1.0], 'downloaded': [True]}), '/tmp')"
 - "id": ".mendeley_id.shapes"
   "r": "metacheck:::.mendeley_id"
   "py": "metacheck.archives.mendeley._mendeley_id"

@@ -1,0 +1,30 @@
+{
+ "data": {
+  "id": "opend",
+  "type": "guids",
+  "attributes": {},
+  "relationships": {
+   "referent": {
+    "links": {
+     "related": {
+      "href": "https://api.osf.io/v2/registrations/opend/",
+      "meta": {
+       "type": "registrations"
+      }
+     }
+    },
+    "data": {
+     "id": "opend",
+     "type": "registrations"
+    }
+   }
+  },
+  "links": {
+   "self": "https://api.osf.io/v2/guids/opend/",
+   "html": "https://osf.io/opend/"
+  }
+ },
+ "meta": {
+  "version": "2.0"
+ }
+}

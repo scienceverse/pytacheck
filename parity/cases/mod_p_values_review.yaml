@@ -6,17 +6,17 @@
 "cases":
 # ------------------------------------------------------------------ real papers
 - "id": "all_p_values.real_papers"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The sentences read from the TEI differ (io fix: 'p = .27', metacheck 'p =.27'; 'see Fig. 3a' is not replaced by the supplement URL), which also lets one more 'p < .001' be found."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "The sentences of 0956797617737129 read from the TEI keep the link words Grobid drew a URL around ('see Fig. S3a in the Supplemental Material'; metacheck replaces them and the words between two links by the href), so 'r(68) = .58, p < .001' and 'partial r(70) = .29, p = .012' are found (two more rows) and the expanded sentences differ."}
   "module": "all_p_values"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"]}
 - "id": "stat_p_exact.real_papers"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The sentences read from the TEI differ (io fix: 'p = .27', metacheck 'p =.27'; 'see Fig. 3a' is not replaced by the supplement URL), which also lets one more 'p < .001' be found."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "The sentences of 0956797617737129 read from the TEI keep the link words Grobid drew a URL around ('see Fig. S3a in the Supplemental Material'; metacheck replaces them and the words between two links by the href), so 'r(68) = .58, p < .001' and 'partial r(70) = .29, p = .012' are found (two more rows) and the expanded sentences differ."}
   "module": "stat_p_exact"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"]}
 - "id": "stat_p_nonsig.real_papers"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The sentences read from the TEI differ (io fix: 'p = .27', metacheck 'p =.27'; 'see Fig. 3a' is not replaced by the supplement URL), which also lets one more 'p < .001' be found."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "The sentences of 0956797617737129 read from the TEI keep the link words Grobid drew a URL around (metacheck prints only the href): the expanded sentence of 'p = .386' reads '(see Fig https://... S3b in the Supplemental Material https://...)' where metacheck's reads '(see https://...'."}
   "module": "stat_p_nonsig"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml", "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"]}
@@ -25,7 +25,7 @@
   "args":
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"}
 - "id": "stat_p_nonsig.real_single"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The sentences read from the TEI differ (io fix: 'p = .27', metacheck 'p =.27'; 'see Fig. 3a' is not replaced by the supplement URL), which also lets one more 'p < .001' be found."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "The sentences of 0956797617737129 read from the TEI keep the link words Grobid drew a URL around (metacheck prints only the href): the expanded sentence of 'p = .386' reads '(see Fig https://... S3b in the Supplemental Material https://...)' where metacheck's reads '(see https://...'."}
   "module": "stat_p_nonsig"
   "args":
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"}
@@ -380,7 +380,7 @@
   "args":
     "x": {"$expr": {"r": "{source('tests/mod_p_values/report_tables.R'); mp_report_tables(read(c('upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json', 'upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json', 'upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json')), 'stat_p_nonsig')}", "py": "__import__('tests.mod_p_values.report_tables', fromlist=['x']).mp_report_tables(pc.read(['upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json', 'upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json', 'upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json']), 'stat_p_nonsig')"}}
 - "id": "report_tables.stat_p_nonsig.real"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The sentences read from the TEI differ (io fix: 'p = .27', metacheck 'p =.27'; 'see Fig. 3a' is not replaced by the supplement URL), which also lets one more 'p < .001' be found."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "The sentences of 0956797617737129 read from the TEI keep the link words Grobid drew a URL around (metacheck prints only the href): the expanded sentence of 'p = .386' reads '(see Fig https://... S3b in the Supplemental Material https://...)' where metacheck's reads '(see https://...'."}
   "r": "identity"
   "py": "tests.mod_p_values.report_tables.identity"
   "args":
@@ -397,7 +397,7 @@
     "paper":
       "$expr":
         "r": "local({p <- test_paper(c('A p < .05.', 'B p = .000.', 'C p = .2.', 'D p > .1.')); p$text$text_id[c(1, 2)] <- NA; p$text$paragraph_id[4] <- NA; p})"
-        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=[0.0, 0.0, 0.0, float('nan')])), p)[1])(pc.test_paper(['A p < .05.', 'B p = .000.', 'C p = .2.', 'D p > .1.']))"
+        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=pd.array([1, 1, 1, None], dtype='Int64'))), p)[1])(pc.test_paper(['A p < .05.', 'B p = .000.', 'C p = .2.', 'D p > .1.']))"
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
 - "id": "stat_p_nonsig.na_text_id"
   "module": "stat_p_nonsig"
@@ -405,7 +405,7 @@
     "paper":
       "$expr":
         "r": "local({p <- test_paper(c('A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.')); p$text$text_id[c(1, 2)] <- NA; p$text$paragraph_id[4] <- NA; p})"
-        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=[0.0, 0.0, 0.0, float('nan')])), p)[1])(pc.test_paper(['A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.']))"
+        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=pd.array([1, 1, 1, None], dtype='Int64'))), p)[1])(pc.test_paper(['A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.']))"
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
 - "id": "all_p_values.na_text_id"
   "module": "all_p_values"
@@ -413,5 +413,65 @@
     "paper":
       "$expr":
         "r": "local({p <- test_paper(c('A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.')); p$text$text_id[c(1, 2)] <- NA; p$text$paragraph_id[4] <- NA; p})"
-        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=[0.0, 0.0, 0.0, float('nan')])), p)[1])(pc.test_paper(['A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.']))"
+        "py": "(lambda p: (p.__setitem__('text', p.text.assign(text_id=pd.array([None, None, 3, 4], dtype='Int64'), paragraph_id=pd.array([1, 1, 1, None], dtype='Int64'))), p)[1])(pc.test_paper(['A p > .05.', 'B p = .01.', 'C p = .2.', 'D p > .1.']))"
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+# ---------------------------------------------------------------- metacheck 0.5.2
+# M-11: the three p-value modules agree about a sentence (a minus, "≤ .001", "≈");
+# #647 forms; #736: p-values in a table note, a figure caption and the cells of a table
+- "id": "stat_p_exact.review.m11_sentence"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$test_paper": {"text": ["The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).", "OK p-value example; p ≤ .001", "OK p-value example; p <= .001", "Bad, p =< .05"]}}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "all_p_values.review.m11_sentence"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$test_paper": {"text": ["The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05)."]}}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "stat_p_nonsig.review.m11_sentence"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$test_paper": {"text": ["The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).", "Not significant, p ≥ .10."]}}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "stat_p_exact.review.647_forms"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$test_paper": {"text": ["The effect was clear, t(40) = 7.1, p = 4.79e–8.", "Also t(40) = 8.1, p = 2.64 × 10–14.", "The groups differed, t(40) = 2.2, p = 0,037.", "t(20) = 1.2, p = 1, 95% CI = [0.2, 0.5]"]}}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "stat_p_exact.review.736_jats"
+  "module": "stat_p_exact"
+  "args":
+    "paper": {"$read": "tests/text_extract/fixtures/jats_736.xml"}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "all_p_values.review.736_jats"
+  "module": "all_p_values"
+  "args":
+    "paper": {"$read": "tests/text_extract/fixtures/jats_736.xml"}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "stat_p_nonsig.review.736_jats"
+  "module": "stat_p_nonsig"
+  "args":
+    "paper": {"$read": "tests/text_extract/fixtures/jats_736.xml"}
+  "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
+- "id": "stat_check.review.paperlist_no_tests"
+  "module": "stat_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "paperlist((function() { p <- test_paper('no stats'); p$paper_id <- 'a'; p })(), (function() { p <- test_paper('none'); p$paper_id <- 'b'; p })())"
+        "py": "pc.PaperList([(lambda p: (setattr(p, 'paper_id', 'a'), p)[1])(pc.test_paper(['no stats'])), (lambda p: (setattr(p, 'paper_id', 'b'), p)[1])(pc.test_paper(['none']))])"
+- "id": "stat_check.review.text_table_no_tests"
+  "module": "stat_check"
+  "args":
+    "paper":
+      "$call":
+        "r": "text_search"
+        "py": "metacheck.text.text_search"
+        "args": {"paper": {"$paper": "demo"}, "pattern": "Introduction|design"}
+- "id": "all_p_values.review.paperlist_no_tests"
+  "module": "all_p_values"
+  "args":
+    "paper":
+      "$expr":
+        "r": "paperlist((function() { p <- test_paper('no stats'); p$paper_id <- 'a'; p })(), (function() { p <- test_paper('none'); p$paper_id <- 'b'; p })())"
+        "py": "pc.PaperList([(lambda p: (setattr(p, 'paper_id', 'a'), p)[1])(pc.test_paper(['no stats'])), (lambda p: (setattr(p, 'paper_id', 'b'), p)[1])(pc.test_paper(['none']))])"

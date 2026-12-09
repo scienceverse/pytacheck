@@ -1,0 +1,305 @@
+{
+  "id": "all_p_values.review.736_jats",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "all_p_values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "List All P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 10,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p = .042",
+              "p < .05 ",
+              "p < .05 ",
+              "p < .01",
+              "p < .001",
+              "p < .05",
+              "p = .004",
+              "p = .12 ",
+              "p < .001",
+              "p = n.s."
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              2,
+              3,
+              3,
+              3,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736",
+              "jats_736"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Results",
+              "Results",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "results",
+              "results",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "figure_caption",
+              "table_note",
+              "table_note",
+              "table_note",
+              "table_cell",
+              "table_cell",
+              "table_cell",
+              "table_cell"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "=",
+              "<",
+              "<",
+              "<",
+              "<",
+              "<",
+              "=",
+              "=",
+              "<",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.042,
+              0.05,
+              0.05,
+              0.01,
+              0.001,
+              0.05,
+              0.004,
+              0.12,
+              0.001,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p = .042\", \"p < .05 \", \"p < .05 \", \"p < .01\", \n\"p < .001\", \"p < .05\", \"p = .004\", \"p = .12 \", \"p < .001\", \"p = n.s.\"\n), Sentence = c(\"The groups differed, t(40) = 2.10, p = .042.\", \n\"Means with different subscripts differ at p < .05 here.\", \"Figure 1 Scores by group. Differences are significant at p < .05 (two-tailed).\", \n\"Table 1 Regressions Note: Robust standard errors. ** p < .01. ***p < .001. a Means with different subscripts differ at p < .05.\", \n\"Table 1 Regressions Note: Robust standard errors. ** p < .01. ***p < .001. a Means with different subscripts differ at p < .05.\", \n\"Table 1 Regressions Note: Robust standard errors. ** p < .01. ***p < .001. a Means with different subscripts differ at p < .05.\", \n\"p = .004\", \"p = .12 \", \"p < .001\", \"p = n.s.\")), row.names = c(NA, \n-10L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+          "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 10 p-values"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "p_values"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_736"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              10
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

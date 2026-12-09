@@ -52,8 +52,10 @@ def test_github_files_passes_dir_on_for_several_repositories(gh: respx.MockRoute
     gh.route().mock(return_value=httpx.Response(404, json={"message": "Not Found"}, headers=JSON))
     out = github_files(["o/a", "o/b"], dir="data")
     assert out["path"].tolist() == ["data/x.csv", "data/y.csv"]
-    # none can be listed: None (metacheck's join fails)
-    assert github_files(["o/c", "o/d"]) is None
+    # none can be listed: the repositories as given (metacheck 0.5; the join failed)
+    none = github_files(["o/c", "o/d"])
+    assert list(none.columns) == ["repo"]
+    assert none["repo"].tolist() == ["o/c", "o/d"]
 
 
 def test_github_files_single_file_and_empty_listings(gh: respx.MockRouter) -> None:

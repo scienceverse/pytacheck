@@ -79,11 +79,23 @@ def _format_big_mark(x: float) -> str:
     return sign + ",".join(groups) + (f".{frac}" if frac else "")
 
 
+def _metadata_cache_dir() -> str:
+    """Port of ``R/metadata-cache.R::.metadata_cache_dir()``: ``.metacheck_metadata``, the folder
+    of the descriptions of repositories' files; ``options({"metacheck.metadata.dir": path})``
+    relocates it."""
+    from metacheck.utils import get_option
+
+    return _metacheck_cache_subdir(
+        ".metacheck_metadata", override=get_option("metacheck.metadata.dir")
+    )
+
+
 def metacheck_cache_info() -> pd.DataFrame:
     """Port of R/cache.R::metacheck_cache_info(): where the caches live, and their size.
 
-    Reports the repository-file cache, the repository-listing cache and the
-    LLM-response cache (``cache``, ``path``, ``size_mb``).
+    Reports the repository-file cache, the repository-listing cache, the
+    LLM-response cache and the metadata cache (a description of each repository's files;
+    metacheck 0.5) (``cache``, ``path``, ``size_mb``).
     """
     from metacheck.archives import _message as message
     from metacheck.archives.download import _repo_cache_dir
@@ -94,10 +106,11 @@ def metacheck_cache_info() -> pd.DataFrame:
     repo_dir = _repo_cache_dir()
     info_dir = _repo_info_cache_dir()
     llm_dir = _llm_cache_dir()
-    paths = [str(repo_dir), str(info_dir), str(llm_dir)]
+    meta_dir = _metadata_cache_dir()
+    paths = [str(repo_dir), str(info_dir), str(llm_dir), str(meta_dir)]
     info = pd.DataFrame(
         {
-            "cache": pd.Series(["repo_files", "repo_info", "llm"], dtype="string"),
+            "cache": pd.Series(["repo_files", "repo_info", "llm", "metadata"], dtype="string"),
             "path": pd.Series(paths, dtype="string"),
             "size_mb": pd.Series(
                 [round(_metacheck_dir_size(p) / 1024**2, 1) for p in paths], dtype="float64"

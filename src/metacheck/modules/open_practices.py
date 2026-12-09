@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
 from metacheck._r.base import plural
 from metacheck._r.frames import bind_rows
-from metacheck._r.regex import grepl, gsub
+from metacheck._r.regex import grepl, gsub, regexec, strsplit
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
 from metacheck.modules._paper_type import NO_RESEARCH, skipped_type, type_name
@@ -19,11 +18,25 @@ from metacheck.text.search import text_search
 
 # patterns ----
 # R string literals translated to regexes (``"\\bavailab"`` is ``\bavailab``).
-_ON_REQUEST = r"(on|by)\s+(reasonable\s+)?request"
+
+# Something is offered on request: the word itself, with up to three words before it ("on
+# reasonable written request"); the data are to be had from the authors, also when no request
+# is named; or the reader is told whom to ask (``.open_practices_request``)
+_REQUEST = (
+    r"(on|by)\s+(\w+\s+){0,3}request"
+    r"|\brequested from\b"
+    r"|\b(available|obtained|obtainable|provided|shared|accessible|accessed)\s+(by|from|through|via)\s+the\s+"
+    r"(corresponding\s+|first\s+|lead\s+|senior\s+|study\s+)?(authors?|investigators?|research team)\b"
+    r"|\brequests?\s+(to\s+access|for)\b[^.]{0,60}\b(directed|addressed|sent|made|submitted)\s+to\b"
+    r"|\b(by|upon)\s+contacting\b"
+    r"|\bcontact(ing)?\s+the\s+(corresponding\s+|first\s+|lead\s+|senior\s+)?authors?\b"
+)
 _AVAILABILITY = (
     r"\bavailab",
     r"\bsupplement",
     r"\barchive",
+    # "have been deposited in the Protein Data Bank" (#755)
+    r"\bdeposit",
     r"\baccess",
     r"\bshare",
     r"\bonline\b",
@@ -51,21 +64,12 @@ _REPO_WORDS = (
     "dataverse",
     "clinicalstudydatarequest",
     "ourworldindata",
-    _ON_REQUEST,
+    _REQUEST,
 )
 _DATA_WORDS = ("data",)
-_CODE_WORDS = (
-    r"\bcode\b",
-    r"\bsoftware\b",
-    r"\bscript",
-    r"\banaly",
-    r"\bR\b",
-    r"\bpython\b",
-)
-# U107: metacheck searches `\bR\b` case-insensitively, so a lone "r" (a
-# correlation, "r = .45") counted as a code word; only a capital R names the
-# language (see `_code_rows()`)
-_CODE_WORDS_NOT_R = "|".join(w for w in _CODE_WORDS if w != r"\bR\b")
+# a capital R only (searched separately): ignoring case, the statistic "r(68) = .58" counted
+# as code (U107)
+_CODE_WORDS = (r"\bcode\b", r"\bsoftware\b", r"\bscript", r"\banaly", r"\bpython\b")
 _MATERIALS_WORDS = (
     r"\bmaterials?\b",
     r"\bquestionnaires?\b",
@@ -74,156 +78,562 @@ _MATERIALS_WORDS = (
     r"\bplots?\b",
 )
 _PREREG_WORDS = ("pre-?regist", "aspredicted")
-
-#: ``setdiff(repo_words, on_request) |> paste(collapse = "|")``
-_IN_REPO = "|".join(w for w in _REPO_WORDS if w != _ON_REQUEST)
-
 _FLAGS = ("data", "code", "materials", "prereg")
+
+# A web address alone is no repository; a Handle is the lasting address of an item in one
+_KNOWN_REPO = "|".join(
+    [*(w for w in _REPO_WORDS if w not in (_REQUEST, "http")), "hdl[.]handle[.]net/"]
+)
+
+# A numbered data file of an article's supplement, as a sentence names it ("S1 Data", "Source
+# data 1", "Data S1")
+_DATA_ITEM = (
+    r"\b(S[0-9]+[A-Z]? (Data|Dataset)s?"
+    r"|(Source|Supplementa(l|ry)|Supporting|Underlying) (Data|Dataset)s? ?S?[0-9]+"
+    r"|(Data|Dataset)s? ?S[0-9]+|(Data|Dataset) (File|Set) S?[0-9]+)\b"
+)
+
+# The places a sentence can name for data, code or materials, in the order in which they
+# decide the answer for a paper (``.open_practices_kinds``)
+_KINDS = (
+    "repository",
+    "supplement_data",
+    "third_party",
+    "on_request",
+    "not_shared",
+    "supplement",
+    "later",
+    "no_data",
+)
+
+# the denial must stand directly before the request: "not publicly available, but available
+# on request" is an offer
+_REQUEST_DENIED = (
+    r"\b(not|cannot|can't|can not|unable to|no longer|never)\s+(be\s+)?(made\s+)?"
+    r"(publicly\s+|openly\s+)?(available|accessible|provided|shared|share|released|given|obtained)"
+    r"\s+(even\s+)?(up)?(" + _REQUEST + ")"
+)
+
+# A sentence that denies that data are available or shared
+_DENIAL = (
+    r"\b(not|cannot|can't|can not|unable|no longer|never|nor)\b[^.;]{0,50}"
+    r"\b(availab|accessib|share\b|shared|sharing|provided|deposit|releas|disclos|public)"
+    r"|\brestrictions? appl"
+    r"|\bno (additional |further |other |more )?(data|datasets?|data sets?) (are|is|will be|were) (made )?(available|shared)\b"
+)
+# Data of others: the authors got the data from a source, or someone else holds them
+_THIRD_PARTY = (
+    r"\b(was|were|been|we|authors) (downloaded|retrieved|sourced) from\b"
+    r"|\bpublicly available (data|datasets?|data sets?|databases?)\b"
+    r"|\bpreviously published (data|datasets?|data sets?)\b"
+    r"|\bthird[- ]part(y|ies)\b"
+    r"|\b(owned|held|managed|maintained|curated|controlled) by\b|\bproperty of\b"
+    r"|\bused under licen[cs]e\b"
+    r"|\bdata (owner|custodian|provider|holder|controller)s?\b"
+    r"|\brestrictions? appl(y|ies) to the availability\b"
+    r"|\bappl(y|ication|ications) (to|through|via)\b"
+    r"|\bwith (the )?permission (of|from)\b"
+    r"|\bwe used\b[^.]{0,60}\b(data|datasets?|data sets?)\b[^.]{0,60}\bfrom\b"
+)
+# "available from Statsbomb": from a named party that is not the authors (case kept)
+_FROM_PARTY = r"\b[Aa]vailable from (the )?(?!Corresponding|Authors?\b|First|Senior|Lead|Principal|[A-Z][.])[A-Z]"
+# In the article itself or its supplement
+_IN_ARTICLE = (
+    r"\b(within|(included|contained|presented|present|provided|available|found|reported|given|shown|described|are|is)\s+in)"
+    r"\s+(this|the|our)\s+(published\s+|present\s+|current\s+|main\s+)?"
+    r"(article|paper|manuscript|text)\b"
+    r"|\bsupplementa(l|ry)\b|\bsupporting information\b|\bappendi(x|ces)\b|\badditional files?\b"
+)
+# Promised for later
+_LATER = (
+    r"\bwill be (made )?(publicly |openly |freely )?(available|deposited|shared|released|uploaded|published)\b"
+    r"|\b(up)?on (publication|acceptance)\b|\bafter (publication|acceptance)\b|\bembargo"
+)
+# No data of the article's own: the sentence says so in as many words ...
+_NO_DATA_SAID = (
+    r"\bno (new |original |additional |primary |underlying )?(data|datasets?|data sets?)\b[^.]{0,30}"
+    r"\b(generated|created|collected|analy[sz]ed|produced|used|associated|reported)\b"
+)
+# ... or says that sharing data does not apply
+_NO_DATA = (
+    _NO_DATA_SAID
+    + r"|\bnot applicable\b"
+    + r"|\bdoes not (report|contain|include) (any )?(new |original )?data\b"
+)
+# Something else than data is named before the first word of availability in the sentence
+_OTHER_FIRST = (
+    r"^(?:(?!\b(availab|deposit|found|access|provid|shar|upload|stor|releas|includ|https?:)).)*"
+    r"\b(code|codes|scripts?|software|packages?|algorithms?|(?<!supplementary )(?<!supplemental )materials?|"
+    r"stimuli|questionnaires?|"
+    r"protocols?|documents?|forms?|pre-?regist\w*|analysis plans?)\b"
+)
+# A reason for not sharing data
+_REASON = (
+    "consent|ethic|privacy|private|confidential|identif|sensitive|commercial|proprietary|"
+    "licen[cs]e|legal|agreement|regulation|GDPR|restrict|protect|anonym"
+)
+
+# The 14 roles of the CRediT taxonomy (https://credit.niso.org)
+_CREDIT_ROLES = (
+    "conceptuali[sz]ation",
+    "data curation",
+    "formal analysis",
+    "funding acquisition",
+    "investigation",
+    "methodology",
+    "project administration",
+    "resources",
+    "software",
+    "supervision",
+    "validation",
+    "visuali[sz]ation",
+    "writing.{1,5}original draft",
+    "writing.{1,5}review (and|&) editing",
+)
 
 _NO_DATA_REPORT = (
     "We did not detect open sharing of data, which could be because there is no data related "
     "to this article, or the repository is not recognized by our code. If there is data, please "
     "consider sharing it in a repository."
 )
-# metacheck's typo "reconized" is fixed (U83)
 _NO_CODE_REPORT = (
     "We did not detect open sharing of code, which could be because there is no code related "
     "to this article, or the repository is not recognized by our code. If there is code, please "
     "consider sharing it in a repository."
 )
-_STATED_NO_DATA_REPORT = (
-    "The data availability statement says there are no data to share for this article."
-)
-_DATA_REPORT = "Data was openly shared for this article, based on the following text:\n\n> {}"
-_CODE_REPORT = "Code was openly shared for this article, based on the following text:\n\n> {}"
-_ON_REQUEST_REPORT = (
-    "Some materials are shared on request, which is not an acceptable method of sharing. "
-    "This is based on the following text:\n\n> {}"
-)
 
 
-# D83: a data availability statement that says there is nothing to share
-_NO_DATA_VERBS = r"(generated|collected|used|analy[sz]ed|created|produced|associated)"
-_NO_DATA = (
-    r"\bnot applicable\b"
-    rf"|\bno (new |original |primary |research )?(data|datasets?)\b[^.]{{0,40}}\b{_NO_DATA_VERBS}\b"
-    rf"|\b(data|datasets?)\b[^.]{{0,60}}\b(were|was|are|is) not {_NO_DATA_VERBS}\b"
-    r"|\bdid not (generate|collect|use|create|produce|analy[sz]e) (any )?(new )?(data|datasets?)\b"
-)
-_DAS = "data_availability"
-# a sentence boundary in a statement bibr kept outside the text
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\"'])")
+def _papers(paper: Any) -> list[Paper]:
+    return list(paper) if isinstance(paper, PaperList) else [paper]
 
 
-def _squash(text: str) -> str:
-    return " ".join(text.split()).lower()
+def _missing(x: Any) -> bool:
+    from metacheck._values import is_missing
+
+    return x is None or (not isinstance(x, list | tuple) and is_missing(x))
 
 
-def _statement_rows(papers: Sequence[Paper], frame: pd.DataFrame) -> pd.DataFrame | None:
-    """The sentences of each paper's data availability statement (bibr's
-    ``info.data_availability``) that its text does not contain, as rows of *frame*
-    with no ``text_id`` and ``section_type`` ``"data_availability"`` (D83)."""
-    rows: list[dict[str, Any]] = []
-    for p in papers:
+def _tid(x: Any) -> str:
+    """A text id as R's ``paste()`` writes it."""
+    if _missing(x):
+        return "NA"
+    f = float(x)
+    return str(int(f)) if f.is_integer() else str(x)
+
+
+def _table(p: Paper, name: str) -> Any:
+    """``p$<name>`` of one paper, without building it from the reader's JSON records (a
+    paper whose text or section table is built gets a new Doc for its next search)."""
+    from metacheck.core.doc import table_frame
+
+    fast = table_frame(p, name)
+    return fast if fast is not None else p.get(name)
+
+
+def _keys(x: pd.DataFrame) -> list[str]:
+    """``paste(x$paper_id, x$text_id)``."""
+    tids = x["text_id"].tolist() if "text_id" in x.columns else [None] * len(x)
+    return [
+        f"{'NA' if _missing(p) else p} {_tid(t)}" for p, t in zip(x["paper_id"], tids, strict=True)
+    ]
+
+
+def _on_request(text: Sequence[Any]) -> list[bool]:
+    """Port of ``.open_practices_on_request()``: whether each sentence offers something on
+    request, and does not say the opposite ("not available on request", #750)."""
+    req = grepl(_REQUEST, list(text), ignore_case=True)
+    denied = grepl(_REQUEST_DENIED, list(text), ignore_case=True)
+    return [bool(r) and not bool(d) for r, d in zip(req, denied, strict=True)]
+
+
+def _own_links(paper: Any) -> dict[str, list[str]]:
+    """Per paper, the addresses of the article itself: its DOI and its listed supplements."""
+    from metacheck.papers.tables import paper_id
+
+    out: dict[str, list[str]] = {}
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        x: list[Any] = []
         info = p.get("info")
-        if not isinstance(info, pd.DataFrame) or _DAS not in info.columns or not len(info):
-            continue
-        statement = info[_DAS].iloc[0]
-        if not isinstance(statement, str) or not statement.strip():
-            continue
-        body = frame.loc[frame["paper_id"] == p.paper_id, "text"].dropna()
-        if _squash(statement) in _squash(" ".join(body.astype(str))):
-            continue
-        rows.extend(
-            {
-                "text": sentence,
-                "paper_id": p.paper_id,
-                "header": "Data Availability",
-                "section_type": _DAS,
-            }
-            for sentence in _SENTENCE_END.split(" ".join(statement.split()))
-        )
-    if not rows:
-        return None
-    extra = pd.DataFrame(rows)
-    return pd.DataFrame(
-        {
-            c: pd.Series(extra[c].tolist() if c in extra.columns else [None] * len(extra))
-            for c in frame.columns
-        }
-    ).astype(frame.dtypes.to_dict())
-
-
-def _search_frame(paper: Any) -> Any:
-    """What the searches run on: the sentence table of a paper (:func:`_code_rows` needs a
-    table) and the sentences of a data availability statement bibr kept outside the
-    text (D83); other inputs are passed through."""
-    if not isinstance(paper, Paper | PaperList):
-        return paper
-    from metacheck.text.search import sentence_table
-
-    frame = sentence_table(paper)[0]
-    if "paper_id" not in frame.columns or "text" not in frame.columns:
-        return frame
-    extra = _statement_rows(list(paper) if isinstance(paper, PaperList) else [paper], frame)
-    if extra is None:
-        return frame
-    return pd.concat([frame, extra], ignore_index=True)
-
-
-def _in_statement(frame: Any) -> list[bool]:
-    """Whether each row of *frame* is in a data availability section or statement."""
-    if not isinstance(frame, pd.DataFrame) or "section_type" not in frame.columns:
-        return [False] * len(frame) if isinstance(frame, pd.DataFrame) else []
-    return (frame["section_type"].astype("string") == _DAS).fillna(False).tolist()
-
-
-def _data_rows(frame: Any) -> Any:
-    """The rows about data: those with the word, and (D83) the sentences of a data
-    availability statement that name neither code nor materials ("They can be
-    found at https://osf.io/x")."""
-    worded = text_search(frame, _DATA_WORDS)
-    das = _in_statement(frame)
-    if not any(das):
-        return worded
-    texts = frame["text"].tolist()
-    other = grepl("|".join((*_CODE_WORDS, *_MATERIALS_WORDS)), texts, ignore_case=True)
-    data = grepl("|".join(_DATA_WORDS), texts, ignore_case=True)
-    keep = [d and not o and not w for d, o, w in zip(das, other, data, strict=True)]
-    if not any(keep):
-        return worded
-    return bind_rows([worded, frame.loc[keep].reset_index(drop=True)])
-
-
-def _no_data(frame: Any, paper_ids: list[str]) -> dict[str, bool]:
-    """Per paper, whether its data availability statement says it has no data (D83)."""
-    out = dict.fromkeys(paper_ids, False)
-    if not isinstance(frame, pd.DataFrame) or "paper_id" not in frame.columns:
-        return out
-    das = _in_statement(frame)
-    texts = frame["text"].tolist()
-    said = grepl(_NO_DATA, texts, ignore_case=True)
-    for pid, d, s in zip(frame["paper_id"].tolist(), das, said, strict=True):
-        if d and s and pid in out:
-            out[pid] = True
+        if isinstance(info, pd.DataFrame) and "doi" in info.columns:
+            x.extend(info["doi"].tolist())
+        sup = p.get("supplement")
+        if isinstance(sup, pd.DataFrame):
+            for col in ("doi", "url"):
+                if col in sup.columns:
+                    x.extend(sup[col].tolist())
+        own = []
+        for v in x:
+            if _missing(v):
+                continue
+            v = str(v).strip().lower()
+            # an address is compared without its scheme and "doi.org/"
+            v = str(gsub("^(https?://)?((dx[.])?doi[.]org/)?", "", v))
+            if len(v) > 6:
+                own.append(v)
+        out[str(pid)] = list(dict.fromkeys(own))
     return out
 
 
+def _without_own_links(text: Sequence[Any], ids: Sequence[Any], paper: Any) -> list[Any]:
+    """Port of ``.open_practices_without_own_links()``: the sentences without the words that
+    hold a link to the article itself (an address with its own DOI, or a listed supplement)."""
+    text = list(text)
+    if not text:
+        return []
+    own = _own_links(paper)
+    out: list[Any] = []
+    for t, pid in zip(text, ids, strict=True):
+        o = own.get(str(pid), [])
+        if not o or _missing(t):
+            out.append(None if _missing(t) else t)
+            continue
+        words = strsplit(t, "[[:space:]]+")
+        kept = [w for w in words if not any(d in w.lower() for d in o)]
+        out.append(" ".join(kept))
+    return out
+
+
+def _supplement_data(paper: Any) -> dict[str, bool | None]:
+    """Port of ``.open_practices_supplement_data()``: per paper, whether a data file is among
+    the supplements the publisher's XML lists (None when none is listed with a file name)."""
+    import os
+
+    from metacheck.papers.tables import paper_id
+
+    ids = [str(i) for i in paper_id(paper)]
+    out: dict[str, bool | None] = dict.fromkeys(ids)
+    try:
+        from metacheck.archives.supplements import supplement_files
+
+        files = supplement_files(paper, lookup=False)
+    except Exception:  # R: tryCatch(..., error = \(e) NULL)
+        return out
+    if not isinstance(files, pd.DataFrame) or not len(files) or "file_name" not in files.columns:
+        return out
+    files = files[[not _missing(f) and str(f) != "" for f in files["file_name"]]]
+    if not len(files):
+        return out
+    from metacheck.datacheck.files import data_classify_files
+
+    kinds = data_classify_files([os.path.basename(str(f)) for f in files["file_name"]])
+    fids = [str(p) for p in files["paper_id"]]
+    for pid in ids:
+        if pid in fids:
+            out[pid] = any(k == "data" for k, f in zip(kinds, fids, strict=True) if f == pid)
+    return out
+
+
+def _sentence_kind(
+    text: Sequence[Any],
+    is_data: Sequence[bool],
+    in_repo: Sequence[bool],
+    has_link: Sequence[bool],
+    own_link: Sequence[bool],
+) -> list[str | None]:
+    """Port of ``.open_practices_sentence_kind()``: the place each sentence names for data, code
+    or materials (one of the kinds, or None)."""
+    text = list(text)
+    if not text:
+        return []
+
+    def has(pattern: str, ignore_case: bool = False) -> list[bool]:
+        return [bool(v) for v in grepl(pattern, text, ignore_case=ignore_case, perl=True)]
+
+    request = _on_request(text)
+    denial = [d and not r for d, r in zip(has(_DENIAL, True), request, strict=True)]
+    third_word = has(_THIRD_PARTY, True)
+    from_party = has(_FROM_PARTY)
+    third = [
+        bool(d) and (t or (f and not bool(r)))
+        for d, t, f, r in zip(is_data, third_word, from_party, in_repo, strict=True)
+    ]
+    out: list[str | None] = [None] * len(text)
+
+    def set_(which: Sequence[bool], kind: str) -> None:
+        for i, w in enumerate(which):
+            if out[i] is None and w:
+                out[i] = kind
+
+    no_data_said = has(_NO_DATA_SAID, True)
+    data_item = has(_DATA_ITEM, True)
+    in_article = has(_IN_ARTICLE, True)
+    later = has(_LATER, True)
+    no_data = has(_NO_DATA, True)
+    n = range(len(text))
+    # first of all a sentence that says no data were produced
+    set_([bool(is_data[i]) and no_data_said[i] and not bool(in_repo[i]) for i in n], "no_data")
+    set_(third, "third_party")
+    set_([bool(in_repo[i]) and (bool(has_link[i]) or not denial[i]) for i in n], "repository")
+    set_([bool(is_data[i]) and data_item[i] for i in n], "supplement_data")
+    set_(request, "on_request")
+    set_([bool(is_data[i]) and denial[i] for i in n], "not_shared")
+    set_([bool(own_link[i]) or (bool(is_data[i]) and in_article[i]) for i in n], "supplement")
+    set_([bool(is_data[i]) and later[i] for i in n], "later")
+    set_([bool(is_data[i]) and no_data[i] for i in n], "no_data")
+    return out
+
+
+def _data_statement(paper: Any) -> pd.DataFrame:
+    """Port of ``.open_practices_data_statement()``: the sentences of each paper's data
+    availability statement (``paper_id``, ``text_id``, None for a declared statement that is not
+    in the text, and ``text``)."""
+    from metacheck.io.jats_extras import _jats_extra_statement
+    from metacheck.papers.tables import paper_id
+
+    rows: list[dict[str, Any]] = []
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        se, tx = _table(p, "section"), _table(p, "text")
+        if (
+            isinstance(se, pd.DataFrame)
+            and isinstance(tx, pd.DataFrame)
+            and "section_type" in se.columns
+            and "section_id" in tx.columns
+        ):
+            # also a section under an open-practices heading ("Research Transparency
+            # Statement"), which the reader leaves among the sections of the text
+            sids = {
+                s
+                for s, t, h in zip(se["section_id"], se["section_type"], se["header"], strict=True)
+                if (isinstance(t, str) and t == "data_availability")
+                or _jats_extra_statement(None if _missing(h) else str(h)) == "open_practices"
+            }
+            hit = tx[tx["section_id"].isin(sids).fillna(False).to_numpy(dtype=bool)]
+            if len(hit):
+                rows.extend(
+                    {"paper_id": str(pid), "text_id": t, "text": s}
+                    for t, s in zip(hit["text_id"], hit["text"], strict=True)
+                )
+                continue
+        info = p.get("info")
+        declared = (
+            info["data_availability"].iloc[0]
+            if isinstance(info, pd.DataFrame) and "data_availability" in info.columns and len(info)
+            else None
+        )
+        if _missing(declared) or not str(declared).strip():
+            continue
+        sentences = [
+            s.strip() for s in strsplit(str(declared), r"(?<=[.!?])\s+(?=[A-Z])", perl=True)
+        ]
+        rows.extend({"paper_id": str(pid), "text_id": None, "text": s} for s in sentences if s)
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r["paper_id"] for r in rows], dtype="string"),
+            "text_id": pd.Series([r["text_id"] for r in rows], dtype="Int64"),
+            "text": pd.Series([r["text"] for r in rows], dtype="string"),
+        }
+    )
+
+
+def _repo_sentences(paper: Any, sentences: pd.DataFrame) -> set[str]:
+    """Port of ``.open_practices_repo_sentences()``: the sentences in which a finder of
+    ``.repository_links()`` finds a link (not a Handle, not a package on CRAN), as
+    "<paper_id> <text_id>"."""
+    from metacheck.core.doc import sentence_subset
+    from metacheck.modules._repo_check import _repository_links
+    from metacheck.papers.tables import paper_id
+
+    if not len(sentences):
+        return set()
+    small = []
+    sids = sentences["paper_id"].astype(str).tolist()
+    stids = sentences["text_id"].tolist()
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        keep = {t for s, t in zip(sids, stids, strict=True) if s == str(pid) and not _missing(t)}
+        # each paper with only these sentences (searched through its own Doc), and their links
+        q = sentence_subset(p, list(keep)) if keep else None
+        if q is None:
+            continue
+        u = _table(p, "url")
+        if isinstance(u, pd.DataFrame) and "text_id" in u.columns:
+            q["url"] = u[u["text_id"].isin(keep).fillna(False).to_numpy(dtype=bool)]
+        small.append(q)
+    if not small:
+        return set()
+    try:
+        found = _repository_links(
+            small[0] if len(small) == 1 else PaperList(small), except_=("handle", "cran")
+        )
+    except Exception:  # R: tryCatch(..., error = \(e) list())
+        return set()
+    lower = [None if _missing(t) else str(t).lower() for t in sentences["text"]]
+    all_keys = _keys(sentences)
+    out: list[str] = []
+    for links in found.values():
+        if not isinstance(links, pd.DataFrame) or not len(links):
+            continue
+        link_pids: list[str | None] = (
+            [None if _missing(v) else str(v) for v in links["paper_id"]]
+            if "paper_id" in links.columns
+            else [None] * len(links)
+        )
+        if len(small) == 1:
+            link_pids = [str(small[0].paper_id) if v is None else v for v in link_pids]
+        tid = links["text_id"].tolist() if "text_id" in links.columns else [None] * len(links)
+        out.extend(f"{p} {_tid(t)}" for p, t in zip(link_pids, tid, strict=True) if not _missing(t))
+        # a finder lists a link once per paper: the other sentences that hold it are found by
+        # the link itself, or its accession number
+        for col in ("href", "accession"):
+            if col not in links.columns:
+                continue
+            for k, v in enumerate(links[col].tolist()):
+                if _missing(v) or len(str(v)) <= 5:
+                    continue
+                v = str(v).lower()
+                out.extend(
+                    key
+                    for key, s, low in zip(all_keys, sids, lower, strict=True)
+                    if s == link_pids[k] and low is not None and v in low
+                )
+    return set(out)
+
+
+def _badges(paper: Any) -> pd.DataFrame:
+    """Port of ``.open_practices_badges()``: the open-science badges a publisher's XML declares
+    (None for a paper not read from a publisher's XML)."""
+    from metacheck.papers.tables import paper_id
+
+    rows = []
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        row: dict[str, Any] = {
+            "paper_id": str(pid),
+            "badge_data": None,
+            "badge_materials": None,
+            "badge_prereg": None,
+        }
+        s = p.get("subject")
+        info = p.get("info")
+        fmt = (
+            info["input_format"].iloc[0]
+            if isinstance(info, pd.DataFrame) and "input_format" in info.columns and len(info)
+            else None
+        )
+        if (
+            isinstance(s, pd.DataFrame)
+            and {"scheme", "term"} <= set(s.columns)
+            and not _missing(fmt)
+            and fmt in ("jats", "xml")
+        ):
+            codes = s["code"].tolist() if "code" in s.columns else [""] * len(s)
+            b = [
+                f"{'NA' if _missing(t) else t} {'NA' if _missing(c) else c}".lower()
+                for t, c, sc in zip(s["term"], codes, s["scheme"], strict=True)
+                if isinstance(sc, str) and sc == "open-science-badge"
+            ]
+            row["badge_data"] = any("data" in x for x in b)
+            row["badge_materials"] = any("material" in x for x in b)
+            row["badge_prereg"] = any("prereg" in x for x in b)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _article_license(p: Paper) -> dict[str, Any]:
+    """Port of ``.article_license()``: the licence an article declares (``url``, ``name``,
+    ``open``)."""
+    info = p.get("info")
+    url = (
+        info["license_url"].iloc[0]
+        if isinstance(info, pd.DataFrame) and "license_url" in info.columns and len(info)
+        else None
+    )
+    if _missing(url) or not str(url):
+        return {"url": None, "name": None, "open": None}
+    url = str(url)
+    cc = regexec(
+        r"creativecommons\.org/(licenses|publicdomain)/([a-z-]+)(/([0-9.]+))?", url.lower()
+    )
+    if not cc:
+        return {"url": url, "name": None, "open": False}
+    if cc[1] == "publicdomain":
+        kind = "CC0" if cc[2] == "zero" else "Public Domain Mark"
+    else:
+        kind = f"CC {cc[2].upper()}"
+    return {"url": url, "name": f"{kind} {cc[4] or ''}".strip(), "open": True}
+
+
+def _contributions_declared(p: Paper) -> dict[str, bool]:
+    """Port of ``.contributions_declared()``: whether an article declares its authors'
+    contributions (``meta``, ``text``) and in the CRediT taxonomy (``credit``)."""
+    from metacheck.io.jats import _statement_heading
+
+    au = p.get("author")
+    meta = (
+        isinstance(au, pd.DataFrame)
+        and "credit_roles" in au.columns
+        and any(isinstance(r, list | tuple) and len(r) > 0 for r in au["credit_roles"])
+    )
+    text = credit_text = False
+    se, tx = _table(p, "section"), _table(p, "text")
+    if (
+        isinstance(se, pd.DataFrame)
+        and len(se)
+        and isinstance(tx, pd.DataFrame)
+        and "section_id" in tx.columns
+    ):
+        types = se["section_type"].tolist() if "section_type" in se.columns else [None] * len(se)
+        is_con = [
+            (isinstance(t, str) and t == "author_contributions")
+            or _statement_heading(None if _missing(h) else str(h)) == "contribution"
+            for t, h in zip(types, se["header"], strict=True)
+        ]
+        if any(is_con):
+            text = True
+            sids = [s for s, c in zip(se["section_id"], is_con, strict=True) if c]
+            words = " ".join(
+                str(t)
+                for t in tx.loc[tx["section_id"].isin(sids).fillna(False), "text"]
+                if not _missing(t)
+            ).lower()
+            credit_text = sum(bool(grepl(r, words, perl=True)) for r in _CREDIT_ROLES) >= 2
+    return {"meta": meta, "text": text, "credit": meta or credit_text}
+
+
+def _source_of(text: bool, meta: bool | None) -> str | None:
+    if text and meta is True:
+        return "both"
+    if meta is True:
+        return "metadata"
+    return "text" if text else None
+
+
+def _indicators(paper: Any) -> pd.DataFrame:
+    """Port of ``.open_practices_indicators()``: the article's licence and declared author
+    contributions, one row per paper."""
+    from metacheck.papers.tables import paper_id
+
+    rows = []
+    for pid, p in zip(paper_id(paper), _papers(paper), strict=True):
+        lic = _article_license(p)
+        con = _contributions_declared(p)
+        rows.append(
+            {
+                "paper_id": str(pid),
+                "license": lic["name"],
+                "license_url": lic["url"],
+                "license_open": lic["open"],
+                "contributions": con["meta"] or con["text"],
+                "contributions_credit": con["credit"],
+                "contributions_source": _source_of(con["text"], con["meta"]),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def _code_rows(frame: Any) -> Any:
-    """Rows of *frame* with a code word, where "R" must be a capital (U107)."""
-    if not isinstance(frame, pd.DataFrame) or "text" not in frame.columns or len(frame) == 0:
-        return frame
-    texts = frame["text"].tolist()
-    other = pd.Series(grepl(_CODE_WORDS_NOT_R, texts, ignore_case=True), index=frame.index)
-    capital_r = pd.Series(grepl(r"\bR\b", texts), index=frame.index)
-    return frame.loc[(other | capital_r).astype(bool).to_numpy()]
+    """``bind_rows(text_search(paper, code_words), text_search(paper, "\\bR\\b", ignore.case =
+    FALSE)) |> distinct()``."""
+    worded = text_search(frame, list(_CODE_WORDS))
+    capital_r = text_search(frame, r"\bR\b", ignore_case=False)
+    return _distinct(bind_rows([worded, capital_r]))
 
 
 def _chain(frame: Any, *steps: tuple[str | Sequence[str], bool]) -> pd.DataFrame:
     """Successive ``text_search(pattern, exclude = ...)`` calls."""
     out: pd.DataFrame = frame
     for pattern, exclude in steps:
-        out = text_search(out, pattern, exclude=exclude)
+        out = text_search(
+            out, list(pattern) if not isinstance(pattern, str) else pattern, exclude=exclude
+        )
     return out
 
 
@@ -239,16 +649,24 @@ def _key(values: Sequence[Any]) -> tuple[Any, ...]:
     return tuple(_key_value(v) for v in values)
 
 
+def _distinct(df: pd.DataFrame) -> pd.DataFrame:
+    """``dplyr::distinct()`` (missing values equal, list cells by their elements)."""
+    seen: set[tuple[Any, ...]] = set()
+    keep = []
+    cols = [df[c].tolist() for c in df.columns]
+    for row in zip(*cols, strict=True):
+        k = _key(row)
+        keep.append(k not in seen)
+        seen.add(k)
+    return df.loc[keep].reset_index(drop=True)
+
+
 def _full_join(
     parts: Sequence[pd.DataFrame], by: list[str]
 ) -> tuple[pd.DataFrame, list[list[bool]]]:
-    """Chained ``dplyr::full_join(..., by = by)`` of tables with unique keys.
-
-    Each flag table's rows are unique (``text_search()`` returns distinct
-    rows), so the join keeps the first table's rows, then appends each later
-    table's unmatched rows in order. Returns the joined key columns and, per
-    table, whether each joined row was in it.
-    """
+    """Chained ``dplyr::full_join(..., by = by)`` of tables with unique keys: the first
+    table's rows, then each later table's unmatched rows in order. Returns the joined key
+    columns and, per table, whether each joined row was in it."""
     index: dict[tuple[Any, ...], int] = {}
     picks: list[tuple[int, int]] = []
     for k, part in enumerate(parts):
@@ -272,13 +690,12 @@ def _full_join(
 
 
 def _arrange(table: pd.DataFrame, paper_ids: list[str]) -> pd.DataFrame:
-    """``paper_id`` as ``factor(paper_id, paper_ids)``, then ``arrange(paper_id, text_id)``.
-
-    *paper_ids* are unique (metacheck's ``factor()`` stops on duplicated IDs, U101).
-    """
+    """``paper_id`` as ``factor(paper_id, paper_ids)``, then ``arrange(paper_id, text_id)``."""
     seen = {pid: i for i, pid in enumerate(paper_ids)}
-    pids = table["paper_id"].tolist() if "paper_id" in table.columns else [None] * len(table)
-    codes = [None if p is None or p is pd.NA or p != p else seen.get(p) for p in pids]
+    pids: list[Any] = (
+        table["paper_id"].tolist() if "paper_id" in table.columns else [None] * len(table)
+    )
+    codes = [None if _missing(p) else seen.get(p) for p in pids]
     keys = pd.DataFrame(
         {
             "paper_id": pd.Series(codes, dtype="Int64"),
@@ -296,61 +713,10 @@ def _arrange(table: pd.DataFrame, paper_ids: list[str]) -> pd.DataFrame:
     return out
 
 
-def _summarise(table: pd.DataFrame, in_repo: list[bool]) -> pd.DataFrame:
-    """The per-paper ``summarise(..., .by = paper_id)`` of the module."""
-    pids = [None if p is pd.NA else p for p in table["paper_id"].tolist()]
-    texts = table["text"].tolist()
-    flags = {f: table[f].tolist() for f in (*_FLAGS, "on_request")}
-    groups: dict[Any, list[int]] = {}
-    for i, p in enumerate(pids):
-        groups.setdefault(p, []).append(i)
-
-    def any_of(rows: list[int], flag: str, repo: bool) -> bool:
-        return any(flags[flag][i] and (in_repo[i] or not repo) for i in rows)
-
-    def statements(rows: list[int], flag: str) -> list[str] | None:
-        found = list(dict.fromkeys(texts[i] for i in rows if flags[flag][i]))
-        return found or None  # R: character(0) -> NA_character_
-
-    idx = list(groups.values())
-    cols: dict[str, Any] = {"paper_id": pd.Series(list(groups), dtype="string")}
-    for name, flag, repo in (
-        ("data_open", "data", True),
-        ("code_open", "code", True),
-        ("materials_open", "materials", True),
-        ("prereg_open", "prereg", False),
-        ("on_request", "on_request", False),
-    ):
-        cols[name] = pd.Series([any_of(r, flag, repo) for r in idx], dtype="boolean")
-    for flag in _FLAGS:
-        cols[f"{flag}_statements"] = pd.Series([statements(r, flag) for r in idx], dtype=object)
-    return pd.DataFrame(cols)
-
-
-def _all_papers(summary_table: pd.DataFrame, paper_ids: list[str]) -> pd.DataFrame:
-    """One row per paper: a paper without a flagged sentence has no ``TRUE`` and no statements.
-
-    metacheck joins the per-paper summary onto the paper ids (``data.frame(paper_id =
-    paper_ids)``), so a list with one such paper is not reported as a single paper,
-    and those papers count as "neither" (U106).
-    """
-    out = pd.DataFrame({"paper_id": pd.Series(paper_ids, dtype="string")}).merge(
-        summary_table, on="paper_id", how="left", sort=False
-    )
-    for col in ("data_open", "code_open", "materials_open", "prereg_open", "on_request"):
-        out[col] = out[col].astype("boolean").fillna(False)
-    return out.reset_index(drop=True)
-
-
-def _with_no_data(summary_table: pd.DataFrame, no_data: dict[str, bool]) -> pd.DataFrame:
-    """*summary_table* with a ``no_data`` column (D83)."""
-    out = summary_table.copy()
-    out.insert(
-        6,
-        "no_data",
-        pd.Series([no_data.get(p, False) for p in out["paper_id"].tolist()], dtype="boolean"),
-    )
-    return out
+def _best(x: Sequence[Any]) -> str | None:
+    """The answer for a paper, in the order of the kinds (a request before the supplement)."""
+    found = [_KINDS.index(v) for v in x if not _missing(v) and v in _KINDS]
+    return _KINDS[min(found)] if found else None
 
 
 @module(
@@ -361,10 +727,13 @@ def _with_no_data(summary_table: pd.DataFrame, no_data: dict[str, bool]) -> pd.D
     details="""
         It is much faster than the previous ODDPub version of this module, and has a lower false negative rate, but also a higher false positive rate.
 
-        pytacheck also reads the data availability statement bibr extracts: its
-        sentences count as data statements without the word "data", a statement
-        kept outside the text is searched too, and a statement that there are no
-        data to share is not reported as missing data.
+        For a paper read from a publisher's XML, the summary table also gives the open-science badges the journal awarded (`badge_data`, `badge_materials`, `badge_prereg`); they are NA for a paper read from a PDF.
+
+        The summary table also says under which licence the article is published (`license`, `license_open`), and whether the authors' contributions are declared, and in the CRediT taxonomy (`contributions`, `contributions_credit`; from what the article declares, from its text, or from both: `contributions_source`). Whether the peer review is public is the peer_review module's.
+
+        A link to the article itself (an address that holds the article's own DOI, or one the publisher's XML lists as a supplement) is not a repository; a repository is found by its words, or by a link that the finders of repo_check recognise. Each sentence in the table has a `sharing` category: "repository", "supplement_data" (it names a numbered data file of the supplement, such as "S1 Data"), "on_request" or "supplement". Data count as shared in a repository or as a data file of the supplement. The summary table gives the answer per paper (`data_sharing`, `code_sharing`, `materials_sharing`) and whether a data file is among the supplements the publisher's XML lists (`supplement_data_file`). A paper whose data are available only on request is red.
+
+        The data availability statement of the article (the sentences of a section of that type, or the statement the publisher's XML declares) is sorted into one kind, `data_statement_kind`: "repository", "supplement_data", "third_party" (the data come from, or are held by, someone else), "on_request", "not_shared", "supplement" (in the article or its supplement), "later", "no_data" (the article has no data of its own), "other" (none of these) or "none" (no statement). `data_statement` holds its text, and `data_statement_reason` says whether a statement of kind "not_shared" or "third_party" gives a reason. When an article has a statement, the statement alone decides whether the data are only on request (`data_on_request`). A statement that the data are not shared, and an article without a statement, do not change the colour.
     """,
     keywords=["general"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],
@@ -373,207 +742,468 @@ def _with_no_data(summary_table: pd.DataFrame, no_data: dict[str, bool]) -> pd.D
 def open_practices(paper: Any) -> dict[str, Any]:
     """Port of ``inst/modules/open_practices.R::open_practices()``.
 
-    Searches *paper* (a paper or paper list) for sentences about open data,
-    code, materials and preregistration that mention a repository, and flags
-    sentences that share things only "on request". Returns the flagged
-    sentences (``table``), a per-paper summary (``summary_table``), a traffic
-    light (green: data and code shared; yellow: one of them; red: neither,
-    or some sharing only on request; info: several papers), a summary text
-    and the report.
-
-    D83: bibr's data availability statement counts. Its sentences (in the text
-    or only in ``info.data_availability``) need no data word, and a statement
-    that there are no data (``summary_table.no_data``) turns the missing data
-    into "no data to share" (yellow without code, green with it).
+    Searches *paper* (a paper or paper list) for sentences about open data, code, materials
+    and preregistration that name a place, sorts each into a ``sharing`` kind, and sorts the
+    article's data availability statement into a kind; adds the badges, licence and author
+    contributions the article declares. D85: a commentary, correction or retraction (bibr's
+    paper type) that shares neither data nor code is "na".
     """
-    from metacheck.papers.tables import paper_id
+    from metacheck.papers.tables import _paper_notice, paper_id
 
+    # nothing to check in an empty paper or list: "na", not red or green
     if paper_is_empty(paper):
         return empty_input_result(paper)
-    frame = _search_frame(paper)
-    repo = (_REPO_WORDS, False)
+
+    paper_ids = list(dict.fromkeys(str(i) for i in paper_id(paper)))
+    # sentences that say data, code or materials are available ...
     avail = (_AVAILABILITY, False)
-    data = _chain(_data_rows(frame), repo, avail)
-    code = _chain(_code_rows(frame), (_CODE_WORDS, False), repo, avail)
-    materials = _chain(frame, (_MATERIALS_WORDS, False), repo, avail)
+    data = _chain(paper, (_DATA_WORDS, False), avail)
+    code = _chain(_code_rows(paper), avail)
+    materials = _chain(paper, (_MATERIALS_WORDS, False), avail)
+
+    # ... and where: a repository word, a link one of the repository finders recognises, or a
+    # numbered data file of the supplement. The finders run on these sentences only, and on
+    # the sentences of the data availability statement (#750)
+    statement = _data_statement(paper)
+    in_text = statement[statement["text_id"].notna().to_numpy(dtype=bool)]
+    candidates = _distinct(
+        bind_rows([data, code, materials, in_text.loc[:, ["paper_id", "text_id", "text"]]])
+    )
+    linked = _repo_sentences(paper, candidates)
+
+    def with_place(x: pd.DataFrame, items: bool = False) -> pd.DataFrame:
+        texts = x["text"].tolist() if "text" in x.columns else [None] * len(x)
+        named = grepl(_DATA_ITEM, texts, ignore_case=True) if items else [False] * len(x)
+        keep = [k in linked or bool(n) for k, n in zip(_keys(x), named, strict=True)]
+        return _distinct(bind_rows([text_search(x, list(_REPO_WORDS)), x.loc[keep]]))
+
+    data = with_place(data, items=True)
+    code = with_place(code)
+    materials = with_place(materials)
     prereg = _chain(
-        frame,
+        paper,
         (_PREREG_WORDS, False),
         ("non-?pre-?regist", True),
         (r"not\s+pre-?regist", True),
-        repo,
+        (_REPO_WORDS, False),
     )
 
     # table ----
-    # put in a sensible naming scheme and order
     by = list(code.columns)
     table, flags = _full_join([data, code, materials, prereg], by)
     for flag, values in zip(_FLAGS, flags, strict=True):
         table[flag] = pd.Series(values, dtype="boolean")
-
-    # R: on an empty paper list the searches return no `text` column, so
-    # `table$text` is NULL (grepl() and arrange() still work on the 0 rows) and
-    # the summarise() below fails on `text[data]` (U79). A text table without a
-    # `text` column whose first column matched (text_search() searches it and
-    # drops `text`) has rows, and the tibble refuses the 0-length on_request
+    # R: a text table without a `text` column fails (U79): its searches drop the column, so
+    # the summary cannot be made
     if "text" not in table.columns:
-        if len(table) > 0:
-            raise ValueError(
-                "Assigned data `grepl(on_request, table$text)` must be compatible with "
-                "existing data."
-            )
-        raise ValueError("In argument: `data_statements = list(unique(text[data]))`.")
-
-    # flag on_request, ignoring case like the repository search that found the
-    # sentence (metacheck's case-sensitive grepl() misses "ON REQUEST", U107)
-    texts = table["text"].tolist()
-    table["on_request"] = pd.Series(grepl(_ON_REQUEST, texts, ignore_case=True), dtype="boolean")
-
+        raise ValueError("open_practices needs a text table with a `text` column.")
+    # flag on_request: not a sentence that says the opposite (#750)
+    table["on_request"] = pd.Series(_on_request(table["text"].tolist()), dtype="boolean")
     # re-order by paper_id (same as paper) and text_id (inc)
-    paper_ids = list(dict.fromkeys(paper_id(paper)))
     table = _arrange(table, paper_ids)
 
     # summary_table ----
-    # sentences that only matched repo_words because of "on request"
-    # are flagged in the table, but do not count as open sharing
     texts = table["text"].tolist()
-    in_repo = grepl(_IN_REPO, texts, ignore_case=True)
-    summary_table = _summarise(table, in_repo)
-    summary_table = _all_papers(summary_table, paper_ids)
-    # D83: the data availability statement says there are no data to share
-    summary_table = _with_no_data(summary_table, _no_data(frame, paper_ids))
+    tpids = table["paper_id"].tolist()
+    keys = _keys(table)
+    # a link that leads to the article itself, and a web address alone, are no repository
+    without_own = _without_own_links(texts, tpids, paper)
+    in_repo = [
+        bool(g) or k in linked
+        for g, k in zip(grepl(_KNOWN_REPO, without_own, ignore_case=True), keys, strict=True)
+    ]
 
+    def sentence_kind(x: pd.DataFrame, is_data: Sequence[bool]) -> list[str | None]:
+        xt = x["text"].tolist()
+        without = _without_own_links(xt, x["paper_id"].tolist(), paper)
+        by_finder = [
+            not _missing(t) and k in linked
+            for t, k in zip(x["text_id"].tolist(), _keys(x), strict=True)
+        ]
+        repo = grepl(_KNOWN_REPO, without, ignore_case=True)
+        link = grepl("https?://|www[.]", without, ignore_case=True)
+        return _sentence_kind(
+            xt,
+            is_data,
+            in_repo=[f or bool(r) for f, r in zip(by_finder, repo, strict=True)],
+            has_link=[f or bool(r) for f, r in zip(by_finder, link, strict=True)],
+            own_link=[not _missing(t) and w != t for t, w in zip(xt, without, strict=True)],
+        )
+
+    fl = {f: [bool(v) for v in table[f].tolist()] for f in (*_FLAGS, "on_request")}
+    sharing = sentence_kind(table, fl["data"])
+    n = len(table)
+    for i in range(n):
+        if fl["prereg"][i] and not (fl["data"][i] or fl["code"][i] or fl["materials"][i]):
+            sharing[i] = None
+    table["sharing"] = pd.Series(sharing, dtype="string")
+    # data of others, which the authors used, are not the authors' shared data
+    in_repo = [
+        in_repo[i]
+        and not (
+            fl["data"][i]
+            and sharing[i] == "third_party"
+            and not (fl["code"][i] or fl["materials"][i])
+        )
+        for i in range(n)
+    ]
+
+    rows: list[dict[str, Any]] = []
+    for pid in paper_ids:
+        idx = [i for i in range(n) if tpids[i] == pid]
+
+        def stmts(flag: str, idx: list[int] = idx) -> list[str] | None:
+            found = list(dict.fromkeys(texts[i] for i in idx if fl[flag][i]))
+            return found or None  # R: character(0) -> NA_character_
+
+        rows.append(
+            {
+                "paper_id": pid,
+                "data_open": any(
+                    fl["data"][i] and sharing[i] in ("repository", "supplement_data") for i in idx
+                ),
+                "code_open": any(fl["code"][i] and in_repo[i] for i in idx),
+                "materials_open": any(fl["materials"][i] and in_repo[i] for i in idx),
+                "prereg_open": any(fl["prereg"][i] for i in idx),
+                "on_request": any(fl["on_request"][i] for i in idx),
+                "data_sharing": _best([sharing[i] for i in idx if fl["data"][i]]),
+                "code_sharing": _best([sharing[i] for i in idx if fl["code"][i]]),
+                "materials_sharing": _best([sharing[i] for i in idx if fl["materials"][i]]),
+                "data_statements": stmts("data"),
+                "code_statements": stmts("code"),
+                "materials_statements": stmts("materials"),
+                "prereg_statements": stmts("prereg"),
+            }
+        )
+
+    # whether a data file is among the supplements the publisher's XML lists: a paper that
+    # points to its supplement has shared data when the supplement holds a data file
+    sup = _supplement_data(paper)
+    for r in rows:
+        r["supplement_data_file"] = sup.get(r["paper_id"])
+        if r["data_sharing"] == "supplement" and r["supplement_data_file"] is True:
+            r["data_sharing"] = "supplement_data"
+            r["data_open"] = True
+
+    # the data availability statement (#750), sorted into one kind
+    st_kind = sentence_kind(statement, [True] * len(statement))
+    st_texts = statement["text"].tolist()
+    other_first = grepl(_OTHER_FIRST, st_texts, ignore_case=True, perl=True)
+    with_data = grepl(r"\bdata", st_texts, ignore_case=True)
+    st_kind = [
+        None if bool(o) and not bool(d) else k
+        for k, o, d in zip(st_kind, other_first, with_data, strict=True)
+    ]
+    st_pids = statement["paper_id"].tolist()
+    for r in rows:
+        r["data_statement"] = None
+        r["data_statement_kind"] = "none"
+        r["data_statement_reason"] = None
+        mine = [i for i, p in enumerate(st_pids) if p == r["paper_id"]]
+        if not mine:
+            continue
+        r["data_statement"] = " ".join(str(st_texts[i]) for i in mine)
+        kind = _best([st_kind[i] for i in mine])
+        if kind == "supplement" and r["supplement_data_file"] is True:
+            kind = "supplement_data"
+        r["data_statement_kind"] = "other" if kind is None else kind
+        # whether a statement that does not share the data says why
+        if kind in ("not_shared", "third_party"):
+            r["data_statement_reason"] = any(
+                grepl(_REASON, [st_texts[i] for i in mine], ignore_case=True)
+            )
+    for r in rows:
+        # a repository the statement names counts as shared data
+        if r["data_statement_kind"] in ("repository", "supplement_data"):
+            r["data_open"] = True
+        # the statement, when there is one, decides whether the data are only on request
+        r["data_on_request"] = (
+            r["data_statement_kind"] == "on_request"
+            if r["data_statement_kind"] != "none"
+            else r["data_sharing"] == "on_request"
+        )
+
+    # the badges the publisher awarded: what the publisher declares wins over a search that
+    # found nothing
+    badges = {b["paper_id"]: b for b in _badges(paper).to_dict("records")}
+    for r in rows:
+        b = badges.get(r["paper_id"], {})
+        for col in ("badge_data", "badge_materials", "badge_prereg"):
+            v = b.get(col)
+            r[col] = None if _missing(v) else bool(v)
+    for r in rows:
+        r["data_source"] = _source_of(r["data_open"], r["badge_data"])
+        r["materials_source"] = _source_of(r["materials_open"], r["badge_materials"])
+        r["prereg_source"] = _source_of(r["prereg_open"], r["badge_prereg"])
+        r["data_open"] = r["data_open"] or r["badge_data"] is True
+        # a badge without a sentence: the journal checked that the data are shared
+        if r["data_source"] == "metadata":
+            r["data_sharing"] = "repository"
+        if r["materials_source"] == "metadata":
+            r["materials_sharing"] = "repository"
+        r["materials_open"] = r["materials_open"] or r["badge_materials"] is True
+        r["prereg_open"] = r["prereg_open"] or r["badge_prereg"] is True
+
+    # the article's licence, author contributions
+    # (its columns are named by strings)
+    ind = {x["paper_id"]: cast("dict[str, Any]", x) for x in _indicators(paper).to_dict("records")}
+    for r in rows:
+        for col, v in ind.get(r["paper_id"], {}).items():
+            if col != "paper_id":
+                r[col] = None if _missing(v) else v
+
+    # a notice about another article reports no study (see .paper_notice())
+    notice = _paper_notice(paper)
+    for r in rows:
+        r["notice"] = notice.get(r["paper_id"])
+    notice_neither = [
+        r["notice"] is not None and not r["data_open"] and not r["code_open"] for r in rows
+    ]
+
+    types: dict[str, Any] = {
+        "paper_id": "string",
+        "data_open": "boolean",
+        "code_open": "boolean",
+        "materials_open": "boolean",
+        "prereg_open": "boolean",
+        "on_request": "boolean",
+        "data_sharing": "string",
+        "code_sharing": "string",
+        "materials_sharing": "string",
+        "data_statements": object,
+        "code_statements": object,
+        "materials_statements": object,
+        "prereg_statements": object,
+        "supplement_data_file": "boolean",
+        "data_statement": "string",
+        "data_statement_kind": "string",
+        "data_statement_reason": "boolean",
+        "data_on_request": "boolean",
+        "badge_data": "boolean",
+        "badge_materials": "boolean",
+        "badge_prereg": "boolean",
+        "data_source": "string",
+        "materials_source": "string",
+        "prereg_source": "string",
+        "license": "string",
+        "license_url": "string",
+        "license_open": "boolean",
+        "contributions": "boolean",
+        "contributions_credit": "boolean",
+        "contributions_source": "string",
+        "notice": "string",
+    }
+    summary_table = pd.DataFrame(
+        {c: pd.Series([r.get(c) for r in rows], dtype=t) for c, t in types.items()}
+    )
+
+    # D85: a commentary, correction or retraction bibr classifies (and that no declared
+    # article type already makes a notice) reports no research of its own
     skipped = {
-        str(p.paper_id): kind
-        for p in (list(paper) if isinstance(paper, PaperList) else [paper])
-        if isinstance(p, Paper) and (kind := skipped_type(p, NO_RESEARCH)) is not None
+        str(pid): kind
+        for pid, p in zip(paper_ids, _papers(paper), strict=False)
+        if isinstance(p, Paper)
+        and notice.get(str(pid)) is None
+        and (kind := skipped_type(p, NO_RESEARCH)) is not None
     }
 
     # traffic_light / summary_text ----
-    several = len(summary_table) > 1
-    single = len(summary_table) == 1
-    if several:
+    single = len(rows) == 1
+    if len(rows) > 1:
         tl = "info"
-        found = dict(
-            zip(
-                summary_table["paper_id"].tolist(),
-                zip(
-                    summary_table["data_open"].tolist(),
-                    summary_table["code_open"].tolist(),
-                    strict=True,
-                ),
-                strict=True,
-            )
+        both = sum(r["data_open"] and r["code_open"] for r in rows)
+        only_data = sum(r["data_open"] and not r["code_open"] for r in rows)
+        only_code = sum(not r["data_open"] and r["code_open"] for r in rows)
+        neither = sum(
+            not r["data_open"] and not r["code_open"] and not nn
+            for r, nn in zip(rows, notice_neither, strict=True)
         )
-        # papers without a flagged sentence shared neither
-        opened = [found.get(pid, (False, False)) for pid in paper_ids]
-        both = sum(bool(d) and bool(c) for d, c in opened)
-        only_data = sum(bool(d) and not c for d, c in opened)
-        only_code = sum(not d and bool(c) for d, c in opened)
-        neither = sum(not d and not c for d, c in opened)
         # "1 paper shared" (metacheck: "1 papers", U82)
         summary_text = (
             f"{both:d} paper{plural(both)} shared both data and code, {only_data:d} only data, "
             f"{only_code:d} only code, and {neither:d} neither."
         )
-        stated = dict(
-            zip(summary_table["paper_id"].tolist(), summary_table["no_data"].tolist(), strict=True)
-        )
-        none = sum(
-            bool(stated.get(pid)) and not d for pid, (d, _) in zip(paper_ids, opened, strict=True)
-        )
-        if none:
-            summary_text = summary_text[:-1] + (
-                f"; {none:d} paper{plural(none)} {'states' if none == 1 else 'state'} "
-                "that there are no data to share."
+        if all(notice_neither):
+            tl = "na"
+            summary_text = (
+                "Neither shared data nor code detected; all "
+                f"{len(rows)} papers are notices about another article, where none is expected."
+            )
+        elif any(notice_neither):
+            k = sum(notice_neither)
+            summary_text += (
+                f" Not counted: {k} notice{plural(k)} about another article (a correction, a "
+                "retraction) that shared neither, where none is expected."
             )
         # D85: papers that report no research of their own
         not_research = sum(pid in skipped for pid in paper_ids)
-        if not_research:
+        if not_research and tl != "na":
             summary_text = summary_text[:-1] + (
                 f"; {not_research:d} paper{plural(not_research)} "
                 f"{'is' if not_research == 1 else 'are'} not research (a commentary, "
                 "correction or retraction)."
             )
-    elif not single:
+    elif not rows:
         summary_text = "Neither shared data nor code detected."
-        # yellow, not red, until a validation shows people agree with most of its red findings:
-        # red for 70 of 149 Meta-Psychology papers (#695, point 2)
         tl = "yellow"
     else:
-        data_open = bool(summary_table["data_open"].iloc[0])
-        code_open = bool(summary_table["code_open"].iloc[0])
-        if data_open and code_open:
-            summary_text = "Shared data and code detected."
-            tl = "green"
-        elif data_open:
-            summary_text = "Shared data detected."
-            tl = "yellow"
-        elif code_open:
-            summary_text = "Shared code detected."
-            tl = "yellow"
+        r0 = rows[0]
+        if r0["data_open"] and r0["code_open"]:
+            summary_text, tl = "Shared data and code detected.", "green"
+        elif r0["data_open"]:
+            summary_text, tl = "Shared data detected.", "yellow"
+        elif r0["code_open"]:
+            summary_text, tl = "Shared code detected.", "yellow"
         else:
-            summary_text = "Neither shared data nor code detected."
-            tl = "yellow"  # see above (#695, point 2)
-        if not data_open and bool(summary_table["no_data"].iloc[0]):
-            # data that do not exist cannot be shared: only code is missing
-            summary_text = (
-                "Shared code detected" if code_open else "No shared code detected"
-            ) + "; the paper states it has no data to share."
-            tl = "green" if code_open else "yellow"
-        if bool(summary_table["on_request"].iloc[0]):
-            summary_text = gsub(r"\.$", "; some sharing is only on request.", summary_text)
-            tl = "yellow"  # see above (#695, point 2)
-
-    # D85: a commentary, correction or retraction reports no research of its own, so
-    # missing data and code are not flagged
-    not_checked = (
-        not several
-        and bool(paper_ids)
-        and paper_ids[0] in skipped
-        and not (single and (data_open or code_open))
-    )
-    if not_checked:
-        tl = "na"
-        summary_text = (
-            f"bibr classifies the paper as {type_name(skipped[paper_ids[0]])}, which reports "
-            "no research of its own, so no shared data or code are expected."
-        )
+            # yellow, not red, until a validation shows people agree with most of its red
+            # findings: red for 70 of 149 Meta-Psychology papers (#695, point 2)
+            summary_text, tl = "Neither shared data nor code detected.", "yellow"
+        if r0["data_on_request"] and not r0["data_open"]:
+            # red: the data are in no repository, only promised on request
+            summary_text = str(gsub(r"\.$", "; data is available only on request.", summary_text))
+            tl = "red"
+        elif r0["on_request"]:
+            summary_text = str(gsub(r"\.$", "; some sharing is only on request.", summary_text))
+            tl = "yellow"
 
     # report ----
-    report: list[str] | None = None
+    report: Any = None
     if single:
-        data_flag = table["data"].tolist()
-        code_flag = table["code"].tolist()
-        if not data_open and bool(summary_table["no_data"].iloc[0]):
-            data_report = _STATED_NO_DATA_REPORT
-        elif not data_open:
-            data_report = _NO_DATA_REPORT
+        r0 = rows[0]
+        data_flag, code_flag, req_flag = fl["data"], fl["code"], fl["on_request"]
+        if not r0["data_open"]:
+            data_report: list[str] = [_NO_DATA_REPORT]
+            # a sentence whose only link leads to the article itself (#751)
+            in_supplement = list(
+                dict.fromkeys(
+                    texts[i] for i in range(n) if data_flag[i] and sharing[i] == "supplement"
+                )
+            )
+            if in_supplement:
+                files = r0["supplement_data_file"]
+                holds = (
+                    ""
+                    if files is None
+                    else ", which holds a data file"
+                    if files
+                    else ", which holds no data file"
+                )
+                data_report.append(
+                    f"The article points to its own supplement{holds}:\n\n> "
+                    + "\n\n> ".join(in_supplement)
+                )
+        elif r0["data_source"] == "metadata":
+            data_report = [
+                "Data was openly shared for this article, according to the Open Data badge the "
+                "journal awarded; we did not find a sentence that says where."
+            ]
         else:
-            shared = [t for t, f, r in zip(texts, data_flag, in_repo, strict=True) if f and r]
-            data_report = _DATA_REPORT.format("\n\n> ".join(shared))
-        if not code_open:
+            first = any(data_flag[i] and sharing[i] in _KINDS[:2] for i in range(n))
+            wanted = _KINDS[:2] if first else ("supplement",)
+            shared = list(
+                dict.fromkeys(texts[i] for i in range(n) if data_flag[i] and sharing[i] in wanted)
+            )
+            data_report = [
+                "Data was openly shared for this article, based on the following text:\n\n> "
+                + "\n\n> ".join(shared)
+            ]
+        if not r0["code_open"]:
             code_report = _NO_CODE_REPORT
         else:
-            shared = [t for t, f, r in zip(texts, code_flag, in_repo, strict=True) if f and r]
-            code_report = _CODE_REPORT.format("\n\n> ".join(shared))
-        report = [data_report, code_report]
-        if bool(summary_table["on_request"].iloc[0]):
-            # one paragraph quoting each on-request sentence once (metacheck repeats
-            # the paragraph for every matching row, U107)
-            asked = [t for t, f in zip(texts, table["on_request"].tolist(), strict=True) if f]
-            asked = list(dict.fromkeys(asked))
+            code_report = (
+                "Code was openly shared for this article, based on the following text:\n\n> "
+                + "\n\n> ".join(texts[i] for i in range(n) if code_flag[i] and in_repo[i])
+            )
+        report = [*data_report, code_report]
+        if r0["on_request"]:
+            lead = (
+                "Data available upon request is too often not available after some years have "
+                "passed. Upload the data to a repository, under restriction if need be, so that "
+                "files are stored and in principle accessible in the future."
+                if r0["data_on_request"] and not r0["data_open"]
+                else "Some materials are shared on request, which is not an acceptable method of "
+                "sharing."
+            )
+            # each sentence once, in one paragraph (U107)
+            asked = list(dict.fromkeys(texts[i] for i in range(n) if req_flag[i]))
             quoted = "\n\n> ".join(gsub("\n\n", "\n\n> ", asked))
-            report.append(_ON_REQUEST_REPORT.format(quoted))
+            report.append(f"{lead} This is based on the following text:\n\n> {quoted}")
 
-    if not_checked:
-        report = None  # module_run() reports the summary text
+        # what the data availability statement says, when it is not a repository, a data file
+        # of the supplement or a request (those are reported above)
+        quoted = f"\n\n> {r0['data_statement']}"
+        kind = r0["data_statement_kind"]
+        said = {
+            "not_shared": "The data availability statement says that the data are not shared, "
+            + (
+                "and gives a reason"
+                if r0["data_statement_reason"] is True
+                else "without giving a reason"
+            )
+            + ":",
+            "third_party": "The data availability statement says that the data come from, or "
+            "are held by, someone else:",
+            "supplement": "The data availability statement says that the data are in the "
+            "article or its supplement:",
+            "later": "The data availability statement says that the data will be shared later, "
+            "without a link:",
+            "no_data": "The data availability statement says that there are no data to share:",
+            "other": "The article has a data availability statement that we could not sort into "
+            "a kind:",
+        }.get(kind)
+        if said is not None:
+            report.append(said + quoted)
+
+        got = [
+            name
+            for name, v in (
+                ("Open Data", r0["badge_data"]),
+                ("Open Materials", r0["badge_materials"]),
+                ("Preregistered", r0["badge_prereg"]),
+            )
+            if v is True
+        ]
+        if got:
+            report.append(
+                f"The journal awarded this article the open-science badge{plural(len(got))} "
+                f"{', '.join(got)}."
+            )
+        if r0["license_open"] is True:
+            report.append(
+                f"The article is published under an open licence: {r0['license'] or 'NA'} "
+                f"({r0['license_url'] or 'NA'})."
+            )
+        if r0["contributions"] is True:
+            credit = (
+                ", in the roles of the CRediT taxonomy"
+                if r0["contributions_credit"] is True
+                else ""
+            )
+            report.append(f"The article declares what each author contributed{credit}.")
+
+        # a single notice without shared data or code
+        if notice_neither[0]:
+            tl = "na"
+            summary_text = (
+                f"Neither shared data nor code detected; this is {r0['notice']}, where none is "
+                "expected."
+            )
+            report = summary_text
+        # D85: a commentary, correction or retraction reports no research of its own, so
+        # missing data and code are not flagged
+        elif paper_ids[0] in skipped and not (r0["data_open"] or r0["code_open"]):
+            tl = "na"
+            summary_text = (
+                f"bibr classifies the paper as {type_name(skipped[paper_ids[0]])}, which reports "
+                "no research of its own, so no shared data or code are expected."
+            )
+            report = None  # module_run() reports the summary text
 
     # return a list ----
     return {
         "table": table,
         "summary_table": summary_table,
-        "na_replace": {"data_open": False, "code_open": False, "no_data": False},
+        "na_replace": {"data_open": False, "code_open": False},
         "traffic_light": tl,
         "summary_text": summary_text,
         "report": report,

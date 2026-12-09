@@ -34,7 +34,11 @@ def test_multiple_prereg() -> None:
     assert mo.table["template_name"].tolist() == ["OSF Preregistration", "AsPredicted"]
     assert mo.table["id"].tolist() == ["48ncu", "by8i8v"]
     assert mo.traffic_light == "info"
-    assert mo.summary_text == "We found 2 preregistrations."
+    # the demo paper also links https://osf.io/5tbm9, which cannot be read
+    assert mo.summary_text == (
+        "We found 2 preregistrations. 1 registration link could not be accessed (private, "
+        "embargoed, or withdrawn)."
+    )
 
 
 @pytest.mark.parametrize(
@@ -105,11 +109,16 @@ def test_multiple_papers() -> None:
     assert mo.summary_table["preregistration"].tolist() == [1, 1]
 
 
+def _lookup_as(type_: str):  # type: ignore[no-untyped-def]
+    """A stand-in for _osf_lookup() that gives every id the type *type_*."""
+    return lambda guid: {"type": type_, "info": None, "registrations": []}
+
+
 def test_inaccessible_registration_link_is_reported() -> None:
-    # metacheck#361: osf_type() says "inaccessible" for a valid but unreadable id
+    # metacheck#361: _osf_lookup() says "inaccessible" for a valid but unreadable id
     guid = "abcde"
     paper = osf_paper(guid)
-    with mock.patch("metacheck.archives.osf.osf_type", lambda guid: "inaccessible"):
+    with mock.patch("metacheck.archives.osf._osf_lookup", _lookup_as("inaccessible")):
         mo = run(paper)
     assert "no registrations" not in mo.summary_text
     assert "could not be accessed" in mo.summary_text
@@ -119,50 +128,80 @@ def test_inaccessible_registration_link_is_reported() -> None:
     assert mo.traffic_light == "na"
 
 
-def test_registration_that_type_checks_but_fails_to_fetch_is_reported() -> None:
-    from metacheck.archives.osf import _osf_error_result
+def test_osf_lookup_one_request_gives_type_record_and_registrations() -> None:
+    # metacheck #749: a refusal and a failed request are told apart (#361, #541), and a failed
+    # request is not kept for the session
+    from metacheck import utils
+    from metacheck.archives import osf
+    from metacheck.archives.osf import _osf_error_result, _osf_lookup, osf_cache_clear
 
-    guid = "fghij"
-    paper = osf_paper(guid)
+    def page(url: str, simplify: bool = True) -> object:
+        return _osf_error_result("forbidden" if "abcde" in url else "request_failed")
+
     with (
-        mock.patch("metacheck.archives.osf.osf_type", lambda guid: "registrations"),
-        mock.patch(
-            "metacheck.archives.osf.osf_get_all_pages",
-            lambda url, page_end=float("inf"): _osf_error_result("forbidden"),
-        ),
+        utils.local_options({"metacheck.osf.delay": 0, "metacheck.osf.cache": True}),
+        mock.patch.object(osf, "_osf_get_one_page", page),
+        mock.patch("metacheck.http.sleep", lambda s: None),
     ):
-        mo = run(paper)
-    assert "could not be accessed" in mo.summary_text
-    report = mo.report if isinstance(mo.report, list) else [mo.report]
-    assert any(guid in str(r) for r in report)
+        osf_cache_clear()
+        kinds = [_osf_lookup("abcde")["type"], _osf_lookup("fghij")["type"]]
+        assert kinds == ["inaccessible", "unreachable"]
+        assert "abcde|" in osf._OSF_LOOKUP_CACHE
+        assert "fghij|" not in osf._OSF_LOOKUP_CACHE
+        osf_cache_clear()
+        assert "abcde|" not in osf._OSF_LOOKUP_CACHE
+
+    # a project: its registrations come with the answer, each in the form a request for that
+    # record alone gives
+    def record(id_: str, type_: str, embeds: object = None) -> dict[str, object]:
+        out: dict[str, object] = {
+            "id": id_,
+            "type": type_,
+            "attributes": {
+                "title": "T",
+                "registration_supplement": "OSF Preregistration",
+                "registration_responses": {"q1": "a", "q2": ["b", "c"]},
+            },
+        }
+        if embeds is not None:
+            out["embeds"] = embeds
+        return out
+
+    asked: list[str] = []
+
+    def project_page(url: str, simplify: bool = True) -> object:
+        asked.append(url)
+        regs = {"data": [record("reg01", "registrations")], "links": {"meta": {"total": 1}}}
+        return {"data": record("proj1", "nodes", {"registrations": regs})}
+
+    with (
+        utils.local_options({"metacheck.osf.delay": 0, "metacheck.osf.cache": True}),
+        mock.patch.object(osf, "_osf_get_one_page", project_page),
+    ):
+        out = [_osf_lookup("https://osf.io/proj1/"), _osf_lookup("proj1")]
+        osf_cache_clear()
+    assert out[0]["type"] == "nodes"
+    assert out[0]["registrations"][0]["id"] == "reg01"
+    assert out[0]["registrations"][0]["attributes"]["registration_responses"]["q2"] == ["b", "c"]
+    # asked once: the second call is answered from the session
+    assert len(asked) == 1
+    assert "guids/proj1/?embed=registrations" in asked[0]
 
 
 def test_a_link_the_osf_did_not_answer_for_is_not_called_private() -> None:
-    # a failed request says nothing about the link: osf_type() gives "unreachable", and the
+    # a failed request says nothing about the link: the type is "unreachable", and the
     # report says the link could not be checked (metacheck #541)
-    from metacheck.archives.osf import _osf_error_result
 
     guid = "klmno"
     paper = osf_paper(guid)
-    with mock.patch("metacheck.archives.osf.osf_type", lambda guid: "unreachable"):
+    with mock.patch("metacheck.archives.osf._osf_lookup", _lookup_as("unreachable")):
         mo = run(paper)
     assert "no registrations" not in mo.summary_text
     assert "could not be checked, because the OSF did not answer" in mo.summary_text
     report = mo.report if isinstance(mo.report, list) else [mo.report]
     assert not any("private, embargoed, or withdrawn" in str(r) for r in report)
-    assert any(guid in str(r) for r in report)
-
-    # the same for a registration whose details fail to load
-    with (
-        mock.patch("metacheck.archives.osf.osf_type", lambda guid: "registrations"),
-        mock.patch(
-            "metacheck.archives.osf.osf_get_all_pages",
-            lambda url, page_end=float("inf"): _osf_error_result("request_failed"),
-        ),
-    ):
-        mo = run(paper)
-    assert "could not be checked, because the OSF did not answer" in mo.summary_text
     assert "could not be accessed" not in mo.summary_text
+    assert any(guid in str(r) for r in report)
 
 
 def test_combine_more_than_10_osf_registrations() -> None:
@@ -174,7 +213,9 @@ def test_combine_more_than_10_osf_registrations() -> None:
             "hwu9x", "yab8q",
         )
     ]  # fmt: skip
-    mo = run(pc.test_paper(url=reg_urls))
+    # four of them are Open-Ended Registrations, which count only when the article says the
+    # study was preregistered (#324)
+    mo = run(pc.test_paper("All studies were preregistered.", url=reg_urls))
     assert mo.summary_table["preregistration"].tolist() == [11]
     assert len(mo.table) == 11
     assert "paper_id" in mo.table.columns
@@ -193,7 +234,9 @@ def test_no_links() -> None:
 
 
 def test_no_registrations() -> None:
-    mo = run(osf_paper("pngda"))
+    # a project from which no registration was made (pngda now finds the registration made
+    # from it, #749)
+    mo = run(osf_paper("projn"), LOCAL_MOCKS)
     assert mo.traffic_light == "na"
     assert mo.summary_text == "We found 1 OSF link, but no registrations."
     assert mo.summary_table["preregistration"].tolist() == [0]
@@ -203,16 +246,17 @@ def test_mixed_accessible_and_inaccessible() -> None:
     urls = ["https://osf.io/48ncu", "https://osf.io/3cz2e", "https://osf.io/8c3kb"]
     mo = run(tp(urls, "p_mixed"))
     assert mo.traffic_light == "info"
-    # the recordings hold no answer for these two links: the OSF "did not answer" (metacheck #541)
+    # 3cz2e is a project from which the Open-Ended Registration 8c3kb was made; the article does
+    # not say the study was preregistered, so it is not counted (#749, #324)
     assert mo.summary_text == (
-        "We found 1 preregistration. 2 OSF links could not be checked, because the OSF did not "
-        "answer."
+        "We found 1 preregistration. 1 Open-Ended Registration was not counted."
     )
-    # U110: the paper's link, not the API URL metacheck names for a failed fetch
+    assert mo.table["counted"].tolist() == [True, False]
     assert (
-        "The OSF did not answer for the following links (no connection, a server error, or too "
-        "many requests), so they could not be checked; it may be a registration. Run the check "
-        "again later, or open the links: https://osf.io/3cz2e, https://osf.io/8c3kb."
+        "<a href='https://osf.io/8c3kb' target='_blank'>osf.io/8c3kb</a> is an Open-Ended "
+        "Registration. This template is also used to store a fixed copy of files, and the "
+        "article does not say the study was preregistered, so it is not counted as a "
+        "preregistration."
     ) in mo.report
 
 
@@ -244,9 +288,10 @@ def test_several_aspredicted_links_one_row_each() -> None:
         "https://osf.io/pngda",
     ]
     mo = run(tp(urls, "p_ap2"))
-    assert mo.table["id"].tolist() == ["by8i8v", "ve2qn"]
-    assert mo.table["paper_id"].tolist() == ["p_ap2", "p_ap2"]
-    assert mo.summary_table["preregistration"].tolist() == [2]
+    # pngda is a project: the registration made from it (48ncu) is read first (#749)
+    assert mo.table["id"].tolist() == ["48ncu", "by8i8v", "ve2qn"]
+    assert mo.table["paper_id"].tolist() == ["p_ap2", "p_ap2", "p_ap2"]
+    assert mo.summary_table["preregistration"].tolist() == [3]
 
 
 def test_unreadable_aspredicted_link_is_named_with_its_reason_not_counted() -> None:
@@ -307,8 +352,9 @@ def test_schemas_are_fetched_once() -> None:
     with mocked(LOCAL_MOCKS) as router:
         mo = pc.module_run(papers, "prereg_check")
         urls = [str(c.request.url) for c in router.calls]
-    # one request per registration, one per schema
-    assert len([u for u in urls if "/registrations/blkss" in u]) == 1
+    # one request per linked id (#749), one per schema
+    assert len([u for u in urls if "/guids/blkss/" in u]) == 1
+    assert not [u for u in urls if "/registrations/blkss" in u]
     assert len([u for u in urls if "/schemas/" in u]) == 2
     # the same link in two papers joins to both (R: left_join() duplicates the row)
     assert mo.table["id"].tolist() == ["blkss", "blkss", "pagss"]
@@ -320,7 +366,7 @@ def test_report_structure() -> None:
     mo = run(pc.demopaper())
     from metacheck.report import ReportTable
 
-    assert mo.report[0] == "We found 2 preregistrations."
+    assert mo.report[0].startswith("We found 2 preregistrations.")
     tables = [b for b in mo.report if isinstance(b, ReportTable)]
     link_table, sample_table, full_table = tables
     assert list(link_table.data.columns) == ["id", "title", "template"]
@@ -331,7 +377,9 @@ def test_report_structure() -> None:
     assert list(full_table.data.columns) == ["Field", "Preregistration 1", "Preregistration 2"]
     assert full_table.maxrows == 5
     # all-NA columns are left out of the full preregistration table
-    assert set(full_table.data["Field"]) == set(mo.table.columns)
+    # all-NA columns are left out of the full preregistration table, and the two that say how
+    # the registration was found
+    assert set(full_table.data["Field"]) == set(mo.table.columns) - {"via_project", "counted"}
     assert mo.report[-1].startswith('::: {.callout-tip title="Learn More" collapse="true"}')
 
 
@@ -354,7 +402,11 @@ def test_module_metadata() -> None:
 
 def test_table_dtypes() -> None:
     mo = run(pc.demopaper())
-    assert all(pd.api.types.is_string_dtype(mo.table[c]) for c in mo.table.columns)
+    assert all(
+        pd.api.types.is_string_dtype(mo.table[c]) for c in mo.table.columns if c != "counted"
+    )
+    # whether each registration counts as a preregistration (#324)
+    assert pd.api.types.is_bool_dtype(mo.table["counted"])
 
 
 def test_aspredicted_info_messages_are_suppressed(capsys: pytest.CaptureFixture[str]) -> None:
@@ -372,3 +424,151 @@ def test_aspredicted_info_messages_are_suppressed(capsys: pytest.CaptureFixture[
     finally:
         verbose(old)
     assert "AsPredicted" not in capsys.readouterr().err
+
+
+# -- metacheck 0.5: projects, Open-Ended Registrations, what the article says (#749, #324) ----
+
+
+def _reg(id_: str, template: str = "OSF Preregistration") -> dict[str, object]:
+    return {
+        "id": id_,
+        "type": "registrations",
+        "attributes": {"title": f"Registration {id_}", "registration_supplement": template},
+    }
+
+
+_OSF = {
+    "proj1": {"type": "nodes", "info": None, "registrations": [_reg("reg01")]},
+    "proj2": {"type": "nodes", "info": None, "registrations": []},
+    "open1": {
+        "type": "registrations",
+        "info": _reg("open1", "Open-Ended Registration"),
+        "registrations": [],
+    },
+    "reg01": {"type": "registrations", "info": _reg("reg01"), "registrations": []},
+    "reg02": {"type": "registrations", "info": _reg("reg02"), "registrations": []},
+}
+
+
+def _fake_lookup(guid: object) -> dict[str, object]:
+    import re
+
+    from metacheck.archives.osf import osf_check_id
+
+    checked = osf_check_id(guid)
+    checked = checked[0] if isinstance(checked, list) else checked
+    return _OSF[re.sub(r"[?/].*$", "", checked)]  # type: ignore[return-value]
+
+
+def _said(*text: str, paper: object = None) -> pc.module.ModuleOutput:
+    with mock.patch("metacheck.archives.osf._osf_lookup", _fake_lookup):
+        return pc.module_run(
+            paper if paper is not None else pc.test_paper(list(text)), "prereg_check"
+        )
+
+
+def test_a_linked_projects_registration_is_read() -> None:
+    mo = _said("The review was registered with the Open Science Framework (https://osf.io/proj1/).")
+    assert mo.summary_table["preregistration"].tolist() == [1]
+    assert mo.table["id"].tolist() == ["reg01"]
+    assert mo.table["via_project"].tolist() == ["proj1"]
+    assert mo.table["paper_id"].tolist() == mo.summary_table["paper_id"].tolist()
+    assert any("links the OSF project" in str(r) for r in mo.report)
+    assert mo.traffic_light == "info"
+    # the project and its registration both linked: counted once, as linked
+    mo = _said(
+        "We preregistered the study (https://osf.io/reg01).", "Files are at https://osf.io/proj1."
+    )
+    assert len(mo.table) == 1
+    assert not any("links the OSF project" in str(r) for r in mo.report)
+
+
+def test_a_project_called_registered_without_a_registration_is_yellow() -> None:
+    mo = _said("The protocol was prospectively registered online on OSF (https://osf.io/proj2/).")
+    assert mo.traffic_light == "yellow"
+    assert mo.summary_table["preregistration"].tolist() == [0]
+    assert mo.summary_table["project_without_registration"].tolist() == [1]
+    assert any("is a project, not a registration" in str(r) for r in mo.report)
+    # a project linked for data is not flagged, nor one the article says was not registered
+    mo = _said("All data are available at https://osf.io/proj2/.")
+    assert mo.traffic_light == "na"
+    assert mo.summary_table["project_without_registration"].tolist() == [0]
+    mo = _said("The review was not registered (see https://osf.io/proj2/ for the data).")
+    assert mo.summary_table["project_without_registration"].tolist() == [0]
+
+
+def test_what_the_article_says_about_preregistration() -> None:
+    mo = _said("This study was not preregistered.")
+    assert mo.summary_table["not_preregistered"].tolist() == [True]
+    assert mo.summary_table["not_preregistered_statement"].tolist() == [
+        "This study was not preregistered."
+    ]
+    assert any("states that the study was not preregistered" in str(r) for r in mo.report)
+    for s in (
+        "A review protocol was not pre-registered for this review.",
+        "The review protocol was not registered.",
+        "None of the experiments was preregistered.",
+    ):
+        assert _said(s).summary_table["not_preregistered"].tolist() == [True], s
+    # a denial of something else in the sentence is none
+    for s in (
+        "We preregistered the hypotheses.",
+        "Participants were not registered at the clinic.",
+        "We ran a study.",
+        "The plan was preregistered, and there were no deviations from the preregistration.",
+        "From our sample of 60 participants, none met the pre-registered exclusion criteria.",
+        "These results were not confirmed by our preregistered analyses.",
+    ):
+        assert _said(s).summary_table["not_preregistered"].tolist() == [False], s
+    # a part that was not preregistered, in a study that was
+    mo = _said("The study was preregistered.", "These analyses were not preregistered.")
+    assert mo.summary_table["not_preregistered"].tolist() == [False]
+
+
+def test_a_registered_report_by_article_type_or_title() -> None:
+    p = pc.test_paper("We ran a study.")
+    p.info["article_type"] = "Registered Report"
+    assert pc.module_run(p, "prereg_check").summary_table["registered_report"].tolist() == [True]
+    p.info["article_type"] = "research-article"
+    assert pc.module_run(p, "prereg_check").summary_table["registered_report"].tolist() == [False]
+    p.info["title"] = "Registered report: does X cause Y?"
+    mo = pc.module_run(p, "prereg_check")
+    assert mo.summary_table["registered_report"].tolist() == [True]
+    assert "The article is a Registered Report." in mo.report
+    # something the article says turns "na" into "info"
+    assert mo.traffic_light == "info"
+
+
+def test_an_open_ended_registration_counts_only_when_preregistration_is_claimed() -> None:
+    # metacheck #324
+    mo = _said(
+        "The design and analysis plans for the experiments were not preregistered.",
+        "Data are at https://osf.io/open1.",
+    )
+    assert mo.summary_table["preregistration"].tolist() == [0]
+    assert mo.summary_table["open_ended_not_counted"].tolist() == [1]
+    assert mo.table["counted"].tolist() == [False]
+    assert any("is an Open-Ended Registration" in str(r) for r in mo.report)
+    assert _said("The data are stored at https://osf.io/open1.").summary_table[
+        "preregistration"
+    ].tolist() == [0]
+    mo = _said("The hypotheses were preregistered at https://osf.io/open1.")
+    assert mo.summary_table["preregistration"].tolist() == [1]
+    assert mo.table["counted"].tolist() == [True]
+    mo = _said("We preregistered the hypotheses.", "Materials: https://osf.io/open1.")
+    assert mo.summary_table["preregistration"].tolist() == [1]
+    # a dedicated template counts whatever the article says
+    assert _said("Files are at https://osf.io/reg02.").summary_table[
+        "preregistration"
+    ].tolist() == [1]
+
+
+def test_a_list_of_papers_one_row_each() -> None:
+    ps = plist(
+        pc.test_paper("This study was not preregistered."),
+        pc.test_paper("The protocol was registered on OSF (https://osf.io/proj1)."),
+    )
+    mo = _said(paper=ps)
+    assert mo.summary_table["preregistration"].tolist() == [0, 1]
+    assert mo.summary_table["not_preregistered"].tolist() == [True, False]
+    assert "1 article states that the study was not preregistered." in mo.report

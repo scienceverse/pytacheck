@@ -1,0 +1,18 @@
+{
+  "id": "repro_write_leaves.sync05_top",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "lgl",
+    "v": [
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

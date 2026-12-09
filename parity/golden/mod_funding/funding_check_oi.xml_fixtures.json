@@ -14,19 +14,20 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "funders",
       "na_replace"
     ],
     "v": [
       {
         "t": "chr",
         "v": [
-          "funding_check_oi"
+          "funding_check"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Funding Check (Overinclusive)"
+          "Funding Check"
         ]
       },
       {
@@ -49,10 +50,10 @@
               "203020",
               "0956797617737129",
               "0956797615569889",
-              "preprint.pdf.tei",
-              "published.pdf.tei",
+              "preprint",
+              "published",
               "203020",
-              "203020"
+              "apa"
             ]
           },
           {
@@ -64,7 +65,7 @@
               "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).",
               "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).",
               "P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).",
-              "Additional supporting information may be found online in the Supporting Information section at the end of this article."
+              "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1)."
             ]
           }
         ]
@@ -73,7 +74,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"This work has been funded by the U.K. Biotechnology and Biological Sciences Research Council (BBSRC) grant BB/J018929/1 awarded to N.J.V.R., G.A.R., and P.G.S. K.J. was supported by the BBSRC Doctoral Training Partnership (WestBio) Studentship.\", \n\"This work was supported by a Wellcome Trust Institutional Strategic Support Fund grant (204826/Z/16/Z) awarded to J. Savulescu, M. J. Crockett, N. S. Faber, and G. Kahane and by the Oxford Martin Programme for Collective Responsibility for Infectious Disease. J. Savulescu's work on this article was …\", \n\"This work was supported by UK Medical Research Council grant MC-A060-5PR00 (to M. C. Anderson).\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\", \n\"P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).\", \n\"Additional supporting information may be found online in the Supporting Information section at the end of this article.\"\n)), names = \"\", row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"This work has been funded by the U.K. Biotechnology and Biological Sciences Research Council (BBSRC) grant BB/J018929/1 awarded to N.J.V.R., G.A.R., and P.G.S. K.J. was supported by the BBSRC Doctoral Training Partnership (WestBio) Studentship.\", \n\"This work was supported by a Wellcome Trust Institutional Strategic Support Fund grant (204826/Z/16/Z) awarded to J. Savulescu, M. J. Crockett, N. S. Faber, and G. Kahane and by the Oxford Martin Programme for Collective Responsibility for Infectious Disease. J. Savulescu's work on this article was …\", \n\"This work was supported by UK Medical Research Council grant MC-A060-5PR00 (to M. C. Anderson).\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\", \n\"P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\"\n)), names = \"\", row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -93,14 +94,18 @@
         "nrow": 6,
         "names": [
           "paper_id",
-          "funding_found"
+          "funding_found",
+          "funding_source",
+          "funder_n",
+          "award_n",
+          "notice"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "preprint.pdf.tei",
-              "published.pdf.tei",
+              "preprint",
+              "published",
               "203020",
               "0956797615569889",
               "0956797617737129",
@@ -115,19 +120,100 @@
               true,
               true,
               true,
-              false
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
       },
       {
-        "t": "lgl",
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "funder",
+          "funder_doi",
+          "award_ids"
+        ],
         "v": [
-          false
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "funding_found"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

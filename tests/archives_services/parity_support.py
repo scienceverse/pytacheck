@@ -74,7 +74,16 @@ def _namespace() -> types.SimpleNamespace:
     import pandas as pd
 
     import metacheck as pc
-    from metacheck.archives import _useless, cran, file_share, handle, icpsr, link_versions, seq
+    from metacheck.archives import (
+        _useless,
+        cran,
+        file_share,
+        handle,
+        icpsr,
+        link_versions,
+        registry,
+        seq,
+    )
     from metacheck.fileinfo import category
     from metacheck.report import file_tree
 
@@ -87,6 +96,7 @@ def _namespace() -> types.SimpleNamespace:
         icpsr=icpsr,
         link_versions=link_versions,
         seq=seq,
+        registry=registry,
         useless=_useless,
         category=category,
         file_tree=file_tree,

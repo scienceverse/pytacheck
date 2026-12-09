@@ -7,6 +7,7 @@ plus pytacheck's own checks: the in-memory reader (``from_bibr``), the
 
 from __future__ import annotations
 
+import tempfile
 import warnings
 from pathlib import Path
 from typing import Any
@@ -285,8 +286,10 @@ def test_paper_write_default_output(f12, tmp_path: Path) -> None:
     assert json["info"][0]["title"] == paper.title
 
     # 12.0 needs a 12.x paper
+    older = pc.paper("older")
+    older.info["schema_version"] = pd.Series([None], dtype="string")
     with pytest.raises(ValueError, match="metacheck's older format"):
-        pc.paper_write(pc.demopaper(), save_path=tmp_path, schema_version="12.0")
+        pc.paper_write(older, save_path=tmp_path, schema_version="12.0")
     with pytest.raises(ValueError, match=r'schema_version must be "auto", None or "12\.0"'):
         pc.paper_write(paper, save_path=tmp_path, schema_version="11.0")
 
@@ -354,25 +357,35 @@ def test_paper_write_auto_default(f12, tmp_path: Path) -> None:
     assert auto.read_bytes() == explicit.read_bytes()  # type: ignore[union-attr]
     assert read_json(auto)["schema_version"] == "12.0"
 
-    demo = pc.paper_write(pc.demopaper(), "demo", tmp_path)
-    legacy = pc.paper_write(pc.demopaper(), "legacy", tmp_path, schema_version=None)
+    older = _older_paper("demo")
+    demo = pc.paper_write(older, "demo", tmp_path)
+    legacy = pc.paper_write(older, "legacy", tmp_path, schema_version=None)
     assert demo.read_bytes() == legacy.read_bytes()  # type: ignore[union-attr]
     assert "schema_version" not in read_json(demo)
 
     # a list: each paper by its own format
-    papers = pc.PaperList([pc.demopaper(), paper])
+    papers = pc.PaperList([_older_paper("to_err_is_human"), paper])
     paths = pc.paper_write(papers, save_path=tmp_path / "list")
     assert [p.name for p in paths] == ["to_err_is_human.json", "demo.json"]  # type: ignore[union-attr]
     assert "schema_version" not in read_json(paths[0])  # type: ignore[index]
     assert read_json(paths[1])["schema_version"] == "12.0"  # type: ignore[index]
 
 
+def _older_paper(paper_id: str) -> pc.Paper:
+    """A paper whose info names no schema version (what paper() was before 0.5)."""
+    older = pc.paper(paper_id)
+    older.info["schema_version"] = pd.Series([None], dtype="string")
+    return older
+
+
 def test_is_bibr12_and_paper_ids(f12) -> None:
     paper = pc.read(f12("full"))
     assert bibr12.is_bibr12(paper)
-    assert not bibr12.is_bibr12(pc.demopaper())
-    assert not bibr12.is_bibr12(pc.test_paper())
-    papers = pc.PaperList([pc.demopaper(), paper])
+    # paper(), test_paper() and an older-form JSON file all give 12.x papers
+    assert bibr12.is_bibr12(pc.demopaper())
+    assert bibr12.is_bibr12(pc.test_paper())
+    assert not bibr12.is_bibr12(_older_paper("older"))
+    papers = pc.PaperList([_older_paper("older"), paper])
     assert bibr12._bibr12_paper_ids(papers) == ["demo"]
     assert bibr12._bibr12_paper_ids(paper) == ["demo"]
 
@@ -522,13 +535,105 @@ def test_pytacheck_fixtures() -> None:
     assert out.traffic_light in ("green", "red", "na")
 
 
-def test_older_papers_read_as_before() -> None:
-    """Files without a root schema_version use the older reader (no 12.x tables)."""
-    demo = pc.demopaper()
-    assert not bibr12.is_bibr12(demo)
-    assert "extraction" not in demo
-    assert "footnote" not in demo
-    assert demo.footnote is None
+def test_older_papers_are_brought_to_the_12x_form() -> None:
+    """A file without a root schema_version (metacheck's older form) is read as 12.x."""
+    older = Path(__file__).resolve().parents[2] / "upstream/metacheck/tests/testthat/fixtures"
+    raw = orjson.loads((older / "formats/bibr10_to_err_is_human.json").read_bytes())
+    assert "schema_version" not in raw
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        demo = pc.read(older / "formats/bibr10_to_err_is_human.json")
+    assert bibr12.is_bibr12(demo)
+    assert demo.info["schema_version"].tolist() == ["12.0"]
+    assert list(demo.footnote.columns) == list(bibr12.BIBR12_COLS["footnote"])
+    codes = [w["code"] for w in demo.extraction["warnings"]]
+    assert codes == ["METACHECK_FROM_OLDER_FORM"]
+    # sections and references count from 1
+    assert demo.section["section_id"].min() == 1
+    assert demo.bib["bib_id"].min() == 1
+
+
+def test_an_older_form_paper_has_the_tables_of_a_new_conversion() -> None:
+    """Port of test-import-read.R "a file in metacheck's older form is brought to the 12.x form"."""
+    from metacheck.io.grobid import _grobid_to_bibr
+    from metacheck.papers.io import read_bibr
+
+    fixtures = Path(__file__).resolve().parents[2] / "upstream/metacheck/tests/testthat/fixtures"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        paper = pc.read(fixtures / "formats/bibr10_to_err_is_human.json")
+        new = _grobid_to_bibr(pc.demofile("xml"))
+    assert paper.extraction["producer"]["name"] == "grobid"
+    assert paper.extraction["warnings"][0]["code"] == "METACHECK_FROM_OLDER_FORM"
+    assert paper.title == new.title
+    assert set(paper.keys()) == set(new.keys())
+    for name in list(new.keys()):
+        if isinstance(new[name], pd.DataFrame):
+            assert set(paper[name].columns) == set(new[name].columns), name
+    # numbered from 1, and a citation names the row it cites in target_id
+    pd.testing.assert_frame_equal(paper.section, new.section)
+    assert paper.bib["bib_id"].tolist() == [1, 2, 3, 4, 5]
+    cols = ["xref_id", "target_id", "xref_type", "contents", "text_id"]
+    pd.testing.assert_frame_equal(paper.xref[cols], new.xref[cols], check_dtype=False)
+    # captions and footnotes: text without a section that the tables point at
+    assert paper.figure["label"].tolist() == new.figure["label"].tolist()
+    ids = pd.concat([paper.figure["text_id"], paper.table["text_id"], paper.footnote["text_id"]])
+    assert paper.text.loc[paper.text["text_id"].isin(ids), "section_id"].isna().all()
+    assert len(paper.footnote) == 1
+    # the Crossref matches that were stored
+    assert paper.bib_match["bib_id"].tolist() == [2, 3, 4]
+    assert paper.bib_match["service"].tolist() == ["crossref"] * 3
+
+    # another older layout (here: sentences without ids) is not read
+    other = {
+        "paper_id": "other",
+        "info": {"title": "T"},
+        "text": [{"text": "A sentence.", "section": "intro"}],
+    }
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "other.json"
+        f.write_bytes(orjson.dumps(other))
+        with pytest.raises(ValueError, match="older form of bibr output that metacheck no longer"):
+            read_bibr(f)
+
+
+def test_an_older_form_float_without_a_section_gets_no_caption() -> None:
+    """U261: a float without a section has no text of its own (metacheck's rows_of()
+    matches NA to NA and gives it every sectionless text row as its caption)."""
+    fixture = Path(__file__).resolve().parents[1] / "io/fixtures/bibr10_na_section_floats.json"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        paper = pc.read(fixture)
+    # the float whose section is a figure section points at its caption row
+    assert paper.figure["text_id"].tolist()[0] == 4
+    assert paper.figure["caption"].tolist()[0] == "Figure 1. The design."
+    # the figure and the table without a section: no text_id, no caption
+    assert pd.isna(paper.figure["text_id"].tolist()[1])
+    assert pd.isna(paper.figure["caption"].tolist()[1])
+    assert paper.table["text_id"].isna().all()
+    assert paper.table["caption"].isna().all()
+    # the sectionless body text stays text
+    assert paper.text["text"].tolist()[1:3] == [
+        "A line Grobid put in no section.",
+        "Another line in no section.",
+    ]
+
+
+def test_made_up_papers_have_the_12x_form() -> None:
+    """Port of test-paper.R "made-up papers have the 12.x form; a link finder lists a link once"."""
+    assert pc.paper_validate(pc.paper("x"))
+    u = "https://osf.io/abcde"
+    p = pc.test_paper(text=[f"The data are at {u} for all."], url=[u])
+    assert pc.paper_validate(p)
+    assert bibr12.is_bibr12(p)
+    assert list(p.keys()) == list(pc.demopaper().keys())
+    # the link is marked and also written in the text
+    links = pc.osf_links(p)
+    assert len(links) == 1
+    assert links.columns[0] == "href"
+    assert not pc.osf_links(pc.demopaper())["href"].duplicated().any()
+    # no papers: no rows
+    assert len(pc.paper_table(pc.PaperList(), "info")) == 0
 
 
 # -- the module suite on 12.x papers ----------------------------------------------------
@@ -569,3 +674,50 @@ def test_every_module_runs_on_bibr12_papers(f12, module: str, name: str) -> None
         # e.g. codebook_check reads data_check's output, and data_check is not ported yet
         pytest.skip(f"{module} runs a module that is not ported yet: {problems[0]}")
     assert not problems, problems
+
+
+# -- test-import-bibr126.R: reading bibr's 12.6 exports ------------------------------
+
+
+def _col(paper: Any, table: str, col: str) -> list[Any]:
+    return [v.item() if isinstance(v, np.generic) else v for v in paper[table][col].tolist()]
+
+
+def test_read_bibrs_full_12_6_example_keeps_every_key(f12) -> None:
+    """read - bibr's full 12.6 example keeps every key."""
+    p = pc.read(f12("publisher_xml_full_12_6"))
+    assert _col(p, "info", "received_date") == ["2025-10-01"]
+    assert _col(p, "info", "copyright_year") == [2026]
+    assert _col(p, "info", "word_count") == [4210]
+    assert _col(p, "related", "relation") == ["preprint"]
+    assert list(_col(p, "funding", "recipients")[0]) == ["Anna Smith"]
+    assert _col(p, "bib", "relation") == ["supplements"]
+    assert _col(p, "figure", "alt_text") == ["A bar chart of mean scores in two groups."]
+    assert _col(p, "figure", "image_file") == ["pone.0000001.g001.tif"]
+    assert _col(p, "table", "header_rows") == [2]
+
+
+def test_read_bibrs_own_12_6_export_keeps_its_new_keys(f12) -> None:
+    """read - bibr's own 12.6 export keeps its new keys."""
+    p = pc.read(f12("publisher_xml_12_6"))
+    assert _col(p, "info", "schema_version") == ["12.6"]
+    assert _col(p, "info", "article_type") == ["research-article"]
+    assert _col(p, "supplement", "file_name") == ["s1_data.csv"]
+    assert _col(p, "supplement", "text_id") == [2]
+    assert _col(p, "subject", "code")[1] == "open-data"
+    assert _col(p, "contributor", "family") == ["Editor", "Reviewer"]
+    assert _col(p, "review", "review_type") == ["referee_report", "author_response"]
+    review_text = _col(p, "review_text", "text")
+    assert review_text == ["The reviewer liked it.", "We thank the reviewer."]
+    assert not set(review_text) & set(p["text"]["text"])
+    assert _col(p, "affiliation", "ror") == ["https://ror.org/02c2kyt77"]
+    assert _col(p, "funding", "funder_doi") == ["10.13039/501100001659"]
+    assert "table_id" in p["url"].columns
+    assert "title_formatted" in p["info"].columns
+
+
+def test_a_bibr12x_export_without_the_12_6_tables_has_them_empty(f12) -> None:
+    """read - a bibr 12.x export without the 12.6 tables has them empty."""
+    p = pc.read(f12("full"))
+    for table in ("supplement", "subject", "related", "contributor", "review", "review_text"):
+        assert len(p[table]) == 0, table

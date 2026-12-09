@@ -26,7 +26,6 @@ final paper tables.
 from __future__ import annotations
 
 import functools
-import hashlib
 import itertools
 import math
 import os
@@ -42,12 +41,11 @@ import regex
 
 from metacheck._r.base import as_character as r_as_character
 from metacheck._r.base import plural
-from metacheck._r.regex import grepl, gsub, regexec, regextract, regextract_all, sub
+from metacheck._r.regex import grepl, gsub, regextract, regextract_all, sub
 from metacheck._save_path import NO_SAVE_PATH, require_save_path
 from metacheck.io.xml import (
     _xml_find1_text,
     _xml_find_text,
-    _xml_read_grobid,
     as_character,
     html_text,
     read_html,
@@ -59,7 +57,7 @@ from metacheck.io.xml import (
 )
 from metacheck.log import logger
 from metacheck.papers.model import Paper, PaperList, is_paper
-from metacheck.papers.schema import coerce_column, load_schema, table_columns
+from metacheck.papers.schema import coerce_column, table_columns
 
 __all__ = ["convert_grobid", "grobid_to_bibr"]
 
@@ -567,42 +565,16 @@ def _tei_text_columns(xml: Any) -> dict[str, list[Any]]:
                 nxt += 1
             add(h, [f], cur, t)
 
-    ## figures and tables
-    for fig in xml_find_all(xml, "//figure"):
-        figid = xml_attr(fig, "id")
-        f = as_character(xml_find_first(fig, ".//figDesc"))
-        h = as_character(xml_find_first(fig, ".//head"))
-        s = None if figid is None else sub(r"_\d+$", "", figid)
-        d = None if figid is None else _as_numeric(sub("^(fig|tab)_", "", figid))
-        add(h, [f], d, s)
-
-    ## footnotes
-    for note in xml_find_all(xml, "//note[@place='foot']"):
-        noteid = xml_attr(note, "id")
-        s = None if noteid is None else sub(r"_\d+$", "", noteid)
-        d = None if noteid is None else _as_numeric(sub("^foot_", "", noteid))
-        add("", [as_character(note)], d, s)
-
+    # Figures, tables and footnotes are not read here: .grobid_to_bibr12(), the only caller,
+    # takes them out of the document first and reads them itself.
     keep = [k for k, f in enumerate(formatted) if f is not None]
-    rows = [(header[k], formatted[k], div[k], section[k]) for k in keep]
-    # re-number p, and renumber figure/table/footnote divs after the rest
-    rows_p = [(*r, p) for p, r in enumerate(rows, 1)]
-    figtab = [r for r in rows_p if r[3] in ("fig", "tab", "foot")]
-    nofigtab = [r for r in rows_p if r[3] not in ("fig", "tab", "foot")]
-    if nofigtab:
-        divs_known = [r[2] for r in nofigtab if not _na(r[2])]
-        divmax = max(divs_known) if divs_known else -math.inf
-    else:
-        divmax = 0.0
-    figtab = [(h, f, divmax + k, s, p) for k, (h, f, _d, s, p) in enumerate(figtab, 1)]
-    ordered = nofigtab + figtab
-    relabel = {"tab": "table", "fig": "figure"}
     return {
-        "header": [r[0] for r in ordered],
-        "formatted": [r[1] for r in ordered],
-        "div": [r[2] for r in ordered],
-        "section": [relabel.get(r[3], r[3]) for r in ordered],
-        "p": [r[4] for r in ordered],
+        "header": [header[k] for k in keep],
+        "formatted": [formatted[k] for k in keep],
+        "div": [div[k] for k in keep],
+        "section": [section[k] for k in keep],
+        # number the paragraphs
+        "p": list(range(1, len(keep) + 1)),
     }
 
 
@@ -648,8 +620,12 @@ def _tei_text(xml: Any) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 
-def _tei_authors(xml: Any) -> pd.DataFrame:
-    """Port of ``R/import-grobid.R::.tei_authors()``: the author table."""
+def _tei_authors(xml: Any, all_affiliations: bool = False) -> pd.DataFrame:
+    """Port of ``R/import-grobid.R::.tei_authors()``: the author table.
+
+    With *all_affiliations*, the column ``affiliations`` holds every affiliation of each
+    author, as a list (``affiliation`` is the first one).
+    """
     nodes = xml_find_all(xml, "//sourceDesc //author[persName]")
     if not nodes:
         return pd.DataFrame()
@@ -665,7 +641,7 @@ def _tei_authors(xml: Any) -> pd.DataFrame:
                 _xml_find1_text(a, ".//idno[@type='ORCID']"),
             )
         )
-    return pd.DataFrame(
+    out = pd.DataFrame(
         {
             "author_id": _column([r[0] for r in rows], "Int64"),
             "given": _column([r[1] for r in rows], "string"),
@@ -677,6 +653,10 @@ def _tei_authors(xml: Any) -> pd.DataFrame:
             "role": pd.Series([[] for _ in rows], dtype=object),
         }
     )
+    if all_affiliations:
+        affs = [[a for a in _xml_find_text(n, ".//affiliation") if a] for n in nodes]
+        out["affiliations"] = pd.Series(affs, dtype=object)
+    return out
 
 
 _REF_TAG_RX = regex.compile(r"<ref", regex.IGNORECASE)
@@ -691,70 +671,6 @@ def _html_refs(formatted: Sequence[Any], xpath: str) -> list[tuple[int, Any]]:
         root = read_html(f"<p>{f}</p>", noblanks=True)
         out.extend((k, node) for node in cast("list[Any]", root.xpath(xpath)))
     return out
-
-
-def _tei_xrefs_columns(
-    formatted: Sequence[Any], text_ids: Sequence[Any]
-) -> dict[str, list[Any]] | None:
-    if len(formatted) == 0:
-        return None
-    rows = []
-    for k, node in _html_refs(formatted, "//ref"):
-        xtype = xml_attr(node, "type")
-        if xtype is None or xtype == "url":  # dplyr::filter(xref_type != "url")
-            continue
-        rows.append((xml_attr(node, "target"), xtype, xml_text(node), text_ids[k]))
-    ids = gsub(r"\D", "", [r[0] for r in rows])
-    return {
-        "xref_id": list(coerce_column(pd.Series(ids, dtype=object), "integer")),
-        "xref_type": [r[1] for r in rows],
-        "contents": [r[2] for r in rows],
-        "text_id": [r[3] for r in rows],
-    }
-
-
-def _xref_frame(cols: dict[str, list[Any]] | None) -> pd.DataFrame:
-    if cols is None:
-        return pd.DataFrame(
-            {
-                "xref_id": _column([], "string"),
-                "xref_type": _column([], "string"),
-                "contents": _column([], "string"),
-                "text_id": _column([], "Int64"),
-            }
-        )
-    return pd.DataFrame(
-        {
-            "xref_id": _column(cols["xref_id"], "Int64"),
-            "xref_type": _column(cols["xref_type"], "string"),
-            "contents": _column(cols["contents"], "string"),
-            "text_id": _column(cols["text_id"], "Int64"),
-        }
-    )
-
-
-def _tei_xrefs(text_table: pd.DataFrame) -> pd.DataFrame:
-    """Port of ``R/import-grobid.R::.tei_xrefs()``: cross-references in ``formatted``."""
-    if len(text_table) == 0:
-        return _xref_frame(None)
-    cols = _tei_xrefs_columns(
-        _series_list(text_table["formatted"]), _series_list(text_table["text_id"])
-    )
-    return _xref_frame(cols)
-
-
-def _tei_url_columns(formatted: Sequence[Any], text_ids: Sequence[Any]) -> dict[str, list[Any]]:
-    rows = [
-        (xml_attr(node, "target"), xml_text(node), text_ids[k], node)
-        for k, node in _html_refs(formatted, "//ref[@type='url']")
-    ]
-    return {
-        "href": [r[0] for r in rows],
-        "link_text": [r[1] for r in rows],
-        "text_id": [r[2] for r in rows],
-        # how often the row prints the link text before the link (not a column)
-        "occurrence": [_printed_before(r[3], r[1]) for r in rows],
-    }
 
 
 def _printed_before(node: Any, contents: Any, squish: bool = False) -> int | None:
@@ -937,25 +853,6 @@ def _print_hrefs_at(
         pieces.append(t[pos:])
         out[k] = "".join(pieces)
     return out, shown
-
-
-def _url_frame(cols: dict[str, list[Any]]) -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            "href": _column(cols["href"], "string"),
-            "link_text": _column(cols["link_text"], "string"),
-            "text_id": _column(cols["text_id"], "Int64"),
-        }
-    )
-
-
-def _tei_url(text_table: pd.DataFrame) -> pd.DataFrame:
-    """Port of ``R/import-grobid.R::.tei_url()``: URL references in ``formatted``."""
-    if len(text_table) == 0:
-        return _url_frame({"href": [], "link_text": [], "text_id": []})
-    return _url_frame(
-        _tei_url_columns(_series_list(text_table["formatted"]), _series_list(text_table["text_id"]))
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -1164,15 +1061,6 @@ def _tei_table_contents(tab_node: Any) -> list[list[str]] | None:
 
 
 @functools.cache
-def _bibr_version() -> str:
-    m = regexec(r"(?<=\(v)[\d\.]+", str(load_schema().get("description", "")), perl=True)
-    return m[0] if m else ""
-
-
-def _file_hash(path: Path) -> str:
-    return hashlib.md5(path.read_bytes(), usedforsecurity=False).hexdigest()[:16]
-
-
 def _header_text(h: Any) -> Any:
     if h is None:
         return None
@@ -1236,200 +1124,16 @@ def _extract_eq(paper: Paper) -> pd.DataFrame:
     return eq.reset_index(drop=True)
 
 
-def _grobid_to_bibr(xml_path: PathLikeStr, pb: Any = None, schema_version: Any = None) -> Paper:
+def _grobid_to_bibr(xml_path: PathLikeStr, schema_version: Any = None) -> Paper:
     """Port of ``R/import-grobid.R::.grobid_to_bibr()``: one TEI XML file to a paper.
 
-    ``schema_version=None`` (the default, as in metacheck) converts as
-    metacheck always has; ``"12.0"`` makes a paper in bibr export schema 12.x
-    form (:func:`metacheck.io.grobid_bibr12._grobid_to_bibr12`).
-    ``pb`` (R's progress bar) is accepted for signature compatibility and ignored.
+    Grobid's output is read in bibr export schema 12.x form, with the same tables and columns
+    as a publisher's XML (:func:`metacheck.io.grobid_bibr12._grobid_to_bibr12`).
+    ``schema_version`` is ``None`` or ``"12.0"``, which mean the same.
     """
-    from metacheck.papers.io import coerce_paper
+    from metacheck.io.grobid_bibr12 import _grobid_to_bibr12
 
-    del pb
-    if schema_version is not None:
-        from metacheck.io.grobid_bibr12 import _grobid_to_bibr12
-
-        return _grobid_to_bibr12(xml_path, schema_version)
-
-    path_str = os.fspath(xml_path)
-    path = Path(path_str)
-    xml = _xml_read_grobid(path)
-
-    file_hash = _file_hash(path)
-    paper_id = sub(r"\.xml", "", path.name)
-    p = Paper(paper_id)
-
-    # info ----
-    title = _xml_find1_text(xml, ".//titleStmt/title")
-    keywords: list[str] | None = _xml_find_text(xml, ".//textClass/keywords/term")
-    if keywords is not None and keywords[0] == "":
-        keywords = None
-    # the paper's DOI is in the header (metacheck takes the first DOI anywhere,
-    # which is a reference's when the paper has none; U17)
-    doi = _xml_find1_text(xml, "//teiHeader//idno[@type='DOI']")
-    grobid_version = xml_attr(xml_find_first(xml, ".//application[@ident='GROBID']"), "version")
-    input_format = "Unknown TEI XML" if grobid_version is None else f"grobid {grobid_version}"
-    p.info = pd.DataFrame(
-        {
-            "title": _column([title], "string"),
-            "keywords": pd.Series([keywords], dtype=object),
-            "doi": _column([doi], "string"),
-            "file_hash": _column([file_hash], "string"),
-            "input_format": _column([input_format], "string"),
-            "file_name": _column([path_str], "string"),
-            "bibr_version": _column([_bibr_version()], "string"),
-            "paper_type": _column(["unknown"], "string"),
-            "paper_type_confidence": _column([0.0], "float64"),
-            "oecd_l1": _column([None], "string"),
-            "oecd_l2": _column([None], "string"),
-            "oecd_confidence": _column([None], "float64"),
-        }
-    )
-
-    # author ----
-    p.author = _tei_authors(xml)
-
-    # text ----
-    tt = _tei_text_table(xml)
-
-    # section ----
-    sec = _count_sections(tt["section_id"], tt["header"], tt["section_type"])
-
-    # remove header-only rows (formatted identical to the raw header)
-    keep = [
-        k
-        for k, (f, h) in enumerate(zip(tt["formatted"], tt["header"], strict=True))
-        if not (f is not None and h is not None and f == h)
-    ]
-    text_cols = ("text", "text_id", "paragraph_id", "section_id", "page_number", "formatted")
-    text: dict[str, list[Any]] = {c: [tt[c][k] for k in keep] for c in text_cols}
-
-    section: dict[str, list[Any]] = {
-        "section_id": [s[0] for s in sec],
-        "header": [_header_text(s[1]) for s in sec],
-        "parent_section_id": [None] * len(sec),
-        "section_type": [s[2] for s in sec],
-        "classification_score": [None] * len(sec),
-    }
-
-    # figure / table ----
-    # (metacheck's logical index also makes a row, with section_id NA, for
-    # every section without a type; U17)
-    def sections_of(kind: str) -> list[Any]:
-        return [
-            sid
-            for sid, st in zip(section["section_id"], section["section_type"], strict=True)
-            if st == kind
-        ]
-
-    fig_sec = sections_of("figure")
-    p.figure = pd.DataFrame(
-        {
-            "figure_id": _column(range(1, len(fig_sec) + 1), "Int64"),
-            "section_id": _column(fig_sec, "Int64"),
-            "image": _column([None] * len(fig_sec), "string"),
-            "page_number": _column([None] * len(fig_sec), "Int64"),
-        }
-    )
-
-    tab_sec = sections_of("table")
-    html: list[Any] = [None] * len(tab_sec)
-    contents: list[Any] = [None] * len(tab_sec)
-    tabs = xml_find_all(xml, "//figure[@type='table']")
-    if len(tabs) == len(tab_sec):
-        for i, tab in enumerate(tabs):
-            tab_node = xml_find_first(tab, ".//table")
-            # a table without a <table> node has no html (metacheck: "NA"), and
-            # one without rows no contents (metacheck's `contents[[i]] <- NULL`
-            # drops the element, which fails the paper or, with two tables,
-            # gives the other table's contents to both; U17)
-            html[i] = None if tab_node is None else as_character(tab_node)
-            contents[i] = _tei_table_contents(tab_node)
-    p.table = pd.DataFrame(
-        {
-            "table_id": _column(range(1, len(tab_sec) + 1), "Int64"),
-            "section_id": _column(tab_sec, "Int64"),
-            "html": _column(html, "string"),
-            "contents": pd.Series(contents, dtype=object),
-            "page_number": _column([None] * len(tab_sec), "Int64"),
-        }
-    )
-
-    # bib ----
-    bib = _tei_bib_columns(xml)
-    n_bib = len(bib["bib_text"])
-    if n_bib > 0:
-        # (metacheck fails when the paper has references but no text; U17)
-        section_id = _r_max(section["section_id"]) + 1
-        section["section_id"].append(section_id)
-        section["header"].append("References")
-        section["parent_section_id"].append(None)
-        section["section_type"].append("references")
-        section["classification_score"].append(None)
-        start_t = _r_max(text["text_id"])
-        start_p = _r_max(text["paragraph_id"])
-        text_ids = [start_t + k for k in range(1, n_bib + 1)]
-        text["text"].extend(bib["bib_text"])
-        text["text_id"].extend(text_ids)
-        text["paragraph_id"].extend(start_p + k for k in range(1, n_bib + 1))
-        text["section_id"].extend([section_id] * n_bib)
-        text["page_number"].extend([None] * n_bib)
-        text["formatted"].extend([None] * n_bib)
-        bib["text_id"] = text_ids
-    del bib["bib_text"]
-    p.bib = _bib_frame(bib)
-
-    p.section = pd.DataFrame(
-        {
-            "section_id": _column(section["section_id"], "Int64"),
-            "header": _column(section["header"], "string"),
-            "parent_section_id": _column(section["parent_section_id"], "Int64"),
-            "section_type": _column(section["section_type"], "string"),
-            "classification_score": _column(section["classification_score"], "float64"),
-        }
-    )
-
-    # xref ----
-    formatted = text["formatted"]
-    text_id = text["text_id"]
-    p.xref = _xref_frame(_tei_xrefs_columns(formatted, text_id))
-
-    # url ----
-    url = _tei_url_columns(formatted, text_id)
-    href = gsub(r"\.$", "", gsub(r"\s", "", url["href"]))
-    link_text = url["link_text"]
-    strip_scheme = gsub("^https?://", "", href)
-    link_nospace = gsub("^https?://", "", gsub(r"\s", "", link_text))
-    text["text"] = _print_hrefs(
-        text["text"], text["text_id"], link_text, href, url["text_id"], url["occurrence"]
-    )
-    link_text = [
-        None if (a is not None and b is not None and a == b) else lt
-        for a, b, lt in zip(strip_scheme, link_nospace, link_text, strict=True)
-    ]
-    p.url = _url_frame({"href": href, "link_text": link_text, "text_id": url["text_id"]})
-
-    p.text = pd.DataFrame(
-        {
-            "text": _column(text["text"], "string"),
-            "text_id": _column(text["text_id"], "Int64"),
-            "paragraph_id": _column(text["paragraph_id"], "Int64"),
-            "section_id": _column(text["section_id"], "Int64"),
-            "page_number": _column(text["page_number"], "Int64"),
-            "formatted": _column(text["formatted"], "string"),
-        }
-    )
-
-    # eq ----
-    p.eq = _extract_eq(p)
-
-    # _process_columns() repairs the main text only; the reference list is repaired here, as every
-    # other reader does (see metacheck.io.read._repair_links())
-    from metacheck.io.read import _paper_repair_text
-
-    p = _paper_repair_text(p)
-    return coerce_paper(p)
+    return _grobid_to_bibr12(xml_path, "12.0" if schema_version is None else schema_version)
 
 
 # ---------------------------------------------------------------------------
@@ -1447,6 +1151,20 @@ def _list_files(path: PathLikeStr, pattern: str, recursive: bool = False) -> lis
     from metacheck.io._files import list_files
 
     return list_files(path, pattern, recursive=recursive, ignore_case=True)
+
+
+def _read_tei_or_publisher_xml(xml_path: PathLikeStr, schema_version: Any) -> Paper:
+    """One XML file as ``grobid_to_bibr()`` reads it: Grobid's TEI, else as ``read()`` does.
+
+    Any XML that is not Grobid's TEI (a publisher's XML) is read as :func:`metacheck.read`
+    reads it; read as Grobid TEI it gave a paper with almost no text.
+    """
+    from metacheck.io.read import _read_xml_fulltext, _xml_format_of
+
+    fmt = _xml_format_of(xml_path)
+    if fmt is not None and fmt != "tei":
+        return _read_xml_fulltext(os.fspath(xml_path))
+    return _grobid_to_bibr(xml_path, schema_version)
 
 
 def grobid_to_bibr(
@@ -1467,15 +1185,12 @@ def grobid_to_bibr(
     crossref_lookup:
         Whether to add a ``bib_match`` table from CrossRef.
     schema_version:
-        ``"12.0"`` (the default) makes papers in bibr export schema 12.x form
-        and saves bibr 12.0 files (see :func:`metacheck.paper_write`). Their
-        source is the PDF Grobid read when it is next to the XML
-        (``published.pdf`` for ``published.pdf.tei.xml`` or ``published.xml``),
-        else the XML file. ``None`` converts as metacheck does by default (its
-        older paper format, saved as a paper object).
-
-        Deliberate difference: metacheck's default is ``NULL`` (the older
-        format); bibr export schema 12.0 is the schema pytacheck targets.
+        ``None`` or ``"12.0"`` (the default), which mean the same: the papers are in bibr
+        export schema 12.x form and are saved as bibr 12.0 files (see
+        :func:`metacheck.paper_write`). Their source is the PDF Grobid read when it is next to
+        the XML (``published.pdf`` for ``published.pdf.tei.xml`` or ``published.xml``),
+        else the XML file. A publisher's full-text XML (JATS, Elsevier, ...) is converted as
+        :func:`metacheck.read` reads it.
 
     Returns
     -------
@@ -1502,7 +1217,7 @@ def grobid_to_bibr(
     results: list[Any] = []
     for xp in paths:
         try:
-            p: Paper | None = _grobid_to_bibr(xp, None, schema_version)
+            p: Paper | None = _read_tei_or_publisher_xml(xp, schema_version)
         except Exception as exc:
             errors += 1
             logger("grobid_to_bibr", {"xml_path": os.fspath(xp), "error": str(exc)})
@@ -1522,7 +1237,8 @@ def grobid_to_bibr(
         from metacheck.papers.io import paper_write
 
         file_name = gsub(r"\.xml$", "", Path(xp).name)
-        results.append(str(paper_write(cast(Paper, p), file_name, save_path, schema_version)))
+        # the paper is in bibr 12.x form, written as 12.0
+        results.append(str(paper_write(cast(Paper, p), file_name, save_path, "12.0")))
 
     if errors > 0:
         e = "" if errors == 1 else f"1:{errors}"
@@ -1681,10 +1397,22 @@ def convert_grobid(
         return xmls
 
     if Path(paths[0]).is_dir():
-        pdfs = _list_files(paths[0], r"\.pdf", recursive=True)
+        # names ending in .pdf (in any case): "notes.pdf.txt" is not a PDF
+        pdfs = _list_files(paths[0], r"\.pdf$", recursive=True)
         if not pdfs:
             warnings.warn(f"There are no PDF files in the directory {paths[0]}", stacklevel=2)
-        return convert_grobid(pdfs, save_path, api_url)
+            return []
+        # the page and consolidation arguments reach each file
+        return convert_grobid(
+            pdfs,
+            save_path,
+            api_url,
+            start_page,
+            end_page,
+            consolidate_citations,
+            consolidate_header,
+            consolidate_funders,
+        )
 
     pdf = Path(paths[0])
     from metacheck import http

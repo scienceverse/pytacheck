@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 3,
+    "nrow": 5,
     "names": [
       "repo_url",
       "file_name",
@@ -25,6 +25,8 @@
         "v": [
           "r",
           "r",
+          "r",
+          "r",
           "r"
         ]
       },
@@ -32,21 +34,27 @@
         "t": "chr",
         "v": [
           "b.csv",
+          "abs.csv",
           "dup.csv",
-          "data.csv"
+          "data.csv",
+          "win.csv"
         ]
       },
       {
         "t": "chr",
         "v": [
           "paths.zip/a/b.csv",
+          "paths.zip//abs.csv",
           "paths.zip/dup.csv",
-          "paths.zip/ok/data.csv"
+          "paths.zip/ok/data.csv",
+          "paths.zip/sub/win.csv"
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
+          null,
           null,
           null,
           null
@@ -56,21 +64,27 @@
         "t": "chr",
         "v": [
           "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/a/b.csv",
+          "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/abs.csv",
           "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/dup.csv",
-          "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/ok/data.csv"
+          "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/ok/data.csv",
+          "<tempdir>/metacheck-archives/38a63f84519bd6bc3db2edac3c7fbb36/sub/win.csv"
         ]
       },
       {
         "t": "dbl",
         "v": [
           817,
+          4,
           6,
-          817
+          817,
+          4
         ]
       },
       {
         "t": "chr",
         "v": [
+          "data",
+          "data",
           "data",
           "data",
           "data"
@@ -81,12 +95,16 @@
         "v": [
           null,
           null,
+          null,
+          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
+          "tabular",
+          "tabular",
           "tabular",
           "tabular",
           "tabular"
@@ -97,6 +115,8 @@
         "v": [
           "paths.zip",
           "paths.zip",
+          "paths.zip",
+          "paths.zip",
           "paths.zip"
         ]
       },
@@ -105,11 +125,13 @@
         "v": [
           "<TMP>/paths.zip",
           "<TMP>/paths.zip",
+          "<TMP>/paths.zip",
+          "<TMP>/paths.zip",
           "<TMP>/paths.zip"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

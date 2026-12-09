@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 2,
+    "nrow": 1,
     "names": [
       "install_packages_call",
       "line"
@@ -14,19 +14,17 @@
       {
         "t": "chr",
         "v": [
-          "INSTALL.PACKAGES('x')",
           "utils::install.packages ('y')"
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
           2
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

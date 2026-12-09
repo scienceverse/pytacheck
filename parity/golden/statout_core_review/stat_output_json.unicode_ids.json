@@ -52,6 +52,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -59,6 +60,12 @@
                 "t": "chr",
                 "v": [
                   "İx Test"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -102,13 +109,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_1_r1_i"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "İ"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "İ"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -116,15 +158,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_1_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2"
                                 ]
                               },
                               {
@@ -153,6 +216,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -160,6 +224,12 @@
                 "t": "chr",
                 "v": [
                   "İx Test"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -197,20 +267,56 @@
                         "t": "list",
                         "names": [
                           "t_st",
-                          "p",
-                          "v4"
+                          "p_1",
+                          "p_2",
+                          "v"
                         ],
                         "v": [
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_2_r1_t_st"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "tést"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "tést"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -218,15 +324,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_2_r1_p_1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "P"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
-                                  3
+                                  2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2"
                                 ]
                               },
                               {
@@ -246,13 +373,97 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_2_r1_p_2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p "
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  3
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p-value"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000700"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "istanbul_data_r_ix_test_2_r1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "***"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   4
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "***"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -269,6 +480,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -76,7 +76,10 @@ def test_aspredicted_info_table(mock_api: respx.MockRouter) -> None:
     info = aspredicted_info(ap_url, wait=0)
     assert info["link"].tolist() == ap_url["link"].tolist()
     assert info["AP_title"].tolist()[0] == "How infants encode unexpected events: a SSVEP study"
-    assert list(info.columns)[:3] == ["link", "AP_title", "AP_authors"]
+    # `title` as in the other *_info() functions; `AP_title` holds the same (metacheck 0.5)
+    assert list(info.columns)[:4] == ["link", "title", "AP_title", "AP_authors"]
+    assert info["title"].tolist() == info["AP_title"].tolist()
+    assert info["error"].isna().all()
 
 
 def test_aspredicted_info_offline(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -154,7 +157,9 @@ def test_captcha_stops_retrieval(monkeypatch: pytest.MonkeyPatch) -> None:
     assert info["error"].iloc[0] == "captcha"
     # no page is read after the captcha, and the preregistration says why
     assert info["error"].iloc[1].endswith("web page not read: AsPredicted asked for a captcha")
-    assert "AP_title" not in info.columns
+    # no preregistration was read: the columns of a read one, empty (metacheck 0.5)
+    assert info["AP_title"].isna().all()
+    assert list(info.columns)[-1] == "error"
 
 
 def test_after_the_captcha_the_api_is_still_asked_and_no_page_is_read(

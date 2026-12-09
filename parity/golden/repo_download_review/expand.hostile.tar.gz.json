@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 4,
+    "nrow": 5,
     "names": [
       "repo_url",
       "file_name",
@@ -26,6 +26,7 @@
           "r",
           "r",
           "r",
+          "r",
           "r"
         ]
       },
@@ -35,7 +36,8 @@
           "b.csv",
           "abs.csv",
           "last.csv",
-          "data.csv"
+          "data.csv",
+          "win.csv"
         ]
       },
       {
@@ -44,12 +46,14 @@
           "hostile.tar.gz/a/b.csv",
           "hostile.tar.gz/abs.csv",
           "hostile.tar.gz/last.csv",
-          "hostile.tar.gz/ok/data.csv"
+          "hostile.tar.gz/ok/data.csv",
+          "hostile.tar.gz/sub/win.csv"
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
           null,
           null,
           null,
@@ -62,12 +66,14 @@
           "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/a/b.csv",
           "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/abs.csv",
           "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/last.csv",
-          "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/ok/data.csv"
+          "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/ok/data.csv",
+          "<tempdir>/metacheck-archives/cc630e2d400264b2a8248048835ec383/sub/win.csv"
         ]
       },
       {
         "t": "dbl",
         "v": [
+          817,
           817,
           817,
           817,
@@ -80,12 +86,14 @@
           "data",
           "data",
           "data",
+          "data",
           "data"
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
           null,
           null,
           null,
@@ -98,12 +106,14 @@
           "tabular",
           "tabular",
           "tabular",
+          "tabular",
           "tabular"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "hostile.tar.gz",
           "hostile.tar.gz",
           "hostile.tar.gz",
           "hostile.tar.gz",
@@ -116,11 +126,12 @@
           "<TMP>/hostile.tar.gz",
           "<TMP>/hostile.tar.gz",
           "<TMP>/hostile.tar.gz",
+          "<TMP>/hostile.tar.gz",
           "<TMP>/hostile.tar.gz"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

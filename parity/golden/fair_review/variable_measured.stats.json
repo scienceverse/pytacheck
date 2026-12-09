@@ -1,0 +1,255 @@
+{
+  "id": "variable_measured.stats",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "value"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "@type",
+              "name",
+              "metacheck:measurementLevel",
+              "minValue",
+              "maxValue",
+              "metacheck:statistics",
+              "metacheck:representation",
+              "metacheck:sourceFile"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "PropertyValue"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "rt"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "ratio"
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  200
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  900
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "n",
+                  "n_missing",
+                  "n_unique",
+                  "mode",
+                  "mode_n",
+                  "mean",
+                  "sd",
+                  "se",
+                  "median",
+                  "p25",
+                  "p75",
+                  "iqr"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      35
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "450"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      512.25
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      80.5
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      13.06
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      505
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      450
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      570
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      120
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "numeric"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "data/a.csv"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "@type",
+              "name",
+              "metacheck:measurementLevel",
+              "metacheck:statistics",
+              "metacheck:representation",
+              "metacheck:sourceFile"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "PropertyValue"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "cond"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "nominal"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "n",
+                  "n_missing",
+                  "n_unique",
+                  "mode",
+                  "mode_n"
+                ],
+                "v": [
+                  {
+                    "t": "dbl",
+                    "v": [
+                      40
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ctrl"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      21
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "text"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "data/a.csv"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -217,22 +217,22 @@
   "py_args":
     "path": "tests/statout_readers/fixtures/review/spv_strings.spv"
     "member": "t3_lightTableData.bin"
-- "id": "spv_display_value.more"
+- "id": "stat_display_value.more"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "c(vapply(c(\"1e5\", \"1E5\", \" 1.5\", \"1.5 \", \"1,5\", \"Inf\", \"-Inf\", \"NaN\", \"0x10\", \"1e-400\", \"5e-4\", \"-5e-4\", \"0.00049\", \"0.0005000001\", \"2.0005\", \"-2.5\", \"1e15\", \"1e16\", \"123456789.1239\", \"99.9995\", \"+\", \"-\", \".\", \"..\", \"1e\", \"e5\", \"TRUE\", \"0.1234567890123456789\"), metacheck:::.spv_display_value, \"\", USE.NAMES = FALSE), metacheck:::.spv_display_value(1e5), metacheck:::.spv_display_value(0.1 + 0.2), metacheck:::.spv_display_value(-0.0004), metacheck:::.spv_display_value(123456.7), metacheck:::.spv_display_value(TRUE), metacheck:::.spv_display_value(7L), metacheck:::.spv_display_value(Inf), metacheck:::.spv_display_value(1e300))"
-        "py": "[pc.statout.spv._spv_display_value(v) for v in [\"1e5\", \"1E5\", \" 1.5\", \"1.5 \", \"1,5\", \"Inf\", \"-Inf\", \"NaN\", \"0x10\", \"1e-400\", \"5e-4\", \"-5e-4\", \"0.00049\", \"0.0005000001\", \"2.0005\", \"-2.5\", \"1e15\", \"1e16\", \"123456789.1239\", \"99.9995\", \"+\", \"-\", \".\", \"..\", \"1e\", \"e5\", \"TRUE\", \"0.1234567890123456789\"]] + [pc.statout.spv._spv_display_value(v) for v in [1e5, 0.1 + 0.2, -0.0004, 123456.7, True, 7, float(\"inf\"), 1e300]]"
-- "id": "spv_html_escape.more"
+        "r": "c(vapply(c(\"1e5\", \"1E5\", \" 1.5\", \"1.5 \", \"1,5\", \"Inf\", \"-Inf\", \"NaN\", \"0x10\", \"1e-400\", \"5e-4\", \"-5e-4\", \"0.00049\", \"0.0005000001\", \"2.0005\", \"-2.5\", \"1e15\", \"1e16\", \"123456789.1239\", \"99.9995\", \"+\", \"-\", \".\", \"..\", \"1e\", \"e5\", \"TRUE\", \"0.1234567890123456789\"), metacheck:::.stat_display_value, \"\", USE.NAMES = FALSE), metacheck:::.stat_display_value(1e5), metacheck:::.stat_display_value(0.1 + 0.2), metacheck:::.stat_display_value(-0.0004), metacheck:::.stat_display_value(123456.7), metacheck:::.stat_display_value(TRUE), metacheck:::.stat_display_value(7L), metacheck:::.stat_display_value(Inf), metacheck:::.stat_display_value(1e300))"
+        "py": "[pc.stats.helpers._stat_display_value(v) for v in [\"1e5\", \"1E5\", \" 1.5\", \"1.5 \", \"1,5\", \"Inf\", \"-Inf\", \"NaN\", \"0x10\", \"1e-400\", \"5e-4\", \"-5e-4\", \"0.00049\", \"0.0005000001\", \"2.0005\", \"-2.5\", \"1e15\", \"1e16\", \"123456789.1239\", \"99.9995\", \"+\", \"-\", \".\", \"..\", \"1e\", \"e5\", \"TRUE\", \"0.1234567890123456789\"]] + [pc.stats.helpers._stat_display_value(v) for v in [1e5, 0.1 + 0.2, -0.0004, 123456.7, True, 7, float(\"inf\"), 1e300]]"
+- "id": "stat_html_escape.more"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "c(metacheck:::.spv_html_escape(0.1 + 0.2), metacheck:::.spv_html_escape(1e5), metacheck:::.spv_html_escape(100000L), metacheck:::.spv_html_escape(TRUE), metacheck:::.spv_html_escape(\"&amp;\"))"
-        "py": "[pc.statout.spv._spv_html_escape(v) for v in [0.1 + 0.2, 1e5, 100000, True, '&amp;']]"
+        "r": "c(metacheck:::.stat_html_escape(0.1 + 0.2), metacheck:::.stat_html_escape(1e5), metacheck:::.stat_html_escape(100000L), metacheck:::.stat_html_escape(TRUE), metacheck:::.stat_html_escape(\"&amp;\"))"
+        "py": "[pc.stats.helpers._stat_html_escape(v) for v in [0.1 + 0.2, 1e5, 100000, True, '&amp;']]"
 - "id": "spv_table_html.numeric_values"
   "r": "identity"
   "py": "copy.copy"
@@ -505,6 +505,12 @@
   "args":
     "path":
       "$file": "tests/statout_readers/fixtures/review/tricky.smcl"
+- "id": "import_stata_smcl.upstream_s9"
+  "r": "import_stata_smcl"
+  "py": "metacheck.statout.stata.import_stata_smcl"
+  "args":
+    "path":
+      "$file": "tests/statout_readers/fixtures/review/upstream_s9.smcl"
 - "id": "export_stata_smcl_html.tricky"
   "r": "identity"
   "py": "tests.statout_readers.parity_helpers.export_lines"
@@ -599,6 +605,12 @@
   "args":
     "path":
       "$file": "tests/statout_readers/fixtures/review/tricky.out"
+- "id": "import_mplus_output.upstream_s10"
+  "r": "import_mplus_output"
+  "py": "metacheck.statout.mplus.import_mplus_output"
+  "args":
+    "path":
+      "$file": "tests/statout_readers/fixtures/review/upstream_s10.out"
 - "id": "export_mplus_html.tricky"
   "r": "identity"
   "py": "tests.statout_readers.parity_helpers.export_lines"

@@ -92,7 +92,9 @@ def test_model_described_across_statements_unites_into_one_site() -> None:
     assert (long["statistic"].str.contains("F", regex=False)).any()
     paper = pc.test_paper("The model F(1, 5) = 15.00, p = .012, b = 3.50, SE = 0.90, t = 3.87.")
     res = match_reported_output(paper, long)
-    assert res["confidence"].tolist() == ["full", "full"]
+    # one site since metacheck 0.5.x: the sentence goes where most of it fits (S-5)
+    assert res["confidence"].tolist() == ["full"]
+    assert res["n_matched"].tolist() == [7]
 
 
 # ---------------------------------------------------------------- value parsing

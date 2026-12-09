@@ -179,17 +179,22 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
         if v12.any():
             is_bib = xref["xref_type"].isin(["bib"]).to_numpy(dtype=bool)
             xref = xref.copy()
-            xref.loc[v12, "xref_id"] = xref["target_id"].where(is_bib, pd.NA)[v12]
+            # an xref table without target_id (built by hand) cites nothing
+            if "target_id" in xref.columns:
+                target = xref["target_id"].where(is_bib, pd.NA)
+            else:
+                target = pd.Series(pd.NA, index=xref.index, dtype=xref["xref_id"].dtype)
+            xref["xref_id"] = xref["xref_id"].where(~v12, target)
     if "xref_id" not in xref.columns:
         # R: dplyr::filter(!is.na(xref_id)) on an xref table without xref_id
         raise ValueError("In argument: `!is.na(xref_id)`.")
     keep = xref["xref_id"].notna().to_numpy(dtype=bool)
     if "xref_type" in xref.columns and "paper_id" in xref.columns:
-        # only citations of references: metacheck also counts footnote, figure and
-        # table xrefs whose xref_id equals a bib_id (U117); bibr 12.x papers
-        # already have NA for their non-"bib" xrefs
+        # only citations of references: metacheck also counted footnote, figure and
+        # table xrefs whose xref_id equals a bib_id (U117). Grobid uses "bibr", older
+        # bibr exports "bib"; bibr 12.x papers already have NA for their non-"bib" xrefs
         is_v12 = xref["paper_id"].isin(_bibr12_ids).to_numpy(dtype=bool)
-        is_bibr = xref["xref_type"].isin(["bibr"]).to_numpy(dtype=bool)
+        is_bibr = xref["xref_type"].isin(["bibr", "bib"]).to_numpy(dtype=bool)
         keep = keep & (is_v12 | is_bibr)
     xref = xref.loc[keep]
     joined = xref.merge(

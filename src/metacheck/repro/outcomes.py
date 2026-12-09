@@ -807,9 +807,11 @@ def _failure_reason_one(outcome: str | None, full: str) -> str | None:
         return "settings"
     if has("KeyError: '[A-Z][A-Z0-9_]{2,}'", msg) and has("environ|os\\.py", full):
         return "settings"
+    # also a package version that another package finds too old ("namespace 'xfun' 0.52 is
+    # already loaded, but >= 0.54 is required"; #652)
     if has(
         "there is no package called|ModuleNotFoundError|No module named|ImportError|"
-        "package or namespace|Error: package ",
+        "package or namespace|Error: package |is (?:being|already) loaded, but >=",
         msg,
     ):
         return "package"
@@ -1065,19 +1067,12 @@ _REPRO_STARTED_OUTCOMES = frozenset(
     }
 )
 
-#: The outcomes of files that are not scripts with a result of their own.
-_NOT_SCRIPTS = frozenset(
-    {
-        "run_by_source",
-        "run_by_import",
-        "jags_model",
-        "not_r_content",
-        "defines_functions",
-        "not_analysis",
-        "not_downloaded",
-        "empty",
-    }
-)
+#: The same, with a Docker failure and a file not read on our side: what the per-paper
+#: counts (:func:`_repro_run_counts`) and the table by repository
+#: (:func:`_repro_by_repository`) leave out (``.repro_not_counted_outcomes``). Each had a
+#: list of its own, and the table counted a Docker failure and an unread file as scripts
+#: that failed (P-12).
+_REPRO_NOT_COUNTED_OUTCOMES = _REPRO_NOT_OWN_OUTCOMES | {"docker_failed", "not_read"}
 
 
 #: What the run of each script says about the code (#580): ``ran``, ``code_error``,
@@ -1309,10 +1304,7 @@ def _repro_run_counts(run_results: pd.DataFrame | None) -> pd.DataFrame:
         reason = _repro_failure_reason(
             outcome, [f"{e} {s}" for e, s in zip(err, stderr, strict=True)]
         )
-    counted = [
-        oc is not None and oc not in _NOT_SCRIPTS and oc not in ("docker_failed", "not_read")
-        for oc in outcome
-    ]
+    counted = [oc is not None and oc not in _REPRO_NOT_COUNTED_OUTCOMES for oc in outcome]
     fails = [
         sum(c and r == level for c, r in zip(counted, reason, strict=True))
         for level in _REPRO_REASON_LEVELS
@@ -1359,7 +1351,11 @@ def _repro_by_repository(table: pd.DataFrame | None) -> list[str | ReportTable] 
         return None
     outcome = table["outcome"].tolist()
     repo = table["repo_name"].tolist()
-    keep = [i for i, oc in enumerate(outcome) if not is_missing(oc) and oc not in _NOT_SCRIPTS]
+    keep = [
+        i
+        for i, oc in enumerate(outcome)
+        if not is_missing(oc) and oc not in _REPRO_NOT_COUNTED_OUTCOMES
+    ]
     repos = [None if is_missing(repo[i]) else str(repo[i]) for i in keep]
     names = sorted({r for r in repos if r is not None}, key=r_sort_key)
     if len(names) < 2:

@@ -2,9 +2,7 @@
   "id": "ref_accuracy.year.character",
   "ok": true,
   "error": null,
-  "warnings": [
-    "NAs introduced by coercion"
-  ],
+  "warnings": [],
   "value": {
     "t": "module_output",
     "names": [
@@ -79,11 +77,11 @@
           {
             "t": "int",
             "v": [
-              0,
               1,
               2,
               3,
-              4
+              4,
+              5
             ]
           },
           {
@@ -92,7 +90,7 @@
               "10.32614/10.5281/zenodo.2669586",
               "10.1037/0003-066x.54.6.408",
               "10.1177/0956797614520714",
-              "",
+              null,
               "10.0000/0123456789"
             ]
           },
@@ -278,7 +276,7 @@
               null,
               null,
               null,
-              61.7559,
+              null,
               null
             ]
           },
@@ -439,6 +437,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

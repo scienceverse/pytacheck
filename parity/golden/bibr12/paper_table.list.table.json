@@ -15,6 +15,7 @@
       "contents",
       "caption",
       "page_number",
+      "header_rows",
       "paper_id"
     ],
     "v": [
@@ -124,6 +125,14 @@
         ]
       },
       {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
         "t": "chr",
         "v": [
           "demo",
@@ -133,6 +142,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

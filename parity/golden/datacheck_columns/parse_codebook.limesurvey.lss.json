@@ -1,0 +1,136 @@
+{
+  "id": "parse_codebook.limesurvey.lss",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 6,
+    "names": [
+      "codebook_variable",
+      "label",
+      "codebook_source",
+      "group",
+      "value_labels",
+      "missing_values",
+      "question",
+      "coding_instructions",
+      "scale_group",
+      "parse_method"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "country",
+          "country_other",
+          "calm_SQ001",
+          "calm_SQ002",
+          "tools_r",
+          "tools_py"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Where do you live?",
+          "Where do you live?",
+          "I feel calm",
+          "I feel tense",
+          "R",
+          "Python"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "limesurvey.lss",
+          "limesurvey.lss",
+          "limesurvey.lss",
+          "limesurvey.lss",
+          "limesurvey.lss",
+          "limesurvey.lss"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "{\"NL\":\"Netherlands\",\"BE\":\"Belgium\"}",
+          null,
+          "{\"A1\":\"Not at all\",\"A2\":\"Somewhat\",\"A3\":\"Very\"}",
+          "{\"A1\":\"Not at all\",\"A2\":\"Somewhat\",\"A3\":\"Very\"}",
+          "{\"Y\":\"Yes\"}",
+          "{\"Y\":\"Yes\"}"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Where do you live?",
+          "Where do you live?",
+          "How do you feel?",
+          "How do you feel?",
+          "Which tools do you use?",
+          "Which tools do you use?"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "country",
+          "country",
+          "calm",
+          "calm",
+          "tools",
+          "tools"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "lss",
+          "lss",
+          "lss",
+          "lss",
+          "lss",
+          "lss"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

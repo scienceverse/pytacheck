@@ -518,10 +518,15 @@ class _Listed:
         )
         #: whether the deposit lists files of at most one known repository
         self.one_repo: bool = len({r for r in self.repo if r}) <= 1
-        confs = [d for d, b in zip(self.dir, self.base, strict=True) if b == "conf.py"]
-        #: folders of Sphinx documentation (a docs/ folder that holds a conf.py)
-        self.sphinx_confs: list[str] = [
-            d for d in confs if grepl(r"(^|/)(docs?|documentation)(/source)?$", d, ignore_case=True)
+        confs = [
+            (r, d) for r, d, b in zip(self.repo, self.dir, self.base, strict=True) if b == "conf.py"
+        ]
+        #: folders of Sphinx documentation (a docs/ folder that holds a conf.py), with their
+        #: repository
+        self.sphinx_confs: list[tuple[str, str]] = [
+            (r, d)
+            for r, d in confs
+            if grepl(r"(^|/)(docs?|documentation)(/source)?$", d, ignore_case=True)
         ]
 
 
@@ -677,7 +682,7 @@ def _repro_software_kind(
     raws = _code_items(raw_text_list, n) if raw_text_list is not None else [None] * n
     for i in range(n):
         code = _drop_invalid(_split_lines(codes[i]))
-        kind = _repro_software_file(norm[i], code, listed)
+        kind = _repro_software_file(norm[i], code, listed, rep[i])
         place = _repro_software_place(norm[i], rep[i], roots, listed)
         in_software = place.root_name is not None
         # what links it to the paper matters only for a file of software that steps 1 to 5
@@ -698,7 +703,8 @@ def _repro_software_kind(
         elif kind is not None:
             # what the file is; a script a program wrote that works on the paper's data
             # (Trinity's __tmp_runTMM.R in an analysis folder) is analysis
-            if kind == "generated" and not in_software and _sw_reads_any(code):
+            lang = "Python" if grepl(r"\.(py|ipynb)$", norm[i], ignore_case=True) else "R"
+            if kind == "generated" and not in_software and _sw_reads_any(code, lang):
                 hit = (None, None)
             else:
                 hit = (kind, place.root_name)
@@ -804,12 +810,16 @@ def _repro_sw_paper_data(
     return names, named
 
 
-def _sw_reads_any(code: Sequence[str]) -> list[str]:
-    """``.repro_sw_reads_any()``: the files a script reads (names), from ``repro_file_io()``."""
+def _sw_reads_any(code: Sequence[str], lang: str = "R") -> list[str]:
+    """``.repro_sw_reads_any()``: the files a script reads (names), from ``repro_file_io()``.
+
+    *lang* is the script's language (``"R"`` or ``"Python"``), since each has its own calls
+    that read (P2-11).
+    """
     from metacheck.repro.core import repro_file_io
 
     try:
-        io = repro_file_io({"x": list(code)}, "R")
+        io = repro_file_io({"x": list(code)}, lang)
     except Exception:  # R: tryCatch(..., error = function(e) NULL)
         return []
     if io is None or not len(io):
@@ -849,12 +859,14 @@ def _repro_sw_all_text(raw: Any, path: str, code: Sequence[str]) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _repro_software_file(path: str, code: Sequence[str], listed: _Listed) -> str | None:
+def _repro_software_file(
+    path: str, code: Sequence[str], listed: _Listed, repo: str | None = None
+) -> str | None:
     """Port of R/reproducibility_check_software.R::.repro_software_file().
 
     Step 1: what the file itself is. Returns the kind (``generated``, ``docs``,
     ``web_app``, ``build``, ``ci`` or ``package_init``) or ``None``. R returns it as
-    ``list(kind = ...)``.
+    ``list(kind = ...)``. *repo* is the file's repository (``None`` when not known).
     """
     base = _basename(path).lower()
     is_py = base.endswith(".py")
@@ -871,7 +883,7 @@ def _repro_software_file(path: str, code: Sequence[str], listed: _Listed) -> str
             base == "conf.py"
             and _has(r"(?i)(sphinx|html_theme|^\s*extensions\s*=|master_doc|source_suffix)", code)
         )
-        or _sw_below_sphinx(path, listed)
+        or _sw_below_sphinx(path, listed, repo)
         or grepl("(^|/)man-roxygen/", path)
     ):
         return "docs"
@@ -886,15 +898,24 @@ def _repro_software_file(path: str, code: Sequence[str], listed: _Listed) -> str
     return None
 
 
-def _sw_below_sphinx(path: str, listed: _Listed) -> bool:
+def _sw_below_sphinx(path: str, listed: _Listed, repo: str | None = None) -> bool:
     """``.repro_sw_below_sphinx()``: a file in a docs/ folder that holds a Sphinx conf.py.
 
     Its themes and extensions, but not its tutorials or examples, which do what a vignette
-    does (and a notebook in the documentation is a worked example too).
+    does (and a notebook in the documentation is a worked example too). A conf.py of another
+    repository says nothing about this file; when the file's *repo* is not known, every
+    conf.py counts (P2-11).
     """
     if grepl(r"\.(ipynb|rmd|qmd)$", path, ignore_case=True):
         return False
-    below = next((c for c in listed.sphinx_confs if path.startswith(c + "/")), None)
+    below = next(
+        (
+            c
+            for r, c in listed.sphinx_confs
+            if (repo is None or r == repo) and path.startswith(c + "/")
+        ),
+        None,
+    )
     if below is None:
         return False
     folders = path[len(below) + 1 :].lower().split("/")[:-1]
@@ -1414,7 +1435,12 @@ def _sw_reads_paper_data(
     ]
     txt = "\n".join(keep)
     for ext, names in data_by_ext.items():
-        if "." + ext in txt and any(f in txt for f in names if f not in excluded):
+        # the whole name, not the end of a longer one ("data.csv" in "mydata.csv"; P2-11)
+        if "." + ext in txt and any(
+            f in txt and re.search(r"(?<![a-z0-9_.-])" + re.escape(f), txt) is not None
+            for f in names
+            if f not in excluded
+        ):
             return True
     return False
 
@@ -1460,7 +1486,8 @@ def _name_regex(name: str) -> Any:
     """The regex a name built from a pattern stands for, ``None`` for a plain name."""
     if not grepl(r"\{|%|\*", name):
         return None
-    x = str(gsub(r"([.+^$()|\[\]\\])", r"\\\1", name, perl=True))
+    # "?" is escaped too: a name starting with it made the pattern invalid (0.4.4.41)
+    x = str(gsub(r"([.+?^$()|\[\]\\])", r"\\\1", name, perl=True))
     x = str(gsub(r"\{[^}]*\}|%[0-9.]*[sdif]|\*", ".+", x, perl=True))
     try:
         return compile_r("^" + x + "$", perl=True)
@@ -1559,7 +1586,8 @@ def _repro_sw_chain(
                 needs.update(by_name.get(importer, ()))
             needed_by = pick(needs, runs)
             works_on = pick(writers.find(reads[u]), runs)
-            driven = {*sources[u], *(k.lower() for k in imports_of.get(file_names[u], ()))}
+            # by the imported file's own name, also when its name holds a folder (P2-11)
+            driven = {*sources[u], *(stem(k) for k in imports_of.get(file_names[u], ()))}
             drives = pick((j for s in driven for j in by_stem.get(s, ())), strong)
             if needed_by is not None:
                 through[u] = f"{file_names[needed_by]} needs what it makes"

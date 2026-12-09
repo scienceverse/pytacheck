@@ -67,7 +67,10 @@ def test_captures_to_tables(data_dir: Path) -> None:
     # full precision survives, formatted as R's format(digits = 15)
     assert first["data"]["t"].tolist() == ["1.555973210431"]
     lm = next(t for t in tabs if t["analysis"] == "lm")
-    assert lm["data"]["label"].tolist() == ["(Intercept)", "gb"]
+    # the F test of the model is a row of its own since metacheck 0.5.x
+    assert lm["data"]["label"].tolist() == ["(Intercept)", "gb", "Model"]
+    model = lm["data"].iloc[2]
+    assert [model["F"], model["df1"], model["df2"]] == ["2.42105263157895", "1", "10"]
     assert lm["model_ref"] == "d"  # summary(m) -> m -> lm(..., data = d)
     by = [t for t in tabs if t["analysis"].endswith(" by group")]
     assert [t["analysis"] for t in by] == [

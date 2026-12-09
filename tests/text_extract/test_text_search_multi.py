@@ -29,25 +29,28 @@ def test_strings_with_several_excluded_patterns_intersect() -> None:
     assert pc.text_search(["ethics", "ethics"], ["zz", "yy"], exclude=True) == ["ethics"]
 
 
-def test_strings_with_three_excluded_patterns_are_an_unused_argument() -> None:
-    with pytest.raises(TypeError) as err:
-        pc.text_search(STRINGS, ["ethic", "approv", "zz"], exclude=True)
-    assert str(err.value) == ('unused argument (c("ethics approval here", "no", "approv only"))')
-    with pytest.raises(TypeError) as err:
-        pc.text_search(STRINGS, ["e", "o", "n", "zz"], exclude=True)
-    assert str(err.value) == (
-        'unused arguments ("ethics approval here", c("ethics approval here", "no", "approv only"))'
-    )
-    with pytest.raises(TypeError, match=r"^unused argument \(character\(0\)\)$"):
-        pc.text_search(["a"], ["zz", "yy", "a"], exclude=True)
+def test_strings_with_three_excluded_patterns_intersect_all() -> None:
+    # Reduce(dplyr::intersect, ...): the strings no pattern found, for any number of patterns
+    assert pc.text_search(STRINGS, ["ethic", "approv", "zz"], exclude=True) == ["no"]
+    assert pc.text_search(STRINGS, ["e", "o", "n", "zz"], exclude=True) == []
+    assert pc.text_search(["a"], ["zz", "yy", "a"], exclude=True) == []
 
 
-def test_tables_with_three_excluded_patterns_have_non_empty_dots() -> None:
+def test_tables_with_three_excluded_patterns_intersect_all() -> None:
     table = pd.DataFrame({"text": ["a", "b"]})
     assert len(pc.text_search(table, ["zz", "yy"], exclude=True)) == 2
-    with pytest.raises(ValueError) as err:
-        pc.text_search(table, ["zz", "yy", "ww", "vv"], exclude=True)
-    assert str(err.value) == (
-        "`...` must be empty.\n✖ Problematic arguments:\n• ..1 = <tibble[,7]>\n"
-        "• ..2 = <tibble[,7]>\nℹ Did you forget to name an argument?"
-    )
+    assert pc.text_search(table, ["zz", "yy", "ww", "vv"], exclude=True)["text"].tolist() == [
+        "a",
+        "b",
+    ]
+    assert pc.text_search(table, ["zz", "a", "ww"], exclude=True)["text"].tolist() == ["b"]
+
+
+def test_three_or_more_excluded_patterns() -> None:
+    # test-text_search.R "multiple patterns" (C-4)
+    text = ["just a mango only", "apple banana", "banana", "nothing here", "apple mango only"]
+    paper = pc.test_paper(text)
+    out = pc.text_search(paper, ["apple", "mango", "only"], exclude=True)
+    assert out["text"].tolist() == ["banana", "nothing here"]
+    out = pc.text_search(paper, ["just", "mango", "only"], exclude=True)
+    assert out["text"].tolist() == ["apple banana", "banana", "nothing here"]

@@ -427,7 +427,7 @@ def test_tables_dir_replaces_upstream_modules(tmp_path: Path, repro_fixture: Any
     assert mo.table["file_name"].tolist() == ["ok.R"]
 
 
-def test_paperlist_is_checked_as_one_unit(repro_fixture: Any) -> None:
+def test_paperlist_is_checked_paper_by_paper(repro_fixture: Any) -> None:
     papers = pc.read([ROOT / f for f in rh.PSYCHSCI])
     ids = pc.paper_id(papers)
     code_tbl = pd.DataFrame(
@@ -443,10 +443,13 @@ def test_paperlist_is_checked_as_one_unit(repro_fixture: Any) -> None:
         "reproducibility_check",
     )
     assert mo.table["paper_id"].tolist() == ids[:2]
-    # metacheck's .pid(): the summary row belongs to the first paper
+    # metacheck 0.5: each paper gets its own check, with the chain cut to its own rows;
+    # checked as one, the scripts of all papers were pooled and given to the first paper
     st = mo.summary_table.set_index("paper_id")
-    assert st.loc[ids[0], "repro_code_n"] == 2
-    assert (st.loc[ids[1:], "repro_code_n"] == 0).all()
+    assert st.loc[ids[0], "repro_code_n"] == 1
+    assert st.loc[ids[1], "repro_code_n"] == 1
+    assert (st.loc[ids[2:], "repro_code_n"] == 0).all()
+    assert set(mo.get("per_paper")) == set(ids)
 
 
 def test_inputs_are_not_mutated(paper: pc.Paper, repro_fixture: Any) -> None:
@@ -459,8 +462,10 @@ def test_inputs_are_not_mutated(paper: pc.Paper, repro_fixture: Any) -> None:
     pd.testing.assert_frame_equal(PLAN, before[2])
 
 
-def test_null_paper_is_an_error() -> None:
-    # metacheck's paper_id(NULL) fails, and so does the module
+def test_a_chain_without_a_paper_is_checked_as_an_empty_paper() -> None:
+    # metacheck 0.5 runs a module on paper = NULL as on an empty paper of unknown id (U78);
+    # given in a chain without a paper, R stops later, in code_check ("invalid 'file'
+    # argument"), while here the files of the chain are checked as for a paper
     fake = ModuleOutput(
         module="data_check",
         title="Data Check",
@@ -470,8 +475,11 @@ def test_null_paper_is_an_error() -> None:
         summary_table=pd.DataFrame({"paper_id": []}),
         extras={"structure": pd.DataFrame({"file_name": ["data.sav"], "file_location": [None]})},
     )
-    with pytest.raises(pc.ModuleError, match="paper must be a paper or paperlist object"):
-        module_run(fake, "reproducibility_check")
+    mo = module_run(fake, "reproducibility_check")
+    assert mo.summary_text.strip() == (
+        "-  We found no R or Python code files to assess for reproducibility."
+    )
+    assert mo.report[0] == "#### SPSS data without syntax"
 
 
 def test_argument_checks(
@@ -720,7 +728,12 @@ def test_install_report_and_dependency_unavailable(
 
     calls: dict[str, Any] = {}
 
-    def fake_install(install_deps: pd.DataFrame, lib_dir: str, cran_to_main_lib: bool = False):
+    def fake_install(
+        install_deps: pd.DataFrame,
+        lib_dir: str,
+        cran_to_main_lib: bool = False,
+        snapshot_date: str | None = None,
+    ):
         calls["install"] = (install_deps["package"].tolist(), cran_to_main_lib)
         return pd.DataFrame(
             {
@@ -896,9 +909,9 @@ def test_batch_not_used_for_process_sandbox(
 ) -> None:
     monkeypatch.setattr(h, "_reproducibility_check_batch", lambda *a, **k: pytest.fail("batched"))
     papers = pc.read([ROOT / f for f in rh.PSYCHSCI[:2]])
-    # execute = FALSE: workers is ignored
+    # execute = FALSE: workers is ignored, and the papers are checked one at a time
     mo = module_run(papers, "reproducibility_check", workers=4, local_only=True)
-    assert mo.get("per_paper") is None
+    assert set(mo.get("per_paper")) == set(pc.paper_id(papers))
 
 
 def test_docker_resource_limits(monkeypatch: pytest.MonkeyPatch) -> None:

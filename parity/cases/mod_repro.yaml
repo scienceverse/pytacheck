@@ -365,6 +365,7 @@
       "$expr":
         "r": "local({source('tests/mod_repro/rc_helpers.R', local = TRUE); rc_run('psychsci')})"
         "py": "__import__('tests.mod_repro.helpers', fromlist=['_']).rc_run('psychsci')"
+  "mock_dir": "apis"
 - "id": "reproducibility_check.bibr12"
   "r": "identity"
   "py": "tests.mod_repro.helpers.identity"

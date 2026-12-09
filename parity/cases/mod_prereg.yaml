@@ -51,6 +51,24 @@
     - "url":
       - "https://osf.io/5xysn"
       "id": "p_oer"
+- "id": "prereg_check.oer.claimed"
+  "note": "Open-Ended Registration in an article that says it was preregistered (counted, #324)"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\", c(\"All studies were preregistered.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url":
+      - "https://osf.io/5xysn"
+      "id": "p_oer"
+      "text":
+      - "All studies were preregistered."
 - "id": "prereg_check.prc"
   "note": "Prereg Challenge (pages format)"
   "r": "identity"
@@ -237,6 +255,34 @@
       - "https://osf.io/hwu9x"
       - "https://osf.io/yab8q"
       "id": "p_many"
+- "id": "prereg_check.many.claimed"
+  "note": "more than 10 registrations, the article says they were preregistered (11 counted, #324)"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", module_run(tp(c(\"https://osf.io/bdvxs\", \"https://osf.io/wrh4x\", \"https://osf.io/trwb4\", \"https://osf.io/z2bsa\", \"https://osf.io/jez3g\", \"https://osf.io/9bg3z\", \"https://osf.io/7qcxa\", \"https://osf.io/a6y7r\", \"https://osf.io/4v3sg\", \"https://osf.io/hwu9x\", \"https://osf.io/yab8q\"), \"p_many\", c(\"All studies were preregistered.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url":
+      - "https://osf.io/bdvxs"
+      - "https://osf.io/wrh4x"
+      - "https://osf.io/trwb4"
+      - "https://osf.io/z2bsa"
+      - "https://osf.io/jez3g"
+      - "https://osf.io/9bg3z"
+      - "https://osf.io/7qcxa"
+      - "https://osf.io/a6y7r"
+      - "https://osf.io/4v3sg"
+      - "https://osf.io/hwu9x"
+      - "https://osf.io/yab8q"
+      "id": "p_many"
+      "text":
+      - "All studies were preregistered."
 - "id": "prereg_check.paperlist"
   "note": "a paper list: one OSF and one AsPredicted paper"
   "r": "identity"
@@ -697,3 +743,488 @@
       "id": "p_none"
       "text":
       - "No links here."
+- "id": "prereg_check.project.registration"
+  "note": "the article links the project; the registration made from it is read"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_proj\", c(\"The review was registered with the Open Science Framework (https://osf.io/projr/).\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_proj"
+      "text":
+      - "The review was registered with the Open Science Framework (https://osf.io/projr/)."
+- "id": "prereg_check.project.and_registration"
+  "note": "the project and its registration both linked: counted once, as linked"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_both\", c(\"We preregistered the study (https://osf.io/prjrg).\", \"Files are at https://osf.io/projr.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_both"
+      "text":
+      - "We preregistered the study (https://osf.io/prjrg)."
+      - "Files are at https://osf.io/projr."
+- "id": "prereg_check.project.without_registration"
+  "note": "the article calls a project without a registration registered: yellow"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_noreg\", c(\"The protocol was prospectively registered online on OSF (https://osf.io/projn/).\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_noreg"
+      "text":
+      - "The protocol was prospectively registered online on OSF (https://osf.io/projn/)."
+- "id": "prereg_check.project.data_only"
+  "note": "a project linked for data is not flagged"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_data\", c(\"All data are available at https://osf.io/projn/.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_data"
+      "text":
+      - "All data are available at https://osf.io/projn/."
+- "id": "prereg_check.project.denied"
+  "note": "a project the article says was not registered is not flagged"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_denied\", c(\"The review was not registered (see https://osf.io/projn/ for the data).\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_denied"
+      "text":
+      - "The review was not registered (see https://osf.io/projn/ for the data)."
+- "id": "prereg_check.statements.not_preregistered"
+  "note": "the article says the study was not preregistered (no links)"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_notpre\", c(\"This study was not preregistered.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_notpre"
+      "text":
+      - "This study was not preregistered."
+- "id": "prereg_check.statements.sentences"
+  "note": "sentences that do and do not deny the preregistration, a paper each"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(paperlist(tp(character(0), \"p_s0\", c(\"A review protocol was not pre-registered for this review.\")), tp(character(0), \"p_s1\", c(\"The review protocol was not registered.\")), tp(character(0), \"p_s2\", c(\"None of the experiments was preregistered.\")), tp(character(0), \"p_s3\", c(\"The study wasn’t preregistered.\")), tp(character(0), \"p_s4\", c(\"There was no preregistration for this study.\")), tp(character(0), \"p_s5\", c(\"This was a non-preregistered study.\")), tp(character(0), \"p_s6\", c(\"We preregistered the hypotheses.\")), tp(character(0), \"p_s7\", c(\"Participants were not registered at the clinic.\")), tp(character(0), \"p_s8\", c(\"We ran a study.\")), tp(character(0), \"p_s9\", c(\"The plan was preregistered, and there were no deviations from the preregistration.\")), tp(character(0), \"p_s10\", c(\"From our sample of 60 participants, none met the pre-registered exclusion criteria.\")), tp(character(0), \"p_s11\", c(\"These results were not confirmed by our preregistered analyses.\")), tp(character(0), \"p_s12\", c(\"The study was preregistered.\", \"These analyses were not preregistered.\"))), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_s0"
+      "text":
+      - "A review protocol was not pre-registered for this review."
+    - "url": []
+      "id": "p_s1"
+      "text":
+      - "The review protocol was not registered."
+    - "url": []
+      "id": "p_s2"
+      "text":
+      - "None of the experiments was preregistered."
+    - "url": []
+      "id": "p_s3"
+      "text":
+      - "The study wasn’t preregistered."
+    - "url": []
+      "id": "p_s4"
+      "text":
+      - "There was no preregistration for this study."
+    - "url": []
+      "id": "p_s5"
+      "text":
+      - "This was a non-preregistered study."
+    - "url": []
+      "id": "p_s6"
+      "text":
+      - "We preregistered the hypotheses."
+    - "url": []
+      "id": "p_s7"
+      "text":
+      - "Participants were not registered at the clinic."
+    - "url": []
+      "id": "p_s8"
+      "text":
+      - "We ran a study."
+    - "url": []
+      "id": "p_s9"
+      "text":
+      - "The plan was preregistered, and there were no deviations from the preregistration."
+    - "url": []
+      "id": "p_s10"
+      "text":
+      - "From our sample of 60 participants, none met the pre-registered exclusion criteria."
+    - "url": []
+      "id": "p_s11"
+      "text":
+      - "These results were not confirmed by our preregistered analyses."
+    - "url": []
+      "id": "p_s12"
+      "text":
+      - "The study was preregistered."
+      - "These analyses were not preregistered."
+- "id": "prereg_check.open_ended.not_counted"
+  "note": "an Open-Ended Registration in an article that denies preregistration is not counted"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_oe_no\", c(\"The design and analysis plans for the experiments were not preregistered.\", \"Data are at https://osf.io/opend.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_oe_no"
+      "text":
+      - "The design and analysis plans for the experiments were not preregistered."
+      - "Data are at https://osf.io/opend."
+- "id": "prereg_check.open_ended.data"
+  "note": "an Open-Ended Registration linked for data is not counted"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_oe_data\", c(\"The data are stored at https://osf.io/opend.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_oe_data"
+      "text":
+      - "The data are stored at https://osf.io/opend."
+- "id": "prereg_check.open_ended.claimed_link"
+  "note": "the sentence with the Open-Ended Registration says it was preregistered: counted"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_oe_link\", c(\"The hypotheses were preregistered at https://osf.io/opend.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_oe_link"
+      "text":
+      - "The hypotheses were preregistered at https://osf.io/opend."
+- "id": "prereg_check.open_ended.claimed_elsewhere"
+  "note": "the article says the study was preregistered: the Open-Ended Registration counts"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(tp(character(0), \"p_oe_else\", c(\"We preregistered the hypotheses.\", \"Materials: https://osf.io/opend.\")), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_oe_else"
+      "text":
+      - "We preregistered the hypotheses."
+      - "Materials: https://osf.io/opend."
+- "id": "prereg_check.statements.paperlist"
+  "note": "a list of papers: what each says, one row each"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(paperlist(tp(character(0), \"p_l1\", c(\"This study was not preregistered.\")), tp(character(0), \"p_l2\", c(\"The protocol was registered on OSF (https://osf.io/projr).\")), tp(character(0), \"p_l3\", c(\"The protocol was prospectively registered on OSF (https://osf.io/projn).\"))), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_l1"
+      "text":
+      - "This study was not preregistered."
+    - "url": []
+      "id": "p_l2"
+      "text":
+      - "The protocol was registered on OSF (https://osf.io/projr)."
+    - "url": []
+      "id": "p_l3"
+      "text":
+      - "The protocol was prospectively registered on OSF (https://osf.io/projn)."
+- "id": "prereg_check.report.project"
+  "note": "module_report(): a registration read from the linked project"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_proj\", c(\"The review was registered with the Open Science Framework (https://osf.io/projr/).\")), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_proj"
+      "text":
+      - "The review was registered with the Open Science Framework (https://osf.io/projr/)."
+- "id": "prereg_check.report.without_registration"
+  "note": "module_report(): a project called registered, without a registration"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_noreg\", c(\"The protocol was prospectively registered online on OSF (https://osf.io/projn/).\")), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_noreg"
+      "text":
+      - "The protocol was prospectively registered online on OSF (https://osf.io/projn/)."
+- "id": "prereg_check.report.not_preregistered"
+  "note": "module_report(): the article says the study was not preregistered"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_notpre\", c(\"This study was not preregistered.\")), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_notpre"
+      "text":
+      - "This study was not preregistered."
+- "id": "prereg_check.statements.registered_report.article_type"
+  "note": "the article type a publisher's XML declares is Registered Report"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_rr_type"
+      "text":
+      - "We ran a study."
+      "info":
+        "article_type": "Registered Report"
+- "id": "prereg_check.statements.registered_report.title"
+  "note": "the title names a Registered Report"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run((function(p) { p$info$title <- \"Registered report: Ego depletion and the Stroop task\"; p })(tp(character(0), \"p_rr_title\", c(\"We ran a study.\"))), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_rr_title"
+      "text":
+      - "We ran a study."
+      "info":
+        "title": "Registered report: Ego depletion and the Stroop task"
+- "id": "prereg_check.statements.registered_report.paperlist"
+  "note": "a list: a Registered Report by article type, one by title, and an ordinary article"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", module_run(paperlist((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), (function(p) { p$info$title <- \"Registered report: Ego depletion and the Stroop task\"; p })(tp(character(0), \"p_rr_title\", c(\"This study was not preregistered.\"))), (function(p) { p$info$article_type <- \"research-article\"; p$info$title <- \"A study\"; p })(tp(character(0), \"p_rr_none\", c(\"We ran a study.\")))), \"prereg_check\")) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "papers":
+    - "url": []
+      "id": "p_rr_type"
+      "text":
+      - "We ran a study."
+      "info":
+        "article_type": "Registered Report"
+    - "url": []
+      "id": "p_rr_title"
+      "text":
+      - "This study was not preregistered."
+      "info":
+        "title": "Registered report: Ego depletion and the Stroop task"
+    - "url": []
+      "id": "p_rr_none"
+      "text":
+      - "We ran a study."
+      "info":
+        "article_type": "research-article"
+        "title": "A study"
+- "id": "prereg_check.report.registered_report"
+  "note": "module_report(): the article is a Registered Report"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_rr_type"
+      "text":
+      - "We ran a study."
+      "info":
+        "article_type": "Registered Report"
+- "id": "prereg_check.report.registered_report_paperlist"
+  "note": "module_report() of a list: the articles that are Registered Reports"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(paperlist((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), (function(p) { p$info$title <- \"Registered report: Ego depletion and the Stroop task\"; p })(tp(character(0), \"p_rr_title\", c(\"We ran a study.\"))), tp(character(0), \"p_rr_none\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_rr_type"
+      "text":
+      - "We ran a study."
+      "info":
+        "article_type": "Registered Report"
+    - "url": []
+      "id": "p_rr_title"
+      "text":
+      - "We ran a study."
+      "info":
+        "title": "Registered report: Ego depletion and the Stroop task"
+    - "url": []
+      "id": "p_rr_none"
+      "text":
+      - "We ran a study."
+- "id": "prereg_check.report.paperlist_statements"
+  "note": "module_report() of a list: the articles that say they were not preregistered"
+  "r": "identity"
+  "py": "tests.mod_prereg.parity_support.run_prereg"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(paperlist(tp(character(0), \"p_l1\", c(\"This study was not preregistered.\")), tp(character(0), \"p_l2\", c(\"The study was not pre-registered.\")), tp(character(0), \"p_l3\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "mock": "local"
+    "report": true
+    "papers":
+    - "url": []
+      "id": "p_l1"
+      "text":
+      - "This study was not preregistered."
+    - "url": []
+      "id": "p_l2"
+      "text":
+      - "The study was not pre-registered."
+    - "url": []
+      "id": "p_l3"
+      "text":
+      - "We ran a study."

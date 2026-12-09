@@ -1,0 +1,20 @@
+{
+  "version": "6.9",
+  "hitCount": 1,
+  "request": {
+    "queryString": "DOI:\"10.1111/tst.10101\"",
+    "resultType": "core"
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "39000001",
+        "source": "MED",
+        "pmid": "39000001",
+        "pmcid": "PMC9000001",
+        "doi": "10.1111/TST.10101",
+        "hasSuppl": "Y"
+      }
+    ]
+  }
+}

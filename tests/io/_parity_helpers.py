@@ -47,6 +47,36 @@ def _copies(files: dict[str, list[str]]) -> str:
     return str(d)
 
 
+def read_not_read(recursive: bool = False, n_pdf: int = 0) -> dict[str, Any]:
+    """The warnings of ``read()`` of a folder with papers it does not read, and the papers.
+
+    The folder holds a.xml (a TEI), b.pdf, c.html, d.csv (data: no word about it),
+    sub/e.PDF and, with *n_pdf*, p01.pdf ... (the ``read.dir.not_read*`` cases).
+    """
+    import tempfile
+    import warnings
+    from pathlib import Path
+
+    import metacheck as pc
+
+    d = Path(_copies({_EMPTY_TEI: ["a.xml"]})) if not n_pdf else Path(tempfile.mkdtemp())
+    if not n_pdf:
+        (d / "sub").mkdir()
+        (d / "b.pdf").write_text("%PDF-1.5\n")
+        (d / "c.html").write_text("<html><body><p>x</p></body></html>\n")
+        (d / "d.csv").write_text("x,y\n")
+        (d / "sub" / "e.PDF").write_text("%PDF-1.5\n")
+    for i in range(1, n_pdf + 1):
+        (d / f"p{i:02d}.pdf").write_text("%PDF-1.5\n")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        papers = pc.read(str(d), recursive=recursive)
+    return {
+        "warnings": [str(w.message) for w in caught],
+        "n": len(pc.paper_id(papers)),
+    }
+
+
 def read_dir() -> str:
     """A directory for ``read()``'s ``list.files()`` scan (the ``read.dir.*`` cases).
 

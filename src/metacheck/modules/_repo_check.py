@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import re
 import warnings
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence, Sized
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -276,29 +276,31 @@ REPO_TYPES = (
     "gitlab",
     "researchbox",
     "dspace",
+    "dspace7",
     "zenodo",
     "dataverse",
     "figshare",
     "dryad",
     "reshare",
     "researchdata4tu",
-    "dspace7",
     "mendeley",
     "dataone",
     "ldbase",
     "ckan",
     # sequence and expression archives and the Handles that lead to a repository (each row names
-    # its own type), R packages on CRAN, ICPSR and openICPSR (metacheck #660)
+    # its own type), R packages on CRAN, ICPSR and openICPSR (metacheck #660), and the other
+    # repositories registered at re3data.org (metacheck #755)
     "seq",
     "handle",
     "cran",
     "icpsr",
+    "registry",
 )
 
 #: the types whose rows name their own repository type (R: ``handle_links_found$repo_type``)
-_OWN_TYPE = ("seq", "handle")
+_OWN_TYPE = ("seq", "handle", "cran", "icpsr", "registry")
 #: the types that are listed, not checked: their files are not read (metacheck #660)
-SET_ASIDE_TYPES = ("geo", "ena", "arrayexpress", "cran", "icpsr")
+SET_ASIDE_TYPES = ("geo", "ena", "arrayexpress", "cran", "icpsr", "registry")
 
 _FIGSHARE_SHARE = "private share link (figshare.com/s/...) cannot be resolved without a browser"
 #: a DSpace item its host does not know (or a link that names no item)
@@ -323,6 +325,17 @@ class Repos:
     #: the symbolic links of GitHub repositories, left out of the files (metacheck #700):
     #: repo_url, path, target (missing when it could not be read) and broken; ``None`` when none
     symlinks: pd.DataFrame | None = None
+    #: Dryad datasets and LDbase projects whose host could not list every file
+    #: (``files_incomplete``): named in ``partial_repos`` with the reason "listing incomplete"
+    host_short_urls: list[str] = field(default_factory=list)
+
+    def note_incomplete(self, info: pd.DataFrame, url_col: str) -> None:
+        """``host_short_urls <- c(host_short_urls, info[[url_col]][info$files_incomplete %in% TRUE])``."""
+        if "files_incomplete" not in info.columns or url_col not in info.columns:
+            return
+        for u, inc in zip(vals(info[url_col]), vals(info["files_incomplete"]), strict=True):
+            if inc is True and not _na(u):
+                self.host_short_urls.append(str(u))
 
     def add_record_types(self, urls: Sequence[Any], types: Sequence[Any]) -> None:
         """``repo_record_type <- c(repo_record_type, setNames(types, urls))``."""
@@ -399,13 +412,21 @@ def repo_rows(paper_id: Any, repo_url: Any, repo_type: str, repo_error: Any) -> 
     )
 
 
-def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Every repository link of the paper(s): ``paper_id``, ``repo_url``, ``repo_type``.
+def _own_core(h: Any) -> str | None:
+    """Port of ``.own_core()`` (R/repo-ownership.R): an address without its scheme, ``dx.``,
+    ``www.``, trailing slashes and white space, in small letters."""
+    if not isinstance(h, str):
+        return None
+    h = re.sub(r"/+$", "", h)
+    h = re.sub(r"^https?://(dx\.)?(www\.)?", "", h)
+    return re.sub(r"\s", "", h).lower()
 
-    Also returns ``figshare_links()`` (its ``figshare_unsupported`` flags
-    private share links).
-    """
-    from metacheck._r import bind_rows
+
+def _repository_finders() -> dict[str, Callable[[Any], pd.DataFrame]]:
+    """Port of ``.repository_finders`` (R/repository-links.R): the repositories metacheck reads,
+    as the functions that find their links in a paper, in one list (repo_check and
+    open_practices use it). The name of each is the ``repo_type`` its links get; those in
+    :data:`_OWN_TYPE` give each link its own ``repo_type``."""
     from metacheck.archives.ckan import ckan_links
     from metacheck.archives.cran import cran_links
     from metacheck.archives.dataone import dataone_links
@@ -422,51 +443,111 @@ def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
     from metacheck.archives.mendeley import mendeley_links
     from metacheck.archives.osf import osf_links
     from metacheck.archives.psycharchives import dspace_links
+    from metacheck.archives.registry import registry_links
     from metacheck.archives.researchbox import rbox_links
     from metacheck.archives.reshare import eprints_links
     from metacheck.archives.seq import seq_archive_links
     from metacheck.archives.zenodo import invenio_links
 
-    osf = osf_links(paper)
-    if "href" in osf.columns:
-        # exclude psychsci badges
-        osf = take(osf, [not v for v in grepl("tvyxz", vals(osf["href"]))])
-    found = {
+    def osf(paper: Any) -> pd.DataFrame:
+        found = osf_links(paper)
+        if "href" in found.columns:
+            # not the badge links of Psychological Science
+            found = take(found, [not v for v in grepl("tvyxz", vals(found["href"]))])
+        return found
+
+    return {
         "osf": osf,
-        "github": github_links(paper),
-        "gitlab": gitlab_links(paper),
-        "researchbox": rbox_links(paper),
-        "dspace": dspace_links(paper),
-        "dspace7": dspace7_links(paper),
+        "github": github_links,
+        "gitlab": gitlab_links,
+        "researchbox": rbox_links,
+        "dspace": dspace_links,
+        "dspace7": dspace7_links,
         # Zenodo and the other Invenio installations (metacheck #636)
-        "zenodo": invenio_links(paper),
-        "dataverse": dataverse_links(paper),
-        "figshare": figshare_links(paper),
-        "dryad": dryad_links(paper),
+        "zenodo": invenio_links,
+        "dataverse": dataverse_links,
+        "figshare": figshare_links,
+        "dryad": dryad_links,
         # ReShare and the other EPrints repositories (metacheck #637)
-        "reshare": eprints_links(paper),
-        "researchdata4tu": researchdata4tu_links(paper),
-        "mendeley": mendeley_links(paper),
-        "dataone": dataone_links(paper),
-        "ldbase": ldbase_links(paper),
+        "reshare": eprints_links,
+        "researchdata4tu": researchdata4tu_links,
+        "mendeley": mendeley_links,
+        "dataone": dataone_links,
+        "ldbase": ldbase_links,
         # CKAN data portals (metacheck #637)
-        "ckan": ckan_links(paper),
+        "ckan": ckan_links,
+        # GEO, the INSDC archives (BioProject, SRA, ENA, DDBJ) and ArrayExpress, mostly named by
+        # accession number; each row names its archive (metacheck #660)
+        "seq": seq_archive_links,
+        # a deposit cited by its Handle, as the address the Handle leads to, when that is a
+        # repository read here (metacheck #660, #466)
+        "handle": handle_links,
+        # R packages on CRAN, the paper's own or ones it uses (metacheck #478, #660)
+        "cran": cran_links,
+        # replication packages at ICPSR and openICPSR, with the AEA Data and Code Repository
+        "icpsr": icpsr_links,
+        # the other repositories registered at re3data.org, by link or by name: listed, not
+        # read (metacheck #755, #660)
+        "registry": registry_links,
     }
-    # GEO, the INSDC archives (BioProject, SRA, ENA, DDBJ) and ArrayExpress, mostly named by
-    # accession number (each row names its archive); a deposit cited by its Handle, as the
-    # address the Handle leads to, when that is a repository read here (metacheck #660, #466);
-    # R packages on CRAN, the paper's own or ones it uses (#478, #660); replication packages at
-    # ICPSR and openICPSR, with the AEA Data and Code Repository. An error is no link, as in R.
-    for key, finder in (
-        ("seq", seq_archive_links),
-        ("handle", handle_links),
-        ("cran", cran_links),
-        ("icpsr", icpsr_links),
-    ):
-        try:
-            found[key] = finder(paper)
-        except Exception:
-            found[key] = empty_links().drop(columns="repo_error")
+
+
+def _repository_links(paper: Any, except_: Sequence[str] = ()) -> dict[str, pd.DataFrame]:
+    """Port of ``.repository_links()`` (R/repository-links.R): the repository links of a paper,
+    one table per finder (at least ``paper_id``, ``href`` and ``repo_type``).
+
+    A finder in :data:`_OWN_TYPE` that fails gives no links instead of stopping the check. A
+    link another finder found is that finder's, not the registry's: the registry leaves out the
+    hosts the other finders read, but a repository can register more than one address.
+    """
+    empty = pd.DataFrame(
+        {
+            "paper_id": pd.Series([], dtype="string"),
+            "href": pd.Series([], dtype="string"),
+            "repo_type": pd.Series([], dtype="string"),
+        }
+    )
+    out: dict[str, pd.DataFrame] = {}
+    for name, finder in _repository_finders().items():
+        if name in except_:
+            continue
+        if name in _OWN_TYPE:
+            try:
+                out[name] = finder(paper)
+            except Exception:  # R: tryCatch(..., error = \(e) empty)
+                out[name] = empty
+        else:
+            found = finder(paper).copy()
+            found["repo_type"] = pd.Series([name] * len(found), index=found.index, dtype="string")
+            out[name] = found
+    reg = out.get("registry")
+    if isinstance(reg, pd.DataFrame) and len(reg):
+        others = {
+            f"{pid} {_own_core(h)}"
+            for name, df in out.items()
+            if name != "registry"
+            and isinstance(df, pd.DataFrame)
+            and len(df)
+            and {"paper_id", "href"} <= set(df.columns)
+            for pid, h in zip(vals(df["paper_id"]), vals(df["href"]), strict=True)
+        }
+        keep = [
+            f"{pid} {_own_core(h)}" not in others
+            for pid, h in zip(vals(reg["paper_id"]), vals(reg["href"]), strict=True)
+        ]
+        out["registry"] = take(reg, keep)
+    return out
+
+
+def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Every repository link of the paper(s): ``paper_id``, ``repo_url``, ``repo_type``.
+
+    Also returns ``figshare_links()`` (its ``figshare_unsupported`` flags private share
+    links) and every finder's table (:func:`_repository_links`).
+    """
+    from metacheck._r import bind_rows
+
+    found = _repository_links(paper)
     parts = []
     for repo_type in REPO_TYPES:
         df = found[repo_type]
@@ -495,7 +576,7 @@ def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
     repos["repo_url"] = pd.Series(sub(r"[.,;:]+$", "", vals(repos["repo_url"])), dtype="string")
     repos = repos.drop_duplicates().reset_index(drop=True)
     repos["repo_error"] = pd.Series([None] * len(repos), dtype="string")
-    return repos, found["figshare"]
+    return repos, found["figshare"], found
 
 
 def empty_links() -> pd.DataFrame:
@@ -637,6 +718,46 @@ def _file_rows(
     return _typed_files(rows)
 
 
+# the services whose records that could not be read have no `files` (R/repo-files.R)
+_GOT_FILES = frozenset(
+    {"dataverse", "figshare", "researchdata4tu", "dryad", "reshare", "mendeley", "dataone"}
+)
+
+
+def _no_files(f: Any) -> bool:
+    """R `is.null(f) || NROW(f) == 0` for one record's `files`."""
+    if f is None or (isinstance(f, float) and f != f):
+        return True
+    if isinstance(f, pd.DataFrame | list | tuple | dict):
+        return len(f) == 0
+    return False
+
+
+def _repo_standard_files(
+    info: pd.DataFrame,
+    url_col: str,
+    row_fn: Callable[[dict[str, Any], Any], dict[str, Any]],
+) -> pd.DataFrame:
+    """Port of ``.repo_standard_files()`` (R/repo-files.R): the file listing of an
+    ``*_info()`` table, typed and with its ``file_type`` column.
+
+    A table without rows or without ``files``, and (metacheck 0.5.2) a Dataverse, Figshare,
+    4TU, Dryad, ReShare, Mendeley or DataONE table in which every record failed (each has
+    an error and no files), give the platform's empty listing (``repo_name`` only), so
+    that repo_check's empty tables keep the order of their columns.
+    """
+    if len(info) == 0 or "files" not in info.columns:
+        return placeholder()
+    if (
+        url_col.removesuffix("_url") in _GOT_FILES
+        and "error" in info.columns
+        and not any(_na(e) for e in info["error"].tolist())
+        and all(_no_files(f) for f in info["files"].tolist())
+    ):
+        return placeholder()
+    return _typed_listing(_file_rows(info, url_col, row_fn))
+
+
 def _typed_listing(files: pd.DataFrame) -> pd.DataFrame:
     """``if (nrow(x) > 0) <join file types> else x$file_type <- character(0)``."""
     if len(files) > 0:
@@ -753,9 +874,13 @@ def _osf_files(info: pd.DataFrame) -> pd.DataFrame:
 
 
 def _osf_listing(
-    urls: list[str], pb: Any, cache: bool, max_requests: float = math.inf
+    urls: list[str],
+    pb: Any,
+    cache: bool,
+    max_requests: float = math.inf,
+    records_only: bool = False,
 ) -> pd.DataFrame:
-    """``lapply(urls, osf_info(x, recursive = TRUE)) |> bind_rows()`` with ``repo_name``."""
+    """``lapply(urls, osf_info(x, recursive = !records_only)) |> bind_rows()`` with ``repo_name``."""
     from metacheck._r import bind_rows
     from metacheck.archives._parallel import map_ordered
     from metacheck.archives.osf import osf_info
@@ -764,7 +889,9 @@ def _osf_listing(
     unique_urls = list(dict.fromkeys(urls))
     with _request_session():
         listings = map_ordered(
-            lambda x: osf_info(x, recursive=True, pb=pb, cache=cache, max_requests=max_requests),
+            lambda x: osf_info(
+                x, recursive=not records_only, pb=pb, cache=cache, max_requests=max_requests
+            ),
             unique_urls,
         )
     by_url = dict(zip(unique_urls, listings, strict=True))
@@ -787,8 +914,15 @@ def list_osf(
     max_requests: float = 50,
     cut_urls: list[str] | None = None,
     short_urls: list[str] | None = None,
+    osf_out: dict[str, Any] | None = None,
+    records_only: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The OSF block: list files, follow registrations to their source projects.
+
+    *osf_out* receives the OSF's answer for the links (``"info"``, for their descriptions) and
+    each registration's source project (``"reg_parent"``, registration address -> project
+    address). With *records_only* (the lookup of the deposits cited in the reference list) a
+    project is read as its record alone, without its components and folders.
 
     A project whose listing stopped at *max_requests* is added to *cut_urls*, with the project
     a registration of it was registered from; one part of whose listing the OSF refused, also
@@ -810,6 +944,8 @@ def list_osf(
             max_requests,
             cut_urls if cut_urls is not None else [],
             short_urls if short_urls is not None else [],
+            osf_out,
+            records_only,
         )
     meta = meta_frame()
     if osf_license is True:
@@ -943,16 +1079,21 @@ def _list_osf_files(
     max_requests: float = 50,
     cut_urls: list[str] | None = None,
     short_urls: list[str] | None = None,
+    osf_out: dict[str, Any] | None = None,
+    records_only: bool = False,
 ) -> pd.DataFrame:
     from metacheck._r import bind_rows
 
+    if osf_out is None:
+        osf_out = {}
     if cut_urls is None:
         cut_urls = []
     if short_urls is None:
         short_urls = []
     osf_files_df = placeholder()
     try:
-        osf_info_df = _quiet(lambda: _osf_listing(osf_urls, pb, cache, max_requests))
+        osf_info_df = _quiet(lambda: _osf_listing(osf_urls, pb, cache, max_requests, records_only))
+        osf_out["info"] = osf_info_df
         cut_urls.extend(_cut_urls(osf_info_df))
         short_urls.extend(_short_urls(osf_info_df))
 
@@ -1003,6 +1144,7 @@ def _list_osf_files(
                 osf_info_df["parent"] = pd.Series(
                     parents, index=osf_info_df.index, dtype=osf_info_df["parent"].dtype
                 )
+                osf_out["info"] = osf_info_df
 
         # registration URL -> the project it was registered from (R: a named vector)
         if "parent" in osf_info_df.columns:
@@ -1040,7 +1182,7 @@ def _list_osf_files(
             osf_files_df = _osf_file_frame(
                 file_list,
                 file_repo_url,
-                _osf_full_listings(osf_info_df, [*cut_urls, *short_urls]),
+                [] if records_only else _osf_full_listings(osf_info_df, [*cut_urls, *short_urls]),
                 # the registration a file was listed from, when it was put under the project
                 [u if u in reg_map else None for u in listed_from],
             )
@@ -1068,6 +1210,27 @@ def _list_osf_files(
                     reasons.setdefault(ourls[i], why[i] or "the OSF could not look this link up")
                 repos.fill_errors(reasons)
 
+        # which paper links which OSF address, before the registrations are removed: the
+        # project a registration was made from belongs to the paper that links the registration
+        osf_linked = list(
+            dict.fromkeys(
+                (None if _na(p) else p, u)
+                for p, u, t in zip(
+                    vals(repos.df["paper_id"]),
+                    vals(repos.df["repo_url"]),
+                    vals(repos.df["repo_type"]),
+                    strict=True,
+                )
+                if t == "osf"
+            )
+        )
+
+        def linked_pairs() -> set[tuple[Any, Any]]:
+            return {
+                (None if _na(p) else p, u)
+                for p, u in zip(vals(repos.df["paper_id"]), vals(repos.df["repo_url"]), strict=True)
+            }
+
         # registrations (and anything that is not a node/file) are never the
         # storage location
         to_remove = [
@@ -1088,7 +1251,9 @@ def _list_osf_files(
         parent_urls_new = setdiff(parent_urls_all, osf_urls)
         closed_parent_urls: list[Any] = []
         if parent_urls_new:
-            parent_info = _quiet(lambda: _osf_listing(parent_urls_new, pb, cache, max_requests))
+            parent_info = _quiet(
+                lambda: _osf_listing(parent_urls_new, pb, cache, max_requests, records_only)
+            )
             cut_urls.extend(_cut_urls(parent_info))
             short_urls.extend(_short_urls(parent_info))
             if "kind" in parent_info.columns:
@@ -1147,33 +1312,49 @@ def _list_osf_files(
         if "reg_source" in osf_files_df.columns:
             osf_files_df = osf_files_df.drop(columns="reg_source")
 
-        if parent_urls_all:
-            missing = setdiff(parent_urls_all, vals(repos.df["repo_url"]))
-            if missing:
+        # Every parent needs a repos row for each paper that links one of its registrations
+        # (metacheck 0.5.2; it went to the first paper with an OSF link): closed ones flagged,
+        # public ones plain.
+        if reg_pairs:
+            have = linked_pairs()
+            via = [
+                (p, u, par)
+                for p, u in osf_linked
+                for reg, par in reg_pairs
+                if reg == u and (p, par) not in have
+            ]
+            if via:
+                # the registration(s) each paper's files came from, for the report
+                regs: dict[tuple[Any, Any], list[str]] = {}
+                for p, u, par in via:
+                    regs.setdefault((p, par), []).append(u)
+                new = list(regs)
                 file_urls = vals(osf_files_df["repo_url"]) if "repo_url" in osf_files_df else []
-                has_files = r_in(missing, file_urls)
-                is_closed = r_in(missing, closed_parent_urls)
+                has_files = r_in([par for _, par in new], file_urls)
+                is_closed = r_in([par for _, par in new], closed_parent_urls)
                 errors: list[str | None] = []
-                for p, hf, closed in zip(missing, has_files, is_closed, strict=True):
+                for pair, hf, closed in zip(new, has_files, is_closed, strict=True):
                     if closed and hf:
-                        regs = ", ".join(name for name, par in reg_pairs if par == p)
                         errors.append(
                             "closed registration source (files retrieved from registration: "
-                            f"{regs})"
+                            f"{', '.join(regs[pair])})"
                         )
                     elif closed:
                         errors.append("closed registration source")
                     else:
                         errors.append(None)
-                repos.add(repo_rows(osf_paper_id, missing, "osf", errors))
+                repos.add(repo_rows([p for p, _ in new], [par for _, par in new], "osf", errors))
 
-        # registrations without a parent keep their own URL for their files
+        # Registrations with no parent keep their own URL for their files: that URL gets a
+        # repos row back, for each paper that links it.
         if "repo_url" in osf_files_df.columns:
-            fr = vals(osf_files_df["repo_url"])
-            linked = [u for u, isin in zip(fr, r_in(fr, osf_urls), strict=True) if isin]
-            orphans = setdiff(unique(linked), vals(repos.df["repo_url"]))
-            if orphans:
-                repos.add(repo_rows(osf_paper_id, orphans, "osf", NA_SCALAR))
+            fr = set(vals(osf_files_df["repo_url"]))
+            have = linked_pairs()
+            orphan = [(p, u) for p, u in osf_linked if u in fr and (p, u) not in have]
+            if orphan:
+                repos.add(
+                    repo_rows([p for p, _ in orphan], [u for _, u in orphan], "osf", NA_SCALAR)
+                )
     except Exception as e:
         msg = condition_message(e)
         # a link removed above (a registration, to be replaced by its source
@@ -1204,6 +1385,7 @@ def _list_osf_files(
     reg_map_final: dict[Any, str] = {}
     for name, parent in reg_pairs:
         reg_map_final.setdefault(name, parent)
+    osf_out["reg_parent"] = reg_map_final
     cut_urls[:] = unique([*cut_urls, *(reg_map_final[u] for u in cut_urls if u in reg_map_final)])
     short_urls[:] = unique(
         [*short_urls, *(reg_map_final[u] for u in short_urls if u in reg_map_final)]
@@ -1231,9 +1413,20 @@ def _short_urls(listing: pd.DataFrame) -> list[str]:
 
 
 def list_git(
-    repos: Repos, urls: list[str], host: str, cache: bool, pb: Any = None
+    repos: Repos,
+    urls: list[str],
+    host: str,
+    cache: bool,
+    pb: Any = None,
+    records_only: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """The GitHub / GitLab block: the whole tree of each repository, and its licence."""
+    """The GitHub / GitLab block: the whole tree of each repository, its licence and README.
+
+    For GitHub also the repository's own description, from the same metadata request (title,
+    owner and the name the account gives itself, dates, topics, stars, forks), for whose
+    repository it is (metacheck #634). The README's text is one plain file request per listed
+    repository (not the rate-limited API), not made with *records_only*.
+    """
     from metacheck._r import bind_rows
     from metacheck.archives import _tick
     from metacheck.archives.info_cache import (
@@ -1320,7 +1513,7 @@ def list_git(
             label = "GitHub" if host == "github" else "GitLab"
             _tick(pb, f"Skipping {label} repo ({reason}): {url}")
 
-    # symbolic links of GitHub repositories, left out of the files (#700)
+    # symbolic links, left out of the files (#700); GitLab's are added to GitHub's
     link_frames = [
         pd.concat(
             [pd.DataFrame({"repo_url": pd.Series([u] * len(lk), dtype="string")}), lk], axis=1
@@ -1329,7 +1522,8 @@ def list_git(
         if (lk := r.get("links")) is not None and len(lk) > 0
     ]
     if link_frames:
-        repos.symlinks = bind_rows(link_frames).reset_index(drop=True)
+        before = [] if repos.symlinks is None else [repos.symlinks]
+        repos.symlinks = bind_rows([*before, *link_frames]).reset_index(drop=True)
 
     good = [
         r.get("files")
@@ -1342,7 +1536,8 @@ def list_git(
         if types is None:
             file_list = file_list.iloc[0:0]
         else:
-            file_list = take(file_list, [t is not None and t != "dir" for t in types])
+            # a file of no known type stays in (`!(type %in% "dir")`); only folders go
+            file_list = take(file_list, [t is None or t != "dir" for t in types])
         if len(file_list) > 0:
             files_df = r_frame(
                 [
@@ -1358,7 +1553,76 @@ def list_git(
             )
 
     licenses = [empty_or(results[u].get("license"), None) for u in urls]
-    return files_df, meta_frame(urls, NA_SCALAR, licenses)
+    return files_df, _git_meta(results, urls, host, licenses, cache, records_only)
+
+
+def _git_meta(
+    results: Mapping[str, Any],
+    urls: list[str],
+    host: str,
+    licenses: list[Any],
+    cache: bool,
+    records_only: bool,
+) -> pd.DataFrame:
+    """The GitHub / GitLab rows of ``repo_metadata``."""
+    from metacheck.archives.ownership import _repo_readme_from_listing
+
+    def readme(r: Mapping[str, Any]) -> str | None:
+        if r.get("gated") is True or records_only:
+            return None
+        try:
+            return _repo_readme_from_listing(r.get("files"))
+        except Exception:
+            return None
+
+    cols: list[tuple[str, Any, str]] = [
+        ("repo_url", urls, "string"),
+        ("doi", NA_SCALAR, "string"),
+        ("license", licenses, "string"),
+        ("readme", [readme(results[u]) for u in urls], "string"),
+    ]
+    if host == "github":
+        from metacheck.archives.github import _github_owner_names
+
+        def info(name: str) -> list[str | None]:
+            out = []
+            for u in urls:
+                v = (results[u].get("info") or {}).get(name)
+                if isinstance(v, list | tuple):
+                    v = v[0] if v else None
+                out.append(None if _na(v) else _as_chr(v))
+            return out
+
+        def as_int(values: list[str | None]) -> list[Any]:
+            out: list[Any] = []
+            for v in values:
+                try:
+                    out.append(None if v is None else int(float(v)))
+                except ValueError:
+                    out.append(None)
+            return out
+
+        owners = info("owner")
+        cols += [
+            ("title", info("full_name"), "string"),
+            ("creators", owners, "string"),
+            ("published", info("created"), "string"),
+            ("updated", info("pushed"), "string"),
+            ("description", info("description"), "string"),
+            ("keywords", info("topics"), "string"),
+            ("homepage", info("homepage"), "string"),
+            ("owner_type", info("owner_type"), "string"),
+            # the name the account gives itself, for whose repository it is (#634)
+            ("owner_name", _github_owner_names(owners, cache=cache), "string"),
+            ("stars", as_int(info("stars")), "Int64"),
+            ("forks", as_int(info("forks")), "Int64"),
+            (
+                "is_fork",
+                [{"TRUE": True, "FALSE": False}.get(v or "") for v in info("fork")],
+                "boolean",
+            ),
+        ]
+    return r_frame(cols)
 
 
 # -- ResearchBox, DSpace --------------------------------------------------------
@@ -1624,17 +1888,122 @@ def list_dspace7(repos: Repos, urls: list[str], pb: Any) -> tuple[pd.DataFrame, 
 # -- data repositories with a JSON file list ------------------------------------
 
 
+def _meta_scalar(v: Any) -> str | None:
+    """``as.character(v)`` of a cell that must hold one value (``None`` otherwise)."""
+    if isinstance(v, list | tuple):
+        if len(v) != 1:
+            return None
+        v = v[0]
+    if isinstance(v, Mapping | pd.DataFrame | list | tuple) or _na(v):
+        return None
+    return _as_chr(v)
+
+
+def _meta_people(x: Any) -> str | None:
+    """Port of ``.meta_people()`` (R/utils.R): people as ``"Name; Name"``.
+
+    A person may be a name, or a record with ``name``, ``full_name``, ``fullName``, or
+    ``firstName`` and ``lastName`` (Zenodo, Dryad, Dataverse and Figshare differ).
+    """
+    if x is None or (isinstance(x, Sized) and not isinstance(x, str) and len(x) == 0):
+        return None
+    if not isinstance(x, list | tuple | Mapping | pd.DataFrame) and _na(x):
+        return None
+
+    def one(p: Any) -> str | None:
+        if p is None:
+            return None
+        if isinstance(p, list | tuple):
+            if any(isinstance(e, Mapping | list | tuple) for e in p):
+                return None
+            return " ".join(str(_as_chr(e)) for e in p if not _na(e))
+        if not isinstance(p, Mapping):
+            return None if _na(p) else _as_chr(p)
+        nm = next((p[k] for k in ("name", "full_name", "fullName") if p.get(k) is not None), None)
+        if nm is None and (p.get("firstName") is not None or p.get("lastName") is not None):
+            nm = f"{p.get('firstName') or ''} {p.get('lastName') or ''}"
+        if nm is None:
+            return None
+        parts = nm if isinstance(nm, list | tuple) else [nm]
+        return " ".join("NA" if _na(e) else str(_as_chr(e)) for e in parts)
+
+    if isinstance(x, pd.DataFrame):
+        v = [
+            one({k: (None if _na(c) else c) for k, c in row.items()})
+            for row in x.to_dict("records")
+        ]
+    elif isinstance(x, Mapping):
+        v = [one(p) for p in x.values()]
+    elif isinstance(x, list | tuple):
+        v = [one(p) for p in x]
+    else:
+        v = [_as_chr(x)]
+    out = [s.strip() for s in v if s is not None]
+    out = [s for s in out if s]
+    return "; ".join(dict.fromkeys(out)) if out else None
+
+
+def _meta_col(df: pd.DataFrame, cols: Sequence[str], fun: Callable[[Any], Any]) -> list[str | None]:
+    """Port of ``.meta_col()`` (R/utils.R): one text value per row from the first of *cols*.
+
+    *fun* turns one cell into one string; a cell it cannot read (an error, no value, an empty
+    string) is ``None``.
+    """
+    n = len(df)
+    col = next((c for c in cols if c in df.columns), None)
+    if col is None:
+        return [None] * n
+    out: list[str | None] = []
+    for v in df[col].tolist():
+        try:
+            got = fun(v)
+        except Exception:
+            got = None
+        out.append(None if got is None or _na(got) or got == "" else str(got))
+    return out
+
+
 def _meta_from(info: pd.DataFrame, url_col: str) -> pd.DataFrame:
-    """``meta_rows()``: ``data.frame(repo_url = <url_col>, doi, license)`` of an ``*_info()`` table.
+    """``meta_rows()``: each record's repo_url, doi, licence and own description.
 
     A missing column (a listing without doi or license, such as the table of
     links that all failed) is ``NA``; a bare ``as.character(NULL)`` would make
     ``data.frame()`` fail and the block report that for every link in place of
     each link's real reason (metacheck #476; UPSTREAM_ISSUES U122).
-    """
-    from metacheck.utils import _col_chr
 
-    return meta_frame(_col_chr(info, url_col), _col_chr(info, "doi"), _col_chr(info, "license"))
+    The deposit's own description is kept too (title, creators and their ORCID iDs, date,
+    description, keywords, type, related works, the submitting institute): the ``*_info()``
+    functions fetch it in the request that lists the files, and it tells the paper's own deposit
+    from one it reuses (metacheck #634). A platform whose table lacks a field gets NA there.
+    """
+    from metacheck.utils import _col_chr, _meta_orcids, _meta_text
+
+    def date10(v: Any) -> str | None:
+        s = _meta_scalar(v)
+        return None if s is None else s[:10]
+
+    columns = [
+        ("repo_url", _col_chr(info, url_col)),
+        ("doi", _col_chr(info, "doi")),
+        ("license", _col_chr(info, "license")),
+        ("title", _meta_col(info, ("title", "name"), lambda v: _meta_text(v, 300))),
+        ("creators", _meta_col(info, ("creators", "authors"), _meta_people)),
+        ("creator_orcids", _meta_col(info, ("orcids", "creators", "authors"), _meta_orcids)),
+        ("published", _meta_col(info, ("publication_date", "date_created"), date10)),
+        ("description", _meta_col(info, ("description",), _meta_text)),
+        ("keywords", _meta_col(info, ("keywords", "tags"), _meta_people)),
+        # the record's type ("dataset", "software", "preprint") and the works it names
+        # ("isSupplementTo:<the article's DOI>"), from the same answer
+        ("resource_type", _meta_col(info, ("resource_type",), _meta_scalar)),
+        ("resource_subtype", _meta_col(info, ("resource_subtype",), _meta_scalar)),
+        ("related", _meta_col(info, ("related",), _meta_scalar)),
+        # the institute that submitted it (sequence archives, metacheck #660)
+        (
+            "organisation",
+            _meta_col(info, ("organisation", "center_name"), lambda v: _meta_text(v, 300)),
+        ),
+    ]
+    return r_frame([(name, values, "string") for name, values in columns])
 
 
 def link_errors(repos: Repos, info: pd.DataFrame, url_col: str) -> None:
@@ -1664,12 +2033,14 @@ def _api_listing(
     url_col: str,
     row_fn: Callable[[dict[str, Any], Any], dict[str, Any]],
     record_type_col: str | None = None,
+    info_out: dict[str, Any] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The shared shape of the Zenodo, Dataverse, Figshare, Dryad, ReShare,
     4TU.ResearchData, Mendeley Data, DataONE and LDbase blocks.
 
     *record_type_col* names the column of the info table holding each record's own type
     (Zenodo's ``resource_type``, ReShare's ``record_type``), kept for the "Publications" step.
+    *info_out*, when given, receives the info table under *url_col*.
     """
     from metacheck.utils import _col_chr
 
@@ -1679,14 +2050,18 @@ def _api_listing(
         return files_df, meta
     try:
         info = info_fn()
+        if info_out is not None:
+            info_out[url_col] = info
         if len(info) > 0 and record_type_col is not None and record_type_col in info.columns:
             repos.add_record_types(_col_chr(info, url_col), _col_chr(info, record_type_col))
         if len(info) > 0:
             meta = _meta_from(info, url_col)
             link_errors(repos, info, url_col)
+            # a Dryad dataset whose listing Dryad could not give in full
+            if url_col == "dryad_url":
+                repos.note_incomplete(info, url_col)
         if len(info) > 0 and "files" in info.columns:
-            listed = _file_rows(info, url_col, row_fn)
-            files_df = _typed_listing(listed)
+            files_df = _repo_standard_files(info, url_col, row_fn)
             if "file_restricted" in files_df.columns and not any(
                 v is True for v in vals(files_df["file_restricted"])
             ):
@@ -1719,6 +2094,8 @@ def list_ldbase(
         if len(info) > 0:
             meta = _meta_from(info, "ldbase_url")
             link_errors(repos, info, "ldbase_url")
+            # a project some of whose items could not be read
+            repos.note_incomplete(info, "ldbase_url")
         if len(info) > 0 and "files" in info.columns:
             parts = []
             url_col = vals(info["ldbase_url"])
@@ -1748,16 +2125,29 @@ _DEPOSIT_TYPES = ("data", "code", "stats", "archive")
 
 
 def drop_publications(
-    repos: Repos, files: list[tuple[str, pd.DataFrame]], metas: list[tuple[str, pd.DataFrame]]
+    repos: Repos,
+    files: list[tuple[str, pd.DataFrame]],
+    metas: list[tuple[str, pd.DataFrame]],
+    out: dict[str, Any] | None = None,
+    cache: bool = False,
+    skip_on_api_limit: bool = False,
 ) -> tuple[list[pd.DataFrame], list[pd.DataFrame]]:
     """The "Publications" step (metacheck #636, #637): a paper, book or thesis is not a deposit.
 
     A DSpace, EPrints, Zenodo or other Invenio record whose own type says it is a publication
     (:func:`metacheck.archives.repo_kind._repo_publication_type`) and that holds no data or code
     file (data, code, a statistics file or an archive) is ignored with its files. A record that
-    gives no type is ignored only when it lists files and none of them is data or code. *files*
+    gives no type is ignored only when it lists files and none of them is data or code. A record
+    whose type says publication, and whose only file that may hold data is a zip (three at most),
+    is read inside first (one range request per zip, :func:`~metacheck.archives.zip_peek.zip_peek`
+    with *cache* and *skip_on_api_limit*, also when ``peek_zips`` is FALSE): a report's zipped
+    citation file is no data; a zip that cannot be read keeps the record a deposit. *files*
     and *metas* are ``(platform, table)`` pairs; only the four institutional platforms'
     tables are filtered. Returns the tables, in order.
+
+    *out*, when given, receives what the ownership step needs to say what each publication is
+    (metacheck #634): ``"urls"`` (the links ignored), ``"meta"`` and ``"files"`` (their records
+    and files; ``None`` when there are none).
     """
     from metacheck.archives.repo_kind import _repo_publication_type
 
@@ -1775,11 +2165,41 @@ def drop_publications(
                 ks.extend(t for t, h in zip(vals(f["file_type"]), hit, strict=True) if h)
             kinds.append(ks)
         is_pub = _repo_publication_type([repos.record_types.get(u) for u in inst_urls])
+        for j, pub in enumerate(is_pub):
+            if pub is True:
+                kinds[j] = _publication_zip_kinds(
+                    inst_urls[j], kinds[j], tables, cache, skip_on_api_limit
+                )
         for u, pub, ks in zip(inst_urls, is_pub, kinds, strict=True):
             no_data = not any(k in _DEPOSIT_TYPES for k in ks)
             listed = len(ks) > 0
             if (pub is True and no_data) or (pub is None and listed and no_data):
                 drop.add(u)
+    if out is not None:
+        from metacheck._r import bind_rows
+
+        pub_urls = [u for u in inst_urls if u in drop]
+        out["urls"] = pub_urls
+        out["meta"] = out["files"] = None
+        if pub_urls:
+
+            def keep_pub(df: pd.DataFrame) -> pd.DataFrame | None:
+                if "repo_url" not in df.columns:
+                    return None
+                return df[df["repo_url"].isin(pub_urls).fillna(False)].reset_index(drop=True)
+
+            # in R's order: DSpace, DSpace 7, ReShare, Zenodo
+            meta_of = {name: m for name, m in metas if name in inst}
+            files_of = {name: f for name, f in files if name in inst}
+            out["meta"] = bind_rows(
+                [
+                    m
+                    for name in inst
+                    if name in meta_of and (m := keep_pub(meta_of[name])) is not None
+                ]
+            ).reset_index(drop=True)
+            inst_files = bind_rows([files_of[name] for name in inst if name in files_of])
+            out["files"] = keep_pub(inst_files)
     if drop:
         repos.df = repos.df[~repos.df["repo_url"].isin(drop).fillna(False)].reset_index(drop=True)
 
@@ -1789,6 +2209,58 @@ def drop_publications(
         return df
 
     return [cut(n, f) for n, f in files], [cut(n, m) for n, m in metas]
+
+
+def _publication_zip_kinds(
+    url: str,
+    kinds: list[Any],
+    tables: list[pd.DataFrame],
+    cache: bool,
+    skip_on_api_limit: bool,
+) -> list[Any]:
+    """The file types of a publication's record with its zips read inside (metacheck #636).
+
+    Only when the record's files that may hold data are all archives, at most three zips with a
+    ``file_url``: each is read with one range request; the archives' rows are replaced by their
+    members' types (a member without a known extension has a missing type). A zip that cannot
+    be read leaves *kinds* as they are.
+    """
+    from metacheck._r import bind_rows
+    from metacheck.archives import zip_peek as zp
+    from metacheck.archives.github import _file_types_table
+
+    if "archive" not in kinds or any(k in ("data", "code", "stats") for k in kinds):
+        return kinds
+    inst_files = bind_rows(tables) if tables else pd.DataFrame()
+    if not len(inst_files) or "file_type" not in inst_files.columns:
+        return kinds
+    hit = [
+        h and t == "archive"
+        for h, t in zip(
+            r_in(vals(inst_files["repo_url"]), [url]), vals(inst_files["file_type"]), strict=True
+        )
+    ]
+    d = take(inst_files, hit).reset_index(drop=True)
+    names = vals(d["file_name"]) if "file_name" in d.columns else [None] * len(d)
+    if not len(d) or len(d) > 3 or not all(zp._is_zip(names)) or "file_url" not in d.columns:
+        return kinds
+    table = _file_types_table()
+    type_of = dict(zip(vals(table["ext"]), vals(table["type"]), strict=True))
+    sizes = vals(d["file_size"]) if "file_size" in d.columns else [None] * len(d)
+    inner: list[list[Any] | None] = []
+    for u, s in zip(vals(d["file_url"]), sizes, strict=True):
+        try:
+            pk = zp.zip_peek(u, cache=cache, skip_on_api_limit=skip_on_api_limit, size=s)
+        except Exception:
+            pk = None
+        if not isinstance(pk, pd.DataFrame) or not len(pk):
+            inner.append(None)
+            continue
+        exts = zp._file_ext([str(n).lower() for n in vals(pk["name"])])
+        inner.append([type_of.get(e) for e in exts])
+    if inner and all(i is not None for i in inner):
+        return [k for k in kinds if k != "archive"] + [t for i in inner if i for t in i]
+    return kinds
 
 
 def list_ckan(
@@ -1873,6 +2345,10 @@ def dataverse_row(record: dict[str, Any], f: Any) -> dict[str, Any]:
     # a .sav) as it was uploaded (metacheck #582), the same as dataverse_file_download()
     fe = _dataverse_file_entry(f, "NA" if host is None else host)
     row = _row(fe["name"], fe["url"], fe["size"])
+    # file_path holds the file's folder within the dataset (A2-4)
+    path = fe.get("path")
+    if not _na(path):
+        row["file_path"] = _as_chr(path)
     # a restricted file is listed but served only on request (the host answers 403)
     row[_RESTRICTED] = dollar(f, "restricted") is True
     return row

@@ -54,7 +54,18 @@ def _list_files(path: str, recursive: bool) -> list[str]:
     hidden = [h for h, k in zip(hidden, useless_file_kind(hidden), strict=True) if k is not None]
     sep = "" if path.endswith("/") else "/"
     full = [f"{path}{sep}{n}" for n in [*visible, *hidden]]
-    return [f for f in full if not os.path.isdir(f)]
+    full = [f for f in full if not os.path.isdir(f)]
+    from metacheck.archives.zip_peek import _in_installed_software_folder
+
+    # installed software (node_modules, site-packages, ...) is nobody's research output: the
+    # compact archive leaves it out (#756), and the checks that read a local folder skip it
+    # too, so that data_check and codebook_check do not open its thousands of files (#763).
+    # A file that does not belong in a repository (__pycache__) stays, so that repo_check
+    # can report it.
+    installed = _in_installed_software_folder(full)
+    useless = useless_file_kind(full)
+    full = [f for f, i, u in zip(full, installed, useless, strict=True) if not i or u is not None]
+    return full
 
 
 def local_files(path: Any, recursive: bool = False) -> pd.DataFrame:

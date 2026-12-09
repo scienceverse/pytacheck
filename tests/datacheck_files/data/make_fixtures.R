@@ -83,3 +83,13 @@ readODS::write_fods(data.frame(id = 1:3, name = c("x", "y", "z")), "written.fods
 # -- an .rds with a labelled text column (metacheck 0.4.3.28, PISA country codes) ---
 saveRDS(data.frame(id = 1:3, cnt = labelled(c("826", "826", "250"), c(UK = "826", France = "250"))),
         "labelled_text.rds")
+
+# -- workspaces with several data frames: the largest is the data (metacheck 0.5.2) ---
+set.seed(1)
+d <- data.frame(id = 1:50, score = round(rnorm(50), 3))
+codebook <- data.frame(variable = c("id", "score"), label = c("Person", "Score"))
+save(d, codebook, file = "data_and_codebook.RData")
+demographics <- data.frame(id = 1:10, age = 21:30)
+trials <- data.frame(id = rep(1:10, 20), rt = round(rnorm(200), 3), correct = 1)
+summary_table <- data.frame(m = 1, sd = 2)
+save(demographics, trials, summary_table, file = "three_frames.RData")

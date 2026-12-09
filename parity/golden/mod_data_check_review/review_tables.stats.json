@@ -904,6 +904,23 @@
       },
       {
         "t": "df",
+        "nrow": 3,
+        "names": [
+          "z"
+        ],
+        "v": [
+          {
+            "t": "dbl",
+            "v": [
+              3,
+              2,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 5,
         "names": [
           "id",
@@ -1070,15 +1087,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
+              3.25,
               null,
               null
             ]
@@ -1086,7 +1095,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              1.061,
               null,
               null
             ]
@@ -1094,7 +1103,15 @@
           {
             "t": "dbl",
             "v": [
+              2.5,
               null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              4,
               null,
               null
             ]
@@ -1146,11 +1163,11 @@
             "t": "chr",
             "v": [
               "nominal",
+              "interval",
               "nominal",
               "nominal",
               "nominal",
-              "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -1311,10 +1328,10 @@
             "v": [
               "nominal",
               "nominal",
+              "interval",
               "nominal",
               "nominal",
-              "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -1475,10 +1492,10 @@
             "v": [
               "nominal",
               "nominal",
+              "interval",
               "nominal",
               "nominal",
-              "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -1636,10 +1653,10 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
+              "continuous",
               "nominal",
               "nominal",
-              "nominal"
+              "interval"
             ]
           },
           {
@@ -1791,12 +1808,12 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
-              "ratio",
+              "unknown",
+              "continuous",
               "nominal",
               "nominal",
-              "nominal",
-              "nominal"
+              "interval",
+              "interval"
             ]
           },
           {
@@ -1963,10 +1980,10 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
+              "continuous",
+              "continuous",
+              "continuous",
+              "continuous",
               "nominal"
             ]
           },
@@ -1987,7 +2004,7 @@
               "measure",
               "measure",
               "measure",
-              "measure"
+              "design"
             ]
           },
           {
@@ -2108,7 +2125,7 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
+              "unknown",
               "nominal"
             ]
           },
@@ -2183,9 +2200,108 @@
             ]
           }
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Column",
+          "Representation",
+          "Level",
+          "Concept",
+          "Role",
+          "Unit",
+          "Rows",
+          "% Missing",
+          "N Unique",
+          "Mean",
+          "SD",
+          "Min",
+          "Max"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "z"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "numeric"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "measure"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              3
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

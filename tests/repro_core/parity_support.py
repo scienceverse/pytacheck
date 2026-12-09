@@ -103,7 +103,7 @@ def _unroot(x: Any, root: str) -> Any:
 
 
 def write_scripts(
-    code_text_list: Any, rewrite_list: Any, plan: Any, inject_libs: Any = None
+    code_text_list: Any, rewrite_list: Any, plan: Any, inject_libs: Any = None, **kwargs: Any
 ) -> dict[str, Any]:
     """``repro_write_scripts()`` into a fresh directory; paths shown relative to it."""
     from metacheck.repro.core import repro_write_scripts
@@ -111,7 +111,9 @@ def write_scripts(
     with tempfile.TemporaryDirectory() as tmp:
         root = os.path.join(tmp, "root")
         os.makedirs(root)
-        out = repro_write_scripts(code_text_list, rewrite_list, plan, root, inject_libs=inject_libs)
+        out = repro_write_scripts(
+            code_text_list, rewrite_list, plan, root, inject_libs=inject_libs, **kwargs
+        )
         written = [
             [_unroot(s, root) for s in Path(p).read_text(encoding="utf-8").split("\n")[:-1]]
             for p in out["script_path"].tolist()
@@ -358,6 +360,10 @@ def _namespace() -> types.SimpleNamespace:
         with_options=with_options,
         r_sorted=r_sorted,
         archive_install=archive_install,
+        recorded_report=recorded_report,
+        load_check_apply=load_check_apply,
+        unmet_requirements=unmet_requirements,
+        snapshot_date=snapshot_date,
     )
 
 
@@ -385,6 +391,217 @@ def archive_install(mode: str) -> Any:
 
     with mock.patch("metacheck.http.request", fake):
         return _repro_cran_archive_install("somepkg", "/lib", "/lib")
+
+
+def recorded_report(kind: str) -> Any:
+    """``.repro_recorded_report()`` of a run with recorded versions (#652); twin of
+    ``rc_recorded_report()``."""
+    import pandas as pd
+
+    from metacheck.repro.recorded import _repro_recorded_report
+    from metacheck.utils import local_options
+
+    rec: dict[str, Any] = {
+        "deps": pd.DataFrame(
+            {
+                "package": ["a", "b", "c", "d"],
+                "source": ["cran", "cran", "cran", "bioc"],
+                "ref": pd.Series([None] * 4, dtype="string"),
+                "base": False,
+                "version": pd.Series(["1.0", "2.0", None, "3.0"], dtype="string"),
+                "recorded_from": "renv.lock",
+            }
+        ),
+        "kept_with_r": pd.DataFrame({"package": ["Matrix"], "version": ["1.5-1"]}),
+        "dates": [],
+        "date_failed": False,
+    }
+    res = pd.DataFrame(
+        {
+            "package": ["a", "b", "c", "d"],
+            "source": "cran",
+            "installed": [True, True, True, False],
+            "message": ["", "", "", "no such package"],
+            "version_recorded": pd.Series(["1.0", "2.0", None, "3.0"], dtype="string"),
+            "version_installed": pd.Series(["1.0", "2.5", "9.9", None], dtype="string"),
+            "version_note": ["", "could not build", "", ""],
+        }
+    )
+    vp = {
+        "r_versions": ["4.3.1"],
+        "renv_packages": pd.DataFrame(
+            {
+                "file_name": ["renv.lock"],
+                "package": ["a"],
+                "version": ["1.0"],
+                "source": ["Repository"],
+            }
+        ),
+        "session_packages": None,
+        "pin_dates": None,
+    }
+    declared = False
+    if kind == "snapshot":
+        rec["snapshot_date"] = "2025-11-18"
+    if kind in ("no_build", "no_build_declared", "no_build_shared"):
+        res.loc[0:1, "version_note"] = (
+            "the recorded version does not build on R 4.6.1: error: 'Rf_allocSExp' was not declared"
+        )
+        res.loc[0, "version_installed"] = "1.5"
+    if kind == "no_build_declared":
+        declared = True
+    if kind == "requirements":
+        rec["requirements"] = {
+            "replaced": pd.DataFrame(
+                {
+                    "package": ["knitr", "rmarkdown"],
+                    "from": ["1.50", "2.29"],
+                    "to": ["1.46", "2.20"],
+                    "needs": "xfun",
+                    "has": "0.52",
+                }
+            ),
+            "unmet": pd.DataFrame(
+                {"package": ["quarto"], "needs": ["xfun"], "required": ["0.53"], "has": ["0.52"]}
+            ),
+        }
+    shared = {"metacheck.keys.shared": True} if kind == "no_build_shared" else {}
+    # the heading and the paragraph (the table is a widget of its own)
+    with local_options(shared):
+        return (_repro_recorded_report(rec, res, vp, "docker", declared) or [])[:2]
+
+
+def load_check_apply() -> dict[str, Any]:
+    """``.repro_load_check_apply()`` with packages moved and requirements left (#652); twin of
+    ``rc_load_check_apply()``."""
+    import pandas as pd
+
+    from metacheck.repro.recorded import _repro_load_check_apply
+
+    ir = pd.DataFrame(
+        {
+            "package": ["xfun", "knitr", "sf"],
+            "source": "cran",
+            "installed": True,
+            "message": "",
+            "category": pd.Series([None] * 3, dtype="string"),
+            "version_recorded": pd.Series(["0.52", None, None], dtype="string"),
+            "version_installed": pd.Series(["0.52", "1.50", "1.0-1"], dtype="string"),
+            "version_note": "",
+        }
+    )
+    found = {
+        "set_aside": None,
+        "not_loading": pd.DataFrame(
+            {
+                "package": ["sf"],
+                "message": [
+                    "the package does not load: unable to load shared object 'sf.so': "
+                    "libgdal.so.34: cannot open shared object file: No such file or directory"
+                ],
+            }
+        ),
+        "replaced": pd.DataFrame(
+            {
+                "package": ["knitr"],
+                "from": ["1.50"],
+                "to": ["1.46"],
+                "needs": ["xfun"],
+                "has": ["0.52"],
+            }
+        ),
+        "unmet": pd.DataFrame(
+            {"package": ["rmarkdown"], "needs": ["xfun"], "required": ["0.53"], "has": ["0.52"]}
+        ),
+    }
+    out = _repro_load_check_apply(ir, found)
+    req = out.attrs.pop("requirements", None)
+    return {"out": out, "requirements": req}
+
+
+def unmet_requirements() -> dict[str, Any]:
+    """``.repro_unmet_requirements()`` of library folders (#652, point 4); twin of
+    ``rc_unmet_requirements()``."""
+    from metacheck.repro.recorded import _repro_unmet_requirements
+
+    with tempfile.TemporaryDirectory() as d:
+        lib, other = Path(d, "lib"), Path(d, "other")
+
+        def desc(
+            where: Path,
+            pkg: str,
+            version: str,
+            imports: str | None = None,
+            depends: str | None = None,
+            linking: str | None = None,
+        ) -> None:
+            Path(where, pkg, "Meta").mkdir(parents=True, exist_ok=True)
+            lines = [f"Package: {pkg}", f"Version: {version}", "Title: t", "Description: d"]
+            lines.append("License: MIT")
+            for field, value in (
+                ("Imports", imports),
+                ("Depends", depends),
+                ("LinkingTo", linking),
+            ):
+                if value is not None:
+                    lines.append(f"{field}: {value}")
+            Path(where, pkg, "DESCRIPTION").write_text("\n".join(lines) + "\n")
+
+        desc(lib, "xfun", "0.52")
+        desc(lib, "knitr", "1.50", imports="xfun (>= 0.54), evaluate (>= 0.15),\n    highr")
+        desc(lib, "evaluate", "1.0.0")
+        desc(
+            lib,
+            "rmarkdown",
+            "2.29",
+            depends="R (>= 3.5)",
+            imports="knitr (>= 1.43), xfun (>= 0.36)",
+        )
+        desc(lib, "cpp11", "0.4.0")
+        desc(lib, "sf", "1.0-1", linking="cpp11 (>= 0.4.6)")
+        Path(lib, "notapackage").mkdir()
+        desc(other, "xfun", "0.60")
+        return {
+            "one": _repro_unmet_requirements([lib]),
+            "two": _repro_unmet_requirements([other, lib]),
+            "none": _repro_unmet_requirements([other]) is None,
+            "empty": _repro_unmet_requirements([Path(d, "nothing")]) is None,
+        }
+
+
+def snapshot_date(kind: str) -> dict[str, Any]:
+    """``.repro_snapshot_date()`` with the lists of CRAN and of its copies mocked (#652); twin
+    of ``rc_snapshot_date()``."""
+    import datetime as dt
+    from unittest import mock
+
+    from metacheck.repro import recorded
+
+    versions = {"jsonlite": "2.0.0", "ggplot2": "4.0.1", "mypkg": "0.1"}
+    asked: list[str] = []
+
+    def published(v: dict[str, Any]) -> dict[str, Any]:
+        if kind == "no_dates":
+            return dict.fromkeys(v)
+        return dict(zip(v, [dt.date(2025, 10, 1), dt.date(2025, 11, 14), None], strict=False))
+
+    def copies(pkgs: list[str], date: str) -> Any:
+        asked.append(date)
+        out = recorded._NamedVector(dict.fromkeys(pkgs))
+        if kind == "unreadable":
+            out.attrs["failed"] = True
+            return out
+        got = ["2.0.0", "4.0.0" if kind == "never" or date < "2025-11-18" else "4.0.1"]
+        out.update(zip(pkgs, got, strict=False))
+        out.attrs["failed"] = False
+        return out
+
+    with (
+        mock.patch.object(recorded, "_repro_cran_published", published),
+        mock.patch.object(recorded, "_repro_date_versions", copies),
+    ):
+        date = recorded._repro_snapshot_date(versions)
+    return {"date": date, "asked": asked}
 
 
 def with_options(values: dict[str, Any], fn: Callable[[], Any]) -> Any:

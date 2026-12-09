@@ -151,7 +151,11 @@ def _repro_function_users(
     others = [n for n in code_text_list if n != fn]
     if not funs or not others:
         return []
-    called = "(^|[^A-Za-z0-9._])(" + "|".join(f.replace(".", r"\.") for f in funs) + r")\s*\("
+    from metacheck.repro.software import _sw_escape
+
+    # every special character is escaped, not only the dot: a function defined in quotes or
+    # backticks ("[.myclass", `%||%`) made the pattern invalid or match any "(" after a space
+    called = "(^|[^A-Za-z0-9._])(" + "|".join(_sw_escape(f) for f in funs) + r")\s*\("
     base = _norm_base(fn)
     sourced = sources or {}
     return [

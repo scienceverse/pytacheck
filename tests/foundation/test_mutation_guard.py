@@ -6,8 +6,8 @@ edits a table in place and runs again gets fresh results. Inside
 yet, while a repeated ``module_run`` returns its memo: edits made inside a table
 are not seen, as ``run_session``'s docstring and docs/MODULES.md say. The paper
 comes in three forms: raw JSON records that the edit builds, a table built
-before the first run, and the DataFrames that metacheck's older TEI conversion
-reads.
+before the first run, and a paper read with metacheck's defaults (raw records too
+since metacheck 0.5, which removed the older TEI conversion that gave DataFrames).
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ def paper(request: pytest.FixtureRequest, fixtures_dir: Path) -> pc.Paper:
         paper = pc.read(path)
         if request.param == "materialised":
             _ = paper.text
-    # the form this case is about: raw records, or a DataFrame from the start
-    assert (paper._raw_records("text") is not None) == (request.param == "raw")
+    # the form this case is about: raw records, or a table built before the first run
+    assert (paper._raw_records("text") is not None) == (request.param != "materialised")
     return paper
 
 

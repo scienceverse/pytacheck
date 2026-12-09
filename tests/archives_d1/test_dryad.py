@@ -12,13 +12,13 @@ import pytest
 
 import metacheck as pc
 from metacheck.archives import dryad
+from metacheck.archives.download import _archive_verify_downloads
 from metacheck.archives.dryad import (
     _dryad_auth,
     _dryad_doi,
     _dryad_doi_prefixes,
     _dryad_headers,
     _dryad_info,
-    _dryad_verify_downloads,
     dryad_auth,
     dryad_file_download,
     dryad_info,
@@ -552,7 +552,7 @@ def test_dryad_verify_downloads(tmp_path: Path) -> None:
             "downloaded": [True, True, True],
         }
     )
-    out = _dryad_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["downloaded"].tolist() == [True, False, False]
     assert out["checksum_ok"].tolist()[0] is True
     assert files["downloaded"].tolist() == [True, True, True]  # input untouched
@@ -704,12 +704,12 @@ def test_dryad_verify_downloads_checks_sha256_as_well_as_md5(tmp_path: Path) -> 
             "downloaded": [True, True, True],
         }
     )
-    out = _dryad_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["checksum_ok"].tolist() == [True, True, False]
     assert out["downloaded"].tolist() == [True, True, False]
     # an unrecognised digest type is left unverified rather than failed
     files["checksum_type"] = ["sha-512", "md5", None]
-    out = _dryad_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["checksum_ok"].tolist()[1] is True
     assert out["checksum_ok"].isna().tolist() == [True, False, True]
     assert out["downloaded"].tolist() == [True, True, True]

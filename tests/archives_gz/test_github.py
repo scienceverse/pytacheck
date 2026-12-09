@@ -21,7 +21,8 @@ from metacheck.archives.github import (
 )
 
 FILE_COLS = ["repo", "clean_repo", "name", "path", "download_url", "size", "ext", "type"]
-TREE_COLS = ["repo", "clean_repo", "name", "path", "download_url", "size", "type"]
+# github_tree_files() keeps `ext` (metacheck 0.5; .tree_files_table(keep_ext = TRUE))
+TREE_COLS = ["repo", "clean_repo", "name", "path", "download_url", "size", "ext", "type"]
 
 
 def test_errors(apis: object) -> None:
@@ -321,7 +322,7 @@ def test_file_types_table() -> None:
     assert list(ft.columns) == ["ext", "type"]
     # one row per extension (metacheck d52b3fd; at the pin 27 extensions were
     # listed twice: U46)
-    assert len(ft) == 377
+    assert len(ft) == 486
     assert ft["ext"].is_unique
     assert ft.loc[ft["ext"] == "json", "type"].tolist() == ["data"]
     assert ft.loc[ft["ext"] == "ts", "type"].tolist() == ["code"]
