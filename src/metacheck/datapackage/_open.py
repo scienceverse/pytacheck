@@ -51,6 +51,7 @@ __all__ = [
     "MAX_DEPTH",
     "MAX_FILES",
     "MAX_RATIO",
+    "PACKAGE_ERROR_CODES",
     "OpenedPackage",
     "PackageError",
     "is_archive",
@@ -113,8 +114,27 @@ _COMPONENT_NAMES = frozenset(
 )
 
 
+#: Machine-readable error codes carried by :class:`PackageError`.
+PACKAGE_ERROR_CODES: frozenset[str] = frozenset(
+    {
+        "not_found",
+        "private",
+        "too_large",
+        "not_archive",
+        "host_limit",
+        "unreachable",
+        "refused_link",
+        "unpack_limit",
+    }
+)
+
+
 class PackageError(Exception):
-    """A path that cannot be opened as a data package."""
+    """A path or link that cannot be opened as a data package."""
+
+    def __init__(self, message: str, *, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass
@@ -197,16 +217,22 @@ class _Limits:
             self.check()
 
     def too_many(self) -> PackageError:
-        return PackageError(f"The archive holds more than {self.max_files:,} files")
+        return PackageError(
+            f"The archive holds more than {self.max_files:,} files", code="unpack_limit"
+        )
 
     def too_big(self) -> PackageError:
-        return PackageError(f"The archive is bigger than {_size(self.max_bytes)} when extracted")
+        return PackageError(
+            f"The archive is bigger than {_size(self.max_bytes)} when extracted",
+            code="unpack_limit",
+        )
 
     def bomb(self, what: str, produced: int, packed: int) -> PackageError:
         return PackageError(
             f"{what} expands to {_size(produced)} from {_size(packed)}, more than "
             f"{self.max_ratio:g} times its own size. That is what a zip bomb looks like, so it "
-            "was not unpacked. If it is a real package, give its folder instead."
+            "was not unpacked. If it is a real package, give its folder instead.",
+            code="unpack_limit",
         )
 
     def over_ratio(self, produced: int, packed: int) -> bool:
@@ -269,11 +295,12 @@ def unpack_package(
     """
     p = Path(path).expanduser()
     if not p.exists():
-        raise PackageError(f"No folder or archive found at {os.fspath(path)}")
+        raise PackageError(f"No folder or archive found at {os.fspath(path)}", code="not_found")
     if not p.is_file() or not is_archive(p):
         raise PackageError(
             f"{p.name} is neither a folder nor an archive "
-            f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it."
+            f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it.",
+            code="not_archive",
         )
     limits = _archive_limits(max_bytes, max_files, max_ratio, max_depth, check)
     target = Path(dest)
@@ -317,11 +344,12 @@ def open_package(
         yield OpenedPackage(source=os.fspath(path), root=p.resolve())
         return
     if not p.exists():
-        raise PackageError(f"No folder or archive found at {os.fspath(path)}")
+        raise PackageError(f"No folder or archive found at {os.fspath(path)}", code="not_found")
     if not is_archive(p):
         raise PackageError(
             f"{p.name} is neither a folder nor an archive "
-            f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it."
+            f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it.",
+            code="not_archive",
         )
     tmp = Path(tempfile.mkdtemp(prefix="metacheck-package-"))
     try:
@@ -383,13 +411,17 @@ def _extract(archive: Path, dest: Path, limits: _Limits) -> list[str]:
             return _extract_zip(archive, dest, limits)
         return _extract_tar(archive, dest, limits)
     except (zipfile.BadZipFile, tarfile.TarError, EOFError, lzma.LZMAError, zlib.error) as exc:
-        raise PackageError(f"{archive.name} cannot be read as an archive: {exc}") from exc
+        raise PackageError(
+            f"{archive.name} cannot be read as an archive: {exc}", code="not_archive"
+        ) from exc
     except NotImplementedError as exc:  # a zip compression method the standard library lacks
         raise PackageError(
-            f"{archive.name} uses a compression method that is not supported"
+            f"{archive.name} uses a compression method that is not supported", code="not_archive"
         ) from exc
     except OSError as exc:  # no space left, a name the file system refuses, a name used twice
-        raise PackageError(f"{archive.name} cannot be unpacked: {exc.strerror or exc}") from exc
+        raise PackageError(
+            f"{archive.name} cannot be unpacked: {exc.strerror or exc}", code="unpack_limit"
+        ) from exc
 
 
 def _check_space(dest: Path, needed: int) -> None:
@@ -401,7 +433,8 @@ def _check_space(dest: Path, needed: int) -> None:
     if needed + FREE_MARGIN > free:
         raise PackageError(
             f"The archive expands to {_size(needed)}, and there is only {_size(free)} of free "
-            "space to unpack it in"
+            "space to unpack it in",
+            code="unpack_limit",
         )
 
 
@@ -422,7 +455,8 @@ def _extract_zip(archive: Path, dest: Path, limits: _Limits) -> list[str]:
         if any(i.flag_bits & 0x1 for i in infos):
             raise PackageError(
                 "The archive is password-protected, and an encrypted package cannot be checked. "
-                "Give an unencrypted copy."
+                "Give an unencrypted copy.",
+                code="not_archive",
             )
         _check_space(dest, declared)
         written = 0
@@ -563,12 +597,16 @@ def _check_nested_zip(path: Path, rel: str, packed: int, limits: _Limits) -> Non
         return  # the checks that read it say it is damaged
     declared = sum(i.file_size for i in infos)
     if len(infos) > limits.max_files:
-        raise PackageError(f"{rel} is itself an archive with more than {limits.max_files:,} files")
+        raise PackageError(
+            f"{rel} is itself an archive with more than {limits.max_files:,} files",
+            code="unpack_limit",
+        )
     if declared > limits.nested_bytes:
         raise PackageError(
             f"{rel} is itself an archive that expands to {_size(declared)}, more than the "
             f"{_size(limits.nested_bytes)} the checks open, so the package was not checked. "
-            "Give the package's folder instead."
+            "Give the package's folder instead.",
+            code="unpack_limit",
         )
     if limits.over_ratio(declared, packed):
         raise limits.bomb(rel, declared, packed)

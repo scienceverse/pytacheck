@@ -240,7 +240,8 @@ def report_package(
 def _refuse_offline_link(path: str | os.PathLike[str], selection: Selection) -> None:
     if selection.offline and is_link(path):
         raise PackageError(
-            "A repository link has to be downloaded, which an offline run does not do."
+            "A repository link has to be downloaded, which an offline run does not do.",
+            code="refused_link",
         )
 
 

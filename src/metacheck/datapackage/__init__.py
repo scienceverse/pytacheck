@@ -32,14 +32,19 @@ from metacheck.datapackage._findings import (
 from metacheck.datapackage._listing import DIR_COLUMNS, FILE_COLUMNS, list_dirs, list_files
 from metacheck.datapackage._open import (
     ARCHIVE_SUFFIXES,
+    PACKAGE_ERROR_CODES,
     OpenedPackage,
     PackageError,
     is_archive,
     open_package,
 )
 from metacheck.datapackage._remote import (
+    ALLOWED_HOSTS,
+    ZENODO_MAX_FILES,
+    FetchedArchive,
     RepositoryLink,
     fetch_archive,
+    fetch_archive_info,
     is_link,
     open_link,
     parse_link,
@@ -47,18 +52,23 @@ from metacheck.datapackage._remote import (
 from metacheck.datapackage._session import package_for, using_package
 
 __all__ = [
+    "ALLOWED_HOSTS",
     "ARCHIVE_SUFFIXES",
     "CHECKLIST_COLUMNS",
     "DEFAULT_PRESET",
     "DIR_COLUMNS",
     "FILE_COLUMNS",
     "FINDING_COLUMNS",
+    "PACKAGE_ERROR_CODES",
+    "ZENODO_MAX_FILES",
+    "FetchedArchive",
     "OpenedPackage",
     "PackageError",
     "RepositoryLink",
     "check_package",
     "checklist_frame",
     "fetch_archive",
+    "fetch_archive_info",
     "findings_frame",
     "is_archive",
     "is_link",

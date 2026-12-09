@@ -16,8 +16,13 @@ Routes, parameters and status codes follow the plumber API:
                            own keys, used for this request instead of the server's
 ``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``,
                            ``chain``)
-``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository),
-                           ``engine`` (``python`` | ``r``, default ``python``), ``deadline_seconds``
+``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository,
+                           unless ``METACHECK_PACKAGE_LINKS=off``), ``engine`` (``python`` | ``r``,
+                           default ``python``), ``deadline_seconds``
+``POST /package/fetch``    fetch a repository ``link`` under hosted limits without unpacking it,
+                           returning the raw archive bytes and ``X-Package-*`` source headers;
+                           only with ``METACHECK_PACKAGE_FETCH=on`` (or ``only``: this route
+                           and ``/health``, nothing else) and an API key
 ``GET  /engines``          the engines, their builds and the R engine's limits (``refresh``)
 ========================  ====================================================
 
@@ -122,6 +127,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import orjson
 from fastapi import FastAPI, Request
+from starlette.responses import StreamingResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from metacheck._env import env_get, env_lookup, env_name, env_names
@@ -142,6 +148,8 @@ __all__ = [
     "default_engine",
     "is_loopback",
     "max_r_runs",
+    "package_fetch_mode",
+    "package_links_enabled",
 ]
 
 LOG = get_logger("api")
@@ -307,6 +315,33 @@ def max_r_runs() -> int:
     return value if value > 0 else 1
 
 
+def package_links_enabled() -> bool:
+    """Whether ``POST /package/check`` accepts ``link`` fields (``METACHECK_PACKAGE_LINKS``,
+    default on). ``off``, ``0``, ``false`` or ``no`` (any case) disables links on
+    ``/package/check`` so the engine accepts uploaded archives only."""
+    raw = (env_get("PACKAGE_LINKS") or "").strip().lower()
+    return raw not in ("off", "0", "false", "no")
+
+
+def package_fetch_mode() -> str:
+    """How this server offers ``POST /package/fetch`` (``METACHECK_PACKAGE_FETCH``): ``"off"``
+    (the default: the route does not exist), ``"on"`` (beside every other route) or ``"only"``
+    (the route and ``GET /health``, nothing else, for a server that only downloads). ``on``,
+    ``1``, ``true`` and ``yes`` are on; any other value is off, with a warning."""
+    raw = (env_get("PACKAGE_FETCH") or "").strip().lower()
+    if raw in ("on", "1", "true", "yes"):
+        return "on"
+    if raw == "only":
+        return "only"
+    if raw not in ("", "off", "0", "false", "no"):
+        LOG.warning(
+            "%s=%r is not on, only or off: POST /package/fetch is off",
+            env_name("PACKAGE_FETCH"),
+            raw,
+        )
+    return "off"
+
+
 def _seconds(key: str, default: float, *, zero: bool = True) -> float:
     """A number of seconds from setting *key*; *default* when it is not set, or not a number
     of seconds (0 only where *zero* allows it)."""
@@ -428,6 +463,32 @@ def _error(status: int, message: str, code: str | None = None) -> Any:
     return _json(body, status=status)
 
 
+def _route_path(scope: Scope) -> str:
+    """The path of a request below the app's own prefix (``root_path``), as Starlette routes it."""
+    path = str(scope["path"])
+    root = scope.get("root_path", "")
+    if root and path.startswith(root):
+        path = path[len(root) :]
+    return path
+
+
+class _OnlyRoutes:
+    """ASGI middleware: answer 404 to every path but *paths* (``METACHECK_PACKAGE_FETCH=only``)."""
+
+    def __init__(self, app: ASGIApp, paths: tuple[str, ...]) -> None:
+        self.app = app
+        self.paths = paths
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        kind = scope["type"]
+        if kind == "lifespan" or (kind == "http" and _route_path(scope) in self.paths):
+            await self.app(scope, receive, send)
+        elif kind == "http":
+            await _error(404, "Not Found")(scope, receive, send)
+        else:  # a websocket: refuse the handshake
+            await send({"type": "websocket.close", "code": 1008})
+
+
 class _BearerAuth:
     """ASGI middleware: every route but ``/health`` needs ``Authorization: Bearer <key>``."""
 
@@ -445,11 +506,7 @@ class _BearerAuth:
 
     @staticmethod
     def is_open(scope: Scope) -> bool:
-        path = scope["path"]
-        root = scope.get("root_path", "")
-        if root and path.startswith(root):  # behind a path prefix, as Starlette's router
-            path = path[len(root) :]
-        return bool(path == _OPEN_PATH)
+        return _route_path(scope) == _OPEN_PATH  # behind a path prefix too
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         kind = scope["type"]
@@ -668,13 +725,15 @@ async def _until_ended(running: asyncio.Future[_T], stop: threading.Event | None
         raise
 
 
-async def _acquire(sem: asyncio.Semaphore, wait: float, gone: asyncio.Event) -> bool:
-    """Take *sem* within *wait* seconds: False when it did not come free in time, or the client
-    went away first."""
+async def _acquire(sem: asyncio.Semaphore, wait: float | None, gone: asyncio.Event) -> bool:
+    """Take *sem* within *wait* seconds (``None`` waits until free or *gone*): False when it
+    did not come free in time, or the client went away first."""
+    if gone.is_set():
+        return False
     if not sem.locked():
         await sem.acquire()
         return True
-    if wait <= 0:
+    if wait is not None and wait <= 0:
         return False
     take = asyncio.ensure_future(sem.acquire())
     left = asyncio.ensure_future(gone.wait())
@@ -782,8 +841,98 @@ _PACKAGE_NEITHER = "Give a zip or tar archive as 'file', or the link of a reposi
 _PACKAGE_BOTH = "Give a file or a link, not both."
 _PACKAGE_MANY = "Give one file or one link at a time."
 _PACKAGE_NOT_LINK = "That is not the link of a repository this server can check."
+_PACKAGE_LINKS_OFF = "Repository links are disabled on this server; upload an archive instead."
+_PACKAGE_FETCH_NO_KEY = (
+    "This server has no API key, so it does not fetch links. Set METACHECK_API_KEY to use "
+    "POST /package/fetch."
+)
 _PACKAGE_UNREADABLE = "The archive could not be opened as a data package."
 _PACKAGE_FAILED = "The package could not be checked."
+_PACKAGE_FETCH_FORM = "Send form data with one 'link' (the link of a public repository)."
+_PACKAGE_FETCH_MISSING = "Give the link of a repository as 'link'."
+_PACKAGE_FETCH_MANY = "Give one link at a time."
+_PACKAGE_FETCH_FAILED = "The repository could not be fetched."
+_ARCHIVE_MEDIA_TYPES = {
+    ".zip": "application/zip",
+    ".tar.gz": "application/gzip",
+    ".tgz": "application/gzip",
+    ".tar.bz2": "application/x-bzip2",
+    ".tbz2": "application/x-bzip2",
+    ".tar.xz": "application/x-xz",
+    ".txz": "application/x-xz",
+    ".tar": "application/x-tar",
+}
+
+
+class _FetchStopped(Exception):
+    """Raised inside ``/package/fetch`` when the client disconnects or the server stops."""
+
+
+def _archive_media_type(path: Path) -> str:
+    low = path.name.lower()
+    for suffix, media_type in sorted(
+        _ARCHIVE_MEDIA_TYPES.items(), key=lambda item: len(item[0]), reverse=True
+    ):
+        if low.endswith(suffix):
+            return media_type
+    return "application/octet-stream"
+
+
+def _header_value(value: str) -> str:
+    """Strip CR/LF and control characters so metadata cannot inject HTTP headers."""
+    return "".join(ch for ch in value if 32 <= ord(ch) < 127)
+
+
+def _package_error_code(exc: Exception) -> str:
+    """Classified error code for a :class:`~metacheck.datapackage.PackageError`."""
+    code = getattr(exc, "code", None)
+    if isinstance(code, str) and code:
+        return code
+    text = str(exc).lower()
+    if any(word in text for word in ("more than", "bigger than", "zip bomb", "free space")):
+        return "unpack_limit"
+    if "no folder or archive found" in text:
+        return "not_found"
+    return "not_archive"
+
+
+def _stream_temp_file(path: Path, folder: str) -> Iterator[bytes]:
+    """Stream *path* in chunks and delete its temporary *folder* once done or aborted."""
+    try:
+        with open(path, "rb") as fh:
+            while chunk := fh.read(_UPLOAD_CHUNK):
+                yield chunk
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+class _ScratchFileResponse(StreamingResponse):
+    """Stream a file of a scratch *folder*, and remove the folder once the response ends.
+
+    However it ends: a body that is never read (the client gone before the first byte) never
+    starts the generator, whose own ``finally`` then never runs.
+    """
+
+    def __init__(
+        self,
+        path: Path,
+        folder: str,
+        *,
+        media_type: str,
+        headers: Mapping[str, str],
+        release: Callable[[], None] | None = None,
+    ) -> None:
+        super().__init__(_stream_temp_file(path, folder), media_type=media_type, headers=headers)
+        self.folder = folder
+        self.release = release  # the request's slot, held until the scratch copy is gone
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            shutil.rmtree(self.folder, ignore_errors=True)
+            if self.release is not None:
+                self.release()
 
 
 def _megabytes(n: int) -> str:
@@ -873,11 +1022,12 @@ def _package_r_download_timeout(
 
     The hosted limit (*download_seconds*), and not the time R needs: no more than the
     deadline leaves once :data:`PACKAGE_R_MIN_REMAINING` seconds are held back for R, but at
-    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. The download looks at it only once each MiB has
-    arrived, and it does not cut the waits for the host (to connect, and for each answer or piece
-    of data, for each redirect and try): a slow host can take all of R's time, and the answer
-    can come after the deadline, with no fixed bound on how long after. Raises
-    :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
+    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. The download is held to it as every repository
+    download is (name lookups, connecting, the waits before another try, response headers and
+    the body all count; see :mod:`metacheck.datapackage._remote`). Behind a configured HTTPS
+    proxy it holds less strictly: there a slow host can take some of R's time, and the answer
+    can come after the deadline.
+    Raises :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
     :data:`PACKAGE_R_MIN_REMAINING` seconds.
     """
     if deadline_at is None:
@@ -910,13 +1060,19 @@ def _package_r_timeout(
     return min(package_r_timeout, remaining - PACKAGE_R_MARGIN)
 
 
-def _package_refusal(exc: Exception, folder: str, extra: Sequence[str] = ()) -> str:
-    """The text of a refusal: short, and never the folder an upload or run used."""
+def _package_refusal(
+    exc: Exception,
+    folder: str,
+    extra: Sequence[str] = (),
+    *,
+    fallback: str = _PACKAGE_UNREADABLE,
+) -> str:
+    """The text of a refusal: short, and never the folder or visitor link an upload or run used."""
     text = " ".join(str(exc).split())
     for hidden in (folder, *extra):
         if hidden and hidden in text:
-            return _PACKAGE_UNREADABLE
-    return text[:_PACKAGE_MESSAGE_MAX] or _PACKAGE_UNREADABLE
+            return fallback
+    return text[:_PACKAGE_MESSAGE_MAX] or fallback
 
 
 def _check_options(limits: Limits) -> dict[str, Any]:
@@ -935,7 +1091,15 @@ def _check_options(limits: Limits) -> dict[str, Any]:
     }
 
 
-def _run_package(target: str, fallback: str, folder: str, limits: Limits, request_id: str) -> Any:
+def _run_package(
+    target: str,
+    fallback: str,
+    folder: str,
+    limits: Limits,
+    request_id: str,
+    *,
+    hidden: Sequence[str] = (),
+) -> Any:
     """Check the package at *target* (an upload's copy, or a link) and answer for it.
 
     Runs in a worker thread, as the paper checks do: local modules are off and the run is in
@@ -961,7 +1125,7 @@ def _run_package(target: str, fallback: str, folder: str, limits: Limits, reques
                 for o in chain
             ]
     except PackageError as exc:
-        return _error(400, _package_refusal(exc, folder))
+        return _error(400, _package_refusal(exc, folder, hidden), _package_error_code(exc))
     except Exception as exc:
         LOG.error("Package check failed (%s): %s", request_id, type(exc).__name__)
         return _error(500, _PACKAGE_FAILED)
@@ -1069,7 +1233,7 @@ def _run_package_r(
             for o in outputs
         ]
     except PackageError as exc:
-        return _error(400, _package_refusal(exc, folder, scrub))
+        return _error(400, _package_refusal(exc, folder, scrub), _package_error_code(exc))
     except ApiError as exc:
         return _error(exc.status, _without_folders(exc.message, extra=scrub), exc.code)
     except rengine.REngineError as exc:
@@ -1216,6 +1380,9 @@ def create_app() -> FastAPI:
     )
     app.state.max_checks = limit
     app.state.max_r_runs = r_limit
+    fetch_mode = package_fetch_mode()
+    if fetch_mode == "only":  # inside the key check: a caller without the key learns nothing
+        app.add_middleware(_OnlyRoutes, paths=(_OPEN_PATH, "/package/fetch"))
     if key is None:
         LOG.warning("%s is not set: the API accepts requests without a key", API_KEY_ENV)
     else:
@@ -1597,27 +1764,29 @@ def create_app() -> FastAPI:
         try:
             form = await request.form()
         except Exception:
-            return _error(400, _PACKAGE_FORM)
+            return _error(400, _PACKAGE_FORM, "invalid_request")
         engine_raw = form.get("engine")
         if engine_raw is not None and not isinstance(engine_raw, str):
-            return _error(400, _PACKAGE_FORM)
+            return _error(400, _PACKAGE_FORM, "invalid_request")
         try:
             engine = _engine({"engine": engine_raw}, "python")
             deadline = _parse_deadline(form.get("deadline_seconds"))
         except ApiError as exc:
-            return _error(exc.status, exc.message, exc.code)
+            return _error(exc.status, exc.message, exc.code or "invalid_request")
         deadline_at = None if deadline is None else started + deadline
         files, fields = form.getlist("file"), form.getlist("link")
         if any(isinstance(f, str) for f in files) or any(not isinstance(v, str) for v in fields):
-            return _error(400, _PACKAGE_FORM)
+            return _error(400, _PACKAGE_FORM, "invalid_request")
         uploads = [f for f in files if not isinstance(f, str)]
         links = [str(v).strip() for v in fields if str(v).strip()]
         if uploads and links:
-            return _error(400, _PACKAGE_BOTH)
+            return _error(400, _PACKAGE_BOTH, "invalid_request")
         if len(uploads) > 1 or len(links) > 1:
-            return _error(400, _PACKAGE_MANY)
+            return _error(400, _PACKAGE_MANY, "invalid_request")
         if not uploads and not links:
-            return _error(400, _PACKAGE_NEITHER)
+            return _error(400, _PACKAGE_NEITHER, "invalid_request")
+        if links and not package_links_enabled():
+            return _error(400, _PACKAGE_LINKS_OFF, "refused_link")
 
         async def checked_upload_python(upload: Any) -> Any:
             name = _upload_name(getattr(upload, "filename", None))
@@ -1644,20 +1813,20 @@ def create_app() -> FastAPI:
             # the text is read the way parse_link reads it and passed on in that https form
             link = _normalise(text)
             try:
-                parse_link(link)
+                found = parse_link(link)
             except PackageError as exc:
-                return _error(400, _package_refusal(exc, ""))
+                return _error(
+                    400,
+                    _package_refusal(exc, "", (text, link), fallback=_PACKAGE_NOT_LINK),
+                    _package_error_code(exc),
+                )
             if not is_link(link):
-                return _error(400, _PACKAGE_NOT_LINK)
+                return _error(400, _PACKAGE_NOT_LINK, "refused_link")
+            hidden = (text, link, found.url, found.archive_url)
             async with semaphore():
                 return await run_in_threadpool(
                     contextvars.copy_context().run,
-                    _run_package,
-                    link,
-                    "package",
-                    "",
-                    limits,
-                    request_id,
+                    lambda: _run_package(link, "package", "", limits, request_id, hidden=hidden),
                 )
 
         if engine == "python":
@@ -1695,13 +1864,18 @@ def create_app() -> FastAPI:
                     return _too_big(limits.download)
                 archive_path, link_name = str(path), None
             else:
-                link = _normalise(links[0])
+                raw_link = links[0]
+                link = _normalise(raw_link)
                 try:
                     found = parse_link(link)
                 except PackageError as exc:
-                    return _error(400, _package_refusal(exc, ""))
+                    return _error(
+                        400,
+                        _package_refusal(exc, "", (raw_link, link), fallback=_PACKAGE_NOT_LINK),
+                        _package_error_code(exc),
+                    )
                 if not is_link(link):
-                    return _error(400, _PACKAGE_NOT_LINK)
+                    return _error(400, _PACKAGE_NOT_LINK, "refused_link")
                 folder = tempfile.mkdtemp(prefix="pytacheck-upload-")
 
                 def _stop_check(_fraction: float, _text: str) -> None:
@@ -1740,7 +1914,16 @@ def create_app() -> FastAPI:
                             progress=_stop_check,
                         )
                     except PackageError as exc:
-                        return _error(400, _package_refusal(exc, folder))
+                        return _error(
+                            400,
+                            _package_refusal(
+                                exc,
+                                folder,
+                                (raw_link, link, found.url, found.archive_url),
+                                fallback=_PACKAGE_NOT_LINK,
+                            ),
+                            _package_error_code(exc),
+                        )
                     except rengine.REngineStopped as exc:
                         failure = _r_failure(exc, package_r_timeout)
                         return _error(failure.status, failure.message, failure.code)
@@ -1795,6 +1978,133 @@ def create_app() -> FastAPI:
             watcher.cancel()
             if folder:
                 shutil.rmtree(folder, ignore_errors=True)
+
+    async def package_fetch(request: Request) -> Any:
+        from metacheck import http
+        from metacheck.app import package as hosted
+        from metacheck.datapackage import PackageError, is_link, parse_link
+        from metacheck.datapackage._remote import _normalise, fetch_archive_info
+
+        if key is None:  # a download in this server's network for anyone who can reach it
+            return _error(503, _PACKAGE_FETCH_NO_KEY, "no_api_key")
+        request_id = str(uuid.uuid4())
+        LOG.info("Request started (package fetch): %s", request_id)
+        limits = hosted.HOSTED
+        try:
+            form = await request.form()
+        except Exception:
+            return _error(400, _PACKAGE_FETCH_FORM, "invalid_request")
+        fields = form.getlist("link")
+        if any(not isinstance(v, str) for v in fields):
+            return _error(400, _PACKAGE_FETCH_FORM, "invalid_request")
+        links = [str(v).strip() for v in fields if str(v).strip()]
+        if not links:
+            return _error(400, _PACKAGE_FETCH_MISSING, "invalid_request")
+        if len(links) > 1:
+            return _error(400, _PACKAGE_FETCH_MANY, "invalid_request")
+
+        raw_link = links[0]
+        link = _normalise(raw_link)
+        try:
+            found = parse_link(link)
+        except PackageError as exc:
+            return _error(
+                400,
+                _package_refusal(exc, "", (raw_link, link), fallback=_PACKAGE_NOT_LINK),
+                _package_error_code(exc),
+            )
+        if not is_link(link):
+            return _error(400, _PACKAGE_NOT_LINK, "refused_link")
+
+        stop, gone = threading.Event(), asyncio.Event()
+        watcher = asyncio.create_task(_watch_request(request, stop, gone))
+        folder = ""
+        handed_off = False
+        slot = semaphore()
+        held = False
+
+        def release() -> None:  # once: by this handler, or by the response it hands off
+            nonlocal held
+            if held:
+                held = False
+                slot.release()
+
+        try:
+            if not await _acquire(slot, None, gone):
+                why = "the server is stopping" if rengine.stopping() else "the client went away"
+                return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+            held = True
+            try:
+                if gone.is_set() or stop.is_set() or rengine.stopping():
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                folder = tempfile.mkdtemp(prefix="pytacheck-fetch-")
+
+                def _check_stop() -> None:
+                    if rengine.stopping() or stop.is_set():
+                        raise _FetchStopped
+
+                def _do_fetch() -> Any:
+                    with http.interruptible(_check_stop):
+                        return fetch_archive_info(
+                            found,
+                            folder,
+                            max_bytes=limits.download,
+                            timeout=limits.download_seconds,
+                            credentials=False,
+                        )
+
+                try:
+                    fetched = await run_in_threadpool(contextvars.copy_context().run, _do_fetch)
+                except PackageError as exc:
+                    return _error(
+                        400,
+                        _package_refusal(
+                            exc,
+                            folder,
+                            (raw_link, link, found.url, found.archive_url),
+                            fallback=_PACKAGE_NOT_LINK,
+                        ),
+                        _package_error_code(exc),
+                    )
+                except _FetchStopped:
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                except Exception as exc:
+                    LOG.error("Package fetch failed (%s): %s", request_id, type(exc).__name__)
+                    return _error(500, _PACKAGE_FETCH_FAILED)
+
+                resp_headers = {
+                    "X-Package-Name": _header_value(fetched.link.name),
+                    "X-Package-Host": _header_value(fetched.link.kind),
+                    "X-Package-Canonical-Link": _header_value(fetched.link.url),
+                    "X-Package-Size": str(fetched.size),
+                    "X-Package-Filename": _header_value(fetched.path.name),
+                    "Content-Length": str(fetched.size),
+                }
+                if fetched.ref:
+                    resp_headers["X-Package-Ref"] = _header_value(fetched.ref)
+                if fetched.truncated_files is not None:
+                    resp_headers["X-Package-Truncated-Files"] = str(fetched.truncated_files)
+                response = _ScratchFileResponse(
+                    fetched.path,
+                    folder,
+                    media_type=_archive_media_type(fetched.path),
+                    headers=resp_headers,
+                    release=release,
+                )
+                handed_off = True
+                return response
+            finally:
+                if not handed_off:
+                    release()
+        finally:
+            watcher.cancel()
+            if folder and not handed_off:
+                shutil.rmtree(folder, ignore_errors=True)
+
+    if fetch_mode != "off":
+        app.post("/package/fetch")(package_fetch)
 
     return app
 
