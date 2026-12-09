@@ -807,6 +807,20 @@ SITES: dict[str, Site] = {
         expect=lambda ctx, name: 9,
         spaces=lambda ctx: 1234,
     ),
+    "PACKAGE_LINKS": Site(
+        value=" Off ",
+        other="",
+        read=lambda ctx: _api().package_links_enabled(),
+        expect=lambda ctx, name: False,
+        spaces=lambda ctx: True,
+    ),
+    "PACKAGE_FETCH": Site(
+        value=" Only ",
+        other="",
+        read=lambda ctx: _api().package_fetch_mode(),
+        expect=lambda ctx, name: "only",
+        spaces=lambda ctx: "off",
+    ),
     "CONCEPTS": Site(
         value=" Cascade ",
         other="",

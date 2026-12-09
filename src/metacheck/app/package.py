@@ -351,7 +351,7 @@ def resolve_source(kind: str, folder: str | None, upload: str | None) -> Path:
         if not path.is_file():
             raise UserError(EXPIRED)
         if not is_archive(path):
-            raise UserError(BAD_ARCHIVE)
+            raise UserError(BAD_ARCHIVE, code="not_archive")
         return path
     text = _clean_path(folder or "")
     if not text:
@@ -383,11 +383,11 @@ def resolve_link(text: str | None) -> str:
 
     link = _clean_path(text or "")
     if not link:
-        raise UserError(NO_SOURCE_LINK)
+        raise UserError(NO_SOURCE_LINK, code="refused_link")
     try:
         parse_link(link)
     except PackageError as exc:
-        raise UserError(str(exc)) from exc
+        raise UserError(str(exc), code=exc.code) from exc
     return _normalise(link)
 
 
@@ -466,19 +466,19 @@ def classify_entry(box: Any, *, hosted: bool = False) -> Entry:
             return Entry(PAPER, files[0])
         if low.endswith(tuple(ARCHIVE_SUFFIXES)):
             return Entry(ARCHIVE, files[0])
-        raise UserError(BAD_FILE)
+        raise UserError(BAD_FILE, code="not_archive")
     if not text:
         raise UserError(NOTHING_GIVEN if hosted else NOTHING_GIVEN_LOCAL)
     if len(text) > MAX_TEXT:
-        raise UserError(TOO_LONG)
+        raise UserError(TOO_LONG, code="refused_link")
     if is_link(text) or _SCHEME.match(text) or _LINKISH.match(text):
         try:
             parse_link(text)
         except PackageError as exc:
-            raise UserError(str(exc)) from exc
+            raise UserError(str(exc), code=exc.code) from exc
         return Entry(LINK, text)
     if hosted:
-        raise UserError(NOT_A_LINK)
+        raise UserError(NOT_A_LINK, code="refused_link")
     return Entry(FOLDER, text)
 
 
@@ -668,7 +668,9 @@ def check_package_source(
                 progress=tick,
                 **given,
             )
-        except (PackageError, ValueError, ModuleError) as exc:
+        except PackageError as exc:
+            raise UserError(str(exc), code=exc.code) from exc
+        except (ValueError, ModuleError) as exc:
             raise UserError(str(exc)) from exc
     outputs = list(report.values())
     if not outputs:

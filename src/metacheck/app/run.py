@@ -116,6 +116,10 @@ def checks_progress(tick: Progress) -> Callable[[int, int, str], None]:
 class UserError(Exception):
     """A problem with the file or the PDF server, worded for the person using the app."""
 
+    def __init__(self, message: str, *, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+
 
 @dataclass(frozen=True)
 class Row:

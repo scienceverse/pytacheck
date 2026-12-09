@@ -15,8 +15,10 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
   column; a missing cell is `null`. A paper without that table gives `[]`.
 * Numbers are JSON numbers at full precision. `NaN` and infinities are `null`.
 * A missing value is `null`, for example a module's `summary_text` when it has none.
-* An error is `{"error": "<message>"}` with a 4xx or 5xx status. An error of the R
-  engine also has a `code` (see [The R engine](#the-r-engine)).
+* An error is `{"error": "<message>"}` with a 4xx or 5xx status. Errors of the R
+  engine (see [The R engine](#the-r-engine)), 400 errors of `/package/check` and
+  `/package/fetch`, and the 503 of `/package/fetch` on a server without a key also carry a
+  machine-readable `code`.
 
 `POST /paper/info` on the demo paper:
 
@@ -200,12 +202,15 @@ Where R cannot run, `engines.r.available` is `false` and `error` and `code` say 
 requests that name no engine; the server does not start where R cannot run metacheck. R
 needs the metacheck R package; see [R_ENGINE.md](R_ENGINE.md).
 
-### Data packages (`POST /package/check`)
+### Data packages (`POST /package/check` and `POST /package/fetch`)
 
 `POST /package/check` takes `file` (a zip or tar archive) or `link` (a public repository on
 GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always defaulting to
-`python`) and `deadline_seconds` (a positive number of seconds). Every 200 response carries
-`name`, `checks` (`check`, `status`, `result`), `report_html`, `engine` and `engine_build`:
+`python`) and `deadline_seconds` (a positive number of seconds). `METACHECK_PACKAGE_LINKS=off`
+(or `0`, `false`, `no`) refuses `link` on `/package/check` with 400 `refused_link`: the server
+then checks uploaded archives only, for a deployment that downloads links with `/package/fetch`
+in another process and uploads the archive it got. Every 200 response carries `name`, `checks` (`check`, `status`, `result`),
+`report_html`, `engine` and `engine_build`:
 
 * **`engine=python` (default):** runs pytacheck's `datapackage` checks under the hosted limits
   of `metacheck.app.package.HOSTED` (50 MB download, 1 GB unpacked, 20,000 files, no server
@@ -224,13 +229,12 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
   R's time limit is `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default
   `METACHECK_PACKAGE_R_TIMEOUT` 300 seconds; 504 `engine_timeout` when exceeded). A link's
   download may take what is left less the 60 seconds kept for R (at least 10 seconds, at most
-  the hosted download limit), but that limit is looked at only once each MiB of the download has
-  arrived: the waits for the host (up to 20 seconds to connect and 60 seconds for each answer or
-  piece of data, for each redirect and each of up to 3 tries, with up to 30 seconds between
-  tries) are not cut by it, and a host that sends less than a MiB in the time left keeps the
-  download going until it has sent that MiB or the whole archive. So a slow host can take all
-  of R's minute, and the answer (503 `engine_busy`, or a 400 for the slow download) can come
-  after `deadline_seconds`, with no fixed bound on how long after.
+  the hosted download limit), and it is held to that limit as every repository download is
+  ([DATAPACKAGE.md](DATAPACKAGE.md#repository-links)): name lookups, connecting, the waits
+  before another try, response headers and the body all count, and its connections are shut
+  down when the time is up. Behind a configured HTTPS proxy the limit holds less strictly, so
+  there a slow host can take some of R's minute, and the answer (503 `engine_busy`, or a 400
+  for the slow download) can come after `deadline_seconds`.
 
 With either engine, `report_html` shows the package's file names and what its files say (a
 codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless
@@ -241,6 +245,49 @@ the rest of the page. A markdown image (`![...](...)`) is shown as text, so the 
 nothing from elsewhere. `checks[].result` is plain text, as the checks wrote it: a client
 that shows it as HTML escapes it first. An error names a file of the package as
 `package/...`, never a folder of the server.
+
+`POST /package/fetch` downloads from the server's own network, so it is off unless switched on:
+`METACHECK_PACKAGE_FETCH=on` adds it beside every other route, and `METACHECK_PACKAGE_FETCH=only`
+makes a server that answers `POST /package/fetch` and `GET /health` and nothing else (every
+other path is a 404), so the process that downloads can be kept apart from the one that checks
+(which can then run with `METACHECK_PACKAGE_LINKS=off`). Off (the default), the route does not
+exist (404). It also needs an API key: on a server without one (see [Access](#access)) it
+answers 503 with `"code": "no_api_key"` and downloads nothing.
+
+It takes a single form field `link` (same bearer authentication as every
+other route except `/health`, bounded by `METACHECK_API_MAX_CHECKS` / `PYTACHECK_API_MAX_CHECKS`,
+and stopping on client disconnect). It runs `parse_link` and `fetch_archive_info` under `HOSTED`
+limits with `credentials=False` and **never unpacks** the archive. Its scratch copy is removed,
+and its slot of `METACHECK_API_MAX_CHECKS` given back, when the answer ends, also when the
+client goes away before the answer is sent. On success (200) it streams
+the raw archive bytes with the detected archive media type (or `application/octet-stream`) and
+source metadata headers:
+
+| Header | Meaning |
+|---|---|
+| `X-Package-Name` | Package name derived from the repository or archive link |
+| `X-Package-Host` | Repository kind (`github`, `gitlab`, `osf`, `zenodo`) |
+| `X-Package-Canonical-Link` | Canonical HTTPS link of the repository or archive |
+| `X-Package-Ref` | Branch, tag or commit ref when known from the link or redirect (omitted otherwise) |
+| `X-Package-Size` | Archive size in bytes |
+| `X-Package-Filename` | Archive filename with detected extension (for example `repo.zip`) |
+| `X-Package-Truncated-Files` | Set (for example `50`) when Zenodo's per-file fallback capped the record's files (omitted otherwise) |
+
+Every 400 error on both `POST /package/check` and `POST /package/fetch` includes a classified
+`code` alongside `error` (`{"error": "...", "code": "..."}`) and never includes the visitor's
+link in error text or logs:
+
+| `code` | When |
+|---|---|
+| `not_found` | The host returned 404/410, or the archive path does not exist |
+| `private` | The repository or Zenodo record is private or requires a login (401/403) |
+| `too_large` | The download exceeds the hosted download byte cap |
+| `not_archive` | The host returned HTML or non-archive bytes, or a body compressed in transit, the uploaded file is not a valid archive, or a Zenodo record has no files |
+| `host_limit` | The host's request rate limit is exhausted (429, remaining quota 0, or a 403 with `Retry-After`) |
+| `unreachable` | Network/DNS error, redirect loop, download timeout (name lookups, headers and body included), or upstream 5xx |
+| `refused_link` | Unsupported or malformed link, redirect outside the host kind's allowlist or to a non-public address, or `METACHECK_PACKAGE_LINKS=off` on `/package/check` |
+| `unpack_limit` | Unpacking exceeds hosted unpacked bytes, file count, compression ratio (zip bomb), or free-space limits |
+| `invalid_request` | Malformed form fields (on `/package/fetch`: no `link`, or more than one), an invalid `engine`, or an invalid `deadline_seconds` |
 
 ### Migrating from metacheck's plumber API
 
@@ -272,6 +319,8 @@ curl -H "Authorization: Bearer $PYTACHECK_API_KEY" -F file=@paper.json http://lo
 * Every route except `GET /health` needs the header `Authorization: Bearer <key>`.
   That includes `/docs` and `/openapi.json`. A missing or wrong key gets a 401 with
   a short message.
+* `POST /package/fetch`, when switched on (`METACHECK_PACKAGE_FETCH`), works only on a server
+  with a key: without one it answers 503 `no_api_key`.
 * A key shorter than 32 characters stops the server from starting. Spaces around the
   key in the variable are ignored.
 * The key is read from the environment only, so it does not show up in the process

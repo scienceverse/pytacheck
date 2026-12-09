@@ -17,6 +17,7 @@ import zipfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -298,13 +299,20 @@ def test_engine_r_archive_unpacks_into_run_folder_and_returns_package_shape(
     assert list(scratch.iterdir()) == []
 
 
+def _pinned(router: respx.MockRouter, url: str, ip: str = PUBLIC) -> respx.Route:
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    pinned_host = f"[{ip}]" if ":" in ip else ip
+    return router.get(parts._replace(netloc=pinned_host).geturl(), headers__contains={"host": host})
+
+
 def test_engine_r_link_downloads_without_token_and_runs_r(
     r_env: Path, scratch: Path, hermetic_link: None
 ) -> None:
     client = TestClient(create_app())
     with respx.mock(assert_all_called=False) as router:
-        api = router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200, content=zip_bytes(), headers={"content-type": "application/zip"}
         )
         r = client.post(
@@ -455,8 +463,8 @@ def test_deadline_eaten_by_link_download_returns_503_before_starting_r(
     monkeypatch.setattr(remote, "fetch_archive", slow_fetch)
     client = TestClient(create_app())
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200, content=zip_bytes(), headers={"content-type": "application/zip"}
         )
         r = client.post(
@@ -515,8 +523,8 @@ def test_link_download_is_given_the_deadline_less_rs_minute(
         data["deadline_seconds"] = deadline
     client = TestClient(create_app())
     with respx.mock(assert_all_called=False) as router:
-        router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
-        router.get(CODELOAD).respond(
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
             200, content=zip_bytes(), headers={"content-type": "application/zip"}
         )
         r = client.post("/package/check", data=data)
