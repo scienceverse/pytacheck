@@ -24,7 +24,9 @@ from __future__ import annotations
 import html as _html
 import math
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import cache
 from importlib import resources
@@ -898,6 +900,61 @@ def _span_rule(state: Any, silent: bool) -> bool:
     return True
 
 
+#: on while a report that shows someone else's files is rendered (:func:`untrusted_markup`)
+_UNTRUSTED: ContextVar[bool] = ContextVar("pytacheck_untrusted_markup", default=False)
+_INLINE_TAG = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9-]*)")
+_VOID_TAGS = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
+)
+
+
+@contextmanager
+def untrusted_markup() -> Iterator[None]:
+    """Render the reports of this block as text whose raw HTML is someone else's.
+
+    Inside it, a tag of the raw HTML within a paragraph, heading or table cell is kept only
+    when its partner closes (or opens) it in the same one, properly nested; any other is shown
+    as text. So a tag left open in a name (``<b>x.csv``) cannot take in the rest of the page,
+    also where markdown made its partner text (in a code span, or after a backslash).
+    :func:`metacheck.report.inert.inert_report_html` renders in it.
+    """
+    token = _UNTRUSTED.set(True)
+    try:
+        yield
+    finally:
+        _UNTRUSTED.reset(token)
+
+
+def _paired_html_rule(state: Any) -> None:
+    """Under :func:`untrusted_markup`: inline HTML tags without their partner become text."""
+    if not _UNTRUSTED.get():
+        return
+    for token in state.tokens:
+        if token.type != "inline" or not token.children:
+            continue
+        open_tags: list[tuple[str, Any]] = []
+        unpaired: list[Any] = []
+        for child in token.children:
+            found = _INLINE_TAG.match(child.content) if child.type == "html_inline" else None
+            if found is None:
+                continue
+            name = found.group(2).lower()
+            if not found.group(1):
+                if name not in _VOID_TAGS:
+                    open_tags.append((name, child))
+                continue
+            for k in range(len(open_tags) - 1, -1, -1):
+                if open_tags[k][0] == name:
+                    unpaired += [t for _, t in open_tags[k + 1 :]]
+                    del open_tags[k:]
+                    break
+            else:
+                unpaired.append(child)
+        unpaired += [t for _, t in open_tags]
+        for child in unpaired:
+            child.type = "text"  # shown as written
+
+
 @cache
 def _markdown() -> Any:
     from markdown_it import MarkdownIt
@@ -906,6 +963,7 @@ def _markdown() -> Any:
     md.enable(["table", "strikethrough", "smartquotes"])
     md.inline.ruler.before("link", "pytacheck_span", _span_rule)
     md.core.ruler.push("pytacheck_attrs", _attrs_rule)
+    md.core.ruler.push("pytacheck_paired_html", _paired_html_rule)
     return md
 
 

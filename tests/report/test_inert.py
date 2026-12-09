@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import re
+
+import numpy as np
 import pandas as pd
 import pytest
 
 import metacheck as pc
 from metacheck.module import ModuleOutput
 from metacheck.report.blocks import ReportTable
-from metacheck.report.inert import inert_markup, inert_outputs
+from metacheck.report.inert import _LT, _inert, _inert_outputs, inert_markup, inert_report_html
 from metacheck.report.render import TableSlots, markdown_to_html
 from metacheck.report.report import render_module_outputs
-from tests.report.page_safety import look
+from tests.report.page_safety import look, tabsets, wrapped
+
+FENCE = "```"
 
 
 @pytest.mark.parametrize(
@@ -21,7 +26,6 @@ from tests.report.page_safety import look
         "no markup at all",
         "<br>",
         "<BR/>",
-        "</b>",
         "<strong>bold</strong> and <code>x &lt;- 1</code>",
         "<a href='/tmp/run/package' target='_blank'>package</a>",
         '<a href="https://osf.io/abcde/" target="_blank" rel="noopener">osf</a>',
@@ -35,6 +39,7 @@ from tests.report.page_safety import look
         '<span style="color:#c00;text-decoration:line-through">x</span>',
         '<pre style="line-height:1.4">x</pre>',
         '<span title="a<b">x</span>',
+        "<b><i>x</i></b> and <B>y</b>",
     ],
 )
 def test_the_checks_own_markup_is_kept(text: str) -> None:
@@ -46,19 +51,22 @@ def test_the_checks_own_markup_is_kept(text: str) -> None:
     [
         ("<img src=x onerror=alert(1)>.csv", "&lt;img src=x onerror=alert(1)>.csv"),
         ("<script>alert(1)</script>", "&lt;script>alert(1)&lt;/script>"),
-        ("<b onmouseover=alert(1)>id</b>", "&lt;b onmouseover=alert(1)>id</b>"),
-        ('<a href="javascript:alert(1)">x</a>', '&lt;a href="javascript:alert(1)">x</a>'),
-        ('<a href="jav&#x61;script:alert(1)">x</a>', '&lt;a href="jav&#x61;script:alert(1)">x</a>'),
-        ('<a href="java\tscript:alert(1)">x</a>', '&lt;a href="java\tscript:alert(1)">x</a>'),
+        ("<b onmouseover=alert(1)>id</b>", "&lt;b onmouseover=alert(1)>id&lt;/b>"),
+        ('<a href="javascript:alert(1)">x</a>', '&lt;a href="javascript:alert(1)">x&lt;/a>'),
+        (
+            '<a href="jav&#x61;script:alert(1)">x</a>',
+            '&lt;a href="jav&#x61;script:alert(1)">x&lt;/a>',
+        ),
+        ('<a href="java\tscript:alert(1)">x</a>', '&lt;a href="java\tscript:alert(1)">x&lt;/a>'),
         (
             '<a href=" JavaScript&colon;alert(1)">x</a>',
-            '&lt;a href=" JavaScript&colon;alert(1)">x</a>',
+            '&lt;a href=" JavaScript&colon;alert(1)">x&lt;/a>',
         ),
         (
             '<a href="https://ok"onclick="alert(1)">x</a>',
-            '&lt;a href="https://ok"onclick="alert(1)">x</a>',
+            '&lt;a href="https://ok"onclick="alert(1)">x&lt;/a>',
         ),
-        ("<a/onclick=alert(1)>x</a>", "&lt;a/onclick=alert(1)>x</a>"),
+        ("<a/onclick=alert(1)>x</a>", "&lt;a/onclick=alert(1)>x&lt;/a>"),
         ("<svg:x/onmouseover=alert(1)>", "&lt;svg:x/onmouseover=alert(1)>"),
         ("<!--><img src=x onerror=alert(1)>-->", "&lt;!-->&lt;img src=x onerror=alert(1)>-->"),
         ("<iframe src=https://example.org>", "&lt;iframe src=https://example.org>"),
@@ -69,23 +77,23 @@ def test_the_checks_own_markup_is_kept(text: str) -> None:
         ),
         (
             '<div style="background:url(https://example.org)">x</div>',
-            '&lt;div style="background:url(https://example.org)">x</div>',
+            '&lt;div style="background:url(https://example.org)">x&lt;/div>',
         ),
         (
             '<span style="width:expression(alert(1))">x</span>',
-            '&lt;span style="width:expression(alert(1))">x</span>',
+            '&lt;span style="width:expression(alert(1))">x&lt;/span>',
         ),
         (  # a link laid over the whole page
             '<a href="https://example.org/" style="position:fixed;top:0;left:0">x</a>',
-            '&lt;a href="https://example.org/" style="position:fixed;top:0;left:0">x</a>',
+            '&lt;a href="https://example.org/" style="position:fixed;top:0;left:0">x&lt;/a>',
         ),
         (
             '<div style="color:red;margin-top:-50em">x</div>',
-            '&lt;div style="color:red;margin-top:-50em">x</div>',
+            '&lt;div style="color:red;margin-top:-50em">x&lt;/div>',
         ),
         (
             "<a target=evil href=https://example.org>x</a>",
-            "&lt;a target=evil href=https://example.org>x</a>",
+            "&lt;a target=evil href=https://example.org>x&lt;/a>",
         ),
         ("</b onclick=1>", "&lt;/b onclick=1>"),
         ("<?php ?>", "&lt;?php ?>"),
@@ -104,6 +112,44 @@ def test_any_other_tag_is_written_as_text(text: str, shown: str | None) -> None:
 def test_a_tag_longer_than_the_limit_is_text() -> None:
     text = "<span title='" + "x" * 5000 + "'>y</span>"
     assert inert_markup(text).startswith("&lt;span")
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        ("<b>x.csv", "&lt;b>x.csv"),
+        ("<i>x.csv", "&lt;i>x.csv"),
+        ("<b style=color:transparent>x.csv", "&lt;b style=color:transparent>x.csv"),
+        ("<a href=http:evil.example>LOGIN HERE.csv", "&lt;a href=http:evil.example>LOGIN HERE.csv"),
+        ("<details open>x.csv", "&lt;details open>x.csv"),
+        ("</b>", "&lt;/b>"),
+        ("</div></details></div>x.csv", "&lt;/div>&lt;/details>&lt;/div>x.csv"),
+        # only properly nested pairs: the tag opened inside and not closed there is text
+        ("<b><i>x</b></i>", "<b>&lt;i>x</b>&lt;/i>"),
+        ("<ul><li>a<li>b</ul>", "<ul>&lt;li>a&lt;li>b</ul>"),
+    ],
+)
+def test_a_tag_without_its_partner_is_text(text: str, shown: str) -> None:
+    # a browser opens a tag left open again in every block after it: all of the page would be
+    # bold, invisible or a link, and its tabs could not be opened
+    assert inert_markup(text) == shown
+
+
+def test_in_markdown_a_tags_partner_must_be_on_its_line() -> None:
+    # each line of a report's text can end up in another block (a heading, a tab, a list item)
+    text = "<b>a.csv\nb.csv</b>\n<strong>c.csv</strong>"
+    shown = "&lt;b>a.csv\nb.csv&lt;/b>\n<strong>c.csv</strong>"
+    assert _inert(text, lines=True).replace(_LT, "&lt;") == shown
+    assert inert_markup(text) == text  # a table cell is one block: it holds what it opens
+
+
+def test_a_tag_that_is_text_shows_its_values_as_text_too() -> None:
+    # the tag is harmless, but it has no partner: written as text, the tag in its title would
+    # be read as a tag
+    text = "<span title='<img src=x onerror=alert(1) '>x.csv"
+    got = inert_markup(text)
+    assert got == "&lt;span title='&lt;img src=x onerror=alert(1) '>x.csv"
+    assert look(got).problems == []
 
 
 def _hostile_output() -> ModuleOutput:
@@ -130,12 +176,12 @@ def _hostile_output() -> ModuleOutput:
 
 def test_inert_outputs_leave_the_outputs_as_they_were() -> None:
     raw = _hostile_output()
-    (inert,) = inert_outputs([raw])
+    (inert,) = _inert_outputs([raw])
     assert raw.summary_text == "Found <img src=x onerror=alert(4)>.csv"
     assert raw.report[1].data.iloc[0, 0] == "<img src=x onerror=alert(1)>.csv"
-    assert inert.summary_text == "Found &lt;img src=x onerror=alert(4)>.csv"
-    assert inert.report[1].data.iloc[0, 0] == "&lt;img src=x onerror=alert(1)>.csv"
-    assert inert.report[1].data.columns[1] == "&lt;i onclick=alert(2)>"
+    assert inert.summary_text == f"Found {_LT}img src=x onerror=alert(4)>.csv"
+    assert inert.report[1].data.iloc[0, 0] == f"{_LT}img src=x onerror=alert(1)>.csv"
+    assert inert.report[1].data.columns[1] == f"{_LT}i onclick=alert(2)>"
     assert inert.report[1].data["n"].tolist() == [1, 2, 3]
     assert pd.isna(inert.report[1].data.iloc[2, 0])
 
@@ -143,18 +189,20 @@ def test_inert_outputs_leave_the_outputs_as_they_were() -> None:
 def test_a_report_of_inert_outputs_runs_nothing_and_shows_the_names() -> None:
     raw = _hostile_output()
     assert look(render_module_outputs([raw], None)).problems != []  # what this guards against
-    page = look(render_module_outputs(inert_outputs([raw]), None))
+    html = inert_report_html([raw], None)
+    page = look(html)
     assert page.problems == []
     assert page.scripts == 1  # the page's own
     for n in (1, 4, 5, 7):
         assert f"<img src=x onerror=alert({n})>.csv" in page.text
-    assert "<b onmouseover=alert(3)>id" in page.text  # (its </b> is a tag of no use)
+    assert "<b onmouseover=alert(3)>id</b>" in page.text  # (its </b> has no partner either)
+    assert "\ufdd0" not in html and "\ufdd1" not in html
 
 
 def test_an_escaped_table_is_not_escaped_twice() -> None:
     table = ReportTable(data=pd.DataFrame({"x": ["<b>"]}), escape=True)
     raw = ModuleOutput(module="m", title="M", section="general", report=[table])
-    (inert,) = inert_outputs([raw])
+    (inert,) = _inert_outputs([raw])
     assert inert.report[0] is table
 
 
@@ -165,7 +213,143 @@ def test_a_benign_packages_report_is_the_same_with_inert_outputs() -> None:
     with use(allow_local=False), run_session():
         chain = list(check_package(pc.demofile("repo"), credentials=False))
     paper = None
-    assert render_module_outputs(inert_outputs(chain), paper) == render_module_outputs(chain, paper)
+    assert inert_report_html(chain, paper) == render_module_outputs(chain, paper)
+
+
+# -- a name in a report's tabs, summary and code -------------------------------------------
+
+
+def _files(names: list[str]) -> ModuleOutput:
+    """A module that shows files as the package checks do: a tab and a code block for each,
+    and their names in the summary."""
+    tabs = "\n\n".join(f"##### {n}\n\nThe file {n}.\n\n{FENCE}\n{n}\n{FENCE}" for n in names)
+    return ModuleOutput(
+        module="data_check",
+        title="Data Check",
+        section="general",
+        summary_text="Found " + ", ".join(names),
+        report=[f"::: {{.panel-tabset}}\n\n{tabs}\n\n:::"],
+        traffic_light="yellow",
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "<b>x.csv",
+        "<i>x.csv",
+        "<b style=color:transparent>x.csv",
+        "<a href=http:evil.example>LOGIN HERE.csv",
+        "<div style=color:red>x.csv",
+        "</div></div>x.csv",
+        # markdown makes the partner text: a code span, a backslash
+        "<b style=color:transparent>x `</b>`.csv",
+        "<b style=color:transparent>x \\</b>.csv",
+    ],
+)
+def test_a_tag_left_open_in_a_name_does_not_take_in_the_page(name: str) -> None:
+    names = ["a.csv", name, "b.csv", "c.csv"]
+    raw = render_module_outputs([_files(names)], None)
+    assert tabsets(raw) != [(4, 4)] or wrapped(raw) > 0  # what this guards against
+    html = inert_report_html([_files(names)], None)
+    assert tabsets(html) == [(4, 4)]  # each tab can be opened, as without the name
+    assert wrapped(html) == 0
+    assert look(html).problems == []
+    assert len(re.findall(r"<b[ >]", html)) == html.count("</b>")
+
+
+def test_a_tag_left_open_in_raw_html_does_not_take_in_the_page() -> None:
+    # alone on its line, a tag is a block of raw HTML, whose tags markdown leaves as they are
+    out = _files(["a.csv", "b.csv"])
+    out.report = ["Files:\n\n- <b style=color:transparent>\n- a.csv\n\n" + out.report[0]]
+    assert wrapped(render_module_outputs([out], None)) > 0  # what this guards against
+    html = inert_report_html([out], None)
+    assert tabsets(html) == [(2, 2)]
+    assert wrapped(html) == 0
+
+
+def test_a_markdown_image_in_a_name_loads_nothing() -> None:
+    name = "![i](http:evil.example).csv"
+    assert "<img" in render_module_outputs([_files(["a.csv", name])], None)  # without
+    html = inert_report_html([_files(["a.csv", name])], None)
+    page = look(html)
+    assert page.problems == []
+    assert "<img" not in html.split("<body", 1)[1]
+    # the tab, its text and code, and the summary (in the list and the module's section)
+    assert page.text.count(name) == 5
+
+
+def test_a_chart_the_checks_draw_stays() -> None:
+    chart = '<img src="data:image/png;base64,iVBORw0KGgo=" alt="chart" style="max-width:100%"/>'
+    out = ModuleOutput(module="m", title="M", section="general", report=[chart])
+    assert chart in inert_report_html([out], None)
+
+
+def test_a_name_in_a_code_block_is_shown_as_it_is() -> None:
+    name = "<img src=x onerror=XSSa>.csv"
+    html = inert_report_html([_files(["a.csv", name])], None)
+    assert "<code>&lt;img src=x onerror=XSSa&gt;.csv\n</code>" in html
+    assert "&amp;lt;" not in html
+    assert look(html).text.count(name) == 5
+
+
+# -- values that are not text ----------------------------------------------------------------
+
+HOSTILE = "<img src=x onerror=alert(1)>"
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        [HOSTILE, "x"],
+        np.array([HOSTILE, "x"]),
+        {"name": HOSTILE},
+        pd.DataFrame({"x": [HOSTILE]}),
+        ("<b>", "x"),
+    ],
+    ids=["list", "array", "dict", "frame", "tuple"],
+)
+def test_a_cell_that_is_not_text_is_filtered_as_it_is_shown(cell: object) -> None:
+    data = pd.DataFrame({"file": ["a.csv"], "what": [None]}).astype(object)
+    data.at[0, "what"] = cell
+    out = ModuleOutput(
+        module="m", title="M", section="general", report=[ReportTable(data=data, maxrows=5)]
+    )
+    assert look(inert_report_html([out], None)).problems == []
+
+
+def test_a_categorical_column_is_filtered() -> None:
+    data = pd.DataFrame({"file": pd.Categorical([HOSTILE, "a.csv"]), "n": [1, 2]})
+    out = ModuleOutput(
+        module="m", title="M", section="general", report=[ReportTable(data=data, maxrows=5)]
+    )
+    assert look(render_module_outputs([out], None)).problems != []
+    page = look(inert_report_html([out], None))
+    assert page.problems == []
+    assert HOSTILE in page.text
+
+
+@pytest.mark.parametrize("field", ["summary_text", "report"])
+@pytest.mark.parametrize(
+    "value",
+    [{HOSTILE: 1, "b": 2}, [HOSTILE, "<b>x"], np.array([HOSTILE])],
+    ids=["dict", "list", "array"],
+)
+def test_a_summary_or_report_that_is_not_text_is_filtered(field: str, value: object) -> None:
+    out = ModuleOutput(module="m", title="M", section="general", traffic_light="yellow")
+    setattr(out, field, value)
+    assert look(inert_report_html([out], None)).problems == []
+
+
+def test_a_title_is_filtered() -> None:
+    out = ModuleOutput(module="m", title=f"Check {HOSTILE} <b>", section="general", report="x")
+    assert look(render_module_outputs([out], None)).problems != []
+    html = inert_report_html([out], None)
+    assert look(html).problems == []
+    assert wrapped(html) == 0
+
+
+# -- the renderer ---------------------------------------------------------------------------
 
 
 def test_a_bracketed_span_gets_no_event_handler() -> None:
@@ -179,9 +363,22 @@ def test_a_bracketed_span_gets_no_event_handler() -> None:
 
 def test_a_table_mark_without_its_table_stays_a_comment() -> None:
     slots = TableSlots()
-    assert slots.fill("<p>a</p><!--pytacheck-table-9-->") == "<p>a</p><!--pytacheck-table-9-->"
+    slots(ReportTable(data=pd.DataFrame({"x": [1]})))
+    html = slots.fill("<p>a</p><!--pytacheck-table-0--><!--pytacheck-table-9-->")
+    assert html.startswith("<p>a</p><div")
+    assert html.endswith("</div><!--pytacheck-table-9-->")
 
 
 def test_a_callouts_classes_stay_in_their_attribute() -> None:
     html = markdown_to_html('::: {.callout-note ."autofocus}\nbody\n:::\n')
     assert 'class="callout callout-note &quot;autofocus"' in html
+
+
+def test_inline_tags_are_paired_only_for_untrusted_text() -> None:
+    from metacheck.report.render import untrusted_markup
+
+    text = "a <b>b `</b>`"
+    assert "<b>b" in markdown_to_html(text)  # a paper's report is as it was
+    with untrusted_markup():
+        assert "&lt;b&gt;b" in markdown_to_html(text)
+    assert "<b>b" in markdown_to_html(text)

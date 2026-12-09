@@ -1770,7 +1770,8 @@ def _render_report_html(
     """The HTML report for already-computed module outputs ("" if unavailable).
 
     *untrusted* outputs show someone else's files (a data package's names and contents): only
-    the checks' own harmless markup of them is kept (:func:`metacheck.report.inert.inert_outputs`).
+    the checks' own harmless markup of them is kept
+    (:func:`metacheck.report.inert.inert_report_html`).
     """
     try:
         from metacheck.report.report import render_module_outputs
@@ -1779,9 +1780,9 @@ def _render_report_html(
         return ""
     try:
         if untrusted:
-            from metacheck.report.inert import inert_outputs
+            from metacheck.report.inert import inert_report_html
 
-            outputs = inert_outputs(outputs)
+            return inert_report_html(outputs, paper, version=version)
         return str(render_module_outputs(outputs, paper, output_format="html", version=version))
     except Exception as exc:
         LOG.warning("report render failed (%s): %s", request_id, exc)

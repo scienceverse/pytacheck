@@ -962,6 +962,12 @@ HOSTILE: dict[str, str | bytes] = {
     "study/README.md": "# Study\n",
     "study/data/<img src=x onerror=alert(1)>.csv": "id\n1\n",
     "study/data/[x]{onclick=alert(2)}.csv": "id\n1\n",
+    # harmless tags, left open: they must not take in the rest of the page
+    "study/data/<b style=color:white>hidden.csv": "id\n1\n",
+    "study/data/<a href=http:evil.example>LOGIN HERE.csv": "id\n1\n",
+    "study/data/<i>x.csv": "id\n1\n",
+    # a markdown image would load its address
+    "study/data/![i](http:evil.example).csv": "id\n1\n",
     "study/data/codebook.csv": (
         "variable,description\n"
         "id,<b onmouseover=alert(3)>id</b>\n"
@@ -969,6 +975,16 @@ HOSTILE: dict[str, str | bytes] = {
         'y,<a href="https://example.org/" target="_blank">a link</a>\n'
     ),
 }
+
+
+def _whole(html: str) -> None:
+    """Each tab of the page can be opened, and no tab or table is inside an element that a
+    name or a text opened (as a browser builds the page's tree)."""
+    from tests.report.page_safety import tabsets, wrapped
+
+    found = tabsets(html)
+    assert found and all(buttons == panes > 0 for buttons, panes in found), found
+    assert wrapped(html) == 0
 
 
 def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
@@ -981,9 +997,12 @@ def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
     r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
     assert r.status_code == 200, r.text
     body = r.json()
+    _whole(body["report_html"])
     page = look(body["report_html"])
     assert page.problems == []
     assert page.scripts == 1  # the page's own
+    for name in ("<b style=color:white>hidden.csv", "![i](http:evil.example).csv"):
+        assert page.text.count(name) >= 3
     # shown under their names, as text: in the table, the text and the tab headings
     name = "data/<img src=x onerror=alert(1)>.csv"
     assert page.text.count(name) >= 3
@@ -1083,12 +1102,12 @@ def r_runs(monkeypatch: pytest.MonkeyPatch) -> list[rengine.RRun]:
 
 def _report_unchanged_by_inert_outputs(run: rengine.RRun) -> None:
     """The checks' own markup in R's answer for a package is kept as it is."""
-    from metacheck.report.inert import inert_outputs
+    from metacheck.report.inert import inert_report_html
     from metacheck.report.report import render_module_outputs
 
     outputs = list(run.outputs.values())
     page = render_module_outputs(outputs, None)
-    assert render_module_outputs(inert_outputs(outputs), None) == page
+    assert inert_report_html(outputs, None) == page
 
 
 @pytest.mark.r
@@ -1176,11 +1195,13 @@ def test_real_r_package_check_shows_package_text_as_text(real_r: rengine.REngine
     assert r.status_code == 200, r.text
     body = r.json()
     assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
+    _whole(body["report_html"])
     page = look(body["report_html"])
     assert page.problems == []
     assert page.scripts == 1  # the page's own
     assert "<img src=x onerror=alert(1)>.csv" in page.text
     assert "<b onmouseover=alert(3)>id" in page.text
+    assert "<b style=color:white>hidden.csv" in page.text
     assert _survivors() == []
 
 

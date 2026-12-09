@@ -3,10 +3,12 @@
 A data package's checks write its file names and parts of its files (a codebook's
 descriptions, a script's paths) into their reports, and a report's tables and markdown keep
 raw HTML (``scroll_table(escape = FALSE)``, as in metacheck). Before such outputs are
-rendered as a page for others, :func:`inert_outputs` keeps only the tags the checks write
+rendered as a page for others, :func:`inert_report_html` keeps only the tags the checks write
 themselves (links, emphasis, line breaks, a ``<span title>``, a chart as a ``data:`` image)
-with harmless attributes, and writes every other tag as text: a file named
-``<img src=x onerror=alert(1)>.csv`` is shown under that name, as text.
+with harmless attributes, and only as a pair opened and closed on one line of the text (in one
+paragraph, heading or table cell once it is rendered), so that no tag stays open over the rest
+of the page. Every other tag, an unpaired one too, and a markdown image are written as text: a
+file named ``<img src=x onerror=alert(1)>.csv`` or ``<b>x.csv`` is shown under that name.
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-__all__ = ["inert_markup", "inert_outputs"]
+__all__ = ["inert_markup", "inert_report_html"]
 
 _WS = "[ \\t\\n\\f\\r]"
 _NAME = "[A-Za-z_:][-A-Za-z0-9_:.]*"
@@ -31,6 +33,17 @@ _ATTR = re.compile(rf"({_NAME})(?:{_WS}*={_WS}*({_VALUE}))?")
 _START = re.compile(r"<(?=[A-Za-z/!?])")
 #: the longest tag kept; a longer one is text
 _TAG_MAX = 4096
+#: a line break of markdown (a tag of a pair is kept only on the line of its partner)
+_LINE = re.compile(r"\r\n|\r|\n")
+
+#: what this module writes for a "<" that is text, and for the "[" of a markdown image ("!["),
+#: until the page is rendered: then they become "&lt;" and "[" (:func:`inert_report_html`).
+#: Written as "&lt;" before, a "<" in a code span or block would show as "&lt;"; these
+#: characters are text in markdown, in code and in HTML alike. (Unicode noncharacters, which a
+#: text never holds: one that does has them replaced first.)
+_LT = "\ufdd0"
+_LB = "\ufdd1"
+_OURS = str.maketrans({_LT: "\ufffd", _LB: "\ufffd"})
 
 #: the tags the checks write in their reports, and the attributes each may have (besides
 #: :data:`_GLOBAL`); nothing that runs, loads or submits anything
@@ -68,6 +81,8 @@ _TAGS: dict[str, frozenset[str]] = {
     "img": frozenset({"src", "alt", "width", "height"}),
     "ol": frozenset({"start"}),
 }
+#: the tags that have no closing tag (each is kept on its own)
+_VOID = frozenset({"br", "hr", "img", "wbr"})
 _GLOBAL = frozenset({"class", "title", "lang", "dir", "style"})
 _SAFE_VALUE = {
     "class": re.compile(r"[\w -]*"),
@@ -148,95 +163,181 @@ def _safe_attr(tag: str, name: str, raw: str | None) -> bool:
     return check is not None and check.fullmatch(value) is not None
 
 
-def _kept(text: str, start: int) -> int:
-    """The end of the harmless tag at *start* of *text*, or -1 if there is none."""
+@dataclasses.dataclass
+class _Tag:
+    """A harmless tag of the text: where it is, its name, and whether it opens or closes."""
+
+    start: int
+    end: int
+    name: str
+    closing: bool
+    kept: bool = False
+
+
+def _harmless(text: str, start: int) -> _Tag | None:
+    """The harmless tag at *start* of *text*, or None if there is none."""
     end = text.find(">", start + 1, start + _TAG_MAX)
     if end < 0:
-        return -1
+        return None
     closing = _CLOSE.fullmatch(text, start, end + 1)
     if closing is not None:
-        return end + 1 if closing.group(1).lower() in _TAGS else -1
+        name = closing.group(1).lower()
+        return _Tag(start, end + 1, name, True) if name in _TAGS else None
     opening = _OPEN.fullmatch(text, start, end + 1)
     if opening is None:
-        return -1
-    tag = opening.group(1).lower()
-    if tag not in _TAGS:
-        return -1
+        return None
+    name = opening.group(1).lower()
+    if name not in _TAGS:
+        return None
     for attr in _ATTR.finditer(opening.group(2)):
-        if not _safe_attr(tag, attr.group(1).lower(), attr.group(2)):
-            return -1
-    return end + 1
+        if not _safe_attr(name, attr.group(1).lower(), attr.group(2)):
+            return None
+    return _Tag(start, end + 1, name, False)
 
 
-def inert_markup(text: str) -> str:
-    """*text* with every tag that is not a harmless one of the checks' own written as text.
+def _pair(tags: list[_Tag], text: str, lines: bool) -> None:
+    """Mark the tags that are kept: each void one, and each other one whose partner closes or
+    opens it on the same line (all of *text* when not *lines*), properly nested. A closing tag
+    with no open partner, and a tag left open when its line ends, are not kept."""
+    open_tags: list[_Tag] = []
+    after = 0
+    for tag in tags:
+        if lines and _LINE.search(text, after, tag.start):
+            open_tags.clear()  # what is still open is not kept
+        after = tag.end
+        if tag.closing:
+            for k in range(len(open_tags) - 1, -1, -1):
+                if open_tags[k].name == tag.name:
+                    open_tags[k].kept = tag.kept = True
+                    del open_tags[k:]  # those opened after it and still open are not kept
+                    break
+        elif tag.name in _VOID:
+            tag.kept = True
+        else:
+            open_tags.append(tag)
 
-    A harmless tag is kept as it is; the ``<`` of any other tag, comment or declaration
-    becomes ``&lt;``, so the browser shows it instead of reading it. A ``<`` that starts
-    none of them (``p < .05``) is left alone.
-    """
+
+def _inert(text: str, lines: bool) -> str:
+    """*text* with only its harmless tags that pair up kept (see :func:`_pair`); the "<" of
+    every other tag, comment or declaration (also those inside it) is :data:`_LT`."""
+    text = text.translate(_OURS)
+    if lines:  # a markdown image would load its address: "![" is text
+        text = text.replace("![", "!" + _LB)
     if "<" not in text:
         return text
-    out: list[str] = []
+    tags: list[_Tag] = []
+    others: list[int] = []
     pos = 0
     for found in _START.finditer(text):
         start = found.start()
-        if start < pos:  # inside a tag that was kept (a "<" in an attribute's value)
+        if start < pos:  # inside a harmless tag (a "<" in an attribute's value)
             continue
-        end = _kept(text, start)
-        if end < 0:
-            out.append(text[pos:start])
-            out.append("&lt;")
+        tag = _harmless(text, start)
+        if tag is None:
+            others.append(start)
             pos = start + 1
         else:
-            out.append(text[pos:end])
-            pos = end
-    out.append(text[pos:])
+            tags.append(tag)
+            pos = tag.end
+    _pair(tags, text, lines)
+    out = list(text)
+    for start in others:
+        out[start] = _LT
+    for tag in tags:
+        if not tag.kept:  # every "<" of the tag: one in a value would start a tag once it is text
+            for i in range(tag.start, tag.end):
+                if out[i] == "<":
+                    out[i] = _LT
     return "".join(out)
 
 
-def _inert_value(value: Any) -> Any:
-    if isinstance(value, str):
-        return inert_markup(value)
-    if isinstance(value, list | tuple):
-        return type(value)(_inert_value(v) for v in value)
-    return value
+def inert_markup(text: str) -> str:
+    """The HTML *text* with every tag that is not a harmless one of the checks' own written
+    as text.
+
+    A harmless tag is kept as it is when its partner closes (or opens) it in *text*, properly
+    nested (``<br>`` and the like need none); the ``<`` of any other tag, comment or
+    declaration becomes ``&lt;``, so the browser shows it instead of reading it. A ``<``
+    that starts none of them (``p < .05``) is left alone.
+    """
+    return _inert(text, lines=False).replace(_LT, "&lt;")
+
+
+def _cell(value: Any) -> Any:
+    """A table cell as it is shown (a number as it is), with only harmless markup."""
+    import numpy as np
+
+    from metacheck.report.render import _cell_text
+
+    if value is None or isinstance(value, bool | int | float | np.bool_ | np.number):
+        return value
+    # a list, an array, a dict, a frame...: as the table shows it, which is what is filtered
+    return _inert(value if isinstance(value, str) else _cell_text(value), lines=False)
 
 
 def _inert_table(table: Any) -> Any:
+    import pandas as pd
+
     if table.escape is True:  # escaped when it is rendered
         return table
     data = table.data.copy()
-    data.columns = [inert_markup(c) if isinstance(c, str) else c for c in data.columns]
+    data.columns = [
+        c if isinstance(c, bool | int | float) else _inert(str(c), lines=False)
+        for c in data.columns
+    ]
     for i in range(data.shape[1]):
         column = data.iloc[:, i]
-        if column.dtype == object or str(column.dtype) in ("string", "str"):
-            data.isetitem(i, column.map(_inert_value, na_action="ignore"))
-    note = inert_markup(table.note) if isinstance(table.note, str) else table.note
+        dtype = column.dtype
+        if pd.api.types.is_numeric_dtype(dtype) or pd.api.types.is_datetime64_any_dtype(dtype):
+            continue  # holds no text (a bool is a number here; a category of texts is not)
+        data.isetitem(i, column.astype(object).map(_cell, na_action="ignore"))
+    note = table.note if table.note is None else _markdown_text(table.note)
     return dataclasses.replace(table, data=data, note=note)
 
 
-def _inert_report(report: Any) -> Any:
+def _markdown_text(value: Any) -> str:
+    return _inert(value if isinstance(value, str) else str(value), lines=True)
+
+
+def _blocks(value: Any) -> Any:
+    """A summary or report as the report reads it: a text, or a list of texts and tables."""
     from metacheck.report.blocks import ReportTable
+    from metacheck.report.report import _flatten
 
-    if isinstance(report, str):
-        return inert_markup(report)
-    if isinstance(report, ReportTable):
-        return _inert_table(report)
-    if isinstance(report, list | tuple):
-        return [_inert_report(r) for r in report]
-    return report
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return _markdown_text(value)
+    if isinstance(value, ReportTable):
+        return _inert_table(value)
+    # a list, a dict (its names), an array...: the blocks the report takes from it
+    return [_blocks(b) for b in _flatten(value)]
 
 
-def inert_outputs(outputs: Iterable[Any]) -> list[Any]:
+def _inert_outputs(outputs: Iterable[Any]) -> list[Any]:
     """Copies of the module *outputs* whose rendered parts (title, summary, report text and
-    tables) keep only harmless markup (:func:`inert_markup`); the outputs are not changed."""
+    tables) keep only harmless markup; the outputs are not changed. Their text holds
+    :data:`_LT` and :data:`_LB` until the page is rendered (:func:`inert_report_html`)."""
     return [
         dataclasses.replace(
             mo,
-            title=_inert_value(mo.title),
-            summary_text=_inert_value(mo.summary_text),
-            report=_inert_report(mo.report),
+            title=mo.title if mo.title is None else _markdown_text(mo.title),
+            summary_text=_blocks(mo.summary_text),
+            report=_blocks(mo.report),
         )
         for mo in outputs
     ]
+
+
+def inert_report_html(outputs: Iterable[Any], paper: Any, *, version: str | None = None) -> str:
+    """The HTML report of module *outputs* that show someone else's files, as
+    :func:`~metacheck.report.report.render_module_outputs` renders it, with only the checks'
+    own harmless markup of them kept (see the module's description)."""
+    from metacheck.report.render import untrusted_markup
+    from metacheck.report.report import render_module_outputs
+
+    with untrusted_markup():
+        page = render_module_outputs(
+            _inert_outputs(outputs), paper, output_format="html", version=version
+        )
+    return str(page).replace(_LT, "&lt;").replace(_LB, "[")
