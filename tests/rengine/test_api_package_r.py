@@ -918,6 +918,41 @@ def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
     assert name in body["checks"][0]["result"]
 
 
+@pytest.mark.parametrize("mode", ["error_path", "crash_path"])
+def test_r_error_text_names_no_folder_of_the_server(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_MODE", mode)
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(), data={"engine": "r"})
+    assert r.status_code == 500, r.text
+    body = r.json()
+    assert body["code"] == "engine_failed"
+    assert body["error"].startswith("The R engine failed: ")
+    # the file R could not read is named within the package, not where the server keeps it
+    assert "package/" in body["error"] and "missing.csv" in body["error"]
+    for hidden in (str(tmp_path), str(run_dir), "metacheck-r-"):
+        assert hidden not in body["error"]
+    assert list(run_dir.iterdir()) == []
+
+
+def test_without_folders_takes_out_an_r_runs_folder_it_was_not_told_of(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.api.app import _without_folders
+
+    run_dir = tmp_path / "r-runs"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    for base in (run_dir, Path(tempfile.gettempdir())):
+        text = f"cannot open '{base}/metacheck-r-ab12_x/package/study/data/x.csv'"
+        assert _without_folders(text) == "cannot open 'package/study/data/x.csv'"
+        text = f"no result in {base}/metacheck-r-ab12_x/result.json"
+        assert _without_folders(text) == "no result in package/result.json"
+
+
 def test_broken_r_install_is_503_engine_unavailable(
     r_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

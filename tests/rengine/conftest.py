@@ -12,6 +12,8 @@ stderr, then ``the end of R's errors``, no result) and ``scrubbed`` (``ok``, lea
 R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``). ``echo`` is
 ``ok`` for a package that shows it as R metacheck's checks do: its files' names in the summary,
 the report's text and its tab headings, and their names and contents in the report's table.
+``error_path`` and ``crash_path`` are ``error`` and ``crash`` with a message that names a file in
+the run's folder (the version check answers).
 
 With ``FAKE_R_CHILD`` set, ``hang`` and ``orphan`` start ``sleep`` in a session of its own
 (as processx does) and write its pid there. ``FAKE_R_SEEN`` gets what the run saw: its request,
@@ -41,7 +43,7 @@ FAKE = textwrap.dedent(
         with open(os.environ["FAKE_R_SEEN"], "w") as fh:
             json.dump({"request": ask, "cwd": os.getcwd(), "tmpdir": os.environ.get("TMPDIR"),
                        "env": sorted(os.environ)}, fh)
-    if ask.get("info") and mode in ("hang", "slow", "orphan"):
+    if ask.get("info") and mode in ("hang", "slow", "orphan", "error_path", "crash_path"):
         mode = "ok"  # the version check answers; the run is what hangs, sleeps or leaves a child
 
     def child():
@@ -52,6 +54,10 @@ FAKE = textwrap.dedent(
 
     if mode == "crash":
         sys.stderr.write("Error in library(metacheck): there is no package called 'metacheck'\\n")
+        sys.exit(1)
+    if mode == "crash_path":  # R's own error names a file in the run's folder
+        missing = os.path.join(os.getcwd(), "package", "missing.csv")
+        sys.stderr.write("Error in file(con, 'r') : cannot open file '" + missing + "'\\n")
         sys.exit(1)
     if mode == "hang":
         if os.environ.get("FAKE_R_LOG"):
@@ -101,6 +107,10 @@ FAKE = textwrap.dedent(
     if mode == "error":
         names.append("error")
         values.append(chr("cannot open file 'paper.json'"))
+    elif mode == "error_path":
+        missing = os.path.join(ask.get("repository") or os.getcwd(), "data", "missing.csv")
+        names.append("error")
+        values.append(chr("cannot open file '" + missing + "' (in " + os.getcwd() + ")"))
     elif ask.get("info"):
         names.append("modules")
         values.append(chr("marginal", "stat_check", "data_check"))

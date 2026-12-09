@@ -1020,10 +1020,11 @@ def _run_package_r(
     except PackageError as exc:
         return _error(400, _package_refusal(exc, folder, scrub))
     except ApiError as exc:
-        return _error(exc.status, exc.message, exc.code)
+        return _error(exc.status, _without_folders(exc.message, extra=scrub), exc.code)
     except rengine.REngineError as exc:
+        # R's own error text names the files it read, in the run's folder
         failure = _r_failure(exc, last_timeout[0])
-        return _error(failure.status, failure.message, failure.code)
+        return _error(failure.status, _without_folders(failure.message, extra=scrub), failure.code)
     except Exception as exc:
         LOG.error("Package check failed (%s): %s", request_id, type(exc).__name__)
         return _error(500, _PACKAGE_FAILED)
@@ -1044,20 +1045,27 @@ def _without_folders(text: Any, extra: Sequence[str] = ()) -> Any:
     """*text* with this server's temporary package and R run folders taken out of it.
 
     A module can name the folder it was given: data_check's report names each repository by its
-    local path, which is the folder the package was unpacked to. Those folders (the library's
-    ``metacheck-package-`` folder, the upload's own, and an R run's folder) are shown as
-    ``package`` instead.
+    local path, which is the folder the package was unpacked to, and R's error text names the
+    files it read. Those folders (the library's ``metacheck-package-`` folder, the upload's own,
+    and an R run's folder, named in *extra* or not) are shown as ``package`` instead.
     """
     if not isinstance(text, str):
         return text
+    from metacheck.rengine import isolation
+
     for folder in sorted({f.rstrip("/\\") for f in extra if f}, key=len, reverse=True):
         text = text.replace(folder, "package")
-    prefix = re.escape(tempfile.gettempdir().rstrip("/\\"))
+    bases = {tempfile.gettempdir().rstrip("/\\")}
+    run_dir = isolation().run_dir
+    if run_dir is not None:
+        bases.add(str(run_dir).rstrip("/\\"))
+    prefix = "|".join(re.escape(b) for b in sorted(bases, key=len, reverse=True))
     sep = r"[\\/]"  # a Windows path is written with backslashes, a posix one with slashes
     segment = r"[^\\/\s\"'<>]+"
     package = rf"metacheck-package-{segment}{sep}package"
     upload = rf"pytacheck-upload-{segment}"
-    return re.sub(rf"{prefix}{sep}(?:{package}|{upload})", "package", text)
+    run = rf"metacheck-r-{segment}(?:{sep}package)?"
+    return re.sub(rf"(?:{prefix}){sep}(?:{package}|{upload}|{run})", "package", text)
 
 
 def _package_name(chain: Any, fallback: str) -> str:
