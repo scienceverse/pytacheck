@@ -305,6 +305,10 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "With a ResearchBox API key only the smallest files up to `max_download_size` are "
         "downloaded, none over `max_file_size`; without a key a box larger than "
         "`max_download_size` is not downloaded. See [rbox_file_download()].",
+        "resolve_unknown_dois": "if TRUE, resolve DOIs with unknown prefixes via DataCite and "
+        "route non-publication deposits to their repository host (metacheck #786, default FALSE).",
+        "datacite_reverse": "if TRUE, query DataCite for datasets/software whose "
+        "`relatedIdentifiers` cite this paper's DOI (metacheck #786, default FALSE).",
     },
 )
 def repo_check(
@@ -321,6 +325,8 @@ def repo_check(
     references: bool = True,
     max_file_size: float = 100,
     max_download_size: float = 500,
+    resolve_unknown_dois: bool = False,
+    datacite_reverse: bool = False,
 ) -> dict[str, Any]:
     """Port of ``inst/modules/repo_check.R::repo_check()``.
 
@@ -378,6 +384,8 @@ def repo_check(
             max_file_size,
             max_download_size,
             references=references,
+            resolve_unknown_dois=resolve_unknown_dois,
+            datacite_reverse=datacite_reverse,
         )
     finally:
         _tick(bar, "Repo Check Complete")
@@ -401,6 +409,8 @@ def _repo_check(
     max_download_size: float = 500,
     references: bool = True,
     records_only: bool = False,
+    resolve_unknown_dois: bool = False,
+    datacite_reverse: bool = False,
 ) -> dict[str, Any]:
     """The body of :func:`repo_check` (*bar* is the module's progress spinner).
 
@@ -457,6 +467,98 @@ def _repo_check(
             links = _repo_links_joined(links, paper)
         repos = rc.Repos(links)
         rc.flag_figshare_share_links(repos, fs_links)
+    datacite_rows: pd.DataFrame | None = None
+    if local_only is not True and paper is not None:
+        from metacheck.archives.ownership import _own_key
+        from metacheck.archives.repo_kind import datacite_related_deposits, unknown_doi_links
+
+        if resolve_unknown_dois is True:
+            try:
+                unk = unknown_doi_links(
+                    paper, known_urls=[str(u) for u in rc.vals(repos.df["repo_url"]) if u]
+                )
+            except Exception:
+                unk = None
+            if isinstance(unk, pd.DataFrame) and len(unk):
+                have_u = set(
+                    zip(
+                        rc.vals(repos.df["paper_id"]),
+                        _own_key(rc.vals(repos.df["repo_url"])),
+                        strict=True,
+                    )
+                )
+                add_u = [
+                    (p, u, t)
+                    for p, u, t, k in zip(
+                        rc.vals(unk["paper_id"]),
+                        rc.vals(unk["href"]),
+                        rc.vals(unk["repo_type"]),
+                        _own_key(rc.vals(unk["href"])),
+                        strict=True,
+                    )
+                    if (p, k) not in have_u
+                ]
+                if add_u:
+                    repos.add(
+                        rc.r_frame(
+                            [
+                                ("paper_id", [r[0] for r in add_u], "string"),
+                                ("repo_url", [r[1] for r in add_u], "string"),
+                                ("repo_type", [r[2] for r in add_u], "string"),
+                                ("repo_error", rc.NA_SCALAR, "string"),
+                            ]
+                        )
+                    )
+        if datacite_reverse is True:
+            try:
+                dc = datacite_related_deposits(paper)
+            except Exception:
+                dc = None
+            if isinstance(dc, pd.DataFrame) and len(dc):
+                have_d = set(
+                    zip(
+                        rc.vals(repos.df["paper_id"]),
+                        _own_key(rc.vals(repos.df["repo_url"])),
+                        strict=True,
+                    )
+                )
+                add_d = [
+                    (p, u, t)
+                    for p, u, t, k in zip(
+                        rc.vals(dc["paper_id"]),
+                        rc.vals(dc["href"]),
+                        rc.vals(dc["repo_type"]),
+                        _own_key(rc.vals(dc["href"])),
+                        strict=True,
+                    )
+                    if (p, k) not in have_d
+                ]
+                if add_d:
+                    datacite_rows = rc.r_frame(
+                        [
+                            ("paper_id", [r[0] for r in add_d], "string"),
+                            ("source", ["datacite"] * len(add_d), "string"),
+                            ("repo_url", [r[1] for r in add_d], "string"),
+                            ("repo_type", [r[2] for r in add_d], "string"),
+                            ("ownership", ["own_this"] * len(add_d), "string"),
+                            ("ownership_group", ["own"] * len(add_d), "string"),
+                            (
+                                "ownership_reason",
+                                ["DataCite: the deposit names this paper"] * len(add_d),
+                                "string",
+                            ),
+                        ]
+                    )
+                    repos.add(
+                        rc.r_frame(
+                            [
+                                ("paper_id", [r[0] for r in add_d], "string"),
+                                ("repo_url", [r[1] for r in add_d], "string"),
+                                ("repo_type", [r[2] for r in add_d], "string"),
+                                ("repo_error", rc.NA_SCALAR, "string"),
+                            ]
+                        )
+                    )
     # the links as the paper gives them, for telling whose deposit each is (metacheck #634)
     # after the lookups below have changed `repos`
     own_links = (
@@ -612,7 +714,9 @@ def _repo_check(
     pub_meta, pub_files = pub.get("meta"), pub.get("files")
 
     def own_ownership(meta: Any, files: Any) -> pd.DataFrame:
-        return _own_ownership(paper, own_links, meta, files, osf_desc_all, pub_urls, ref_rows)
+        return _own_ownership(
+            paper, own_links, meta, files, osf_desc_all, pub_urls, ref_rows, datacite_rows
+        )
 
     # no repos found ----
     if len(repos.df) == 0:
@@ -1105,6 +1209,7 @@ def _own_ownership(
     osf_desc: Any,
     publications: Sequence[Any],
     ref_rows: pd.DataFrame | None,
+    datacite_rows: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """R's ``own_ownership()``: whose deposit each link in the text is, with the reference rows.
 
@@ -1142,6 +1247,25 @@ def _own_ownership(
     out: pd.DataFrame = _own_mark_publications(_own_classify(paper, x), list(publications))
     if isinstance(ref_rows, pd.DataFrame) and len(ref_rows):
         out = bind_rows([out, ref_rows]).reset_index(drop=True) if len(out) else ref_rows
+    if isinstance(datacite_rows, pd.DataFrame) and len(datacite_rows):
+        from metacheck.archives.ownership import _own_key
+
+        dc_keys = set(
+            zip(
+                rc.vals(datacite_rows["paper_id"]),
+                _own_key(rc.vals(datacite_rows["repo_url"])),
+                strict=True,
+            )
+        )
+        if len(out):
+            keep = [
+                (p, k) not in dc_keys
+                for p, k in zip(
+                    rc.vals(out["paper_id"]), _own_key(rc.vals(out["repo_url"])), strict=True
+                )
+            ]
+            out = out[pd.Series(keep, index=out.index, dtype=bool)].reset_index(drop=True)
+        out = bind_rows([out, datacite_rows]).reset_index(drop=True) if len(out) else datacite_rows
     first = [
         "paper_id",
         "source",

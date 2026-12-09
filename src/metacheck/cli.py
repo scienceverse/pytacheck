@@ -21,6 +21,7 @@ Examples::
     pytacheck read paper.pdf -o paper.json           # extract with bibr, save JSON
     pytacheck serve --port 8000                      # REST API (metacheck[api])
     pytacheck serve --port 8001 --engine r           # ... checks by R metacheck (metacheck[r])
+    pytacheck mcp                                    # Model Context Protocol (MCP) server on stdio
     pytacheck site                                   # the demo website and its /api (metacheck[api])
     pytacheck r-engine                               # can R metacheck run here? which versions?
     pytacheck app                                    # the local app in your browser (metacheck[app])
@@ -658,6 +659,12 @@ def cmd_app(ns: argparse.Namespace) -> int:
     from metacheck.app import main as app_main
 
     return app_main(ns.rest)
+
+
+def cmd_mcp(_: argparse.Namespace) -> int:
+    from metacheck.mcp import serve_stdio
+
+    return serve_stdio()
 
 
 def cmd_version(_: argparse.Namespace) -> int:
@@ -1337,6 +1344,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("rest", nargs=argparse.REMAINDER, help="passed to metacheck-app")
     p.set_defaults(func=cmd_app)
+
+    p = sub.add_parser(
+        "mcp",
+        help="run the Model Context Protocol (MCP) server over stdio",
+        description=(
+            "Start a JSON-RPC 2.0 MCP server on stdin/stdout exposing metacheck / pytacheck "
+            "paper and data-package checks as tools for AI assistants and editorial workflows."
+        ),
+    )
+    p.set_defaults(func=cmd_mcp)
 
     p = sub.add_parser("version", help="show versions")
     p.set_defaults(func=cmd_version)

@@ -1351,3 +1351,22 @@ def test_no_package_given() -> None:
     out = module_run(None, "datapackage::package_files")
     assert out.traffic_light == "na"
     assert "No data package" in out.summary_text
+
+
+def test_nested_zip_is_flagged_as_info(tmp_path: Path) -> None:
+    pkg_dir = tmp_path / "pkg"
+    pkg_dir.mkdir()
+    (pkg_dir / "README.md").write_text("x", encoding="utf-8")
+    nested = pkg_dir / "dataset.zip"
+    with zipfile.ZipFile(nested, "w") as zf:
+        zf.writestr("inner/a.csv", "a\n1\n")
+        zf.writestr("inner/b.csv", "b\n2\n")
+    with open_package(pkg_dir) as pkg:
+        findings, checklist = check_files(pkg)
+    arch = findings[findings["rule"] == "nested-archive"]
+    assert len(arch) == 1
+    assert arch.iloc[0]["path"] == "dataset.zip"
+    assert arch.iloc[0]["severity"] == "info"
+    assert "2 files inside" in arch.iloc[0]["detail"]
+    row = checklist.set_index("item").loc["file_formats"]
+    assert "compressed archive" in row["detail"]

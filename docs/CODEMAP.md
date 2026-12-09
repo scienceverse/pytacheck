@@ -61,6 +61,7 @@ Most R files map to one Python file, grouped into subpackages by topic:
 | `web/` | Python only. The demo site (`pytacheck site`): a website and a web interface under `/api` that follow metacheck's demo site on SURF Research Cloud ([SITE.md](SITE.md)). It is written again, not copied. | none |
 | `rengine/` | Python only. The R engine: R metacheck's own modules run in an `Rscript` subprocess (`run.R`), their outputs decoded into `ModuleOutput`s for pytacheck's report ([R_ENGINE.md](R_ENGINE.md)). `canonical.R` is a copy of `parity/r/canonical.R`. | none |
 | `datapackage/` | Python only. Checks of a data package, the folder or archive of data, code and documentation that comes with a paper: opening and listing it, and the `datapackage` pack (files, folder structure, README and parts, personal data by value in the data files; and, only when asked, the paper's abstract by DOI) behind `metacheck package` ([DATAPACKAGE.md](DATAPACKAGE.md)). | none |
+| `mcp/` | Python only. Stdlib JSON-RPC 2.0 Model Context Protocol (MCP) server over stdio (`pytacheck mcp`). | none |
 
 A few top-level files hold shared pieces: [`module.py`](../src/metacheck/module.py)
 (the module system: `module_run()`, `module_list()`, `module_help()`, from

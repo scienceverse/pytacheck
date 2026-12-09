@@ -179,6 +179,55 @@ _README_NAME = re.compile(r"^(?:read[ _-]?me|lees[ _-]?mij)", re.IGNORECASE)
 _LICENCE_NAME = re.compile(r"^(?:licen[cs]es?|copying|unlicen[cs]e)(?![a-z])", re.IGNORECASE)
 _JUNK_NAMES = frozenset({"__macosx", ".ds_store", "thumbs.db", "desktop.ini"})
 _JUNK_ENDINGS = (".tmp", ".bak", ".swp", ".part", ".crdownload")
+_CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+
+def _decamel(text: str) -> str:
+    """Split camelCase/PascalCase words with spaces so word-boundary regexes match them."""
+    return _CAMEL_BOUNDARY.sub(" ", text)
+
+
+def _match_any(patterns: Sequence[re.Pattern[str]], text: str) -> bool:
+    """Whether any pattern in *patterns* matches *text* directly or with camelCase split."""
+    if any(p.search(text) for p in patterns):
+        return True
+    split = _decamel(text)
+    return split != text and any(p.search(split) for p in patterns)
+
+
+def _nested_zip_readmes(package: Any, files: Any) -> list[tuple[str, str]]:
+    """``(archive_rel, member_path)`` for README files tucked inside nested ``.zip`` archives."""
+    import zipfile
+
+    cand = _candidates(files)
+    if len(cand) == 0:
+        return []
+    found: list[tuple[str, str]] = []
+    for rel, path, ext, link in zip(
+        cand["rel"].tolist(),
+        cand["path"].tolist(),
+        cand["ext"].tolist(),
+        cand["link"].tolist(),
+        strict=True,
+    ):
+        if str(ext).lower() != "zip" or bool(link):
+            continue
+        full = package.root / str(path)
+        try:
+            with zipfile.ZipFile(full) as zf:
+                for info in zf.infolist():
+                    if info.is_dir() or (info.flag_bits & 0x1):
+                        continue
+                    member = info.filename.replace("\\", "/")
+                    parts = [p for p in member.split("/") if p]
+                    if not parts or any(p.lower() == "__macosx" or _is_junk(p) for p in parts):
+                        continue
+                    if _README_NAME.match(parts[-1]):
+                        found.append((str(rel), member))
+                        break
+        except (zipfile.BadZipFile, OSError, EOFError):
+            continue
+    return found
 
 
 def _is_junk(name: str) -> bool:
@@ -524,6 +573,25 @@ class _Run:
     def check_present(self, readmes: Any) -> None:
         check, title = "readme_present", "README at the top of the package"
         if len(readmes) == 0:
+            nested = _nested_zip_readmes(self.package, self.package.files())
+            if nested:
+                arch, member = nested[0]
+                self.add(
+                    check,
+                    "readme-missing",
+                    f"The package has no top-level README, though a README ({member}) is inside "
+                    f"the nested archive {arch}. Unpack the archive and put a README (README.txt "
+                    "or README.md) at the top of the package so it can be checked directly.",
+                    arch,
+                    "file",
+                )
+                self.item(
+                    check,
+                    title,
+                    self.status(check),
+                    f"No README at the top; found {member} inside nested archive {arch}.",
+                )
+                return
             self.add(
                 check,
                 "readme-missing",
@@ -905,7 +973,7 @@ class _Run:
             key = (spec_index, parent)
             if key not in folder_hits:
                 folder_hits[key] = any(
-                    p.search(part) for part in parent.split("/") if part for p in spec.folders
+                    _match_any(spec.folders, part) for part in parent.split("/") if part
                 )
             return folder_hits[key]
 
@@ -928,8 +996,8 @@ class _Run:
                 and (
                     exts[k] in spec.exts
                     or roles[k] in spec.doc_roles
-                    or any(p.search(names[k]) for p in spec.names)
-                    or any(p.search(rel) for p in spec.paths)
+                    or _match_any(spec.names, names[k])
+                    or _match_any(spec.paths, rel)
                     or (spec.folders and in_folder(index, spec, rel))
                 )
             }
