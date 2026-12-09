@@ -147,22 +147,32 @@ of which only the last 64 KiB are kept. `engine_build.isolated` is `true` for a 
 users.
 
 A run user's processes are ended all at once: pytacheck sends SIGKILL with `kill(-1)` as the
-run user (`/bin/sh -c 'kill -s KILL -- -1'`, started through `setpriv` as root, so that it
-holds none of the server's open files once it is the run user; without `setpriv`, Python
-drops to the run user in the child), which reaches every process of that user in one step, so
-a process that forks and exits in a loop cannot slip between a look at `/proc` and a kill. Only then does `/proc` show whether they have ended. That helper runs as the run user,
-so a process of the run user can stop it (one that stops every process of its user in a loop):
-when the helper has not ended within 5 seconds, pytacheck ends the run user's processes from
-root, pass after pass: each pass stops every process of the run user it finds (and those a
-second look finds, started meanwhile), then kills each of them. A stopped process cannot start
-another one until it is resumed, and a killed one cannot be resumed, so processes that resume
-each other are gone after one pass; one started meanwhile is found by the next pass. After a
-second of this the helper is tried again, as a process that keeps changing its pid is ended
-only by the helper. Ending a user's processes one pid at a time remains a race that the run
-user's own processes take part in; a cgroup or a PID namespace per run, which ends all of its
-processes at once, is the stronger bound, and a wrapper can add one. A run starts only once its
-run user has no process left; a run user a process of which could not be ended (one stuck in the kernel) is
-taken last, and a run on it is answered 503 `engine_busy` until it has none.
+run user (`/bin/sh -c 'kill -s KILL -- -1; exit $((10 + $?))'`, started through `setpriv` as
+root, so that it holds none of the server's open files once it is the run user; without
+`setpriv`, Python drops to the run user in the child), which reaches every process of that
+user in one step, so a process that forks and exits in a loop cannot slip between a look at
+`/proc` and a kill. Only then does `/proc` show whether they have ended. The helper's exit
+status says that `kill` ran (10, or 11 when there was nothing to signal); any other status,
+such as that of a `setpriv` that refuses `--reuid`, `--regid` or `--clear-groups`, is a helper
+that failed, and is logged. That helper runs as the run user, so a process of the run user can
+stop it (one that stops every process of its user in a loop): when the helper has not ended
+within 5 seconds, or failed, pytacheck ends the run user's processes from root, pass after pass:
+each pass stops every process of the run user it finds (and those a second look finds, started
+meanwhile), then kills each of them. A stopped process cannot start another one until it is
+resumed, and a killed one cannot be resumed, so processes that resume each other are gone after
+one pass; one started meanwhile is found by the next pass. After a second of this the helper is
+tried again, as a process that keeps changing its pid is ended only by the helper. A look at
+`/proc` that finds no process of the run user does not show that it has none, as such a process
+is missed by every look: the run user counts as having no process left only when a look finds
+none right after a helper that got through. So a process that both keeps changing its pid and
+stops the helper keeps its run user from being used for as long as it runs (each sweep fails
+after 10 seconds), rather than being there when the next run starts. Ending a user's processes
+one pid at a time remains a race that the run user's own processes take part in; a cgroup or a
+PID namespace per run, which ends all of its processes at once, is the stronger bound, and a
+wrapper can add one. A run starts only once its run user has no process left; a run user a
+process of which could not be ended (one stuck in the kernel, or one that keeps changing its pid
+and stops the helper) is taken last, and a run on it is answered 503 `engine_busy` until it has
+none.
 
 A run user belongs to one process at a time, by its lock: an `flock` on
 `run-user-<uid>.lock` in `METACHECK_R_RUN_DIR`. A server takes the lock of each run user

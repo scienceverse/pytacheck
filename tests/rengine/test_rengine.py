@@ -718,9 +718,11 @@ def test_kill_all_is_never_sent_as_this_process_s_own_user_even_as_root(
     monkeypatch.setattr(os, "getuid", lambda: 4242)  # root by its effective uid only
     ran: list[object] = []
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: ran.append(a))
+    monkeypatch.setattr(os, "kill", lambda pid, sig: ran.append((pid, sig)))
     user = rengine._RunUser("svr", 4242, 4242)
     assert rengine._kill_all_of(user) is False
-    assert rengine._stop_then_kill(user, time.monotonic() + 1) is False
+    rengine._stop_then_kill(user, time.monotonic() + 1)
+    assert rengine._end_user(user, within=1) is False
     assert ran == []
 
 
@@ -774,6 +776,19 @@ def _fake_processes(
     return sent
 
 
+def _helper_stopped(times: int) -> tuple[Callable[..., bool], list[float]]:
+    """A helper (:func:`rengine._kill_all_of`) that a process of the user stops *times* times
+    (it does not end in time), then ends having sent kill(-1), which here reaches nothing: what
+    it would have reached was ended from here; and the timeouts it was given."""
+    tries: list[float] = []
+
+    def helper(user: rengine._RunUser, timeout: float = 0) -> bool:
+        tries.append(timeout)
+        return len(tries) > times
+
+    return helper, tries
+
+
 def _stopped_before_killed(sent: list[str]) -> None:
     for line in sent:
         if line.startswith("KILL"):
@@ -796,11 +811,13 @@ def test_a_stopped_helper_hands_over_to_stopping_and_killing_from_here(
             table[12] = "R"
 
     sent = _fake_processes(monkeypatch, table, fork_under_way)
-    monkeypatch.setattr(rengine, "_kill_all_of", lambda user, timeout=0: False)
+    helper, tries = _helper_stopped(1)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5)
     assert table == {}
     assert sorted(s for s in sent if s.startswith("KILL")) == ["KILL 11", "KILL 12", "KILL 13"]
     _stopped_before_killed(sent)
+    assert len(tries) == 2  # the user counts as free only once the helper got through
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
@@ -819,12 +836,36 @@ def test_processes_that_resume_each_other_are_ended_from_here(
                     table[other] = "R"
 
     sent = _fake_processes(monkeypatch, table, resume_each_other)
-    monkeypatch.setattr(rengine, "_kill_all_of", lambda user, timeout=0: False)
+    helper, tries = _helper_stopped(1)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
     start = time.monotonic()
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=3)
     assert table == {} and time.monotonic() - start < 2
     assert sorted(s for s in sent if s.startswith("KILL")) == ["KILL 21", "KILL 22", "KILL 23"]
     _stopped_before_killed(sent)
+    assert len(tries) == 2
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+def test_a_user_whose_helper_is_always_stopped_never_counts_as_free(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A process that keeps changing its pid is missed by every look at /proc, and when it also
+    stops the helper, stopping and killing from here finds nothing: the user still has it, so
+    it never counts as free (the next stranger's run would start beside it); only a helper that
+    got through, and reached every process of the user at once, can show that none is left."""
+    sent = _fake_processes(monkeypatch, {})  # every look finds nothing
+    helper, tries = _helper_stopped(sys.maxsize)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.01)
+    start = time.monotonic()
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=0.5) is False
+    assert time.monotonic() - start >= 0.5
+    assert len(tries) > 1 and sent == []  # the helper was tried again; nothing was found
+    helper, tries = _helper_stopped(3)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5) is True
+    assert len(tries) == 4  # free once the helper got through, and not before
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
@@ -878,7 +919,7 @@ def test_stopping_and_killing_from_here_signals_only_a_process_whose_start_it_re
     monkeypatch.setattr(rengine, "_stat_fields", lambda pid: None)
     monkeypatch.setattr(os, "kill", lambda pid, sig: sent.append(f"{sig} {pid}"))
     monkeypatch.setattr(rengine, "_may_end", lambda user: True)
-    assert rengine._stop_then_kill(rengine._RunUser("svr", 4242, 4242), time.monotonic() + 1)
+    rengine._stop_then_kill(rengine._RunUser("svr", 4242, 4242), time.monotonic() + 1)
     assert sent == []
 
 
@@ -897,7 +938,7 @@ def test_the_helper_drops_to_the_run_user_only_once_it_runs(
 
     def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
         ran.append((command, kwargs))
-        return subprocess.CompletedProcess(command, 0)
+        return subprocess.CompletedProcess(command, 10)
 
     monkeypatch.setattr(rengine, "_may_end", lambda user: True)
     monkeypatch.setattr(shutil, "which", lambda name, path=None: setpriv)
@@ -913,12 +954,69 @@ def test_the_helper_drops_to_the_run_user_only_once_it_runs(
             "--",
             "/bin/sh",
             "-c",
-            "kill -s KILL -- -1",
+            "kill -s KILL -- -1; exit $((10 + $?))",
         ]
         assert not {"user", "group", "extra_groups"} & set(kwargs)
     else:
-        assert command == ["/bin/sh", "-c", "kill -s KILL -- -1"]
+        assert command == ["/bin/sh", "-c", "kill -s KILL -- -1; exit $((10 + $?))"]
         assert (kwargs["user"], kwargs["group"], kwargs["extra_groups"]) == (4242, 4243, [])
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+@pytest.mark.parametrize(
+    ("status", "ran"),
+    [
+        (10, True),
+        (11, True),
+        (0, False),
+        (1, False),
+        (2, False),
+        (12, False),
+        (127, False),
+        (-9, False),
+    ],
+)
+def test_only_a_helper_that_says_kill_ran_has_signalled_the_run_user(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, status: int, ran: bool
+) -> None:
+    """kill finding nothing to signal exits 1, and so does a setpriv that refuses an option
+    before it runs anything: the helper exits with 10 plus kill's status, so only 10 and 11 say
+    that kill ran; any other status is a helper that failed."""
+    import shutil
+    import subprocess
+
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    monkeypatch.setattr(shutil, "which", lambda name, path=None: "/usr/bin/setpriv")
+    monkeypatch.setattr(
+        subprocess, "run", lambda command, **kw: subprocess.CompletedProcess(command, status)
+    )
+    with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+        assert rengine._kill_all_of(rengine._RunUser("svr", 4242, 4242), timeout=1) is ran
+    failed = f"the helper /usr/bin/setpriv exited with status {status} before kill ran"
+    assert (failed in caplog.text) is not ran
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+@pytest.mark.parametrize("seen", [True, False], ids=["a process a look finds", "none found"])
+def test_a_helper_that_fails_before_kill_runs_hands_over_to_stopping_and_killing_from_here(
+    monkeypatch: pytest.MonkeyPatch, seen: bool
+) -> None:
+    """A setpriv that refuses its options exits 1 before kill runs: the processes of the user
+    are then stopped and killed from here, and the user never counts as free, also when no look
+    finds a process (one that keeps changing its pid is missed by every look)."""
+    import shutil
+    import subprocess
+
+    table = {51: "S"} if seen else {}
+    sent = _fake_processes(monkeypatch, table)
+    monkeypatch.setattr(shutil, "which", lambda name, path=None: "/usr/bin/setpriv")
+    monkeypatch.setattr(
+        subprocess, "run", lambda command, **kw: subprocess.CompletedProcess(command, 1)
+    )
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.01)
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=0.3) is False
+    assert table == {}
+    assert sent == (["STOP 51", "KILL 51"] if seen else [])
 
 
 def test_a_helper_that_cannot_be_started_hands_over_to_stopping_and_killing_from_here(

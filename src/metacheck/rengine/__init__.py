@@ -1162,7 +1162,10 @@ def _end(proc: subprocess.Popen[bytes]) -> None:
 # fork under way when the signal comes fails, so none of them can start another process.
 # Only then does /proc show whether they have ended. That helper runs as the run user, so a
 # process of the user can stop it: they are then stopped and killed from here, pass after
-# pass (_stop_then_kill), and the helper is tried again.
+# pass (_stop_then_kill), and the helper is tried again. A look at /proc that finds none of
+# them proves nothing by itself (a process that keeps changing its pid is missed by every
+# look), so the run user counts as having no process left only right after a helper that
+# signalled them all at once has ended.
 
 
 def _pids() -> list[int]:
@@ -1284,8 +1287,12 @@ def _ended(pid: int, start: str | None) -> bool:
     return _gone(fields) or (fields is not None and start is not None and fields[19] != start)
 
 
-#: what ends every process of a run user at once: POSIX sh's kill, as the run user
-_KILL_ALL = ("/bin/sh", "-c", "kill -s KILL -- -1")
+#: what ends every process of a run user at once: POSIX sh's kill, as the run user; it exits
+#: with 10 once kill(-1) was sent, 11 when there was nothing to signal, so that any other
+#: status (setpriv or the shell failing before kill ran) is never read as kill's own
+_KILL_ALL = ("/bin/sh", "-c", "kill -s KILL -- -1; exit $((10 + $?))")
+#: the helper's exit statuses that mean kill(-1) ran: it signalled, or found nothing to signal
+_KILL_ALL_RAN = (10, 11)
 
 
 def _may_end(user: _RunUser) -> bool:
@@ -1309,10 +1316,12 @@ def _kill_all_command(user: _RunUser) -> tuple[list[str], dict[str, Any]]:
 
 
 def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
-    """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); False
-    when it could not be sent (see :func:`_may_end`), or the helper that sends it did not end
-    within *timeout* seconds: a process of the user can stop the helper (it runs as the user),
-    and :func:`_stop_then_kill` is then what ends them."""
+    """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); True only
+    when the helper that sends it ended and says that kill ran (:data:`_KILL_ALL_RAN`). False
+    when it could not be sent (see :func:`_may_end`), the helper could not start, failed
+    before kill ran (a ``setpriv`` that refused its options), or did not end within *timeout*
+    seconds: a process of the user can stop the helper (it runs as the user), and
+    :func:`_stop_then_kill` is then what ends them."""
     if not _may_end(user):
         return False
     box: dict[str, Any] = {}
@@ -1344,23 +1353,38 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
         why = box.get("error") or "it did not end in time"
         LOG.error("Cannot signal the processes of the run user %s at once: %s", user.name, why)
         return False
-    return bool(box["done"].returncode in (0, 1))  # 1: there was nothing to signal
+    status = box["done"].returncode
+    if status not in _KILL_ALL_RAN:
+        LOG.error(
+            "Cannot signal the processes of the run user %s at once: the helper %s exited "
+            "with status %s before kill ran",
+            user.name,
+            command[0],
+            status,
+        )
+        return False
+    return True
 
 
-def _stop_then_kill(user: _RunUser, deadline: float) -> bool:
-    """End every process of *user* from here, as root, pass after pass: each pass sends SIGSTOP
-    to every process of the user it finds (and to those a second look finds, started
-    meanwhile), then SIGKILL to each of them. True once none is left, False if one is left at
-    *deadline*. What ends them when the helper of :func:`_kill_all_of` could not (a process of
+def _stop_then_kill(user: _RunUser, deadline: float) -> None:
+    """Stop and kill the processes of *user* from here, as root, pass after pass, until the
+    looks find none or *deadline* has passed: each pass sends SIGSTOP to every process of the
+    user it finds (and to those a second look finds, started meanwhile), then SIGKILL to each
+    of them. What ends them when the helper of :func:`_kill_all_of` could not (a process of
     the user that stops every other one stops the helper too).
 
     A stopped process cannot start another one until it is resumed, and a killed one cannot be
     resumed: processes that resume each other are gone after one pass, whatever order they are
     stopped in, and one started meanwhile is found by the next pass. Only a process whose start
     time was read is signalled, so a pid that a newer process has taken is left alone.
+
+    It gives no verdict: a look that finds nothing does not show that none is left, as a
+    process that keeps changing its pid (forks and exits in a loop) is missed by every look.
+    Only the helper's ``kill(-1)``, which reaches every process of the user at once, does
+    (:func:`_end_user`).
     """
     if not _may_end(user):
-        return False
+        return
     while True:
         found: dict[int, str] = {}
         for _look in range(2):  # the second look finds what started before the first was stopped
@@ -1371,11 +1395,11 @@ def _stop_then_kill(user: _RunUser, deadline: float) -> bool:
                 found[pid] = fields[19]
                 _kill(pid, fields[19], signal.SIGSTOP)
         if not found and not _of_user(user.uid):
-            return True
+            return
         for pid, start in found.items():
             _kill(pid, start)
         if time.monotonic() >= deadline:
-            return not _of_user(user.uid)
+            return
         time.sleep(0.01)
 
 
@@ -1385,7 +1409,13 @@ def _end_user(user: _RunUser, within: float = _SWEEP_SECONDS) -> bool:
     /proc then only shows whether they have ended. When that cannot be done (a process of the
     user stopped the helper), they are stopped and killed from here (:func:`_stop_then_kill`)
     for a moment, and then the helper is tried again (a process that keeps changing its pid
-    is ended only by the helper), until none is left or *within* has passed."""
+    is ended only by the helper), until none is left or *within* has passed.
+
+    True only when a look at /proc finds none of them right after a helper that signalled them
+    all at once has ended: never after stopping and killing from here alone, however empty the
+    look, as a process that keeps changing its pid is missed by every look. A process that both
+    keeps changing its pid and stops the helper therefore keeps the user from counting as free
+    (False) for as long as it runs."""
     deadline = time.monotonic() + within
     helper = _HELPER_SECONDS
     while True:
@@ -1395,7 +1425,9 @@ def _end_user(user: _RunUser, within: float = _SWEEP_SECONDS) -> bool:
                 return False
             helper = _HELPER_RETRY_SECONDS
             _stop_then_kill(user, min(deadline, time.monotonic() + _FALLBACK_SECONDS))
-        if not _of_user(user.uid):
+        elif not _of_user(user.uid):
+            # kill(-1) reached every process of the user at once, so none could start another:
+            # a look that finds none now shows that they have ended
             return True
         if time.monotonic() >= deadline:
             return False
