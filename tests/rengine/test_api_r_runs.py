@@ -48,8 +48,14 @@ def _gone(pidfile: Path) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return True
-    stat = Path(f"/proc/{pid}/stat")
-    return stat.exists() and stat.read_text().rsplit(")", 1)[1].split()[0] == "Z"
+    # a zombie or dying process (Z/X/x) is gone too (not our child, so not reaped here), and a
+    # /proc/<pid>/stat that vanished after kill(0) is one the kernel has finished reaping
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+    except FileNotFoundError:
+        return True
+    fields = stat.rsplit(")", 1)[-1].split()
+    return not fields or fields[0] in ("Z", "X", "x")
 
 
 def _wait_for(path: Path, text: str = "", seconds: float = 20) -> None:
@@ -550,3 +556,107 @@ def test_two_names_of_one_uid_are_one_run_user(
     monkeypatch.setenv("METACHECK_API_MAX_R_RUNS", "2")
     with pytest.raises(ApiConfigError, match="names 2 run users, which are 1 user"):
         create_app()
+
+
+def test_a_cancelled_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The request's task cancelled while R runs in a worker thread (which cannot be cancelled):
+    R is stopped, and no other R run starts before it has ended."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_R_MODE", "slow")
+    monkeypatch.setenv("FAKE_R_SLEEP", "2")
+    monkeypatch.setenv("FAKE_R_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "60")
+    app = create_app()
+    active, peak, lock = 0, 0, threading.Lock()
+    real_run = rengine.run
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            return real_run(*args, **kwargs)
+        finally:
+            time.sleep(0.5)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(rengine, "run", counted)
+
+    def check() -> Any:
+        scope, body = _asgi_check()
+
+        async def send(_message: dict[str, Any]) -> None:
+            pass
+
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        first = asyncio.ensure_future(check())
+        while not (log.exists() and "start" in log.read_text()):
+            await asyncio.sleep(0.05)
+        first.cancel()  # the request's task, while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+        await asyncio.gather(check(), check())  # a slot given back twice would let these overlap
+
+    asyncio.run(asyncio.wait_for(main(), 120))
+    assert peak == 1  # no R run started beside another
+    # the first run was stopped (it never ended by itself)
+    assert log.read_text().split() == ["start"] + ["start", "end"] * 3
+
+
+def test_a_request_cancelled_as_it_takes_a_slot_gives_the_slot_back() -> None:
+    from metacheck.api import app as app_module
+
+    async def main() -> None:
+        sem = asyncio.Semaphore(1)
+        await sem.acquire()  # taken: the request waits
+        real_wait = asyncio.wait
+
+        async def freed_then_cancelled(*_args: Any, **_kwargs: Any) -> Any:
+            sem.release()  # the slot comes free, the waiting request takes it ...
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            raise asyncio.CancelledError  # ... and is cancelled at that moment
+
+        asyncio.wait = freed_then_cancelled  # type: ignore[assignment]
+        try:
+            with pytest.raises(asyncio.CancelledError):
+                await app_module._acquire(sem, 5.0, asyncio.Event())
+        finally:
+            asyncio.wait = real_wait
+        assert not sem.locked()  # the slot it took was given back
+
+    asyncio.run(main())
+
+
+def test_a_request_cancelled_while_it_waits_leaves_no_claim_on_the_slot() -> None:
+    from metacheck.api import app as app_module
+
+    async def main() -> None:
+        sem = asyncio.Semaphore(1)
+        await sem.acquire()
+        real_wait = asyncio.wait
+
+        async def cancelled(*_args: Any, **_kwargs: Any) -> Any:
+            raise asyncio.CancelledError
+
+        asyncio.wait = cancelled  # type: ignore[assignment]
+        try:
+            with pytest.raises(asyncio.CancelledError):
+                await app_module._acquire(sem, 5.0, asyncio.Event())
+        finally:
+            asyncio.wait = real_wait
+        sem.release()
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        assert not sem.locked()  # no acquire left behind took it
+
+    asyncio.run(main())

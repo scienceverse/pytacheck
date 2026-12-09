@@ -1020,8 +1020,20 @@ def create_app() -> FastAPI:
                     f"The R engine is busy: no R run could start within {r_wait:g} seconds.",
                     "engine_busy",
                 )
+            running = asyncio.ensure_future(run_in_threadpool(context.run, work))
             try:
-                return await run_in_threadpool(context.run, work)
+                return await asyncio.shield(running)
+            except asyncio.CancelledError:
+                # this request was cancelled while R runs in a worker thread, which cannot be:
+                # stop R, and keep the R slot until the thread has ended, so that no other R
+                # run starts beside it
+                stop.set()
+                while not running.done():
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await asyncio.wait({running})
+                if not running.cancelled():
+                    running.exception()  # seen: the request is gone, nothing answers it
+                raise
             finally:
                 r_slot.release()
         finally:
@@ -1227,6 +1239,7 @@ def create_app() -> FastAPI:
                         chain=parse_bool(mp.get("chain"), default=False),
                         timeout=r_timeout,
                         stop=None if stop is None else stop.is_set,
+                        wait=r_wait,  # for a run user, as for the R slot
                     )
                 except rengine.REngineError as exc:
                     raise _r_failure(exc, r_timeout) from exc

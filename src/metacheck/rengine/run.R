@@ -10,11 +10,14 @@
 #   chain = FALSE   module_run() for each module on its own, a failed module the "fail"
 #                   output of metacheck's plumber POST /check
 #   info = TRUE     no paper: only the versions and the modules this installation has
+#   run_user        the run user R must run as (on an isolated server): R refuses to run as
+#                   any other user, before it reads the paper
 #
 # The result is canonical.R's encoding (next to this file) of a list: metacheck_version,
 # metacheck_commit (the commit metacheck was installed from, its DESCRIPTION's RemoteSha, or
-# ""), r_version, modules (info) or outputs (the module outputs, by name), tables (below), and
-# error (a message, when the paper could not be read or the run failed as a whole).
+# ""), r_version, effective_user (the user R runs as), modules (info) or outputs (the module
+# outputs, by name), tables (below), and error (a message, when the paper could not be read or
+# the run failed as a whole).
 #
 # scroll_table() is replaced while the modules run: instead of an R chunk holding the
 # deparsed table (which only Quarto with R could render), it keeps the table and returns
@@ -25,11 +28,19 @@ local({
   if (length(args) != 2) stop("usage: Rscript run.R <request.json> <result.json>")
   request <- jsonlite::fromJSON(args[[1]], simplifyVector = TRUE,
                                 simplifyDataFrame = FALSE, simplifyMatrix = FALSE)
+  # an isolated run runs as its run user or not at all: an Rscript wrapper that does not drop
+  # to it would read the paper with the server's rights
+  running_as <- Sys.info()[["effective_user"]]
+  if (!is.null(request$run_user) && !identical(running_as, request$run_user)) {
+    message("R runs as ", running_as, ", not as the run user ", request$run_user,
+            ": the Rscript wrapper must drop to it")
+    quit(save = "no", status = 3)
+  }
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[[1]])))
   source(file.path(here, "canonical.R"), local = TRUE)
 
   `%||%` <- function(x, y) if (is.null(x)) y else x
-  result <- list()
+  result <- list(effective_user = running_as)
   write_result <- function() {
     json <- as.character(pc_to_json(pc_canonical(result)))
     con <- file(args[[2]], open = "wb")

@@ -93,8 +93,9 @@ LOG = get_logger("rengine")
 ENGINES = ("python", "r")
 #: seconds a version check may take (R and library(metacheck) start in a few)
 INFO_TIMEOUT = 60.0
-#: the most bytes of R's result that are read back (a paper's result is a few hundred kB)
-RESULT_MAX_BYTES = 128 * 1024 * 1024
+#: the most bytes of R's result that are read back (a paper's result is a few hundred kB; the
+#: result is parsed in this process, as root on an isolated server, so the cap stays small)
+RESULT_MAX_BYTES = 16 * 1024 * 1024
 #: the last characters of R's error output kept in an error message
 _STDERR_TAIL = 2000
 #: the most bytes of R's error output kept while R runs (it is read from a pipe as R writes)
@@ -105,6 +106,8 @@ _RUN_PREFIX = "metacheck-r-"
 _SERVER_ONLY = ("API_KEY", "APP_TOKENS")
 #: seconds the processes of a run get to be gone once they are killed
 _SWEEP_SECONDS = 10.0
+#: seconds the helper that signals every process of a run user (as that user) may take
+_HELPER_SECONDS = 5.0
 #: the variables an isolated run's Rscript (a wrapper that clears them again) is given
 _PASSED = re.compile(r"(?:PATH|LANG|LANGUAGE|LC_[A-Z]+|TZ|R_[A-Za-z0-9_]+)\Z")
 _LINUX = sys.platform.startswith("linux")
@@ -133,6 +136,10 @@ class REngineStopped(REngineError):
 
 class REngineBusy(REngineError):
     """Every run user was busy for longer than the run could wait."""
+
+
+class _NotEnded(REngineError):
+    """A process an R run started could not be ended (its run user is held meanwhile)."""
 
 
 @dataclass(frozen=True)
@@ -261,10 +268,25 @@ def _check_run_dir(folder: Path) -> None:
     if info.st_uid != os.geteuid() or info.st_mode & 0o022:
         raise REngineUnavailable(f"{var} ({folder}) must belong to root and be writable only by it")
     for parent in (folder, *folder.parents):
-        if not os.stat(parent).st_mode & 0o001:
+        found = os.stat(parent)
+        if not found.st_mode & 0o001:
             raise REngineUnavailable(
                 f"The run users cannot reach {var} ({folder}): {parent} is not open to others"
             )
+        # no one else may rename or replace a folder on the way (a sticky folder, as /tmp,
+        # lets no one move what is not theirs)
+        if parent != folder and (
+            found.st_uid not in (0, os.geteuid())
+            or (found.st_mode & 0o022 and not found.st_mode & stat.S_ISVTX)
+        ):
+            raise REngineUnavailable(
+                f"{var} ({folder}) is inside {parent}, which another user may change: each "
+                "folder on the way must belong to root and be writable only by it"
+            )
+
+
+#: the uid and gid of the system's shared unprivileged user (nobody, nogroup)
+_NOBODY = 65534
 
 
 def _run_user(name: str) -> _RunUser:
@@ -279,6 +301,11 @@ def _run_user(name: str) -> _RunUser:
         raise REngineUnavailable(
             f"The run user {name!r} ({var}) must be an unprivileged user of its own, not in "
             "root's group: every process of it is ended before and after each run"
+        )
+    if name == "nobody" or _NOBODY in (entry.pw_uid, entry.pw_gid):
+        raise REngineUnavailable(
+            f"The run user {name!r} ({var}) is the system's shared user: every process of a run "
+            "user is ended before and after each run, so it must be a user of its own"
         )
     return _RunUser(name, entry.pw_uid, entry.pw_gid)
 
@@ -375,8 +402,8 @@ def info(
             return known
     try:
         answer = _call({"info": True}, exe=exe, timeout=INFO_TIMEOUT, wait=wait)
-    except (REngineBusy, REngineStopped):
-        raise  # says nothing about R
+    except (REngineBusy, REngineStopped, REngineTimeout, _NotEnded):
+        raise  # says nothing about R (or not for good): asked again next time
     except REngineError as exc:
         failed = exc if isinstance(exc, REngineUnavailable) else None
         if failed is None:
@@ -655,6 +682,11 @@ def _call(
         parts = _parts(raw)
     except (orjson.JSONDecodeError, TypeError, ValueError, AttributeError) as exc:
         raise REngineError("R's result could not be read") from exc
+    if user is not None and str(decode(parts.get("effective_user")) or "") != user.name:
+        # run.R refuses to run as another user; a result that says otherwise is not R's
+        raise REngineUnavailable(
+            f"R did not run as the run user {user.name!r}: the Rscript wrapper must drop to it"
+        )
     if "error" in parts:
         raise REngineError(str(decode(parts["error"])))
     if not decoded:
@@ -674,6 +706,8 @@ def _run_in(
 ) -> bytes:
     """Fill *folder*, hand it over, run R in it, end everything R started; R's result."""
     ask = dict(request)
+    if user is not None:
+        ask["run_user"] = user.name  # run.R runs as this user, or not at all
     if paper is not None:
         source = Path(paper).resolve()
         # in a folder of its own: the copy keeps the paper's name (R takes a paper's id from
@@ -733,7 +767,7 @@ def _run_in(
         with _ACTIVE_LOCK:
             _ACTIVE.discard(token)
     if not ended:
-        raise REngineError("A process the R run started could not be ended")
+        raise _NotEnded("A process the R run started could not be ended")
     owner = user.uid if user is not None else (os.geteuid() if hasattr(os, "geteuid") else None)
     data = folder.read("result.json", owner=owner, limit=RESULT_MAX_BYTES)
     if data is None:
@@ -889,14 +923,15 @@ def _of_user(uid: int) -> list[int]:
     return found
 
 
-def _kill(pid: int, start: str | None = None) -> None:
-    """SIGKILL *pid* (only if it still started at *start*, when given: not a reused pid)."""
+def _kill(pid: int, start: str | None = None, sig: int = signal.SIGKILL) -> None:
+    """Send *sig* (SIGKILL) to *pid* (only if it still started at *start*, when given: not a
+    reused pid)."""
     if start is not None:
         fields = _stat_fields(pid)
         if fields is None or fields[19] != start:
             return
     with contextlib.suppress(OSError):
-        os.kill(pid, signal.SIGKILL)
+        os.kill(pid, sig)
 
 
 def _sweep(
@@ -939,41 +974,89 @@ def _ended(pid: int, start: str | None) -> bool:
 _KILL_ALL = ("/bin/sh", "-c", "kill -s KILL -- -1")
 
 
-def _kill_all_of(user: _RunUser) -> bool:
-    """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); False
-    when it could not be sent. Only as root, and never as root or this process's own user:
-    there, ``kill(-1)`` would end every process of the machine or of this server."""
+def _may_end(user: _RunUser) -> bool:
+    """Whether this process may end every process of *user*: only as root on Linux, and never
+    for root or this process's own user (that would end every process of the machine, or of
+    this server)."""
     me = (os.getuid(), os.geteuid()) if hasattr(os, "geteuid") else (None, None)
-    if not _LINUX or me[1] != 0 or user.uid == 0 or user.uid in me:
+    return _LINUX and me[1] == 0 and user.uid != 0 and user.uid not in me
+
+
+def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
+    """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); False
+    when it could not be sent (see :func:`_may_end`), or the helper that sends it did not end
+    within *timeout* seconds: a process of the user can stop the helper (it runs as the user),
+    and :func:`_stop_then_kill` is then what ends them."""
+    if not _may_end(user):
         return False
-    try:
-        done = subprocess.run(  # noqa: S603 - a fixed command, as the run user
-            _KILL_ALL,
-            user=user.uid,
-            group=user.gid,
-            extra_groups=[],
-            env={"PATH": "/usr/bin:/bin"},
-            cwd="/",
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=10,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError) as exc:
-        LOG.error("Cannot signal the processes of the run user %s: %s", user.name, exc)
+    box: dict[str, Any] = {}
+
+    def send() -> None:
+        try:
+            box["done"] = subprocess.run(  # noqa: S603 - a fixed command, as the run user
+                _KILL_ALL,
+                user=user.uid,
+                group=user.gid,
+                extra_groups=[],
+                env={"PATH": "/usr/bin:/bin"},
+                cwd="/",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=timeout,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            box["error"] = exc
+
+    helper = threading.Thread(target=send, name="rengine-kill-all", daemon=True)
+    helper.start()
+    # the timeout of subprocess.run counts only once the helper has started its command, and a
+    # helper stopped before that (it is the run user by then) would hold this thread: it is not
+    # waited for beyond the timeout (ending the user's processes ends it, and the thread)
+    helper.join(timeout + 1.0)
+    if helper.is_alive() or "error" in box:
+        why = box.get("error") or "it did not end in time"
+        LOG.error("Cannot signal the processes of the run user %s at once: %s", user.name, why)
         return False
-    return done.returncode in (0, 1)  # 1: there was nothing to signal
+    return bool(box["done"].returncode in (0, 1))  # 1: there was nothing to signal
+
+
+def _stop_then_kill(user: _RunUser, deadline: float) -> bool:
+    """End every process of *user* from here, as root: SIGSTOP each one found until a look
+    finds none of them still running (a stopped process cannot start, stop or resume another),
+    then SIGKILL them all; True once none is left, False if one is left at *deadline*. What ends
+    them when the helper of :func:`_kill_all_of` could not (a process of the user that stops
+    every other one stops the helper too)."""
+    if not _may_end(user):
+        return False
+    while True:
+        found = [(pid, _stat_fields(pid)) for pid in _of_user(user.uid)]
+        if not found:
+            return True
+        for pid, fields in found:
+            _kill(pid, None if fields is None else fields[19], signal.SIGSTOP)
+        still = [(pid, _stat_fields(pid)) for pid in _of_user(user.uid)]
+        if all(fields is not None and fields[0] in ("T", "t") for _, fields in still):
+            for pid, fields in still:
+                _kill(pid, None if fields is None else fields[19])
+        if time.monotonic() >= deadline:
+            return not _of_user(user.uid)
+        time.sleep(0.01)
 
 
 def _end_user(user: _RunUser, within: float = _SWEEP_SECONDS) -> bool:
     """End every process of *user*; False if one outlived *within* seconds, or they could not
     be signalled. They are signalled all at once first, so none can start another process, and
-    /proc then only shows whether they have ended."""
+    /proc then only shows whether they have ended; when that cannot be done (the helper was
+    stopped), they are stopped and killed from here (:func:`_stop_then_kill`)."""
     deadline = time.monotonic() + within
     while True:
-        if not _kill_all_of(user):
-            return False
+        left = deadline - time.monotonic()
+        if not _kill_all_of(user, max(0.5, min(_HELPER_SECONDS, left))):
+            if not _may_end(user):
+                return False
+            _stop_then_kill(user, deadline)
         if not _of_user(user.uid):
             return True
         if time.monotonic() >= deadline:
@@ -1033,7 +1116,7 @@ def stopping() -> bool:
 
 
 def sweep_run_users() -> int:
-    """End every process of the run users; the number of processes found.
+    """End every process of the run users; the number of processes ended.
 
     For a server starting or stopping: a run of a server that was killed outlives it, and a
     run user belongs to one server. Does nothing without isolation, or not as root.
@@ -1041,19 +1124,21 @@ def sweep_run_users() -> int:
     iso = isolation()
     if not (iso.on and _LINUX and _is_root()):
         return 0
-    found = 0
+    ended = 0
     for name in iso.users:
         try:
             user = _run_user(name)
         except REngineUnavailable:
             continue
-        found += len(_of_user(user.uid))
+        before = set(_of_user(user.uid))
         if _end_user(user):
             _hold(name, False)
+            ended += len(before)
         else:
             _hold(name)
+            ended += len(before - set(_of_user(user.uid)))
             LOG.error("A process of the run user %s could not be ended", name)
-    return found
+    return ended
 
 
 def remove_left_runs() -> int:
