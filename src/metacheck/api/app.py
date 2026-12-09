@@ -555,6 +555,9 @@ R_INFO_SLOT_WAIT = 10.0
 PACKAGE_R_SLOT_WAIT = 60.0
 PACKAGE_R_MIN_REMAINING = 60.0
 PACKAGE_R_MARGIN = 15.0
+#: package R runs: the least seconds a link's download gets when the deadline, less
+#: :data:`PACKAGE_R_MIN_REMAINING` held back for R, leaves less (R then may not start)
+PACKAGE_R_DOWNLOAD_FLOOR = 10.0
 
 
 async def _watch_request(request: Request, stop: threading.Event, gone: asyncio.Event) -> None:
@@ -816,13 +819,37 @@ def _package_r_slot_wait(
         return cap
     remaining = deadline_at - (time.monotonic() if now is None else now)
     if remaining < PACKAGE_R_MIN_REMAINING:
-        raise ApiError(
-            503,
-            f"The R engine is busy: only {max(0.0, remaining):.0f} seconds left of the deadline "
-            f"(at least {PACKAGE_R_MIN_REMAINING:g} needed).",
-            "engine_busy",
-        )
+        raise _too_little_left(remaining)
     return min(cap, max(0.0, remaining - PACKAGE_R_MIN_REMAINING))
+
+
+def _too_little_left(remaining: float) -> ApiError:
+    """503 ``engine_busy``: *remaining* seconds of the deadline are too few for an R run."""
+    return ApiError(
+        503,
+        f"The R engine is busy: only {max(0.0, remaining):.0f} seconds left of the deadline "
+        f"(at least {PACKAGE_R_MIN_REMAINING:g} needed).",
+        "engine_busy",
+    )
+
+
+def _package_r_download_timeout(
+    deadline_at: float | None, download_seconds: float, *, now: float | None = None
+) -> float:
+    """Seconds a package R run's link download may take.
+
+    The hosted limit (*download_seconds*), and never the time R needs: no more than the
+    deadline leaves once :data:`PACKAGE_R_MIN_REMAINING` seconds are held back for R, but at
+    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. Raises :class:`ApiError` (503 ``engine_busy``)
+    when *deadline_at* leaves less than :data:`PACKAGE_R_MIN_REMAINING` seconds.
+    """
+    if deadline_at is None:
+        return download_seconds
+    remaining = deadline_at - (time.monotonic() if now is None else now)
+    if remaining < PACKAGE_R_MIN_REMAINING:
+        raise _too_little_left(remaining)
+    left = max(PACKAGE_R_DOWNLOAD_FLOOR, remaining - PACKAGE_R_MIN_REMAINING)
+    return min(download_seconds, left)
 
 
 def _package_r_timeout(
@@ -1638,17 +1665,13 @@ def create_app() -> FastAPI:
                             else "the client went away"
                         )
                         return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                    dl_timeout = limits.download_seconds
-                    if deadline_at is not None:
-                        rem = deadline_at - time.monotonic()
-                        if rem < PACKAGE_R_MIN_REMAINING:
-                            return _error(
-                                503,
-                                f"The R engine is busy: only {max(0.0, rem):.0f} seconds left of "
-                                f"the deadline (at least {PACKAGE_R_MIN_REMAINING:g} needed).",
-                                "engine_busy",
-                            )
-                        dl_timeout = min(dl_timeout, rem)
+                    try:
+                        # the download leaves the deadline's last minute to R
+                        dl_timeout = _package_r_download_timeout(
+                            deadline_at, limits.download_seconds
+                        )
+                    except ApiError as exc:
+                        return _error(exc.status, exc.message, exc.code)
                     try:
                         downloaded = await run_in_threadpool(
                             fetch_archive,

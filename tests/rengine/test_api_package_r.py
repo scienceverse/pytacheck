@@ -30,6 +30,7 @@ from metacheck import http, rengine
 from metacheck._version import UPSTREAM, __version__
 from metacheck.api.app import (
     ApiError,
+    _package_r_download_timeout,
     _package_r_slot_wait,
     _package_r_timeout,
     create_app,
@@ -463,6 +464,63 @@ def test_deadline_eaten_by_link_download_returns_503_before_starting_r(
     assert r.status_code == 503, r.text
     assert r.json()["code"] == "engine_busy"
     assert not seen.exists()
+
+
+def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
+    now = 1000.0
+    assert _package_r_download_timeout(None, 300.0, now=now) == 300.0
+    # the hosted limit while the deadline leaves more than it and R's minute
+    assert _package_r_download_timeout(now + 690.0, 300.0, now=now) == 300.0
+    assert _package_r_download_timeout(now + 360.0, 300.0, now=now) == 300.0
+    # else what is left once R's minute is held back
+    assert _package_r_download_timeout(now + 150.0, 300.0, now=now) == 90.0
+    assert _package_r_download_timeout(now + 80.0, 300.0, now=now) == 20.0
+    # never less than the floor (R then refuses if the download took that long) ...
+    assert _package_r_download_timeout(now + 65.0, 300.0, now=now) == 10.0
+    assert _package_r_download_timeout(now + 60.0, 300.0, now=now) == 10.0
+    # ... nor more than the hosted limit
+    assert _package_r_download_timeout(now + 65.0, 5.0, now=now) == 5.0
+    with pytest.raises(ApiError) as exc:
+        _package_r_download_timeout(now + 59.9, 300.0, now=now)
+    assert exc.value.status == 503 and exc.value.code == "engine_busy"
+
+
+@pytest.mark.parametrize(
+    ("deadline", "low", "high"),
+    [(None, 300.0, 300.0), ("690", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
+    ids=["none", "690", "150", "62"],
+)
+def test_link_download_is_given_the_deadline_less_rs_minute(
+    r_env: Path,
+    hermetic_link: None,
+    monkeypatch: pytest.MonkeyPatch,
+    deadline: str | None,
+    low: float,
+    high: float,
+) -> None:
+    import metacheck.datapackage._remote as remote
+
+    timeouts: list[float] = []
+    real_fetch = remote.fetch_archive
+
+    def spy(*args: Any, **kwargs: Any) -> Path:
+        timeouts.append(kwargs["timeout"])
+        return real_fetch(*args, **kwargs)
+
+    monkeypatch.setattr(remote, "fetch_archive", spy)
+    data = {"link": "https://github.com/o/repo", "engine": "r"}
+    if deadline is not None:
+        data["deadline_seconds"] = deadline
+    client = TestClient(create_app())
+    with respx.mock(assert_all_called=False) as router:
+        router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
+        router.get(CODELOAD).respond(
+            200, content=zip_bytes(), headers={"content-type": "application/zip"}
+        )
+        r = client.post("/package/check", data=data)
+    assert r.status_code == 200, r.text
+    assert len(timeouts) == 1
+    assert low <= timeouts[0] <= high
 
 
 def test_deadline_bounds_r_timeout_to_remaining_minus_15(

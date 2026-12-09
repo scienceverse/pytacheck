@@ -172,8 +172,10 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
   `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
   (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops.
   Wait for the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower); when
-  `deadline_seconds` is given, download and slot-wait time count against it, less than 60
-  seconds remaining is answered with 503 `engine_busy` before R starts, and R's time limit is
+  `deadline_seconds` is given, download and slot-wait time count against it, a link's download
+  may take what is left less the 60 seconds kept for R (at least 10 seconds, at most the hosted
+  download limit), less than 60 seconds remaining is answered with 503 `engine_busy` before R
+  starts, and R's time limit is
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
 
