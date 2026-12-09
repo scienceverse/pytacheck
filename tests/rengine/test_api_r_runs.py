@@ -52,10 +52,11 @@ def _gone(pidfile: Path) -> bool:
     if not LINUX:
         return False  # it runs (a zombie is told apart through /proc only)
     # a zombie or dying process (Z/X/x) is gone too (not our child, so not reaped here), and a
-    # /proc/<pid>/stat that vanished after kill(0) is one the kernel has finished reaping
+    # /proc/<pid>/stat that vanished after kill(0), or between open() and read() (ESRCH), is
+    # one the kernel has finished reaping
     try:
         stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return True
     fields = stat.rsplit(")", 1)[-1].split()
     return not fields or fields[0] in ("Z", "X", "x")
