@@ -481,12 +481,17 @@ def _grobid_to_bibr12(
     # floats, notes and references, in document (TEI) order ----
     floats = xml_find_all(xml, "//figure")
     is_tab = [xml_attr(f, "type") == "table" for f in floats]
-    notes = xml_find_all(xml, "//note[@place='foot']")
+    note_xpath = (
+        "//text//note[@place='foot' or @place='end' or @place='margin' or "
+        "@type='footnote' or @type='endnote'] | "
+        "//teiHeader//note[@place='foot' or @place='headnote' or @type='footnote']"
+    )
+    notes = xml_find_all(xml, note_xpath)
     bibs = xml_find_all(xml, "//listBibl //biblStruct")
 
     # body: sentences as the older conversion makes them, without floats and notes
     body_xml = read_xml(as_character(xml))
-    for node in xml_find_all(body_xml, "//figure | //note[@place='foot']"):
+    for node in xml_find_all(body_xml, f"//figure | {note_xpath}"):
         _xml_remove(node)
     tt = _tei_text_table(body_xml)
     sec = _count_sections(tt["section_id"], tt["header"], tt["section_type"])
@@ -552,8 +557,14 @@ def _grobid_to_bibr12(
         if grepl(label_rx, c, ignore_case=True) or _tolower(c).startswith(_tolower(h)):
             continue
         caption[i] = f"{h} {c}"
+    from metacheck.io.read import _repair_links
+
     cap_idx = [i for i, c in enumerate(caption) if c is not None]
-    note_text = [_squish(xml_text(n)) for n in notes]
+    if cap_idx:
+        repaired_caps = _repair_links([caption[i] for i in cap_idx])
+        for i, val in zip(cap_idx, repaired_caps, strict=True):
+            caption[i] = val
+    note_text = _repair_links([_squish(xml_text(n)) for n in notes])
 
     # the text table, and the TEI markup of each row to find <ref>s in
     n_body = len(body["text"])

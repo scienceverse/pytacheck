@@ -16,6 +16,7 @@ References (R ``@references``):
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import numpy as np
@@ -123,6 +124,118 @@ def _funding_declared(paper: Any) -> pd.DataFrame:
     )
 
 
+_CREDIT_ACQ_RX = re.compile(r"\bfunding\s+acquisition\b", re.IGNORECASE)
+_REAL_FUND_RX = re.compile(
+    r"\b(?:grant|award|funded\s+by|supported\s+by|received\s+(?:no\s+)?funding|"
+    r"no\s+funding|not\s+funded|financial\s+support)\b",
+    re.IGNORECASE,
+)
+_NO_FUNDING_RX = re.compile(
+    r"\b(?:there\s+(?:is|was)\s+no\s+(?:specific\s+|external\s+|financial\s+)?"
+    r"(?:funding|financial\s+support|grant(?:s|\s+support)?)"
+    r"|no\s+(?:specific\s+|external\s+|financial\s+|direct\s+)?"
+    r"(?:funding|financial\s+support|grant(?:s|\s+support)?)\s+"
+    r"(?:was\s+|were\s+)?(?:received|obtained|provided|involved|available|applicable|"
+    r"to\s+declare|declared|used|for\s+this)"
+    r"|(?:study|research|work|project|paper|article|manuscript|authors?)\s+"
+    r"(?:was|were|is|are)?\s*(?:not\s+(?:financially\s+)?funded|"
+    r"(?:received?|had)\s+no\s+(?:specific\s+|external\s+|financial\s+)?"
+    r"(?:funding|financial\s+support|grant))"
+    r"|(?:authors?|we)\s+(?:state|declare|report|confirm)\s+(?:that\s+)?"
+    r"no\s+(?:specific\s+|external\s+|financial\s+)?funding"
+    r"|unfunded\s+(?:study|research|work))\b",
+    re.IGNORECASE,
+)
+_FUND_HEAD_RX = re.compile(
+    r"^(?:funding|fundingsources?|fundingstatement|fundinginformation|"
+    r"fundingacknowledgments?|fundingacknowledgements?|"
+    r"fundingand(?:conflicts?ofinterest|competinginterests?|acknowledgments?|"
+    r"acknowledgements?|disclosures?)|"
+    r"(?:conflicts?ofinterest|competinginterests?|acknowledgments?|"
+    r"acknowledgements?)andfunding|"
+    r"financialsupport|financialdisclosures?|grants?support|sources?offunding|"
+    r"roleofthefunder)$"
+)
+
+
+def _is_credit_only(text: Any) -> bool:
+    if not isinstance(text, str):
+        return False
+    return bool(_CREDIT_ACQ_RX.search(text)) and not bool(_REAL_FUND_RX.search(text))
+
+
+def _no_funding_statements(sentences: pd.DataFrame) -> pd.DataFrame:
+    if len(sentences) == 0:
+        return pd.DataFrame(
+            {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+        )
+    keep = [isinstance(t, str) and bool(_NO_FUNDING_RX.search(t)) for t in sentences["text"]]
+    sub = sentences.loc[keep]
+    if len(sub) == 0:
+        return pd.DataFrame(
+            {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+        )
+    grouped: dict[str, list[str]] = {}
+    for pid, txt in zip(sub["paper_id"].astype(str), sub["text"].astype(str), strict=True):
+        grouped.setdefault(pid, []).append(txt)
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series(list(grouped.keys()), dtype="string"),
+            "text": pd.Series([" ".join(v) for v in grouped.values()], dtype="string"),
+        }
+    )
+
+
+def _funding_section_statement(paper: Any) -> pd.DataFrame:
+    """Port of ``inst/modules/funding_check.R::.funding_section_statement()`` (#719)."""
+    from metacheck.papers.tables import paper_table
+
+    empty = pd.DataFrame(
+        {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+    )
+    try:
+        sec = paper_table(paper, "section")
+    except Exception:
+        return empty
+    if not isinstance(sec, pd.DataFrame) or len(sec) == 0:
+        return empty
+    if not {"header", "section_id"} <= set(sec.columns):
+        return empty
+    matches = []
+    for h in sec["header"].tolist():
+        flat = re.sub(r"[^a-z]", "", str(h).lower()) if isinstance(h, str) else ""
+        matches.append(bool(_FUND_HEAD_RX.search(flat)) and "fundingacquisition" not in flat)
+    sec = sec.loc[matches]
+    if len(sec) == 0:
+        return empty
+    tx = paper_table(paper, "text")
+    grouped: dict[str, list[str]] = {}
+    for row in sec.itertuples(index=False):
+        pid = str(getattr(row, "paper_id", ""))
+        sid = getattr(row, "section_id", None)
+        raw_head = getattr(row, "header", None)
+        head = raw_head.strip() if isinstance(raw_head, str) else ""
+        sub = tx[(tx["paper_id"].astype(str) == pid) & (tx["section_id"] == sid)]
+        if len(sub) == 0:
+            continue
+        if "paragraph_id" in sub.columns and sub["paragraph_id"].notna().any():
+            first_par = sub["paragraph_id"].min()
+            sub = sub[sub["paragraph_id"] == first_par]
+        body = [str(t).strip() for t in sub["text"].tolist() if isinstance(t, str) and t.strip()]
+        if not body:
+            continue
+        parts = [head, *body] if head else body
+        grouped.setdefault(pid, []).append(" ".join(parts).strip())
+    if not grouped:
+        return empty
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series(list(grouped.keys()), dtype="string"),
+            "text": pd.Series([" ".join(v) for v in grouped.values()], dtype="string"),
+        }
+    )
+
+
 def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     """Port of ``inst/modules/funding_check.R::.funding_overinclusive()``.
 
@@ -133,6 +246,7 @@ def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     from metacheck.text import text_search
 
     found = text_search(text_search(paper, list(PATTERN_FUND)), list(PATTERN_STUDY))
+    found = found.loc[[not _is_credit_only(t) for t in found["text"].tolist()]]
     likely = found["section_type"].isin(LIKELY_SECTION).fillna(False).astype(bool)
     groups = found["paper_id"].astype(object).where(found["paper_id"].notna(), None)
     any_likely = likely.groupby(groups.tolist(), sort=False, dropna=False).transform("any")
@@ -141,7 +255,15 @@ def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     return pd.DataFrame(table.astype({"paper_id": "string", "text": "string"}))
 
 
-PATTERN_FUND = ("funder", "funded", "funding", "financed", "support")
+PATTERN_FUND = (
+    "funder",
+    "funded",
+    "funding",
+    "financed",
+    r"supported\s+by",
+    r"(?:financial|grant|funding|its|their|generous|material|institutional)\s+support",
+    r"support\s+(?:from|of\s+the\s+(?:authors?|study|work|research|project))",
+)
 PATTERN_STUDY = (
     "work",
     "study",
@@ -233,7 +355,25 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
         table = _funding_overinclusive(paper)
     else:
         sentences = text_search(paper)
-        table = _funding_table(sentences.loc[:, ["paper_id", "text"]])
+        sent = sentences.loc[
+            [not _is_credit_only(t) for t in sentences["text"].tolist()],
+            ["paper_id", "text"],
+        ]
+        table = _funding_table(sent)
+        no_fund = _no_funding_statements(sent)
+        if len(no_fund):
+            have_ids = set(table["paper_id"].dropna().astype(str))
+            extra = no_fund[~no_fund["paper_id"].astype(str).isin(have_ids)]
+            if len(extra):
+                table = pd.concat([table, extra], ignore_index=True)
+    from_section = _funding_section_statement(paper)
+    if overinclusive is True and len(from_section):
+        have_ids = set(table["paper_id"].dropna().astype(str))
+        from_section = from_section[~from_section["paper_id"].astype(str).isin(have_ids)]
+    if len(from_section):
+        sec_ids = set(from_section["paper_id"].astype(str))
+        keep_old = ~table["paper_id"].astype(str).isin(sec_ids)
+        table = pd.concat([table.loc[keep_old], from_section], ignore_index=True)
     in_text = set(table["paper_id"].dropna().astype(str))
     # the funders the article declares (a paper read from a publisher's XML or converted
     # by bibr): they count as a funding statement

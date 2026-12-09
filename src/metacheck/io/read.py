@@ -341,6 +341,14 @@ def _repair_link_rules(x: list[Any]) -> list[Any]:
         if joined == x:
             break
         x = joined
+    # a DOI split right after a hyphen (e.g. a 4TU UUID DOI wrapped across lines:
+    # "10.4121/6ec9e536-afd3- 468a-9ca3-8a5b5ad3c199")
+    doi_hyphen = r"(\b10\.\d{4,9}/\S*-)\s+(?=[0-9A-Za-z])"
+    for _ in range(5):
+        joined = gsub(doi_hyphen, r"\1", x, perl=True)
+        if joined == x:
+            break
+        x = joined
     return x
 
 

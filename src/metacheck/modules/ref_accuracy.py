@@ -67,15 +67,17 @@ _INC_HEAD = "### Incoherent references\n"
 _INC_TEXT = "The cited details of these references do not match the record their DOI points to.\n"
 _NODOI_HEAD = "### References without a DOI\n"
 _NODOI_TEXT = (
-    "These references have no DOI, so they could not be checked here, and they also cannot be "
-    "checked by the other reference modules (retraction, PubPeer, and replication checks all "
-    "rely on the DOI). We searched CrossRef for a matching DOI; where a confident match was "
-    "found it is suggested below. We recommend adding a DOI to every reference that has one: "
-    "it lets these checks run and makes each cited work easier to find and verify.\n"
+    "These references did not print a DOI, so their details could not be checked for accuracy "
+    "here. Where CrossRef matched a candidate DOI by title/author search, the other reference "
+    "modules (retraction, PubPeer, and replication) can still check that candidate DOI, and "
+    "high-confidence matches are suggested below. We recommend adding a DOI to every reference "
+    "that has one: it lets accuracy checks run and makes each cited work easier to find and "
+    "verify.\n"
 )
 _ADD_DOI = (
-    " Adding a DOI to every reference that has one lets the other reference checks "
-    "(retraction, PubPeer, and replication) run on them too."
+    " Adding a DOI to every reference that has one lets accuracy checks run on them and helps "
+    "the other reference checks (retraction, PubPeer, and replication) avoid relying on title "
+    "matching."
 )
 _STRIKE = '<span style="color:#c00;text-decoration:line-through">'
 
@@ -616,14 +618,24 @@ def ref_accuracy(
     table["incoherent"] = _lgl(incoherent, idx)
 
     # traffic_light ----
-    tl = "yellow" if any(incoherent) else "green"
+    # metacheck #529: "na" when no reference printed its own DOI (0 checked)
+    checked = [t in ("provided", "unresolved") for t in tier]
+    n_checked = sum(checked)
+    tl = "na" if n_checked == 0 else ("yellow" if any(incoherent) else "green")
 
     # summary_table ----
-    no_doi = [t == "none" for t in tier]
+    # metacheck #529: both "crossref" and "none" printed no DOI
+    no_doi = [t in ("none", "crossref") for t in tier]
+    crossref_matched = [t == "crossref" for t in tier]
     table["no_doi"] = _lgl(no_doi, idx)
-    checked = [t in ("provided", "unresolved") for t in tier]
     counts = pd.DataFrame(
-        {"refs_checked": checked, "incoherent": incoherent, "no_doi": no_doi}, index=idx
+        {
+            "refs_checked": checked,
+            "incoherent": incoherent,
+            "no_doi": no_doi,
+            "crossref_matched": crossref_matched,
+        },
+        index=idx,
     ).astype(int)
     summary_table = (
         counts.groupby(table["paper_id"], sort=False, dropna=False)
@@ -636,13 +648,17 @@ def ref_accuracy(
     # summary_text
     from metacheck._r.base import plural
 
-    n_checked, n_inc, n_nodoi = sum(checked), sum(incoherent), sum(no_doi)
+    n_inc, n_nodoi, n_crossref = sum(incoherent), sum(no_doi), sum(crossref_matched)
+    cr_note = (
+        f" (CrossRef found a candidate DOI for {n_crossref:d} of them)" if n_crossref > 0 else ""
+    )
     summary_text = (
         f"We checked the {n_checked:d} reference{plural(n_checked)} that supplied a DOI "
         f"against the record that DOI points to, and found {n_inc:d} incoherent "
         f"reference{plural(n_inc)} to check for parsing errors or mistakes. {n_nodoi:d} "
-        f"reference{plural(n_nodoi)} had no DOI and could not be checked. Incoherent references "
-        "are mostly PDF parsing errors (we are working on improving reference parsing)."
+        f"reference{plural(n_nodoi)} did not print a DOI and could not be checked for "
+        f"accuracy{cr_note}. Incoherent references are mostly PDF parsing errors "
+        "(we are working on improving reference parsing)."
         f"{_ADD_DOI if n_nodoi > 0 else ''}"
     )
 

@@ -163,7 +163,8 @@ def test_ref_accuracy_demo(demo: pc.Paper) -> None:
     # references with a DOI that does not resolve, which are flagged as incoherent
     st = out.summary_table
     assert st["refs_checked"].tolist() == [4]
-    assert st["no_doi"].tolist() == [0]
+    assert st["no_doi"].tolist() == [1]
+    assert st["crossref_matched"].tolist() == [1]
     assert st["incoherent"].tolist() == [2]
     assert out.traffic_light == "yellow"
 
@@ -252,7 +253,9 @@ def test_ref_accuracy_report_strikes_cited_values() -> None:
     row = out.table[out.table["bib_id"] == 3].iloc[0]
     for flag in ("title", "author", "container", "year", "doi"):
         assert row[f"{flag}_mismatch"]
-    (tbl,) = ra_report_tables(out)
+    tables = ra_report_tables(out)
+    assert len(tables) == 2
+    tbl = tables[0]
     assert list(tbl.columns) == ["Reference", "What is wrong (cited → record)", "Record"]
     wrong = tbl["What is wrong (cited → record)"].tolist()[1]
     labels = [part.split(":</b>")[0] for part in wrong.split("<br>")]
