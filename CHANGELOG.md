@@ -18,6 +18,10 @@ package's. The R commit each release is compared against is in
 - **Not done yet:** `run_code` is off unless `--run-code` is given and Docker runs; `crossref` only reaches GROBID.
 - **Fixed:** the site's job queue woke its clean-up thread instead of a worker when a job arrived, so a job could wait until the next one came.
 
+### Added: a weekly report of the metacheck commits past the pin
+
+- **Added:** the Upstream watch workflow (`.github/workflows/upstream-watch.yml`, weekly and by hand) runs `scripts/upstream_watch.py`, which reports the metacheck `dev` commits that the pin in `parity/UPSTREAM.toml` does not have yet, with the files they change: module files (`inst/modules/`) and R helpers (`R/`) first, each with its Python files from `porting/map/`. The report goes to the run's summary and to one issue labelled `upstream-watch`, which is opened (or reopened) while the pin is behind, refreshed when metacheck moves again and closed once a port has caught up. It only reports: it changes no file, ports nothing and uses no secret, only the job's own token.
+
 ### Upstream sync: metacheck 0.4.4.40 → 0.5.2.26 (`dev` at 3b373fb)
 
 - **Changed:** the parity checks compare pytacheck with metacheck `dev` at 3b373fb (0.5.2.26) instead of 5cdb9d3 (0.4.4.40). Every golden, including the accuracy goldens, was made again with R; the demos, the bibr 12.x paper schema, FLoRA and the file-type table were converted again.

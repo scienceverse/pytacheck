@@ -101,6 +101,12 @@ the changes under `docs/PORTING.md`, verifies parity/tests/lint and opens a pull
 request. Merging requires the CI and Parity workflows to pass, so an AI-generated
 change can only land when it matches R.
 
+`.github/workflows/upstream-watch.yml` only reports. Once a week,
+`scripts/upstream_watch.py` lists the `dev` commits the pin does not have and the files
+they change (module files and R helpers first, with their Python homes from `porting/`)
+in the run's summary and in one tracking issue, which it closes once a port has caught
+up. It ports nothing and needs no secret.
+
 ## Performance
 
 * lazy imports keep `import pytacheck` free of pandas/scipy/httpx;

@@ -570,3 +570,11 @@ U- or D-entry). Changing the matrix means `--generate` with the reference R.
   `.github/CODEOWNERS` names the code owners of the marks, the lock, `expected.yaml`,
   `matrix.toml`, `corpus.toml` and `docs/UPSTREAM_ISSUES.md`, whose review a change to
   them needs once branch protection requires code-owner review.
+* **upstream-watch workflow** (`upstream-watch.yml`, weekly and by hand): reports the
+  metacheck `dev` commits the pin does not have yet (`scripts/upstream_watch.py`,
+  through GitHub's API with the job's own token): the commits and the changed files,
+  module files (`inst/modules/`) and R helpers (`R/`) first with their Python files
+  from `porting/map/`, in the run's summary and in one issue labelled
+  `upstream-watch`, opened or reopened while the pin is behind and closed once a port
+  has caught up. It only detects: it changes no file, ports nothing and needs no
+  secret, so it runs whether or not the upstream-sync workflow does.
