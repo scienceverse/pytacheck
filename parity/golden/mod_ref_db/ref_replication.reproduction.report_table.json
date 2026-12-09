@@ -31,7 +31,7 @@
             "t": "chr",
             "v": [
               "Lacko, D., & Prošek, T. (2025). A comment on Combs et al. (2023) “Reducing political polarization in the United States with a mobile chat platform”. I4R Report. <a href='https://osf.io/7jy4e/files/u93pc' target='_blank'>osf.io/7jy4e/files/u93pc<\/a>",
-              "Hallman, A., Johannesson, M., & Kujansuu, E. (2024). Robustness Reproducibility of\" Improving Workplace Climate in Large Corporations: A Clustered Randomized Intervention\". (No. 118), I4R Discussion Paper Series. <a href='https://doi.org/10.10419/295247' target='_blank'>doi:10.10419/295247<\/a>"
+              "Hallman, A., Johannesson, M., & Kujansuu, E. (2024). Robustness Reproducibility of\" Improving Workplace Climate in Large Corporations: A Clustered Randomized Intervention\". (No. 118), I4R Discussion Paper Series. <a href='https://osf.io/txqjw/' target='_blank'>osf.io/txqjw/<\/a>"
             ]
           }
         ]
@@ -57,6 +57,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

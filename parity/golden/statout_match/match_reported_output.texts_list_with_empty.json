@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 11,
+    "nrow": 10,
     "names": [
       "text_id",
       "grp_id",
@@ -26,7 +26,6 @@
         "t": "int",
         "v": [
           1,
-          1,
           2,
           3,
           3,
@@ -42,7 +41,6 @@
         "t": "int",
         "v": [
           1,
-          1,
           2,
           3,
           3,
@@ -57,8 +55,7 @@
       {
         "t": "chr",
         "v": [
-          "t=6.9 df=8 p=<0.001 d=2.3",
-          "ci_lower=1.38 ci_upper=2.77",
+          "t=6.9 df=8 p=<0.001 d=2.3 ci_lower=1.38 ci_upper=2.77",
           "M=1.93 SD=0.86 N=9",
           "t=5.05 df=8 p=0.001 d=1.68",
           "t=9.99 df=8 p=0.5",
@@ -73,8 +70,7 @@
       {
         "t": "int",
         "v": [
-          4,
-          2,
+          6,
           3,
           4,
           3,
@@ -89,8 +85,7 @@
       {
         "t": "int",
         "v": [
-          4,
-          0,
+          6,
           3,
           4,
           1,
@@ -106,7 +101,6 @@
         "t": "lgl",
         "v": [
           true,
-          false,
           true,
           true,
           false,
@@ -121,8 +115,7 @@
       {
         "t": "chr",
         "v": [
-          "t=6.9, df=8, p=<0.001, d=2.3",
-          null,
+          "t=6.9, df=8, p=<0.001, d=2.3, ci_lower=1.38, ci_upper=2.77",
           "M=1.93, SD=0.86, N=9",
           "t=5.05, df=8, p=0.001, d=1.68",
           null,
@@ -138,7 +131,6 @@
         "t": "chr",
         "v": [
           "",
-          null,
           "",
           "",
           null,
@@ -154,7 +146,6 @@
         "t": "chr",
         "v": [
           "sample.jasp",
-          null,
           "sample.jasp",
           "sample.jasp",
           null,
@@ -170,7 +161,6 @@
         "t": "chr",
         "v": [
           "Paired Samples T-Test",
-          null,
           "Paired Samples T-Test",
           "Paired Samples T-Test",
           null,
@@ -186,7 +176,6 @@
         "t": "chr",
         "v": [
           "full",
-          "none",
           "full",
           "full",
           "none",
@@ -201,8 +190,7 @@
       {
         "t": "lgl",
         "v": [
-          false,
-          false,
+          true,
           true,
           true,
           true,
@@ -218,7 +206,6 @@
         "t": "int",
         "v": [
           1,
-          0,
           1,
           1,
           2,
@@ -232,6 +219,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

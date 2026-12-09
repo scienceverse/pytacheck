@@ -71,6 +71,19 @@ def _mendeley_id(mendeley_url: Any) -> Any:
     return _map(mendeley_url, _mendeley_id_one)
 
 
+#: R: ``.mendeley_info_cols`` (given, empty, when no dataset of a call could be read)
+MENDELEY_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "doi": "character",
+    "description": "character",
+    "publication_date": "character",
+    "updated_date": "character",
+    "authors": "list",
+    "license": "character",
+    "files": "list",
+}
+
+
 def mendeley_info(
     mendeley_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -102,6 +115,7 @@ def mendeley_info(
         cache_ns="mendeley",
         one=_mendeley_info,
         suffix=".mendeley",
+        cols=MENDELEY_INFO_COLS,
     )
 
 

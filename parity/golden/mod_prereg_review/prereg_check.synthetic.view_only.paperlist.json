@@ -49,12 +49,14 @@
           "embargo_end_date",
           "ia_url",
           "research_questions",
+          "via_project",
           "my_custom_field_ber_weird",
           "sample_size",
           "field",
           "additional_comments",
           "numbers_flags",
-          "paper_id"
+          "paper_id",
+          "counted"
         ],
         "v": [
           {
@@ -131,6 +133,13 @@
             "t": "chr",
             "v": [
               null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               "Option A Option B"
             ]
           },
@@ -168,6 +177,13 @@
               "paper_a",
               "paper_b"
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
           }
         ]
       },
@@ -199,7 +215,12 @@
         "nrow": 2,
         "names": [
           "paper_id",
-          "preregistration"
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report"
         ],
         "v": [
           {
@@ -210,10 +231,45 @@
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               1,
               1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
             ]
           }
         ]
@@ -226,6 +282,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

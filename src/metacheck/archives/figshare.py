@@ -23,6 +23,7 @@ import pandas as pd
 
 from metacheck._r import compile_r, grepl, trimws
 from metacheck._values import field, field_or_value, is_missing
+from metacheck.archives import download as _download
 from metacheck.archives.dataverse import (
     _as_numeric,
     _cell,
@@ -46,8 +47,6 @@ from metacheck.archives.dataverse import (
     _string_series,
     _url_encode_reserved,
     _url_rows,
-    _verify_file_table,
-    _zip_members,
 )
 from metacheck.utils import _meta_orcids, _meta_text
 
@@ -259,7 +258,8 @@ def _figshare_id_patterns() -> tuple[Any, ...]:
         f"(?:{host_regex})/articles/(?:dataset|[a-z]+)/[^/]+/([0-9]+)",
         f"(?:{host_regex})/articles/[^/]+/([0-9]+)",
         f"(?:{host_regex})/articles/([0-9]+)",
-        r"ndownloader\.figshare\.com/files/([0-9]+)",
+        # ndownloader.figshare.com/files/<n> is not read: <n> is the number of a file, not of
+        # an article (metacheck 0.5). Such a link is a Figshare link that could not be resolved.
         # any number of sub-prefix segments before the id ("uct.", "k6.auckland.",
         # "shef.data.", UCL's "04/"); a letter after the digits means a hex code
         # (Adelaide's 5b581a5a151da), not an id whose first digits could be taken
@@ -287,9 +287,10 @@ def _figshare_id(figshare_url: Any) -> Any:
     """Port of R/archive-figshare.R::.figshare_id(): article IDs from URLs or DOIs.
 
     Recognises bare numeric IDs, ``10.6084/m9.figshare.<id>[.vN]`` DOIs,
-    ``/articles/[type/][slug/]<id>`` URLs on any Figshare host,
-    ``ndownloader.figshare.com/files/<id>`` and institutional DOIs (the last
-    all-digit segment). Project and share URLs have no article ID (``None``).
+    ``/articles/[type/][slug/]<id>`` URLs on any Figshare host and institutional
+    DOIs (the last all-digit segment). Project and share URLs, and a file's
+    ``ndownloader.figshare.com/files/<n>`` (the number of a file, not of an
+    article), have no article ID (``None``).
     A string gives a string, a sequence a list.
     """
     vals, scalar = _chr_values(figshare_url)
@@ -397,28 +398,17 @@ def _figshare_collection_id(figshare_url: Any) -> Any:
     return out[0] if scalar else out
 
 
-def _figshare_project_articles(
-    project_id: Any, host: str = "api.figshare.com", pb: Any = None
+def _figshare_group_articles(
+    kind: str, group_id: Any, host: str = "api.figshare.com", pb: Any = None
 ) -> list[str]:
-    """Port of R/archive-figshare.R::.figshare_project_articles(): a project's article IDs.
+    """Port of R/archive-figshare.R::.figshare_group_articles() (metacheck 0.5, A2-14): the
+    article IDs of a project (*kind* "project") or a collection ("collection").
 
-    Pages through the public ``/v2/projects/<id>/articles`` endpoint (100 per
-    page) and returns the unique article IDs; warns when the project cannot
-    be found.
+    Pages through the public ``/v2/<kind>s/<id>/articles`` endpoint (100 per page) and
+    returns the unique article IDs; warns when the project or collection cannot be found.
+    (``.figshare_project_articles()`` and ``.figshare_collection_articles()`` before.)
     """
-    return _bundle_articles("projects", "project", project_id, host, pb)
-
-
-def _figshare_collection_articles(
-    collection_id: Any, host: str = "api.figshare.com", pb: Any = None
-) -> list[str]:
-    """Port of R/archive-figshare.R::.figshare_collection_articles(): a collection's article IDs.
-
-    Pages through the public ``/v2/collections/<id>/articles`` endpoint (100
-    per page) and returns the unique article IDs; warns when the collection
-    cannot be found.
-    """
-    return _bundle_articles("collections", "collection", collection_id, host, pb)
+    return _bundle_articles(f"{kind}s", kind, group_id, host, pb)
 
 
 def _bundle_articles(path: str, label: str, bundle_id: Any, host: str, pb: Any) -> list[str]:
@@ -465,6 +455,23 @@ def _figshare_related(rec: Any) -> str | None:
     return " | ".join(dict.fromkeys(v)) if v else None
 
 
+#: R: ``.figshare_info_cols``, the columns of an article that was read and their kinds (also
+#: given, empty, when no article of a call could be read; .info_same_columns())
+FIGSHARE_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "doi": "character",
+    "publication_date": "character",
+    "updated_date": "character",
+    "authors": "list",
+    "orcids": "character",
+    "resource_type": "character",
+    "description": "character",
+    "related": "character",
+    "license": "character",
+    "files": "list",
+}
+
+
 def figshare_info(
     figshare_url: Any,
     id_col: int | str = 1,
@@ -483,9 +490,11 @@ def figshare_info(
     ``publication_date``, ``updated_date``, ``authors``, ``license`` and
     ``files`` (or ``error``) added.
     """
-    from metacheck._r import bind_rows
+    from metacheck._r import as_character, bind_rows
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.info_cache import (
+        _info_error_col,
+        _info_same_columns,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
@@ -494,6 +503,16 @@ def figshare_info(
 
     if not online(host):
         raise ConnectionError(f"{host} seems to be offline")
+
+    if not isinstance(figshare_url, pd.DataFrame) and figshare_url is not None:
+        # a vector of links is read as text (R: as.character()), so a numeric id is "18093368"
+        vals = list(figshare_url) if isinstance(figshare_url, list | tuple | pd.Series) else None
+        if vals is not None:
+            figshare_url = [
+                v if isinstance(v, str) or is_missing(v) else as_character(v) for v in vals
+            ]
+        elif not isinstance(figshare_url, str) and not is_missing(figshare_url):
+            figshare_url = as_character(figshare_url)
 
     with _spinner(pb, "Figshare Retrieve") as bar:
         table = _info_table(figshare_url, id_col, "figshare_url", ("figshare_id",))
@@ -511,9 +530,19 @@ def figshare_info(
 
         # a project or collection URL has no article id of its own: it becomes
         # one row per article it contains (projects first, then collections)
-        ids = _expand_bundles(ids, _figshare_project_id, _figshare_project_articles, host, bar)
         ids = _expand_bundles(
-            ids, _figshare_collection_id, _figshare_collection_articles, host, bar
+            ids,
+            _figshare_project_id,
+            functools.partial(_figshare_group_articles, "project"),
+            host,
+            bar,
+        )
+        ids = _expand_bundles(
+            ids,
+            _figshare_collection_id,
+            functools.partial(_figshare_group_articles, "collection"),
+            host,
+            bar,
         )
         # a DOI whose suffix holds no article id (VTechData, USDA Ag Data
         # Commons, Adelaide's hex codes) is looked up through the API
@@ -546,7 +575,8 @@ def figshare_info(
                 _repo_info_cache_put("figshare", ckey, got)
             id_info.append(got)
 
-        info = bind_rows(id_info)
+        info = _info_error_col(bind_rows(id_info))
+        info = _info_same_columns(info, FIGSHARE_INFO_COLS)
         data = left_join(table, ids, by="figshare_url")
         data = left_join(data, info, by="figshare_id", suffix=("", ".figshare"))
         _tick(bar, "...Figshare retrieval complete!")
@@ -699,15 +729,15 @@ def _article_files(rec: Any, files: Any, figshare_id: Any, host: str) -> Any:
         if not isinstance(f, dict):
             return f
         folder = folders.get(_json_chr(_empty_or(field(f, "id"), None)) or "")
-        return {**f, "path": _figshare_file_path(_empty_or(field(f, "name"), None), folder)}
+        return {**f, "path": _repo_file_path(_empty_or(field(f, "name"), None), folder)}
 
     if isinstance(files, dict):
         return {k: with_path(f) for k, f in files.items()}
     return [with_path(f) for f in files]
 
 
-def _figshare_file_path(name: Any, folder: Any = "") -> str | None:
-    """Port of R/archive-figshare.R::.figshare_file_path(): ``<folder>/<name>``.
+def _repo_file_path(name: Any, folder: Any = "") -> str | None:
+    """Port of R/archive-figshare.R::.repo_file_path(): ``<folder>/<name>``.
 
     Just the name when the folder is empty or missing. The folder becomes part
     of a path written to disk, so its "", "." and ".." segments are dropped.
@@ -911,8 +941,8 @@ def figshare_file_download(
             unzip_types=unzip_types,
             pb=bar,
             headers=_figshare_headers,
-            zip_members=lambda *a, **k: _figshare_zip_members(*a, **k),
-            verify=lambda f, to: _figshare_verify_downloads(f, to),
+            zip_members=lambda *a, **k: _download._archive_zip_members(*a, **k),
+            verify=lambda f, to: _download._archive_verify_downloads(f, to),
             what="Figshare article",
         )
         if done is None:
@@ -923,32 +953,3 @@ def figshare_file_download(
 
 def _as_list(x: Any) -> list[Any]:
     return x if isinstance(x, list) else [x]
-
-
-def _figshare_zip_members(
-    url: str,
-    dest: str,
-    keep_types: Any = ("data", "documentation"),
-    max_file_size: float | None = 100,
-    size: Any = None,
-) -> pd.DataFrame | None:
-    """Port of R/archive-figshare.R::.figshare_zip_members(): extract wanted zip members.
-
-    Reads the zip's central directory with byte-range requests and fetches
-    only members of the *keep_types* categories no larger than
-    *max_file_size* MB into *dest*. Returns one row per member (``name``,
-    ``path``, ``size``, ``ok``), or ``None`` when the archive cannot be listed.
-    *size*, the zip's size as the listing gives it, saves the peek a ``HEAD``
-    request.
-    """
-    return _zip_members(url, dest, keep_types, max_file_size, size)
-
-
-def _figshare_verify_downloads(files: pd.DataFrame | None, download_to: str) -> Any:
-    """Port of R/archive-figshare.R::.figshare_verify_downloads(): check files on disk.
-
-    ``downloaded`` becomes whether each file is on disk under *download_to*
-    with the reported size and ``computed_md5``; adds ``size_on_disk`` and
-    ``checksum_ok``. Rows extracted from a zip count as downloaded.
-    """
-    return _verify_file_table(files, download_to, typed=False)

@@ -9,7 +9,6 @@
       "stat",
       "looks",
       "level",
-      "group",
       "stats",
       "section",
       "numlike"
@@ -85,28 +84,6 @@
         "t": "lgl",
         "v": [
           false,
-          true,
-          false,
-          false,
-          true,
-          false,
-          true,
-          true,
-          false,
-          true,
-          true,
-          false,
-          false,
-          false,
-          false,
-          false,
-          true
-        ]
-      },
-      {
-        "t": "lgl",
-        "v": [
-          false,
           false,
           false,
           false,
@@ -171,6 +148,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

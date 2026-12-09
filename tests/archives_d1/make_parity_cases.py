@@ -945,32 +945,35 @@ VERIFY_PY = (
     'dtype="boolean"), '
     '"extracted": pd.array([None, None, None, None, None, 2, None, None, None], dtype="Int64")}))[2]'
 )
-for mod, fn in [
+for _mod, fn in [
     ("dryad", ".dryad_verify_downloads"),
     ("figshare", ".figshare_verify_downloads"),
     ("dataverse", ".dataverse_verify_downloads"),
 ]:
-    pyfn = "_" + fn[1:]
     expr_case(
         f"{fn}.table",
-        tmp_r(VERIFY_R + f"metacheck:::{fn}(files, d)"),
-        tmp_py(f"m.{mod}.{pyfn}({VERIFY_PY}, d)"),
+        tmp_r(VERIFY_R + "metacheck:::.archive_verify_downloads(files, d)"),
+        tmp_py(f"m.download._archive_verify_downloads({VERIFY_PY}, d)"),
         mock=False,
     )
     expr_case(
         f"{fn}.no_path",
-        tmp_r(f'metacheck:::{fn}(data.frame(id = "1", size = 3, downloaded = TRUE), d)'),
+        tmp_r(
+            'metacheck:::.archive_verify_downloads(data.frame(id = "1", size = 3, downloaded = TRUE), d)'
+        ),
         tmp_py(
-            f'm.{mod}.{pyfn}(pd.DataFrame({{"id": ["1"], "size": [3.0], "downloaded": [True]}}), d)'
+            'm.download._archive_verify_downloads(pd.DataFrame({"id": ["1"], "size": [3.0], "downloaded": [True]}), d)'
         ),
         mock=False,
     )
     expr_case(
         f"{fn}.empty",
-        tmp_r(f"metacheck:::{fn}(data.frame(id = character(0), path = character(0)), d)"),
+        tmp_r(
+            "metacheck:::.archive_verify_downloads(data.frame(id = character(0), path = character(0)), d)"
+        ),
         tmp_py(
-            f'm.{mod}.{pyfn}(pd.DataFrame({{"id": pd.array([], dtype="string"), '
-            f'"path": pd.array([], dtype="string")}}), d)'
+            'm.download._archive_verify_downloads(pd.DataFrame({"id": pd.array([], dtype="string"), '
+            '"path": pd.array([], dtype="string")}), d)'
         ),
         mock=False,
     )

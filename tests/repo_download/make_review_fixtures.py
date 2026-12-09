@@ -243,6 +243,28 @@ def main() -> None:
         links=[("rel_link.csv", "ok/data.csv")],
         tail=[("last.csv", CSV)],
     )
+    # names not every system allows (#752), a member from the root (#756) and installed software
+    # (#756): written under other names, inside the folder, and left out
+    names = [
+        ("Code/a.R", b"a <- 1\n"),
+        ("Code/V|V updated.R", b"v <- 2\n"),
+        ("Code/V_V updated.R", b"u <- 3\n"),
+        ("Box/ /paper.Rmd", b"rmd\n"),
+        ("Code/what?.csv", CSV),
+        ("Data/nul.csv", CSV),
+    ]
+    _zip(
+        OUT / "names.zip",
+        [(n, b, d) for n, b in names]
+        + [
+            ("/raw_data.csv", CSV, d),
+            ("exp/node_modules/lodash/index.js", b"module.exports = 1;\n", d),
+            ("exp/node_modules/lodash/package.json", b"{}\n", d),
+            ("exp/vendor/lib.js", b"var x = 1;\n", d),
+            ("exp/src/experiment.js", b"var y = 2;\n", d),
+        ],
+    )
+    _tar(OUT / "names.tar.gz", names, links=[], tail=[("exp/node_modules/x/README.md", b"x\n")])
     # a tar whose names are Latin-1 (metacheck 0.4.4.18 reads them as such)
     _latin1_tar(OUT / "latin1.tar", [("Th\u00fcringen.csv", CSV), ("plain.csv", CSV)])
     _tar(

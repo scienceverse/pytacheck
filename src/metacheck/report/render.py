@@ -217,12 +217,10 @@ class DataTable:
         numeric = [i in right for i in range(df.shape[1])]
         cols = []
         for i, name in enumerate(df.columns):
-            # R builds the header as gsub("_", "_<wbr>", name) and DT escapes it
-            # when escape = TRUE (showing a literal "<wbr>"); escape the name
-            # first so the soft break still works.
+            # R builds the header as gsub("_", "_<wbr>", name), except in an escaped
+            # table, which would show the tag as text
             label = str(name).replace("_<wbr>", "_")
-            label = _html.escape(label, quote=False) if esc else label
-            label = label.replace("_", "_<wbr>")
+            label = _html.escape(label, quote=False) if esc else label.replace("_", "_<wbr>")
             cls = ' class="dt-right"' if numeric[i] else ""
             cols.append(f"<th{cls}>{label}</th>")
         colgroup = ""
@@ -283,9 +281,14 @@ class DataTable:
         self, header: list[str], colgroup: str, numeric: list[bool], page_length: int
     ) -> str:
         """Port of ``.report_table_static()``: the table of a simple report."""
+        from metacheck.report.blocks import _report_limit_option
+
         df = self.data
         n_total = len(df)
-        shown = df.iloc[:STATIC_MAX_ROWS] if n_total > STATIC_MAX_ROWS else df
+        # a user who sets metacheck.report_max_rows above the cap gets that many rows here
+        # too, as in the full report (R-15)
+        max_rows = max(STATIC_MAX_ROWS, _report_limit_option("metacheck.report_max_rows", 100))
+        shown = df.iloc[:max_rows] if n_total > max_rows else df
         esc = self.escape is True
         columns = [shown.iloc[:, i].tolist() for i in range(shown.shape[1])]
         rows = []
@@ -306,8 +309,8 @@ class DataTable:
             # a box about `maxrows` rows high (2.5em a row, plus the header) that scrolls
             height = f"{(page_length + 1) * 2.5:.0f}em"
             table = f'<div class="dt-static-scroll" style="max-height:{height};overflow:auto;">{table}</div>'
-        if n_total > STATIC_MAX_ROWS:
-            table += f"<p><em>Showing the first {STATIC_MAX_ROWS} of {n_total} rows.</em></p>"
+        if n_total > max_rows:
+            table += f"<p><em>Showing the first {max_rows} of {n_total} rows.</em></p>"
         cls = "dt-static-wrap" + (f" column-{self.column}" if self.column != "body" else "")
         return f'<div class="{cls}">{table}</div>'
 
@@ -348,6 +351,9 @@ def report_table(
     if static is None:
         static = _report_is_static(report_type())
 
+    if isinstance(table, pd.Series | list | tuple):
+        # a vector is shown as a table of one column without a name, as in scroll_table()
+        table = pd.DataFrame({"": list(table)})
     if not isinstance(table, pd.DataFrame):
         raise TypeError("'data' must be 2-dimensional (e.g. data frame or matrix)")
     cd = _column_defs(colwidths)
@@ -364,7 +370,9 @@ def report_table(
             values = [v.replace("\n", "<br>") if isinstance(v, str) else v for v in s.tolist()]
             # pandas-stubs omits Series from isetitem's accepted values
             data.isetitem(col, pd.Series(values, index=s.index, dtype=s.dtype))  # type: ignore[arg-type]
-    data.columns = [str(c).replace("_", "_<wbr>") for c in data.columns]
+    # let column names break at _ (not in an escaped table, which would show the tag as text)
+    if escape is not True:
+        data.columns = [str(c).replace("_", "_<wbr>") for c in data.columns]
     # DT::datatable() adds a right-alignment class for numeric columns and a
     # name for every column to the columnDefs
     numeric = [i for i in range(data.shape[1]) if _is_numeric(data.iloc[:, i])]

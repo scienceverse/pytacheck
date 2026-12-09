@@ -8,6 +8,7 @@
     "nrow": 1,
     "names": [
       "ap_url",
+      "title",
       "AP_title",
       "AP_authors",
       "AP_created",
@@ -33,6 +34,12 @@
         "t": "chr",
         "v": [
           "https://aspredicted.org/blind.php?x=nq4xa3"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Depre_ctrl_elicit [3x2] [N800 MT]"
         ]
       },
       {
@@ -151,6 +158,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

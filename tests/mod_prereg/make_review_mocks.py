@@ -26,6 +26,8 @@ API = "https://api.osf.io/v2"
 BLOCKS = "aaaaaaaaaaaaaaaaaaaaaaa1"
 PAPERID = "ccccccccccccccccccccccc3"
 PRSP = "5730e99a9ad5a102c5745a8a"
+# the mock-file suffix of "?embed=registrations" (httptest2's hash of the query)
+EMBED = "8977b0"
 
 
 def write(path, data):
@@ -57,7 +59,15 @@ def guid(i, kind="registrations", file=None):
     )
 
 
-def reg(i, responses, schema=BLOCKS, supplement="Synthetic Template", file=None, **attrs):
+def reg(
+    i,
+    responses,
+    schema=BLOCKS,
+    supplement="Synthetic Template",
+    file=None,
+    lookup=None,
+    **attrs,
+):
     a = {
         "title": f"Synthetic registration {i}",
         "description": "",
@@ -71,34 +81,34 @@ def reg(i, responses, schema=BLOCKS, supplement="Synthetic Template", file=None,
         "registration_responses": responses,
     }
     a.update(attrs)
-    write(
-        file or f"registrations/{i}",
-        {
-            "data": {
-                "id": i,
-                "type": "registrations",
-                "attributes": a,
-                "relationships": {
-                    "registration_schema": {
-                        "data": {"id": schema, "type": "registration-schemas"},
-                        "links": {
-                            "related": {
-                                "href": f"{API}/schemas/registrations/{schema}/",
-                                "meta": {},
-                            }
-                        },
+    record = {
+        "id": i,
+        "type": "registrations",
+        "attributes": a,
+        "relationships": {
+            "registration_schema": {
+                "data": {"id": schema, "type": "registration-schemas"},
+                "links": {
+                    "related": {
+                        "href": f"{API}/schemas/registrations/{schema}/",
+                        "meta": {},
                     }
                 },
-                "links": {"html": f"https://osf.io/{i}/"},
-            },
-            "meta": {"version": "2.0"},
+            }
         },
-    )
+        "links": {"html": f"https://osf.io/{i}/"},
+    }
+    write(file or f"registrations/{i}", {"data": record, "meta": {"version": "2.0"}})
+    # metacheck 0.5 (#749) asks guids/<id>/?embed=registrations once: for a
+    # registration the answer is its record
+    write(lookup or f"guids/{i}-{EMBED}", {"data": record, "meta": {"version": "2.0"}})
 
 
 # a registration resource with no data at all
 guid("emptd")
 write("registrations/emptd", {"data": [], "meta": {"version": "2.0"}})
+# metacheck 0.5 (#749): the one guids/<id>/?embed=registrations answer, as empty
+write(f"guids/emptd-{EMBED}", {"data": [], "meta": {"version": "2.0"}})
 
 # a schema whose labels slug to "paper_id" (and a reserved "link")
 write(
@@ -252,7 +262,12 @@ reg(
 # a view-only link: osf_check_id() keeps the token, so it ends up in the API
 # URLs; httptest2 hashes the query up to its second "?" ("view_only=abc123/")
 guid("vwonl", file="guids/vwonl-def194")
-reg("vwonl", {"300-5": "view-only hypothesis"}, file="registrations/vwonl-b9104e")
+reg(
+    "vwonl",
+    {"300-5": "view-only hypothesis"},
+    file="registrations/vwonl-b9104e",
+    lookup="guids/vwonl-3efd7c",  # ?embed=registrations&view_only=abc123
+)
 
 # strings deparse() escapes: named ASCII escapes, octal controls, C1 controls,
 # line/paragraph separators, unassigned code points (\u / \U{}), and what it

@@ -129,6 +129,9 @@ def stat_p_exact(paper: Any) -> dict[str, Any]:
 
     # "==" is "=": it counted as imprecise (U127)
     p["p_comp"] = p["p_comp"].where(~p["p_comp"].eq("==").fillna(False), "=")
+    # "p ≤ .001" is as precise as "p < .001": it counted as imprecise, while stat_p_nonsig reads
+    # the same sign as "<" (metacheck M-11)
+    p["p_comp"] = p["p_comp"].where(~p["p_comp"].isin(["\u2264", "<=", "=<"]), "<")
 
     comp = p["p_comp"]
     value = p["p_value"].astype("float64")

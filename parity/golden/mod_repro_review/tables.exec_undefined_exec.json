@@ -86,9 +86,31 @@
             ]
           }
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Script",
+          "Run first"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "undef_user.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "undef_definer.R"
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

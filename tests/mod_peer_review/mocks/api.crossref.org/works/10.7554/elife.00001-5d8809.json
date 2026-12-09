@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "DOI": "10.7554/elife.00001",
+  "type": "journal-article",
+  "relation": {
+   "has-review": [
+    {
+     "id-type": "doi",
+     "id": "10.7554/eLife.00001.sa0",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.7554/eLife.00001.sa1",
+     "asserted-by": "object"
+    },
+    {
+     "id-type": "doi",
+     "id": "10.7554/eLife.00001.sa2",
+     "asserted-by": "object"
+    }
+   ]
+  }
+ }
+}

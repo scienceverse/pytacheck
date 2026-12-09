@@ -157,17 +157,26 @@ def test_papers_metadata_unknown_corpus() -> None:
 
 
 def test_read_rds_paperlist_equals_json(fixtures_dir: Path) -> None:
-    """A corpus RDS gives the same papers as reading the source files."""
-    papers = _read_rds(IO_FIXTURES / "papers_small.rds")
+    """A corpus RDS gives the same papers as reading the source files.
+
+    papers_small_05.rds is metacheck 0.5.2.26's ``read()`` of these files (12.x papers;
+    papers_small.rds, from metacheck 0.4, holds the older form and stays for the parity
+    cases that read it).
+    """
+    papers = _read_rds(IO_FIXTURES / "papers_small_05.rds")
     fx = fixtures_dir / "psychsci"
     direct = pc.read(
-        [fx / "0956797613520608.json", fx / "0956797614522816.json", pc.demofile("xml")],
-        schema_version=None,  # the RDS holds metacheck's read() of the TEI
+        [fx / "0956797613520608.json", fx / "0956797614522816.json", pc.demofile("xml")]
     )
     # pytacheck's conversion of the TEI fixes metacheck bugs (U16, U17, U28), so
     # only the JSON papers are compared in full
     assert direct.names == papers.names
-    ignore = {"to_err_is_human"}
+    # the older-form JSON papers are converted on reading: converter and time differ
+    ignore = {"to_err_is_human"} | {
+        f"{p}.extraction.{k}"
+        for p in ("0956797613520608", "0956797614522816")
+        for k in ("converter", "completed_at")
+    }
     problems = compare(canonical(direct), canonical(papers), Options(ignore=ignore))
     assert problems == []
 

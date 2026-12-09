@@ -18,16 +18,6 @@
 # This file has code owners (.github/CODEOWNERS): a change needs their review.
 
 differences:
-  # Ownership (metacheck 0.4.4.2) ---------------------------------------------
-  - module: repo_check
-    input: "*"
-    field: summary_table
-    match: values
-    kind: deliberate
-    ref: D141
-    reason: >-
-      metacheck 0.4.4.3 adds the repo_own, repo_others and ref_others columns (whose deposit each
-      link is); pytacheck does not port the ownership engine yet
   # Grobid TEI clean-up --------------------------------------------------------
   - module: [all_p_values, stat_p_exact]
     input: problems/0956797617737129.xml
@@ -36,9 +26,11 @@ differences:
     kind: r_bug_fixed
     ref: U28
     reason: >-
-      the link text 'both indices, r(68) = .58, p < .001 (see Fig' keeps its text in its own
-      row; metacheck replaces the URL's link text in every row, which removes this p-value
-      (37 p-values, metacheck finds 36)
+      38 p-values, metacheck finds 36: Grobid made two stretches of text the link text of the
+      supplement's URL, 'both indices, r(68) = .58, p < .001 (see Fig' and 'in the Supplemental
+      Material). This relationship ... partial r(70) = .29, p = .012 (see the Supplemental
+      Material'; pytacheck keeps their words, metacheck replaces each with the URL, which
+      removes p < .001 and p = .012
   - module: [stat_check, stat_effect_size, stat_p_nonsig]
     input: problems/0956797617737129.xml
     field: [table.text, table.expanded]
@@ -58,50 +50,18 @@ differences:
       the report's table keeps the whole sentence 'see Fig ... Supplemental Material' (391
       characters), so it is cut to 300 and a line says so (metacheck 0.4.4.36); metacheck's
       link-text replacement makes the same sentence 286 characters, which is shown whole
-  - module: all_urls
-    input: problems/0956797617737129.xml
-    field: [summary_table.urls, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U28
-    reason: >-
-      20 URLs, each at its own link text; metacheck's replacement of link text over every
-      row multiplies the supplement URL (31)
   - module: open_practices
     input: problems/0956797617737129.xml
-    field: [report, summary_table.*_statements, table]
+    field: [report, summary_table.*_statements, summary_table.data_statement, table]
     match: values
     kind: r_bug_fixed
     ref: U28
     reason: >-
       the data statement links osf.io/6b4ag (metacheck: file://localhost/opt/grobid/...
       from a link without a target) and the statements keep their text where metacheck
-      replaced 'Supplemental Material' with the URL in every row
-  # URLs ------------------------------------------------------------------------
-  - module: all_urls
-    input: psychsci/0956797613520608.json
-    field: [traffic_light, summary_table.urls, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U158
-    reason: "'et al.Premotor' is not a URL (metacheck lists the host name 'al.Premotor')"
-  - module: all_urls
-    input: bibr12/preprint.json
-    field: [summary_table.urls, table]
-    match: values
-    kind: r_bug_fixed
-    ref: U206
-    reason: "e-mail addresses are not URLs (metacheck lists 'gmail.com' and the parts of the other addresses: 17 rows, 15 here)"
-  # module text -----------------------------------------------------------------
-  - module: [open_practices, ref_accuracy, ref_consistency]
-    input: "*"
-    field: report
-    match: wording
-    kind: r_bug_fixed
-    ref: U83
-    reason: >-
-      typos in report text are corrected: 'recognized' (metacheck: 'reconized'),
-      'Such an incoherence' ('incoherent'), 'likely' ('likley')
+      replaced 'Supplemental Material' with the URL in every row; in the data availability
+      statement (summary_table.data_statement, metacheck 0.5.1) the link 'osf.io/zmf4c/...'
+      is printed as its target with the '; ' before it kept
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"
@@ -111,36 +71,8 @@ differences:
     ref: D82
     reason: >-
       all_urls lists the paper's links (with their visible text) and the plain-text URLs that
-      are not links, drops dotted names that are not URLs (pwr.t.test, Soc.Lond), and adds
+      are not links, drops dotted names and version numbers that are not URLs (pwr.t.test,
+      Soc.Lond, 1.9.12.31), and adds
       the link_text, url, domain and source columns
-  # open_practices on bibr's data availability statement (D83) ------------------
-  - module: open_practices
-    input: "*"
-    field: summary_table
-    match: values
-    kind: deliberate
-    ref: D83
-    reason: >-
-      the summary table has the no_data column (the data availability statement says there
-      are no data to share)
-  - module: open_practices
-    input: bibr12/full.json
-    field: [traffic_light, summary_text, summary_table.*, table]
-    match: values
-    kind: deliberate
-    ref: D83
-    reason: >-
-      the paper's data availability statement ('Data are available on OSF.') is only in
-      bibr's info table, not in the text: pytacheck reads it and finds shared data
-  # the COI, funding and ethics checks fall back to bibr's statements (D84) -------
-  - module: [coi_check, coi_check_oi, funding_check, funding_check_oi, ethics_check]
-    input: bibr12/full.json
-    field: [traffic_light, summary_text, report, summary_table.*, table]
-    match: values
-    kind: deliberate
-    ref: D84
-    reason: >-
-      the paper's COI, funding and ethics statements are only in bibr's info table, not in
-      the text: the expressions find nothing, so pytacheck uses bibr's statements
 
 floors: []  # every module agrees with metacheck on 90% of its inputs or more

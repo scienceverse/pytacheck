@@ -174,11 +174,12 @@ def test_a_12_1_paper_is_saved_as_a_paper_object(tmp_path: Path) -> None:
     again = pc.read(path)
     assert again.text.equals(paper.text)
     assert again.info["schema_version"].tolist() == ["12.1"]
-    # what docs/BIBR.md says is lost on the way back
-    assert paper.extraction is not None
-    assert again.get("extraction") is None
-    assert "abstract" in paper.info.columns
-    assert "abstract" not in again.info.columns
+    # nothing is lost on the way back (metacheck converts it again as its older form
+    # and loses the extraction block, the abstract and more; U259)
+    assert again.extraction == paper.extraction
+    pd.testing.assert_frame_equal(again.info, paper.info)
+    for table in ("affiliation", "funding", "footnote", "xref", "figure", "table"):
+        pd.testing.assert_frame_equal(again[table], paper[table])
 
 
 # -- a 12.1 export from the ScienceVerse Platform (metacheck 46da81a, 97612c7) ---------
@@ -264,7 +265,8 @@ def test_a_folder_reads_both_formats(tmp_path: Path) -> None:
     (tmp_path / "platform.json").write_bytes(PLATFORM.read_bytes())
     papers = pc.read(tmp_path)
     assert len(papers) == 2
-    assert [bibr12.is_bibr12(p) for p in papers] == [False, True]
+    # the older-form demo is brought to the 12.x form on reading
+    assert [bibr12.is_bibr12(p) for p in papers] == [True, True]
 
 
 def test_read_warns_why_it_skipped_a_file(tmp_path: Path) -> None:

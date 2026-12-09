@@ -35,6 +35,6 @@ class _Upstream(TypedDict):
 UPSTREAM: _Upstream = {
     "repository": "https://github.com/scienceverse/metacheck",
     "branch": "dev",
-    "commit": "5cdb9d3159d505da4b681f140b36a22a7093204b",
-    "version": "0.4.4.40",
+    "commit": "3b373fb54c260df2564f190c026584b398870fc1",
+    "version": "0.5.2.26",
 }

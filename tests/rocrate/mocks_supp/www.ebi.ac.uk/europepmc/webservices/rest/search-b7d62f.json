@@ -1,0 +1,19 @@
+{
+  "version": "6.9",
+  "hitCount": 1,
+  "request": {
+    "queryString": "DOI:\"10.1037/emo0001047\"",
+    "resultType": "core"
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "34990194",
+        "source": "MED",
+        "pmid": "34990194",
+        "doi": "10.1037/emo0001047",
+        "hasSuppl": "N"
+      }
+    ]
+  }
+}

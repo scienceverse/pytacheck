@@ -388,9 +388,46 @@ fr_drop_local <- function(kind) {
   list(value = x)
 }
 
+# .FAIR_repo_merge_description(): a repository's own dataset_description.json (`own`) completed
+# with the one written from the data (`made`), metacheck 0.5.2
+fr_merge_description <- function(kind) {
+  f <- fr_fn("merge_description")
+  made <- list(
+    name = "Made name", license = "CC-BY-4.0",
+    variableMeasured = list(
+      list("@type" = "PropertyValue", name = "a", unitText = "ms"),
+      list("@type" = "PropertyValue", name = "b", description = "made", minValue = 1),
+      list("@type" = "PropertyValue", name = "c")))
+  own <- switch(kind,
+    fill = list(name = "Own name", description = "Theirs",
+                variableMeasured = list("a", list(name = "b", description = "B"))),
+    no_variables = list(name = "Own name"),
+    unnamed = ,
+    unnamed_both = list(name = "Own name", variableMeasured = list(list(description = "x"), "c")),
+    stop("unknown kind"))
+  # a variable without a name on both sides: they are not the same variable (U273)
+  if (identical(kind, "unnamed_both"))
+    made$variableMeasured <- c(made$variableMeasured,
+                               list(list("@type" = "PropertyValue", description = "no name")))
+  list(value = f(own, made))
+}
+
 # .FAIR_repo_variable_measured() of the columns (and labels) of `kind`
 fr_variable_measured <- function(kind) {
   f <- fr_fn("variable_measured")
+  if (identical(kind, "stats")) {
+    # the counts and statistics of every column (metacheck 0.5.2: n_unique, mode and mode_n
+    # for every column, not only the numeric ones)
+    cols <- data.frame(
+      source_file = "data/a.csv", column_name = c("rt", "cond"),
+      representation = c("numeric", "text"), measurement_level = c("ratio", "nominal"),
+      min = c(200, NA), max = c(900, NA), n = c(40, 40), n_missing = c(2, 0),
+      n_unique = c(35, 2), mode = c("450", "ctrl"), mode_n = c(3, 21),
+      mean = c(512.25, NA), sd = c(80.5, NA), se = c(13.06, NA), median = c(505, NA),
+      p25 = c(450, NA), p75 = c(570, NA), iqr = c(120, NA),
+      sample_values = c(NA, "ctrl|treat"), stringsAsFactors = FALSE)
+    return(list(value = f(cols)))
+  }
   if (identical(kind, "numeric_and_empty")) {
     cols <- data.frame(
       source_file = "data/a.csv", column_name = c("age", "empty_col", "grp"),

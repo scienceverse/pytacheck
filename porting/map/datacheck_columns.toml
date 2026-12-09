@@ -74,3 +74,11 @@
 "match_column_labels" = "metacheck.datacheck.columns:match_column_labels"
 ".data_missing_sentinels" = "metacheck.datacheck.columns:_DATA_MISSING_SENTINELS"
 ".scale_typo_of" = "metacheck.datacheck.columns:_scale_typo_of"
+# metacheck 0.5.2.26 (3b373fb)
+".stats_row" = "metacheck.datacheck.columns:_stats_row"
+".col_ordered_text" = "metacheck.datacheck.columns:_col_ordered_text"
+".col_value_facts" = "metacheck.datacheck.columns:_col_value_facts"
+".data_col_numbers" = "metacheck.datacheck.columns:_col_numbers"
+".lss_table" = "metacheck.datacheck._columns_qsf:_lss_table"
+".lss_language" = "metacheck.datacheck._columns_qsf:_lss_language"
+"parse_lss" = "metacheck.datacheck.columns:parse_lss"

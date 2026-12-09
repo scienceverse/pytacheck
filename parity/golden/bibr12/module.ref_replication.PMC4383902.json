@@ -46,6 +46,8 @@
           "replication_ref",
           "replication_doi",
           "replication_url",
+          "replication_title",
+          "replication_alt",
           "replication_outcome",
           "replication_type"
         ],
@@ -56,6 +58,14 @@
           },
           {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           },
           {
@@ -136,6 +146,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

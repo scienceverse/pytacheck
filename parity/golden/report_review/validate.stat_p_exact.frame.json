@@ -11,11 +11,13 @@
       "text",
       "p_comp.gt",
       "text_id",
-      "section_id",
       "paragraph_id",
+      "section_id",
+      "page_number",
       "formatted",
       "header",
       "section_type",
+      "place",
       "p_comp.mod",
       "p_value",
       "p_name",
@@ -68,23 +70,33 @@
         ]
       },
       {
-        "t": "dbl",
+        "t": "int",
         "v": [
           null,
           null,
           null,
-          0,
-          0
+          1,
+          1
         ]
       },
       {
-        "t": "dbl",
+        "t": "int",
         "v": [
           null,
           null,
           null,
-          0,
-          0
+          1,
+          1
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
@@ -115,6 +127,16 @@
           null,
           "unknown",
           "unknown"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          "body",
+          "body"
         ]
       },
       {
@@ -209,6 +231,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

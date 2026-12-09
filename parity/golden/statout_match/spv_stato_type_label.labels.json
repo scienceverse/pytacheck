@@ -746,19 +746,19 @@
           {
             "t": "chr",
             "v": [
-              "sample mean"
+              "mean difference"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "STATO"
+              "metacheck"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "http://purl.obolibrary.org/obo/STATO_0000401"
+              "https://scienceverse.org/schema/metacheck/statistics/meanDifference"
             ]
           }
         ]
@@ -1269,6 +1269,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

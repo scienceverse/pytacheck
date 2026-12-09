@@ -8,17 +8,55 @@
     "nrow": 4,
     "names": [
       "title",
+      "abstract",
       "keywords",
       "doi",
-      "file_hash",
-      "input_format",
-      "file_name",
-      "bibr_version",
+      "title_formatted",
+      "abstract_formatted",
+      "pmid",
+      "pmcid",
+      "arxiv",
+      "language",
       "paper_type",
-      "paper_type_confidence",
       "oecd_l1",
       "oecd_l2",
-      "oecd_confidence",
+      "journal",
+      "volume",
+      "issue",
+      "first_page",
+      "last_page",
+      "issn",
+      "publisher",
+      "published",
+      "published_date",
+      "license",
+      "license_url",
+      "license_spdx",
+      "funding_statement",
+      "coi_statement",
+      "ethics_statement",
+      "data_availability",
+      "article_type",
+      "received_date",
+      "revised_date",
+      "accepted_date",
+      "copyright_statement",
+      "copyright_holder",
+      "copyright_year",
+      "significance_statement",
+      "ai_statement",
+      "open_practices_statement",
+      "word_count",
+      "figure_count",
+      "table_count",
+      "ref_count",
+      "page_count",
+      "file_name",
+      "sha256",
+      "input_format",
+      "schema_version",
+      "file_hash",
+      "bibr_version",
       "paper_id"
     ],
     "v": [
@@ -32,66 +70,47 @@
         ]
       },
       {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          "This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations."
+        ]
+      },
+      {
         "t": "list",
         "names": null,
         "v": [
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "matrix",
-                "dim": [
-                  1,
-                  7
-                ],
-                "v": {
-                  "t": "chr",
-                  "v": [
-                    "mirror-neuron system",
-                    "action understanding",
-                    "theta-burst stimulation",
-                    "social cognition",
-                    "theory of mind",
-                    "social interaction",
-                    "social perception"
-                  ]
-                }
-              }
+              "mirror-neuron system",
+              "action understanding",
+              "theta-burst stimulation",
+              "social cognition",
+              "theory of mind",
+              "social interaction",
+              "social perception"
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
               null
             ]
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": [
-              {
-                "t": "matrix",
-                "dim": [
-                  1,
-                  3
-                ],
-                "v": {
-                  "t": "chr",
-                  "v": [
-                    "social behavior",
-                    "social influences",
-                    "neurotransmitters"
-                  ]
-                }
-              }
+              "social behavior",
+              "social influences",
+              "neurotransmitters"
             ]
           },
           {
-            "t": "lgl",
-            "v": [
-              null
-            ]
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -101,61 +120,16 @@
           "10.1177/0956797613520608",
           "10.1177/0956797614522816",
           "10.1177/0956797614527830",
-          "10.32614/10.5281/zenodo.2669586"
+          null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "313ba4a123290d77",
-          "689f8c0738dcf7f0",
-          "1046dd6ac8c3538e",
-          "62ede2964b174f6d"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "grobid 0.9.0",
-          "grobid 0.9.0",
-          "grobid 0.9.0",
-          "grobid 0.9.0"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "data-raw/psychsci/grobid_0.9.0-crf/0956797613520608.xml",
-          "data-raw/psychsci/grobid_0.9.0-crf/0956797614522816.xml",
-          "data-raw/psychsci/grobid_0.9.0-crf/0956797614527830.xml",
-          "/Users/debruine/rproj/scienceverse/metacheck/inst/demos/to_err_is_human.xml"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "10.0",
-          "10.0",
-          "10.0",
-          "10.0"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "unknown",
-          "unknown",
-          "unknown",
-          "unknown"
-        ]
-      },
-      {
-        "t": "dbl",
-        "v": [
-          0,
-          0,
-          0,
-          0
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
@@ -177,7 +151,385 @@
         ]
       },
       {
-        "t": "dbl",
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "unknown",
+          "unknown",
+          "unknown",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "0956797613520608.xml",
+          "0956797614522816.xml",
+          "0956797614527830.xml",
+          "to_err_is_human.pdf"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          "a26373a4f28e3718c84fafb510916131a15daea45ffa232e802871f71281ab6f"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "pdf",
+          "pdf",
+          "pdf",
+          "pdf"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "12.0",
+          "12.0",
+          "12.0",
+          "12.0"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          "a26373a4f28e3718"
+        ]
+      },
+      {
+        "t": "chr",
         "v": [
           null,
           null,
@@ -196,6 +548,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

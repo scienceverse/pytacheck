@@ -1,9 +1,9 @@
 {
   "id": ".psycharchives_info.review.list_value_error",
   "ok": false,
-  "error": "values must be type 'character',\n but FUN(X[[2]]) result is type 'list'",
+  "error": "values must be type 'character',\n but FUN(X[[1]]) result is type 'list'",
   "warnings": [],
   "value": null,
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

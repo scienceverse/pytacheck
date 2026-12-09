@@ -1,0 +1,1604 @@
+{
+  "id": "repo_file_metadata.sheets",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "rocrate",
+      "description"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "@context",
+          "@graph"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "https://w3id.org/ro/crate/1.3/context"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "metacheck",
+                  "ddi",
+                  "caseQuantity",
+                  "classificationLevel",
+                  "missingValue",
+                  "summaryStatistic",
+                  "categoryStatistic",
+                  "codeList",
+                  "concept",
+                  "questionText",
+                  "populationOfConcern",
+                  "targetSampleSize",
+                  "obtainedDate",
+                  "eventType",
+                  "dataCollectionMethodology",
+                  "purpose"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "https://scienceverse.org/schema/metacheck/terms/"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "https://ddialliance.org/Specification/DDI-Lifecycle/3.3/"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CaseQuantity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:ClassificationLevel"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:MissingValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:SummaryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CategoryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CodeList"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:Concept"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:QuestionText"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:PopulationOfConcern"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:OverallTargetSampleSize"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:DataCollectionDate"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:EventType"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:DataCollectionMethodology"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:Purpose"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "conformsTo",
+                  "about"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ro-crate-metadata.json"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "CreativeWork"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "https://w3id.org/ro/crate/1.3"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "./"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "datePublished",
+                  "author",
+                  "license",
+                  "hasPart",
+                  "variableMeasured",
+                  "about"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "./"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Dataset"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "sheets"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "The files of the repository sheets, as downloaded and described by metacheck <version>."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<date>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "data/one.xlsx"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "data/scores.xlsx"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-5"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#study-design"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#lifecycle-collection"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#lifecycle-processing"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
+                  "caseQuantity",
+                  "metacheck:variableCount",
+                  "metacheck:tableKind",
+                  "metacheck:variables"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data/one.xlsx"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "File"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "one.xlsx"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "4850"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "4477ae74c14cc6e9d1a2c5d59b3f6596b8c416656d36d52cf4f003148b41b53f"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "few rows"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-1"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
+                  "metacheck:variableCount",
+                  "metacheck:tableKind",
+                  "metacheck:variables"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data/scores.xlsx"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "File"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "scores.xlsx"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "5430"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "582119ca334d4d1f287009e18ae2aa1d47df38dcdcb8712c3f0cbd9cdcfd58df"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "few rows"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-5"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "concept",
+                  "unitText",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "rt"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "too few values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "reaction_time"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "milliseconds"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      500
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      510
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          505
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          7.0711
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          505
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          502.5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          507.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "500 | 510"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/one.xlsx"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "concept",
+                  "metacheck:role",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sheet",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "too few values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "young"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/scores.xlsx"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sheet",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-3"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "score"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "too few values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      6
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5774
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          5.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "4 | 5 | 6"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "young"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/scores.xlsx"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "concept",
+                  "metacheck:role",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sheet",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-4"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "too few values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          4
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          4
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "old"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/scores.xlsx"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sheet",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-5"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "score"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "too few values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      17
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      20
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          4
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          4
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          18.5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1.291
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.6455
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          18.5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          17.75
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          19.25
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -2.0775
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "17 | 18 | 19 | 20"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "old"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/scores.xlsx"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "dataCollectionMethodology"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#study-design"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ResearchProject"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Study design"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "unknown"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "eventType",
+                  "obtainedDate"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#lifecycle-collection"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "CreateAction"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Data collection"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data collection"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "unknown"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "eventType",
+                  "description"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#lifecycle-processing"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "CreateAction"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Data processing"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data processing"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "null"
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

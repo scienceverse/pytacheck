@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 4,
         "names": [
           "paper_id",
           "bib_id",
@@ -46,6 +46,8 @@
           "replication_ref",
           "replication_doi",
           "replication_url",
+          "replication_title",
+          "replication_alt",
           "replication_outcome",
           "replication_type"
         ],
@@ -53,20 +55,26 @@
           {
             "t": "chr",
             "v": [
-              "preprint.pdf.tei",
+              "0956797614527830",
+              "preprint",
+              "preprint",
               "to_err_is_human"
             ]
           },
           {
             "t": "int",
             "v": [
-              5,
-              1
+              15,
+              6,
+              6,
+              2
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1016/s0165-1765(01)00394-9",
+              "10.1126/science.1224313",
               "10.1126/science.1224313",
               "10.1037/0003-066x.54.6.408"
             ]
@@ -74,6 +82,8 @@
           {
             "t": "chr",
             "v": [
+              "Fischbacher, U., Gächter, S., & Fehr, E. (2001). Are people conditionally cooperative? Evidence from a public goods experiment. Economics Letters, 71, 397-404.",
+              "Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313",
               "Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408."
             ]
@@ -81,13 +91,17 @@
           {
             "t": "chr",
             "v": [
-              "Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at",
+              "Herrmann, B., & Thöni, C. (2009). Measuring conditional cooperation: a replication study in Russia. Experimental Economics, 12(1), 87–92.",
+              "Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion.",
+              "Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at https://osf.io/367yu",
               "Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2)."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1007/s10683-008-9197-1",
+              "10.1037/emo0001621",
               "10.1038/s41562-018-0399-z",
               "10.1177/1474704919852921"
             ]
@@ -95,6 +109,8 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
               "https://osf.io/367yu",
               null
             ]
@@ -102,6 +118,26 @@
           {
             "t": "chr",
             "v": [
+              "Measuring conditional cooperation: a replication study in Russia",
+              "I react to bodies but not faces, a replication and extension of Aviezer et al. (2012).",
+              "Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015",
+              "Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality?"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "10.31234/osf.io/mtsx8"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "mixed",
+              "mixed",
               "successful",
               "failed"
             ]
@@ -109,6 +145,8 @@
           {
             "t": "chr",
             "v": [
+              "replication",
+              "replication",
               "replication",
               "replication"
             ]
@@ -118,8 +156,8 @@
       {
         "t": "chr",
         "v": [
-          "We checked 173 references with DOIs. We found 2 replications for 2 originals you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = c(\"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313\", \n\"Eagly, Alice H., and Wendy Wood. 1999. \\\"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\\\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.\"\n), Replication = c(\"Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a>\", \n\"Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>\"\n)), row.names = c(NA, -2L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.5, 0.5), 2, FALSE)\n```\n"
+          "We checked 173 references with DOIs. We found 4 replications for 3 originals you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = c(\"Fischbacher, U., Gächter, S., & Fehr, E. (2001). Are people conditionally cooperative? Evidence from a public goods experiment. Economics Letters, 71, 397-404.\", \n\"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313\", \n\"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313\", \n\"Eagly, Alice H., and Wendy Wood. 1999. \\\"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\\\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.\"\n), Replication = c(\"Herrmann, B., & Thöni, C. (2009). Measuring conditional cooperation: a replication study in Russia. Experimental Economics, 12(1), 87–92. <a href='https://doi.org/10.1007/s10683-008-9197-1' target='_blank'>doi:10.1007/s10683-008-9197-1<\/a>\", \n\"Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion. <a href='https://doi.org/10.1037/emo0001621' target='_blank'>doi:10.1037/emo0001621<\/a>\", \n\"Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://osf.io/367yu' target='_blank'>osf.io/367yu<\/a> <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a>\", \n\"Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>\"\n)), row.names = c(NA, -4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.5, 0.5), 2, FALSE)\n```\n"
         ]
       },
       {
@@ -131,7 +169,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 2 replications for 2 originals you cited."
+          "We found 4 replications for 3 originals you cited."
         ]
       },
       {
@@ -149,7 +187,7 @@
               "0956797614522816",
               "0956797614527830",
               "to_err_is_human",
-              "preprint.pdf.tei"
+              "preprint"
             ]
           },
           {
@@ -157,9 +195,9 @@
             "v": [
               0,
               0,
-              0,
               1,
-              1
+              1,
+              2
             ]
           }
         ]
@@ -172,6 +210,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

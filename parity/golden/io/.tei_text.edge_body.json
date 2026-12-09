@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 29,
+    "nrow": 25,
     "names": [
       "text",
       "text_id",
@@ -44,11 +44,7 @@
           "We thank A. B. Cee.",
           "And D. E. Fgh.",
           "Headless acknowledgement paragraph.",
-          "Supplement text.",
-          "The design.",
-          "Error bars show 95% CI.",
-          "Descriptives.",
-          "A footnote with https://example.org/x y."
+          "Supplement text."
         ]
       },
       {
@@ -78,11 +74,7 @@
           22,
           23,
           24,
-          25,
-          26,
-          27,
-          28,
-          29
+          25
         ]
       },
       {
@@ -112,11 +104,7 @@
           11,
           12,
           13,
-          14,
-          15,
-          15,
-          16,
-          17
+          14
         ]
       },
       {
@@ -146,20 +134,12 @@
           9,
           9,
           10,
-          11,
-          12,
-          12,
-          13,
-          14
+          11
         ]
       },
       {
         "t": "int",
         "v": [
-          null,
-          null,
-          null,
-          null,
           null,
           null,
           null,
@@ -214,11 +194,7 @@
           "<head>Acknowledgements<\/head>",
           "<head>Acknowledgements<\/head>",
           null,
-          "<head>Appendix B<\/head>",
-          "<head>Figure 1.<\/head>",
-          "<head>Figure 1.<\/head>",
-          "<head>Table 1<\/head>",
-          ""
+          "<head>Appendix B<\/head>"
         ]
       },
       {
@@ -248,11 +224,7 @@
           "acknowledgement",
           "acknowledgement",
           "acknowledgement",
-          "annex",
-          "figure",
-          "figure",
-          "table",
-          "foot"
+          "annex"
         ]
       },
       {
@@ -282,15 +254,11 @@
           null,
           null,
           null,
-          null,
-          null,
-          null,
-          null,
-          "<note place=\"foot\" n=\"1\" xml:id=\"foot_0\">A footnote with <ref type=\"url\" target=\"https://example.org/x y\">https://example.org/x y<\/ref>.<\/note>"
+          null
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -73,7 +73,12 @@ def expr_case(id_: str, r: str, py: str, **extra: Any) -> None:
 
 
 def module_case(id_: str, module: str, paper: Any, **extra: Any) -> None:
-    CASES.append({"id": id_, "module": module, "args": {"paper": paper}, **extra})
+    # metacheck 0.5 folded funding_check_oi into funding_check(overinclusive = TRUE); the
+    # funding_check_oi.* cases keep their ids
+    args: dict[str, Any] = {"paper": paper}
+    if module == "funding_check_oi":
+        module, args = "funding_check", {"overinclusive": True, "paper": paper}
+    CASES.append({"id": id_, "module": module, "args": args, **extra})
 
 
 def paper_expr(r: str, py: str) -> dict[str, Any]:
@@ -120,6 +125,7 @@ LOCATORS = [
     "get_common_3",
     "get_common_4",
     "get_common_5",
+    "get_common_6",
     "get_acknow_1",
     "get_acknow_2",
 ]
@@ -554,11 +560,122 @@ def add_module_cases() -> None:
     )
 
 
+# metacheck 0.5: standard statements of no funding (#768), declared funders, notices
+NO_FUNDING_SENTENCES = [
+    "This research received no specific grant from any funding agency in the public, "
+    "commercial, or not-for-profit sectors.",
+    "The authors did not receive any specific grant for this work.",
+    "This research received no external funding.",
+    "The authors did not receive support from any organization for the submitted work.",
+    "The study was not funded.",
+    "This work was carried out without external funding.",
+    "The authors have no funding to disclose.",
+    "Open access funding provided by Utrecht University.",
+    "We had no idea that the grants were cut.",
+    "The authors did not receive any sponsorship to carry out the research reported in the "
+    "present manuscript.",
+    "Participants did not receive any feedback on their performance.",
+    "The control group did not receive any training.",
+    "Children without any siblings were excluded.",
+]
+ME = "__import__('tests.mod_coi.parity_support', fromlist=['x'])"
+
+
+def r_statement_paper(text: list[str], paper_id: str | None = None, **info: str) -> str:
+    s = f"{{p <- test_paper({r_chr(text)}); "
+    if paper_id is not None:
+        s += f"p$paper_id <- {q(paper_id)}; "
+    for k, v in info.items():
+        s += f"p$info${k} <- {q(v)}; "
+    return s + "p}"
+
+
+def py_statement_paper(text: list[str], paper_id: str | None = None, **info: str) -> str:
+    args = [py_list(text)]
+    if paper_id is not None:
+        args.append(f"paper_id={q(paper_id)}")
+    args += [f"{k}={q(v)}" for k, v in info.items()]
+    return f"{ME}.statement_paper({', '.join(args)})"
+
+
+def statement_paper(text: list[str], **info: str) -> dict[str, Any]:
+    return paper_expr(r_statement_paper(text, **info), py_statement_paper(text, **info))
+
+
+def statement_papers(specs: list[tuple[list[str], str, dict[str, str]]]) -> dict[str, Any]:
+    r = "paperlist(" + ", ".join(r_statement_paper(t, i, **k) for t, i, k in specs) + ")"
+    py = "pc.PaperList([" + ", ".join(py_statement_paper(t, i, **k) for t, i, k in specs) + "])"
+    return paper_expr(r, py)
+
+
+def add_v05_cases() -> None:
+    for i, s in enumerate(NO_FUNDING_SENTENCES):
+        module_case(
+            f"funding_check.no_funding_{i + 1}",
+            "funding_check",
+            test_paper([s]),
+            compare=IGNORE_IDS,
+        )
+    module_case(
+        "funding_check.stroop_effect",
+        "funding_check",
+        {"$paper": "upstream/metacheck/inst/demos/stroop_effect.json"},
+    )
+    corr = {"article_type": "correction"}
+    notices = [(["Table 1 was wrong."], "n1", corr), (["Table 2 was wrong."], "n2", corr)]
+    notices_funded = [
+        (["Table 1 was wrong.", FOUND], "n1", corr),
+        (["Table 2 was wrong."], "n2", corr),
+    ]
+    mixed = [(["Table 1 was wrong.", FOUND], "n1", corr), ([NONE], "a1", {}), ([FOUND], "a2", {})]
+    mixed_red = [(["Table 1 was wrong."], "n1", corr), ([NONE], "a1", {})]
+    for mod in ("funding_check", "funding_check_oi"):
+        module_case(f"{mod}.jats_cases", mod, {"$paper": f"{FIXTURES}/formats/jats_cases.xml"})
+        module_case(f"{mod}.bibr12_full", mod, {"$paper": f"{FIXTURES}/bibr12/full.json"})
+        module_case(f"{mod}.wiley_cases", mod, {"$paper": f"{FIXTURES}/formats/wiley_cases.xml"})
+        module_case(
+            f"{mod}.thank_support",
+            mod,
+            test_paper(["We thank the foundation for its support of the authors."]),
+            compare=IGNORE_IDS,
+        )
+        module_case(
+            f"{mod}.notice_none",
+            mod,
+            statement_paper(["Table 1 was wrong."], **corr),
+            compare=IGNORE_IDS,
+        )
+        module_case(
+            f"{mod}.notice_funded",
+            mod,
+            statement_paper(["Table 1 was wrong.", FOUND], article_type="retraction"),
+            compare=IGNORE_IDS,
+        )
+        module_case(f"{mod}.notice_list_all", mod, statement_papers(notices))
+        module_case(f"{mod}.notice_list_funded", mod, statement_papers(notices_funded))
+        module_case(f"{mod}.notice_list_mixed", mod, statement_papers(mixed))
+        module_case(f"{mod}.notice_list_red", mod, statement_papers(mixed_red))
+    # D84: the funding statement bibr read into info.funding_statement, in a paper whose text
+    # the expressions find nothing in and that declares no funders (pytacheck falls back to
+    # it, whitespace collapsed; metacheck reports no statement)
+    stmt = {"funding_statement": "This work was funded by the Test  Research Council (TRC-1)."}
+    bibr_list = [(["We ran a study."], "b1", stmt), ([FOUND], "b2", {}), ([NONE], "b3", {})]
+    for mod in ("funding_check", "funding_check_oi"):
+        module_case(
+            f"{mod}.bibr_statement_only",
+            mod,
+            statement_paper(["We ran a study."], **stmt),
+            compare=IGNORE_IDS,
+        )
+        module_case(f"{mod}.bibr_statement_list", mod, statement_papers(bibr_list))
+
+
 def main() -> None:
     add_pattern_cases()
     add_locator_cases()
     add_funding_cases()
     add_module_cases()
+    add_v05_cases()
     doc = {"area": "mod_funding", "cases": CASES}
     with OUT.open("w", encoding="utf-8") as fh:
         fh.write("# Generated by tests/mod_funding/make_parity_cases.py -- edit that file.\n")

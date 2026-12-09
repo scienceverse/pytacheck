@@ -53,7 +53,6 @@ NEVER: dict[str, str] = {
     "psychds_check": "downloads data files and needs a key for an external service",
     "reproducibility_check": "downloads data files",
     "reg_check": "needs a local RegCheck server",
-    "causal_claims": "sends the title and abstract to an external text-classification server",
     "ref_accuracy": "left out for now, as metacheck 0.4.1.5 left it out of its apps: on PDF "
     "conversions most of what it flags are reading errors (still run by module_run())",
 }
@@ -63,8 +62,6 @@ NEVER: dict[str, str] = {
 NOT_SHOWN: dict[str, str] = {
     "all_p_values": "lists p values; the p value checks above cover them",
     "all_urls": "lists links only; has no result of its own",
-    "coi_check_oi": "variant of coi_check",
-    "funding_check_oi": "variant of funding_check",
 }
 
 

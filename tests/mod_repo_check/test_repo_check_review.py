@@ -160,10 +160,10 @@ def test_dataone_rows_need_the_host_column() -> None:
         rc._file_rows(info, "dataone_url", rc.dataone_row)
 
 
-def test_registration_sources_belong_to_the_first_osf_paper() -> None:
-    # R quirk: rows added for registration source projects (and orphan
-    # registrations) all carry the paper_id of the first OSF row in `repos`,
-    # so in a paper list another paper's registration files are credited to it
+def test_registration_sources_belong_to_the_paper_that_links_them() -> None:
+    # the rows added for registration source projects (and orphan registrations) belong to the
+    # paper that links the registration (metacheck 0.5.2; they all went to the first paper with
+    # an OSF link before)
     papers = pc.PaperList(
         [
             tp(["https://github.com/gzorg/treerepo"], "p_gh_only"),
@@ -174,11 +174,11 @@ def test_registration_sources_belong_to_the_first_osf_paper() -> None:
     with mocked():
         mo = pc.module_run(papers, "repo_check")
     owners = dict(zip(mo.table["repo_url"], mo.table["paper_id"], strict=True))
-    assert owners["https://osf.io/parp3"] == "p_reg_b"
-    assert owners["https://osf.io/regor"] == "p_reg_b"
+    assert owners["https://osf.io/parp3"] == "p_reg_a"
+    assert owners["https://osf.io/regor"] == "p_reg_a"
     st = mo.summary_table.set_index("paper_id")
-    assert st.loc["p_reg_a", "repo_n"] == 0
-    assert st.loc["p_reg_b", "repo_n"] == 3
+    assert st.loc["p_reg_a", "repo_n"] == 2
+    assert st.loc["p_reg_b", "repo_n"] == 1
 
 
 def test_two_local_folders_keep_their_same_named_files() -> None:
@@ -231,9 +231,8 @@ def test_dedup_is_per_file() -> None:
 
 
 def test_peeked_zip_members_are_listed_but_not_readmes() -> None:
-    # is_readme is decided before zips are peeked, so the sentence's README count (readme_n)
-    # leaves a README inside a zip out; the per-repository count (file_kind, 0.4.4.18) has it,
-    # so the repository is not reported as lacking one
+    # the sentence's README count is the per-repository count (file_kind, metacheck 0.5.2): a
+    # README inside a zip is counted, and the repository is not reported as lacking one
     with mocked():
         mo = pc.module_run(tp(["https://zenodo.org/records/5559101"], "p_zip"), "repo_check")
     t = mo.table
@@ -242,7 +241,7 @@ def test_peeked_zip_members_are_listed_but_not_readmes() -> None:
     assert "deposit.zip/Study 1/analysis.R" in set(inner["file_path"])
     assert not any(p.endswith("/") for p in inner["file_path"])
     assert mo.summary_table["files_readme"].tolist() == [1]
-    assert "We found 0 README files and 0 repositories without READMEs." in mo.summary_text
+    assert "We found 1 README file and 0 repositories without READMEs." in mo.summary_text
 
 
 # --- file types, unfound DSpace items and empty input ----------------------------------

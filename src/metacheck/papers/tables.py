@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import functools
 import re
 from collections.abc import Sequence
 from typing import Any, cast
@@ -10,12 +9,10 @@ from typing import Any, cast
 import pandas as pd
 
 from metacheck._r.frames import bind_rows
-from metacheck._r.regex import compile_r
+from metacheck.core.known_hosts import unbreak_known_hosts as _unbreak_known_hosts
 from metacheck.papers.ids import resolve
 from metacheck.papers.model import Paper, PaperList, is_paper_list
 from metacheck.papers.schema import empty_table, records_to_frame, table_names
-
-_TLD_HINT = re.compile(r"\.(?:org|com|io|gov|co)", re.I)
 
 __all__ = ["as_paper_list", "empty_paper_table", "paper_id", "paper_table", "ref_table"]
 
@@ -66,9 +63,13 @@ def paper_table(paper: Any, table: str, cols: Sequence[str] | None = None) -> pd
     papers = as_paper_list(paper)
     # An empty paper list has no tables to bind: its result had no columns, and joins
     # on paper_id and string functions on text stopped nearly every module (U79).
-    # An empty paper's tables are typed and have no rows.
-    if len(papers) == 0:
-        papers = PaperList([Paper()])
+    # An empty paper's tables are typed and have no rows (the info table of an empty
+    # paper has one row, which is left out: there is no paper).
+    no_papers = len(papers) == 0
+    if no_papers:
+        from metacheck.papers.io import paper as _paper
+
+        papers = PaperList([_paper()])
 
     fast = (
         len(papers) > 1
@@ -89,6 +90,8 @@ def paper_table(paper: Any, table: str, cols: Sequence[str] | None = None) -> pd
                 frames.append(x)
         merged = bind_rows(frames) if frames else pd.DataFrame()
 
+    if no_papers:
+        merged = merged.iloc[0:0]
     # the names of known sites broken by a line-end hyphen, joined (metacheck #695, point 4)
     if table == "text" and "text" in merged.columns:
         merged = _unbreak_known_hosts(merged)
@@ -97,88 +100,6 @@ def paper_table(paper: Any, table: str, cols: Sequence[str] | None = None) -> pd
         keep = [c for c in dict.fromkeys(wanted) if c in merged.columns]
         merged = merged.loc[:, keep]
     return merged.reset_index(drop=True)
-
-
-# The sites whose links the checks look for: repositories, registries and DOIs. None of
-# their names holds a hyphen.
-_KNOWN_HOSTS = (
-    "aspredicted.org",
-    "github.com",
-    "gitlab.com",
-    "bitbucket.org",
-    "osf.io",
-    "zenodo.org",
-    "figshare.com",
-    "datadryad.org",
-    "researchbox.org",
-    "dataverse.org",
-    "psycharchives.org",
-    "clinicaltrials.gov",
-    "openicpsr.org",
-    "codeocean.com",
-    "huggingface.co",
-    "kaggle.com",
-    "doi.org",
-)
-
-
-@functools.lru_cache(maxsize=1)
-def _known_host_patterns() -> list[tuple[str, Any]]:
-    """``(host, pattern)`` of R's ``.known_host_unbroken()``: the host with an optional hyphen
-    after each letter of its name."""
-    out = []
-    for h in _KNOWN_HOSTS:
-        name, _, tld = h.partition(".")
-        letters_hy = "-?".join(name)
-        pat = r"(?<![\w-])" + letters_hy + re.escape("." + tld) + r"(?![a-z])"
-        out.append((h, compile_r(pat, ignore_case=True, perl=True)))
-    return out
-
-
-def _known_host_unbroken(x: Sequence[Any]) -> list[Any]:
-    """Port of ``.known_host_unbroken()`` of ``R/paper.R``.
-
-    A known site's name broken by a line-end hyphen in the text of a PDF, joined:
-    "aspre-dicted.org/BUC_HUQ" becomes "aspredicted.org/BUC_HUQ", which prereg_check
-    then finds. These names hold no hyphen, so the repair cannot make a link wrong; other
-    words are left alone, since there a hyphen at a line end can be the word's own
-    ("baby-names"). Missing values stay missing.
-    """
-    out = list(x)
-    maybe = [
-        i
-        for i, t in enumerate(out)
-        if not pd.isna(t) and "-" in str(t) and _TLD_HINT.search(str(t)) is not None
-    ]
-    if not maybe:
-        return out
-    for h, rx in _known_host_patterns():
-        for i in maybe:
-            out[i] = rx.sub(h, str(out[i]))
-    return out
-
-
-def _unbreak_known_hosts(merged: pd.DataFrame) -> pd.DataFrame:
-    """*merged* with ``_known_host_unbroken()`` applied to its ``text`` column (only copied when
-    a sentence changes)."""
-    text = merged["text"]
-    if len(text) == 0:
-        return merged
-    hyphen = text.astype("string").str.contains("-", regex=False).fillna(False).to_numpy(dtype=bool)
-    if not hyphen.any():
-        return merged
-    idx = [i for i in range(len(text)) if hyphen[i]]
-    old = [text.iloc[i] for i in idx]
-    new = _known_host_unbroken(old)
-    changed = [(i, n) for i, o, n in zip(idx, old, new, strict=True) if n != o]
-    if not changed:
-        return merged
-    values = text.tolist()
-    for i, n in changed:
-        values[i] = n
-    merged = merged.copy()
-    merged["text"] = pd.Series(values, index=merged.index, dtype=text.dtype)
-    return merged
 
 
 def _one_table(p: Paper, table: str) -> pd.DataFrame:
@@ -252,6 +173,55 @@ def paper_id(paper: Any) -> list[str]:
     return ids
 
 
+def _paper_links(paper: Any) -> pd.DataFrame:
+    """Port of ``R/paper.R::.paper_links()``: the links marked in a paper.
+
+    The url table with the address first and without ``url_id``, ``start`` and
+    ``end``, for the functions that look for links to one site (``osf_links()``, ...).
+    Those three columns differ between a marked link and the same address found in
+    the text, so a link that is both was listed twice; and with ``url_id`` first, a
+    function reading the address from the first column read the row number.
+    """
+    return paper_table(paper, "url", ["href", "link_text", "text_id"])
+
+
+_NOTICE_KINDS = (
+    (re.compile(r"^(correction|corrigend|errat)"), "a correction notice"),
+    (re.compile(r"^addend"), "an addendum"),
+    (re.compile(r"^(partial-)?retraction"), "a retraction notice"),
+    (re.compile(r"^expression-of-concern"), "an expression of concern"),
+)
+
+
+def _paper_notice(paper: Any) -> dict[str, str | None]:
+    """Port of ``R/paper.R::.paper_notice()``: what kind of notice each paper is.
+
+    From the article type a publisher declares (``info.article_type``): "a correction
+    notice" (correction, corrigendum, erratum), "an addendum", "a retraction notice"
+    or "an expression of concern"; ``None`` for an article or a paper without a
+    declared type. One value per paper, keyed by paper id. Such a notice reports no
+    study, so a module asking for a statement should not count its absence against it.
+    """
+    ids = paper_id(paper)
+    out: dict[str, str | None] = dict.fromkeys(ids)
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return out
+    if not {"paper_id", "article_type"} <= set(info.columns):
+        return out
+    types = dict(zip(info["paper_id"], info["article_type"], strict=True))
+    for pid in out:
+        t = types.get(pid)
+        if t is None or (isinstance(t, float) and t != t):
+            continue
+        t = str(t).lower()
+        for rx, kind in _NOTICE_KINDS:
+            if rx.search(t):
+                out[pid] = kind
+    return out
+
+
 def _valid_id(value: Any) -> bool:
     return isinstance(value, str) and value != ""
 
@@ -275,12 +245,11 @@ def _paper_id_table(paper: Any) -> list[str]:
 
 
 def empty_paper_table(table: str) -> pd.DataFrame:
-    """*table* with its ``paper.json`` columns and ``paper_id``, but no rows.
+    """*table* with the columns of an empty paper (bibr 12.x form) and ``paper_id``, but no rows.
 
-    What a module can use in place of ``paper_table()`` of an empty paper list,
-    which has no columns at all (a paper with an empty table has them all).
+    What ``paper_table()`` of an empty paper list gives.
     """
-    return empty_table(table).assign(paper_id=pd.Series([], dtype="string"))
+    return paper_table(PaperList(), table)
 
 
 def _empty_ref_table() -> pd.DataFrame:
@@ -349,6 +318,10 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
         return _empty_ref_table()
     cols = ["paper_id", "bib_id", "doi"]
     bib_orig = paper_table(paper, "bib", cols)
+    # a paper whose reference list could not be read has a bib table without rows or
+    # columns, and every reference module stopped at the join below
+    if len(bib_orig) == 0:
+        return _empty_ref_table()
     bib_match = paper_table(paper, "bib_match", cols)
     if len(bib_match) == 0:
         bib = bib_orig

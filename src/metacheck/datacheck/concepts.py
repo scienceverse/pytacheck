@@ -272,7 +272,19 @@ def concept_text(
     else:
         vtxt = sample
     base = os.path.basename(str(source_file if source_file is not None else ""))
-    s = stats
+    s = dict(stats)
+    # data_check describes a number column with one or two values since metacheck 0.5.2 (the
+    # mean of a 0/1 column is the share of ones); the classifier was trained on texts
+    # without these, so they are left out here
+    n_unique = s.get("n_unique")
+    if n_unique is not None and not (isinstance(n_unique, float) and math.isnan(n_unique)):
+        try:
+            few = float(n_unique) <= 2
+        except (TypeError, ValueError):
+            few = False
+        if few:
+            for k in ("min", "max", "mean", "sd"):
+                s[k] = None
     return (
         f"column: {column_name} | file: {base} | neighbours: {', '.join(neighbours)} | "
         f"n={stat_text(s.get('n'))} missing={stat_text(s.get('n_missing'))} "

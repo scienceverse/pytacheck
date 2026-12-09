@@ -46,34 +46,18 @@
             "t": "chr",
             "v": [
               "Linear",
-              "missing object",
-              "null",
-              "special op",
-              "vector condition",
-              "closure call",
-              "logical",
               "",
               "exp",
-              "log base",
-              "assign",
-              "recycled"
+              "log base"
             ]
           },
           {
             "t": "chr",
             "v": [
               "0.5 * x + 1",
-              "a * x",
-              "NULL",
-              "x %in% 1",
-              "if (x > 160) 1 else 2",
-              "(function(z, k = 2) z / k)(x)",
-              "x > 160",
               "-x",
               "exp(x / 100)",
-              "log(x, 10)",
-              "y <- x^2; y",
-              "x * c(1, 2)"
+              "log(x, 10)"
             ]
           }
         ]
@@ -125,6 +109,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -89,6 +89,7 @@ DEFAULT_MODULES: tuple[str, ...] = (
     "ref_retraction",
     "ref_pubpeer",
     "ref_summary",
+    "peer_review",
 )
 
 #: Every module metacheck ships (``inst/modules``). A module named here that
@@ -98,17 +99,15 @@ _UPSTREAM_MODULES = frozenset(
     {
         "all_p_values",
         "all_urls",
-        "causal_claims",
         "code_check",
         "codebook_check",
         "coi_check",
-        "coi_check_oi",
         "data_check",
         "ethics_check",
         "funding_check",
-        "funding_check_oi",
         "marginal",
         "open_practices",
+        "peer_review",
         "power",
         "prereg_check",
         "psychds_check",
@@ -294,17 +293,8 @@ def _module_output_list(module_output: Any) -> list[ModuleOutput]:
 # ---------------------------------------------------------------------------
 
 #: Port of ``.module_no_chapter``: metacheck's modules with no chapter in its
-#: online manual (utility listings, overinclusive variants, early-stage modules).
-_NO_CHAPTER = frozenset(
-    {
-        "all_urls",
-        "all_p_values",
-        "coi_check_oi",
-        "funding_check_oi",
-        "causal_claims",
-        "ref_miscitation",
-    }
-)
+#: online manual (utility listings and early-stage modules).
+_NO_CHAPTER = frozenset({"all_urls", "all_p_values", "ref_miscitation"})
 _MANUAL_CHAPTER = "https://www.scienceverse.org/metacheck_book/chapters/mod-{}.html"
 
 
@@ -770,7 +760,8 @@ class _ReportParts:
 
     def head(self) -> str:
         """The template's head (YAML, style and introduction) with its slots filled."""
-        subtitle = self.subtitle.replace('"', '\\"')
+        # a backslash is escaped as well as a quotation mark ("\\sigma" in a title)
+        subtitle = re.sub(r'(["\\])', r"\\\1", self.subtitle)
         if self.static:
             banner = _html.escape(self.subtitle, quote=False)
             values = [subtitle, banner, self.version, self.date, self.doi_text]
@@ -1228,12 +1219,17 @@ def report(
         output_file = next(iter(output_file))
     output_file = os.fspath(output_file)
 
-    # check the output_file is writable before running the modules
+    # check the output_file is writable before running the modules: opened and closed
+    # without writing, and removed again if it did not exist (a word written here stayed
+    # behind as the report when rendering failed)
+    existed = os.path.exists(output_file)
     try:
-        with open(output_file, "w", encoding="utf-8") as fh:
-            fh.write("test\n")
+        with open(output_file, "a", encoding="utf-8"):
+            pass
     except OSError as exc:
         raise ValueError("The output_file is not a valid path.") from exc
+    if not existed:
+        os.remove(output_file)
 
     if not isinstance(paper, Paper):
         raise TypeError("The paper argument must be a paper object (e.g., created with `read()`)")

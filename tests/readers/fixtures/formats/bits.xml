@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<book xmlns:xlink="http://www.w3.org/1999/xlink">
+<book-meta>
+<book-title-group><book-title>A Book of Tests</book-title></book-title-group>
+<contrib-group><contrib contrib-type="editor"><name><surname>Byron</surname><given-names>Ada</given-names></name></contrib></contrib-group>
+<isbn>978-0-00-000000-0</isbn>
+<publisher><publisher-name>Test Press</publisher-name></publisher>
+<pub-date><year>2023</year></pub-date>
+</book-meta>
+<body>
+<book-part id="ch1" book-part-type="chapter">
+<book-part-meta><title-group><label>1</label><title>Planning a study</title></title-group>
+<contrib-group><contrib contrib-type="author"><name><surname>Smith</surname><given-names>Anna</given-names></name></contrib></contrib-group></book-part-meta>
+<body><sec><title>Power</title><p>The participants completed the task, t(38) = 2.50, p = .017. See <xref ref-type="bibr" rid="r1">Bee, 2020</xref>.</p></sec></body>
+<back><ref-list><ref id="r1"><mixed-citation>Bee, A. (2020). A study of tests. Test Journal, 3, 1-10. https://doi.org/10.1234/tj.2020.1</mixed-citation></ref></ref-list></back>
+</book-part>
+<book-part id="ch2" book-part-type="chapter">
+<book-part-meta><title-group><label>2</label><title>Reporting a study</title></title-group></book-part-meta>
+<body><p>The participants completed the task, t(38) = 2.50, p = .017. The data are at <ext-link ext-link-type="uri" xlink:href="https://osf.io/abcde">https://osf.io/abcde</ext-link> (<xref ref-type="bibr" rid="r1">Cee, 2021</xref>).</p></body>
+<back><ref-list><ref id="r1"><mixed-citation>Cee, B. (2021). Another study. Test Journal, 4, 11-20. https://doi.org/10.1234/tj.2021.2</mixed-citation></ref></ref-list></back>
+</book-part>
+</body>
+</book>

@@ -457,8 +457,8 @@
           \ 5559007.0])"
   "mock_dir": "tests/archives_gz/mocks_review"
 - "id": ".zenodo_verify_downloads.review.character_downloaded"
-  "r": ".zenodo_verify_downloads"
-  "py": "metacheck.archives.zenodo._zenodo_verify_downloads"
+  "r": ".archive_verify_downloads"
+  "py": "metacheck.archives.download._archive_verify_downloads"
   "args":
     "files":
       "$expr":
@@ -469,8 +469,8 @@
     "download_to":
       "$file": "upstream/metacheck/tests/testthat/fixtures/code_files"
 - "id": ".zenodo_verify_downloads.review.numeric_downloaded"
-  "r": ".zenodo_verify_downloads"
-  "py": "metacheck.archives.zenodo._zenodo_verify_downloads"
+  "r": ".archive_verify_downloads"
+  "py": "metacheck.archives.download._archive_verify_downloads"
   "args":
     "files":
       "$expr":
@@ -480,8 +480,8 @@
     "download_to":
       "$file": "upstream/metacheck/tests/testthat/fixtures/code_files"
 - "id": ".zenodo_verify_downloads.review.no_downloaded_error"
-  "r": ".zenodo_verify_downloads"
-  "py": "metacheck.archives.zenodo._zenodo_verify_downloads"
+  "r": ".archive_verify_downloads"
+  "py": "metacheck.archives.download._archive_verify_downloads"
   "args":
     "files":
       "$expr":

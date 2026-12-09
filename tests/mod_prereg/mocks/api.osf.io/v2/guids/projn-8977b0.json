@@ -1,0 +1,27 @@
+{
+ "data": {
+  "id": "projn",
+  "type": "nodes",
+  "attributes": {
+   "title": "Synthetic project projn",
+   "category": "project"
+  },
+  "embeds": {
+   "registrations": {
+    "data": [],
+    "links": {
+     "meta": {
+      "total": 0,
+      "per_page": 10
+     }
+    }
+   }
+  },
+  "links": {
+   "html": "https://osf.io/projn/"
+  }
+ },
+ "meta": {
+  "version": "2.0"
+ }
+}

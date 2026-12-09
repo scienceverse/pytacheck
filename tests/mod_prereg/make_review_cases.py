@@ -46,7 +46,7 @@ R_TABLES = (
     "(function(mo) { rep <- unlist(mo$report); "
     'm <- regmatches(rep, regexpr("(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)", '
     "rep, perl = TRUE)); "
-    "lapply(m, function(s) as.data.frame(eval(parse(text = s)))) })"
+    "lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })"
 )
 
 
@@ -143,7 +143,7 @@ CASES = [
     # --- synthetic recordings (tests/mod_prereg/mocks)
     (
         "synthetic.empty_data",
-        "a registration whose data is empty (R errors in dplyr::count())",
+        "a registration whose data is empty (0.5: the one answer names no type, so no registration)",
         one(osf("emptd"), "p_emptd", mock="local"),
     ),
     (
@@ -153,7 +153,7 @@ CASES = [
     ),
     (
         "synthetic.paper_id_field",
-        "a schema field slugged to paper_id (R errors in dplyr::count())",
+        "a schema field slugged to paper_id (R errors: the join's paper_id.x/.y)",
         one(osf("pidsl"), "p_pidsl", mock="local"),
     ),
     (
@@ -216,6 +216,23 @@ CASES = [
         "report tables: no sample size field",
         one(osf("5xysn"), "p_oer", tables=True),
     ),
+    # metacheck 0.5 (#324): an Open-Ended Registration counts only when the
+    # article says the study was preregistered; these keep the counted path
+    (
+        "tables.aspredicted.claimed",
+        "report tables: AsPredicted pages and a counted Open-Ended Registration",
+        one(
+            [AP1, AP2, *osf("5xysn")],
+            "p_ap_tables",
+            ["All studies were preregistered."],
+            tables=True,
+        ),
+    ),
+    (
+        "tables.no_sample_size.claimed",
+        "report tables: a counted Open-Ended Registration (no sample size field)",
+        one(osf("5xysn"), "p_oer", ["All studies were preregistered."], tables=True),
+    ),
     (
         "tables.duplicates",
         "report tables: a registration joined to two papers",
@@ -243,6 +260,11 @@ CASES = [
         "report.no_sample_size",
         "module_report() without a sample size: scroll_table(NULL) leaves an empty block",
         one(osf("5xysn"), "p_oer", report=True),
+    ),
+    (
+        "report.no_sample_size.claimed",
+        "module_report() of a counted Open-Ended Registration: scroll_table(NULL) leaves an empty block",
+        one(osf("5xysn"), "p_oer", ["All studies were preregistered."], report=True),
     ),
     (
         "empty_paperlist",

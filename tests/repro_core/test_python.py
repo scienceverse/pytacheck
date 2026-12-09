@@ -179,8 +179,9 @@ def test_manifest_requirements_txt() -> None:
             "numpy==1.26.4",
         ]
     )
-    # lowercased; the name is the leading identifier of any line, as in metacheck
-    assert pins["package"].tolist() == ["numpy", "pandas", "scikit_learn", "git"]
+    # in lower case with "-" for "_", as PyPI compares names; an install from a repository is
+    # named after "#egg=" (metacheck 0.5, P2-7)
+    assert pins["package"].tolist() == ["numpy", "pandas", "scikit-learn", "y"]
     assert pins["requirement"].tolist() == [
         "numpy==1.26.4",
         "pandas>=2 ; python_version >= '3.9'",
@@ -331,9 +332,9 @@ def test_classify_errors() -> None:
     # Python 2 writes the name without quotes
     py2 = "ImportError: No module named librosa"
     assert _classify_py_error(py2, ["librosa"])[1] == "dependency_unavailable"
-    # a last line that is no `<Name>Error: ...` has no type (metacheck: NA), not "runtime"
-    assert _classify_py_error("Segmentation fault\n", [])[1] is None
-    assert _classify_py_error("ValueError\n", [])[1] is None
+    # a last line that is no `<Name>Error: ...` is "runtime", as for R (metacheck 0.5, P2-16)
+    assert _classify_py_error("Segmentation fault\n", [])[1] == "runtime"
+    assert _classify_py_error("ValueError\n", [])[1] == "runtime"
     assert _classify_py_error("RuntimeError: deliberate\n", [])[1] == "RuntimeError"
 
 
@@ -504,10 +505,11 @@ def test_run_scripts_py_not_parsed_timeout_and_lib(python3: str, tmp_path: Path)
     assert row.loc["uses_lib.py", "outcome"] == "ran_ok"
     assert row.loc["uses_lib.py", "stdout"].strip() == "42"
     assert row.loc["slow.py", "outcome"] == "timed_out"
-    # the process runner gives no type for a script that ran out of its own time (metacheck: NA)
-    assert pd.isna(row.loc["slow.py", "error_type"])
-    assert "timed out" in row.loc["slow.py", "error"]
-    assert row.loc["slow.py", "stdout"] == "" and row.loc["slow.py", "script_lines"] == []
+    # as the Docker runners give it (metacheck 0.5, P2-1)
+    assert row.loc["slow.py", "error_type"] == "timeout"
+    assert row.loc["slow.py", "error"] == "timed out after 2s"
+    assert row.loc["slow.py", "stdout"] == ""
+    assert row.loc["slow.py", "script_lines"] == ["import time", "time.sleep(30)"]
     assert row.loc["py2.py", "outcome"] == "not_parsed"
     assert row.loc["nodep.py", "outcome"] == "dependency_unavailable"
 

@@ -106,7 +106,7 @@ cases:
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/corrupt.xml"}
     "schema_version": "12.0"
-  "compare": {"ignore": ["extraction.converter"]}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.apis.tue.06d588"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
@@ -537,6 +537,19 @@ cases:
   "args":
     "x": {"$expr": {"r": "read(grobid_to_bibr('tests/grobid12/fixtures/v12_edges.tei.xml', local({d <- tempfile('pc_grobid12_'); dir.create(d); d}), schema_version = '12.0'))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).write_read('tests/grobid12/fixtures/v12_edges.tei.xml')"}}
   "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+# read(paper_write(paper)): the default writer saves the paper object
+- "id": "legacy_roundtrip.demo"
+  "r": "identity"
+  "py": "tests.grobid12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "read(paper_write(grobid_to_bibr('upstream/metacheck/inst/demos/to_err_is_human.xml', NULL, schema_version = '12.0'), NULL, save_path = local({d <- tempfile('pc_grobid12_'); dir.create(d); d})))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).legacy_roundtrip('upstream/metacheck/inst/demos/to_err_is_human.xml')"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "legacy_roundtrip.apa"
+  "r": "identity"
+  "py": "tests.grobid12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "read(paper_write(grobid_to_bibr('upstream/metacheck/tests/testthat/fixtures/formats/apa.xml', NULL, schema_version = '12.0'), NULL, save_path = local({d <- tempfile('pc_grobid12_'); dir.create(d); d})))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).legacy_roundtrip('upstream/metacheck/tests/testthat/fixtures/formats/apa.xml')"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 # paper_table() of every table over the 12.0 conversions of the upstream TEI files
 - "id": "paper_table.upstream.info"
   "r": "paper_table"
@@ -784,25 +797,30 @@ cases:
   "module": "coi_check"
   "args":
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).paths(['upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'])"}}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.coi_check_oi.demo"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.demo"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.coi_check_oi.preprint"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.preprint"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.coi_check_oi.published"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.published"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.coi_check_oi.0956797615569889"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.0956797615569889"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.coi_check_oi.debruine"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.debruine"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).paths(['upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'])"}}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
 - "id": "module.ethics_check.demo"
   "module": "ethics_check"
@@ -844,25 +862,30 @@ cases:
   "module": "funding_check"
   "args":
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).paths(['upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'])"}}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.funding_check_oi.demo"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.demo"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.funding_check_oi.preprint"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.preprint"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.funding_check_oi.published"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.published"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.funding_check_oi.0956797615569889"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.0956797615569889"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
-- "id": "module.funding_check_oi.debruine"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.debruine"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$call": {"r": "grobid_to_bibr", "py": "metacheck.io.grobid.grobid_to_bibr", "args": {"xml_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'))", "py": "__import__('tests.grobid12._parity_helpers', fromlist=['x']).paths(['upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml', 'upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml'])"}}, "save_path": {"$null": true}, "schema_version": "12.0"}}}
 - "id": "module.open_practices.demo"
   "module": "open_practices"

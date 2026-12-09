@@ -32,11 +32,11 @@ rc_materialize <- function(plan, structure_df) {
 
 rc_unroot <- function(x, root) gsub(root, "<root>", x, fixed = TRUE)
 
-rc_write_scripts <- function(code_text_list, rewrite_list, plan, inject_libs = NULL) {
+rc_write_scripts <- function(code_text_list, rewrite_list, plan, inject_libs = NULL, ...) {
   root <- file.path(tempfile(), "root")
   dir.create(root, recursive = TRUE)
   out <- repro_write_scripts(code_text_list, rewrite_list, plan, root,
-                             inject_libs = inject_libs)
+                             inject_libs = inject_libs, ...)
   written <- lapply(out$script_path, function(p) rc_unroot(readLines(p), root))
   out$script_path <- rc_unroot(out$script_path, root)
   out$run_dir <- rc_unroot(out$run_dir, root)
@@ -196,4 +196,102 @@ rc_place_by_tail <- function() {
        none = nrow(metacheck:::.repro_place_from_deposit(res, run_tbl, root, before)),
        tail = metacheck:::.repro_path_tail_match("output/RAxML/popmap_HC.txt",
                 c("x/output/RAxML/popmap_HC.txt", "y/popmap_HC.txt")))
+}
+
+# The recorded versions of a run and what the install did (#652); twin of
+# parity_support.recorded_report().
+rc_recorded_report <- function(kind) {
+  rec <- list(deps = data.frame(package = c("a", "b", "c", "d"), source = c("cran", "cran", "cran", "bioc"),
+                                ref = NA_character_, base = FALSE, version = c("1.0", "2.0", NA, "3.0"),
+                                recorded_from = "renv.lock"),
+              kept_with_r = data.frame(package = "Matrix", version = "1.5-1"), dates = character(0),
+              date_failed = FALSE)
+  res <- data.frame(package = c("a", "b", "c", "d"), source = "cran", installed = c(TRUE, TRUE, TRUE, FALSE),
+                    message = c("", "", "", "no such package"), version_recorded = c("1.0", "2.0", NA, "3.0"),
+                    version_installed = c("1.0", "2.5", "9.9", NA),
+                    version_note = c("", "could not build", "", ""))
+  vp <- list(r_versions = "4.3.1",
+             renv_packages = data.frame(file_name = "renv.lock", package = "a", version = "1.0", source = "Repository"),
+             session_packages = NULL, pin_dates = NULL)
+  declared <- FALSE
+  if (kind == "snapshot") rec$snapshot_date <- "2025-11-18"
+  if (kind %in% c("no_build", "no_build_declared", "no_build_shared")) {
+    res$version_note[1:2] <- "the recorded version does not build on R 4.6.1: error: 'Rf_allocSExp' was not declared"
+    res$version_installed[1] <- "1.5"
+  }
+  if (kind == "no_build_declared") declared <- TRUE
+  if (kind == "requirements")
+    rec$requirements <- list(
+      replaced = data.frame(package = c("knitr", "rmarkdown"), from = c("1.50", "2.29"), to = c("1.46", "2.20"),
+                            needs = "xfun", has = "0.52"),
+      unmet = data.frame(package = "quarto", needs = "xfun", required = "0.53", has = "0.52"))
+  # the heading and the paragraph (the table is a widget of its own)
+  run <- function() metacheck:::.repro_recorded_report(rec, res, vp, "docker", declared)[1:2]
+  if (kind == "no_build_shared") withr::with_options(list(metacheck.keys.shared = TRUE), run()) else run()
+}
+
+# What the load check found, put in the install results (#652); twin of
+# parity_support.load_check_apply().
+rc_load_check_apply <- function() {
+  ir <- data.frame(package = c("xfun", "knitr", "sf"), source = "cran", installed = TRUE, message = "",
+                   category = NA_character_, version_recorded = c("0.52", NA, NA),
+                   version_installed = c("0.52", "1.50", "1.0-1"), version_note = "")
+  found <- list(set_aside = NULL,
+                not_loading = data.frame(package = "sf", message = paste0(
+                  "the package does not load: unable to load shared object 'sf.so': ",
+                  "libgdal.so.34: cannot open shared object file: No such file or directory")),
+                replaced = data.frame(package = "knitr", from = "1.50", to = "1.46", needs = "xfun", has = "0.52"),
+                unmet = data.frame(package = "rmarkdown", needs = "xfun", required = "0.53", has = "0.52"))
+  out <- metacheck:::.repro_load_check_apply(ir, found)
+  req <- attr(out, "requirements")
+  attr(out, "requirements") <- NULL
+  list(out = out, requirements = req)
+}
+
+# The requirements the installed packages do not meet, from DESCRIPTION files in
+# folders (#652, point 4); twin of parity_support.unmet_requirements().
+rc_unmet_requirements <- function() {
+  lib <- file.path(tempfile(), "lib")
+  other <- file.path(tempfile(), "other")
+  desc <- function(l, pkg, version, imports = NULL, depends = NULL, linking = NULL) {
+    dir.create(file.path(l, pkg, "Meta"), recursive = TRUE, showWarnings = FALSE)
+    writeLines(c(paste("Package:", pkg), paste("Version:", version), "Title: t", "Description: d",
+                 "License: MIT", if (!is.null(imports)) paste("Imports:", imports),
+                 if (!is.null(depends)) paste("Depends:", depends),
+                 if (!is.null(linking)) paste("LinkingTo:", linking)), file.path(l, pkg, "DESCRIPTION"))
+  }
+  desc(lib, "xfun", "0.52")
+  desc(lib, "knitr", "1.50", imports = "xfun (>= 0.54), evaluate (>= 0.15),\n    highr")
+  desc(lib, "evaluate", "1.0.0")
+  desc(lib, "rmarkdown", "2.29", depends = "R (>= 3.5)", imports = "knitr (>= 1.43), xfun (>= 0.36)")
+  desc(lib, "cpp11", "0.4.0")
+  desc(lib, "sf", "1.0-1", linking = "cpp11 (>= 0.4.6)")
+  dir.create(file.path(lib, "notapackage"))
+  desc(other, "xfun", "0.60")
+  list(one = metacheck:::.repro_unmet_requirements(lib),
+       two = metacheck:::.repro_unmet_requirements(c(other, lib)),
+       none = is.null(metacheck:::.repro_unmet_requirements(other)),
+       empty = is.null(metacheck:::.repro_unmet_requirements(file.path(tempfile(), "nothing"))))
+}
+
+# The copy of CRAN that holds every recorded version, with the lists of CRAN and
+# of the copies mocked (#652); twin of parity_support.snapshot_date().
+rc_snapshot_date <- function(kind) {
+  versions <- c(jsonlite = "2.0.0", ggplot2 = "4.0.1", mypkg = "0.1")
+  asked <- character(0)
+  published <- function(v) stats::setNames(as.Date(c("2025-10-01", "2025-11-14", NA)), names(v))
+  copies <- function(pkgs, date) {
+    asked <<- c(asked, date)
+    got <- c("2.0.0", if (kind == "never" || date < "2025-11-18") "4.0.0" else "4.0.1")
+    structure(stats::setNames(got[seq_along(pkgs)], pkgs), failed = FALSE)
+  }
+  if (kind == "unreadable") copies <- function(pkgs, date) {
+    asked <<- c(asked, date)
+    structure(stats::setNames(rep(NA_character_, length(pkgs)), pkgs), failed = TRUE)
+  }
+  if (kind == "no_dates") published <- function(v) stats::setNames(rep(as.Date(NA), length(v)), names(v))
+  date <- testthat::with_mocked_bindings(
+    metacheck:::.repro_snapshot_date(versions),
+    .repro_cran_published = published, .repro_date_versions = copies, .package = "metacheck")
+  list(date = date, asked = asked)
 }

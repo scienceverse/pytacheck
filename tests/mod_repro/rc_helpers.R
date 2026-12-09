@@ -166,7 +166,37 @@ rc_scrub <- function(mo) {
   mo
 }
 
+# A Python that has the standard library only, first on PATH: an executing
+# case runs the paper's Python scripts with the first python on PATH, which is
+# the reference image's bare python3 but on GitHub's runners one with a google
+# package (from google.colab import drive then failed differently). Returns
+# what to restore, or NULL when no venv could be made. The Python twin is
+# _clean_python() in helpers.py.
+rc_clean_python <- function() {
+  py <- Sys.which(c("python3", "python"))
+  py <- unname(py[nzchar(py)])
+  if (!length(py)) return(NULL)
+  d <- tempfile("rc_python_")
+  made <- system2(py[[1]], c("-m", "venv", "--without-pip", shQuote(d)),
+                  stdout = FALSE, stderr = FALSE)
+  if (!identical(made, 0L)) return(NULL)
+  bin <- file.path(d, if (.Platform$OS.type == "windows") "Scripts" else "bin")
+  old <- Sys.getenv("PATH")
+  Sys.setenv(PATH = paste(bin, old, sep = .Platform$path.sep))
+  list(path = old, dir = d)
+}
+
 rc_run <- function(name, ..., tables = NULL) {
+  args <- list(...)
+  if (isTRUE(args$execute) && identical(args$sandbox %||% "process", "process")) {
+    clean <- rc_clean_python()
+    if (!is.null(clean)) {
+      on.exit({
+        Sys.setenv(PATH = clean$path)
+        unlink(clean$dir, recursive = TRUE)
+      }, add = TRUE)
+    }
+  }
   if (!is.null(tables)) {
     td <- tempfile("rc_tables_")
     dir.create(td)
@@ -200,11 +230,15 @@ rc_fake_install <- function(install_deps, ...) {
 rc_run_mocked <- function(name, ...) {
   ns <- "metacheck"
   fakes <- list(
+    # snapshot_date: the dated copy of CRAN of recorded versions (metacheck #652)
     repro_install_deps = function(install_deps, lib_dir, cran_to_main_lib = FALSE,
-                                  deadline = NULL)
+                                  deadline = NULL, snapshot_date = NULL)
       rc_fake_install(install_deps),
-    repro_install_deps_docker = function(install_deps, lib_dir, image = "", timeout = 600, deposit_pkgs = NULL)
+    repro_install_deps_docker = function(install_deps, lib_dir, image = "", timeout = 600, deposit_pkgs = NULL,
+                                         snapshot_date = NULL)
       rc_fake_install(install_deps),
+    # no image with the system libraries the packages need is built (#652, point 2)
+    .repro_docker_image_with_sysreqs = function(image, pkgs, timeout = 900) image,
     repro_docker_available = function() list(ok = TRUE, msg = ""),
     repro_run_scripts_docker = function(run_tbl, order, sandbox_root, lib_dir = NULL,
                                         image = "", timeout = 600, skip = character(0),

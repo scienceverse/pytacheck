@@ -1,0 +1,147 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message": {
+  "total-results": 3,
+  "items": [
+   {
+    "DOI": "10.7554/eLife.00001.sa0",
+    "type": "peer-review",
+    "review": {
+     "type": "editor-report",
+     "stage": "pre-publication",
+     "revision-round": null
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2023,
+       1,
+       13
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2023,
+       1,
+       13
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.7554/elife.00001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Editor's evaluation: A test article"
+    ],
+    "resource": {
+     "primary": {
+      "URL": "https://elifesciences.org/articles/00001#sa0"
+     }
+    },
+    "editor": [
+     {
+      "given": "Eddie",
+      "family": "Editorson"
+     }
+    ]
+   },
+   {
+    "DOI": "10.7554/eLife.00001.sa1",
+    "type": "peer-review",
+    "review": {
+     "type": "editor-report",
+     "stage": "pre-publication",
+     "revision-round": "1"
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2022,
+       11,
+       2
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2022,
+       11,
+       2
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.7554/elife.00001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Decision letter: A test article"
+    ],
+    "resource": {
+     "primary": {
+      "URL": "https://elifesciences.org/articles/00001#sa1"
+     }
+    }
+   },
+   {
+    "DOI": "10.7554/eLife.00001.sa2",
+    "type": "peer-review",
+    "review": {
+     "type": "author-comment",
+     "stage": "pre-publication",
+     "revision-round": "1"
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2022,
+       12,
+       1
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2022,
+       12,
+       1
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.7554/elife.00001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Author response: A test article"
+    ],
+    "resource": {
+     "primary": {
+      "URL": "https://elifesciences.org/articles/00001#sa2"
+     }
+    }
+   }
+  ]
+ }
+}

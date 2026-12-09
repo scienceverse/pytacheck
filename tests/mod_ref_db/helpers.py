@@ -22,7 +22,9 @@ def ref_paper(
     """A paper whose references have *dois* (``bib_id`` 0, 1, ...).
 
     Each element of *cites* is a body sentence citing those ``bib_id``\\ s
-    (one ``bibr`` xref each).
+    (one xref each). ``test_paper()`` makes a bibr 12.x paper, where a citation is
+    a ``"bib"`` xref with the cited ``bib_id`` in ``target_id`` and its own row
+    key in ``xref_id``.
     """
     import metacheck as pc
 
@@ -47,8 +49,9 @@ def ref_paper(
     ids = [b for c in cites for b in c]
     p.xref = pd.DataFrame(
         {
-            "xref_id": pd.array(ids, dtype="Int64"),
-            "xref_type": pd.array(["bibr"] * len(ids), dtype="string"),
+            "xref_id": pd.array(range(1, len(ids) + 1), dtype="Int64"),
+            "target_id": pd.array(ids, dtype="Int64"),
+            "xref_type": pd.array(["bib"] * len(ids), dtype="string"),
             "contents": pd.array(["(ref)"] * len(ids), dtype="string"),
             "text_id": pd.array([i for i, c in enumerate(cites, start=1) for _ in c], "Int64"),
         }

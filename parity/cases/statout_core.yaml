@@ -377,6 +377,35 @@
   "args":
     "lines": {"$chr": ["a", "b"]}
     "code_lines": {"$chr": ["a"]}
+- "id": "r_echo_chunks.repeated_statement"
+  "r": "metacheck:::.r_echo_chunks"
+  "py": "metacheck.statout.r_output._r_echo_chunks"
+  "args":
+    "lines": {"$chr": ["> a <- rnorm(20)", "> t.test(a)", "t = 0.82578, df = 19, p-value = 0.4192", "> a <- a + 5", "> t.test(a)", "t = 21.95, df = 19, p-value = 5.6e-15", "> a <- a + 5", "> t.test(a)", "t = 43.07, df = 19, p-value < 2.2e-16"]}
+    "code_lines": {"$chr": ["a <- rnorm(20)", "t.test(a)", "a <- a + 5", "t.test(a)", "a <- a + 5", "t.test(a)"]}
+- "id": "r_echo_chunks.echoed_again"
+  "r": "metacheck:::.r_echo_chunks"
+  "py": "metacheck.statout.r_output._r_echo_chunks"
+  "args":
+    "lines": {"$chr": ["> f(1)", "[1] 1", "> g(2)", "[1] 2", "> f(1)", "[1] 1"]}
+    "code_lines": {"$chr": ["f(1)", "g(2)"]}
+- "id": "stat_results_long.combined_df_repeated_header"
+  "r": "stat_results_long"
+  "py": "metacheck.statout.stat_output.stat_results_long"
+  "args":
+    "tables": &anova_dup
+      "$expr":
+        "r": "list(list(analysis = 'Anova', title = 'Anova', line = 2L, line_seq = 1L, call_fn = 'aov_car', data = data.frame(Effect = c('a', 'b'), df = c('2, 560', '1, 280'), F = c('3.1', '4.2'), F = c('1', '2'), check.names = FALSE)))"
+        "py": "[{'analysis': 'Anova', 'title': 'Anova', 'line': 2, 'line_seq': 1, 'call_fn': 'aov_car', 'data': __import__('pandas').DataFrame([['a', '2, 560', '3.1', '1'], ['b', '1, 280', '4.2', '2']], columns=['Effect', 'df', 'F', 'F'], dtype='string')}]"
+    "paper_id": "p"
+    "source_file": "a.R"
+- "id": "stat_output_json.combined_df_repeated_header"
+  "r": "stat_output_json"
+  "py": "metacheck.statout.stat_output.stat_output_json"
+  "args":
+    "tables": *anova_dup
+    "paper_id": "p"
+    "source_file": "a.R"
 - "id": "r_output_tables.statsmodels"
   "r": "metacheck:::.r_output_tables"
   "py": "metacheck.statout.r_output._r_output_tables"
@@ -870,7 +899,7 @@
   "py": "metacheck.statout.stat_tables.read_stat_tables"
   "args": {"path": {"$file": "tests/statout_core/data/charts.spv"}}
 - "id": "stat_results_long.spv"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U144", "reason": "a case of the case-data box plot with a missing category is dropped (R lists it as 'NaN'), and template values are rendered (U148)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U148", "reason": "the template value of the SPSS Notes table is rendered ('3'), so its value column holds a number and gives 2 rows (one more analysis in the JSON); R leaves '^1', reads the column as labels and gives none"}
   "r": "stat_results_long"
   "py": "metacheck.statout.stat_output.stat_results_long"
   "args":
@@ -881,7 +910,7 @@
     "paper_id": "p"
     "source_file": "output.spv"
 - "id": "stat_output_json.spv"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U144", "reason": "a case of the case-data box plot with a missing category is dropped (R lists it as 'NaN'), and template values are rendered (U148)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U148", "reason": "the template value of the SPSS Notes table is rendered ('3'), so its value column holds a number and gives 2 rows (one more analysis in the JSON); R leaves '^1', reads the column as labels and gives none"}
   "r": "stat_output_json"
   "py": "metacheck.statout.stat_output.stat_output_json"
   "args":

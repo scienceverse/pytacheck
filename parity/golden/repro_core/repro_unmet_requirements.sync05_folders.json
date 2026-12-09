@@ -1,0 +1,107 @@
+{
+  "id": "repro_unmet_requirements.sync05_folders",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "one",
+      "two",
+      "none",
+      "empty"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "package",
+          "needs",
+          "required",
+          "has"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "knitr",
+              "sf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "xfun",
+              "cpp11"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.54",
+              "0.4.6"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.52",
+              "0.4.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "package",
+          "needs",
+          "required",
+          "has"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "sf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "cpp11"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.4.6"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.4.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

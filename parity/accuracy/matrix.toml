@@ -1,6 +1,8 @@
 # The accuracy report's matrix (`python -m parity accuracy`, docs/PARITY.md):
 # every paper module on every paper, and every repository module on every
-# repository, each with its default arguments, on both sides. Every input must
+# repository, each with its default arguments, on both sides. A variant runs a
+# module with other arguments under a name of its own, which names its golden
+# and its outputs in the report and in expected.yaml. Every input must
 # be in the realistic corpus (parity/corpus.toml). Paths are repository-relative.
 #
 # After changing this file, regenerate R's outputs (`python -m parity accuracy
@@ -12,10 +14,8 @@ modules = [
     "all_p_values",
     "all_urls",
     "coi_check",
-    "coi_check_oi",
     "ethics_check",
     "funding_check",
-    "funding_check_oi",
     "marginal",
     "open_practices",
     "ref_accuracy",
@@ -28,6 +28,12 @@ modules = [
     "stat_effect_size",
     "stat_p_exact",
     "stat_p_nonsig",
+]
+# the overinclusive modes of coi_check and funding_check (metacheck 0.5 removed the
+# coi_check_oi and funding_check_oi modules for these arguments)
+variants = [
+    {name = "coi_check_oi", module = "coi_check", args = {overinclusive = true}},
+    {name = "funding_check_oi", module = "funding_check", args = {overinclusive = true}},
 ]
 inputs = [
     "upstream/metacheck/inst/demos/to_err_is_human.xml",

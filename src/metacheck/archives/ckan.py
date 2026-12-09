@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import posixpath
 import re
-from typing import Any
+from typing import Any, cast
 from urllib.parse import unquote
 
 import pandas as pd
@@ -175,24 +175,23 @@ def ckan_info(
     """
     from metacheck._r import bind_rows
     from metacheck.archives import _spinner, _tick
-    from metacheck.archives.dataverse import _chr_values
     from metacheck.archives.info_cache import (
+        _info_links_input_text,
+        _info_links_join,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.archives.psycharchives import _column
 
     with _spinner(pb, "CKAN Retrieve") as bar:
-        raw: Any = (
-            ckan_url[_column(ckan_url, id_col)].tolist()
-            if isinstance(ckan_url, pd.DataFrame)
-            else ckan_url
-        )
-        values, _ = _chr_values(raw)
-        urls = [u for u in dict.fromkeys(v for v in values if v is not None) if u != ""]
+        # a vector or a table of links (metacheck 0.5: .info_links_input())
+        given = _info_links_input_text(ckan_url, id_col, "ckan_url")
+        urls = given["valid"]
         if not urls:
-            return pd.DataFrame({c: pd.Series([], dtype="string") for c in _INFO_COLUMNS})
+            empty = pd.DataFrame({c: pd.Series([], dtype="string") for c in _INFO_COLUMNS})
+            if not isinstance(ckan_url, pd.DataFrame):
+                return empty
+            return cast("pd.DataFrame", _info_links_join(given, empty, "ckan_url", ".ckan"))
         rows: list[pd.DataFrame] = []
         for u in urls:
             cid = _ckan_id_one(u)
@@ -208,7 +207,9 @@ def ckan_info(
                 _repo_info_cache_put("ckan", cid, res)
             rows.append(res)
         _tick(bar, "...CKAN retrieval complete!")
-        return bind_rows(rows)
+        # the records joined to the links as given, so repeated links and the other columns of a
+        # table come back
+        return cast("pd.DataFrame", _info_links_join(given, bind_rows(rows), "ckan_url", ".ckan"))
 
 
 def _ckan_info(url: str, cid: str | None, pb: Any = None) -> pd.DataFrame:

@@ -251,6 +251,18 @@ def _nzchar(s: str) -> bool:
     return len(s) > 0
 
 
+def _batch_unique(urls: Sequence[str], **kwargs: Any) -> list[Any]:
+    """``http.batch_query()`` asking each distinct address once (a DOI or reference given
+    more than once, e.g. the same reference in several papers); the answer is given for
+    every place the address occurs."""
+    from metacheck import http
+
+    unique = list(dict.fromkeys(urls))
+    resps = http.batch_query(unique, **kwargs)
+    by_url = dict(zip(unique, resps, strict=True))
+    return [by_url[u] for u in urls]
+
+
 # ---------------------------------------------------------------------------
 # DataCite
 # ---------------------------------------------------------------------------
@@ -326,8 +338,6 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
     """
     import pandas as pd
 
-    from metacheck import http
-
     values = as_vector(doi)
     if len(values) == 0:
         return pd.DataFrame(
@@ -345,7 +355,7 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
     is_valid = [not is_missing(v) for v in values]
     valid_idx = [i for i, ok in enumerate(is_valid) if ok]
     urls = ["https://api.datacite.org/dois/" + str(cleaned[i]) for i in valid_idx]
-    resps = http.batch_query(urls, msg="Querying DataCite") if urls else []
+    resps = _batch_unique(urls, msg="Querying DataCite") if urls else []
 
     bibdata: list[Any] = [None] * len(values)
     for i, ok in enumerate(is_valid):
@@ -666,8 +676,6 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
     """
     import pandas as pd
 
-    from metacheck import http
-
     if _is_paperish(doi):
         values = _paper_dois(doi)
         if not values:
@@ -700,7 +708,7 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
         # production host, as crossref_query() uses and online() checks: the
         # experimental api.labs.crossref.org mirror metacheck queried has no
         # service guarantee (D88, metacheck #446)
-        resps = http.batch_query(
+        resps = _batch_unique(
             urls,
             msg="Querying CrossRef by DOI",
             throttle_capacity=10,
@@ -806,7 +814,6 @@ def crossref_query(
     """
     import pandas as pd
 
-    from metacheck import http
     from metacheck.papers.model import Paper
 
     if isinstance(ref, Paper):
@@ -841,9 +848,19 @@ def crossref_query(
 
     texts = [_ref_text(r) if isinstance(r, Mapping) else r for r in refs]
     if not _utils.online("api.crossref.org"):
-        # one row per reference (metacheck spread a table's references over
-        # the columns of a single row; U13)
-        return records_frame([{"bib_text": t, "DOI": None, "error": "offline"} for t in texts])
+        # one row per reference; text references keep their text in `ref`, as when online
+        if isinstance(ref, pd.DataFrame):
+            return records_frame([{"DOI": NA_character, "error": "offline"} for _ in texts])
+        return records_frame(
+            [
+                {
+                    "ref": None if is_missing(t) else _paste_chr(t),
+                    "DOI": NA_character,
+                    "error": "offline",
+                }
+                for t in texts
+            ]
+        )
 
     email = default_email()
     # a reference without text is not searched (metacheck searched "NA")
@@ -851,7 +868,7 @@ def crossref_query(
     urls = [_query_url(refs[i], rows, email) for i in asked]
     # api.crossref.org list/search (query.*) endpoint: polite pool allows only 3 req/s
     got = (
-        http.batch_query(urls, msg="Querying CrossRef", throttle_capacity=3, throttle_fill_time_s=1)
+        _batch_unique(urls, msg="Querying CrossRef", throttle_capacity=3, throttle_fill_time_s=1)
         if urls
         else []
     )
@@ -1106,7 +1123,6 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
     Differs from metacheck (U12, U13): there one unknown DOI (an HTTP error)
     made the call return only that DOI's error, and *select* was ignored.
     """
-    from metacheck import http
 
     if _is_paperish(doi):
         values = _paper_dois(doi)
@@ -1136,7 +1152,7 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
             f"{url_encode(cleaned[i], reserved=True)}?mailto={email}"
             for i in valid_idx
         ]
-        resps = http.batch_query(urls, msg="Querying OpenAlex by DOI", req_func=_openalex_headers)
+        resps = _batch_unique(urls, msg="Querying OpenAlex by DOI", req_func=_openalex_headers)
 
     oa: list[Any] = [None] * len(values)
     for i, v in enumerate(values):

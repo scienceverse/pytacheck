@@ -286,6 +286,15 @@ dc_run_tables <- function(name, ...) dc_report_tables(dc_run(name, ...))
 dc_env <- function() {
   e <- new.env(parent = asNamespace("metacheck"))
   sys.source(metacheck:::module_find("data_check"), envir = e)
+  # metacheck 0.5 moved the module's .dv_* helpers into the package
+  # (R/data_validate_helpers.R): `e$.dv_x` does not look in the parent
+  ns <- asNamespace("metacheck")
+  for (nm in grep("^[.]dv_", ls(ns, all.names = TRUE), value = TRUE)) {
+    if (!exists(nm, envir = e, inherits = FALSE)) assign(nm, get(nm, envir = ns), envir = e)
+  }
+  # data_file_tabset() reads the module's `previews_partial` (no table kept in part)
+  e$previews_partial <- data.frame(paper_id = character(0), source_file = character(0),
+                                   n_rows = integer(0), kept_rows = integer(0))
   inner <- c("file_tabset", "desc_file_tabset", "data_file_tabset")
   for (ex in as.list(body(e$data_check))[-1]) {
     if (is.call(ex) && identical(ex[[1]], as.name("<-")) && is.name(ex[[2]]) &&

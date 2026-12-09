@@ -93,7 +93,7 @@
           {
             "t": "chr",
             "v": [
-              "analysis/dataset_description.json",
+              "dataset_description.json",
               "data/study-csv_data.csv",
               "data/study-abc_data.csv",
               "data/study-file4_data.csv",
@@ -103,7 +103,7 @@
           {
             "t": "chr",
             "v": [
-              "move",
+              "present",
               "move",
               "move",
               "move",
@@ -161,9 +161,9 @@
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Requirement = c(\"dataset_description.json\", \"data/ directory with data files\", \n\"describable variables (variableMeasured)\", \"README\", \"CHANGES\", \n\"variable descriptions\"), Level = c(\"required\", \"required\", \"required\", \n\"recommended\", \"recommended\", \"recommended\"), Status = c(\"present\", \n\"present\", \"present\", \"missing\", \"missing\", \"present\"), Detail = c(\"Root metadata file describing the dataset (required).\", \n\"At least one machine-readable data file under data/ (required).\", \n\"Data files must have extractable, typed columns to populate variableMeasured (required).\", \n\"A README at the repository root (recommended).\", \"A CHANGES file logging dataset versions (recommended).\", \n\"Codebook descriptions for variables improve reuse (recommended; see codebook_check).\"\n)), row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Target Psych-DS Structure",
           "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are required but missing; files annotated *(move from ...)* exist but need relocating.",
-          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   └── dataset_description.json <span style=\"color:#b9770e\">(move from dataset_description.json)<\/span>\n├── data/\n│   ├── study-abc_data.csv <span style=\"color:#b9770e\">(move from a.b.c.csv)<\/span>\n│   ├── study-csv_data.csv <span style=\"color:#b9770e\">(move from data/.csv)<\/span>\n│   ├── study-file4_data.csv <span style=\"color:#b9770e\">(move from --.sav)<\/span>\n│   └── study-file5_data.csv <span style=\"color:#b9770e\">(move from 日本語.xlsx)<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n└── <span style=\"color:#c0392b\">README  ← missing<\/span>\n<\/pre>",
+          "<pre style=\"line-height:1.4\">\n├── data/\n│   ├── study-abc_data.csv <span style=\"color:#b9770e\">(move from a.b.c.csv)<\/span>\n│   ├── study-csv_data.csv <span style=\"color:#b9770e\">(move from data/.csv)<\/span>\n│   ├── study-file4_data.csv <span style=\"color:#b9770e\">(move from --.sav)<\/span>\n│   └── study-file5_data.csv <span style=\"color:#b9770e\">(move from 日本語.xlsx)<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n├── dataset_description.json\n└── <span style=\"color:#c0392b\">README  ← missing<\/span>\n<\/pre>",
           "#### Suggestions",
-          "- **Move** `dataset_description.json` → `analysis/dataset_description.json`.\n- **Move** `data/.csv` → `data/study-csv_data.csv`.\n- **Move** `a.b.c.csv` → `data/study-abc_data.csv`.\n- **Move** `--.sav` → `data/study-file4_data.csv`.\n- **Move** `日本語.xlsx` → `data/study-file5_data.csv`.\n- **Add** README — A README at the repository root (recommended).\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended)."
+          "- **Move** `data/.csv` → `data/study-csv_data.csv`.\n- **Move** `a.b.c.csv` → `data/study-abc_data.csv`.\n- **Move** `--.sav` → `data/study-file4_data.csv`.\n- **Move** `日本語.xlsx` → `data/study-file5_data.csv`.\n- **Add** README — A README at the repository root (recommended).\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended)."
         ]
       },
       {
@@ -223,7 +223,7 @@
           {
             "t": "int",
             "v": [
-              5
+              4
             ]
           }
         ]
@@ -247,6 +247,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

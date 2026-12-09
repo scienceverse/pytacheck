@@ -12,7 +12,8 @@
 #
 #   {"format": 1, "name": "...", "date": "YYYY-MM-DD" | null, "nrow": n,
 #    "columns": {"col": "string" | "integer" | "number" | "boolean", ...},
-#    "data": {"col": [value | null, ...], ...}}
+#    "data": {"col": [value | null, ...], ...},
+#    "version": "...", "doi": "..."}        (optional: FLoRA's release)
 #
 # i.e. column-major values with explicit column types (the bibr schema type
 # names) and the "date" attribute metacheck uses to decide whether a user's
@@ -52,8 +53,13 @@ col_values <- function(x) {
 convert <- function(path) {
   name <- sub("\\.Rds$", "", basename(path))
   df <- readRDS(path)
-  if (!is.data.frame(df)) stop(path, " is not a data frame")
+  # key_patterns.Rds is a list, converted by scripts/convert_key_patterns.R
+  if (!is.data.frame(df)) {
+    message("skipping ", path, ": not a data frame")
+    return(invisible(NULL))
+  }
   date <- attr(df, "date")
+  df_attrs <- df
   df <- as.data.frame(df, stringsAsFactors = FALSE)
 
   obj <- list(
@@ -64,6 +70,10 @@ convert <- function(path) {
     columns = lapply(df, col_type),
     data = lapply(df, col_values)
   )
+  # FLoRA's release version and DOI (attr(FLoRA(), "version") / "doi")
+  for (key in c("version", "doi")) {
+    if (!is.null(attr(df_attrs, key))) obj[[key]] <- as.character(attr(df_attrs, key))
+  }
 
   json <- jsonlite::toJSON(
     obj,

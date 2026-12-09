@@ -125,17 +125,7 @@ def _report_file_tabs(files: Sequence[Any]) -> tuple[list[Any], str | None]:
     line telling the reader that only part is shown (``None`` when all are shown). An unusable
     setting (not one whole number of 1 or more) falls back to 20.
     """
-    from metacheck.utils import get_option
-
-    n_max = 20
-    raw = get_option("metacheck.report_max_file_tabs", 20)
-    try:
-        if raw is not None and not isinstance(raw, (list, tuple)) and not isinstance(raw, bool):
-            v = int(float(raw))
-            if v >= 1:
-                n_max = v
-    except (TypeError, ValueError, OverflowError):
-        n_max = 20
+    n_max = _report_limit_option("metacheck.report_max_file_tabs", 20)
     shown = list(files)[:n_max]
     note = f"*Showing the first {n_max:d} of {len(files):d} files.*" if len(files) > n_max else None
     return shown, note

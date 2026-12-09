@@ -1,3 +1,4 @@
 {
+"fixture_profile.files.big_int.csv": {"r": "0dc5d3bf6fddf19d", "py": "425ea0cd8cabf228", "diff": ["numeric_col_fraction[]"]},
 "fixture_profile.files.whitespace.csv": {"r": "2f3b49f1e221f237", "py": "4c7f0be66638e219", "diff": ["strip_nrow[]"]}
 }

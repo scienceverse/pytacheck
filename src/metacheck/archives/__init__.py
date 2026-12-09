@@ -74,19 +74,28 @@ def _message(*parts: Any) -> None:
         print("".join("NA" if p is None else str(p) for p in parts), file=sys.stderr)
 
 
-def _paper_urls(paper: Any) -> pd.DataFrame:
-    """``paper_table(paper, "url")``, typed also for an empty paper list.
+_PAPER_LINK_COLS = ("href", "link_text", "text_id")
 
-    metacheck 0.4.3.7 gives an empty paper list the same typed, empty tables as an empty
-    paper (U79), so the link finders see ``href``, ``link_text``, ``text_id`` and
-    ``paper_id`` on it; the table of an empty list used to have no columns at all.
+
+def _paper_urls(paper: Any) -> pd.DataFrame:
+    """Port of R/paper.R::.paper_links(): the links marked in a paper.
+
+    ``paper_table(paper, "url", c("href", "link_text", "text_id"))``: the
+    address first and without ``url_id``, ``start`` and ``end``, which differ
+    between a marked link and the same address found in the text (so a link
+    that is both was listed twice by the ``*_links()`` finders, and a function
+    reading the address from the first column read the row number).
+
+    Typed also for an empty paper list: metacheck 0.4.3.7 gives an empty paper
+    list the same typed, empty tables as an empty paper (U79).
     """
     from metacheck.papers.tables import empty_paper_table, paper_table
 
     urls = paper_table(paper, "url")
     if "href" not in urls.columns and len(urls) == 0:
-        return empty_paper_table("url")
-    return urls
+        urls = empty_paper_table("url")
+    keep = [c for c in (*_PAPER_LINK_COLS, "paper_id") if c in urls.columns]
+    return urls.loc[:, keep]
 
 
 def _tick(pb: Any, what: str) -> None:

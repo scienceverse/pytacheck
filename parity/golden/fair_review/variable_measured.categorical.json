@@ -19,7 +19,6 @@
               "@type",
               "name",
               "metacheck:measurementLevel",
-              "valuePattern",
               "metacheck:representation",
               "metacheck:sourceFile"
             ],
@@ -45,12 +44,6 @@
               {
                 "t": "chr",
                 "v": [
-                  "ctrl|treat"
-                ]
-              },
-              {
-                "t": "chr",
-                "v": [
                   "text"
                 ]
               },
@@ -68,7 +61,6 @@
               "@type",
               "name",
               "metacheck:measurementLevel",
-              "valuePattern",
               "metacheck:representation",
               "metacheck:sourceFile"
             ],
@@ -89,12 +81,6 @@
                 "t": "chr",
                 "v": [
                   "ordinal"
-                ]
-              },
-              {
-                "t": "chr",
-                "v": [
-                  "low|high"
                 ]
               },
               {
@@ -157,6 +143,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

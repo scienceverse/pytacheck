@@ -1,6 +1,6 @@
 "area": "text_extract_review"
 # Review cases for the text extractors (R/text-extractors.R, R/extract-tests.R,
-# R/text-json_expand.R, R/causal_sentences.R): data-frame inputs, missing text,
+# R/text-json_expand.R, R/randomization.R): data-frame inputs, missing text,
 # zero-row inputs, paper lists with ids in non-C order, Unicode spacing and
 # case folding, and the type.convert()/jsonlite corners of json_expand().
 "cases":
@@ -321,37 +321,36 @@
         - '[{"_row": {"a": {"b": null}, "c": "NA_2"}, "x": 1}, {"_row": {"a": {"b": "u"}, "c": "v"}, "x": 2}]'
         - '[{"_row": {"a": {"b": null}, "c": {"d": "x"}}, "x": 1}, {"_row": {"a": {"b": "u"}, "c": {"d": "y"}}, "x": 2}]'
         - '[{"_row": {"a": {"b": null}, "c": {"d": null}}, "x": 1}, {"_row": {"a": {"b": "u"}, "c": {"d": "y"}}, "x": 2}]'
-# ------------------------------------------------------------ causal_relations
-- "id": "causal_relations.review.na"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+# ------------------------------------------------------------ randomization_sentences
+# (the causal_relations() review cases are gone with the function, metacheck 0.5.2)
+- "id": "randomization_sentences.review.unicode_space"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence":
+    "paper": {"$test_paper": {"text": ["Participants were randomly assigned to groups.", "Participants were randomly assigned to the groups.", "Participants were randomly assigned to conditions.", "Participants were randomly\tassigned to arms.", "Pupils were randomly allocated to classes."]}}
+- "id": "randomization_sentences.review.pattern_quirks"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$test_paper": {"text": ["Randomisation was done by coin flip.", "Participants were not randomized.", "Participants were randomly assigned and we modelled random intercepts.", "The order of blocks was randomized after participants were randomly assigned.", "éRandomized design was used.", "A _randomized design.", "The randomized_trial design.", "RANDOMIZATION WAS STRATIFIED.", "Participants were assigned randomly to two groups.", "We used stratified random assignment.", "Children were randomly divided into teams.", "Participants were randomly assigned, and random effects were modelled.", "Groups were randomized yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy order.", "Groups were randomized yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy order.", "Participants were randomly assigned , as described."]}}
+- "id": "randomization_sentences.review.duplicate"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$test_paper": {"text": ["Participants were randomly assigned.", "Participants were randomly assigned."]}}
+- "id": "randomization_sentences.review.paperlist_empty_member"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper":
       "$expr":
-        "r": "NA_character_"
-        "py": "[None]"
-- "id": "causal_relations.review.na_blank"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+        "r": "paperlist((function() { p <- paper(); p$paper_id <- 'e'; p })(), (function() { p <- test_paper(c('Participants were randomly assigned to conditions.', 'We studied mood.')); p$paper_id <- 's'; p })(), (function() { p <- test_paper('We studied mood.'); p$paper_id <- 'n'; p })())"
+        "py": "pc.PaperList([(lambda p: (setattr(p, 'paper_id', 'e'), p)[1])(pc.paper()), (lambda p: (setattr(p, 'paper_id', 's'), p)[1])(pc.test_paper(['Participants were randomly assigned to conditions.', 'We studied mood.'])), (lambda p: (setattr(p, 'paper_id', 'n'), p)[1])(pc.test_paper(['We studied mood.']))])"
+- "id": "randomization_sentences.review.not_a_paper"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence":
-      "$expr":
-        "r": "c(NA, '  ')"
-        "py": "[None, '  ']"
-- "id": "causal_relations.review.na_blank_text"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
-  "args":
-    "sentence":
-      "$expr":
-        "r": "c(NA, '')"
-        "py": "[None, '']"
-    "rel_mode": "fast"
-- "id": "causal_relations.review.not_character"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
-  "args":
-    "sentence": {"$dbl": [1.5]}
+    "paper": {"$dbl": [1.5]}
 - "id": "extract_tests.review.eq_tid_missing"
   "r": "extract_tests"
   "py": "metacheck.text.extract_tests.extract_tests"
@@ -376,3 +375,35 @@
       "$list":
       - {"name": "t", "comp": "=", "value": "3.77", "sentence_pos": 1}
       - {"comp": "=", "value": "2", "sentence_pos": 2}
+# ---- metacheck 0.5.2: an en dash or superscript exponent, a decimal comma, ', 95% CI' (#647),
+# eta look-alikes (#748), the place of a p-value and the cells of a table (#736)
+- "id": "extract_p_values.review.647_forms"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$chr": ["the effect was clear, p = 1.5e–5", "the effect was clear, p = 2.64 × 10–14", "the effect was clear, p < 10–4", "the effect was clear, p = 3e—15", "the effect was clear, P = 2.05 × 10⁻¹⁵¹", "the effect was clear, P = 2.05 × 10 -¹⁵¹", "the groups differed (p < 1 × 10⁻¹⁰)", "the groups differed, p = 0,037", "the groups differed, p<0,001", "t(20) = 1.2, p = 1, 95% CI = [0.2, 0.5]", "t(20) = 9.1, P = 0, 95% CI [1.2, 2.0]", "aged 10–15 years, the groups differed, p = .03", "we ran p = 1,000 permutations", "p = 0,1,2 were the orders", "the groups differed, p = 0,05,3", "the model used p = 1, 2 and 3", "p = 0,037 was found", "the groups differed, p = 0,05", "x p=0,04 and y"]}
+- "id": "extract_eq.review.647_forms"
+  "r": "extract_eq"
+  "py": "metacheck.text.extract.extract_eq"
+  "args":
+    "paper": {"$chr": ["N = 10–15 years", "p = 3e–15", "p < 10–4", "P = 2.05 × 10⁻¹⁵¹"]}
+- "id": "extract_eq.review.748_eta_lookalikes"
+  "r": "extract_eq"
+  "py": "metacheck.text.extract.extract_eq"
+  "args":
+    "paper": {"$chr": ["F(2, 37) = 0.63, ƞp2 = .03", "partial ɳ2 = 0.53", "Ƞp2 = .06", "F(1, 20) = 5, ɳ²p = .20", "Ƞ² p = .06, p = .03"]}
+- "id": "extract_p_values.review.748_eta_lookalikes"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$chr": ["F(1, 20) = 5, ɳ²p = .20", "Ƞ² p = .06, p = .03", "F(2, 37) = 0.63, ƞp2 = .03, p = .95."]}
+- "id": "extract_p_values.review.736_jats"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$read": "tests/text_extract/fixtures/jats_736.xml"}
+- "id": "extract_p_values.review.736_test_paper"
+  "r": "extract_p_values"
+  "py": "metacheck.text.extract.extract_p_values"
+  "args":
+    "paper": {"$test_paper": {"text": ["p = .03", "p < .05"]}}

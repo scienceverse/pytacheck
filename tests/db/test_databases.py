@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
+import os
 import re
+import time
 from pathlib import Path
 
 import httpx
@@ -58,14 +60,15 @@ def test_retractionwatch_lookup() -> None:
 
 def test_flora() -> None:
     f = replications.FLoRA()
-    assert len(f) >= 700
-    assert f.shape[1] == 8
+    assert len(f) >= 2800  # might get larger in the future
     assert list(f.columns) == [
         "doi_o",
         "apa_ref_o",
         "doi_r",
         "apa_ref_r",
         "url_r",
+        "title_r",
+        "alt_identifier_r",
         "outcome",
         "outcome_quote",
         "type",
@@ -73,6 +76,77 @@ def test_flora() -> None:
     d = replications.FLoRA_date()
     assert re.match(r"\d{4}-\d{2}-\d{2}", d.isoformat())
     assert f.attrs["date"] == d
+    # names the Zenodo release it comes from
+    assert re.match(r"^\d{4}\.\d{2}\.\d+$", f.attrs["version"])
+    assert re.match(r"^10\.5281/zenodo\.\d+$", f.attrs["doi"])
+    # a reproduction has an outcome (the release leaves outcome empty for it)
+    assert f.loc[f["type"] == "reproduction", "outcome"].notna().all()
+
+
+def test_flora_summarise_keeps_usable_rows_and_combines_reproduction_outcomes() -> None:
+    raw = pd.DataFrame(
+        {
+            "doi_o": ["10.1/a", "10.1/b", None, "10.1/d", "10.1/a"],
+            "apa_ref_o": "Ref O",
+            "doi_r": ["10.2/a", None, "10.2/c", None, "10.2/a"],
+            "apa_ref_r": "Ref R",
+            "url_r": [None, "https://osf.io/abcde/", None, None, None],
+            "title_r": "Title R",
+            "alt_identifier_r": [
+                "10.31234/osf.io/abcde",
+                None,
+                None,
+                None,
+                "10.31234/osf.io/abcde",
+            ],
+            "outcome": ["successful", None, "failed", "failed", "successful"],
+            "outcome_quote": ["q", None, "q", "q", "q"],
+            "type": ["replication", "reproduction", "replication", "replication", "replication"],
+            "outcome_computation": [None, "computationally reproducible", None, None, None],
+            "outcome_computational_quote": [None, "same numbers", None, None, None],
+            "outcome_robustness": [None, "not checked", None, None, None],
+            "outcome_robustness_quote": None,
+            "source": "FReD",
+        }
+    )
+    f = replications._summarise(raw)
+    # no original DOI, no replication DOI or URL, and a duplicate are left out
+    assert f["doi_o"].tolist() == ["10.1/a", "10.1/b"]
+    assert f["outcome"].tolist() == [
+        "successful",
+        "computationally reproducible, robustness not checked",
+    ]
+    assert f["outcome_quote"].tolist()[1] == "Computational reproducibility: same numbers"
+
+
+def test_flora_uses_a_download_from_the_same_or_a_later_release_date() -> None:
+    builtin = replications.FLoRA()
+    date = builtin.attrs["date"]
+    path = databases.user_database_path("FLoRA")
+
+    stamp = [time.time_ns()]
+
+    def save_copy(frame: pd.DataFrame, day: dt.date) -> None:
+        databases.write_database(frame, path, "FLoRA", day)
+        # the read cache is keyed on mtime and size: two copies of one size written
+        # within the file system's timestamp resolution would read as the first
+        stamp[0] += 10**9
+        os.utime(path, ns=(stamp[0], stamp[0]))
+
+    # a release from the same day or later is used
+    later = builtin.iloc[:10].reset_index(drop=True)
+    save_copy(later, date)
+    assert len(replications.FLoRA()) == 10
+    save_copy(later, date + dt.timedelta(days=1))
+    assert len(replications.FLoRA()) == 10
+    assert replications.FLoRA_date() == date + dt.timedelta(days=1)
+    # but not an earlier one (downloaded before metacheck was updated)
+    save_copy(later, date - dt.timedelta(days=1))
+    assert len(replications.FLoRA()) == len(builtin)
+    # nor a former OSF download (lacks columns metacheck uses, dated by download day)
+    osf = later.drop(columns=["title_r", "alt_identifier_r"])
+    save_copy(osf, dt.date.today() + dt.timedelta(days=1))
+    assert len(replications.FLoRA()) == len(builtin)
 
 
 def test_miscite() -> None:
@@ -221,43 +295,63 @@ def test_rw_update_does_not_ask_gitlab_when_the_labs_api_answers() -> None:
     assert not gitlab.called
 
 
+_ZENODO = "https://zenodo.org/api/records/24461022/versions/latest"
+_CSV_URL = "https://zenodo.org/api/records/24477135/files/flora.csv/content"
+
+
+def _zenodo_record(csv: bytes, key: str = "flora.csv", md5: str | None = None) -> dict:
+    import hashlib
+
+    checksum = md5 or hashlib.md5(csv, usedforsecurity=False).hexdigest()
+    return {
+        "doi": "10.5281/zenodo.24477135",
+        "metadata": {"publication_date": "2026-11-23", "version": "2026.11.2"},
+        "files": [{"key": key, "links": {"self": _CSV_URL}, "checksum": f"md5:{checksum}"}],
+    }
+
+
 def test_flora_update() -> None:
     csv = (DATA / "flora.csv").read_bytes()
     with respx.mock() as router:
-        router.get("https://api.osf.io/v2/files/t4j8f/").mock(
-            return_value=httpx.Response(
-                200,
-                json={
-                    "data": {
-                        "attributes": {"name": "flora.csv"},
-                        "links": {"download": "https://osf.io/download/t4j8f/"},
-                    }
-                },
-            )
-        )
-        router.get("https://osf.io/download/t4j8f/").mock(
-            return_value=httpx.Response(200, content=csv)
-        )
+        router.get(_ZENODO).mock(return_value=httpx.Response(200, json=_zenodo_record(csv)))
+        router.get(_CSV_URL).mock(return_value=httpx.Response(200, content=csv))
         path = replications.FLoRA_update()
     assert path.name == "FLoRA.json.gz"
     f = replications.FLoRA()
     assert f["doi_o"].tolist() == [
         "10.1037/0003-066x.54.6.408",
         "10.1002/acp.1376",
+        "10.9/repro",
         "10.1177/0956797614520714",
     ]
     assert f["apa_ref_o"].tolist()[1] == "Garry, M. (2007). Eyewitness."
-    assert replications.FLoRA_date() == dt.date.today()
+    assert f["title_r"].tolist()[0] == "A replication"
+    assert f["alt_identifier_r"].tolist()[0] == "10.31234/osf.io/abcde, https://osf.io/xyz"
+    # a reproduction's outcomes are combined
+    assert f["outcome"].tolist()[2] == "computational issues, robustness not checked"
+    assert f["outcome_quote"].tolist()[2] == "Robustness: not robust"
+    assert replications.FLoRA_date() == dt.date(2026, 11, 23)
+    assert f.attrs["version"] == "2026.11.2"
+    assert f.attrs["doi"] == "10.5281/zenodo.24477135"
 
 
-def test_flora_update_missing_file() -> None:
+def test_flora_update_without_flora_csv() -> None:
     with respx.mock() as router:
-        router.get("https://api.osf.io/v2/files/t4j8f/").mock(
-            return_value=httpx.Response(
-                200, json={"data": {"attributes": {"name": "flora.xlsx"}, "links": {}}}
-            )
+        router.get(_ZENODO).mock(
+            return_value=httpx.Response(200, json=_zenodo_record(b"", key="flora.xlsx"))
         )
-        with pytest.raises(RuntimeError, match=r"The file at osf\.io/t4j8f is missing"):
+        with pytest.raises(RuntimeError, match=r"has no flora\.csv"):
+            replications.FLoRA_update()
+
+
+def test_flora_update_incomplete_download() -> None:
+    csv = (DATA / "flora.csv").read_bytes()
+    with respx.mock() as router:
+        router.get(_ZENODO).mock(
+            return_value=httpx.Response(200, json=_zenodo_record(csv, md5="0" * 32))
+        )
+        router.get(_CSV_URL).mock(return_value=httpx.Response(200, content=csv[:-10]))
+        with pytest.raises(RuntimeError, match="is incomplete"):
             replications.FLoRA_update()
 
 

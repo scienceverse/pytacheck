@@ -8,6 +8,7 @@
     "nrow": 2,
     "names": [
       "ap_url",
+      "title",
       "AP_title",
       "AP_authors",
       "AP_created",
@@ -26,7 +27,8 @@
       "AP_number",
       "AP_status",
       "AP_authors_count",
-      "AP_bundle"
+      "AP_bundle",
+      "error"
     ],
     "v": [
       {
@@ -34,6 +36,13 @@
         "v": [
           "https://aspredicted.org/Y2F_6B7",
           "https://aspredicted.org/by8i8v.pdf"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Children's prosocial behavior in response to awe-inspiring art",
+          "To err is human"
         ]
       },
       {
@@ -168,9 +177,16 @@
           null,
           null
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

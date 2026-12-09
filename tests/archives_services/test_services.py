@@ -3,8 +3,8 @@ archives and Handles (port of test-file-share.R, test-archive-cran.R, test-archi
 test-archive-seq.R, test-handle-links.R).
 
 The ownership parts of those R tests (``.own_needle``, ``.repo_ownership``, ``.own_org_match``)
-and the ones that read the live records are not ported (D141, D149); the network tests use the
-mocks of ``parity_support``.
+are in tests/mod_repo_check/test_ownership.py; the ones that read the live records are not ported
+(D149); the network tests use the mocks of ``parity_support``.
 """
 
 from __future__ import annotations
@@ -281,9 +281,8 @@ def test_a_record_whose_archive_did_not_answer_is_unreachable_not_unfound(
 
 
 def test_a_sequence_archive_deposit_is_set_aside_and_the_light_is_na() -> None:
-    # R lists the authors' own deposits and does not check them; without the ownership engine
-    # (D141, D149) every GEO / SRA / ENA / ArrayExpress / CRAN / ICPSR link is set aside, so the
-    # file table never holds one and the light stays "na" (as R does when none is the authors')
+    # a GEO / SRA / ENA / ArrayExpress / CRAN / ICPSR link is set aside (the authors' own are listed
+    # in archive_deposits, not checked), so the file table never holds one and the light stays "na"
     p = tpaper("All RNA-seq raw data have been deposited to NCBI under BioProject ID PRJNA770129.")
     with mocked():
         mo = pc.module_run(p, "repo_check")

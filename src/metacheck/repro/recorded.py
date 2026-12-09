@@ -23,7 +23,7 @@ import shutil
 import tempfile
 import warnings
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -40,10 +40,10 @@ from metacheck.repro.core import (
     _run_r,
 )
 from metacheck.repro.docker import (
-    _REPOS_LINES,
     _deparse1_chr,
     _docker,
     _normalize_path,
+    _repos_lines,
     _repro_docker_container_name,
     _repro_docker_hand_over,
     _repro_docker_image_for,
@@ -657,6 +657,122 @@ def _repro_date_versions(pkgs: Sequence[str], date: str) -> dict[str, str | None
     return out
 
 
+def _cran_meta(file: str) -> Any:
+    """``readRDS()`` of one of CRAN's lists of tarballs (``Meta/<file>``); ``None`` on any failure."""
+    from metacheck.datacheck._files_rdata import read_rds
+
+    body = _fetch_packages_file("https://cran.r-project.org/src/contrib/Meta/" + file)
+    if body is None:
+        return None
+    fd, path = tempfile.mkstemp(suffix=".rds")
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(body)
+        return read_rds(path)
+    except Exception:
+        return None
+    finally:
+        with contextlib.suppress(OSError):
+            os.remove(path)
+
+
+def _rds_mtimes(frame: Any) -> dict[str, float]:
+    """Row name -> ``mtime`` (seconds) of a ``file.info()`` data frame read from an RDS file."""
+    from metacheck.datacheck._files_rdata import STRSXP, RObject
+
+    if not isinstance(frame, RObject):
+        return {}
+    names, rows = frame.attr("names"), frame.attr("row.names")
+    if not isinstance(names, RObject) or not isinstance(rows, RObject) or rows.type != STRSXP:
+        return {}
+    cols = dict(zip(names.value, frame.value or [], strict=False))
+    mtime = cols.get("mtime")
+    if not isinstance(mtime, RObject):
+        return {}
+    out: dict[str, float] = {}
+    for name, when in zip(rows.value, mtime.value, strict=False):
+        if name is not None and when is not None and when == when:  # NA is NaN
+            out.setdefault(str(name), float(when))
+    return out
+
+
+def _repro_cran_published(versions: Mapping[str, str | None]) -> dict[str, Any]:
+    """Port of ``R/reproducibility_check.R::.repro_cran_published()``.
+
+    When each recorded version was published on CRAN, from CRAN's own lists of the current
+    tarballs (``Meta/current.rds``) and the archived ones (``Meta/archive.rds``). *versions*
+    maps package -> version. Returns package -> :class:`datetime.date` (UTC), ``None`` for
+    a version CRAN never had; all ``None`` when the lists could not be read.
+    """
+    import datetime as dt
+
+    from metacheck.datacheck._files_rdata import STRSXP, RObject
+
+    out: dict[str, Any] = dict.fromkeys(versions)
+    current = _cran_meta("current.rds")
+    archive = _cran_meta("archive.rds")
+    if current is None and archive is None:
+        return out
+    cur_times = _rds_mtimes(current)
+    by_pkg: dict[str, Any] = {}
+    if isinstance(archive, RObject):
+        names = archive.attr("names")
+        if isinstance(names, RObject) and names.type == STRSXP:
+            by_pkg = dict(zip(names.value, archive.value or [], strict=False))
+    for pkg, version in versions.items():
+        if version is None:
+            continue
+        tarball = f"{pkg}_{version}.tar.gz"
+        when = cur_times.get(tarball)
+        if when is None and pkg in by_pkg:
+            when = _rds_mtimes(by_pkg[pkg]).get(f"{pkg}/{tarball}")
+        if when is not None:
+            out[pkg] = dt.datetime.fromtimestamp(when, tz=dt.UTC).date()
+    return out
+
+
+def _repro_snapshot_date(versions: Mapping[str, str | None]) -> str | None:
+    """Port of ``R/reproducibility_check.R::.repro_snapshot_date()``.
+
+    The date of the copy of CRAN that a run with recorded versions installs from (#652).
+    The Docker image fixes its repository to a dated copy from before the image was built,
+    so ``remotes::install_version()`` read that copy's lists, found none of the versions
+    published after it, and the run got the copy's older version: for one paper 13 of 33
+    recorded versions. Three days after the newest recorded version was published, moved
+    forward a day at a time (at most seven) while the copy still lacks a recorded version,
+    and never later than yesterday. The unrecorded packages come from the same copy, so
+    every package is of one time. ``None`` when no publication date could be read, or no
+    copy holds the versions: the install then runs as before. *versions*: package ->
+    recorded version (``None`` left out).
+    """
+    import datetime as dt
+
+    versions = {p: v for p, v in versions.items() if v is not None}
+    if not versions:
+        return None
+    published = _repro_cran_published(versions)
+    dates: list[dt.date] = [d for d in published.values() if d is not None]
+    if not dates:
+        return None
+    date = max(dates) + dt.timedelta(days=3)
+    latest = dt.date.today() - dt.timedelta(days=1)
+    # the versions CRAN has (the others never appear in any copy)
+    known = {p: v for p, v in versions.items() if published.get(p) is not None}
+    for attempt in range(8):
+        date = min(date, latest)
+        have = _repro_date_versions(list(known), date.isoformat())
+        if getattr(have, "attrs", {}).get("failed") is True:
+            return None
+        present = all(
+            have.get(p) is not None and _repro_highest_version([rec, have.get(p)]) == have.get(p)
+            for p, rec in known.items()
+        )
+        if present or date == latest or attempt == 7:
+            return date.isoformat()
+        date += dt.timedelta(days=1)
+    return date.isoformat()
+
+
 def _repro_recorded_plan(
     deps: pd.DataFrame | None, version_pin: Mapping[str, Any] | None, use_dates: bool = True
 ) -> dict[str, Any] | None:
@@ -691,8 +807,9 @@ def _repro_recorded_plan(
     Returns ``None`` when nothing records a version of a package the scripts load, else a
     dict: ``deps`` (the non-base rows of *deps*, with ``version`` and ``recorded_from``),
     ``kept_with_r`` (frame ``package``, ``version``), ``dates`` (the date used, as a list of
-    one, or ``[]``) and ``date_failed`` (true when the date's versions could not be looked
-    up).
+    one, or ``[]``), ``date_failed`` (true when the date's versions could not be looked
+    up) and ``snapshot_date`` (the date of the copy of CRAN every package is installed from,
+    see :func:`_repro_snapshot_date`; ``None`` when none was found or *use_dates* is false).
     """
     if deps is None or len(deps) == 0 or version_pin is None:
         return None
@@ -772,6 +889,18 @@ def _repro_recorded_plan(
     out["source"] = pd.Series(sources, dtype="string")
     out["ref"] = pd.Series(refs, dtype="string")
 
+    # the copy of CRAN every package is installed from (#652; needs the network)
+    snapshot_date = (
+        _repro_snapshot_date(
+            # (a package without a name is never on CRAN)
+            cast(
+                "dict[str, str | None]",
+                {p: version.get(p) for p, s in zip(out_pkgs, sources, strict=True) if s == "cran"},
+            )
+        )
+        if is_true(use_dates)
+        else None
+    )
     return {
         "deps": out,
         "kept_with_r": _frame(
@@ -782,6 +911,7 @@ def _repro_recorded_plan(
         ),
         "dates": dates[:1],
         "date_failed": date_failed,
+        "snapshot_date": snapshot_date,
     }
 
 
@@ -995,6 +1125,7 @@ def _repro_recorded_report(
     without recorded versions.
     """
     from metacheck.report.blocks import scroll_table
+    from metacheck.utils import get_option
 
     if recorded is None or install_results is None or len(install_results) == 0:
         return None
@@ -1047,15 +1178,85 @@ def _repro_recorded_report(
         paragraph.append(
             "A script that uses a package with another version is not an exact reproduction."
         )
+    # a dated copy of CRAN gives every package, also the unrecorded ones and the
+    # dependencies, the version of that date (#652)
+    snapshot = as_str(recorded.get("snapshot_date"))
+    if snapshot is not None:
+        paragraph.append(
+            f"Every package was installed from CRAN as it was on {snapshot}, three days after "
+            "the newest recorded version was published."
+        )
     if not_listed:
         names = ", ".join(_na_str(p) for p in not_listed)
+        got = f"version of {snapshot}" if snapshot is not None else "current version"
         paragraph.append(
             f"The scripts also load {names}, which {plural(len(not_listed), 'is', 'are')} "
-            "not listed and got the current version."
+            f"not listed and got the {got}."
         )
     if recorded.get("date_failed") is True:
         date = (recorded["dates"] or [""])[0]
         paragraph.append(f"The versions for the date {date} could not be looked up.")
+    # the requirements the installed packages did not meet (#652, point 4)
+    requirements = recorded.get("requirements") or {}
+    moved = requirements.get("replaced")
+    if moved is not None and len(moved) > 0:
+        k = len(moved)
+        paragraph.append(
+            "To keep the recorded versions, "
+            + plural(k, "an unlisted package was", f"{k:d} unlisted packages were")
+            + " moved to an older version: "
+            + "; ".join(
+                f"{_na_str(p)} from {_na_str(f)} to {_na_str(t)} (it needs {_na_str(n)} newer "
+                f"than the recorded {_na_str(h)})"
+                for p, f, t, n, h in zip(
+                    _str_col(moved, "package"),
+                    _str_col(moved, "from"),
+                    _str_col(moved, "to"),
+                    _str_col(moved, "needs"),
+                    _str_col(moved, "has"),
+                    strict=True,
+                )
+            )
+            + "."
+        )
+    unmet = requirements.get("unmet")
+    if unmet is not None and len(unmet) > 0:
+        k = len(unmet)
+        paragraph.append(
+            plural(k, "A requirement was", f"{k:d} requirements were")
+            + " not met: "
+            + "; ".join(
+                f"{_na_str(p)} needs {_na_str(n)} >= {_na_str(r)}, but the recorded "
+                f"{_na_str(n)} is {_na_str(h)}"
+                for p, n, r, h in zip(
+                    _str_col(unmet, "package"),
+                    _str_col(unmet, "needs"),
+                    _str_col(unmet, "required"),
+                    _str_col(unmet, "has"),
+                    strict=True,
+                )
+            )
+            + "; a script that loads such a package fails."
+        )
+    # two or more recorded versions that do not build on this R: the recorded R version
+    # would (#652); not on a shared server, which has no such setting
+    no_build = sum(
+        w is not None
+        and re.match(r"the recorded version (does not build|could not be installed)", w) is not None
+        for w, o in zip(why, odd, strict=True)
+        if o
+    )
+    if (
+        no_build >= 2
+        and sandbox == "docker"
+        and not is_true(use_declared)
+        and not is_true(get_option("metacheck.keys.shared"))
+    ):
+        paragraph.append(
+            "Several recorded versions do not build on this R version; "
+            "`docker_use_declared_version = TRUE` runs the R version the repository records, "
+            "on which they built."
+        )
     paragraph.extend(_repro_recorded_limits(recorded, version_pin, sandbox, use_declared))
     out: list[Any] = ["#### Recorded package versions", " ".join(paragraph)]
     if table is not None:
@@ -1151,8 +1352,132 @@ def _repro_install_order(deps: pd.DataFrame) -> pd.DataFrame:
     return deps.iloc[order].reset_index(drop=True)
 
 
+# R's own copy of .repro_unmet_requirements(), for the load check script, which runs
+# without this package (the text of deparse(), from R 3.6)
+_UNMET_REQUIREMENTS_R = "\n".join(
+    [
+        r"function (lib_paths) ",
+        r"{",
+        r'    files <- unlist(lapply(lib_paths, function(l) file.path(list.dirs(l, recursive = FALSE), "DESCRIPTION")))',
+        r"    files <- files[file.exists(files)]",
+        r'    fields <- c("Package", "Version", "Depends", "Imports", "LinkingTo")',
+        r"    db <- do.call(rbind, lapply(files, function(f) {",
+        r"        d <- tryCatch(read.dcf(f, fields = fields), error = function(e) NULL)",
+        r'        if (is.null(d) || nrow(d) != 1 || is.na(d[1, "Package"]) || is.na(d[1, "Version"])) ',
+        r"            NULL",
+        r"        else d",
+        r"    }))",
+        r"    if (is.null(db)) ",
+        r"        return(NULL)",
+        r'    db <- db[!duplicated(db[, "Package"]), , drop = FALSE]',
+        r'    have <- stats::setNames(db[, "Version"], db[, "Package"])',
+        r"    out <- list()",
+        r"    for (i in seq_len(nrow(db))) {",
+        r'        deps <- db[i, c("Depends", "Imports", "LinkingTo")]',
+        r'        for (d in strsplit(paste(deps[!is.na(deps)], collapse = ","), ",", fixed = TRUE)[[1]]) {',
+        r'            m <- regmatches(d, regexec("^\\s*([A-Za-z][A-Za-z0-9.]*)\\s*\\(\\s*>=\\s*([0-9][0-9.-]*[0-9])\\s*\\)", d))[[1]]',
+        r"            if (length(m) < 3 || !m[2] %in% names(have)) ",
+        r"                next",
+        r"            older <- tryCatch(package_version(have[[m[2]]]) < package_version(m[3]), error = function(e) FALSE)",
+        r"            if (isTRUE(older)) ",
+        r'                out[[length(out) + 1L]] <- data.frame(package = db[i, "Package"], needs = m[2], required = m[3], has = have[[m[2]]], stringsAsFactors = FALSE)',
+        r"        }",
+        r"    }",
+        r"    if (!length(out)) ",
+        r"        return(NULL)",
+        r"    out <- do.call(rbind, out)",
+        r"    rownames(out) <- NULL",
+        r"    out",
+        r"}",
+    ]
+)
+
+
+def _read_dcf_records(text: str) -> list[dict[str, str]]:
+    """The records of a DCF file (``read.dcf()``): a continuation line (one that starts with
+    a space or tab) is joined to its field with a line end, without its leading space."""
+    out: list[dict[str, str]] = []
+    for record in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n").strip("\n")):
+        fields: dict[str, str] = {}
+        key = None
+        for line in record.split("\n"):
+            if line[:1] in (" ", "\t") and key is not None:
+                fields[key] += "\n" + line.strip()
+            elif ":" in line:
+                key, _, value = line.partition(":")
+                fields[key] = value.strip()
+        if fields:
+            out.append(fields)
+    return out
+
+
+def _repro_unmet_requirements(lib_paths: Sequence[str | os.PathLike[str]]) -> pd.DataFrame | None:
+    """Port of ``R/reproducibility_check.R::.repro_unmet_requirements()``.
+
+    The requirements the installed packages do not meet: a package whose ``Depends``,
+    ``Imports`` or ``LinkingTo`` asks for another at ``">= v"`` while the libraries hold an
+    older version of it ("namespace 'xfun' 0.52 is already loaded, but >= 0.54 is required"
+    at run time; #652, point 4). Read from the DESCRIPTION files themselves, the first
+    library's copy of a package first. ``None`` when every requirement holds; else a frame
+    with ``package``, ``needs``, ``required`` and ``has``. The load check script carries
+    an R copy of it (:data:`_UNMET_REQUIREMENTS_R`).
+    """
+    db: list[dict[str, str]] = []
+    for lib in lib_paths:
+        lib_s = os.fspath(lib)
+        try:
+            subdirs = sorted(e for e in os.listdir(lib_s) if os.path.isdir(os.path.join(lib_s, e)))
+        except OSError:
+            continue
+        for sub in subdirs:
+            path = os.path.join(lib_s, sub, "DESCRIPTION")
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    records = _read_dcf_records(fh.read())
+            except OSError:
+                continue
+            if len(records) != 1 or not records[0].get("Package") or not records[0].get("Version"):
+                continue
+            db.append(records[0])
+    if not db:
+        return None
+    seen: set[str] = set()
+    unique: list[dict[str, str]] = []
+    for d in db:
+        if d["Package"] not in seen:
+            seen.add(d["Package"])
+            unique.append(d)
+    have = {d["Package"]: d["Version"] for d in unique}
+    req = re.compile(r"^\s*([A-Za-z][A-Za-z0-9.]*)\s*\(\s*>=\s*([0-9][0-9.-]*[0-9])\s*\)")
+    rows: list[tuple[str, str, str, str]] = []
+    for d in unique:
+        deps = ",".join(d[f] for f in ("Depends", "Imports", "LinkingTo") if f in d)
+        for part in deps.split(",") if deps else []:
+            m = req.match(part)
+            if m is None or m.group(1) not in have:
+                continue
+            has, required = have[m.group(1)], m.group(2)
+            a, b = _package_version(has), _package_version(required)
+            if a is not None and b is not None and a < b:
+                rows.append((d["Package"], m.group(1), required, has))
+    if not rows:
+        return None
+    return _frame(
+        {
+            name: ("string", [r[i] for r in rows])
+            for i, name in enumerate(("package", "needs", "required", "has"))
+        }
+    )
+
+
 def _repro_load_check_lines(
-    lib: str, pkgs: Sequence[str | None], recorded: Sequence[str | None], results_file: str
+    lib: str,
+    pkgs: Sequence[str | None],
+    recorded: Sequence[str | None],
+    results_file: str,
+    snapshot_date: str | None = None,
 ) -> list[str]:
     r"""Port of ``R/reproducibility_check.R::.repro_load_check_lines()``.
 
@@ -1175,8 +1500,17 @@ def _repro_load_check_lines(
     *lib* is the library the packages were installed in, *pkgs* the packages the scripts
     load, *recorded* the packages installed at a recorded version and *results_file* where
     the script saves its results, after every package: a list of ``set_aside``
-    (``package``, ``because``, ``version_installed``, ``note``) and ``not_loading``
-    (``package``, ``message``). Returns the lines of the script.
+    (``package``, ``because``, ``version_installed``, ``note``), ``not_loading``
+    (``package``, ``message``), ``replaced`` (``package``, ``from``, ``to``, ``needs``,
+    ``has``) and ``unmet`` (``package``, ``needs``, ``required``, ``has``). With
+    *snapshot_date* a package is installed from the copy of CRAN of that date (#652).
+
+    Before the packages are loaded, the requirements the installed packages do not meet
+    are fixed (#652, point 4): an unrecorded package that wants a recorded one newer than
+    recorded is moved to the newest older version that accepts it, a step at a time, in at
+    most five rounds; a recorded version is never raised. What is left is reported. The
+    script carries an R copy of :func:`_repro_unmet_requirements`. Returns the lines of the
+    script.
     """
     return [
         "lib <- " + _deparse1_chr([lib]),
@@ -1184,7 +1518,7 @@ def _repro_load_check_lines(
         "recorded <- " + _deparse1_chr(list(recorded)),
         "results_file <- " + _deparse1_chr([results_file]),
         ".libPaths(c(lib, .libPaths()))",
-        *_REPOS_LINES,
+        *_repos_lines(snapshot_date),
         # a folder without a DESCRIPTION file is not a package for R
         'aside <- file.path(lib, ".set_aside")',
         "dir.create(aside, showWarnings = FALSE)",
@@ -1236,10 +1570,50 @@ def _repro_load_check_lines(
         "                                 error = function(e) NA_character_))",
         "  if (length(v) != 1 || is.na(v)) NA_character_ else as.character(v)",
         "}",
-        "set_aside <- list(); not_loading <- list()",
+        "set_aside <- list(); not_loading <- list(); replaced <- list(); unmet_left <- NULL",
         "save_results <- function() saveRDS(list(set_aside = do.call(rbind, set_aside),",
-        "                                        not_loading = do.call(rbind, not_loading)), "
-        "results_file)",
+        "                                        not_loading = do.call(rbind, not_loading),",
+        "                                        replaced = do.call(rbind, replaced), "
+        "unmet = unmet_left), results_file)",
+        # The requirements the installed packages do not meet (#652, point 4): an unrecorded
+        # package that wants a recorded one newer than recorded is moved to the newest older
+        # version that accepts it, a step at a time, in at most five rounds; a recorded
+        # version is never raised. What is left is reported.
+        "unmet_requirements <- " + _UNMET_REQUIREMENTS_R,
+        "fix_requirements <- function() {",
+        "  for (round in 1:5) {",
+        "    unmet <- unmet_requirements(.libPaths())",
+        "    todo <- if (is.null(unmet)) NULL else unmet[unmet$needs %in% recorded & "
+        "!unmet$package %in% recorded, , drop = FALSE]",
+        "    if (is.null(todo) || !nrow(todo)) break",
+        '    if (!requireNamespace("remotes", quietly = TRUE)) try(utils::install.packages('
+        '"remotes", lib = lib, quiet = TRUE), silent = TRUE)',
+        '    if (!requireNamespace("remotes", quietly = TRUE)) break',
+        "    moved <- FALSE",
+        "    for (p in unique(todo$package)) {",
+        "      before <- have_version(p)",
+        "      if (is.na(before)) next",
+        "      ok <- tryCatch({",
+        '        suppressWarnings(remotes::install_version(p, version = paste0("< ", before), '
+        "lib = lib,",
+        '                                                  upgrade = "never", dependencies = '
+        "FALSE, quiet = TRUE))",
+        "        TRUE }, error = function(e) FALSE)",
+        "      after <- have_version(p)",
+        "      if (!ok || is.na(after) || identical(after, before)) next",
+        "      moved <- TRUE",
+        "      row <- todo[match(p, todo$package), , drop = FALSE]",
+        "      replaced[[length(replaced) + 1L]] <<- data.frame(package = p, from = before, "
+        "to = after,",
+        "        needs = row$needs, has = row$has, stringsAsFactors = FALSE)",
+        "    }",
+        "    if (!moved) break",
+        "  }",
+        "  unmet <- unmet_requirements(.libPaths())",
+        "  unmet_left <<- if (is.null(unmet)) NULL else unmet[unmet$needs %in% recorded, , "
+        "drop = FALSE]",
+        "  save_results()",
+        "}",
         "note <- function(p, because) {",
         '  why <- if (identical(p, because)) "the recorded version does not load on R " else',
         '    paste0("the recorded version keeps ", because, " from loading on R ")',
@@ -1282,6 +1656,7 @@ def _repro_load_check_lines(
         "  save_results()",
         "  invisible(FALSE)",
         "}",
+        "try(fix_requirements(), silent = TRUE)",
         "for (p in pkgs) repair(p)",
         # A conflict can also show only when the packages are loaded together.
         "for (i in seq_along(pkgs)) {",
@@ -1319,8 +1694,8 @@ def _read_found(path: str) -> dict[str, pd.DataFrame | None] | None:
         )
         parts = dict(zip(names, obj.value or [], strict=False))
         return {
-            "set_aside": _frame_from_rds(parts.get("set_aside")),
-            "not_loading": _frame_from_rds(parts.get("not_loading")),
+            key: _frame_from_rds(parts.get(key))
+            for key in ("set_aside", "not_loading", "replaced", "unmet")
         }
     except Exception:
         return None
@@ -1331,7 +1706,11 @@ def _repro_load_check_apply(
 ) -> pd.DataFrame:
     """Port of ``R/reproducibility_check.R::.repro_load_check_apply()``.
 
-    Puts what the load check found in the install results.
+    Puts what the load check found in the install results: a recorded version set aside,
+    a package that does not load, and an unrecorded package moved to an older version that
+    accepts a recorded one (#652). What was moved and the requirements left unmet (also of
+    dependencies, which have no row of their own) go in ``attrs["requirements"]``
+    (``{"replaced", "unmet"}``), for the report.
     """
     out = install_results.copy()
     packages = _str_col(out, "package")
@@ -1362,6 +1741,28 @@ def _repro_load_check_apply(
             out.loc[row, "installed"] = False
             out.loc[row, "message"] = message
             out.loc[row, "category"] = _repro_classify_install_message(message)
+    # an unrecorded package moved to an older version that accepts a recorded one (#652)
+    moved = found.get("replaced")
+    if moved is not None:
+        for pkg, from_, to, needs, has in zip(
+            _str_col(moved, "package"),
+            _str_col(moved, "from"),
+            _str_col(moved, "to"),
+            _str_col(moved, "needs"),
+            _str_col(moved, "has"),
+            strict=True,
+        ):
+            if pkg not in packages:
+                continue
+            row = out.index[packages.index(pkg)]
+            out["version_installed"] = out["version_installed"].astype("string")
+            out["version_note"] = out["version_note"].astype("string")
+            out.loc[row, "version_installed"] = to
+            out.loc[row, "version_note"] = (
+                f"moved from {_na_str(from_)} to {_na_str(to)}, the newest version that accepts "
+                f"the recorded {_na_str(needs)} {_na_str(has)}"
+            )
+    out.attrs["requirements"] = {"replaced": found.get("replaced"), "unmet": found.get("unmet")}
     return out
 
 
@@ -1370,6 +1771,7 @@ def _repro_load_check(
     lib_dir: str | os.PathLike[str],
     image: str | None = None,
     timeout: float = 1800,
+    snapshot_date: str | None = None,
 ) -> pd.DataFrame:
     """Port of ``R/reproducibility_check.R::.repro_load_check()``.
 
@@ -1381,7 +1783,8 @@ def _repro_load_check(
 
     *install_results* is the result of ``repro_install_deps()`` or
     ``repro_install_deps_docker()``, *lib_dir* the library the packages were installed in
-    and *timeout* the time in seconds for the check. Returns *install_results*, with
+    and *timeout* the time in seconds for the check; with *snapshot_date* a package is
+    installed from the copy of CRAN of that date. Returns *install_results*, with
     ``version_installed`` and ``version_note`` updated for a replaced package, and
     ``installed`` false for a package that does not load.
     """
@@ -1417,6 +1820,7 @@ def _repro_load_check(
             "/sandbox/results.rds"
             if in_docker
             else _normalize_path(sandbox_dir).replace("\\", "/") + "/results.rds",
+            snapshot_date=snapshot_date,
         )
         script = os.path.join(sandbox_dir, "check.R")
         with open(script, "wb") as fh:

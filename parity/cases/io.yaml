@@ -5,68 +5,81 @@
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.debruine.debruine-child"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.debruine.debruine-fret"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.debruine.debruine-sex"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.debruine.debruine-tnl"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.formats.apa"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.formats.preprint.cermine"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.cermine.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.formats.preprint.pdf.tei"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.formats.published.cermine"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.cermine.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.formats.published.pdf.tei"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.problems.0956797615569889"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.', 'Table1'; U16); also the paper DOI comes from the header, not the first reference (U17), reference DOIs broken by line breaks are joined, and URL link texts are handled in their own row only (U28)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the words Grobid drew the crossmark link around in a body paragraph ('569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder') are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row is longer and the url and xref offsets after it shift"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.problems.0956797617737129"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.', 'Table1'; U16); also the paper DOI comes from the header, not the first reference (U17), reference DOIs broken by line breaks are joined, and URL link texts are handled in their own row only (U28)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "link words Grobid drew the Supplemental Material URL around ('Supplemental Material', 'Fig', and whole clauses such as 'both indices, r(68) = .58, p < .001') are kept with the href printed after them, where metacheck replaces them with the href; link texts Grobid printed with spaces ('osf.io/  a5bmw/', 'osf  .io/zmf4c/...') are replaced by the href as in the other rows (metacheck's sub() looks for the unrepaired link text and leaves them as printed), and a ';' Grobid put inside a link is kept (U28); so 8 text rows, the url and xref offsets and the eq rows of the statistics in the kept words (4 more) differ"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.problems.203020"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/203020.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.problems.corrupt"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
@@ -77,110 +90,130 @@
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-06d588-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-1181af"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-1181af-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-479883"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-479883-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-4b4691"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-4b4691-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-619fd9"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-619fd9-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-9c61e4"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-9c61e4-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-d2308a"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-d2308a-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobid.pfd-d67d70"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobid.hti.ieis.tue.nl/api/processFulltextDocument-d67d70-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobidorg.pfd-06d588"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobidorg-grobid.hf.space/api/processFulltextDocument-06d588-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobidorg.pfd-1181af"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobidorg-grobid.hf.space/api/processFulltextDocument-1181af-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobidorg.pfd-9c61e4"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobidorg-grobid.hf.space/api/processFulltextDocument-9c61e4-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobidorg.pfd-d2308a"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobidorg-grobid.hf.space/api/processFulltextDocument-d2308a-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.grobidorg.pfd-d67d70"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "upstream/metacheck/tests/testthat/apis/grobidorg-grobid.hf.space/api/processFulltextDocument-d67d70-POST.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 # synthetic TEI fixtures (tests/io/fixtures) ------------------------------
 - "id": ".grobid_to_bibr.synthetic.edge_body"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a nested div's paragraphs are not repeated in the outer div, and figure/table rows are made for figure/table sections only (R adds rows with section_id NA); numbers before a tag keep their space (U16)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/edge_body.tei.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": ".grobid_to_bibr.synthetic.crlf_nonamespace"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/crlf_nonamespace.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.synthetic.empty_body"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/empty_body.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.synthetic.table_norows"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a table without rows has no contents (R's contents[[i]] <- NULL fails the paper)"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/table_norows.tei.xml"}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 - "id": ".grobid_to_bibr.synthetic.url_empty"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/url_empty.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.synthetic.bib_page_from"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/bib_page_from.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.synthetic.figure_first"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/figure_first.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.synthetic.figure_twice"
   "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a headless first div whose two sentences start with 'Figure N' is a figure section (R only fires when exactly one sentence qualifies)"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/figure_twice.tei.xml"}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 - "id": ".grobid_to_bibr.missing_file"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
@@ -193,13 +226,15 @@
   "args":
     "xml_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
     "save_path": {"$null": true}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": "grobid_to_bibr.null_save.multiple_with_failure"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.', 'Table1'; U16); also the paper DOI comes from the header, not the first reference (U17), reference DOIs broken by line breaks are joined, and URL link texts are handled in their own row only (U28)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"}
   "r": "grobid_to_bibr"
   "py": "metacheck.io.grobid.grobid_to_bibr"
   "args":
     "xml_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml', 'upstream/metacheck/tests/testthat/fixtures/problems/corrupt.xml', 'tests/io/fixtures/edge_body.tei.xml'))", "py": "[(__import__('pathlib').Path.cwd() / p).as_posix() for p in ['upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml', 'upstream/metacheck/tests/testthat/fixtures/problems/corrupt.xml', 'tests/io/fixtures/edge_body.tei.xml']]"}}
     "save_path": {"$null": true}
+  "compare": {"ignore": ["edge_body.tei.extraction.converter", "preprint.extraction.converter"]}
 - "id": "grobid_to_bibr.null_save.one_failure"
   "r": "grobid_to_bibr"
   "py": "metacheck.io.grobid.grobid_to_bibr"
@@ -216,11 +251,13 @@
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": "read.xml_and_json"
   "r": "read"
   "py": "metacheck.read"
   "args":
     "file_path": {"$expr": {"r": "file.path(getwd(), c('upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml', 'upstream/metacheck/inst/demos/to_err_is_human.json'))", "py": "[(__import__('pathlib').Path.cwd() / p).as_posix() for p in ['upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml', 'upstream/metacheck/inst/demos/to_err_is_human.json']]"}}
+  "compare": {"ignore": ["preprint.extraction.converter"]}
 # internals on a parsed TEI document ----------------------------------------
 - "id": ".tei_text.edge_body"
   "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a nested div's paragraphs are not repeated in the outer div (R repeats them)"}
@@ -337,27 +374,6 @@
   "py": "metacheck.io.grobid._process_full_text"
   "args":
     "full_text": {"$null": true}
-- "id": ".tei_xrefs.query_string"
-  "r": ".tei_xrefs"
-  "py": "metacheck.io.grobid._tei_xrefs"
-  "args":
-    "text_table": {"$expr": {"r": "data.frame(text_id = 1:3, formatted = c('The gridded soil data are available at <ref type=\\\"url\\\" target=\\\"https://daac.ornl.gov/cgi-bin/dsviewer.pl?ds_id=2358\\\">ORNL DAAC</ref> for download.', 'See <ref type=\\\"figure\\\" target=\\\"#fig_0\\\">Fig 1</ref> and <ref type=\\\"bibr\\\" target=\\\"#b12\\\">(Smith, 2020)</ref> <REF type=\\\"table\\\">T</REF> <ref target=\\\"#b1\\\">untyped</ref> <ref type=\\\"bibr\\\" target=\\\"#b99999999999\\\">big</ref>.', NA), stringsAsFactors = FALSE)", "py": "pd.DataFrame({'text_id': [1, 2, 3], 'formatted': ['The gridded soil data are available at <ref type=\\\"url\\\" target=\\\"https://daac.ornl.gov/cgi-bin/dsviewer.pl?ds_id=2358\\\">ORNL DAAC</ref> for download.', 'See <ref type=\\\"figure\\\" target=\\\"#fig_0\\\">Fig 1</ref> and <ref type=\\\"bibr\\\" target=\\\"#b12\\\">(Smith, 2020)</ref> <REF type=\\\"table\\\">T</REF> <ref target=\\\"#b1\\\">untyped</ref> <ref type=\\\"bibr\\\" target=\\\"#b99999999999\\\">big</ref>.', None]})"}}
-- "id": ".tei_xrefs.empty"
-  "r": ".tei_xrefs"
-  "py": "metacheck.io.grobid._tei_xrefs"
-  "args":
-    "text_table":
-      "$df":
-        "text_id": {"$int": []}
-        "formatted": {"$chr": []}
-- "id": ".tei_url.basic"
-  "r": ".tei_url"
-  "py": "metacheck.io.grobid._tei_url"
-  "args":
-    "text_table":
-      "$df":
-        "text_id": [1, 2, 3]
-        "formatted": ["Data at <ref type=\"url\" target=\"https://osf.io/abc\">https://osf.io/ abc</ref> and <ref type=\"url\">no target</ref>.", "No refs.", "<ref type=\"bibr\" target=\"#b0\">(A, 2020)</ref>"]
 # xml utilities ---------------------------------------------------------------
 - "id": ".xml_read_grobid.demo"
   "r": "as.character"
@@ -433,7 +449,7 @@
     "file_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.pdf"}
     "save_path": {"$null": true}
     "api_url": "https://grobid.hti.ieis.tue.nl"
-  "compare": {"ignore": ["paper_id", "info.file_name"]}
+  "compare": {"ignore": ["paper_id", "info.file_name", "extraction.converter"]}
 - "id": "convert_grobid.demo.consolidate_citations"
   "r": "convert_grobid"
   "py": "metacheck.io.grobid.convert_grobid"
@@ -443,7 +459,7 @@
     "save_path": {"$null": true}
     "api_url": "https://grobid.hti.ieis.tue.nl"
     "consolidate_citations": 1
-  "compare": {"ignore": ["paper_id", "info.file_name"]}
+  "compare": {"ignore": ["paper_id", "info.file_name", "extraction.converter"]}
 - "id": "convert_grobid.demo.pages"
   "r": "convert_grobid"
   "py": "metacheck.io.grobid.convert_grobid"
@@ -454,7 +470,7 @@
     "api_url": "https://grobid.hti.ieis.tue.nl"
     "start_page": 2
     "end_page": 3
-  "compare": {"ignore": ["paper_id", "info.file_name"]}
+  "compare": {"ignore": ["paper_id", "info.file_name", "extraction.converter"]}
 - "id": "convert_grobid.hf.debruine"
   "r": "convert_grobid"
   "py": "metacheck.io.grobid.convert_grobid"
@@ -463,7 +479,7 @@
     "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.pdf"}
     "save_path": {"$null": true}
     "api_url": "https://grobidorg-grobid.hf.space/"
-  "compare": {"ignore": ["paper_id", "info.file_name"]}
+  "compare": {"ignore": ["paper_id", "info.file_name", "extraction.converter"]}
 - "id": "convert_grobid.server_error"
   "r": "convert_grobid"
   "py": "metacheck.io.grobid.convert_grobid"
@@ -484,13 +500,14 @@
   "args":
     "file_path": "notes.txt"
 - "id": "convert.xml.null_save"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.', 'Table1'; U16); also the paper DOI comes from the header, not the first reference (U17), reference DOIs broken by line breaks are joined, and URL link texts are handled in their own row only (U28)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the words Grobid drew the crossmark link around in a body paragraph ('569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder') are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row is longer and the url and xref offsets after it shift"}
   "r": "convert"
   "py": "metacheck.io.convert.convert"
   "args":
     "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"}
     "save_path": {"$null": true}
     "api_url": "unused"
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": "convert.bad_method"
   "r": "convert"
   "py": "metacheck.io.convert.convert"
@@ -572,46 +589,6 @@
   "py": "metacheck.io.bibr_convert.format_bib_authors"
   "args":
     "authors": {"$list": [{"$df": {"given": ["A"], "family": ["B"]}}, {"$df": {"given": ["C", "E"], "family": ["D", "F"]}}]}
-- "id": ".parse_author_string.semicolon"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": "Eagly, Alice H.; Wood, Wendy; Plato"
-- "id": ".parse_author_string.and"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": "Smith, John, and Jane  Q. Doe & Madonna"
-- "id": ".parse_author_string.single"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": "Lakens, Daniel"
-- "id": ".parse_author_string.blank"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": "   "
-- "id": ".parse_author_string.na"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": {"$NA": true}
-- "id": ".parse_author_string.empty_part"
-  "r": ".parse_author_string"
-  "py": "metacheck.io.bibr_convert._parse_author_string"
-  "args":
-    "s": "A, B;;C"
-- "id": ".coerce_bib_authors.mixed"
-  "r": ".coerce_bib_authors"
-  "py": "metacheck.io.bibr_convert._coerce_bib_authors"
-  "args":
-    "col": {"$list": ["Eagly, Alice H.; Wood, Wendy", {"$NA": true}, {"$null": true}, {"$df": {"family": ["Doe"], "given": ["Jane"], "orcid": ["x"]}}, {"$chr": ["a", "b"]}]}
-- "id": ".coerce_bib_authors.null"
-  "r": ".coerce_bib_authors"
-  "py": "metacheck.io.bibr_convert._coerce_bib_authors"
-  "args":
-    "col": {"$null": true}
 # readRDS() of corpus files --------------------------------------------------------
 - "id": "readRDS.papers_small"
   "r": "readRDS"

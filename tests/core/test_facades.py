@@ -25,7 +25,7 @@ import pytest
 
 import metacheck as pc
 from metacheck.modules import ethics_check as E
-from metacheck.modules import funding_check_oi as F
+from metacheck.modules import funding_check as F
 from metacheck.modules import open_practices as O
 from metacheck.papers.model import PaperList
 from metacheck.papers.tables import paper_table
@@ -110,6 +110,8 @@ def _read(path: Path, form: str) -> pc.Paper:
     if form == "metacheck_defaults":
         with metacheck_defaults():
             paper = pc.read(path)
+        # one paper for both sides (see _pair()), and the frozen code builds its tables
+        _ = paper.text, paper.section
     else:
         paper = pc.read(path)
         if form == "materialised":
@@ -149,10 +151,10 @@ def _same(a: tuple[str, Any], b: tuple[str, Any]) -> bool:
 
 
 def _p_values_without_name(x: Any) -> pd.DataFrame:
-    """``extract_p_values()`` without the ``p_name`` column metacheck 0.4.4.2 added, which the
-    frozen legacy oracle does not have."""
+    """``extract_p_values()`` without the ``p_name`` column metacheck 0.4.4.2 added and the
+    ``place`` column of metacheck 0.5.2 (#736), which the frozen legacy oracle does not have."""
     out = X.extract_p_values(x)
-    return out.drop(columns="p_name") if "p_name" in out else out
+    return out.drop(columns=[c for c in ("p_name", "place") if c in out])
 
 
 class Cases:
@@ -243,6 +245,8 @@ def _legacy_expand(*a: Any, **k: Any) -> Any:
 @pytest.mark.parametrize("path", INPUTS[:5], ids=lambda p: p.name)
 def test_text_expand(path: Path) -> None:
     new, old = _pair(path, "raw")
+    # a publisher's XML (apa.xml, metacheck 0.5.2's reader) is built as tables, not records
+    raw = new._raw_records("text") is not None
     cases = Cases()
     for pat in ["the", "data", r"\d+", "zzzqqq"]:
         found = text_search(new, pat)
@@ -259,7 +263,7 @@ def test_text_expand(path: Path) -> None:
                     minus=minus,
                 )
     cases.assert_none()
-    assert new._raw_records("text") is not None
+    assert (new._raw_records("text") is not None) == raw
 
 
 def test_text_search_of_a_paper_list() -> None:

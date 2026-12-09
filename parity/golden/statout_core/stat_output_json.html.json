@@ -52,6 +52,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -59,6 +60,12 @@
                 "t": "chr",
                 "v": [
                   "Main   result"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Independent Samples T-Test"
                 ]
               },
               {
@@ -106,15 +113,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2.31
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2.31"
                                 ]
                               },
                               {
@@ -134,15 +162,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   38
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "38"
                                 ]
                               },
                               {
@@ -162,11 +211,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "< .001"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -190,11 +260,26 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
@@ -204,6 +289,12 @@
                               {
                                 "t": "chr",
                                 "v": [
+                                  "0.12"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
                                   "confidence interval"
                                 ]
                               },
@@ -218,11 +309,26 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
@@ -232,6 +338,12 @@
                               {
                                 "t": "chr",
                                 "v": [
+                                  "1.45"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
                                   "confidence interval"
                                 ]
                               },
@@ -246,15 +358,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r1_cohen_s_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Cohen's d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.73
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.73"
                                 ]
                               },
                               {
@@ -316,15 +449,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -1.02
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-1.02"
                                 ]
                               },
                               {
@@ -344,15 +498,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   38
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "38"
                                 ]
                               },
                               {
@@ -372,15 +547,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.315
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.315"
                                 ]
                               },
                               {
@@ -400,11 +596,26 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
@@ -414,6 +625,12 @@
                               {
                                 "t": "chr",
                                 "v": [
+                                  "-0.9"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
                                   "confidence interval"
                                 ]
                               },
@@ -428,11 +645,26 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
@@ -442,6 +674,12 @@
                               {
                                 "t": "chr",
                                 "v": [
+                                  "0.3"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
                                   "confidence interval"
                                 ]
                               },
@@ -456,15 +694,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t1_r2_cohen_s_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Cohen's d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -0.32
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.32"
                                 ]
                               },
                               {
@@ -493,6 +752,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -500,6 +760,12 @@
                 "t": "chr",
                 "v": [
                   "ANOVA"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -540,21 +806,42 @@
                           "df",
                           "f",
                           "p",
-                          "v6"
+                          "v"
                         ],
                         "v": [
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r1_sum_of_squares"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Sum of Squares"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   12.3
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "12.3"
                                 ]
                               },
                               {
@@ -574,15 +861,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r1_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2"
                                 ]
                               },
                               {
@@ -602,15 +910,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r1_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   4.5
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4.5"
                                 ]
                               },
                               {
@@ -630,15 +959,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.015
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ".015"
                                 ]
                               },
                               {
@@ -658,15 +1008,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "η²"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.13
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ".13"
                                 ]
                               },
                               {
@@ -724,15 +1095,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r2_sum_of_squares"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Sum of Squares"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   80.1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "80.1"
                                 ]
                               },
                               {
@@ -752,15 +1144,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r2_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   57
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "57"
                                 ]
                               },
                               {
@@ -817,15 +1230,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r3_sum_of_squares"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Sum of Squares"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
                                 ]
                               },
                               {
@@ -880,17 +1314,38 @@
                           "df",
                           "f",
                           "p",
-                          "v6"
+                          "v"
                         ],
                         "v": [
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r4_sum_of_squares"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Sum of Squares"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "c"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -914,11 +1369,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r4_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -942,11 +1418,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r4_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "e"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -970,11 +1467,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r4_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "f"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -998,11 +1516,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t2_r4"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "η²"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "g"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -1035,6 +1574,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -1042,6 +1582,12 @@
                 "t": "chr",
                 "v": [
                   "Descriptives"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -1086,15 +1632,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t5_r1_n"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "N"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   10
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "10"
                                 ]
                               },
                               {
@@ -1114,15 +1681,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t5_r1_mean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Mean"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.2"
                                 ]
                               },
                               {
@@ -1142,15 +1730,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t5_r1_sd"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "SD"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.1"
                                 ]
                               },
                               {
@@ -1179,6 +1788,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -1186,6 +1796,12 @@
                 "t": "chr",
                 "v": [
                   "Descriptives"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -1228,13 +1844,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
                               {
                                 "t": "chr",
                                 "v": [
+                                  "custom_html_jasp_t7_r1_v"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "v"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
                                   "1 2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1 2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "v"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1279,13 +1930,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "custom_html_jasp_t7_r2_v"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "v"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   34
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "34"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "v"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1302,6 +1988,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

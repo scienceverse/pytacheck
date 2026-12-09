@@ -85,10 +85,10 @@ def test_rdata_without_data_frame_returns_none() -> None:
     assert F.data_read_head(DATA / "noframe.RData", n_rows=INF) is None
 
 
-def test_rdata_first_frame_is_load_order() -> None:
-    # as.list(new.env()) order (hash buckets), not the save() order
+def test_rdata_reads_the_largest_frame() -> None:
+    # the data frame with the most cells (metacheck 0.5.2), not the first one loaded
     df = F.data_read_head(DATA / "twoframes.rda", n_rows=INF)
-    assert list(df.columns) == ["a"]
+    assert list(df.columns) == ["z"]
 
 
 def test_sanitises_invalid_utf8_column_names() -> None:

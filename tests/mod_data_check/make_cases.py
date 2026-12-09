@@ -73,6 +73,10 @@ SCENARIOS: dict[str, Any] = {
     "none": {},
     "qualtrics": {"repos": [repo("qualtrics", "https://osf.io/qualt")]},
     "careless": {"repos": [repo("careless", "https://osf.io/carel")]},
+    # metacheck 0.5.2: a table of one row per participant (an identifier, a design column,
+    # region codes paired with their names, five items and their mean) and one of trials
+    # (several rows per subject); 1,200 rows, so a small max_previews_size keeps part of it
+    "relations": {"repos": [repo("relations", "https://osf.io/relat")]},
     "careless_clean": {"repos": [repo("careless_clean", "https://osf.io/clean")]},
     "careless_two": {"repos": [repo("careless_two", "https://osf.io/twosc")]},
     "careless_short": {"repos": [repo("careless_short", "https://osf.io/short")]},
@@ -312,6 +316,11 @@ def cases() -> list[dict[str, Any]]:
     out = [
         # traffic lights / paths through the module
         module_case("data_check.basic", "basic"),
+        # metacheck 0.5.2: shape, level_source, design/identifier roles, codes paired with a
+        # text column, a score of an item block, the unit of each table
+        module_case("data_check.relations", "relations"),
+        module_case("data_check.relations_describe_only", "relations", describe_only=True),
+        module_case("data_check.relations_previews_partial", "relations", max_previews_size=0.01),
         module_case("data_check.flags_red", "flags"),
         module_case("data_check.yellow", "yellow"),
         module_case("data_check.nolocal_yellow", "nolocal"),
@@ -501,6 +510,17 @@ def cases() -> list[dict[str, Any]]:
             "__import__('pandas').DataFrame({'a': [3, 1, 2, None], 'b': [3, 2, 2, 4], "
             "'c': [3, 3, 2, 4], 'd': [3, 4, 2, 4], 'e': [3, 5, 2, 4], 'f': [2, 1, 2, 4]}), "
             "['r1', 'r2', 'r3', 'r4'], '1-5', 'panas')",
+        ),
+        # a respondent without an id is named by the row (metacheck #758)
+        helper_case(
+            "dv_careless_block.no_id",
+            "dc_with_careless(e$.dv_careless_block(data.frame(a = c(3, 1, 2, 4), "
+            "b = c(3, 2, 2, 4), c = c(3, 3, 2, 4), d = c(3, 4, 2, 4), e = c(3, 5, 2, 4), "
+            "f = c(3, 1, 2, 4)), c(NA, 'r2', ' ', 'r4'), '1-5', 'panas'))",
+            f"{PY_HELPERS}.with_careless({PY_H}.dv_careless_block, "
+            "__import__('pandas').DataFrame({'a': [3, 1, 2, 4], 'b': [3, 2, 2, 4], "
+            "'c': [3, 3, 2, 4], 'd': [3, 4, 2, 4], 'e': [3, 5, 2, 4], 'f': [3, 1, 2, 4]}), "
+            "[None, 'r2', ' ', 'r4'], '1-5', 'panas')",
         ),
         helper_case(
             "dv_careless_block.none",

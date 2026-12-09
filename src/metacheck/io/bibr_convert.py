@@ -14,8 +14,7 @@ server and saves the returned bibr JSON. These kinds of server are spoken to:
 
 The in-process bibr integration (no server) lives in :mod:`metacheck.io.bibr`.
 
-Also here: the author helpers ``format_bib_authors()``,
-``.coerce_bib_authors()`` and ``.parse_author_string()``.
+Also here: the author helper ``format_bib_authors()``.
 """
 
 from __future__ import annotations
@@ -37,8 +36,8 @@ from urllib.parse import quote, urlsplit, urlunsplit
 import orjson
 import pandas as pd
 
-from metacheck._r.base import as_character, trimws
-from metacheck._r.regex import grepl, gsub, strsplit
+from metacheck._r.base import as_character
+from metacheck._r.regex import grepl, gsub
 from metacheck._save_path import NO_SAVE_PATH, require_save_path
 from metacheck.log import logger
 
@@ -1199,88 +1198,3 @@ def format_bib_authors(authors: Any) -> Any:
     fam = [_paste_na(v) for v in family] or [""]
     giv = [_paste_na(v) for v in given] or [""]
     return "; ".join(f"{fam[i % len(fam)]}, {giv[i % len(giv)]}" for i in range(n))
-
-
-def _authors_frame(given: Sequence[str | None], family: Sequence[str | None]) -> pd.DataFrame:
-    return pd.DataFrame(
-        {
-            # pandas-stubs: dtype="string" wants Sequence[str]; None is stored as <NA>
-            "given": pd.Series(given, dtype="string"),  # type: ignore[arg-type]
-            "family": pd.Series(family, dtype="string"),  # type: ignore[arg-type]
-        }
-    )
-
-
-def _parse_author_string(s: Any) -> pd.DataFrame:
-    """Port of ``R/import-bibr.R::.parse_author_string()``.
-
-    Parses ``"Family, Given; Family2, Given2"`` or ``"Family, Given, and
-    Given2 Family2"`` into a ``given``/``family`` table.
-    """
-    if _na(s) or len(trimws(str(s))) == 0:
-        return _authors_frame([], [])
-    s = str(s)
-    given: list[str] = []
-    family: list[str] = []
-    if grepl(";", s):
-        for part in trimws(strsplit(s, ";")):
-            fg = trimws(strsplit(part, ","))
-            if not fg:
-                raise IndexError("subscript out of bounds")
-            if len(fg) >= 2:
-                given.append(fg[1])
-                family.append(fg[0])
-            else:
-                given.append("")
-                family.append(fg[0])
-        return _authors_frame(given, family)
-
-    for part in trimws(strsplit(s, r"\band\b|&")):
-        fg = trimws(strsplit(part, ","))
-        if len(fg) >= 2:
-            given.append(trimws(fg[1]))
-            family.append(trimws(fg[0]))
-            continue
-        words = trimws(strsplit(trimws(part), r"\s+"))
-        if len(words) >= 2:
-            given.append(" ".join(words[:-1]))
-            family.append(words[-1])
-        elif len(words) == 1:
-            given.append("")
-            family.append(words[0])
-    return _authors_frame(given, family)
-
-
-def _coerce_author_cell(x: Any) -> pd.DataFrame:
-    if x is None or (not isinstance(x, list | tuple | pd.DataFrame | pd.Series) and _na(x)):
-        return _authors_frame([], [])
-    if isinstance(x, pd.DataFrame):
-        return x.loc[:, [c for c in ("given", "family") if c in x.columns]]
-    if hasattr(x, "ndim") and getattr(x, "ndim", 1) == 2:  # legacy matrix [given, family]
-        return _authors_frame(
-            [as_character(v) for v in x[:, 0]], [as_character(v) for v in x[:, 1]]
-        )
-    if isinstance(x, list | tuple) and len(x) == 1 and isinstance(x[0], str):
-        x = x[0]
-    if isinstance(x, str):
-        return _parse_author_string(x)
-    return _authors_frame([], [])
-
-
-def _coerce_bib_authors(col: Any) -> Any:
-    """Port of ``R/import-bibr.R::.coerce_bib_authors()``.
-
-    Turns an authors column (structured ``[{given, family}]`` tables, legacy
-    matrices or ``"Family, Given; ..."`` strings) into a list of
-    ``given``/``family`` data frames.
-    """
-    if col is None:
-        return None
-    if isinstance(col, pd.DataFrame):
-        if col.shape[1] == 0:
-            cells: list[Any] = [None] * len(col)
-        else:
-            cells = [list(col[c]) for c in col.columns]
-    else:
-        cells = list(col)
-    return [_coerce_author_cell(x) for x in cells]

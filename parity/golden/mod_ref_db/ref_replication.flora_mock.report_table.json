@@ -14,12 +14,11 @@
     "v": [
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 3,
         "names": [
           "Reference",
           "Replication/Reproduction",
-          "Outcome",
-          "Type"
+          "Outcome"
         ],
         "v": [
           {
@@ -27,17 +26,15 @@
             "v": [
               "Reference 0. https://doi.org/10.1000/orig.a",
               "Reference 0. https://doi.org/10.1000/orig.a",
-              "Reference 1. https://doi.org/10.1000/orig.b",
-              "Reference 2. https://doi.org/10.1000/orig.c"
+              "Reference 1. https://doi.org/10.1000/orig.b"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<b>[Replication]<\/b> Rep A1. NA",
+              "<b>[Replication]<\/b> Rep A1. Individual report available at <a href='https://example.org/a1' target='_blank'>example.org/a1<\/a> NA",
               "<b>[Replication]<\/b> Rep A2. NA",
-              "<b>[Reproduction]<\/b> Rep B. <a href='https://example.org/repb' target='_blank'>example.org/repb<\/a>",
-              "<b>[Replication]<\/b> Rep C2. <a href='https://doi.org/10.1000/rep.c2' target='_blank'>doi:10.1000/rep.c2<\/a>"
+              "<b>[Reproduction]<\/b> Rep B. <a href='https://example.org/repb' target='_blank'>example.org/repb<\/a>"
             ]
           },
           {
@@ -45,17 +42,7 @@
             "v": [
               "failed",
               null,
-              "success",
               "success"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "replication",
-              "replication",
-              "reproduction",
-              "replication"
             ]
           }
         ]
@@ -63,10 +50,9 @@
       {
         "t": "dbl",
         "v": [
-          0.3,
-          0.4,
-          0.15,
-          0.15
+          0.35,
+          0.45,
+          0.2
         ]
       },
       {
@@ -83,6 +69,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

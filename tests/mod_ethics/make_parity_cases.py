@@ -685,8 +685,44 @@ def add_cases() -> None:
     )
 
 
+ME = "__import__('tests.mod_coi.parity_support', fromlist=['x'])"
+
+
+def info_paper(text: list[str], **info: str) -> dict[str, Any]:
+    """test_paper(text) with info fields set (R: p$info$<field> <- value)."""
+    r = "{p <- test_paper(" + r_chr(text) + "); "
+    r += "".join(f"p$info${k} <- {json.dumps(v)}; " for k, v in info.items()) + "p}"
+    args = ", ".join([py_list(text), *(f"{k}={json.dumps(v)}" for k, v in info.items())])
+    return {"$expr": {"r": r, "py": f"{ME}.statement_paper({args})"}}
+
+
+def add_declared_cases() -> None:
+    # metacheck 0.5: the ethics statement an article declares wins over a search that finds
+    # nothing (.ethics_declared(), ethics_source)
+    txt = [
+        "We recruited 120 participants through Prolific and paid each of them 2 pounds.",
+        "Participants gave informed consent and completed the questionnaire.",
+    ]
+    approved = "The study was approved by the ethics committee of Test University."
+    declared = "The procedure was cleared by the faculty's review panel (no. 2021-17)."
+    case("ethics_check.declared.none", test_paper(txt), compare=IGNORE_ID)
+    case(
+        "ethics_check.declared.metadata",
+        info_paper(txt, ethics_statement=declared),
+        compare=IGNORE_ID,
+    )
+    case("ethics_check.declared.text", test_paper([*txt, approved]), compare=IGNORE_ID)
+    case(
+        "ethics_check.declared.both",
+        info_paper([*txt, approved], ethics_statement=approved),
+        compare=IGNORE_ID,
+    )
+    case("ethics_check.jats_cases", read(f"{FIX}/formats/jats_cases.xml"))
+
+
 def main() -> None:
     add_cases()
+    add_declared_cases()
     doc = {"area": "mod_ethics", "cases": CASES}
     header = (
         "# Parity cases for the ethics_check module (inst/modules/ethics_check.R).\n"

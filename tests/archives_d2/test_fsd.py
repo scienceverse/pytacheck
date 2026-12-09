@@ -62,12 +62,19 @@ def test_private_info(mock_api: object) -> None:
         assert _fsd_info("https://example.org")["error"].iloc[0] == "unfound"
 
 
-def test_info_table_and_early_stop(mock_api: object) -> None:
+def test_info_table_and_every_link(mock_api: object) -> None:
     info = fsd_info(["FSD2653", "https://doi.org/10.60686/t-fsd1111", None, "FSD2653"])
     assert info["fsd_url"].tolist() == ["FSD2653", "https://doi.org/10.60686/t-fsd1111"]
+    # a link that fails no longer leaves the links after it without information
+    # (metacheck 0.5); `title` holds what `FSD_title` holds, and `error` is always there
     with pytest.warns(UserWarning):
-        stopped = fsd_info(["nope", "FSD2653"])
-    assert "FSD_title" not in stopped.columns
+        both = fsd_info(["nope", "FSD2653"])
+    assert both["error"].tolist()[0] == "unfound"
+    assert pd.isna(both["error"].tolist()[1])
+    assert both["title"].tolist()[1] == both["FSD_title"].tolist()[1]
+    assert both["title"].notna().tolist() == [False, True]
+    with pytest.raises(TypeError):
+        fsd_info(None)
 
 
 def test_info_offline(monkeypatch: pytest.MonkeyPatch) -> None:

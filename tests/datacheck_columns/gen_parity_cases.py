@@ -950,6 +950,42 @@ case(
     },
 )
 
+# metacheck 0.5.2: a LimeSurvey survey structure (both forms: questions with or without a
+# separate table of their texts), read like a .qsf
+for f in ["limesurvey.lss", "limesurvey_l10n.lss", "survey.qsf", "does_not_exist.lss"]:
+    case(f"parse_lss.{f}", "parse_lss", {"path": fix(f)})
+case(
+    "parse_lss.label_set",
+    "parse_lss",
+    {
+        "path": expr(
+            'local({ d <- tempfile(fileext = ".lss"); writeLines("<document><LimeSurveyDocType>'
+            'Label set</LimeSurveyDocType></document>", d); d })',
+            "(lambda d: (open(d, 'w').write('<document><LimeSurveyDocType>Label set"
+            "</LimeSurveyDocType></document>\\n'), d)[1])"
+            "(__import__('tempfile').mkstemp(suffix='.lss')[1])",
+        )
+    },
+)
+case("parse_codebook.limesurvey.lss", "parse_codebook", {"path": fix("limesurvey.lss")})
+case(
+    "match_column_labels.lss",
+    "match_column_labels",
+    {
+        "columns_df": expr(
+            "data.frame(paper_id = 'paperA', source_file = 'data.csv', "
+            "column_name = c('country', 'calm_SQ001', 'tools_python', 'age'))",
+            "__import__('pandas').DataFrame({'paper_id': ['paperA'] * 4, "
+            "'source_file': ['data.csv'] * 4, "
+            "'column_name': ['country', 'calm_SQ001', 'tools_python', 'age']})",
+        ),
+        "codebook_vars_df": expr(
+            f"parse_lss('{FIX}/limesurvey.lss')",
+            f"__import__('{PY}', fromlist=['_']).parse_lss('{FIX}/limesurvey.lss')",
+        ),
+    },
+)
+
 # ---------------------------------------------------------------- groups + matching
 case(
     ".infer_group.mixed",

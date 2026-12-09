@@ -1,0 +1,4 @@
+{
+"merge_description.unnamed_both": {"r": "a6f821b0398a18fa", "py": "d92e2cfa37d63afc", "diff": ["value.variableMeasured"]},
+"write_json.empty_containers": {"r": "d23f7a2fdea86d1a", "py": "6a7442bb050e0dad", "diff": ["lines", "size[]"]}
+}

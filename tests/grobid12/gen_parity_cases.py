@@ -44,9 +44,11 @@ for h in ("06d588", "1181af", "479883", "4b4691", "619fd9", "9c61e4", "d2308a", 
 for h in ("06d588", "1181af", "9c61e4", "d2308a", "d67d70"):
     UPSTREAM[f"apis.hf.{h}"] = f"{HF}/processFulltextDocument-{h}-POST.xml"
 # pytacheck's TEI edge cases
+# (url_repairs.tei.xml is io_review's fixture of .xml_read_grobid()'s link repairs)
 IO_TEI = {
     f"io.{p.name.removesuffix('.tei.xml')}": f"{IO}/{p.name}"
     for p in sorted((ROOT / IO).glob("*.tei.xml"))
+    if p.name != "url_repairs.tei.xml"
 }
 # the 12.0 conversion's own edge cases (multi-target and unmapped refs, bad DOIs,
 # off-vocabulary comparators, caption labels, page coords, back-matter types)
@@ -301,6 +303,30 @@ for name in ("demo", "preprint", "published", "apa", "0956797617737129", "edges"
         "read() of the written 12.0 file" if name == "demo" else None,
     )
 
+# read() of a paper saved as a paper object (paper_write(schema_version = NULL),
+# metacheck's default): metacheck reads it as its older form and converts it again (U259)
+for name in ("demo", "apa"):
+    path = UPSTREAM[name]
+    add(
+        {
+            "id": f"legacy_roundtrip.{name}",
+            "r": "identity",
+            "py": "tests.grobid12._parity_helpers.identity",
+            "args": {
+                "x": expr(
+                    f"read(paper_write(grobid_to_bibr('{path}', NULL, schema_version = '12.0'), "
+                    f"NULL, save_path = {SAVE_DIR_R}))",
+                    f"{H}.legacy_roundtrip({path!r})",
+                )
+            },
+            # metacheck's conversion on reading stamps its own completed_at
+            "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]},
+        },
+        "read(paper_write(paper)): the default writer saves the paper object"
+        if name == "demo"
+        else None,
+    )
+
 # paper_table() of every table, over lists of 12.0 conversions
 for tag, files in (("upstream", LIST_UP), ("io", LIST_IO)):
     for t in TABLES:
@@ -348,12 +374,16 @@ MODULE_PAPERS = {
 }
 first = True
 for mod in MODULES:
+    # metacheck 0.5 folded coi_check_oi and funding_check_oi into coi_check and
+    # funding_check as overinclusive = TRUE
+    base = mod.removesuffix("_oi")
+    oi = {"overinclusive": True} if base != mod else {}
     for pname, files in MODULE_PAPERS.items():
         add(
             {
-                "id": f"module.{mod}.{pname}",
-                "module": mod,
-                "args": {"paper": convert_call(files)},
+                "id": f"module.{base}{'.overinclusive' if oi else ''}.{pname}",
+                "module": base,
+                "args": {**oi, "paper": convert_call(files)},
             },
             "module_run() of every built-in module that needs no network or LLM, on 12.0 "
             "Grobid papers"

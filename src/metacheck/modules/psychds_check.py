@@ -88,6 +88,10 @@ def psychds_tree_html(nodes: pd.DataFrame | None) -> str:
     moved leaves carry their note; directories come first, then names in
     case-insensitive order.
     """
+    # a file with neither name nor path has no place in the tree
+    if nodes is not None and len(nodes):
+        has_path = [as_str(v) not in (None, "") for v in nodes["path"].tolist()]
+        nodes = nodes[has_path]
     if nodes is None or len(nodes) == 0:
         return ""
     paths = [as_str(v) for v in nodes["path"].tolist()]
@@ -563,11 +567,9 @@ def _check_one(
         report += ["#### Suggestions", "\n".join(f"- {s}" for s in suggestions)]
 
     # 9. Summary table + return ----------------------------------------------------
+    # the plan as psychds_file_plan() gave it, with its repair of a missing file name (the
+    # module built the table a second time, which undid that repair)
     table = plan_table(structure_df, a["plan"])
-    # the module's table names a file as the structure does (a missing name stays missing); a
-    # structure without names keeps the names taken from the paths (R stops on such a structure)
-    if "file_name" in structure_df.columns:
-        table["file_name"] = pd.array(structure_df["file_name"].tolist(), dtype="string")
     return {
         "table": table,
         "summary_table": _summary([(pid, a["counts"])]),

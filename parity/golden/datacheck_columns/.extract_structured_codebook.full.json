@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 6,
+    "nrow": 5,
     "names": [
       "codebook_variable",
       "label",
@@ -24,7 +24,6 @@
           "age",
           "cond",
           "handed",
-          null,
           "score"
         ]
       },
@@ -35,14 +34,12 @@
           "Age",
           "Condition",
           "Handedness",
-          "na var",
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "cb.csv",
           "cb.csv",
           "cb.csv",
           "cb.csv",
@@ -57,7 +54,6 @@
           null,
           null,
           null,
-          null,
           null
         ]
       },
@@ -65,7 +61,6 @@
         "t": "chr",
         "v": [
           "{\"1\":\"Male\",\"2\":\"Female\",\"-99\":\"Refused\"}",
-          null,
           null,
           null,
           null,
@@ -79,7 +74,6 @@
           "[\"-9\",\"-8\"]",
           null,
           "{\"-9\":\"not answered\"}",
-          null,
           null
         ]
       },
@@ -90,7 +84,6 @@
           "How old are you?",
           null,
           null,
-          null,
           null
         ]
       },
@@ -101,12 +94,11 @@
           null,
           null,
           null,
-          null,
           "reverse: 6 - x"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

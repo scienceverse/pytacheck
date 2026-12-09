@@ -420,7 +420,9 @@ def file_tree_entries(
         else:
             icon = tree_type_icon(at(types, h), at(roles, h))
             label = tree_type_label(at(types, h), at(roles, h))
-            type_txt.append(f"{'NA' if icon is None else icon} {'NA' if label is None else label}")
+            # nothing for a file that was not classified (a table without data_type): "NA NA"
+            # was printed after it
+            type_txt.append("" if label is None else f"{'NA' if icon is None else icon} {label}")
         group = at(groups, h)
         study.append("" if h is None or group is None else str(group))
         file_name.append(at(fnames, h))

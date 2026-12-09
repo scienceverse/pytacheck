@@ -1,0 +1,106 @@
+{
+  "id": "crossref_peer_reviews.registered",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "article_doi",
+      "doi",
+      "review_type",
+      "stage",
+      "round",
+      "date",
+      "reviewer",
+      "title",
+      "url"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "10.1234/Test.0001",
+          "10.1234/Test.0001",
+          "10.1234/Test.0001",
+          "10.1234/Test.0001"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.1234/test.0001.r1",
+          "10.1234/test.0001.r1b",
+          "10.1234/test.0001.d1",
+          "10.1234/test.0001.r2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "referee_report",
+          "referee_report",
+          "decision_letter",
+          "author_response"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "pre-publication",
+          "pre-publication",
+          "pre-publication",
+          "pre-publication"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2025-01-10",
+          "2025-01-12",
+          "2025-01-20",
+          "2025-03-01"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Rita Reviewer",
+          null,
+          "Eddie Editorson",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Review for: A test",
+          "Review for: A test",
+          "Decision letter for: A test",
+          "Author response for: A test"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1",
+          "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b",
+          null,
+          "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r2"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "funders",
       "na_replace"
     ],
     "v": [
@@ -61,7 +62,9 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"If you want your article to be archived in Europe PMC, and the work is funded by one of the Europe PMC funders, then all of those four options are open to you. However if the work is not funded by one of the Europe PMC funders, then the simplest way to ensure your article is archived in PMCi is to p…\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"If you want your article to be archived in Europe PMC, and the work is funded by one of the Europe PMC funders, then all of those four options are open to you. However if the work is not funded by one of the Europe PMC funders, then the simplest way to ensure your article is archived in PMCi is to p…\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "The article's metadata names 1 funder:",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"Wellcome Trust\", \"Funder Registry\" = \"\", \n    \"Award numbers\" = \"098231\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
         ]
       },
       {
@@ -81,7 +84,11 @@
         "nrow": 1,
         "names": [
           "paper_id",
-          "funding_found"
+          "funding_found",
+          "funding_source",
+          "funder_n",
+          "award_n",
+          "notice"
         ],
         "v": [
           {
@@ -95,17 +102,91 @@
             "v": [
               true
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "both"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
       {
-        "t": "lgl",
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "funder",
+          "funder_doi",
+          "award_ids"
+        ],
         "v": [
-          false
+          {
+            "t": "chr",
+            "v": [
+              "PMC4383902"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Wellcome Trust"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "098231"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "funding_found"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

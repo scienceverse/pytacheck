@@ -123,9 +123,9 @@ def test_parse_rejects_non_listings() -> None:
 # osf_type(), paths --------------------------------------------------------------------
 
 
-def test_osf_type_empty_errors() -> None:
-    with pytest.raises(ValueError, match="length zero"):
-        osf_type([])
+def test_osf_type_empty_is_empty() -> None:
+    # metacheck 0.5: no ids give no types (it stopped with "argument is of length zero")
+    assert osf_type([]) == []
 
 
 def test_r_dirname_basename() -> None:

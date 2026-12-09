@@ -421,6 +421,133 @@
     - "[x]"
     - "a[b]c"
     - ""
+- "id": "stato_map.vocab.STAT_VOCAB"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.stat_vocab"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({v <- metacheck:::.STAT_VOCAB; lapply(as.list(v), function(c) c)})"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args": {}
+- "id": "stato_map.vocab.stato_label_family"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.vocab"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({v <- metacheck:::.stato_label_family; list(names = names(v), values = unname(v))})"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "name": "_stato_label_family"
+- "id": "stat_key_id.vector"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.batch_vec"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.stat_key_id(as.character(c(\"t\", \"ss\", \"no such key\", NA, \"T\", \"f[gg]\", \"mean (y)\", \"p\", \"stat[mann]\", \"\", \"Sig.\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "fn": "stato_map._stat_key_id"
+    "x":
+    - "t"
+    - "ss"
+    - "no such key"
+    - "__NA__"
+    - "T"
+    - "f[gg]"
+    - "mean (y)"
+    - "p"
+    - "stat[mann]"
+    - ""
+    - "Sig."
+- "id": "stato_term.vocab_ids"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.stato_terms"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(unique(metacheck:::.STAT_VOCAB$id[!is.na(metacheck:::.STAT_VOCAB$id)]), metacheck:::.stato_term)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args": {}
+- "id": "stat_strip_variable.vector"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.batch_vec"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.stat_strip_variable(as.character(c(\"mean (y)\", \"mean (sd)\", \"prob (f-statistic)\", \"mean\", \"mean of (x)\", NA, \"sd (y)\", \"length (y)\", \"median (rt)\", \"m (se)\", \"n (%)\", \"mean (95% ci)\", \"\", \"(y)\", \"t (1)\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "fn": "stato_map._stat_strip_variable"
+    "x":
+    - "mean (y)"
+    - "mean (sd)"
+    - "prob (f-statistic)"
+    - "mean"
+    - "mean of (x)"
+    - "__NA__"
+    - "sd (y)"
+    - "length (y)"
+    - "median (rt)"
+    - "m (se)"
+    - "n (%)"
+    - "mean (95% ci)"
+    - ""
+    - "(y)"
+    - "t (1)"
+- "id": "stato_type_column.s17"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.stato_batch"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(as.character(c(\"mean of the differences\", \"mean of x\", \"mean (y)\", \"sd (y)\", \"length (y)\", \"Prob (F-statistic)\", \"Mean (SD)\", \"M (SE)\", \"Median (IQR)\", \"n (%)\", \"Mean (95% CI)\", \"stat[stud]\", \"stat[welc]\", \"stat[mann]\", \"es[mann]\", \"Mann-Whitney U\", \"Paired Differences / Mean\")), metacheck::stato_type_column)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "headers": &id001
+    - "mean of the differences"
+    - "mean of x"
+    - "mean (y)"
+    - "sd (y)"
+    - "length (y)"
+    - "Prob (F-statistic)"
+    - "Mean (SD)"
+    - "M (SE)"
+    - "Median (IQR)"
+    - "n (%)"
+    - "Mean (95% CI)"
+    - "stat[stud]"
+    - "stat[welc]"
+    - "stat[mann]"
+    - "es[mann]"
+    - "Mann-Whitney U"
+    - "Paired Differences / Mean"
+- "id": "spv_stato_type_label.s17"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.spv_batch"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(as.character(c(\"mean of the differences\", \"mean of x\", \"mean (y)\", \"sd (y)\", \"length (y)\", \"Prob (F-statistic)\", \"Mean (SD)\", \"M (SE)\", \"Median (IQR)\", \"n (%)\", \"Mean (95% CI)\", \"stat[stud]\", \"stat[welc]\", \"stat[mann]\", \"es[mann]\", \"Mann-Whitney U\", \"Paired Differences / Mean\")), metacheck:::.spv_stato_type_label)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "labels": *id001
 - "id": "norm_value.batch"
   "r": "identity"
   "py": "tests.statout_match._helpers.batch"
@@ -484,6 +611,112 @@
   "args":
     "x":
       "$null": true
+- "id": "norm_value.decimal_comma"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.batch"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(list(\"0,05\", \"12,5\", \"-,5\", \"1.234,5\", \"< 0,001\", \"\\u20130.16\", \"\\u2014 .16\", \"1,234\", \"1,234.5\", \"12,345,678\", \"-0.16\", \"\\u20130,5\", \"\\u2014 0,5\", \"1,5e-3\", \"0,5%\", \"12.345.678\", \"1.234\", \"1,23\", \"1,2345\", \"-1,234\", \"< .001\", \"2,000,5\"), metacheck:::.norm_value)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "fn": "match_reported._norm_value"
+    "x":
+    - "0,05"
+    - "12,5"
+    - "-,5"
+    - "1.234,5"
+    - "< 0,001"
+    - "–0.16"
+    - "— .16"
+    - "1,234"
+    - "1,234.5"
+    - "12,345,678"
+    - "-0.16"
+    - "–0,5"
+    - "— 0,5"
+    - "1,5e-3"
+    - "0,5%"
+    - "12.345.678"
+    - "1.234"
+    - "1,23"
+    - "1,2345"
+    - "-1,234"
+    - "< .001"
+    - "2,000,5"
+- "id": "norm_value.minus_sign_decimal_comma"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.batch"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(list(\"\\u22120,5\", \"\\u22120,05\", \"\\u2212 1,25\", \"\\u2212,5\", \"\\u2013 0,5\", \"\\u2013,5\", \"- 0,5\", \"\\u207b0,5\", \"\\u00c00,5\", \"\\u2212 0.5\", \"\\u00c00.5\"), metacheck:::.norm_value)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "fn": "match_reported._norm_value"
+    "x":
+    - "−0,5"
+    - "−0,05"
+    - "− 1,25"
+    - "−,5"
+    - "– 0,5"
+    - "–,5"
+    - "- 0,5"
+    - "⁻0,5"
+    - "À0,5"
+    - "− 0.5"
+    - "À0.5"
+- "id": "norm_num.vector"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.batch_vec"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.norm_num(as.character(c(\"4.512\", \"38\", \"< .001\", \"<2e-16\", \".05\", \"-0.3\", \"1,234\", \"1,234.5\", \"0,05\", \"1.234,5\", \"\\u22120.16\", \"NaN\", \"abc\", \"\", NA, \"1.8 x 10 -6\", \"2.2e-16\", \"12%\", \"0.05*\", \" > .05\", \"\\u20130.25\", \"Inf\", \"-Inf\", \"1e400\", \".\", \"-\")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "fn": "match_reported._norm_num"
+    "x":
+    - "4.512"
+    - "38"
+    - "< .001"
+    - "<2e-16"
+    - ".05"
+    - "-0.3"
+    - "1,234"
+    - "1,234.5"
+    - "0,05"
+    - "1.234,5"
+    - "−0.16"
+    - "NaN"
+    - "abc"
+    - ""
+    - "__NA__"
+    - "1.8 x 10 -6"
+    - "2.2e-16"
+    - "12%"
+    - "0.05*"
+    - " > .05"
+    - "–0.25"
+    - "Inf"
+    - "-Inf"
+    - "1e400"
+    - "."
+    - "-"
+- "id": "norm_num.empty"
+  "r": "metacheck:::.norm_num"
+  "py": "metacheck.statout.match_reported._norm_num"
+  "args":
+    "x":
+      "$expr":
+        "r": "character(0)"
+        "py": "[]"
 - "id": "norm_interval.batch"
   "r": "identity"
   "py": "tests.statout_match._helpers.batch"
@@ -695,6 +928,203 @@
     - "d[stud]"
     - "Mean\tDifference"
     - "stat [stud]"
+- "id": "stat_family.s17"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.stat_family"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.stat_family(as.character(c(\"t-test for Equality of Means / t\", \"t-test for Equality of Means / df\", \"t-test for Equality of Means / Mean Difference\", \"t-test for Equality of Means / Std. Error Difference\", \"t-test for Equality... / Std. Error Diff...\", \"Levene's Test for Equality of Variances / F\", \"Unstandardized Coefficients / B\", \"Unstandardized Coefficients / Std. Error\", \"Standardized Coefficients / Beta\", \"x / stat[mann]\", \"x / p[hf]\", \"Chi-Square Tests / Value\", \"Collinearity Statistics / Tolerance\", \"Men / n = 23 ( P)\", \"Hypothesis Test / Wald Chi-Square\", \"N / Missing\", \"Unstandardized B\", \"Unstandardized\", \"Standardized B\", \"standardized estimate\", \"Std. Error of the Estimate\", \"Standard Error of Estimate\", \"Coefficients Std. Error\", \"Std. Error of Beta\", \"Std. Error Mean\", \"Coefficient\", \"Coefficient of variation\", \"specificity\", \"precision\", \"CI95%\", \"95%CI\", \"CIs\", \"ci\", \"confidence interval\", \"Bayesian IC\", \"Bayesian (BIC)\", \"Schwarz's Bayesian Criterion (BIC)\", \"BIC\", \"posterior odds\", \"prior odds\", \"McDonald omega\", \"McDonald's omega\", \"mcdonald omega if item deleted\", \"Intraclass Correlation\", \"Bayes factor\", \"Pearson Correlation\", \"Squared Multiple Correlation\", \"95% Confidence Interval of the Difference / Lower\", \"95% Confidence Interval for Mean / Lower Bound\", \"Bootstrap / BCa 95% Confidence Interval / Lower\", \"95% CI Lower\", \"Lower 95% CI\", \"95% Confidence Interval Lower\", \"CI_low\", \"Lower 2.5%\", \"95% Confidence Interval of the Difference / Upper\", \"95% Confidence Interval for B / Upper Bound\", \"95% CI Upper\", \"Upper 95% CI\", \"95% Confidence Interval Upper\", \"CI_high\", \"Upper 2.5%\", \"Lower-bound\", \"lower quartile\", \"Prob > chi2\", \"Chi Df\", \"chi2\", \"Chisq\", \"SE Cohen's d\", \"95% CI for Cohen's d\", \"Wilcoxon W\", \"R Square\", \"R\\u00b2\", \"R Square Change\", \"Adjusted R Square\", \"Adjusted R\\u00b2\", \"Adj. R\\u00b2\", \"aR2\", \"Adj. R-squared\", \"Standard Deviation\", \"std\", \"stdev\", \"std err\", \"S.E.\", \"Std Error Mean\", \"std error difference\", \"sed\", \"stderr\", \"seSkew\", \"seKurt\", \"stdse\", \"SErsq\", \"Std. err.\", \"Std.Err\", \"std.error\", \"num\", \"nobs\", \"n_obs\", \"sample.size\", \"Valid\", \"No. Observations\", \"N / Valid\", \"length\", \"meandiff\", \"est\", \"coef\", \"Coef.\", \"std.all\", \"Exp(B)\", \"partEta\", \"partialEta\", \"ges\", \"g\", \"Cohens_d\", \"cohen-d\", \"Cohen d\", \"p.adj\", \"p adj\", \"p-val\", \"p-unc\", \"padj\", \"Exact Sig. (2-sided)\", \"Asymp. Sig. (2-tailed)\", \"Sig. F Change\", \"Prob > F\", \"P>t\", \"P>|t|\", \"NumDF\", \"numDF\", \"DenDF\", \"denDF\", \"lwr\", \"2.5 %\", \"asymp.LCL\", \"upr\", \"97.5 %\", \"asymp.UCL\", \"[95% conf. interval]\", \"Est./S.E.\", \"x / Est./S.E.\", \"p > 0\", \"p > threshold\", \"Sig.\", \"Sig. (2-tailed)\", \"pholm\", \"num df\", \"denom df\", \"fstat\", \"t.ratio\", \"cor\", \"Levene Statistic\", \"x2\", \"t-test for Equality of Means / Sig. (2-tailed)\", \"Levene's Test for Equality of Variances / Sig.\", \"mean of the differences\", \"Paired Differences / Mean\", \"Paired Differences / Std. Deviation\", \"Paired Differences / Std. Error Mean\", \"mean (y)\", \"sd (y)\", \"length (y)\", \"median (rt)\", \"Prob (F-statistic)\", \"Mean (SD)\", \"M (SD)\", \"Akaike (AIC)\", \"es[mann]\", \"es[welc]\", \"Hedges_g\", \"F value\", \"a / b / t\", \" / \", \"x / \")))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "x":
+    - "t-test for Equality of Means / t"
+    - "t-test for Equality of Means / df"
+    - "t-test for Equality of Means / Mean Difference"
+    - "t-test for Equality of Means / Std. Error Difference"
+    - "t-test for Equality... / Std. Error Diff..."
+    - "Levene's Test for Equality of Variances / F"
+    - "Unstandardized Coefficients / B"
+    - "Unstandardized Coefficients / Std. Error"
+    - "Standardized Coefficients / Beta"
+    - "x / stat[mann]"
+    - "x / p[hf]"
+    - "Chi-Square Tests / Value"
+    - "Collinearity Statistics / Tolerance"
+    - "Men / n = 23 ( P)"
+    - "Hypothesis Test / Wald Chi-Square"
+    - "N / Missing"
+    - "Unstandardized B"
+    - "Unstandardized"
+    - "Standardized B"
+    - "standardized estimate"
+    - "Std. Error of the Estimate"
+    - "Standard Error of Estimate"
+    - "Coefficients Std. Error"
+    - "Std. Error of Beta"
+    - "Std. Error Mean"
+    - "Coefficient"
+    - "Coefficient of variation"
+    - "specificity"
+    - "precision"
+    - "CI95%"
+    - "95%CI"
+    - "CIs"
+    - "ci"
+    - "confidence interval"
+    - "Bayesian IC"
+    - "Bayesian (BIC)"
+    - "Schwarz's Bayesian Criterion (BIC)"
+    - "BIC"
+    - "posterior odds"
+    - "prior odds"
+    - "McDonald omega"
+    - "McDonald's omega"
+    - "mcdonald omega if item deleted"
+    - "Intraclass Correlation"
+    - "Bayes factor"
+    - "Pearson Correlation"
+    - "Squared Multiple Correlation"
+    - "95% Confidence Interval of the Difference / Lower"
+    - "95% Confidence Interval for Mean / Lower Bound"
+    - "Bootstrap / BCa 95% Confidence Interval / Lower"
+    - "95% CI Lower"
+    - "Lower 95% CI"
+    - "95% Confidence Interval Lower"
+    - "CI_low"
+    - "Lower 2.5%"
+    - "95% Confidence Interval of the Difference / Upper"
+    - "95% Confidence Interval for B / Upper Bound"
+    - "95% CI Upper"
+    - "Upper 95% CI"
+    - "95% Confidence Interval Upper"
+    - "CI_high"
+    - "Upper 2.5%"
+    - "Lower-bound"
+    - "lower quartile"
+    - "Prob > chi2"
+    - "Chi Df"
+    - "chi2"
+    - "Chisq"
+    - "SE Cohen's d"
+    - "95% CI for Cohen's d"
+    - "Wilcoxon W"
+    - "R Square"
+    - "R²"
+    - "R Square Change"
+    - "Adjusted R Square"
+    - "Adjusted R²"
+    - "Adj. R²"
+    - "aR2"
+    - "Adj. R-squared"
+    - "Standard Deviation"
+    - "std"
+    - "stdev"
+    - "std err"
+    - "S.E."
+    - "Std Error Mean"
+    - "std error difference"
+    - "sed"
+    - "stderr"
+    - "seSkew"
+    - "seKurt"
+    - "stdse"
+    - "SErsq"
+    - "Std. err."
+    - "Std.Err"
+    - "std.error"
+    - "num"
+    - "nobs"
+    - "n_obs"
+    - "sample.size"
+    - "Valid"
+    - "No. Observations"
+    - "N / Valid"
+    - "length"
+    - "meandiff"
+    - "est"
+    - "coef"
+    - "Coef."
+    - "std.all"
+    - "Exp(B)"
+    - "partEta"
+    - "partialEta"
+    - "ges"
+    - "g"
+    - "Cohens_d"
+    - "cohen-d"
+    - "Cohen d"
+    - "p.adj"
+    - "p adj"
+    - "p-val"
+    - "p-unc"
+    - "padj"
+    - "Exact Sig. (2-sided)"
+    - "Asymp. Sig. (2-tailed)"
+    - "Sig. F Change"
+    - "Prob > F"
+    - "P>t"
+    - "P>|t|"
+    - "NumDF"
+    - "numDF"
+    - "DenDF"
+    - "denDF"
+    - "lwr"
+    - "2.5 %"
+    - "asymp.LCL"
+    - "upr"
+    - "97.5 %"
+    - "asymp.UCL"
+    - "[95% conf. interval]"
+    - "Est./S.E."
+    - "x / Est./S.E."
+    - "p > 0"
+    - "p > threshold"
+    - "Sig."
+    - "Sig. (2-tailed)"
+    - "pholm"
+    - "num df"
+    - "denom df"
+    - "fstat"
+    - "t.ratio"
+    - "cor"
+    - "Levene Statistic"
+    - "x2"
+    - "t-test for Equality of Means / Sig. (2-tailed)"
+    - "Levene's Test for Equality of Variances / Sig."
+    - "mean of the differences"
+    - "Paired Differences / Mean"
+    - "Paired Differences / Std. Deviation"
+    - "Paired Differences / Std. Error Mean"
+    - "mean (y)"
+    - "sd (y)"
+    - "length (y)"
+    - "median (rt)"
+    - "Prob (F-statistic)"
+    - "Mean (SD)"
+    - "M (SD)"
+    - "Akaike (AIC)"
+    - "es[mann]"
+    - "es[welc]"
+    - "Hedges_g"
+    - "F value"
+    - "a / b / t"
+    - " / "
+    - "x / "
+- "id": "stat_family.reference"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.stat_family_reference"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({d <- utils::read.csv(\"upstream/metacheck/tests/testthat/fixtures/formats/stat_family_reference.csv\", encoding = \"UTF-8\", na.strings = \"\", stringsAsFactors = FALSE); metacheck:::.stat_family(d$label)})"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "path": "upstream/metacheck/tests/testthat/fixtures/formats/stat_family_reference.csv"
 - "id": "stat_family.vocab_keys"
   "r": "identity"
   "py": "tests.statout_match._helpers.stat_family"
@@ -776,7 +1206,7 @@
   - "x"
   "py_args":
     "source": "texts"
-    "texts": &id001
+    "texts": &id002
     - "The illusion was stronger in the synchronous condition, t(8) = 6.90, p < .001, d = 2.30, 95% CI = [1.38, 2.77]."
     - "Descriptives: M = 1.93, SD = 0.86, N = 9."
     - "Another test t(8) = 5.05, p = .001, d = 1.68 and a fake t(8) = 9.99, p = .5."
@@ -921,7 +1351,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "texts": *id001
+    "texts": *id002
 - "id": "tests_from_extract.demo"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_from_extract"
@@ -934,6 +1364,560 @@
   - "x"
   "py_args":
     "source": "demo"
+- "id": "match_reported_output.s4.lt_cell"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"< .001\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id003
+      "kind": "texts"
+      "texts": &id005
+      - "The groups differed, t(38) = 4.51, p < .001."
+      - "The groups differed again, t(38) = 4.51, p < .01."
+      - "And once more, t(38) = 4.51, p < .0001."
+    "output": &id004
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.jasp"
+        - "a.jasp"
+        - "a.jasp"
+        "test_id":
+        - "a_a1_x"
+        - "a_a1_x"
+        - "a_a1_x"
+        "analysis":
+        - "T"
+        - "T"
+        - "T"
+        "row_label":
+        - "x"
+        - "x"
+        - "x"
+        "statistic":
+        - "t"
+        - "df"
+        - "p"
+        "value":
+        - "4.512"
+        - "38"
+        - "< .001"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s4.lt_cell.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"< .001\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id003
+    "output": *id004
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s4.value_cell"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"0.0004\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id006
+      "kind": "texts"
+      "texts": *id005
+    "output": &id007
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.jasp"
+        - "a.jasp"
+        - "a.jasp"
+        "test_id":
+        - "a_a1_x"
+        - "a_a1_x"
+        - "a_a1_x"
+        "analysis":
+        - "T"
+        - "T"
+        - "T"
+        "row_label":
+        - "x"
+        - "x"
+        - "x"
+        "statistic":
+        - "t"
+        - "df"
+        - "p"
+        "value":
+        - "4.512"
+        - "38"
+        - "0.0004"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s4.value_cell.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"0.0004\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id006
+    "output": *id007
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s4.bound_cell"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"0.001\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id008
+      "kind": "texts"
+      "texts": *id005
+    "output": &id009
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.jasp"
+        - "a.jasp"
+        - "a.jasp"
+        "test_id":
+        - "a_a1_x"
+        - "a_a1_x"
+        - "a_a1_x"
+        "analysis":
+        - "T"
+        - "T"
+        - "T"
+        "row_label":
+        - "x"
+        - "x"
+        - "x"
+        "statistic":
+        - "t"
+        - "df"
+        - "p"
+        "value":
+        - "4.512"
+        - "38"
+        - "0.001"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s4.bound_cell.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 4.51, p < .001.\", \"The groups differed again, t(38) = 4.51, p < .01.\", \"And once more, t(38) = 4.51, p < .0001.\"))), data.frame(\"source_file\" = as.character(c(\"a.jasp\", \"a.jasp\", \"a.jasp\")), \"test_id\" = as.character(c(\"a_a1_x\", \"a_a1_x\", \"a_a1_x\")), \"analysis\" = as.character(c(\"T\", \"T\", \"T\")), \"row_label\" = as.character(c(\"x\", \"x\", \"x\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\")), \"value\" = as.character(c(\"4.512\", \"38\", \"0.001\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id008
+    "output": *id009
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s5.most_fit"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was large, t(40) = 2.31, p = .026, d = 0.73.\"))), data.frame(\"source_file\" = as.character(c(\"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\")), \"test_id\" = as.character(c(\"a_l10_1\", \"a_l10_1\", \"a_l10_1\", \"a_l20_1\", \"a_l20_1\", \"a_l20_1\", \"a_l20_1\")), \"analysis\" = as.character(c(\"t\", \"t\", \"t\", \"t\", \"t\", \"t\", \"t\")), \"row_label\" = as.character(c(\"\", \"\", \"\", \"\", \"\", \"\", \"\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\", \"t\", \"df\", \"p\", \"d\")), \"value\" = as.character(c(\"2.3099\", \"38\", \"0.5120\", \"2.3102\", \"40\", \"0.0261\", \"0.7312\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id010
+      "kind": "texts"
+      "texts":
+      - "The effect was large, t(40) = 2.31, p = .026, d = 0.73."
+    "output": &id011
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.R"
+        - "a.R"
+        - "a.R"
+        - "a.R"
+        - "a.R"
+        - "a.R"
+        - "a.R"
+        "test_id":
+        - "a_l10_1"
+        - "a_l10_1"
+        - "a_l10_1"
+        - "a_l20_1"
+        - "a_l20_1"
+        - "a_l20_1"
+        - "a_l20_1"
+        "analysis":
+        - "t"
+        - "t"
+        - "t"
+        - "t"
+        - "t"
+        - "t"
+        - "t"
+        "row_label":
+        - ""
+        - ""
+        - ""
+        - ""
+        - ""
+        - ""
+        - ""
+        "statistic":
+        - "t"
+        - "df"
+        - "p"
+        - "t"
+        - "df"
+        - "p"
+        - "d"
+        "value":
+        - "2.3099"
+        - "38"
+        - "0.5120"
+        - "2.3102"
+        - "40"
+        - "0.0261"
+        - "0.7312"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s5.most_fit.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was large, t(40) = 2.31, p = .026, d = 0.73.\"))), data.frame(\"source_file\" = as.character(c(\"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\", \"a.R\")), \"test_id\" = as.character(c(\"a_l10_1\", \"a_l10_1\", \"a_l10_1\", \"a_l20_1\", \"a_l20_1\", \"a_l20_1\", \"a_l20_1\")), \"analysis\" = as.character(c(\"t\", \"t\", \"t\", \"t\", \"t\", \"t\", \"t\")), \"row_label\" = as.character(c(\"\", \"\", \"\", \"\", \"\", \"\", \"\")), \"statistic\" = as.character(c(\"t\", \"df\", \"p\", \"t\", \"df\", \"p\", \"d\")), \"value\" = as.character(c(\"2.3099\", \"38\", \"0.5120\", \"2.3102\", \"40\", \"0.0261\", \"0.7312\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id010
+    "output": *id011
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s17.spss_ttest"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 2.31, p = .026, 95% CI [0.16, 2.35].\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"t-test for Equality of Means / t\", \"t-test for Equality of Means / df\", \"t-test for Equality of Means / Sig. (2-tailed)\", \"t-test for Equality of Means / Mean Difference\", \"t-test for Equality of Means / 95% Confidence Interval of the Difference / Lower\", \"t-test for Equality of Means / 95% Confidence Interval of the Difference / Upper\")), \"value\" = as.character(c(\"2.312\", \"38\", \"0.0263\", \"1.254\", \"0.157\", \"2.351\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id012
+      "kind": "texts"
+      "texts":
+      - "The groups differed, t(38) = 2.31, p = .026, 95% CI [0.16, 2.35]."
+    "output": &id013
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        "test_id":
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        "analysis":
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        "statistic":
+        - "t-test for Equality of Means / t"
+        - "t-test for Equality of Means / df"
+        - "t-test for Equality of Means / Sig. (2-tailed)"
+        - "t-test for Equality of Means / Mean Difference"
+        - "t-test for Equality of Means / 95% Confidence Interval of the Difference / Lower"
+        - "t-test for Equality of Means / 95% Confidence Interval of the Difference / Upper"
+        "value":
+        - "2.312"
+        - "38"
+        - "0.0263"
+        - "1.254"
+        - "0.157"
+        - "2.351"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s17.spss_ttest.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The groups differed, t(38) = 2.31, p = .026, 95% CI [0.16, 2.35].\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"t-test for Equality of Means / t\", \"t-test for Equality of Means / df\", \"t-test for Equality of Means / Sig. (2-tailed)\", \"t-test for Equality of Means / Mean Difference\", \"t-test for Equality of Means / 95% Confidence Interval of the Difference / Lower\", \"t-test for Equality of Means / 95% Confidence Interval of the Difference / Upper\")), \"value\" = as.character(c(\"2.312\", \"38\", \"0.0263\", \"1.254\", \"0.157\", \"2.351\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id012
+    "output": *id013
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s17.mann_whitney"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The ranks differed, U = 312.5, p = .012.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\")), \"statistic\" = as.character(c(\"Mann-Whitney U\", \"p\")), \"value\" = as.character(c(\"312.5\", \"0.0123\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id014
+      "kind": "texts"
+      "texts":
+      - "The ranks differed, U = 312.5, p = .012."
+    "output": &id015
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.spv"
+        - "a.spv"
+        "test_id":
+        - "a1"
+        - "a1"
+        "analysis":
+        - "a1"
+        - "a1"
+        "statistic":
+        - "Mann-Whitney U"
+        - "p"
+        "value":
+        - "312.5"
+        - "0.0123"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s17.mann_whitney.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The ranks differed, U = 312.5, p = .012.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\")), \"statistic\" = as.character(c(\"Mann-Whitney U\", \"p\")), \"value\" = as.character(c(\"312.5\", \"0.0123\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id014
+    "output": *id015
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s17.pingouin"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was g = 0.41, p = .026.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\")), \"statistic\" = as.character(c(\"Hedges_g\", \"p-unc\")), \"value\" = as.character(c(\"0.412\", \"0.0263\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id016
+      "kind": "texts"
+      "texts":
+      - "The effect was g = 0.41, p = .026."
+    "output": &id017
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.spv"
+        - "a.spv"
+        "test_id":
+        - "a1"
+        - "a1"
+        "analysis":
+        - "a1"
+        - "a1"
+        "statistic":
+        - "Hedges_g"
+        - "p-unc"
+        "value":
+        - "0.412"
+        - "0.0263"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s17.pingouin.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was g = 0.41, p = .026.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\")), \"statistic\" = as.character(c(\"Hedges_g\", \"p-unc\")), \"value\" = as.character(c(\"0.412\", \"0.0263\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id016
+    "output": *id017
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s17.lmertest"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was F(2, 57) = 5.32, p = .012.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"NumDF\", \"DenDF\", \"F value\", \"Pr(>F)\")), \"value\" = as.character(c(\"2\", \"57\", \"5.321\", \"0.0121\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id018
+      "kind": "texts"
+      "texts":
+      - "The effect was F(2, 57) = 5.32, p = .012."
+    "output": &id019
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        "test_id":
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        "analysis":
+        - "a1"
+        - "a1"
+        - "a1"
+        - "a1"
+        "statistic":
+        - "NumDF"
+        - "DenDF"
+        - "F value"
+        - "Pr(>F)"
+        "value":
+        - "2"
+        - "57"
+        - "5.321"
+        - "0.0121"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s17.lmertest.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The effect was F(2, 57) = 5.32, p = .012.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"NumDF\", \"DenDF\", \"F value\", \"Pr(>F)\")), \"value\" = as.character(c(\"2\", \"57\", \"5.321\", \"0.0121\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id018
+    "output": *id019
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
+- "id": "match_reported_output.s17.rsq"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The model explained variance, R2 = .21, F(1, 58) = 5.32.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"R Square\", \"Adjusted R Square\", \"F\")), \"value\" = as.character(c(\"0.212\", \"0.187\", \"5.321\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": &id020
+      "kind": "texts"
+      "texts":
+      - "The model explained variance, R2 = .21, F(1, 58) = 5.32."
+    "output": &id021
+      "kind": "df"
+      "cols":
+        "source_file":
+        - "a.spv"
+        - "a.spv"
+        - "a.spv"
+        "test_id":
+        - "a1"
+        - "a1"
+        - "a1"
+        "analysis":
+        - "a1"
+        - "a1"
+        - "a1"
+        "statistic":
+        - "R Square"
+        - "Adjusted R Square"
+        - "F"
+        "value":
+        - "0.212"
+        - "0.187"
+        - "5.321"
+    "include_tables": false
+    "min_components": 1
+- "id": "match_reported_output.s17.rsq.summary"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.match"
+  "args":
+    "x":
+      "$expr":
+        "r": "attr(metacheck::match_reported_output(metacheck::test_paper(as.character(c(\"The model explained variance, R2 = .21, F(1, 58) = 5.32.\"))), data.frame(\"source_file\" = as.character(c(\"a.spv\", \"a.spv\", \"a.spv\")), \"test_id\" = as.character(c(\"a1\", \"a1\", \"a1\")), \"analysis\" = as.character(c(\"a1\", \"a1\", \"a1\")), \"statistic\" = as.character(c(\"R Square\", \"Adjusted R Square\", \"F\")), \"value\" = as.character(c(\"0.212\", \"0.187\", \"5.321\")), stringsAsFactors = FALSE, check.names = FALSE), include_tables = FALSE, min_components = 1L), \"summary\")"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "paper": *id020
+    "output": *id021
+    "include_tables": false
+    "min_components": 1
+    "what": "summary"
 - "id": "match_reported_output.demo_jasp"
   "r": "identity"
   "py": "tests.statout_match._helpers.match"
@@ -945,9 +1929,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id002
+    "paper": &id022
       "kind": "demo"
-    "output": &id003
+    "output": &id023
       "kind": "file"
       "path": "upstream/metacheck/tests/testthat/fixtures/formats/sample.jasp"
       "source_file": "sample.jasp"
@@ -964,8 +1948,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id002
-    "output": *id003
+    "paper": *id022
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -980,9 +1964,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id004
+    "paper": &id024
       "kind": "demo"
-    "output": *id003
+    "output": *id023
     "include_tables": true
     "min_components": 1
 - "id": "match_reported_output.demo_jasp.tables.summary"
@@ -996,8 +1980,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id004
-    "output": *id003
+    "paper": *id024
+    "output": *id023
     "include_tables": true
     "min_components": 1
     "what": "summary"
@@ -1012,9 +1996,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id005
+    "paper": &id025
       "kind": "texts"
-      "texts": &id006
+      "texts": &id026
       - "The illusion was stronger in the synchronous condition, t(8) = 6.90, p < .001, d = 2.30, 95% CI = [1.38, 2.77]."
       - "Descriptives: M = 1.93, SD = 0.86, N = 9."
       - "Another test t(8) = 5.05, p = .001, d = 1.68 and a fake t(8) = 9.99, p = .5."
@@ -1023,7 +2007,7 @@
       - "Descriptives: M = -0.15, SD = 1.19; M = 0.70, SD = 0.96."
       - "Mean difference md = 2.07, t(8) = 6.9."
       - "Both effects held, t(8) = 6.90, p < .001, and t(8) = 5.05, p < .001."
-    "output": *id003
+    "output": *id023
     "include_tables": false
     "min_components": 3
 - "id": "match_reported_output.texts_jasp.min3.summary"
@@ -1037,8 +2021,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id005
-    "output": *id003
+    "paper": *id025
+    "output": *id023
     "include_tables": false
     "min_components": 3
     "what": "summary"
@@ -1053,17 +2037,17 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id007
+    "paper": &id027
       "kind": "texts"
-      "texts": *id006
-    "output": &id008
+      "texts": *id026
+    "output": &id028
     - "kind": "df"
       "cols":
         "test_id": []
         "statistic": []
         "value": []
       "source_file": "e.R"
-    - *id003
+    - *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.texts_list_with_empty.summary"
@@ -1077,8 +2061,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id007
-    "output": *id008
+    "paper": *id027
+    "output": *id028
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1093,10 +2077,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id009
+    "paper": &id029
       "kind": "texts"
-      "texts": *id006
-    "output": &id010
+      "texts": *id026
+    "output": &id030
       "kind": "df"
       "cols":
         "test_id":
@@ -1133,8 +2117,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id009
-    "output": *id010
+    "paper": *id029
+    "output": *id030
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1149,10 +2133,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id011
+    "paper": &id031
       "kind": "texts"
-      "texts": *id006
-    "output": &id012
+      "texts": *id026
+    "output": &id032
       "kind": "df"
       "types":
         "value": "dbl"
@@ -1191,8 +2175,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id011
-    "output": *id012
+    "paper": *id031
+    "output": *id032
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1207,10 +2191,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id013
+    "paper": &id033
       "kind": "texts"
-      "texts": *id006
-    "output": *id003
+      "texts": *id026
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.texts_jasp.summary"
@@ -1224,8 +2208,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id013
-    "output": *id003
+    "paper": *id033
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1240,10 +2224,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id014
+    "paper": &id034
       "kind": "texts"
-      "texts": *id006
-    "output": *id003
+      "texts": *id026
+    "output": *id023
     "include_tables": false
     "min_components": 2
 - "id": "match_reported_output.texts_jasp.min2.summary"
@@ -1257,8 +2241,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id014
-    "output": *id003
+    "paper": *id034
+    "output": *id023
     "include_tables": false
     "min_components": 2
     "what": "summary"
@@ -1273,12 +2257,12 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id015
+    "paper": &id035
       "kind": "texts"
-      "texts": *id006
-    "output": &id016
-    - *id003
-    - &id017
+      "texts": *id026
+    "output": &id036
+    - *id023
+    - &id037
       "kind": "file"
       "path": "upstream/metacheck/tests/testthat/fixtures/formats/sample.omv"
       "source_file": "sample.omv"
@@ -1295,8 +2279,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id015
-    "output": *id016
+    "paper": *id035
+    "output": *id036
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1311,10 +2295,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id018
+    "paper": &id038
       "kind": "texts"
-      "texts": *id006
-    "output": *id017
+      "texts": *id026
+    "output": *id037
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.texts_omv.summary"
@@ -1328,8 +2312,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id018
-    "output": *id017
+    "paper": *id038
+    "output": *id037
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1344,10 +2328,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id019
+    "paper": &id039
       "kind": "eq"
-      "texts": *id006
-    "output": *id003
+      "texts": *id026
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.eq_df_jasp.summary"
@@ -1361,8 +2345,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id019
-    "output": *id003
+    "paper": *id039
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1377,10 +2361,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id020
+    "paper": &id040
       "kind": "extract_tests"
-      "texts": *id006
-    "output": *id003
+      "texts": *id026
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.extract_tests_df_jasp.summary"
@@ -1394,8 +2378,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id020
-    "output": *id003
+    "paper": *id040
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1410,9 +2394,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id021
+    "paper": &id041
       "kind": "texts"
-      "texts": *id006
+      "texts": *id026
     "output": null
     "include_tables": false
     "min_components": 1
@@ -1427,7 +2411,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id021
+    "paper": *id041
     "output": null
     "include_tables": false
     "min_components": 1
@@ -1443,10 +2427,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id022
+    "paper": &id042
       "kind": "texts"
-      "texts": *id006
-    "output": &id023 []
+      "texts": *id026
+    "output": &id043 []
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.empty_list_output.summary"
@@ -1460,8 +2444,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id022
-    "output": *id023
+    "paper": *id042
+    "output": *id043
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1476,12 +2460,12 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id024
+    "paper": &id044
       "kind": "texts"
       "texts":
       - "No numbers here."
       - "None here."
-    "output": *id003
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.no_tests.summary"
@@ -1495,8 +2479,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id024
-    "output": *id003
+    "paper": *id044
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1511,9 +2495,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id025
+    "paper": &id045
       "kind": "null"
-    "output": *id003
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.null_paper.summary"
@@ -1527,8 +2511,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id025
-    "output": *id003
+    "paper": *id045
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1543,9 +2527,9 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id026
+    "paper": &id046
       "kind": "texts"
-      "texts": &id028
+      "texts": &id048
       - "A one-way ANOVA showed an effect of gender, F(2, 2159) = 6.76, p = .001, η² = .006."
       - "Women scored higher than men, t(2159) = 3.10, p = .002."
       - "Participants reported M = 3.28, 95% CI = [3.18, 3.38], and the scale was reliable, Cronbach's alpha = .86."
@@ -1558,9 +2542,9 @@
       - "The mixed model showed b = 1.23, R2 = .31."
       - "The interaction was F(1, 40) = 9.40, p = .004."
       - "Nothing matched here, t(11) = 0.51, p = .62, d = 0.15."
-    "output": &id027
+    "output": &id047
       "kind": "df"
-      "cols": &id029
+      "cols": &id049
         "source_file":
         - "syn.omv"
         - "syn.omv"
@@ -1840,8 +2824,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id026
-    "output": *id027
+    "paper": *id046
+    "output": *id047
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1856,12 +2840,12 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id030
+    "paper": &id050
       "kind": "texts"
-      "texts": *id028
-    "output": &id031
+      "texts": *id048
+    "output": &id051
       "kind": "df"
-      "cols": *id029
+      "cols": *id049
       "drop":
       - "test_id"
     "include_tables": false
@@ -1877,8 +2861,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id030
-    "output": *id031
+    "paper": *id050
+    "output": *id051
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1893,12 +2877,12 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id032
+    "paper": &id052
       "kind": "texts"
-      "texts": *id028
-    "output": &id033
+      "texts": *id048
+    "output": &id053
       "kind": "df"
-      "cols": *id029
+      "cols": *id049
       "drop":
       - "model_ref"
       - "row_label"
@@ -1917,8 +2901,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id032
-    "output": *id033
+    "paper": *id052
+    "output": *id053
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1933,10 +2917,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id034
+    "paper": &id054
       "kind": "eq"
-      "texts": *id028
-    "output": *id027
+      "texts": *id048
+    "output": *id047
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.synthetic.eq.summary"
@@ -1950,8 +2934,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id034
-    "output": *id027
+    "paper": *id054
+    "output": *id047
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -1968,8 +2952,8 @@
   "py_args":
     "paper":
       "kind": "texts"
-      "texts": *id028
-    "output": &id035
+      "texts": *id048
+    "output": &id055
       "kind": "df"
       "cols":
         "source_file":
@@ -2251,11 +3235,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id036
+    "paper": &id056
       "kind": "texts"
       "texts":
       - "The effect was t < 1.5, p > .05."
-    "output": *id035
+    "output": *id055
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.synthetic.na_test_id_censored_only.summary"
@@ -2269,8 +3253,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id036
-    "output": *id035
+    "paper": *id056
+    "output": *id055
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2285,10 +3269,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id037
+    "paper": &id057
       "kind": "texts"
-      "texts": *id028
-    "output": &id038
+      "texts": *id048
+    "output": &id058
       "kind": "df"
       "cols":
         "source_file":
@@ -2556,8 +3540,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id037
-    "output": *id038
+    "paper": *id057
+    "output": *id058
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2572,14 +3556,14 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id039
+    "paper": &id059
       "kind": "texts"
       "texts":
       - "The groups differed, F(1, 30) = 16.86, p < .001."
       - "The coefficient was b = 7.24, SE = 1.76, t = 4.11, p < .001."
       - "The intercept was b = 17.15, SE = 1.13, t = 15.25."
       - "Weight and mileage correlated, r = -.87, t(30) = -9.56, p < .001."
-    "output": &id040
+    "output": &id060
       "kind": "rout"
       "path": "tests/statout_core/data/model_chain.Rout"
       "code": "tests/statout_core/data/model_chain.R"
@@ -2597,8 +3581,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id039
-    "output": *id040
+    "paper": *id059
+    "output": *id060
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2613,11 +3597,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id041
+    "paper": &id061
       "kind": "texts"
       "texts":
       - "t(4.96) = -4.04, p = .010."
-    "output": &id042
+    "output": &id062
       "kind": "rout"
       "path": "tests/statout_match/data/ok.Rout"
       "code": "tests/statout_match/data/ok.R"
@@ -2635,8 +3619,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id041
-    "output": *id042
+    "paper": *id061
+    "output": *id062
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2651,11 +3635,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id043
+    "paper": &id063
       "kind": "texts"
       "texts":
       - "The model F(1, 5) = 15.00, p = .012, b = 3.50, SE = 0.90, t = 3.87."
-    "output": &id044
+    "output": &id064
       "kind": "rout"
       "path": "tests/statout_match/data/model_object.Rout"
       "code": "tests/statout_match/data/model_object.R"
@@ -2673,8 +3657,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id043
-    "output": *id044
+    "paper": *id063
+    "output": *id064
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2689,7 +3673,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id045
+    "paper": &id065
       "kind": "table_paper"
       "texts":
       - "Results are shown in the tables."
@@ -2704,7 +3688,7 @@
       "tables":
       - "table_id": 1
         "section_id": 2
-        "contents": &id050
+        "contents": &id070
         - - "Variable"
           - "α"
           - "M"
@@ -2742,7 +3726,7 @@
           - ""
       - "table_id": 2
         "section_id": 3
-        "contents": &id051
+        "contents": &id071
         - - "Predictor"
           - "b"
           - "SE"
@@ -2775,7 +3759,7 @@
           - "1.5"
       - "table_id": 3
         "section_id": "__NA__"
-        "contents": &id052
+        "contents": &id072
         - - "Measure"
           - "Association with controllability-reappraisal slope / β11 (SE)"
           - "Range / Actual"
@@ -2793,14 +3777,14 @@
           - ""
       - "table_id": 4
         "section_id": 1
-        "contents": &id053
+        "contents": &id073
         - - "Only"
           - "a"
           - "header"
       - "table_id": 5
         "section_id": 9
         "contents": null
-    "output": &id046
+    "output": &id066
       "kind": "df"
       "cols":
         "source_file":
@@ -2894,8 +3878,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id045
-    "output": *id046
+    "paper": *id065
+    "output": *id066
     "include_tables": true
     "min_components": 1
     "what": "summary"
@@ -2910,8 +3894,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id045
-    "output": *id046
+    "paper": *id065
+    "output": *id066
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.tables.off.summary"
@@ -2925,8 +3909,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id045
-    "output": *id046
+    "paper": *id065
+    "output": *id066
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -2941,10 +3925,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id047
+    "paper": &id067
       "kind": "read"
       "path": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
-    "output": *id003
+    "output": *id023
     "include_tables": true
     "min_components": 1
 - "id": "match_reported_output.problem_xml.tables.summary"
@@ -2958,8 +3942,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id047
-    "output": *id003
+    "paper": *id067
+    "output": *id023
     "include_tables": true
     "min_components": 1
     "what": "summary"
@@ -2974,10 +3958,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id048
+    "paper": &id068
       "kind": "read"
       "path": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
-    "output": *id003
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "match_reported_output.psychsci_first.summary"
@@ -2991,8 +3975,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id048
-    "output": *id003
+    "paper": *id068
+    "output": *id023
     "include_tables": false
     "min_components": 1
     "what": "summary"
@@ -3007,10 +3991,10 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id049
+    "paper": &id069
       "kind": "read"
       "path": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
-    "output": *id003
+    "output": *id023
     "include_tables": true
     "min_components": 1
 - "id": "match_reported_output.psychsci_first.tables.summary"
@@ -3024,8 +4008,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id049
-    "output": *id003
+    "paper": *id069
+    "output": *id023
     "include_tables": true
     "min_components": 1
     "what": "summary"
@@ -3043,7 +4027,7 @@
     "paper":
       "kind": "paperlist"
       "path": "upstream/metacheck/tests/testthat/fixtures/psychsci"
-    "output": *id003
+    "output": *id023
     "include_tables": false
     "min_components": 1
 - "id": "table_caption_family.batch"
@@ -3117,7 +4101,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id050
+    "content": *id070
     "caption": "Table 1. Correlations among the study variables."
 - "id": "table_matrix_cols.t1"
   "r": "identity"
@@ -3130,7 +4114,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id050
+    "content": *id070
 - "id": "table_tests_one.t1"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3143,7 +4127,7 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id050
+    "content": *id070
     "caption": "Table 1. Correlations among the study variables."
 - "id": "table_typed_cells.t1.no_caption"
   "r": "identity"
@@ -3156,7 +4140,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id050
+    "content": *id070
     "caption": "__NA__"
 - "id": "table_matrix_cols.t1.no_caption"
   "r": "identity"
@@ -3169,7 +4153,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id050
+    "content": *id070
 - "id": "table_tests_one.t1.no_caption"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3182,7 +4166,7 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id050
+    "content": *id070
     "caption": "__NA__"
 - "id": "table_typed_cells.t2"
   "r": "identity"
@@ -3195,7 +4179,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id051
+    "content": *id071
     "caption": "Table 2. Regression coefficients predicting wellbeing."
 - "id": "table_matrix_cols.t2"
   "r": "identity"
@@ -3208,7 +4192,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id051
+    "content": *id071
 - "id": "table_tests_one.t2"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3221,7 +4205,7 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id051
+    "content": *id071
     "caption": "Table 2. Regression coefficients predicting wellbeing."
 - "id": "table_typed_cells.t3"
   "r": "identity"
@@ -3234,7 +4218,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id052
+    "content": *id072
     "caption": "Descriptive statistics"
 - "id": "table_matrix_cols.t3"
   "r": "identity"
@@ -3247,7 +4231,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id052
+    "content": *id072
 - "id": "table_tests_one.t3"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3260,7 +4244,7 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id052
+    "content": *id072
     "caption": "Descriptive statistics"
 - "id": "table_typed_cells.t4"
   "r": "identity"
@@ -3273,7 +4257,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id053
+    "content": *id073
     "caption": "__NA__"
 - "id": "table_matrix_cols.t4"
   "r": "identity"
@@ -3286,7 +4270,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id053
+    "content": *id073
 - "id": "table_tests_one.t4"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3299,7 +4283,7 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id053
+    "content": *id073
     "caption": "__NA__"
 - "id": "table_typed_cells.empty_rows"
   "r": "identity"
@@ -3312,7 +4296,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": &id054
+    "content": &id074
     - - "a"
       - "b"
     - []
@@ -3328,7 +4312,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "content": *id054
+    "content": *id074
 - "id": "table_tests_one.empty_rows"
   "r": "identity"
   "py": "tests.statout_match._helpers.tests_one"
@@ -3341,7 +4325,55 @@
   - "x"
   "py_args":
     "table_id": 7
-    "content": *id054
+    "content": *id074
+    "caption": "__NA__"
+- "id": "table_typed_cells.minus_sign"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.typed_cells"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.table_typed_cells(list(as.character(c(\"Variable\", \"r\", \"b\")), as.character(c(\"x\", \"\\u22120.16\", \"\\u20131.5\")), as.character(c(\"y\", \"\\u20130.25\", \"\\u2212 2\"))), NA)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "content": &id075
+    - - "Variable"
+      - "r"
+      - "b"
+    - - "x"
+      - "−0.16"
+      - "–1.5"
+    - - "y"
+      - "–0.25"
+      - "− 2"
+    "caption": "__NA__"
+- "id": "table_matrix_cols.minus_sign"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.matrix_cols"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.table_matrix_cols(list(as.character(c(\"Variable\", \"r\", \"b\")), as.character(c(\"x\", \"\\u22120.16\", \"\\u20131.5\")), as.character(c(\"y\", \"\\u20130.25\", \"\\u2212 2\"))))"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "content": *id075
+- "id": "table_tests_one.minus_sign"
+  "r": "identity"
+  "py": "tests.statout_match._helpers.tests_one"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.table_tests_one(7L, list(as.character(c(\"Variable\", \"r\", \"b\")), as.character(c(\"x\", \"\\u22120.16\", \"\\u20131.5\")), as.character(c(\"y\", \"\\u20130.25\", \"\\u2212 2\"))), NA)"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "table_id": 7
+    "content": *id075
     "caption": "__NA__"
 - "id": "table_matrix_cols.one_numbered"
   "r": "identity"
@@ -3385,7 +4417,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id045
+    "paper": *id065
 - "id": "table_tests.demo"
   "r": "identity"
   "py": "tests.statout_match._helpers.table_tests"
@@ -3424,7 +4456,7 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id045
+    "paper": *id065
     "section_ids":
     - 2
     - 3
@@ -3458,11 +4490,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id055
+    "paper": &id076
       "kind": "texts"
       "texts":
       - "The effect was F(2, 57) = 72.28, p < .001."
-    "output": &id056
+    "output": &id077
       "kind": "df"
       "cols":
         "source_file":
@@ -3491,8 +4523,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id055
-    "output": *id056
+    "paper": *id076
+    "output": *id077
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3508,8 +4540,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id055
-    "output": *id056
+    "paper": *id076
+    "output": *id077
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3524,8 +4556,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id055
-    "output": *id056
+    "paper": *id076
+    "output": *id077
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3541,11 +4573,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id057
+    "paper": &id078
       "kind": "texts"
       "texts":
       - "A test, t(801) = 20.22, p < .001."
-    "output": &id058
+    "output": &id079
       "kind": "df"
       "cols":
         "source_file":
@@ -3578,8 +4610,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id057
-    "output": *id058
+    "paper": *id078
+    "output": *id079
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3595,8 +4627,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id057
-    "output": *id058
+    "paper": *id078
+    "output": *id079
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3611,8 +4643,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id057
-    "output": *id058
+    "paper": *id078
+    "output": *id079
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3628,11 +4660,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id059
+    "paper": &id080
       "kind": "texts"
       "texts":
       - "A test, chi2(1) = .05, p = .82."
-    "output": &id060
+    "output": &id081
       "kind": "df"
       "cols":
         "source_file":
@@ -3665,8 +4697,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id059
-    "output": *id060
+    "paper": *id080
+    "output": *id081
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3682,8 +4714,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id059
-    "output": *id060
+    "paper": *id080
+    "output": *id081
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3698,8 +4730,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id059
-    "output": *id060
+    "paper": *id080
+    "output": *id081
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3715,11 +4747,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id061
+    "paper": &id082
       "kind": "texts"
       "texts":
       - "A test, t(160.18) = 5.55, p < .001."
-    "output": &id062
+    "output": &id083
       "kind": "df"
       "cols":
         "source_file":
@@ -3752,8 +4784,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id061
-    "output": *id062
+    "paper": *id082
+    "output": *id083
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3769,8 +4801,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id061
-    "output": *id062
+    "paper": *id082
+    "output": *id083
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3785,8 +4817,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id061
-    "output": *id062
+    "paper": *id082
+    "output": *id083
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3802,11 +4834,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id063
+    "paper": &id084
       "kind": "texts"
       "texts":
       - "Scores were M = 2.95, SE = 0.11, p = .021."
-    "output": &id064
+    "output": &id085
       "kind": "df"
       "cols":
         "source_file":
@@ -3839,8 +4871,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id063
-    "output": *id064
+    "paper": *id084
+    "output": *id085
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3856,8 +4888,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id063
-    "output": *id064
+    "paper": *id084
+    "output": *id085
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3872,8 +4904,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id063
-    "output": *id064
+    "paper": *id084
+    "output": *id085
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3889,11 +4921,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id065
+    "paper": &id086
       "kind": "texts"
       "texts":
       - "Scores were M = 2.95, SE = 0.11, p = .021."
-    "output": &id066
+    "output": &id087
       "kind": "df"
       "cols":
         "source_file":
@@ -3926,8 +4958,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id065
-    "output": *id066
+    "paper": *id086
+    "output": *id087
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -3943,8 +4975,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id065
-    "output": *id066
+    "paper": *id086
+    "output": *id087
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3959,8 +4991,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id065
-    "output": *id066
+    "paper": *id086
+    "output": *id087
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -3976,12 +5008,12 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id067
+    "paper": &id088
       "kind": "texts"
       "texts":
       - "Mortality was lower (p = .023)."
       - "The slope was B = -0.323, p < .001."
-    "output": &id068
+    "output": &id089
       "kind": "df"
       "cols":
         "source_file":
@@ -4014,8 +5046,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id067
-    "output": *id068
+    "paper": *id088
+    "output": *id089
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -4031,8 +5063,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id067
-    "output": *id068
+    "paper": *id088
+    "output": *id089
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4047,8 +5079,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id067
-    "output": *id068
+    "paper": *id088
+    "output": *id089
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4064,11 +5096,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id069
+    "paper": &id090
       "kind": "texts"
       "texts":
       - "Mortality was lower (p = .023)."
-    "output": &id070
+    "output": &id091
       "kind": "df"
       "cols":
         "source_file":
@@ -4097,8 +5129,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id069
-    "output": *id070
+    "paper": *id090
+    "output": *id091
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -4114,8 +5146,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id069
-    "output": *id070
+    "paper": *id090
+    "output": *id091
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4130,8 +5162,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id069
-    "output": *id070
+    "paper": *id090
+    "output": *id091
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4147,11 +5179,11 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id071
+    "paper": &id092
       "kind": "texts"
       "texts":
       - "Mortality was lower (p = .023)."
-    "output": &id072
+    "output": &id093
       "kind": "df"
       "cols":
         "source_file":
@@ -4180,8 +5212,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id071
-    "output": *id072
+    "paper": *id092
+    "output": *id093
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -4197,8 +5229,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id071
-    "output": *id072
+    "paper": *id092
+    "output": *id093
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4213,8 +5245,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id071
-    "output": *id072
+    "paper": *id092
+    "output": *id093
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4230,13 +5262,13 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": &id073
+    "paper": &id094
       "kind": "texts"
       "texts":
       - "The power analysis used alpha = .05 and N = 55."
       - "Both were significant, p < .05 and p < .0002."
       - "The scale was reliable, alpha = .86; the F was 4.21."
-    "output": &id074
+    "output": &id095
       "kind": "df"
       "cols":
         "source_file":
@@ -4265,8 +5297,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id073
-    "output": *id074
+    "paper": *id094
+    "output": *id095
     "include_tables": false
     "min_components": 1
     "evidence": "informative"
@@ -4282,8 +5314,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id073
-    "output": *id074
+    "paper": *id094
+    "output": *id095
     "include_tables": false
     "min_components": 1
     "evidence": "any"
@@ -4298,8 +5330,8 @@
   "py_drop":
   - "x"
   "py_args":
-    "paper": *id073
-    "output": *id074
+    "paper": *id094
+    "output": *id095
     "include_tables": false
     "min_components": 1
     "evidence": "any"

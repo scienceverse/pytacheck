@@ -208,12 +208,13 @@ def test_unfound_items_warn(mock_api: object) -> None:
         assert psycharchives_file_download(None) is None  # R: NA
 
 
-def test_info_stops_at_first_error(apis: object) -> None:
+def test_info_looks_every_link_up(apis: object) -> None:
     with pytest.warns(UserWarning):
         info = psycharchives_info(["https://osf.io/x", PA])
     assert info["pa_url"].tolist() == ["https://osf.io/x", PA]
     assert info["error"].tolist()[0] == "unfound"
-    assert "PA_title" not in info.columns  # the second item was never fetched
+    # a link that fails no longer leaves the links after it without information
+    assert info["PA_title"].notna().tolist() == [False, True]
 
 
 def test_info_joins_back_onto_a_links_table(apis: object) -> None:
@@ -236,7 +237,7 @@ def test_info_uses_the_listing_cache(apis: object) -> None:
 
 def test_info_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("metacheck.utils.online", lambda *a, **k: False)
-    with pytest.raises(ConnectionError, match=r"PsychArchives\.org seems to be offline"):
+    with pytest.raises(ConnectionError, match=r"www\.psycharchives\.org seems to be offline"):
         psycharchives_info(PA)
 
 

@@ -807,6 +807,21 @@ MSGS = [
     "package 'x' is not available for this version of R"
     " (CRAN Archive retry also failed: could not reach the CRAN Archive listing)",
     "package not found in the CRAN Archive",
+    # metacheck 0.5.2.26 (#652, point 2): a library of the operating system is missing;
+    # our own time limit for installing in Docker; a package found nowhere (#389)
+    "installation of package 'magick' had non-zero exit status: Magick++.h: No such file or directory",
+    "ERROR: configuration failed for package 'tesseract'\n"
+    "Package 'tesseract' was not found in the pkg-config search path",
+    "No package 'libgit2' found\nconfigure: error: ...",
+    "unable to load shared object '/lib/R/library/sf/libs/sf.so': libgdal.so.34: cannot open"
+    " shared object file: No such file or directory",
+    "fatal error: jq.h: No such file or directory\ncompilation terminated.",
+    "/usr/bin/ld: cannot find -lgsl: No such file or directory",
+    "configure: error: failed to find the GDAL library",
+    "error: 'Rf_allocSExp' was not declared in this scope\nmake: *** [foo.o] Error 1\n"
+    "ERROR: compilation failed for package 'foo'",
+    "docker install timed out after 600s",
+    "package 'x' is not available for this version of R; found nowhere else: Bioconductor, R-universe",
 ]
 for i, msg in enumerate(MSGS):
     case(
@@ -1939,6 +1954,167 @@ expr(
     "repro_place_from_deposit.folders_the_path_names",
     "rc_place_by_tail()",
     "lambda m: m.place_by_tail()",
+)
+
+
+# metacheck 0.4.4.40 -> 0.5.2.26 (#759): a variable holds a path only when given a
+# quoted string or a built path; writes out of the package counted from the run folder;
+# a call over several lines with a comment in it is found in the script as written
+rw(
+    "sync05_data_var",
+    chr_(
+        'd <- read.csv("../data/raw.csv")',
+        'write.csv(d, "../data/clean.csv")',
+        "saveRDS(d, out)",
+        'out <- file.path("res", "d.rds")',
+    ),
+)
+_WIP_CODE_R = (
+    "list(clean.R = c('d <- read.csv(\"../data/raw.csv\")', 'write.csv(d, \"../data/clean.csv\")',"
+    " 'saveRDS(d, \"../../out.rds\")', 'write.csv(d, \"/Users/a/x.csv\")'))"
+)
+_WIP_CODE_PY = (
+    "{'clean.R': ['d <- read.csv(\"../data/raw.csv\")', 'write.csv(d, \"../data/clean.csv\")',"
+    " 'saveRDS(d, \"../../out.rds\")', 'write.csv(d, \"/Users/a/x.csv\")']}"
+)
+ws(
+    "sync05_writes_in_place",
+    f"{_WIP_CODE_R}, list(clean.R = {EMPTY_RW_R}),"
+    " data.frame(file_name = 'clean.R', target_path = 'code/clean.R'),"
+    " writes_in_place = TRUE, run_dirs = 'code'",
+    f"{_WIP_CODE_PY}, {{'clean.R': {EMPTY_RW_PY}}},"
+    " m.pd.DataFrame({'file_name': ['clean.R'], 'target_path': ['code/clean.R']}),"
+    " writes_in_place=True, run_dirs=['code']",
+)
+ws(
+    "sync05_call_over_lines",
+    f"list(a.R = c('write.csv(d, # the table', '', '  \"out/x.csv\")', 'y <- 1')), list(a.R = {EMPTY_RW_R}),"
+    " data.frame(file_name = 'a.R', target_path = 'a.R')",
+    f"{{'a.R': ['write.csv(d, # the table', '', '  \"out/x.csv\")', 'y <- 1']}}, {{'a.R': {EMPTY_RW_PY}}},"
+    " m.pd.DataFrame({'file_name': ['a.R'], 'target_path': ['a.R']})",
+)
+
+
+# .repro_elsewhere_not_reached() (#617): a CRAN package not looked for elsewhere says why
+_ENR_R = (
+    "data.frame(package = c('a', 'b', 'c', 'd', 'e'), source = c('cran', 'cran', 'cran', 'github', 'cran'),"
+    " installed = c(FALSE, FALSE, FALSE, FALSE, TRUE),"
+    " message = c('package a is not available', 'package b is not available',"
+    " 'package c is not available; found nowhere else: x', 'there is no package called d', ''),"
+    " elsewhere = c('not tried', 'round 1', 'round 2', 'not tried', 'not tried'))"
+)
+_ENR_PY = (
+    "m.pd.DataFrame({'package': ['a', 'b', 'c', 'd', 'e'], 'source': ['cran', 'cran', 'cran', 'github', 'cran'],"
+    " 'installed': [False, False, False, False, True],"
+    " 'message': ['package a is not available', 'package b is not available',"
+    " 'package c is not available; found nowhere else: x', 'there is no package called d', ''],"
+    " 'elsewhere': ['not tried', 'round 1', 'round 2', 'not tried', 'not tried']})"
+)
+for _name, _r_res, _py_res in [
+    ("timeout", "list(status = NA, timeout = TRUE)", "{'status': None, 'timeout': True}"),
+    ("stopped", "list(status = 137L, timeout = FALSE)", "{'status': 137, 'timeout': False}"),
+    ("ok", "list(status = 0L, timeout = FALSE)", "{'status': 0, 'timeout': False}"),
+    ("not_started", "NULL", "None"),
+]:
+    expr(
+        f"repro_elsewhere_not_reached.sync05_{_name}",
+        f"metacheck:::.repro_elsewhere_not_reached({_ENR_R}, {_r_res}, 600)",
+        f"lambda m: m.docker._repro_elsewhere_not_reached({_ENR_PY}, {_py_res}, 600)",
+    )
+# .repro_write_leaves() (#759): which writes leave the package, counted from the run folder
+for _name, _run_dir in [("top", "."), ("code", "code"), ("deep", "a/b")]:
+    expr(
+        f"repro_write_leaves.sync05_{_name}",
+        "metacheck:::.repro_write_leaves(metacheck:::.repro_redirect_writes(c("
+        "'write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")',"
+        " 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)')),"
+        f" {_run_dir!r})",
+        "lambda m: m.core._repro_write_leaves(m.core._repro_redirect_writes(["
+        "'write.csv(d, \"../x.csv\")', 'write.csv(d, \"../../y.csv\")', 'saveRDS(d, \"~/z.rds\")',"
+        " 'write.csv(d, \"out/w.csv\")', 'f <- paste0(\"../up/\", n, \".csv\")', 'write.csv(d, f)']),"
+        f" {_run_dir!r})",
+    )
+# .repro_placed_text() with a whole folder copied (#590)
+expr(
+    "repro_placed_text.sync05_folder",
+    "metacheck:::.repro_placed_text(data.frame(script = c('a.R', 'a.R'), file = c('x.csv', 'site1/'),"
+    " from = c('d/site1/x.csv', 'd/site1/'), to = c('code/site1/x.csv', 'code/site1/')))",
+    "lambda m: m.layout._repro_placed_text(m.pd.DataFrame({'script': ['a.R', 'a.R'],"
+    " 'file': ['x.csv', 'site1/'], 'from': ['d/site1/x.csv', 'd/site1/'],"
+    " 'to': ['code/site1/x.csv', 'code/site1/']}))",
+)
+expr(
+    "repro_placed_text.sync05_folder_only",
+    "metacheck:::.repro_placed_text(data.frame(script = 'a.R', file = 'site1/', from = 'd/site1/',"
+    " to = 'code/site1/'))",
+    "lambda m: m.layout._repro_placed_text(m.pd.DataFrame({'script': ['a.R'], 'file': ['site1/'],"
+    " 'from': ['d/site1/'], 'to': ['code/site1/']}))",
+)
+
+
+# metacheck 0.5.2.26, #652: the build whose output gives the reason, the report on a copy of
+# CRAN of one date, unmet requirements, and the load check's script and results
+case(
+    "repro_install_error_lines.sync05_two_sections",
+    "metacheck:::.repro_install_error_lines",
+    f"{DOCKER}._repro_install_error_lines",
+    {
+        "txt": "\n".join(
+            [
+                "* installing *source* package 'xfun' ...",
+                "foo.c:1: error: 'Rf_allocSExp' was not declared",
+                "ERROR: compilation failed for package 'xfun'",
+                "* installing *source* package 'xfun' ...",
+                "** testing if installed package can be loaded",
+                "* DONE (xfun)",
+            ]
+        ),
+        "pkg": "xfun",
+    },
+)
+for _kind in ["snapshot", "no_build", "no_build_declared", "no_build_shared", "requirements"]:
+    expr(
+        f"repro_recorded_report.sync05_{_kind}",
+        f"rc_recorded_report({_kind!r})",
+        f"lambda m: m.recorded_report({_kind!r})",
+    )
+expr(
+    "repro_load_check_apply.sync05_moved_and_unmet",
+    "rc_load_check_apply()",
+    "lambda m: m.load_check_apply()",
+)
+expr(
+    "repro_unmet_requirements.sync05_folders",
+    "rc_unmet_requirements()",
+    "lambda m: m.unmet_requirements()",
+)
+for _kind in ["found", "never", "unreadable", "no_dates"]:
+    expr(
+        f"repro_snapshot_date.sync05_{_kind}",
+        f"rc_snapshot_date({_kind!r})",
+        f"lambda m: m.snapshot_date({_kind!r})",
+    )
+case(
+    "repro_load_check_lines.sync05_snapshot",
+    "metacheck:::.repro_load_check_lines",
+    "metacheck.repro.recorded._repro_load_check_lines",
+    {
+        "lib": "/rlib",
+        "pkgs": chr_("knitr", "xfun"),
+        "recorded": chr_("xfun"),
+        "results_file": "/sandbox/results.rds",
+        "snapshot_date": "2025-11-18",
+    },
+)
+_REASON_652 = [
+    "Error: namespace 'xfun' 0.52 is already loaded, but >= 0.54 is required",
+    "Error in loadNamespace(j <- i[[1L]], c(lib.loc, .libPaths()), versionCheck = vI[[j]]) :\n"
+    "  namespace 'scales' 1.2.1 is being loaded, but >= 1.4.0 is required",
+]
+expr(
+    "repro_failure_reason.sync05_version_too_old",
+    f"metacheck:::.repro_failure_reason(rep('errored', 2), {_rchr(_REASON_652)})",
+    f"lambda m: m.outcomes._repro_failure_reason(['errored'] * 2, {_pyl(_REASON_652)})",
 )
 
 

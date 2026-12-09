@@ -114,6 +114,7 @@ def _namespace() -> types.SimpleNamespace:
     from metacheck.archives import (
         ckan,
         dataone,
+        download,
         dspace7,
         fourtu,
         fsd,
@@ -126,6 +127,7 @@ def _namespace() -> types.SimpleNamespace:
 
     return types.SimpleNamespace(
         ckan=ckan,
+        download=download,
         zenodo=zenodo,
         datacite=datacite,
         dataone=dataone,

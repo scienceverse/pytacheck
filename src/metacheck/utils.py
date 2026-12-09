@@ -214,10 +214,13 @@ def path_sanitize(
     *replacement*, then condenses runs of *replacement*. Vectorised: a string
     gives a string, a sequence a list (``None`` stays ``None``).
     """
-    rep_plus = f"{replacement}+"
+    # the replacement is escaped where it is searched for: "+" or "(" made the pattern
+    # invalid, and "." replaced every character
+    rep_esc = _regex_escape(replacement)
+    rep_plus = f"({rep_esc})+"
     invalid = '[\\:*?"<>|]'
-    sep = replacement if keep_sep else r"\/"
-    ws = r"\s" if remove_whitespace else replacement
+    sep = rep_esc if keep_sep else r"\/"
+    ws = r"\s" if remove_whitespace else rep_esc
     x = trimws(path)
     x = gsub("[[:cntrl:]]", "", x)
     x = gsub(invalid, replacement, x)
@@ -225,6 +228,21 @@ def path_sanitize(
     x = gsub(ws, replacement, x)
     x = gsub(rep_plus, replacement, x)
     return trimws(x)
+
+
+def _regex_escape(x: Any) -> Any:
+    """Port of R/utils.R::.regex_escape(): text made safe to paste into a regular expression.
+
+    A backslash is put before every character that has a meaning there
+    (``[ ] { } ( ) + * ^ $ | \\ ? .``), so the text matches only itself. A string
+    gives a string, a sequence a list (``None`` stays ``None``).
+    """
+    if x is None or isinstance(x, str):
+        return None if x is None else _REGEX_SPECIAL.sub(r"\\\1", x)
+    return [_regex_escape(v) for v in x]
+
+
+_REGEX_SPECIAL = re.compile(r"([\]\[{}()+*^$|\\?.])")
 
 
 # Conservative maximum ABSOLUTE path length metacheck will write to (Windows'
@@ -1030,16 +1048,19 @@ _init_default_model()
 # reuses; the info functions fetch them anyway, in the request that lists the files.
 
 
-def _leaves(x: Any) -> list[str]:
-    """``unlist(x)`` as text: the scalar leaves of nested lists and dicts (``None`` dropped)."""
+def _leaves(x: Any, na: Any = "NA") -> list[Any]:
+    """``unlist(x)`` as text: the scalar leaves of nested lists and dicts (``None`` dropped).
+
+    A missing leaf (NA) is *na*.
+    """
     if x is None:
         return []
     if isinstance(x, Mapping):
-        return [leaf for v in x.values() for leaf in _leaves(v)]
+        return [leaf for v in x.values() for leaf in _leaves(v, na)]
     if isinstance(x, list | tuple):
-        return [leaf for v in x for leaf in _leaves(v)]
+        return [leaf for v in x for leaf in _leaves(v, na)]
     if is_missing(x):
-        return ["NA"]
+        return [na]
     if isinstance(x, bool):
         return ["TRUE" if x else "FALSE"]
     return [x if isinstance(x, str) else as_character(x) or ""]
@@ -1087,9 +1108,16 @@ def _meta_related(items: Any, rel: str, id: str) -> str | None:
     return " | ".join(dict.fromkeys(out)) if out else None
 
 
-def _meta_text(x: Any, n: int = 1000) -> str:
-    """Port of ``.meta_text()``: text without HTML tags, entities or runs of spaces (<= *n*)."""
-    s = " ".join(_leaves(x))
+def _meta_text(x: Any, n: int = 1000) -> str | None:
+    """Port of ``.meta_text()``: text without HTML tags, entities or runs of spaces (<= *n*).
+
+    A missing value stays missing (``None``): metacheck pasted it into the text as
+    "NA", so a record that could not be read had the title "NA".
+    """
+    leaves = _leaves(x, na=None)
+    if leaves and all(v is None for v in leaves):
+        return None
+    s = " ".join(v for v in leaves if v is not None)
     s = gsub("<[^>]+>", " ", s)
     s = gsub("&nbsp;", " ", s, fixed=True)
     s = gsub("&[a-z]+;|&#[0-9]+;", " ", s, perl=True)

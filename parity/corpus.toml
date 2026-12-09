@@ -23,6 +23,9 @@ papers = [
     "upstream/metacheck/tests/testthat/fixtures/psychsci/**",
     "upstream/metacheck/tests/testthat/fixtures/bibr12/**",
     "upstream/metacheck/tests/testthat/fixtures/demo/**",
+    # Word files written by Zotero and Mendeley (from pandoc's test suite): genuine
+    # reference-manager field codes, which read() turns into references and citations
+    "upstream/metacheck/tests/testthat/fixtures/docx/**",
     # the demo paper: demopaper(), `$paper: demo`
     "upstream/metacheck/inst/demos/to_err_is_human.*",
 ]

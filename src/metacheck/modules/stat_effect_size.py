@@ -28,6 +28,7 @@ import pandas as pd
 
 from metacheck._values import is_missing
 from metacheck.module import module
+from metacheck.stats.helpers import _stat_eta_lookalike_text, _zero_counts
 
 # ---------------------------------------------------------------------------
 # Patterns (R string literals translated to regexes; see docs/PORTING.md)
@@ -82,6 +83,19 @@ _ES_PATTERNS = (
 )
 
 _TOL = 0.01
+
+# a change in R-squared or an adjusted one, written next to an R-squared (#748)
+_R2_CHANGE = re.compile("(?i)(\u0394|\u03b4|delta|adj(usted)?)\\s*r")
+# an R-squared, adjusted or its change (label_lhs(), TRE): the effect size of a regression's F test
+_ES_R2 = "^(adj(usted)?)?(δ|Δ|delta)?r\\^?2(_?adj(usted)?)?$"
+# eta written as the letter n ("np2", "n2p", "np²", "n_p^2"; #748), without spaces, "_" and "^"
+_N_ETA = re.compile(r"^n(p2|2p)$")
+# a test value's thousands separator ("F(1, 473) = 3,193"; #748)
+_THOUSANDS = r"(?<=\d),(?=\d{3}(?!\d))"
+# the share of variance a model explains, in words ("accounting for 42% of the variance")
+_PCT_VARIANCE = re.compile(
+    r"(?i)\b\d+(?:\.\d+)?(?=\s*%\s+of\s+(?:the\s+)?(?:total\s+)?variance\b)", re.ASCII
+)
 
 # R's largest integer (.Machine$integer.max)
 _INT_MAX = 2147483647
@@ -551,6 +565,10 @@ def _eta_label(raw_label: str) -> str:
         # Omega squared (partial or not) depends on the total sample size N which
         # cannot yet be recovered.
         return "non_checkable"
+    if has("^(r\\^?2|varianceexplained)$"):
+        # R-squared of a regression model, checked against its F test (metacheck #748); an
+        # adjusted R-squared or a change in R-squared is not checkable
+        return "r_squared"
     # "eta" as a word of its own: "beta", "theta" and "zeta" are not an eta
     # (labels have no spaces, so "partial eta" is "partialeta")
     if has("η") or has("(^|[^a-z]|partial|generali[sz]ed)eta"):
@@ -852,8 +870,8 @@ def _classify_f_coherence(
 ) -> dict[str, str | None]:
     """Port of ``stat_effect_size.R::classify_f_coherence()``.
 
-    Checks a reported partial eta-squared (or partial omega-squared) against
-    the value implied by ``F(df1, df2)``.
+    Checks a reported partial eta-squared, or the R-squared of a regression model (metacheck
+    #748), against the value implied by ``F(df1, df2)``.
     """
     out: dict[str, str | None] = dict.fromkeys(_F_COLUMNS)
 
@@ -903,6 +921,11 @@ def _classify_f_coherence(
     # Remove ES types not verifiable from F and dfs:
     # Cohen's f (ambiguous eta basis), ξ, BF, and similar
     cohens_f_present = any(e.label == "cohens_f" for e in eta_stats)
+    # a change in R-squared, or an adjusted one, next to R-squared: the F test is then often the
+    # test of the change, which R-squared does not give (metacheck #748)
+    r2_change = any(
+        e.label == "non_checkable" and _R2_CHANGE.search(e.eta_text) is not None for e in eta_stats
+    )
     eta_stats = [e for e in eta_stats if e.label not in ("cohens_f", "non_checkable")]
     if len(eta_stats) == 0:
         out["eta_coherence"] = "indeterminate"
@@ -925,11 +948,35 @@ def _classify_f_coherence(
         )
         return out
 
-    # Evaluate coherence for partial eta squared and/or partial omega squared
+    # Evaluate coherence for partial eta squared (omega squared is labelled "non_checkable" in
+    # _parse_eta_stats() and was removed above)
     eta_partial = [e for e in eta_stats if e.label == "partial_eta_squared"]
-    omega_partial = [e for e in eta_stats if e.label == "partial_omega_squared"]
+    r_sq = [e for e in eta_stats if e.label == "r_squared"]
 
-    if len(eta_partial) == 0 and len(omega_partial) == 0:
+    # R-squared of a regression model, when no partial eta-squared is given: for the F test of
+    # the whole model it is df1 F / (df1 F + df2), the formula of partial eta-squared (#748)
+    if len(eta_partial) == 0 and len(r_sq) > 0:
+        out["eta_coherence_assumption"] = "r_squared"
+        fits = (_fits(e.eta_value, e.comp, eta_implied, eta_implied, tol) for e in r_sq)
+        if _cond(_any(fits)):
+            out["eta_coherence"] = "match_under_assumptions"
+            out["eta_coherence_note"] = "Match under R-squared of the whole model from F and dfs."
+        elif r2_change:
+            out["eta_coherence"] = "indeterminate"
+            out["eta_coherence_note"] = (
+                "R-squared reported next to a change in R-squared or an adjusted R-squared; "
+                "the F-test may test the change, which cannot be checked from F and dfs."
+            )
+        else:
+            out["eta_coherence"] = "no_match"
+            out["eta_coherence_note"] = (
+                "No match under R-squared of the whole model from F and dfs. "
+                f"Tolerance = {_chr(tol)}. A no-match can occur when the R-squared belongs to "
+                "another model, or when fewer than 2 decimal places are reported."
+            )
+        return out
+
+    if len(eta_partial) == 0:
         out["eta_coherence"] = "indeterminate"
         out["eta_coherence_assumption"] = "none"
         out["eta_coherence_note"] = (
@@ -969,24 +1016,6 @@ def _classify_f_coherence(
         if both_note is not None:
             out["eta_coherence_note"] = f"{both_note} {out['eta_coherence_note']}"
 
-    # Check partial omega squared coherence
-    # When omega_implied < 0, reporting convention is to report 0; match if reported value is 0.
-    if len(omega_partial) > 0:
-        if _cond(None if math.isnan(omega_implied) else omega_implied < 0):
-            omega_match = _any(_le(abs(e.eta_value), tol) for e in omega_partial)
-        else:
-            omega_match = _any(_le(abs(e.eta_value - omega_implied), tol) for e in omega_partial)
-        if _cond(omega_match):
-            out["eta_coherence"] = "match_under_assumptions"
-            out["eta_coherence_assumption"] = "partial_omega_squared"
-            out["eta_coherence_note"] = "Match under partial omega-squared formula from F and dfs."
-        else:
-            out["eta_coherence"] = "no_match"
-            out["eta_coherence_assumption"] = "partial_omega_squared"
-            out["eta_coherence_note"] = (
-                "No match under partial omega-squared formula from F and dfs. " + no_match_note
-            )
-
     return out
 
 
@@ -1007,12 +1036,15 @@ def _lhs_kind(lhs: list[str | None]) -> list[str | None]:
     is_f = grepl("^F$", lhs)
     raw = gsub("[[:space:]]+", "", [_tolower(x) for x in lhs])
     raw = gsub("²", "2", raw)  # squared symbol to 2
+    # R-squared, adjusted or its change: the effect size of a regression's F test, and only of
+    # an F test (_build_rows(); metacheck #748)
+    is_r2 = grepl(_ES_R2, raw)
     is_es = [False] * len(lhs)
     for pattern in _ES_PATTERNS:
         is_es = [a or bool(b) for a, b in zip(is_es, grepl(pattern, raw), strict=True)]
     return [
-        "t-test" if t else "F" if f else "es" if e else None
-        for t, f, e in zip(is_t, is_f, is_es, strict=True)
+        "t-test" if t else "F" if f else "es_r2" if r2 else "es" if e else None
+        for t, f, r2, e in zip(is_t, is_f, is_r2, is_es, strict=True)
     ]
 
 
@@ -1040,7 +1072,9 @@ def _label_lhs(lhs: Sequence[str | None], df: Sequence[str | None]) -> list[str 
     return kinds
 
 
-def _build_rows(eq: pd.DataFrame, kinds: list[str | None]) -> pd.DataFrame | None:
+def _build_rows(
+    eq: pd.DataFrame, kinds: list[str | None], sentences: Sequence[str | None]
+) -> pd.DataFrame | None:
     """Port of ``stat_effect_size.R::build_rows()`` applied to every sentence.
 
     One row per t/F test. When a sentence lists several tests and the same
@@ -1048,7 +1082,14 @@ def _build_rows(eq: pd.DataFrame, kinds: list[str | None]) -> pd.DataFrame | Non
     carries all the sentence's effect sizes (``"; "``-separated), or ``NA``.
     Rows come grouped by sentence (``split(~ paper_id + text_id)``), in
     ``extract_eq()`` order within a sentence; the caller restores paper order.
+
+    An R-squared, and "42% of the variance" in the sentence (*sentences*, one per row of
+    *eq*), is the effect size of an F test only: next to a t test it belongs to another
+    result (metacheck #748). A test value's thousands separator is dropped ("F(1, 473) =
+    3,193" was read as F = 3).
     """
+    from metacheck._r.regex import gsub
+
     paper_ids = eq["paper_id"].tolist()
     text_ids = eq["text_id"].tolist()
     lhs = eq["lhs"].tolist()
@@ -1059,34 +1100,51 @@ def _build_rows(eq: pd.DataFrame, kinds: list[str | None]) -> pd.DataFrame | Non
     def s(x: Any) -> str:
         return "NA" if is_missing(x) else str(x)
 
-    groups: dict[tuple[Any, Any], tuple[list[int], list[int]]] = {}
+    groups: dict[tuple[Any, Any], tuple[list[int], list[int], list[int]]] = {}
     for i, kind in enumerate(kinds):
-        if kind is None or is_missing(paper_ids[i]) or is_missing(text_ids[i]):
-            # split() drops NA groups; rows that are neither test nor effect size
-            # play no part in build_rows()
-            continue
-        tests, es = groups.setdefault((paper_ids[i], text_ids[i]), ([], []))
-        (tests if kind in _TEST_KINDS else es).append(i)
+        if is_missing(paper_ids[i]) or is_missing(text_ids[i]):
+            continue  # split() drops NA groups
+        tests, es, rows = groups.setdefault((paper_ids[i], text_ids[i]), ([], [], []))
+        rows.append(i)
+        if kind is not None:
+            (tests if kind in _TEST_KINDS else es).append(i)
 
     out_pid: list[Any] = []
     out_tid: list[Any] = []
     out_test: list[str | None] = []
     out_text: list[str] = []
     out_es: list[str | None] = []
-    for (pid, tid), (tests, es) in groups.items():
+    for (pid, tid), (tests, es, rows) in groups.items():
         if len(tests) == 0:
             continue
         es_text = [f"{s(lhs[j])} {s(comps[j])} {s(rhs[j])}" for j in es]
+        is_r2 = [kinds[j] == "es_r2" for j in es]
+        is_f = [kinds[j] == "F-test" for j in tests]
         paired = len(tests) > 1 and len(tests) == len(es_text)
         if paired:
-            es_col: list[str | None] = list(es_text)
+            es_col: list[str | None] = [
+                None if r2 and not f else e for e, r2, f in zip(es_text, is_r2, is_f, strict=True)
+            ]
         elif len(es_text) == 0:
             es_col = [None] * len(tests)
         else:
-            es_col = ["; ".join(es_text)] * len(tests)
+            others = [e for e, r2 in zip(es_text, is_r2, strict=True) if not r2]
+            not_r2 = "; ".join(others) if others else None
+            es_col = ["; ".join(es_text) if f else not_r2 for f in is_f]
+        # the share of variance a model explains, in words ("F(3, 40) = 9.83, p < 0.001,
+        # accounting for 42% of the variance")
+        sentence = sentences[rows[0]]
+        pct = None if sentence is None else _PCT_VARIANCE.search(sentence)
+        if pct is not None and any(is_f):
+            ve = f"variance explained = {_format(float(pct.group(0)) / 100)}"
+            es_col = [
+                (ve if e is None else f"{e}; {ve}") if f else e
+                for e, f in zip(es_col, is_f, strict=True)
+            ]
         for j in tests:
             df_part = "" if is_missing(dfs[j]) else str(dfs[j])
-            out_text.append(f"{s(lhs[j])}{df_part} {s(comps[j])} {s(rhs[j])}")
+            value = gsub(_THOUSANDS, "", s(rhs[j]), perl=True)
+            out_text.append(f"{s(lhs[j])}{df_part} {s(comps[j])} {value}")
             out_test.append(kinds[j])
         out_pid.extend([pid] * len(tests))
         out_tid.extend([tid] * len(tests))
@@ -1134,20 +1192,24 @@ def _format_coherence_text(
     )
 
 
-def _paper_id_frame(paper: Any, paper_cls: type[Any]) -> pd.DataFrame:
-    """R ``data.frame(paper_id = paper$paper_id)``.
+def _key(x: Any) -> str:
+    """One ``paste()`` part of a row key: ``NA`` is the text "NA"."""
+    return "NA" if is_missing(x) else str(x)
 
-    One row for a paper; a paper list has no ``paper_id`` element, so R builds
-    a data frame with no columns. A text table (``module_run()`` also accepts
-    the result of ``text_search()``) gives its whole ``paper_id`` column.
-    """
-    if isinstance(paper, paper_cls):
-        return pd.DataFrame({"paper_id": pd.Series([paper.paper_id], dtype="string")})
-    if isinstance(paper, pd.DataFrame):
-        if "paper_id" not in paper.columns:
-            return pd.DataFrame()
-        return pd.DataFrame({"paper_id": paper["paper_id"].astype("string").reset_index(drop=True)})
-    return pd.DataFrame()
+
+# the names "partial" or "adjusted" may stand before (#748)
+_ETA2_NAME = re.compile("(?i)^(\u03b7|eta)\\s*(2|\u00b2)$")
+_R2_NAME = re.compile("^R\\s*(2|\u00b2)$")
+
+
+def _word_before(
+    sentence: str | None, word: str, lhs: str, comp: str | None, rhs: str | None
+) -> bool:
+    """Whether *word* stands before "<lhs> <comp> <rhs>" in *sentence* ("partial η2 = .53")."""
+    if sentence is None:
+        return False
+    pattern = f"(?i)\\b{word}\\s+{re.escape(lhs)}\\s*{re.escape(comp or 'NA')}\\s*{re.escape(rhs or 'NA')}"
+    return re.search(pattern, sentence) is not None
 
 
 def _icu_rank(values: Sequence[Any]) -> list[int]:
@@ -1177,7 +1239,7 @@ def _string_frame(rows: list[dict[str, str | None]], columns: Sequence[str]) -> 
         "F-tests."
     ),
     details="""
-        The Effect Size check searches for regular expressions that match typical ways in which effect sizes are reported. It subsequently checks different ways in which Cohen's d, g, ηp2, and ωp2 can be computed against the reported value. If effects are missing, or might be incorrect, the module provides a warning. The module was validated on APA reported statistical tests, and might miss effect sizes that were reported in other reporting styles. It was validated by the Metacheck team on papers published in Psychological Science.
+        The Effect Size check searches for regular expressions that match typical ways in which effect sizes are reported. It subsequently checks different ways in which Cohen's d, g, and ηp2 can be computed against the reported value, and the R² of a regression model against its F test. Omega squared (ω2, ωp2) is found but not checked, because it depends on the total sample size. R² (or "42% of the variance") counts as the effect size of an F test only, not of a t test in the same sentence; an adjusted R² or a change in R² is not checked. Partial eta-squared is also read when it is written with a letter that looks like η (ƞ, Ƞ, ɳ) or as "np2" or "n2p". If effects are missing, or might be incorrect, the module provides a warning. The module was validated on APA reported statistical tests, and might miss effect sizes that were reported in other reporting styles. It was validated by the Metacheck team on papers published in Psychological Science.
 
         This module only checks statistical results reported in the running text of the manuscript. It cannot (yet) process statistics reported only in tables.
 
@@ -1194,7 +1256,6 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
     """Port of ``inst/modules/stat_effect_size.R::stat_effect_size()``."""
     import numpy as np
 
-    from metacheck.papers import Paper
     from metacheck.report import collapse_section, scroll_table
     from metacheck.text import extract_eq, text_search
 
@@ -1221,6 +1282,8 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
             for pid, tid in zip(eq["paper_id"], eq["text_id"], strict=True)
         ]
         eq_text = [None if is_missing(x) else str(x) for x in eq_text]
+        # with a letter that looks like eta read as eta, as extract_eq() reads it (#748)
+        eq_text = _stat_eta_lookalike_text(eq_text)
         # "eta squared" written in words: extract_eq() names the value "squared"
         # only, so it was no effect size (metacheck #695, point 10). The words
         # before it are taken from the sentence ("partial eta squared").
@@ -1230,24 +1293,71 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
                 w = _SQUARED_WORDS.search(cast(str, eq_text[k]))
                 if w is not None:
                     lhs_col[k] = re.sub(r"\s+", " ", w.group(0).lower())
+        # eta written as the letter n ("np2 = .95", "n2p = 0.874", "np²", "n_p^2"; #748) is
+        # partial eta-squared. "n2" alone is not: it is the size of a second group.
+        for k, name in enumerate(lhs_col):
+            if name is not None and _N_ETA.match(
+                re.sub(r"[ \t\n\r\f\v_^]", "", name.lower().replace("\u00b2", "2"))
+            ):
+                lhs_col[k] = "\u03b7p2"
+        # "partial η2 = 0.53", "adjusted R² = 0.54": extract_eq() names the value by its letters
+        # only, so the word before them is taken from the sentence, where it stands before this
+        # name, comparison and value (#748). Without it, an adjusted R-squared would be checked
+        # as R-squared.
+        comps = [None if is_missing(x) else str(x) for x in eq["comp"]]
+        rhss = [None if is_missing(x) else str(x) for x in eq["rhs"]]
+        for k, name in enumerate(lhs_col):
+            if name is None:
+                continue
+            if _ETA2_NAME.match(name) and _word_before(
+                eq_text[k], "partial", name, comps[k], rhss[k]
+            ):
+                lhs_col[k] = f"partial {name}"
+            elif _R2_NAME.match(name) and _word_before(
+                eq_text[k], "adj(?:usted|\\.)?", name, comps[k], rhss[k]
+            ):
+                lhs_col[k] = f"adjusted {name}"
         eq = eq.assign(lhs=pd.Series(lhs_col, index=eq.index, dtype=eq["lhs"].dtype))
         kinds = _label_lhs(eq["lhs"].tolist(), eq["df"].tolist())
         # "t = 1, ..., T" counts, it reports no test: a t without degrees of
         # freedom and with a whole number, followed by a list
-        for k, kind in enumerate(kinds):
-            rhs_k = eq["rhs"].iloc[k]
+        whole_t = [
+            kind == "t-test"
+            and is_missing(eq["df"].iloc[k])
+            and (rhs_k := rhss[k]) is not None
+            and re.fullmatch(r"[0-9]+", rhs_k) is not None
+            for k, kind in enumerate(kinds)
+        ]
+        for k in range(len(kinds)):
             if (
-                kind == "t-test"
-                and is_missing(eq["df"].iloc[k])
-                and not is_missing(rhs_k)
-                and re.fullmatch(r"[0-9]+", str(rhs_k))
+                whole_t[k]
                 and eq_text[k] is not None
                 and re.search(
-                    r"\bt\s*=\s*" + str(rhs_k) + _T_COUNTER_TAIL, cast(str, eq_text[k]), re.I
+                    r"\bt\s*=\s*" + cast(str, rhss[k]) + _T_COUNTER_TAIL,
+                    cast(str, eq_text[k]),
+                    re.I,
                 )
             ):
                 kinds[k] = None
-        built = _build_rows(eq, kinds)
+        # nor is a t with a whole number, without degrees of freedom, in a sentence without a p
+        # value: a time point or a count ("(t = 0)", "(t = 697)", "∀t ≥ 1"; #748). "t = 3, p =
+        # .01" stays a test, and so does "t < 1", the usual way to report a t test that is far
+        # from significant.
+        pids_eq = eq["paper_id"].tolist()
+        tids_eq = eq["text_id"].tolist()
+        with_p = {
+            (_key(pids_eq[k]), _key(tids_eq[k]))
+            for k, name in enumerate(lhs_col)
+            if name is not None and name.lower() in ("p", "p-value", "pvalue")
+        }
+        for k in range(len(kinds)):
+            if (
+                whole_t[k]
+                and (_key(pids_eq[k]), _key(tids_eq[k])) not in with_p
+                and comps[k] not in ("<", "\u2264")
+            ):
+                kinds[k] = None
+        built = _build_rows(eq, kinds, eq_text)
         if built is None:
             table = pd.DataFrame()
         else:
@@ -1273,7 +1383,15 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
     if len(table) == 0:
         return {
             "table": pd.DataFrame(),
-            "summary_table": _paper_id_frame(paper, Paper),
+            # one row per paper with its counts as 0 (metacheck M-12; a list of papers had a
+            # table without any column), also for the papers of a text table (U269)
+            "summary_table": _zero_counts(
+                paper,
+                ttests_with_es=0,
+                ttests_without_es=0,
+                Ftests_with_es=0,
+                Ftests_without_es=0,
+            ),
             "na_replace": 0,
             "traffic_light": "na",
             "summary_text": _NO_TESTS,
@@ -1346,7 +1464,7 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
 
         coherence_text = _format_coherence_text(t_match, t_nomatch, t_indet, "t-tests", "d")
         f_coherence_text = _format_coherence_text(
-            f_match, f_nomatch, f_indet, "F-tests", "eta-squared effect size"
+            f_match, f_nomatch, f_indet, "F-tests", "eta-squared or R-squared effect size"
         )
 
         n_missing = len(table_missing)

@@ -467,6 +467,27 @@ def _unlink(path: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+#: R: ``.rbox_info_cols`` (given, empty, when no box of a call could be read)
+RBOX_INFO_COLS: dict[str, str] = {
+    "files": "list",
+    "box_id": "character",
+    "reference": "character",
+    "RB_target": "character",
+    "RB_license": "character",
+    "RB_public": "character",
+    "RB_authors": "character",
+    "RB_abstract": "character",
+    "title": "character",
+    "RB_title": "character",
+    "RB_status": "character",
+    "RB_paper_doi": "character",
+    "RB_zenodo_doi": "character",
+    "RB_paper_authors": "character",
+    "RB_license_url": "character",
+    "RB_last_modified": "character",
+}
+
+
 def rbox_info(
     rb_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -491,6 +512,9 @@ def rbox_info(
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import _as_values
     from metacheck.archives.info_cache import (
+        _info_error_col,
+        _info_same_columns,
+        _info_title_col,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
@@ -508,8 +532,9 @@ def rbox_info(
             id_col_name = _column(table, id_col)
             raw = table[id_col_name].tolist()
         elif rb_url is None:
-            _tick(bar, f"No valid {label} links")
-            return pd.DataFrame(index=pd.RangeIndex(0))
+            # metacheck 0.5 builds the table of links with .info_links_input(), which
+            # cannot make one of no links
+            raise TypeError("no ResearchBox links given (NULL)")
         else:
             id_col_name = "rb_url"
             vals, _ = _as_values(rb_url)
@@ -545,7 +570,11 @@ def rbox_info(
                     _repo_info_cache_put("researchbox", rb_id, info1)
             id_info.append(info1)
 
-        info = left_join(bind_rows(id_info), ids, by="rb_url")
+        # `error` is always a column, and the title is in `title`, also for a box stored
+        # with `RB_title` only; when no box was read, the columns of a read box, empty
+        info = _info_title_col(_info_error_col(bind_rows(id_info)), "RB_title")
+        info = _info_same_columns(info, RBOX_INFO_COLS)
+        info = left_join(info, ids, by="rb_url")
         data = left_join(table, info, by={id_col_name: "rb_url"}, suffix=("", ".rb"))
         _tick(bar, "...ResearchBox retrieval complete!")
         return data
@@ -588,6 +617,7 @@ def _rbox_info(rb_url: Any, pb: Any = None) -> pd.DataFrame:
 #: Columns that only the API fills, added as NA by the web page route so both
 #: return the same columns.
 _API_ONLY = (
+    "title",
     "RB_title",
     "RB_status",
     "RB_paper_doi",
@@ -647,7 +677,9 @@ def _rbox_info_api(rb_url: Any) -> pd.DataFrame:
             authors.append(f"{a.get('first') or ''} {a.get('last') or ''}".strip())
     obj["RB_authors"] = _cell(", ".join(authors) if authors else None)
     obj["RB_abstract"] = _cell(_field(m.get("abstract")))
-    obj["RB_title"] = _cell(_field(m.get("box_title")))
+    # `title` as in the other *_info() functions; `RB_title` is kept for now
+    obj["title"] = _cell(_field(m.get("box_title")))
+    obj["RB_title"] = obj["title"].copy()
     obj["RB_status"] = _cell(_field(m.get("status")))
     obj["RB_paper_doi"] = _cell(_field(m.get("paper_doi")))
     obj["RB_zenodo_doi"] = _cell(_field(m.get("zenodo_doi")))

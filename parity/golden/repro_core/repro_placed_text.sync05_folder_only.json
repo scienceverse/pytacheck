@@ -1,0 +1,14 @@
+{
+  "id": "repro_placed_text.sync05_folder_only",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      " **A script looked for a folder in another folder than the deposit has it**, so before running it once more we copied it there: the folder `d/site1/` to `code/site1/` for `a.R`. Building paths from the top of the project (as with `here::here()`), or keeping the folders the code expects, solves this."
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

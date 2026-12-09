@@ -18,12 +18,14 @@ this file holds the pieces it is built from:
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import math
 import os
 import platform
 import re
 import subprocess
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import Any
 
@@ -253,6 +255,35 @@ class SavedTables:
         return None
 
 
+def _repro_chain_paper(paper: Any) -> Any:
+    """The paper with the outputs of the modules run before (``.repro_chain_paper()``, #759).
+
+    In the shape :func:`~metacheck.module.module_run` hands on along a chain: the last
+    output, with the paper and every output under ``prev_outputs``, so a module run from
+    inside this one finds them with ``get_prev_outputs()``. Given the paper alone, a
+    data_check run here after repo_check's listing of a local folder listed no files, no
+    data were copied, and the script stopped on its first read. The paper alone when no
+    module ran before.
+    """
+    from dataclasses import replace
+
+    import pandas as pd
+
+    from metacheck.module import _PREV_OUTPUTS, ModuleOutput
+
+    prev = _PREV_OUTPUTS.get()
+    if not prev or isinstance(paper, ModuleOutput):
+        return paper
+    last = list(prev.values())[-1]
+    pid = getattr(paper, "paper_id", None)
+    return replace(
+        last,
+        paper=paper,
+        summary_table=pd.DataFrame({"paper_id": pd.array([pid], dtype="string")}),
+        prev_outputs=dict(prev),
+    )
+
+
 def run_missing(
     paper: Any,
     mod: str,
@@ -297,7 +328,7 @@ def run_missing(
     prev_llm_use = llm_use()
     llm_use(False)
     try:
-        return module_run(paper, mod, **args)
+        return module_run(_repro_chain_paper(paper), mod, **args)
     finally:
         llm_use(prev_llm_use)
 
@@ -665,8 +696,12 @@ def nonr_code(
     return nonr_lang, (report or None)
 
 
-def non_r_note(structure_df: Any, nonr_lang: Sequence[str]) -> str:
-    """The note on non-R code (and MATLAB ``.mat`` data) files the repository holds."""
+def non_r_note(structure_df: Any, has_nonr_report: bool = False) -> str:
+    """The note on non-R code (and MATLAB ``.mat`` data) files the repository holds.
+
+    The sections on those files come after this text, and only when there are any
+    (*has_nonr_report*; metacheck P2-18).
+    """
     names = _chr_col(structure_df, "file_name")
     code_hits = grepl(r"\.(jl|m|sas|sps|spss|do|ado|java|cpp|c|sql|inp)$", names, ignore_case=True)
     data_hits = grepl(r"\.(mat)$", names, ignore_case=True)
@@ -676,9 +711,9 @@ def non_r_note(structure_df: Any, nonr_lang: Sequence[str]) -> str:
     if n_non_r > 0:
         note = (
             f" The repository does contain {n_non_r:d} code file{plural(n_non_r)} in other "
-            "languages; this phase only RUNS R and Python code (see the "
-            f"section{plural(len(nonr_lang))} above for what we found and could — or "
-            "could not — check for those files)."
+            "languages; this phase only runs R and Python code"
+            + (" (see below for what we found for those files)" if has_nonr_report else "")
+            + "."
         )
     if n_non_r_data > 0:
         isare = plural(n_non_r_data, "is", "are")
@@ -886,11 +921,9 @@ def _reproducibility_check_batch(
     With *results_dir*, each paper's result is saved
     (:func:`~metacheck.repro.capture_module_tables`) as soon as it finishes.
     The per-paper tables and summaries are combined into one result.
-    *executor* makes the worker pool (default: spawned processes).
+    *executor* makes the worker pool (default: spawned processes). When the call is
+    stopped, the workers still running are stopped too.
     """
-    from concurrent.futures import as_completed
-
-    from metacheck._r import bind_rows
     from metacheck.repro.core import _message
     from metacheck.utils import local_options
 
@@ -908,37 +941,99 @@ def _reproducibility_check_batch(
     )
     make = executor or _process_executor
     with local_options({"metacheck.docker_resource_limits": limits}), make(workers) as pool:
-        mc_opts = _metacheck_options()
-        futures = {}
-        for i, pid in enumerate(pids):
-            _message(f"[repro]   -> starting '{pid}'")
-            futures[pool.submit(_batch_worker, paper[i], args, mc_opts)] = pid
-        for done, fut in enumerate(as_completed(futures), 1):
-            pid = futures[fut]
-            try:
-                res: Any = fut.result()
-            except Exception as exc:
-                _message(f"[repro]   x  '{pid}' failed: {exc}")
-                err = str(exc)
-                res = {
-                    # named as the module, or the stored result is named by its position
-                    # ("module_1") and the error lost its check (#695)
-                    "module": "reproducibility_check",
-                    "traffic_light": "error",
-                    "summary_text": "Docker reproducibility check failed: "
-                    + (err if err else "unknown error"),
-                    "table": pd.DataFrame(),
-                    "summary_table": pd.DataFrame({"paper_id": pd.array([pid], dtype="string")}),
-                }
-            results[pid] = res
-            if results_dir is not None:
-                from metacheck.repro.tables import capture_module_tables
+        try:
+            _run_batch(pool, paper, pids, args, results, results_dir)
+        except BaseException:
+            # stopped (Ctrl-C, an error, a time limit): the workers still running are
+            # stopped as well, not left to finish on their own (P2-10)
+            _stop_workers(pool)
+            raise
+    return _repro_combine_papers(results, pids, workers)
 
-                try:
-                    capture_module_tables([res], results_dir, paper_id=pid)
-                except Exception as exc:
-                    _message(f"[repro]   (could not write {pid} results to results_dir: {exc})")
-            _message(f"[repro]   <- '{pid}' done ({done}/{n})")
+
+def _stop_workers(pool: Any) -> None:
+    """Cancel the papers not yet started and stop the worker processes of *pool*."""
+    # the processes and the manager thread first: shutdown() forgets them
+    procs = list((getattr(pool, "_processes", None) or {}).values())
+    manager = getattr(pool, "_executor_manager_thread", None)
+    with contextlib.suppress(Exception):
+        pool.shutdown(wait=False, cancel_futures=True)
+    for proc in procs:
+        with contextlib.suppress(Exception):
+            proc.kill()
+    # the executor's own thread may reap a killed worker first, so wait until each
+    # one reads as gone rather than trusting a single join()
+    deadline = time.monotonic() + 10
+    for proc in procs:
+        with contextlib.suppress(Exception):
+            proc.join(max(0.0, deadline - time.monotonic()))
+            while proc.is_alive() and time.monotonic() < deadline:
+                time.sleep(0.05)
+    # its manager thread then fails the papers already handed to the workers
+    if manager is not None:
+        with contextlib.suppress(Exception):
+            manager.join(max(0.0, deadline - time.monotonic()))
+
+
+def _run_batch(
+    pool: Any,
+    paper: Any,
+    pids: Sequence[str],
+    args: Mapping[str, Any],
+    results: dict[str, Any],
+    results_dir: str | os.PathLike[str] | None,
+) -> None:
+    """Start each paper's check in *pool* and keep each result as it finishes."""
+    from concurrent.futures import as_completed
+
+    from metacheck.repro.core import _message
+
+    n = len(pids)
+    mc_opts = _metacheck_options()
+    futures = {}
+    for i, pid in enumerate(pids):
+        _message(f"[repro]   -> starting '{pid}'")
+        futures[pool.submit(_batch_worker, paper[i], args, mc_opts)] = pid
+    for done, fut in enumerate(as_completed(futures), 1):
+        pid = futures[fut]
+        try:
+            res: Any = fut.result()
+        except Exception as exc:
+            _message(f"[repro]   x  '{pid}' failed: {exc}")
+            err = str(exc)
+            res = {
+                # named as the module, or the stored result is named by its position
+                # ("module_1") and the error lost its check (#695)
+                "module": "reproducibility_check",
+                "traffic_light": "error",
+                "summary_text": "Docker reproducibility check failed: "
+                + (err if err else "unknown error"),
+                "table": pd.DataFrame(),
+                "summary_table": pd.DataFrame({"paper_id": pd.array([pid], dtype="string")}),
+            }
+        results[pid] = res
+        if results_dir is not None:
+            from metacheck.repro.tables import capture_module_tables
+
+            try:
+                capture_module_tables([res], results_dir, paper_id=pid)
+            except Exception as exc:
+                _message(f"[repro]   (could not write {pid} results to results_dir: {exc})")
+        _message(f"[repro]   <- '{pid}' done ({done}/{n})")
+
+
+def _repro_combine_papers(
+    results: Mapping[str, Any], pids: Sequence[str], workers: int = 1
+) -> dict[str, Any]:
+    """Combine each paper's own result into the shape ``module_run()`` expects for a paper list.
+
+    Port of ``.repro_combine_papers()``: one summary row per paper id, every paper's ``table``
+    row-bound and tagged by paper id, the light of the worst paper. *results* is each paper's own
+    result by paper id; *workers* how many were checked at a time.
+    """
+    from metacheck._r import bind_rows
+
+    n = len(pids)
 
     def elem(res: Any, key: str) -> Any:
         return res.get(key) if res is not None else None

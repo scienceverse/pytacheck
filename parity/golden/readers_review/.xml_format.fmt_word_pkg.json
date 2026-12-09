@@ -1,0 +1,36 @@
+{
+  "id": ".xml_format.fmt_word_pkg",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "format",
+      "root",
+      "doctype"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "word"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "pkg:package"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

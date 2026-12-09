@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "bib_id",
@@ -46,6 +46,8 @@
           "replication_ref",
           "replication_doi",
           "replication_url",
+          "replication_title",
+          "replication_alt",
           "replication_outcome",
           "replication_type"
         ],
@@ -53,54 +55,77 @@
           {
             "t": "chr",
             "v": [
+              "preprint",
               "preprint"
             ]
           },
           {
             "t": "int",
             "v": [
+              6,
               6
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1126/science.1224313",
               "10.1126/science.1224313"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225–1229. https://doi.org/10.1126/science.1224313",
               "Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225–1229. https://doi.org/10.1126/science.1224313"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at"
+              "Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion.",
+              "Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at https://osf.io/367yu"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "10.1037/emo0001621",
               "10.1038/s41562-018-0399-z"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
               "https://osf.io/367yu"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "I react to bodies but not faces, a replication and extension of Aviezer et al. (2012).",
+              "Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "mixed",
               "successful"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "replication",
               "replication"
             ]
           }
@@ -109,8 +134,8 @@
       {
         "t": "chr",
         "v": [
-          "We checked 69 references with DOIs. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = \"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225–1229. https://doi.org/10.1126/science.1224313\", \n    Replication = \"Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a>\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.5, 0.5), 2, FALSE)\n```\n"
+          "We checked 69 references with DOIs. We found 2 replications for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = c(\"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225–1229. https://doi.org/10.1126/science.1224313\", \n\"Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225–1229. https://doi.org/10.1126/science.1224313\"\n), Replication = c(\"Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion. <a href='https://doi.org/10.1037/emo0001621' target='_blank'>doi:10.1037/emo0001621<\/a>\", \n\"Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://osf.io/367yu' target='_blank'>osf.io/367yu<\/a> <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a>\"\n)), row.names = c(NA, -2L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.5, 0.5), 2, FALSE)\n```\n"
         ]
       },
       {
@@ -122,7 +147,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 1 replication for 1 original you cited."
+          "We found 2 replications for 1 original you cited."
         ]
       },
       {
@@ -142,7 +167,7 @@
           {
             "t": "int",
             "v": [
-              1
+              2
             ]
           }
         ]
@@ -155,6 +180,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

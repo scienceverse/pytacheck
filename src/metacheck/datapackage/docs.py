@@ -918,7 +918,7 @@ class _Run:
         # so a part that matches by data type does not take the documents another
         # part names more precisely.
         ext_of = dict(zip(rels, exts, strict=True))
-        ftypes = [str(t) for t in filetype(names)] if names else []
+        ftypes = ["NA" if pd.isna(t) else str(t) for t in filetype(names)] if names else []
         named: dict[str, set[str]] = {}
         for index, spec in enumerate(self.catalogue.components):
             named[spec.id] = {

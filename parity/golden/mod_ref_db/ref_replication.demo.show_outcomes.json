@@ -46,6 +46,8 @@
           "replication_ref",
           "replication_doi",
           "replication_url",
+          "replication_title",
+          "replication_alt",
           "replication_outcome",
           "replication_type"
         ],
@@ -59,7 +61,7 @@
           {
             "t": "int",
             "v": [
-              1
+              2
             ]
           },
           {
@@ -95,6 +97,18 @@
           {
             "t": "chr",
             "v": [
+              "Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality?"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.31234/osf.io/mtsx8"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "failed"
             ]
           },
@@ -110,7 +124,7 @@
         "t": "chr",
         "v": [
           "We checked 5 references with DOIs. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = \"Eagly, Alice H., and Wendy Wood. 1999. \\\"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\\\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.\", \n    Replication = \"Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>\", \n    Outcome = \"failed\", Type = \"replication\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.3, 0.4, 0.15, 0.15), 2, FALSE)\n```\n"
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = \"Eagly, Alice H., and Wendy Wood. 1999. \\\"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\\\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.\", \n    Replication = \"Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a>\", \n    Outcome = \"failed\"), row.names = c(NA, -1L), class = c(\"tbl_df\", \n\"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.35, 0.45, 0.2), 2, FALSE)\n```\n"
         ]
       },
       {
@@ -155,6 +169,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

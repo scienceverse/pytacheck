@@ -187,6 +187,20 @@ REVIEW: dict[str, dict[str, Any]] = {
 CASES: list[dict[str, Any]] = []
 
 
+def _paper_list(scenario: str) -> bool:
+    """Whether a scenario's paper is a list of several papers. metacheck checks
+    such a list one paper at a time, and each paper alone loses the chain's code
+    table, so R runs code_check and data_check again on it (UPSTREAM_ISSUES U265)
+    and lists the repositories its links name: its cases run against metacheck's
+    recorded responses (``mock_dir: apis``), not the live network, whose answers
+    change from run to run (tests/mod_repro/make_cases.py does the same)."""
+    spec = REVIEW.get(scenario)
+    if spec is None:
+        scenarios = json.loads((HERE / "fixtures" / "scenarios.json").read_text(encoding="utf-8"))
+        spec = scenarios["scenarios"].get(scenario, {})
+    return spec.get("paper") == "psychsci"
+
+
 def add_module(
     scenario: str,
     r_args: str = "",
@@ -205,6 +219,8 @@ def add_module(
             "x": expr(r_call, py_call, "tests/mod_repro/rc_helpers.R", "tests.mod_repro.helpers")
         },
     }
+    if _paper_list(scenario):
+        case["mock_dir"] = "apis"
     if compare:
         case["compare"] = compare
     CASES.append(case)
@@ -224,18 +240,17 @@ def add_tables(scenario: str, r_args: str = "", py_args: str = "", mocked: bool 
     r_call = f"{fn}('{scenario}'" + (f", {r_args}" if r_args else "") + ")"
     py_call = f"{fn}('{scenario}'" + (f", {py_args}" if py_args else "") + ")"
     suffix = "" if not r_args else "_" + ("exec" if "execute" in r_args else "args")
-    CASES.append(
-        {
-            "id": f"tables.{scenario}{suffix}",
-            "r": "identity",
-            "py": "tests.mod_repro.helpers.identity",
-            "args": {
-                "x": expr(
-                    r_call, py_call, "tests/mod_repro/rv_helpers.R", "tests.mod_repro.rv_helpers"
-                )
-            },
-        }
-    )
+    case: dict[str, Any] = {
+        "id": f"tables.{scenario}{suffix}",
+        "r": "identity",
+        "py": "tests.mod_repro.helpers.identity",
+        "args": {
+            "x": expr(r_call, py_call, "tests/mod_repro/rv_helpers.R", "tests.mod_repro.rv_helpers")
+        },
+    }
+    if _paper_list(scenario):
+        case["mock_dir"] = "apis"
+    CASES.append(case)
 
 
 def main() -> None:

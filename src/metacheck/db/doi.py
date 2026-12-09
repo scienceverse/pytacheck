@@ -267,7 +267,7 @@ def _lookup_row(bd: Any) -> dict[str, Any]:
             year = first
 
     info = {
-        "doi": get("DOI"),
+        "doi": get("DOI") if get("DOI") is not None else get("doi"),
         "type": get("type"),
         "title": get("title"),
         "container": get("container-title"),
@@ -310,8 +310,8 @@ def doi_lookup(doi: Any) -> pd.DataFrame | None:
     https://doi.org) and returns one row per DOI with columns ``doi``,
     ``type``, ``title``, ``container``, ``year``, ``author``, ``volume``,
     ``issue``, ``first_page``, ``last_page``, ``editor``, ``publisher`` and
-    ``url``. Missing DOIs, and DOIs whose lookup fails, give an all-``NA``
-    row.
+    ``url``. Missing DOIs give an all-``NA`` row, DOIs whose lookup fails a row
+    with only their ``doi``.
 
     Differs from metacheck (U12): there an HTTP error for any DOI made the
     whole lookup return ``NULL`` (a ``return()`` inside ``tryCatch()``), a
@@ -345,7 +345,8 @@ def doi_lookup(doi: Any) -> pd.DataFrame | None:
                 value = resp_body_json(resp)
             except Exception:  # not JSON: no information for this DOI
                 value = None
-        bibdata[i] = value if isinstance(value, Mapping) else None
+        # a failed lookup keeps its DOI (metacheck 0.5.2: C-9)
+        bibdata[i] = value if isinstance(value, Mapping) else {"doi": values[i]}
 
     rows = []
     for bd in bibdata:

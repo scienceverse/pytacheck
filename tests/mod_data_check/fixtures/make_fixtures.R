@@ -310,4 +310,8 @@ for (s in 1:3) {
 }
 wcsv(data.frame(pid = 1:3, q3 = c(20, 30, 40), note = c("a", "b", "c")), "schema", "summary.csv")
 
+# an .ods sheet with an empty row and an empty column (test_upstream_0526.py, .dv_ods_inspect)
+readODS::write_ods(data.frame(id = c(1, 2, NA, 4), v = c(1, 2, NA, 4), e = NA),
+                   "tests/mod_data_check/fixtures/empty_row_col.ods")
+
 cat("fixtures written to", root, "\n")

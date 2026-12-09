@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -288,7 +289,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/parc1' target='_blank'>osf.io/parc1<\/a>\", \n\"<a href='https://osf.io/parc2' target='_blank'>osf.io/parc2<\/a>\", \n\"<a href='https://osf.io/parc5' target='_blank'>osf.io/parc5<\/a>\", \n\"<a href='https://osf.io/parc6' target='_blank'>osf.io/parc6<\/a>\"\n), Platform = c(\"osf\", \"osf\", \"osf\", \"osf\"), Error = c(\"closed registration source (files retrieved from registration: https://osf.io/regc1)\", \n\"closed registration source\", \"closed registration source (files retrieved from registration: https://osf.io/regc5)\", \n\"closed registration source\"), \"All Files\" = c(4L, 0L, 3L, 0L\n), \"Data Files\" = c(1L, 0L, 1L, 0L), \"Code Files\" = c(2L, 0L, \n1L, 0L), READMEs = c(0L, 0L, 0L, 0L), Archives = c(1L, 0L, 1L, \n0L)), row.names = c(NA, -4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://osf.io/parc1\", \"https://osf.io/parc1\", \n\"https://osf.io/parc1\", \"https://osf.io/parc1\", \"https://osf.io/parc5\", \n\"https://osf.io/parc5\", \"https://osf.io/parc5\"), File = c(\"<a href='https://osf.io/download/6306c5dabe75ef9b1a42a497/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a>\", \n\"<a href='https://osf.io/download/728f26dcbf00a4dc6ff74eaf/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/390168dd09634c23320ee85c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/8a76814440779ebed75d130b/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/ae2daf1211c0a557c3533194/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/b2c7e93fef909bfd2dcaa2c2/' target='_blank'>Archive.zip<\/a>\"\n), Size = c(\"172 B\", \"413 B\", \"5 B\", \"6.4 kB\", \"172 B\", \"5 B\", \n\"6.4 kB\"), Type = c(\"code\", \"code\", \"data\", \"archive\", \"code\", \n\"data\", \"archive\")), row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://osf.io/parc1\", \"https://osf.io/parc1\", \n\"https://osf.io/parc1\", \"https://osf.io/parc1\", \"https://osf.io/parc5\", \n\"https://osf.io/parc5\", \"https://osf.io/parc5\"), File = c(\"<a href='https://osf.io/download/6306c5dabe75ef9b1a42a497/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a>\", \n\"<a href='https://osf.io/download/728f26dcbf00a4dc6ff74eaf/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/390168dd09634c23320ee85c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/8a76814440779ebed75d130b/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/ae2daf1211c0a557c3533194/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/b2c7e93fef909bfd2dcaa2c2/' target='_blank'>Archive.zip<\/a>\"\n), Size = c(\"172 B\", \"413 B\", \"5 B\", \"6.4 kB\", \"172 B\", \"5 B\", \n\"6.4 kB\"), Type = c(\"code\", \"code\", \"data\", \"archive\", \"code\", \n\"data\", \"archive\")), row.names = c(NA, 7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### Registration Points to a Closed Project\n\n2 OSF projects (https://osf.io/parc2, https://osf.io/parc6) are referenced by a registration in this manuscript, but they are closed or inaccessible, and no copy of their files could be found anywhere else. Some OSF registrations only describe what was shared, while the actual files live in the project they were registered from — if that project is closed and the registration holds no copy, metacheck cannot list or download its files, and other researchers cannot access them either. Consider making the source project openly available, or re-uploading its files directly into the registration.",
           "#### Registration's Source Project Is Closed\n\n2 OSF source projects are closed. The files metacheck lists below were not read from them — they were retrieved from the OSF registration's own copy, which is separate from and unaffected by the project's access setting. Nothing is currently lost, but this is still worth fixing: a closed source project means the files only survive for as long as the registration's copy does, and anyone who follows the project link itself (rather than the registration) will find it inaccessible.\n\n- **https://osf.io/parc1** is closed; its files were retrieved from the OSF registration https://osf.io/regc1.\n- **https://osf.io/parc5** is closed; its files were retrieved from the OSF registration https://osf.io/regc5.\n\nConsider making the source project openly available.",
@@ -326,6 +327,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -449,10 +451,124 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "provider",
+          "osf_node",
+          "storage_size",
+          "storage_n",
+          "repo_name",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -771,6 +887,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -983,6 +1100,15 @@
               "registration",
               "registration",
               "registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Open-Ended Registration",
+              "Open-Ended Registration",
+              "Open-Ended Registration",
+              "Open-Ended Registration"
             ]
           },
           {
@@ -1385,6 +1511,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

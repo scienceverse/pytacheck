@@ -10,11 +10,13 @@
       "author_id",
       "given",
       "family",
-      "affiliation",
+      "suffix",
+      "literal",
       "email",
       "corresponding",
       "orcid",
       "role",
+      "credit_roles",
       "paper_id"
     ],
     "v": [
@@ -96,51 +98,76 @@
       {
         "t": "chr",
         "v": [
-          "Center for Subjectivity Research Copenhagen University",
-          "Cognitive Neuroscience Research Unit Hammel Neurorehabilitation and Research Centre Aarhus University",
-          "Interacting Minds Centre Aarhus University",
-          "Program in Cognitive Science University of Vienna",
-          "Cognitive Neuroscience Research Unit Hammel Neurorehabilitation and Research Centre Aarhus University",
-          "Center of Functionally Integrative Neuroscience/MindLab Cognitive Neuroscience Research Unit Aarhus University 7 Centre for Cognitive Neuroscience",
-          "Department of Communication and Psychology Aalborg University Wellcome Trust Centre for Neuroimaging London England",
-          "The George Washington University",
-          "University of Edinburgh",
-          "University of Glasgow",
-          "School of Psychology Bangor University",
-          "Department of Psychiatry University of Oxford",
-          "Department of Psychology University of Warwick",
-          "Nuffield Department of Primary Healthcare Sciences University of Oxford",
-          "Oxford Centre for Human Brain Activity University of Oxford",
-          "Department of Psychiatry University of Oxford",
-          "Oxford Centre for Functional MRI of the Brain University of Oxford",
-          "",
-          "",
-          ""
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
         "t": "chr",
         "v": [
           "johnmichaelaarhus@gmail.com",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           "glmalcolm@gwu.edu",
-          "",
-          "",
+          null,
+          null,
           "r.rogers@bangor.ac.uk",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
@@ -171,26 +198,26 @@
       {
         "t": "chr",
         "v": [
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
@@ -198,103 +225,169 @@
         "names": null,
         "v": [
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -326,6 +419,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -495,7 +495,20 @@ def test_power_fallback_json_expand_details(
     # U108: every field is a column (NA when no reply gave it); metacheck's any_of()
     # skips missing fields, so the first analysis counted as complete. The "other"
     # columns follow the canonicalised ones (metacheck 0.4).
-    assert list(mo.table.columns)[8:] == [
+    # after the text table's own columns (with section_type since metacheck 0.5.2)
+    cols = list(mo.table.columns)
+    assert cols[:9] == [
+        "text",
+        "text_id",
+        "paragraph_id",
+        "section_id",
+        "page_number",
+        "formatted",
+        "paper_id",
+        "header",
+        "section_type",
+    ]
+    assert cols[9:] == [
         "answer",
         "text.power",
         "power_type",
@@ -728,7 +741,20 @@ def test_power_structured_only_some_keys(llm_on: None, mock_chat: MockChat) -> N
         )
     )
     mo = module_run(pc.test_paper([SIMPLE]), "power")
-    assert list(mo.table.columns)[8:] == [
+    # after the text table's own columns (with section_type since metacheck 0.5.2)
+    cols = list(mo.table.columns)
+    assert cols[:9] == [
+        "text",
+        "text_id",
+        "paragraph_id",
+        "section_id",
+        "page_number",
+        "formatted",
+        "paper_id",
+        "header",
+        "section_type",
+    ]
+    assert cols[9:] == [
         "power_type",
         "statistical_test",
         "sample_size",

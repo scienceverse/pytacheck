@@ -217,7 +217,9 @@ def _table_typed_cells(content: Any, caption: Any) -> list[list[dict[str, Any]]]
             if fam is None:
                 continue
             # A cell must look like an actual VALUE, not merely start with a digit.
-            if val is None or not grepl(r"^[<>]?\s*[-+]?[0-9.]", val):
+            # (the true minus sign and the en dash count as a sign: a cell that began
+            # with one was dropped here, although _norm_value() reads it)
+            if val is None or not grepl("^[<>]?\\s*[-+\u2212\u2013]?[0-9.]", val):
                 continue
             nv = _norm_value(val)
             if nv["num"] is None:
@@ -225,7 +227,7 @@ def _table_typed_cells(content: Any, caption: Any) -> list[list[dict[str, Any]]]
             # Reject "4. Neuroticism"-shaped cells: a numeric prefix followed
             # by a word.
             stripped = sub(r"^[<>]?\s*", "", val)
-            consumed = regextract(r"^[-+]?[0-9.,]+", stripped) or ""
+            consumed = regextract("^[-+\u2212\u2013]?[0-9.,]+", stripped) or ""
             remainder = stripped[len(consumed) :]
             if trimws(remainder) != "" and grepl("[a-zA-Z]{2,}", remainder):
                 continue

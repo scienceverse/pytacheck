@@ -9,13 +9,13 @@ import pandas as pd
 
 from metacheck._r.regex import grepl
 from metacheck.module import module
-from metacheck.papers.model import PaperList
 from metacheck.report import collapse_section, format_ref, scroll_table
 from metacheck.stats.core import (
     _paper_says_one_sided,
     _stat_bound_or_variance_fits,
     _stat_one_sided_fits,
 )
+from metacheck.stats.helpers import _zero_counts
 
 # R: format_ref(Nuijten2017) / format_ref(Nuijten2023), rendered by R's bibentry html style.
 _NUIJTEN_2017 = (
@@ -56,22 +56,6 @@ _LABELS = {
 }
 
 
-def _paper_ids(paper: Any) -> pd.DataFrame:
-    """``data.frame(paper_id = paper$paper_id)``: the paper IDs, one row each.
-
-    A paper list has no ``paper_id`` element, so metacheck builds a data frame
-    with no columns (U124; ``module_run()`` adds the IDs back); here it has the
-    IDs of the list's papers.
-    """
-    if isinstance(paper, PaperList):
-        ids = list(dict.fromkeys(p.paper_id for p in paper))
-        return pd.DataFrame({"paper_id": pd.Series(ids, dtype="string")})
-    pid = getattr(paper, "paper_id", None)
-    if pid is None:
-        return pd.DataFrame()
-    return pd.DataFrame({"paper_id": pd.Series([pid], dtype="string")})
-
-
 @module(
     title="StatCheck",
     description="Check consistency of p-values and test statistics",
@@ -105,7 +89,11 @@ def stat_check(paper: Any) -> dict[str, Any]:
     # handle no stats
     if len(stat_table) == 0:
         return {
-            "summary_table": _paper_ids(paper),
+            # every paper of a list (U124), with its counts as 0, as a paper without tests gets
+            # beside papers with tests (metacheck M-12); also the papers of a text table (U269)
+            "summary_table": _zero_counts(
+                paper, statcheck_found=0, statcheck_errors=0, statcheck_decision_errors=0
+            ),
             "table": pd.DataFrame(),
             "traffic_light": "na",
             "report": _NO_STATS,
@@ -154,7 +142,11 @@ def stat_check(paper: Any) -> dict[str, Any]:
     # no validated stats
     if len(table) == 0:
         return {
-            "summary_table": _paper_ids(paper),
+            # every paper of a list (U124), with its counts as 0, as a paper without tests gets
+            # beside papers with tests (metacheck M-12); also the papers of a text table (U269)
+            "summary_table": _zero_counts(
+                paper, statcheck_found=0, statcheck_errors=0, statcheck_decision_errors=0
+            ),
             "table": pd.DataFrame(),
             "traffic_light": "na",
             "report": _NO_VALIDATED_REPORT,

@@ -9,6 +9,7 @@
     "names": [
       "n",
       "link",
+      "title",
       "AP_title",
       "AP_authors",
       "AP_created",
@@ -27,7 +28,8 @@
       "AP_number",
       "AP_status",
       "AP_authors_count",
-      "AP_bundle"
+      "AP_bundle",
+      "error"
     ],
     "v": [
       {
@@ -46,6 +48,15 @@
           "https://aspredicted.org/blind.php?x=nq4xa3",
           null,
           "https://aspredicted.org/ve2qn.pdf"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "How infants encode unexpected events: a SSVEP study",
+          "Depre_ctrl_elicit [3x2] [N800 MT]",
+          null,
+          "How infants encode unexpected events: a SSVEP study"
         ]
       },
       {
@@ -218,9 +229,18 @@
           null,
           null
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,0 +1,414 @@
+# Parity cases of lane L11 (upstream sync to metacheck 0.5.2): publisher supplements
+# (R/publisher-supplements.R), the RO-Crate (R/rocrate.R, R/repo-file-metadata.R), the metadata
+# cache (R/metadata-cache.R) and compact archives of repositories (R/repo-archive.R).
+# Hand-written: marks go inline. Helpers: tests/rocrate/parity_helpers.R and .py.
+"area": "rocrate"
+"cases":
+- "id": "supplement_links.demo_xml"
+  "r": "supplement_links"
+  "py": "metacheck.archives.supplements.supplement_links"
+  "args":
+    "paper": {"$paper": "demo"}
+- "id": "supplement_links.jats"
+  "r": "supplement_links"
+  "py": "metacheck.archives.supplements.supplement_links"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"}
+- "id": "supplement_links.both"
+  "r": "supplement_links"
+  "py": "metacheck.archives.supplements.supplement_links"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"]}
+- "id": "supplement_files.jats.no_lookup"
+  "r": "supplement_files"
+  "py": "metacheck.archives.supplements.supplement_files"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"}
+    "lookup": false
+- "id": "supplement_files.wiley.no_lookup"
+  "r": "supplement_files"
+  "py": "metacheck.archives.supplements.supplement_files"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"}
+    "lookup": false
+- "id": "supplement_files.both.no_lookup"
+  "r": "supplement_files"
+  "py": "metacheck.archives.supplements.supplement_files"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"]}
+    "lookup": false
+- "id": "supplement_files.demo.no_lookup"
+  "r": "supplement_files"
+  "py": "metacheck.archives.supplements.supplement_files"
+  "args":
+    "paper": {"$paper": "demo"}
+    "lookup": false
+- "id": "figure_files.jats.no_lookup"
+  "r": "figure_files"
+  "py": "metacheck.archives.supplements.figure_files"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"}
+    "lookup": false
+- "id": "figure_files.several.no_lookup"
+  "r": "figure_files"
+  "py": "metacheck.archives.supplements.figure_files"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/formats/apa.xml", "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/elsevier_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"]}
+    "lookup": false
+- "id": "figure_files.demo.no_lookup"
+  "r": "figure_files"
+  "py": "metacheck.archives.supplements.figure_files"
+  "args":
+    "paper": {"$paper": "demo"}
+    "lookup": false
+- "id": "supplement_files.lookup"
+  "r": "supplement_files"
+  "py": "metacheck.archives.supplements.supplement_files"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"]}
+    "lookup": true
+  "mock_dir": "tests/rocrate/mocks_supp"
+- "id": "figure_files.lookup"
+  "r": "figure_files"
+  "py": "metacheck.archives.supplements.figure_files"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/formats/apa.xml", "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml", "upstream/metacheck/tests/testthat/fixtures/formats/elsevier_cases.xml"]}
+    "lookup": true
+  "mock_dir": "tests/rocrate/mocks_supp"
+- "id": ".supplement_page.sage"
+  "r": ".supplement_page"
+  "py": "metacheck.archives.supplements._supplement_page"
+  "args":
+    "doi": "10.1177/0956797620000000"
+    "file_name": "sj-pdf-1.pdf"
+- "id": ".supplement_page.wiley"
+  "r": ".supplement_page"
+  "py": "metacheck.archives.supplements._supplement_page"
+  "args":
+    "doi": "10.1111/tst.10101"
+    "file_name": {"$chr": ["dir/a b.pdf", "c&d.csv"]}
+- "id": ".supplement_page.other"
+  "r": ".supplement_page"
+  "py": "metacheck.archives.supplements._supplement_page"
+  "args":
+    "doi": "10.1371/journal.pone.0000001"
+    "file_name": {"$chr": ["a.csv", "b.csv"]}
+- "id": ".supplement_copies.testthat"
+  "r": ".supplement_copies"
+  "py": "metacheck.archives.supplements._supplement_copies"
+  "args":
+    "supp": {"$df": {"paper_id": ["a", "a", "a"], "repo_url": ["https://doi.org/10.1/x", "https://doi.org/10.1/x", "https://doi.org/10.1/x"], "file_name": ["Data.csv", "appendix.docx", "PMC1_supplementary_files.zip"], "file_size": [100, null, null]}}
+    "repo_files": {"$df": {"paper_id": ["a", "a", "a", "b"], "repo_url": ["https://osf.io/abcde", "https://osf.io/abcde", "https://osf.io/abcde", "https://osf.io/abcde"], "file_name": ["data.csv", "script.R", "s1.csv", "appendix.docx"], "file_size": [100, 5, 7, 9]}}
+    "listed": {"$df": {"paper_id": ["a"], "file_name": ["PMC1_supplementary_files.zip"], "holds": ["S1.csv; script.R"]}}
+- "id": ".supplement_copies.other_size"
+  "r": ".supplement_copies"
+  "py": "metacheck.archives.supplements._supplement_copies"
+  "args":
+    "supp": {"$df": {"paper_id": ["a", "a", "a"], "repo_url": ["https://doi.org/10.1/x", "https://doi.org/10.1/x", "https://doi.org/10.1/x"], "file_name": ["Data.csv", "appendix.docx", "PMC1_supplementary_files.zip"], "file_size": [100, null, null]}}
+    "repo_files": {"$df": {"paper_id": ["a", "a", "a", "b"], "repo_url": ["https://osf.io/abcde", "https://osf.io/abcde", "https://osf.io/abcde", "https://osf.io/abcde"], "file_name": ["data.csv", "script.R", "s1.csv", "appendix.docx"], "file_size": [99, 5, 7, 9]}}
+    "listed": {"$df": {"paper_id": ["a"], "file_name": ["PMC1_supplementary_files.zip"], "holds": ["S1.csv; other.csv"]}}
+- "id": ".supplement_copies.no_repo_files"
+  "r": ".supplement_copies"
+  "py": "metacheck.archives.supplements._supplement_copies"
+  "args":
+    "supp": {"$df": {"paper_id": ["a"], "file_name": ["Data.csv"], "file_size": [100]}}
+    "repo_files": {"$null": true}
+- "id": ".supplement_report.three"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_supp_report('three')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_supp_report('three')"}}
+- "id": ".supplement_report.one"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_supp_report('one')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_supp_report('one')"}}
+- "id": ".supplement_report.copies"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_supp_report('copies')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_supp_report('copies')"}}
+- "id": ".supplement_report.none"
+  "r": ".supplement_report"
+  "py": "metacheck.archives.supplements._supplement_report"
+  "args":
+    "supp": {"$null": true}
+- "id": "repo_file_metadata.demo.url"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\", url = \"https://example.org/repository\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo', url='https://example.org/repository')"}}
+- "id": "repo_file_metadata.demo"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo')"}}
+- "id": "repo_file_metadata.demo.paper"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\", paper = \"authors\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo', paper='authors')"}}
+- "id": "repo_file_metadata.demo.psychds"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\", psychds = TRUE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo', psychds=True)"}}
+- "id": "repo_file_metadata.demo.refs"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\", paper = \"refs\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo', paper='refs')"}}
+- "id": "repo_file_metadata.demo.refs_nodoi"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"demo\", paper = \"refs_nodoi\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('demo', paper='refs_nodoi')"}}
+- "id": "repo_file_metadata.spaces"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"rocrate/spaces\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('rocrate/spaces')"}}
+- "id": "repo_file_metadata.archive_members"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"rocrate/archive_members\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('rocrate/archive_members')"}}
+- "id": "repo_file_metadata.study"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"rocrate/study\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('rocrate/study')"}}
+- "id": "repo_file_metadata.survey"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"rocrate/survey\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('rocrate/survey')"}}
+- "id": "repo_file_metadata.sheets"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"rocrate/sheets\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('rocrate/sheets')"}}
+- "id": "repo_file_metadata.empty"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"empty\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('empty')"}}
+- "id": "repo_file_metadata.addresses"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"addresses\", listing = \"addresses\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('addresses', listing='addresses')"}}
+- "id": "repo_file_metadata.addresses.no_listing"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"addresses\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('addresses')"}}
+- "id": "repo_file_metadata.addresses.one_repo"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"addresses\", sub = \"osf\", listing = \"addresses_first\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('addresses', sub='osf', listing='addresses_first')"}}
+- "id": "repo_file_metadata.addresses.one_repo_url"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"addresses\", sub = \"osf\", url = \"https://researchbox.org/15\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('addresses', sub='osf', url='https://researchbox.org/15')"}}
+- "id": "repo_file_metadata.fair.basic"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/basic\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/basic')"}}
+- "id": "repo_file_metadata.fair.sheets"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/sheets\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/sheets')"}}
+- "id": "repo_file_metadata.fair.sheets_two"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/sheets_two\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/sheets_two')"}}
+- "id": "repo_file_metadata.fair.zipped"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/zipped\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/zipped')"}}
+- "id": "repo_file_metadata.fair.licensed"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/licensed\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/licensed')"}}
+- "id": "repo_file_metadata.fair.studies"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/studies\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/studies')"}}
+- "id": "repo_file_metadata.fair.latin1_column"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/latin1_column\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/latin1_column')"}}
+- "id": "repo_file_metadata.fair.dup_names"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/dup_names\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/dup_names')"}}
+- "id": "repo_file_metadata.fair.rds_tables"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/rds_tables\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/rds_tables')"}}
+- "id": "repo_file_metadata.fair.xlsx_single"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/xlsx_single\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/xlsx_single')"}}
+- "id": "repo_file_metadata.fair.code_only"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/code_only\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/code_only')"}}
+- "id": "repo_file_metadata.fair.text_bagit"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta(\"fair/text_bagit\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta('fair/text_bagit')"}}
+- "id": "repo_file_metadata.error.not_a_folder"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta_error('not_a_folder')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta_error('not_a_folder')"}}
+- "id": "repo_file_metadata.error.bad_paper"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_meta_error('bad_paper')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_meta_error('bad_paper')"}}
+- "id": ".repo_metadata_id.paths"
+  "r": ".repo_metadata_id"
+  "py": "metacheck.fair.rocrate._repo_metadata_id"
+  "args":
+    "path": {"$chr": ["data/a b.csv", "x\\\\y.csv", "caf\u00e9/#1.csv", "already%20encoded.csv", "plain.csv"]}
+- "id": ".repo_metadata_addresses.bare_repo"
+  "r": ".repo_metadata_addresses"
+  "py": "metacheck.fair.repo_file_metadata._repo_metadata_addresses"
+  "args":
+    "paths": {"$chr": ["osf.io_abcde/data/survey.csv", "other/file.csv", "top.csv"]}
+    "listing": {"$df": {"repo_url": ["osf.io/abcde"], "file_path": ["data/survey.csv"], "file_url": ["https://osf.io/download/f1/"]}}
+- "id": ".repo_metadata_addresses.no_listing"
+  "r": ".repo_metadata_addresses"
+  "py": "metacheck.fair.repo_file_metadata._repo_metadata_addresses"
+  "args":
+    "paths": {"$chr": ["a.csv", "b/c.csv"]}
+    "url": "https://example.org/r"
+- "id": "metadata_cache.three_modules"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_cache()}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_cache()"}}
+- "id": "metadata_cache.no_cache"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_cache(cache = FALSE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_cache(cache=False)"}}
+- "id": "metadata_cache.option_true"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_cache(cache = FALSE, option = TRUE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_cache(cache=False, option=True)"}}
+- "id": "metadata_cache.option_false"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_cache(option = FALSE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_cache(option=False)"}}
+- "id": "metadata_cache.data_check_only"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_cache(\"data_check\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_cache('data_check')"}}
+- "id": "metadata_cache_dir.default"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "basename(metadata_cache_dir())", "py": "__import__('os').path.basename(__import__('metacheck.archives.metadata_cache', fromlist=['x']).metadata_cache_dir())"}}
+- "id": "repo_archive_pack.archive_repo"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive()}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive()"}}
+- "id": "repo_archive_pack.xz_level9"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(level = 9)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive(level=9)"}}
+- "id": "repo_archive_pack.exact"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(rewrap = \"exact\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive(rewrap='exact')"}}
+- "id": "repo_archive_pack.blocks"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(block_size = 0.0001)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive(block_size=0.0001)"}}
+- "id": "repo_archive_pack.metadata"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(metadata = TRUE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive(metadata=True)"}}
+- "id": "repo_archive_pack.demo"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(\"demo\")}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive('demo')"}}
+- "id": "repo_cache_archive.two_repos"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_archive(cache = TRUE)}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_archive(cache=True)"}}
+# Pure helpers of R/repo-archive.R on a vector of paths of every kind (round 3): which files may be
+# archives, which are never stored, which are left out as media among the materials, which members
+# of a zip are unpacked (#771).
+- "id": ".archive_maybe_archive.kinds"
+  "r": ".archive_maybe_archive"
+  "py": "metacheck.archives.archive_pack._archive_maybe_archive"
+  "args":
+    "rel": {"$chr": ["data/survey.csv", "figures/plot.png", "stimuli/face.png", "materials/font.ttf", "materials/model.obj", "audio/song.mp3", "video/clip.mp4", "maps/elevation.tif", "scan.TIFF", "nested.zip", "bundle.tar.gz", "old.7z", "notes.rar", "README", "Makefile", ".archive_members/abc123", ".DS_Store", "__MACOSX/data/._survey.csv", "Thumbs.db", "renv/library/R-4.3/x86_64-pc-linux-gnu/dplyr/DESCRIPTION", "venv/lib/python3.11/site-packages/numpy/__init__.py", "node_modules/left-pad/index.js", "code/analysis.R", "code/plot.py", "docs/codebook.pdf", "data/results.xlsx", "data/spss.sav", "paper.docx", "stimuli/instructions.html", "Data/Archive.ZIP"]}
+- "id": ".archive_maybe_archive.empty"
+  "r": ".archive_maybe_archive"
+  "py": "metacheck.archives.archive_pack._archive_maybe_archive"
+  "args":
+    "rel": {"$chr": []}
+- "id": ".archive_not_stored.kinds"
+  "r": ".archive_not_stored"
+  "py": "metacheck.archives.archive_pack._archive_not_stored"
+  "args":
+    "rel": {"$chr": ["data/survey.csv", "figures/plot.png", "stimuli/face.png", "materials/font.ttf", "materials/model.obj", "audio/song.mp3", "video/clip.mp4", "maps/elevation.tif", "scan.TIFF", "nested.zip", "bundle.tar.gz", "old.7z", "notes.rar", "README", "Makefile", ".archive_members/abc123", ".DS_Store", "__MACOSX/data/._survey.csv", "Thumbs.db", "renv/library/R-4.3/x86_64-pc-linux-gnu/dplyr/DESCRIPTION", "venv/lib/python3.11/site-packages/numpy/__init__.py", "node_modules/left-pad/index.js", "code/analysis.R", "code/plot.py", "docs/codebook.pdf", "data/results.xlsx", "data/spss.sav", "paper.docx", "stimuli/instructions.html", "Data/Archive.ZIP"]}
+- "id": ".archive_left_out.kinds"
+  "r": ".archive_left_out"
+  "py": "metacheck.archives.archive_pack._archive_left_out"
+  "args":
+    "path": {"$chr": ["data/survey.csv", "figures/plot.png", "stimuli/face.png", "materials/font.ttf", "materials/model.obj", "audio/song.mp3", "video/clip.mp4", "maps/elevation.tif", "scan.TIFF", "nested.zip", "bundle.tar.gz", "old.7z", "notes.rar", "README", "Makefile", ".archive_members/abc123", ".DS_Store", "__MACOSX/data/._survey.csv", "Thumbs.db", "renv/library/R-4.3/x86_64-pc-linux-gnu/dplyr/DESCRIPTION", "venv/lib/python3.11/site-packages/numpy/__init__.py", "node_modules/left-pad/index.js", "code/analysis.R", "code/plot.py", "docs/codebook.pdf", "data/results.xlsx", "data/spss.sav", "paper.docx", "stimuli/instructions.html", "Data/Archive.ZIP"]}
+    "type": {"$chr": ["data", "materials", "materials", "materials", "materials", "materials", "materials", "data", "materials", "data", "data", "data", "data", "documentation", "code", "data", "other", "data", "other", "code", "code", "code", "code", "code", "documentation", "data", "data", "documentation", "materials", "data"]}
+  "py_args":
+    "type_": {"$chr": ["data", "materials", "materials", "materials", "materials", "materials", "materials", "data", "materials", "data", "data", "data", "data", "documentation", "code", "data", "other", "data", "other", "code", "code", "code", "code", "code", "documentation", "data", "data", "documentation", "materials", "data"]}
+  "py_drop": ["type"]
+- "id": ".archive_member_wanted.kinds"
+  "r": ".archive_member_wanted"
+  "py": "metacheck.archives.archive_pack._archive_member_wanted"
+  "args":
+    "path": {"$chr": ["data/survey.csv", "figures/plot.png", "stimuli/face.png", "materials/font.ttf", "materials/model.obj", "audio/song.mp3", "video/clip.mp4", "maps/elevation.tif", "scan.TIFF", "nested.zip", "bundle.tar.gz", "old.7z", "notes.rar", "README", "Makefile", ".archive_members/abc123", ".DS_Store", "__MACOSX/data/._survey.csv", "Thumbs.db", "renv/library/R-4.3/x86_64-pc-linux-gnu/dplyr/DESCRIPTION", "venv/lib/python3.11/site-packages/numpy/__init__.py", "node_modules/left-pad/index.js", "code/analysis.R", "code/plot.py", "docs/codebook.pdf", "data/results.xlsx", "data/spss.sav", "paper.docx", "stimuli/instructions.html", "Data/Archive.ZIP"]}
+- "id": ".archive_member_wanted.empty"
+  "r": ".archive_member_wanted"
+  "py": "metacheck.archives.archive_pack._archive_member_wanted"
+  "args":
+    "path": {"$chr": []}
+- "id": ".repo_standard_files.all_error"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_std_files('all_error')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_std_files('all_error')"}}
+- "id": ".repo_standard_files.one_read"
+  "r": "identity"
+  "py": "tests.rocrate.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/rocrate/parity_helpers.R'); rc_std_files('one_read')}", "py": "__import__('tests.rocrate.parity_helpers', fromlist=['x']).rc_std_files('one_read')"}}

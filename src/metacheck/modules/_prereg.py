@@ -869,6 +869,16 @@ def ap_schema(table_ap: pd.DataFrame) -> pd.DataFrame:
             values: list[Any] = ["AsPredicted"] * n
         elif name == "id":
             values = list(ap_id)
+        elif name == "title":
+            # aspredicted_info() gives `title` (and `AP_title`, the same value, for now); a
+            # result of before the column was called `title` has `AP_title` only
+            titles = [
+                [None if pd.isna(v) else v for v in table_ap[c].tolist()]
+                if c in table_ap.columns
+                else [None] * n
+                for c in ("title", "AP_title")
+            ]
+            values = [a if a is not None else b for a, b in zip(*titles, strict=True)]
         elif source in table_ap.columns:
             values = [None if pd.isna(v) else v for v in table_ap[source].tolist()]
         else:

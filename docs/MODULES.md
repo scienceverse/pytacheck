@@ -658,7 +658,7 @@ one:
     "psychology": {
       "description": "...",
       "extends": ["metacheck::default"],
-      "modules": ["ethics_check", "open_practices", "all_p_values", "causal_claims"]
+      "modules": ["ethics_check", "open_practices", "all_p_values", "peer_review"]
     }
   }
 }

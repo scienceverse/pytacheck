@@ -20,6 +20,7 @@ from typing import Any
 
 import pandas as pd
 
+from metacheck._json import loads as _json_loads
 from metacheck._r import grepl, gsub, sub
 from metacheck._r.base import as_character, plural
 from metacheck._values import is_missing
@@ -28,6 +29,7 @@ from metacheck.fair.metadata import (
     _FAIR_repo_collect,
     _FAIR_repo_dataset_description,
     _FAIR_repo_label,
+    _FAIR_repo_merge_description,
     _FAIR_repo_reused_by_group,
     _FAIR_repo_rocrate_json,
     _FAIR_repo_roots,
@@ -123,6 +125,7 @@ def FAIR_repo(
     paper: Any = None,
     overwrite: bool = False,
     execute: bool = False,
+    psychds: bool = True,
 ) -> dict[str, Any]:
     """Convert a research folder into a clean, FAIR copy (port of ``FAIR_repo()``).
 
@@ -166,7 +169,13 @@ def FAIR_repo(
     has, a link to a file of the folder (such as an image) is changed to that file's new place.
 
     Metadata is written next to the files: ``dataset_description.json`` in each study folder
-    with data (Psych-DS), ``ro-crate-metadata.json`` at the top (RO-Crate 1.3), ``README.md`` (a
+    with data (Psych-DS; unless *psychds* is ``False``; a ``dataset_description.json`` the
+    folder has is completed: everything its authors wrote is kept as they wrote it, and the
+    fields and variables they did not give are added, as ``CHANGES.md`` says),
+    ``ro-crate-metadata.json`` at the top (RO-Crate 1.3, the file
+    :func:`~metacheck.fair.repo_file_metadata.repo_file_metadata` also writes: every file with
+    its size, format, SHA-256 hash and kind, the number of rows of each data table and each
+    variable, the paper and the works it cites), ``README.md`` (a
     readable version of the RO-Crate) in the top folder and in each study folder unless the
     folder has its own, ``requirements.txt`` (the Python packages the code imports) unless the
     folder has its own, ``logs/`` (the list of files and the results of the checks, without the
@@ -187,6 +196,11 @@ def FAIR_repo(
     execute
         Whether to run the R and Python scripts, as ``reproducibility_check(execute=True)``
         does: in a copy, with each script in its own process. Default ``False``: no code is run.
+    psychds
+        Whether to write a Psych-DS ``dataset_description.json`` in each study folder with data
+        (default ``True``, as the copy has the Psych-DS layout). It describes the variables
+        with the names Psych-DS uses; ``ro-crate-metadata.json`` describes the same variables
+        with the names of DDI-Lifecycle.
 
     Returns
     -------
@@ -296,7 +310,7 @@ def FAIR_repo(
         )
         copied["readme_links"] = _FAIR_repo_fix_readme_links(plan, structure_df, output_dir)
         meta = _FAIR_repo_write_metadata(
-            paper, pid, ops, plan, structure_df, copied, output_dir, folder=work
+            paper, pid, ops, plan, structure_df, copied, output_dir, folder=work, psychds=psychds
         )
         if not empty_plan:
             _FAIR_repo_messages(plan, copied)
@@ -551,6 +565,7 @@ def _FAIR_repo_write_metadata(
     copied: dict[str, Any],
     output_dir: str,
     folder: str | None = None,
+    psychds: bool = True,
 ) -> dict[str, Any]:
     """Write the metadata files (see :mod:`metacheck.fair.metadata`) and return their paths.
 
@@ -571,6 +586,8 @@ def _FAIR_repo_write_metadata(
         if _has(structure_df, "source_file")
         else _vals(structure_df, "file_name")
     )
+    # kept in the plan for the README's variable tables, which look the variables up by this name
+    plan = plan.assign(source_file=list(sf))
     same_as = _vals(plan, "same_as")
     plan_written = _vals(plan, "written")
     new_path: dict[str, str] = {}
@@ -593,18 +610,29 @@ def _FAIR_repo_write_metadata(
                 new_path[key] = csv_path
 
     # dataset_description.json for each study with a data/ folder (a Psych-DS dataset has data;
-    # a folder of code only is not one); a repository's own dataset_description.json is kept.
+    # a folder of code only is not one). A repository's own dataset_description.json is
+    # completed: what the authors wrote is kept, and what metacheck found that they did not
+    # write is added (see _FAIR_repo_merge_description()); one that cannot be read as a JSON
+    # object is kept as it is.
     descriptions: list[str] = []
+    completed: list[str] = []
     sheet_files = _vals(plan, "sheet_files") if _has(plan, "sheet_files") else []
-    for root in roots:
+    for root in roots if psychds is True else []:
         prefix = f"{root['dir']}/" if root["dir"] else ""
         # with every sheet's CSV: the first sheet can be a README in documentation/
         all_written = written + [p for lst in sheet_files if lst for p in lst]
         if not any(w.startswith(prefix + "data/") for w in all_written):
             continue
         dest = os.path.join(output_dir, root["dir"], "dataset_description.json")
+        own = None
         if os.path.exists(dest):
-            continue
+            try:
+                with open(dest, encoding="utf-8") as fh:
+                    own = _json_loads(fh.read())
+            except (OSError, ValueError, UnicodeDecodeError):
+                own = None
+            if not isinstance(own, dict):
+                continue
         grp = root["grp"]
         if grp is None or not isinstance(columns_df, pd.DataFrame):
             cols = columns_df
@@ -626,8 +654,12 @@ def _FAIR_repo_write_metadata(
             variables,
             [] if grp is None else reused.get(grp, []),
         )
+        if own is not None:
+            desc = _FAIR_repo_merge_description(own, desc)
+            completed.append(f"{prefix}dataset_description.json")
         _FAIR_repo_write_json(desc, dest)
         descriptions.append(dest)
+    copied["completed_descriptions"] = completed
 
     # The paper's full text is not copied into the folder for now (R keeps the call commented
     # out too).
@@ -641,6 +673,8 @@ def _FAIR_repo_write_metadata(
 
     def rel(p: str) -> str:
         return _slash(os.path.relpath(os.path.realpath(p), top))
+
+    from metacheck.fair.rocrate import _repo_metadata_variables, _rocrate_rows
 
     rocrate = _FAIR_repo_rocrate_json(
         info,
@@ -656,6 +690,10 @@ def _FAIR_repo_write_metadata(
                 *readme_changes,
             ]
         ],
+        # every variable and the number of rows of each data table, by its path in the copy,
+        # with the names of DDI-Lifecycle, as repo_file_metadata() writes them
+        variables=_repo_metadata_variables(columns_df, labels_df, new_path or {}),
+        rows=_rocrate_rows(columns_df, new_path or {}),
     )
     return {
         "descriptions": descriptions,

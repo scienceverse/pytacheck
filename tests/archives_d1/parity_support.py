@@ -59,10 +59,15 @@ def write_files(folder: str, files: dict[str, str]) -> str:
 
 
 def _namespace() -> types.SimpleNamespace:
-    from metacheck.archives import dataverse, dryad, figshare
+    from metacheck.archives import dataverse, download, dryad, figshare
 
     return types.SimpleNamespace(
-        dryad=dryad, figshare=figshare, dataverse=dataverse, tmp=tmp, write_files=write_files
+        dryad=dryad,
+        figshare=figshare,
+        dataverse=dataverse,
+        download=download,
+        tmp=tmp,
+        write_files=write_files,
     )
 
 

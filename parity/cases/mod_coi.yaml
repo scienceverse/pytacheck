@@ -1,4 +1,4 @@
-# Parity cases for the coi_check and coi_check_oi modules (inst/modules/coi_check*.R).
+# Parity cases for the coi_check module (inst/modules/coi_check.R); the coi_check_oi.* cases run coi_check(overinclusive = TRUE), which replaced the coi_check_oi module in metacheck 0.5.
 "area": "mod_coi"
 "cases":
 - "id": "coi_check.demo"
@@ -87,13 +87,15 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.demo"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$paper": "demo"
 - "id": "coi_check_oi.psychsci"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$read":
       - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
@@ -101,8 +103,9 @@
       - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json"
       - "upstream/metacheck/inst/demos/to_err_is_human.json"
 - "id": "coi_check_oi.problems"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$read":
       - "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
@@ -110,8 +113,9 @@
       - "upstream/metacheck/tests/testthat/fixtures/problems/203020.json"
       - "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml"
 - "id": "coi_check_oi.no_coi"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -122,8 +126,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.has_coi"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -134,8 +139,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.paperlist"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "paperlist(test_paper(c(\"The researchers state no conflict of interest.\")), test_paper(c(\"\
@@ -148,8 +154,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.empty"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": []
@@ -159,8 +166,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.single_sentence_none"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -920,8 +928,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.financial_excluded"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -933,8 +942,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.interest_words"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -948,8 +958,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.merged_section"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -963,8 +974,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.fuzz_paperlist"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "paperlist(test_paper(c(\"Disclosure statement: None.\", \"Ethics approval was obtained.\"\
@@ -1249,3 +1261,144 @@
   "module": "coi_check"
   "args":
     "paper": {"$read": ["tests/mod_coi/fixtures/coi_refs_only.json"]}
+# metacheck 0.5: the declared statement (info$coi_statement, coi_source) and the notice rule (.paper_notice())
+- "id": "coi_check.declared_only"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"We ran a study.\"); p$info$coi_statement <- \"None.\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"We ran a study.\", coi_statement=\"None.\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.declared_and_text"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"The authors declare no conflict of interest.\"); p$info$coi_statement <- \"The authors declare no conflict of interest.\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"The authors declare no conflict of interest.\", coi_statement=\"The authors declare no conflict of interest.\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.notice_none"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"In the original article, Table 1 was wrong.\"); p$info$article_type <- \"correction\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"In the original article, Table 1 was wrong.\", article_type=\"correction\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.notice_with_statement"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"The authors declare no conflict of interest.\"); p$info$article_type <- \"retraction\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"The authors declare no conflict of interest.\", article_type=\"retraction\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.notice_list_all"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "paperlist({p <- test_paper(\"Table 1 was wrong.\"); p$paper_id <- \"n1\"; p$info$article_type <- \"correction\"; p}, {p <- test_paper(\"Table 2 was wrong.\"); p$paper_id <- \"n2\"; p$info$article_type <- \"correction\"; p})"
+        "py": "pc.PaperList([__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 1 was wrong.\", paper_id=\"n1\", article_type=\"correction\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 2 was wrong.\", paper_id=\"n2\", article_type=\"correction\")])"
+- "id": "coi_check.notice_list_mixed"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "paperlist({p <- test_paper(\"Table 1 was wrong.\"); p$paper_id <- \"n1\"; p$info$article_type <- \"correction\"; p}, {p <- test_paper(\"We ran a study.\"); p$paper_id <- \"a1\"; p})"
+        "py": "pc.PaperList([__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 1 was wrong.\", paper_id=\"n1\", article_type=\"correction\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"We ran a study.\", paper_id=\"a1\")])"
+- "id": "coi_check.overinclusive.declared_only"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"We ran a study.\"); p$info$coi_statement <- \"None.\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"We ran a study.\", coi_statement=\"None.\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.overinclusive.declared_and_text"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"The authors declare no conflict of interest.\"); p$info$coi_statement <- \"The authors declare no conflict of interest.\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"The authors declare no conflict of interest.\", coi_statement=\"The authors declare no conflict of interest.\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.overinclusive.notice_none"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"In the original article, Table 1 was wrong.\"); p$info$article_type <- \"correction\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"In the original article, Table 1 was wrong.\", article_type=\"correction\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.overinclusive.notice_with_statement"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(\"The authors declare no conflict of interest.\"); p$info$article_type <- \"retraction\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"The authors declare no conflict of interest.\", article_type=\"retraction\")"
+  "compare":
+    "ignore":
+    - "paper_id"
+    - "table.paper_id"
+    - "summary_table.paper_id"
+- "id": "coi_check.overinclusive.notice_list_all"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "paperlist({p <- test_paper(\"Table 1 was wrong.\"); p$paper_id <- \"n1\"; p$info$article_type <- \"correction\"; p}, {p <- test_paper(\"Table 2 was wrong.\"); p$paper_id <- \"n2\"; p$info$article_type <- \"correction\"; p})"
+        "py": "pc.PaperList([__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 1 was wrong.\", paper_id=\"n1\", article_type=\"correction\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 2 was wrong.\", paper_id=\"n2\", article_type=\"correction\")])"
+- "id": "coi_check.overinclusive.notice_list_mixed"
+  "module": "coi_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$expr":
+        "r": "paperlist({p <- test_paper(\"Table 1 was wrong.\"); p$paper_id <- \"n1\"; p$info$article_type <- \"correction\"; p}, {p <- test_paper(\"We ran a study.\"); p$paper_id <- \"a1\"; p})"
+        "py": "pc.PaperList([__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"Table 1 was wrong.\", paper_id=\"n1\", article_type=\"correction\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(\"We ran a study.\", paper_id=\"a1\")])"
+- "id": "coi_check.jats_cases"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"
+- "id": "coi_check.europepmc_cases"
+  "module": "coi_check"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"

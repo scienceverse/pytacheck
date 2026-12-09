@@ -1,0 +1,6 @@
+{
+"paper.empty": {"r": "6301b57179e70b3a", "py": "e8ecfabb385c3e27", "diff": ["extraction.producer.name[]"]},
+"read.bibr10.na_section_floats": {"r": "dbedfbefa2273482", "py": "f0753ba9d896122a", "diff": ["figure.caption[]", "figure.text_id[]", "table.caption[]", "table.text_id[]"]},
+"test_paper.default": {"r": "6325b0918d0f5399", "py": "c4aa07318e57e849", "diff": ["extraction.producer.name[]"]},
+"test_paper.urls": {"r": "c19f57cb9f11740c", "py": "4884b6168f22c73c", "diff": ["extraction.producer.name[]"]}
+}

@@ -1023,6 +1023,11 @@ def _minty_convert(values: list[str], guess_max: int) -> pd.Series:
 # -----------------------------------------------------------------------------
 
 
+#: R: .header_scan_rows -- the rows read without a header, in which a mis-placed header
+#: (a title, two header rows, rows of labels) is looked for
+HEADER_SCAN_ROWS = 10
+
+
 def read_sheet_head(
     path: str,
     ext: str,
@@ -1056,7 +1061,7 @@ def read_sheet_head(
                         path,
                         sheet=sheet if sheet is not None else 1,
                         col_names=False,
-                        n_max=6,
+                        n_max=HEADER_SCAN_ROWS,
                         col_types="text",
                         name_repair="minimal",
                     )
@@ -1064,7 +1069,7 @@ def read_sheet_head(
                     raw = read_ods(
                         path,
                         col_names=False,
-                        n_max=6,
+                        n_max=HEADER_SCAN_ROWS,
                         col_types=math.nan,
                         name_repair="minimal",
                         sheet=sheet,
@@ -1074,6 +1079,35 @@ def read_sheet_head(
         if raw is not None and len(raw) >= 2:
             prom = promote(df, raw)
             k = int(prom.get("promoted", 0) or 0)
+            below = int(prom.get("below", 0) or 0)
+            if k > 0 and (prom.get("composed") is True or below > 0):
+                # Names put together from two rows (a group label before a repeated name), or
+                # rows of labels between the header and the data: read from the first row of
+                # data, without a header, and give the columns those names. When the reader
+                # returns another number of columns, the table repaired in memory is used.
+                skip = k + 1 + below
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore")
+                        if excel:
+                            reread = read_excel(
+                                path,
+                                sheet=sheet if sheet is not None else 1,
+                                skip=skip,
+                                col_names=False,
+                                n_max=nmax,
+                            )
+                        else:
+                            reread = read_ods(
+                                path, skip=skip, col_names=False, n_max=nmax, sheet=sheet
+                            )
+                except Exception:
+                    reread = None
+                pdf: pd.DataFrame = prom["df"]
+                if reread is None or reread.shape[1] != pdf.shape[1]:
+                    return pdf
+                reread.columns = pdf.columns
+                return reread
             if k > 0:
                 nmax2 = nmax + k if math.isfinite(nmax) else math.inf
                 try:
@@ -1318,15 +1352,15 @@ def read_rds_head(path: str, n_rows: float) -> pd.DataFrame | None:
 
 
 def read_rdata_first_df(path: str | os.PathLike[str], n_rows: float) -> pd.DataFrame | None:
-    """The first data frame ``as.list()`` lists after ``load()``, head of *n_rows*.
+    """The largest data frame of an ``.RData`` workspace (most cells), head of *n_rows*.
 
-    Column attributes are kept as stored, whatever *n_rows* is (in R the
-    child process calls ``head()`` only for a finite *n_rows*, without vctrs,
-    so labels survive only a full read).
+    (The name is kept from when the first data frame was read.) Column attributes are
+    kept as stored, whatever *n_rows* is (in R the child process calls ``head()`` only
+    for a finite *n_rows*, without vctrs, so labels survive only a full read).
     """
-    from metacheck.datacheck._files_rdata import r_frame_to_pandas, workspace_first_data_frame
+    from metacheck.datacheck._files_rdata import r_frame_to_pandas, workspace_largest_data_frame
 
-    obj = workspace_first_data_frame(Path(path))
+    obj = workspace_largest_data_frame(Path(path))
     if obj is None:
         return None
     return r_frame_to_pandas(obj, n_rows, subset=False, plain=True)

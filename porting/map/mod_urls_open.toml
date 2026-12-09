@@ -6,3 +6,14 @@
 [functions]
 "module:all_urls" = "metacheck.modules.all_urls:all_urls"
 "module:open_practices" = "metacheck.modules.open_practices:open_practices"
+# open_practices helpers (metacheck 0.5.2)
+".open_practices_without_own_links" = "metacheck.modules.open_practices:_without_own_links"
+".open_practices_supplement_data" = "metacheck.modules.open_practices:_supplement_data"
+".open_practices_on_request" = "metacheck.modules.open_practices:_on_request"
+".open_practices_sentence_kind" = "metacheck.modules.open_practices:_sentence_kind"
+".open_practices_data_statement" = "metacheck.modules.open_practices:_data_statement"
+".open_practices_repo_sentences" = "metacheck.modules.open_practices:_repo_sentences"
+".open_practices_badges" = "metacheck.modules.open_practices:_badges"
+".open_practices_indicators" = "metacheck.modules.open_practices:_indicators"
+".article_license" = "metacheck.modules.open_practices:_article_license"
+".contributions_declared" = "metacheck.modules.open_practices:_contributions_declared"

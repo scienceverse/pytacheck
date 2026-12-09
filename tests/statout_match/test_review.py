@@ -197,10 +197,13 @@ def test_table_caption_column_is_used() -> None:
     p.table = p.table.assign(caption=["Correlations between the scales"])
     comps = [c for t in _table_tests(p) for c in t["components"]]
     assert [(c["family"], c["value"]) for c in comps] == [("r", 0.45)]
-    # a missing or empty caption falls back to the text rows
+    # a missing or empty caption falls back to the text rows, except in a paper of
+    # schema 12.x, which has the caption of each table (test_paper() makes one)
     p.table = p.table.assign(caption=[""])
     assert _table_tests(p) == []
     p.text = p.text.assign(text=["Results are in Table 1.", "Table 1. Correlations"])
+    assert _table_tests(p) == []
+    p.info = p.info.assign(schema_version=["11.0"])
     comps = [c for t in _table_tests(p) for c in t["components"]]
     assert [c["family"] for c in comps] == ["r"]
 

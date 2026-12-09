@@ -17,7 +17,8 @@ import httpx
 import pytest
 import respx
 
-from metacheck.archives.reshare import _reshare_zip_members, reshare_file_download
+from metacheck.archives.download import _archive_zip_members
+from metacheck.archives.reshare import reshare_file_download
 from tests.archives_gz.zipserve import MEMBERS, ZipServer, fresh_peek_cache, make_zip
 
 RECORD = "https://reshare.ukdataservice.ac.uk/id/eprint/5"
@@ -64,7 +65,7 @@ def _serve(server: ZipServer) -> respx.MockRouter:
 
 def test_reshare_zip_members(tmp_path: Path) -> None:
     with _serve(ZipServer(DATA)):
-        out = _reshare_zip_members(FILE, str(tmp_path), keep_types="documentation")
+        out = _archive_zip_members(FILE, str(tmp_path), keep_types="documentation")
     assert out is not None
     assert out["name"].tolist() == ["bundle/docs/README.txt"]
     assert (tmp_path / "bundle" / "docs" / "README.txt").read_bytes() == MEMBERS[

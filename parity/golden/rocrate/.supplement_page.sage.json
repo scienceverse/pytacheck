@@ -1,0 +1,14 @@
+{
+  "id": ".supplement_page.sage",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "https://journals.sagepub.com/doi/suppl/10.1177/0956797620000000/suppl_file/sj-pdf-1.pdf"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

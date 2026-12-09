@@ -11,7 +11,13 @@
 # * the file the checks' results are saved in: metacheck writes an R data file
 #   (logs/<folder>.rds), pytacheck a JSON file (logs/<folder>.json, D138). Both are written
 #   "<folder>.<results>" wherever the name occurs (the file list, the RO-Crate, the README's
-#   tree), and the RO-Crate's encodingFormat of that one file is "<results>".
+#   tree), and the RO-Crate's encodingFormat of that one file is "<results>";
+# * in the RO-Crate, the contentSize and sha256 of the three files of logs/ metacheck writes
+#   itself: the results file (above, D138), log.md (which says what format that file has) and
+#   <folder>.files.json (which holds the time it was written and the version of R or Python
+#   that made it); of README.md, whose tree names the results file; and the sha256 of
+#   CHANGES.md and dataset_description.json, which hold today's date, so that their hashes
+#   do not depend on the day the goldens were made.
 # Nothing else is changed.
 
 ff_root <- function() {
@@ -85,12 +91,18 @@ ff_mask_results <- function(crate, pid) {
   g <- crate[["@graph"]]
   if (is.null(g)) return(crate)
   id <- paste0("logs/", pid, ".<results>")
+  logs <- c(id, "logs/log.md", paste0("logs/", pid, ".files.json"))
   for (i in seq_along(g)) {
     e <- g[[i]]
     if (identical(e[["@id"]], id) && !is.null(e[["encodingFormat"]])) {
       e[["encodingFormat"]] <- "<results>"
-      g[[i]] <- e
     }
+    eid <- if (is.character(e[["@id"]]) && length(e[["@id"]]) == 1) e[["@id"]] else ""
+    name <- basename(eid)
+    mask <- if (eid %in% logs || name == "README.md") c("contentSize", "sha256")
+            else if (name %in% c("CHANGES.md", "dataset_description.json")) "sha256"
+    for (f in mask) if (!is.null(e[[f]])) e[[f]] <- "<masked>"
+    g[[i]] <- e
   }
   crate[["@graph"]] <- g
   crate
@@ -171,7 +183,7 @@ ff_summary <- function(res, out, pid, subs) {
 # drop: paths (in the copy) to delete first; existing: make the output folder first, holding a
 # file mine.txt.
 ff_run <- function(fixture, paper = NULL, overwrite = FALSE, execute = FALSE,
-                   drop = character(0), existing = FALSE) {
+                   drop = character(0), existing = FALSE, psychds = TRUE) {
   old <- options(metacheck.llm.use = FALSE)
   base <- ff_tmp()
   on.exit({
@@ -186,7 +198,8 @@ ff_run <- function(fixture, paper = NULL, overwrite = FALSE, execute = FALSE,
     writeLines("keep", file.path(out, "mine.txt"))
   }
   res <- suppressMessages(suppressWarnings(
-    FAIR_repo(work, output_dir = out, paper = paper, overwrite = overwrite, execute = execute)))
+    FAIR_repo(work, output_dir = out, paper = paper, overwrite = overwrite, execute = execute,
+              psychds = psychds)))
   ff_summary(res, out, basename(work), ff_subs(base, basename(work)))
 }
 

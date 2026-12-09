@@ -61,6 +61,13 @@ __all__ = [
 ]
 
 
+# Session cache of what the OSF says a linked id is (_osf_lookup()), and of the field labels of a
+# registration template (osf_schema_labels() in prereg_check, which may keep them here), which do
+# not change. Cleared by osf_cache_clear().
+_OSF_LOOKUP_CACHE: dict[str, dict[str, Any]] = {}
+OSF_SCHEMA_CACHE: dict[str, Any] = {}
+
+
 class OsfResult(list):  # type: ignore[type-arg]
     """A list of OSF API records, carrying the attributes R attaches.
 
@@ -72,6 +79,9 @@ class OsfResult(list):  # type: ignore[type-arg]
 
     osf_error: str | None = None
     osf_incomplete: dict[str, float] | None = None
+    # the HTTP status of a refused request, for a caller that reads a 400 as an answer
+    # (_osf_lookup())
+    osf_status: int | None = None
 
 
 def _eq(value: Any, target: Any) -> bool:
@@ -149,7 +159,18 @@ def osf_api_check(osf_api: str | None = None, on_error: str = "stop") -> str:
 
 # A view-only key after it ("osf.io/kpngh/?view_only=1e70...") is part of the link: without it the
 # OSF answers "private" for a private project or registration that the key opens (#648)
-_OSF_BARE_REGEX = r"(?:https?://)?osf\.io/[A-Za-z0-9]+/?(?:\?view_only=[A-Za-z0-9]+)?"
+# A preprint's address names its server first ("osf.io/preprints/psyarxiv/vxbd3", with a version
+# "_v2"): read in full, not cut to "osf.io/preprints" (#747).
+_OSF_BARE_REGEX = (
+    r"(?:https?://)?osf\.io/(?:preprints/[A-Za-z]+/)?[A-Za-z0-9]+(?:_v[0-9]+)?/?"
+    r"(?:\?view_only=[A-Za-z0-9]+)?"
+)
+# a page of the OSF's own, named without an id ("osf.io/preprints", "osf.io/registries"), is no
+# project (#747)
+_OSF_PAGES = (
+    r"^(preprints|registries|institutions|meetings|search|dashboard|support|collections"
+    r"|myprojects|login|register)$"
+)
 
 
 def osf_links(paper: Any) -> pd.DataFrame:
@@ -178,6 +199,10 @@ def osf_links(paper: Any) -> pd.DataFrame:
     # R: select(href = text, any_of(...)); an empty search result has no `text`
     keep = [c for c in ("text", "text_id", "paper_id") if c in other.columns]
     other_osf = other.loc[:, keep].rename(columns={"text": "href"})
+    if "href" in other_osf.columns and len(other_osf):
+        page = sub(r"^(?:https?://)?osf\.io/([^/?]+)/?$", r"\1", other_osf["href"], perl=True)
+        page_only = grepl(_OSF_PAGES, page, ignore_case=True)
+        other_osf = other_osf.loc[[not p for p in page_only]]
 
     out = bind_rows([found_href, other_osf])
     out["href"] = pd.Series(sub("/+$", "", out["href"]), index=out.index, dtype="string")
@@ -320,6 +345,12 @@ def _osf_cache_key(osf_url: Any, recursive: Any, id_col: int | str = 1) -> str:
     values: Any
     if isinstance(osf_url, pd.DataFrame):
         values = osf_url.to_dict("split")
+        # the column by its name, so id_col = 2 and id_col = "second" ask the same question
+        # (metacheck 0.5: colnames(osf_url[id_col]) in the key)
+        from metacheck.archives.psycharchives import _column
+
+        with contextlib.suppress(Exception):
+            id_col = _column(osf_url, id_col)
     elif isinstance(osf_url, str) or osf_url is None:
         values = osf_url
     else:
@@ -369,7 +400,8 @@ def _public_listing(data: pd.DataFrame, osf_url: Any) -> bool:
 def osf_cache_clear() -> int:
     """Port of R/archive-osf.R::osf_cache_clear(): empty the session cache of OSF listings.
 
-    Also forgets the file-server address of each file the listings named.
+    Also forgets the file-server address of each file the listings named, what the OSF said each
+    linked id is (:func:`_osf_lookup`) and the field labels of registration templates.
 
     Returns the number of cached listings removed.
     """
@@ -380,6 +412,8 @@ def osf_cache_clear() -> int:
         _LISTING_CACHE.clear()
         _LISTING_TIMES.clear()
     _OSF_FILE_SERVER_MEMO.clear()
+    _OSF_LOOKUP_CACHE.clear()
+    OSF_SCHEMA_CACHE.clear()
     return n
 
 
@@ -468,6 +502,7 @@ def osf_info(
     """
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.info_cache import (
+        _info_error_col,
         _repo_info_cache_get,
         _repo_info_cache_path,
         _repo_info_cache_put,
@@ -518,6 +553,8 @@ def osf_info(
                     with _LISTING_LOCK:
                         _LISTING_CACHE[cache_key] = data.copy()
                         _LISTING_TIMES[cache_key] = time.monotonic() - (time.time() - created)
+                    # a listing stored before `error` was always a column
+                    data = cast(pd.DataFrame, _info_error_col(data))
                     _tick(pb, "OSF listing (cached)")
                     return data
 
@@ -603,6 +640,10 @@ def _osf_info_listing(
     info = left_join(_osf_info(valid_ids, pb=pb, cache=cache), ids, by="osf_id")
     if "project" not in info.columns:
         info["project"] = pd.Series([None] * len(info), dtype="string")
+    # `error` is always a column: NA for a link that was read
+    from metacheck.archives.info_cache import _info_error_col
+
+    info = _info_error_col(info)
 
     data = left_join(table, info, by={id_col_name: "osf_url"}, suffix=("", ".osf"))
 
@@ -943,8 +984,7 @@ def osf_type(guid: Any) -> Any:
     if not isinstance(guid, str) and guid is not None and isinstance(guid, Sequence | pd.Series):
         values = list(guid)
         if not values:
-            # R: `if (is.na(osf_check_id(character(0))))`
-            raise ValueError("argument is of length zero")
+            return []
         if len(values) == 1:
             return [osf_type(values[0])]
         from metacheck.utils import pb
@@ -1094,6 +1134,9 @@ def osf_get_all_pages(url: str, page_end: float = math.inf) -> Any:
             total1 = _num(_get_path(content, "links", "meta", "total"))
             if total1 is None:
                 total1 = _num(_get_path(content, "meta", "total"))
+            # the total counts the whole listing, also the pages before this one
+            if total1 is not None:
+                total1 -= _osf_items_before(url, content)
             if total1 is not None and math.isfinite(total1) and len(out) < total1:
                 logger("osf_get_all_pages", {"url": url, "expected": total1, "got": len(out)})
                 warnings.warn(
@@ -1169,7 +1212,9 @@ def osf_get_all_pages(url: str, page_end: float = math.inf) -> Any:
                 out.append(page_data)
 
     got = len(out)
-    expected = min(total, per_page * page_end)
+    # the pages before the first one asked for are not part of what was asked (the next page
+    # follows the current one: current_page = next_page_num - 1)
+    expected = min(total, per_page * page_end) - per_page * (next_page_num - 2)
     if math.isfinite(expected) and got < expected:
         logger("osf_get_all_pages", {"url": url, "expected": expected, "got": got})
         warnings.warn(
@@ -1181,6 +1226,22 @@ def osf_get_all_pages(url: str, page_end: float = math.inf) -> Any:
         )
         out.osf_incomplete = {"expected": expected, "got": float(got)}
     return _checked_pages(out)
+
+
+def _osf_items_before(url: str, content: Any) -> float:
+    """Port of R/archive-osf.R::.osf_items_before() (metacheck 0.5).
+
+    The number of items on the pages before the one *url* asks for (0 for page 1, or when the
+    page or the page size is not known). The OSF's total counts the whole listing, so a listing
+    that starts at a later page (``osf_preprint_list(page_start = 2)``) holds this many fewer.
+    """
+    found = regextract(r"(?<=[?&]page=)\d+", url, perl=True)
+    per_page = _num(_get_path(content, "links", "meta", "per_page"))
+    if per_page is None:
+        per_page = _num(_get_path(content, "meta", "per_page"))
+    if found is None or is_missing(found) or per_page is None:
+        return 0.0
+    return (float(found) - 1) * per_page
 
 
 def _osf_get_one_page(url: str) -> Any:
@@ -1211,10 +1272,130 @@ def _osf_get_one_page(url: str) -> Any:
                 from metacheck.archives.api_keys import key_limit_reached
 
                 key_limit_reached("osf")
-            return _osf_error_result(err)
+            out = _osf_error_result(err)
+            # the status itself, for a caller that reads a 400 as an answer (_osf_lookup())
+            out.osf_status = int(resp.status_code)
+            return out
         return _resp_body_json(resp)
     except Exception:
         return _osf_error_result("request_failed")
+
+
+def _osf_record_simplify(record: Any) -> Any:
+    """Port of R/archive-osf.R::.osf_record_simplify() (metacheck 0.5, #749).
+
+    One OSF record taken from a larger answer (a registration listed with its project) in the
+    form a request for that record alone returns: without the records embedded in it. (R also
+    writes it out and reads it again simplified; parsed JSON is already that form here.)
+    """
+    if not isinstance(record, dict):
+        return record
+    return {k: v for k, v in record.items() if k != "embeds"}
+
+
+def _osf_lookup(guid: Any) -> dict[str, Any]:
+    """Port of R/archive-osf.R::.osf_lookup() (metacheck 0.5, #749): what a linked OSF id is,
+    with its registrations, in one request.
+
+    ``guids/<id>/?embed=registrations`` answers with the record the id stands for and, for a
+    project, the registrations made from it with their full records: a registration needs one
+    request (not one for its type and one for its record), and a project's registrations cost
+    no further request. A project with more registrations than the answer embeds is asked once
+    more for the list. Answers are kept for the session (:func:`osf_cache_clear`, option
+    ``metacheck.osf.cache``); an answer the OSF did not give is not kept.
+
+    Returns ``{"type", "info", "registrations"}``: *type* as :func:`osf_type` gives it
+    ("registrations", "nodes", "files", ..., "inaccessible", "unreachable", or ``None`` for no
+    valid id); *info* the record of a registration; *registrations* the records of the
+    registrations made from a project.
+    """
+    from metacheck import http
+    from metacheck.utils import get_option
+
+    def answer(type_: Any, info: Any = None, registrations: Any = None) -> dict[str, Any]:
+        return {"type": type_, "info": info, "registrations": registrations or []}
+
+    checked = osf_check_id(guid)
+    if isinstance(checked, list):
+        if len(checked) != 1:
+            return answer(None)
+        checked = checked[0]
+    if is_missing(checked) or not isinstance(checked, str):
+        return answer(None)
+    key = (
+        re.sub(r"^.*view_only=([^&/]*).*$", r"\1", checked, flags=re.S)
+        if "view_only=" in checked
+        else ""
+    )
+    osf_id = re.sub(r"[?/].*$", "", checked, flags=re.S)
+    cache_key = f"{osf_id}|{key}"
+    use_cache = get_option("metacheck.osf.cache", True) is True
+    if use_cache and cache_key in _OSF_LOOKUP_CACHE:
+        return _OSF_LOOKUP_CACHE[cache_key]
+    osf_api = _api()
+    view = f"&view_only={key}" if key else ""
+
+    def get_raw(url: str) -> Any:
+        http.sleep(osf_delay() or 0)
+        content = _osf_get_one_page(url)
+        # a failed request is tried again, as osf_get_all_pages() does; not a request the OSF
+        # calls wrong (400), which will not change
+        for attempt in (1, 2):
+            if _osf_err(content) != "request_failed" or getattr(content, "osf_status", None) == 400:
+                break
+            http.sleep(2**attempt)
+            content = _osf_get_one_page(url)
+        return content
+
+    content = get_raw(f"{osf_api}/guids/{osf_id}/?embed=registrations{view}")
+    err = _osf_err(content)
+    # A file or a preprint has no registrations, and the OSF calls the request wrong (400): such
+    # a link is asked for its type alone, as before.
+    if getattr(content, "osf_status", None) == 400:
+        type_ = osf_type(guid)
+        if isinstance(type_, list):
+            type_ = type_[0] if type_ else None
+        if type_ not in ("registrations", "nodes", "unreachable"):
+            out = answer(type_)
+            if use_cache:
+                _OSF_LOOKUP_CACHE[cache_key] = out
+            return out
+        return answer("unreachable")
+    # a failed request says nothing about the link (#541), and is asked again the next time
+    if err == "request_failed":
+        return answer("unreachable")
+    if err is not None:
+        out = answer("inaccessible")
+    else:
+        data = content.get("data") if isinstance(content, dict) else None
+        type_ = data.get("type") if isinstance(data, dict) else None
+        if type_ is None or type_ == []:
+            type_ = None
+        out = answer(type_)
+        if type_ == "registrations":
+            out["info"] = _osf_record_simplify(data)
+        if type_ == "nodes" and isinstance(data, dict):
+            embedded = _get_path(data, "embeds", "registrations") or {}
+            regs = embedded.get("data") if isinstance(embedded, dict) else None
+            regs = list(regs) if isinstance(regs, list) else []
+            total = _num(_get_path(embedded, "links", "meta", "total"))
+            if total is None:
+                total = _num(_get_path(embedded, "meta", "total"))
+            if total is None:
+                total = float(len(regs))
+            if total > len(regs):
+                more = get_raw(f"{osf_api}/nodes/{osf_id}/registrations/{re.sub('^&', '?', view)}")
+                more_data = more.get("data") if isinstance(more, dict) else None
+                if (
+                    _osf_err(more) is None
+                    and isinstance(more_data, list)
+                    and len(more_data) > len(regs)
+                ):
+                    regs = more_data
+            out["registrations"] = [_osf_record_simplify(r) for r in regs]
+    if use_cache:
+        _OSF_LOOKUP_CACHE[cache_key] = out
+    return out
 
 
 def _osf_get_pages_parallel(urls: Sequence[str]) -> list[Any]:
@@ -2143,6 +2324,12 @@ def _osf_zip_mode(
             for i in node_idx:
                 rel = sub("^/+", "", "NA" if is_missing(paths[i]) else str(paths[i]))
                 src = os.path.join(unzip_dir, rel)
+                # a file whose name not every system allows was unpacked under another name
+                # (_archive_disk_path(), metacheck #752)
+                if not os.path.exists(src):
+                    from metacheck.utils import _portable_path
+
+                    src = os.path.join(unzip_dir, _portable_path([rel])[0] or rel)
                 if not os.path.exists(src):
                     continue
                 dest = os.path.join(download_to, save[i])

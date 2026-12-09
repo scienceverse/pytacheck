@@ -23,10 +23,12 @@ def test_view_only_link_keeps_its_token_and_does_not_join() -> None:
     assert mo.summary_text == "We found 1 preregistration."
 
 
-def test_registration_without_data_errors_as_in_r() -> None:
-    # no row and no osf_error: R falls through to dplyr::count(), which fails
-    with pytest.raises(Exception, match="paper_id"):
-        run_prereg(papers=[{"url": ["https://osf.io/emptd"], "id": "p"}], mock="local")
+def test_registration_without_data_is_not_a_registration() -> None:
+    # an answer without a record: metacheck 0.5 (#749) reads its type from the one answer,
+    # which names none (before, R fell through to dplyr::count(), which failed)
+    mo = run_prereg(papers=[{"url": ["https://osf.io/emptd"], "id": "p"}], mock="local")
+    assert mo.traffic_light == "na"
+    assert mo.summary_text == "We found 1 OSF link, but no registrations."
 
 
 def test_registration_without_data_next_to_a_readable_one() -> None:
@@ -68,8 +70,11 @@ def test_inaccessible_link_twice_is_named_twice() -> None:
     papers = [{"url": ["https://osf.io/3cz2e"], "id": "p", "text": ["See osf.io/3cz2e."]}]
     mo = run_prereg(papers=papers)
     assert mo.traffic_light == "na"
-    # no recording for the link: the OSF "did not answer" (metacheck #541)
-    assert "2 OSF links could not be checked, because the OSF did not answer" in mo.summary_text
+    # 3cz2e is a project; the Open-Ended Registration made from it is read once (#749, #324)
+    assert mo.summary_text == (
+        "We found 0 preregistrations. 1 Open-Ended Registration was not counted."
+    )
+    assert mo.table["id"].tolist() == ["8c3kb"]
 
 
 def test_report_tables() -> None:
@@ -89,7 +94,8 @@ def test_report_tables() -> None:
 
 def test_report_keeps_the_empty_block_of_a_missing_sample_size_table() -> None:
     # c(..., scroll_table(NULL), ...) keeps scroll_table()'s "" (NULLs vanish)
-    mo = run_prereg(papers=[{"url": ["https://osf.io/5xysn"], "id": "p_oer"}])
+    papers = [{"url": ["https://osf.io/5xysn"], "id": "p_oer", "text": ["We preregistered it."]}]
+    mo = run_prereg(papers=papers)
     assert "sample_size" not in mo.table.columns
     assert mo.report[2].startswith("Meta-scientific research")
     assert mo.report[3] == ""  # where the sample size table would be

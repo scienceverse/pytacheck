@@ -42,7 +42,6 @@
           "STATO:0000656",
           "STATO:0000657",
           "STATO:0000562",
-          "STATO:0000550",
           "STATO:0000033",
           "STATO:0000035",
           "STATO:0000068",
@@ -64,6 +63,7 @@
           "STATO:0000201",
           "STATO:0000200",
           "STATO:0000584",
+          "STATO:0000550",
           "STATO:0000587",
           "STATO:0000142",
           "STATO:0000566",
@@ -103,7 +103,6 @@
           "slope",
           "intercept",
           "standard error of estimate",
-          "log likelihood",
           "mode",
           "range",
           "skewness",
@@ -125,6 +124,7 @@
           "Spearman's rank correlation coefficient",
           "statistical test power",
           "Wald statistic",
+          "log likelihood",
           "percentage of variance",
           "correlation coefficient",
           "eigen value",
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -91,8 +91,37 @@ def aspredicted_links(paper: Any) -> pd.DataFrame:
     return bind_rows([found, in_text])
 
 
+#: R: ``.aspredicted_info_cols`` (given, empty, when no preregistration of a call was read)
+ASPREDICTED_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "AP_title": "character",
+    "AP_authors": "character",
+    "AP_created": "character",
+    "AP_data": "character",
+    "AP_hypotheses": "character",
+    "AP_key_dv": "character",
+    "AP_conditions": "character",
+    "AP_analyses": "character",
+    "AP_outliers": "character",
+    "AP_secondary": "character",
+    "AP_sample_size": "character",
+    "AP_anything_else": "character",
+    "AP_version": "character",
+    "AP_registered": "character",
+    "AP_anonymous": "logical",
+    "AP_number": "character",
+    "AP_status": "character",
+    "AP_authors_count": "integer",
+    "AP_bundle": "character",
+}
+
+
 def aspredicted_info(
-    ap_url: Any, id_col: int | str = 1, wait: float = 1, cache: bool = False
+    ap_url: Any,
+    id_col: int | str = 1,
+    wait: float = 1,
+    cache: bool = False,
+    pb: Any = None,
 ) -> pd.DataFrame:
     """Port of R/archive-aspredicted.R::aspredicted_info(): AsPredicted preregistrations.
 
@@ -113,7 +142,10 @@ def aspredicted_info(
     2.00) are read: version 1.05 asks about secondary analyses (``AP_secondary``)
     where version 2.00 asks about outliers (``AP_outliers``). An answer to a
     question that is not recognised is added to ``AP_anything_else``, after its
-    question. ``AP_created`` is the time of registration as AsPredicted shows it
+    question. The title is in ``title``, as in the other ``*_info()`` functions;
+    ``AP_title`` holds the same values and is kept for now. ``error`` is always a
+    column (``NA`` for a preregistration that was read). The progress texts go to
+    *pb* when one is given. ``AP_created`` is the time of registration as AsPredicted shows it
     (``"2021/06/14 02:17 (PT)"``) and ``AP_registered`` its date. ``AP_number``,
     ``AP_status``, ``AP_authors_count`` and ``AP_bundle`` (the numbers of the
     preregistrations registered together with this one) come from the API only, and
@@ -126,14 +158,24 @@ def aspredicted_info(
     """
     from metacheck import http, utils
     from metacheck._r import as_character, bind_rows
-    from metacheck.archives import _message
+    from metacheck.archives import _message, _tick
     from metacheck.archives.api_keys import rbox_token
     from metacheck.archives.info_cache import (
+        _info_error_col,
+        _info_same_columns,
+        _info_title_col,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
     )
     from metacheck.utils import left_join
+
+    def say(text: str) -> None:
+        # to the caller's progress bar when one is given, a message otherwise
+        if pb is None:
+            _message(text)
+        else:
+            _tick(pb, text)
 
     # aspredicted.org is only needed when its pages are read
     if not rbox_token() and not utils.online("aspredicted.org"):
@@ -159,11 +201,11 @@ def aspredicted_info(
         dict.fromkeys(cast("str", as_character(u)) for u in raw_urls if not is_missing(u))
     )
     if not valid_ids:
-        _message("No valid AsPredicted links")
+        say("No valid AsPredicted links")
         return table
 
     n = len(valid_ids)
-    _message(f"Starting AsPredicted retrieval for {n} file{'' if n == 1 else 's'}...")
+    say(f"Starting AsPredicted retrieval for {n} file{'' if n == 1 else 's'}...")
     _warn_if_no_key()
 
     # After AsPredicted's captcha no further page is read, but the API is still asked for
@@ -190,11 +232,14 @@ def aspredicted_info(
             _repo_info_cache_put("aspredicted", ap_id, ap)
         frames.append(ap)
 
-    info = bind_rows(frames)
+    # `error` is always a column, and the title is in `title`, also for a record stored with
+    # `AP_title` only
+    info = _info_title_col(_info_error_col(bind_rows(frames)), "AP_title")
+    info = _info_same_columns(info, ASPREDICTED_INFO_COLS)
     ids = pd.DataFrame({"ap_url": pd.Series(valid_ids, dtype="string")})
     info = left_join(info, ids, by="ap_url")
     data = left_join(table, info, by={id_col_name: "ap_url"}, suffix=("", ".ap"))
-    _message("...AsPredicted retrieval complete!")
+    say("...AsPredicted retrieval complete!")
     return data
 
 
@@ -441,7 +486,9 @@ def _aspredicted_info_api(ap_url: str) -> pd.DataFrame:
         return _error_row(ap_url, str(res["error"]))
 
     b = res["body"] if isinstance(res["body"], dict) else {}
-    row: dict[str, Any] = {"ap_url": ap_url, "AP_title": _field(b.get("title"))}
+    # `title` as in the other *_info() functions; `AP_title` is kept for now
+    title = _field(b.get("title"))
+    row: dict[str, Any] = {"ap_url": ap_url, "title": title, "AP_title": title}
     count = b.get("authors_count")
     n_authors = (
         int(count) if isinstance(count, int | float) and not isinstance(count, bool) else None
@@ -612,7 +659,9 @@ def _aspredicted_parse(html_text: str, ap_url: str) -> pd.DataFrame:
 
     row: dict[str, Any] = {"ap_url": ap_url}
     title = cast("list[lxml_html.HtmlElement]", doc.xpath("//h3//b//i"))
-    row["AP_title"] = title[0].text_content() if title else None
+    # `title` as in the other *_info() functions; `AP_title` is kept for now
+    row["title"] = title[0].text_content() if title else None
+    row["AP_title"] = row["title"]
 
     # Where each heading starts and ends (None when the page does not have it). Each
     # section is cut at the first later heading the page has: a section used to be cut only

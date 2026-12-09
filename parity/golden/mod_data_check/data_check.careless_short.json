@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -153,9 +170,9 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
-              "ratio",
-              "ratio"
+              "constant",
+              "constant",
+              "constant"
             ]
           },
           {
@@ -279,9 +296,90 @@
             "t": "dbl",
             "v": [
               null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
               null,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
               null,
-              null
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              0,
+              0,
+              0
             ]
           },
           {
@@ -303,7 +401,61 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "3",
+              "3",
+              "3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              40,
+              40,
+              40
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "{\"3\":40}",
+              "{\"3\":40}",
+              "{\"3\":40}"
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null,
@@ -312,7 +464,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
               null,
               null,
@@ -321,7 +473,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
               null,
               null,
@@ -330,7 +482,7 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
               null,
               null,
@@ -339,48 +491,57 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
+              "one row per unit",
+              "one row per unit",
+              "one row per unit",
+              "one row per unit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "participant_id",
+              "participant_id",
+              "participant_id",
+              "participant_id"
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null,
-              null
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name",
+              "identifier by its name"
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
+              "all different",
+              "constant",
+              "constant",
+              "constant"
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
+              "identifier",
+              "none",
+              "none",
+              "none"
             ]
           }
         ]
@@ -396,7 +557,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(participant_id = 1:40, q_1 = c(3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L), q_2 = c(3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L), \n    q_3 = c(3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n    3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n    3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L)), row.names = c(NA, \n40L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"participant_id\", \"q_1\", \"q_2\", \"q_3\"\n), Representation = c(\"text\", \"numeric\", \"numeric\", \"numeric\"\n), Level = c(\"nominal\", \"ratio\", \"ratio\", \"ratio\"), Concept = c(\"id\", \n\"\", \"\", \"\"), Role = c(\"identifier\", \"measure\", \"measure\", \"measure\"\n), Unit = c(\"\", \"\", \"\", \"\"), Rows = c(40L, 40L, 40L, 40L), \"% Missing\" = c(0, \n0, 0, 0), \"N Unique\" = c(40L, 1L, 1L, 1L), Mean = c(NA_real_, \nNA_real_, NA_real_, NA_real_), SD = c(NA_real_, NA_real_, NA_real_, \nNA_real_), Min = c(NA_real_, NA_real_, NA_real_, NA_real_), Max = c(NA_real_, \nNA_real_, NA_real_, NA_real_)), row.names = c(\"participant_id\", \n\"q_1\", \"q_2\", \"q_3\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"participant_id\", \"q_1\", \"q_2\", \"q_3\"\n), Representation = c(\"text\", \"numeric\", \"numeric\", \"numeric\"\n), Level = c(\"nominal\", \"constant\", \"constant\", \"constant\"), \n    Concept = c(\"id\", \"\", \"\", \"\"), Role = c(\"identifier\", \"measure\", \n    \"measure\", \"measure\"), Unit = c(\"\", \"\", \"\", \"\"), Rows = c(40L, \n    40L, 40L, 40L), \"% Missing\" = c(0, 0, 0, 0), \"N Unique\" = c(40L, \n    1L, 1L, 1L), Mean = c(NA, 3, 3, 3), SD = c(NA, 0, 0, 0), \n    Min = c(NA, 3, 3, 3), Max = c(NA, 3, 3, 3)), row.names = c(\"participant_id\", \n\"q_1\", \"q_2\", \"q_3\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 4 columns across 1 data file.",
           "#### Careless Responding",
@@ -954,6 +1115,34 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1092,6 +1281,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,0 +1,49 @@
+{
+  "id": "stato_map.vocab.stato_label_family",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "names",
+      "values"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "t-statistic",
+          "p-value",
+          "number of degrees of freedom",
+          "numerator degrees of freedom",
+          "denominator degrees of freedom",
+          "F-statistic",
+          "Chi-Squared statistic",
+          "Z-statistic",
+          "Pearson's correlation coefficient",
+          "Spearman's rank correlation coefficient",
+          "Cohen's d"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "t",
+          "p",
+          "df",
+          "df1",
+          "df2",
+          "F",
+          "chisq",
+          "z",
+          "r",
+          "rho",
+          "d"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

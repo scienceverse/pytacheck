@@ -69,6 +69,7 @@ def check_off(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _paper() -> pc.Paper:
     p = pc.test_paper(SENTENCES)
+    _ = p.text, p.section  # a test paper is records until a table is read
     assert p._raw_records("text") is None  # materialised
     return p
 

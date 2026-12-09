@@ -41,10 +41,11 @@
         "t": "df",
         "nrow": 2,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -67,6 +68,13 @@
         ],
         "v": [
           {
+            "t": "chr",
+            "v": [
+              "Two power analyses were run: an a priori analysis (n = 60, 80% power, r = 0.6) and a sensitivity analysis (n = 60, alpha = .05, 90% power) for our correlation.",
+              "Two power analyses were run: an a priori analysis (n = 60, 80% power, r = 0.6) and a sensitivity analysis (n = 60, alpha = .05, 90% power) for our correlation."
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               null,
@@ -74,24 +82,24 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "lgl",
             "v": [
-              "Two power analyses were run: an a priori analysis (n = 60, 80% power, r = 0.6) and a sensitivity analysis (n = 60, alpha = .05, 90% power) for our correlation.",
-              "Two power analyses were run: an a priori analysis (n = 60, 80% power, r = 0.6) and a sensitivity analysis (n = 60, alpha = .05, 90% power) for our correlation."
+              null,
+              null
             ]
           },
           {
@@ -351,6 +359,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -290,7 +290,7 @@ for cid, dl_r, dl_py in [
     case(
         f".zenodo_verify_downloads.review.{cid}",
         ".zenodo_verify_downloads",
-        f"{ZE}._zenodo_verify_downloads",
+        "metacheck.archives.download._archive_verify_downloads",
         {
             "files": {
                 "$expr": {

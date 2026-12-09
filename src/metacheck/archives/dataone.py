@@ -236,6 +236,17 @@ def _dataone_pid(dataone_url: Any) -> Any:
     return _map(dataone_url, _pid_one)
 
 
+#: R: ``.dataone_info_cols`` (given, empty, when no record of a call could be read)
+DATAONE_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "doi": "character",
+    "publication_date": "character",
+    "authors": "list",
+    "license": "character",
+    "files": "list",
+}
+
+
 def dataone_info(
     dataone_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -258,7 +269,7 @@ def dataone_info(
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.utils import left_join, online
+    from metacheck.utils import left_join
 
     with _spinner(pb, "DataONE Retrieve") as bar:
         table = _info_table(dataone_url, id_col, "dataone_url", ("dataone_host", "dataone_pid"))
@@ -283,8 +294,12 @@ def dataone_info(
             _tick(bar, "No valid DataONE links")
             return left_join(table, ids, by="dataone_url")
 
-        if not online("dataone.org"):
-            raise ConnectionError("dataone.org seems to be offline")
+        # the hosts that are asked are checked, not dataone.org, which is none of them
+        from metacheck.archives.download import _any_host_online
+
+        hosts = [str(h) for h in valid["dataone_host"].tolist()]
+        if not _any_host_online(hosts):
+            raise ConnectionError(f"{', '.join(dict.fromkeys(hosts))} seems to be offline")
 
         nv = len(valid)
         _tick(bar, f"Starting DataONE retrieval for {nv} dataset{'' if nv == 1 else 's'}...")
@@ -302,7 +317,10 @@ def dataone_info(
                 _repo_info_cache_put("dataone", ckey, got)
             id_info.append(got)
 
-        info = bind_rows(id_info)
+        from metacheck.archives.info_cache import _info_same_columns
+
+        # when no record was read, the columns of a read record, empty
+        info = _info_same_columns(bind_rows(id_info), DATAONE_INFO_COLS)
         data = left_join(table, ids, by="dataone_url")
         data = left_join(data, info, by=["dataone_host", "dataone_pid"], suffix=("", ".dataone"))
         _tick(bar, "...DataONE retrieval complete!")

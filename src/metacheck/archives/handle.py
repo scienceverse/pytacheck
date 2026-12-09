@@ -11,7 +11,7 @@ it, the deposit is checked like a link to that address. In 19 corpora (18,708 pa
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import pandas as pd
@@ -28,6 +28,33 @@ _HANDLE_CACHE = session_memo()
 _HANDLE_RX = (
     r"""(?i)(?:https?://)?(?:hdl\.)?handle\.net/([0-9]{2,5}(?:\.[0-9]+)*/[^\s<>"')\],;]+)"""
 )
+
+
+#: R ``.repo_link_alias``: the link a paper gave for an address found by resolving it (a Handle,
+#: an ICPSR or CRAN link written another way), by the address's ``.own_core()``, so the
+#: ownership step finds the sentence that cites it (see ``_own_needle()``). Kept for the session.
+_REPO_LINK_ALIAS: dict[str, str] = {}
+
+
+def _repo_link_alias_note(hrefs: Sequence[Any], links: Sequence[Any]) -> None:
+    """Record the link a paper gave (*links*) for each address (*hrefs*)."""
+    from metacheck.archives.ownership import _own_core
+
+    for h, link in zip(hrefs, links, strict=True):
+        k = _own_core(h)
+        if k is not None and isinstance(link, str):
+            _REPO_LINK_ALIAS[k] = link
+
+
+def _repo_link_alias_of(h: Sequence[Any]) -> list[str | None]:
+    """Port of ``.repo_link_alias_of()``: the link the paper gave for each address, else ``None``."""
+    from metacheck.archives.ownership import _own_core
+
+    out: list[str | None] = []
+    for x in h:
+        k = _own_core(x)
+        out.append(_REPO_LINK_ALIAS.get(k) if k is not None else None)
+    return out
 
 
 def _repo_link_finders() -> dict[str, Callable[[Any], pd.DataFrame]]:
@@ -191,7 +218,7 @@ def handle_links(paper: Any) -> pd.DataFrame:
             continue
         done.add(int(i))
         kept.append((h, int(i), k))
-    return pd.DataFrame(
+    out = pd.DataFrame(
         {
             "paper_id": pd.Series([rows[i - 1]["paper_id"] for _, i, _ in kept], dtype="string"),
             "href": pd.Series([h for h, _, _ in kept], dtype="string"),
@@ -200,3 +227,6 @@ def handle_links(paper: Any) -> pd.DataFrame:
             "text_id": pd.Series([rows[i - 1]["text_id"] for _, i, _ in kept], dtype="Int64"),
         }
     )
+    # the ownership step looks for the Handle in the paper's sentences
+    _repo_link_alias_note(out["href"].tolist(), out["handle"].tolist())
+    return out

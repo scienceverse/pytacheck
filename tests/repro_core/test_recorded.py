@@ -123,8 +123,21 @@ def test_recorded_plan_keeps_only_the_packages_the_scripts_load(
         return dict.fromkeys(pkgs, "1.0.0")
 
     monkeypatch.setattr(rec, "_repro_date_versions", fake_dates)
+    # the copy of CRAN to install from, found from the recorded versions (#652)
+    asked: list[dict[str, str | None]] = []
+
+    def fake_snapshot(versions: dict[str, str | None]) -> str:
+        asked.append(dict(versions))
+        return "2021-03-04"
+
+    monkeypatch.setattr(rec, "_repro_snapshot_date", fake_snapshot)
     p = _repro_recorded_plan(deps, vp)
     assert p is not None
+    assert p["snapshot_date"] == "2021-03-04"
+    assert asked[0]["dplyr"] == "1.1.3"
+    assert "papaja" not in asked[0]  # from GitHub, not CRAN
+    no_dates = _repro_recorded_plan(deps, vp, use_dates=False)
+    assert no_dates is not None and no_dates["snapshot_date"] is None
     d = p["deps"]
     by = d.set_index("package")
     # no base package, no package manager, nothing that is only listed
@@ -148,9 +161,12 @@ def test_recorded_plan_keeps_only_the_packages_the_scripts_load(
     assert p["date_failed"] is False
 
 
-def test_recorded_plan_returns_none_when_nothing_records_a_loaded_package() -> None:
+def test_recorded_plan_returns_none_when_nothing_records_a_loaded_package(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """.repro_recorded_plan returns NULL when nothing records a loaded package"""
     deps = _deps(["dplyr", "groundhog"], "cran", False)
+    monkeypatch.setattr(rec, "_repro_snapshot_date", lambda versions: None)
 
     def none(pkg: str) -> dict[str, Any]:
         return {
@@ -411,11 +427,17 @@ def test_the_load_check_script_has_the_repos_lines_and_works_from_r_3_6() -> Non
     ]
     assert lines[5 : 5 + len(_REPOS_LINES)] == _REPOS_LINES
     # data.frame() makes factors before R 4.0
-    assert sum("stringsAsFactors = FALSE" in ln for ln in lines) == 2
+    assert sum("stringsAsFactors = FALSE" in ln for ln in lines) == 4
     assert not any("deparse1" in ln or "|>" in ln for ln in lines)
-    # a "\n" of the script, not a line break
+    # a "\n" of the script, not a line break (but for the copy of a function, as in R)
     assert any('collapse = "\\n"' in ln for ln in lines)
-    assert not any("\n" in ln for ln in lines)
+    assert not any("\n" in ln for ln in lines if not ln.startswith("unmet_requirements <- "))
+    # the requirements stage runs before the load repairs, with a copy of
+    # _repro_unmet_requirements() (#652)
+    assert any(ln.startswith("unmet_requirements <- function") for ln in lines)
+    assert lines.index("try(fix_requirements(), silent = TRUE)") < lines.index(
+        "for (p in pkgs) repair(p)"
+    )
     # nothing recorded: character(0)
     assert _repro_load_check_lines("/rlib", [], [], "r.rds")[1:3] == [
         "pkgs <- character(0)",

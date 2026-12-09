@@ -1,22 +1,8 @@
-# Cases in generated case files of the text-module lane (causal_claims, ethics_check,
+# Cases in generated case files of the text-module lane (ethics_check,
 # funding_check, power, prereg_check, ref_accuracy, ref_pubpeer, ref_summary, ...) that
 # differ from R on purpose. Format (see parity/cases.py): "<area>/<id>": {kind, ref,
 # reason}; kind is one of parity.cases.DIVERGENCE_KINDS, ref the docs/UPSTREAM_ISSUES.md
 # entry.
-
-# causal_claims -------------------------------------------------------------------
-"mod_causal/causal_claims.fake.paperlist_duplicate":
-  kind: r_bug_fixed
-  ref: U84
-  reason: the paper list's causal title is found, and a sentence shared by two papers counts once for each (metacheck 2, 2)
-"mod_causal_review/causal_claims.review.fake.dup_same_paper":
-  kind: r_bug_fixed
-  ref: U84
-  reason: a sentence repeated twice in the abstract counts its relation twice, not four times (join by text)
-"mod_causal_review/causal_claims.review.fake.report.full":
-  kind: r_bug_fixed
-  ref: U85
-  reason: '"... in random order after participants were randomized." counts as describing randomization (7 sentences, metacheck 6); the tables are raw HTML blocks, not R chunks (D75)'
 
 # ethics_check --------------------------------------------------------------------
 "mod_ethics_review/ethics_check.no_text_column": &u102_no_text
@@ -32,6 +18,16 @@
   ref: U252
   reason: "a title line followed by a missing (NA) line has no follow-up line (R's .title_lines_with_next() stops with \"missing value where TRUE/FALSE needed\", because nchar(NA) is NA in its if())"
 "mod_funding_review/locate.boundary.funding_title_na_next": *u299_na_next
+"mod_funding/funding_check.bibr_statement_only": &d84_bibr_funding
+  kind: deliberate
+  ref: D84
+  reason: the paper's text has no funding sentence, but bibr's info.funding_statement holds one and the paper declares no funders; pytacheck reports that statement (whitespace collapsed, funding_source "metadata", green) where metacheck reports no funding statement (red)
+"mod_funding/funding_check_oi.bibr_statement_only": *d84_bibr_funding
+"mod_funding/funding_check.bibr_statement_list": &d84_bibr_funding_list
+  kind: deliberate
+  ref: D84
+  reason: in a list, the paper with only bibr's info.funding_statement (no funding sentence, no declared funders) gets that statement as its row and funding_source "metadata"; the paper whose text has a funding sentence and the one without either are reported as in metacheck
+"mod_funding/funding_check_oi.bibr_statement_list": *d84_bibr_funding_list
 "mod_funding_review/negate_absence_1.match_limit":
   kind: c_quirk
   ref: D17
@@ -58,7 +54,7 @@
 "mod_prereg_review/prereg_check.synthetic.paper_id_field":
   kind: r_bug_fixed
   ref: U110
-  reason: a registration field slugged to "paper_id" is kept as paper_id.x next to the paper's id; metacheck's join makes paper_id.x/.y and count(paper_id) stops
+  reason: a registration field slugged to "paper_id" is kept as paper_id.x next to the paper's id; metacheck's join makes paper_id.x/.y, so the paper's id is missing and the module stops (0.5.2.26 at the Open-Ended counted rule, "Assigned data `!(open_ended & !claimed)` must be compatible with existing data")
 "mod_prereg/prereg_check.synthetic.prsp": &u111_prsp
   kind: r_bug_fixed
   ref: U111
@@ -71,10 +67,10 @@
 # in prose.yaml). Cases of the io lane's generated files (bibr12, grobid12) that
 # run these modules are listed here because the module change, not the
 # conversion, makes them differ.
-"mod_power/power.psychsci": &u16_power
+"mod_power/power.psychsci": &u28_power
   kind: r_bug_fixed
-  ref: U16
-  reason: "only the sentence text read from the TEI differs ('G*Power 3.1', metacheck 'G*Power3.1'; io fix of the number-before-tag clean-up)"
+  ref: U28
+  reason: "only the sentence text read from the TEI differs: the link words Grobid drew a URL around are kept with the href ('in the Supplemental Material, https://journals.sagepub.com/...'; metacheck prints only the href)"
 
 # reg_check: a light for a check that could not run (U30) --------------------------
 # When every RegCheck comparison fails, reg_check's light is "fail" (what report()
@@ -82,8 +78,16 @@
 # r_text turns R's light into "fail" (no other value of these goldens is "error"),
 # so the rest of each result stays compared with R.
 
-# repeated paper IDs in a list (F6; U208) ----------------------------------------------
-"mod_urls_open/open_practices.duplicate_ids":
+# repeated paper IDs in a list (F6; U208): mod_urls_open/open_practices.duplicate_ids lost its
+# mark in the metacheck 0.5 sync (it matches metacheck's open_practices 0.5.2).
+
+# extract_p_values / stat_check / stat_effect_size (L7-text) ------------------------
+"text_extract_review/extract_p_values.review.647_forms":
   kind: r_bug_fixed
-  ref: U208
-  reason: two papers that share an ID are summarised as two papers (the second one as ID~2); metacheck stops ("factor level [2] is duplicated")
+  ref: U268
+  reason: "\"p = 0,037 was found\" and \"x p=0,04 and y\" (a decimal comma followed by white space inside a sentence) are read as 0.037 and 0.04; metacheck's value keeps the space, fails ^0,(\\d+)$ and gives p_value NA (a value at the end of the string, as in \"p = 0,05\", is read on both sides)"
+"mod_effect_size_review/stat_effect_size.review.text_table_no_tests": &u269_text_table
+  kind: r_bug_fixed
+  ref: U269
+  reason: a text table (text_search() output) without tests gets traffic light "na" and its paper's counts as 0; metacheck 0.5.2's .per_paper_table() takes papers only and stops ("paper must be a paper or paperlist object")
+"mod_p_values_review/stat_check.review.text_table_no_tests": *u269_text_table

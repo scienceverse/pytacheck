@@ -41,6 +41,7 @@ from typing import TYPE_CHECKING, Any, NoReturn
 
 from metacheck._r import as_character, format_num, grepl, gsub, r_sort_key, strsplit, sub, trimws
 from metacheck._values import as_float, is_missing
+from metacheck.stats.helpers import _stat_display_value, _stat_html_escape
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -354,19 +355,9 @@ def _spvbin_read_int64(cur: _Cursor) -> tuple[float, _Cursor]:
     return _spvbin_read_int(cur, 8, endian="little")
 
 
-def _spvbin_read_be16(cur: _Cursor) -> tuple[int, _Cursor]:
-    """Port of R/spv.R::.spvbin_read_be16()."""
-    return _spvbin_read_int(cur, 2, endian="big")
-
-
 def _spvbin_read_be32(cur: _Cursor) -> tuple[int, _Cursor]:
     """Port of R/spv.R::.spvbin_read_be32()."""
     return _spvbin_read_int(cur, 4, endian="big")
-
-
-def _spvbin_read_be64(cur: _Cursor) -> tuple[float, _Cursor]:
-    """Port of R/spv.R::.spvbin_read_be64()."""
-    return _spvbin_read_int(cur, 8, endian="big")
 
 
 def _spvbin_read_double(cur: _Cursor) -> tuple[float, _Cursor]:
@@ -403,11 +394,6 @@ def _spvbin_read_string(cur: _Cursor) -> tuple[str, _Cursor]:
     return _spvbin_read_string_(cur, be=False)
 
 
-def _spvbin_read_bestring(cur: _Cursor) -> tuple[str, _Cursor]:
-    """Port of R/spv.R::.spvbin_read_bestring()."""
-    return _spvbin_read_string_(cur, be=True)
-
-
 def _as_bytes(x: int | Sequence[int] | bytes) -> bytes:
     if isinstance(x, bytes):
         return x
@@ -426,11 +412,6 @@ def _spvbin_match_bytes(cur: _Cursor, bytes_: int | Sequence[int] | bytes) -> tu
     if cur.raw[start : start + n] != want:
         return False, cur
     return True, cur.at(cur.pos + n)
-
-
-def _spvbin_match_byte(cur: _Cursor, byte: int) -> tuple[bool, _Cursor]:
-    """Port of R/spv.R::.spvbin_match_byte()."""
-    return _spvbin_match_bytes(cur, byte)
 
 
 def _spvbin_expect_bytes(
@@ -910,14 +891,17 @@ def _spvviz_resolve_variable(
 # ``x`` ("0.5 * x + 3", "exp(x / 100)"). The text is read with Python's own
 # parser after ``^`` becomes ``**``, and only arithmetic is evaluated: numbers,
 # ``x``, + - * / **, unary signs, parentheses and exp(), log() (one or two
-# arguments) and sqrt(). Nothing else in the text is ever run. An expression
+# arguments), log10(), sqrt() and abs() -- the set metacheck accepts too (S-1).
+# Nothing else in the text is ever run. An expression
 # outside that set draws no line and has no legend entry. The line is only
 # decorative: the extracted statistics do not depend on it.
 
 _FIT_FUNCS: dict[str, tuple[Callable[..., Any], tuple[int, ...]]] = {
     "exp": (math.exp, (1,)),
     "log": (math.log, (1, 2)),  # log(x) or log(x, base)
+    "log10": (math.log10, (1,)),
     "sqrt": (math.sqrt, (1,)),
+    "abs": (abs, (1,)),
 }
 _FIT_OPS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Add: lambda a, b: a + b,
@@ -2129,7 +2113,7 @@ def _html_page(name: str, heading_tag: str, body: str) -> str:
         "th { background: #f0f0f0; text-align: center; }\n"
         "td:first-child, th:first-child { text-align: left; }\n"
     )
-    esc = _spv_html_escape(name)
+    esc = _html_escape(name)
     return (
         '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n'
         f"<title>{esc}</title>\n"
@@ -2170,10 +2154,10 @@ def export_spv_html(path: str | os.PathLike[str], out: str | os.PathLike[str] | 
             heading = ""
             analysis = tb.get("analysis")
             if analysis is not None and analysis != last_analysis:
-                heading = f"<h2>{_spv_html_escape(analysis)}</h2>"
+                heading = f"<h2>{_html_escape(analysis)}</h2>"
                 last_analysis = analysis
             ttl = tb.get("title")
-            title = f"<h3>{_spv_html_escape(ttl)}</h3>" if ttl is not None and ttl != "" else ""
+            title = f"<h3>{_html_escape(ttl)}</h3>" if ttl is not None and ttl != "" else ""
             body_html = (
                 _spv_chart_html(tb["data"]) if tb.get("is_chart") else _spv_table_html(tb["data"])
             )
@@ -2183,10 +2167,15 @@ def export_spv_html(path: str | os.PathLike[str], out: str | os.PathLike[str] | 
     return out
 
 
-def _spv_html_escape(x: Any) -> str:
-    """Port of R/spv.R::.spv_html_escape() (``&``, ``<``, ``>`` only)."""
-    s = "" if x is None else (x if isinstance(x, str) else _na_str(as_character(x)))
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def _html_escape(x: Any) -> str:
+    """``sprintf("%s", .stat_html_escape(x))``: one text made safe for HTML (``NA`` is "NA")."""
+    out = _stat_html_escape(x)
+    return "NA" if out is None else str(out)
+
+
+# R/spv.R's own copy, .spv_html_escape(), is removed upstream (metacheck X-1b); the name
+# stays for repro/section.py until it imports _stat_html_escape itself.
+_spv_html_escape = _html_escape
 
 
 # ---------------------------------------------------------------------------
@@ -2325,7 +2314,7 @@ def _svg_chart(df: pd.DataFrame) -> str:
             )
             parts.append(
                 f'<text x="{x0 + width * 0.4:.1f}" y="{_H - _MB + 16}" text-anchor="middle" '
-                f'font-size="11">{_xml_esc(_spv_display_value(x))}</text>'
+                f'font-size="11">{_xml_esc(_stat_display_value(x))}</text>'
             )
     else:
         xs = [float(v) for v in df["x"].tolist()]
@@ -2393,22 +2382,6 @@ def _spv_chart_html(df: pd.DataFrame | None) -> str:
     return f'<img src="{data_uri}" alt="chart" style="max-width: 100%;">'
 
 
-def _spv_display_value(x: Any) -> str:
-    """Port of R/spv.R::.spv_display_value(): a cell rounded to 3 decimals for display."""
-    if is_missing(x):
-        return ""
-    s = x if isinstance(x, str) else _na_str(as_character(x))
-    num = as_float(s)
-    if num is None or not math.isfinite(num) or not grepl(r"^[-+]?[0-9.]+([eE][-+]?[0-9]+)?$", s):
-        return s
-    if num == round(num):
-        return _format_fixed_whole(num)
-    rounded = f"{num:.3f}"
-    if num != 0 and float(rounded) == 0:
-        return s
-    return rounded
-
-
 def _spv_table_html(df: pd.DataFrame | None) -> str:
     """Port of R/spv.R::.spv_table_html(): a decoded table as an HTML ``<table>``.
 
@@ -2423,13 +2396,11 @@ def _spv_table_html(df: pd.DataFrame | None) -> str:
     if (row_dims or col_dims) and len(row_dims) + len(col_dims) < df.shape[1]:
         return _spv_table_html_pivot(df, row_dims, col_dims)
 
-    headers = "".join(f"<th>{_spv_html_escape(n)}</th>" for n in names)
+    headers = "".join(f"<th>{_html_escape(n)}</th>" for n in names)
     columns = [_column_values(df, j) for j in range(df.shape[1])]
     rows = []
     for i in range(len(df)):
-        cells = "".join(
-            f"<td>{_spv_html_escape(_spv_display_value(col[i]))}</td>" for col in columns
-        )
+        cells = "".join(f"<td>{_html_escape(_stat_display_value(col[i]))}</td>" for col in columns)
         rows.append(f"<tr>{cells}</tr>")
     return (
         f"<table>\n<thead><tr>{headers}</tr></thead>\n<tbody>\n"
@@ -2498,9 +2469,9 @@ def _spv_table_html_pivot(df: pd.DataFrame, row_dims: list[str], col_dims: list[
             pos = 0
             for k in _rle_lengths(labels):
                 if k > 1:
-                    cells.append(f'<th colspan="{k}">{_spv_html_escape(labels[pos])}</th>')
+                    cells.append(f'<th colspan="{k}">{_html_escape(labels[pos])}</th>')
                 else:
-                    cells.append(f"<th>{_spv_html_escape(labels[pos])}</th>")
+                    cells.append(f"<th>{_html_escape(labels[pos])}</th>")
                 pos += k
             header_row_cells.append(cells)
     else:
@@ -2513,7 +2484,7 @@ def _spv_table_html_pivot(df: pd.DataFrame, row_dims: list[str], col_dims: list[
             if d < n_levels:
                 left = f'<th colspan="{len(row_dims)}"></th>' if len(row_dims) > 1 else "<th></th>"
             else:
-                left = "".join(f"<th>{_spv_html_escape(r)}</th>" for r in row_dims)
+                left = "".join(f"<th>{_html_escape(r)}</th>" for r in row_dims)
         else:
             left = ""
         header_rows.append("<tr>" + left + "".join(header_row_cells[d - 1]) + "</tr>")
@@ -2527,8 +2498,8 @@ def _spv_table_html_pivot(df: pd.DataFrame, row_dims: list[str], col_dims: list[
 
     body_rows = []
     for i in range(len(row_levels)):
-        stub = "".join(f"<td>{_spv_html_escape(p)}</td>" for p in row_levels[i]) if row_dims else ""
-        body = "".join(f"<td>{_spv_html_escape(_spv_display_value(v))}</td>" for v in grid[i])
+        stub = "".join(f"<td>{_html_escape(p)}</td>" for p in row_levels[i]) if row_dims else ""
+        body = "".join(f"<td>{_html_escape(_stat_display_value(v))}</td>" for v in grid[i])
         body_rows.append(f"<tr>{stub}{body}</tr>")
     return (
         "<table>\n<thead>\n"

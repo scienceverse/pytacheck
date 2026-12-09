@@ -46,7 +46,7 @@
           "Converging evidence that tryptophan depletion suppressed the regulation of harvesting through diminished sensitivity to social norms is provided by the observation that, whereas the T-and T+ participants were equally happy with the outcomes of their resource-dilemma games and reported acting for their own benefit to a very similar extent, the T-participants reported significantly less concern about the best outcome for the wider group of players than the T+ participants.",
           "Asterisks indicate a significant difference between conditions ( * * * p < .005).",
           "The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations.",
-          "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.",
+          "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.",
           "There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2)."
         ]
       },
@@ -117,33 +117,33 @@
       {
         "t": "int",
         "v": [
-          8,
-          8,
-          8,
-          8,
-          8,
           9,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          12,
+          13,
+          13,
+          14,
+          14,
+          14,
+          14,
+          14,
+          null,
+          6,
+          6,
+          8,
+          8,
           9,
           11,
-          12,
-          12,
-          13,
-          13,
-          13,
-          13,
-          13,
-          22,
-          5,
-          5,
-          7,
-          7,
-          8,
-          10,
-          10,
-          16,
-          0,
-          3,
-          3
+          11,
+          null,
+          1,
+          4,
+          4
         ]
       },
       {
@@ -207,7 +207,7 @@
           "Asterisks indicate a significant difference between conditions ( * * * p &lt; .005).",
           null,
           null,
-          "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>)."
+          null
         ]
       },
       {
@@ -260,7 +260,7 @@
           "Behavior verification",
           "Behavior verification",
           "Behavior verification",
-          "Fig 5",
+          null,
           "Results",
           "Results",
           "Tryptophan depletion and sensitivity to social norms",
@@ -268,7 +268,7 @@
           "Effects of treatment on motor responding",
           "Discussion",
           "Discussion",
-          "Fig 2",
+          null,
           "Abstract",
           "Procedure",
           "Procedure"
@@ -292,7 +292,7 @@
           "results",
           "results",
           "results",
-          "figure",
+          null,
           "results",
           "results",
           "results",
@@ -300,7 +300,7 @@
           "results",
           "discussion",
           "discussion",
-          "figure",
+          null,
           "abstract",
           "method",
           "method"
@@ -308,6 +308,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

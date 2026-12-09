@@ -25,7 +25,7 @@ GROBID12 = IO_FIXTURES.parents[1] / "grobid12" / "fixtures"
 def convert(path: Path, schema_version: str | None = None) -> pc.Paper:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return _grobid_to_bibr(path, None, schema_version)
+        return _grobid_to_bibr(path, schema_version)
 
 
 def tei(tmp_path: Path, body: str, back: str = "", header: str = "") -> Path:
@@ -63,8 +63,8 @@ def test_numbers_before_a_tag_keep_their_space(schema_version: str | None) -> No
 
 def test_paper_doi_comes_from_the_header() -> None:
     # metacheck: the demo's first reference DOI ("10.32614/10.5281/zenodo.2669586")
-    assert convert(pc.demofile("xml")).info["doi"].tolist() == [""]
-    assert convert(FIXTURES / "formats" / "preprint.pdf.tei.xml").info["doi"].tolist() == [""]
+    assert convert(pc.demofile("xml")).info["doi"].isna().all()
+    assert convert(FIXTURES / "formats" / "preprint.pdf.tei.xml").info["doi"].isna().all()
     p = convert(FIXTURES / "problems" / "0956797617737129.xml")
     assert p.info["doi"].tolist() == ["10.1177/0956797617737129"]
 
@@ -92,36 +92,48 @@ def test_reference_dois_broken_by_line_breaks_are_joined() -> None:
 def test_nested_divs_do_not_repeat_paragraphs() -> None:
     p = convert(IO_FIXTURES / "edge_body.tei.xml")
     assert texts(p).count("Participants (N = 40) were tested.") == 1
-    assert "Nested Method" in p.section["header"].tolist()
+    assert "Nested Method" in p.section["header"].dropna().tolist()
 
 
 def test_caption_and_note_divs_are_not_body_divs(tmp_path: Path) -> None:
     # Grobid's sentence segmentation writes <figDesc><div><p><s>: the caption is read
-    # once, as the figure's row (metacheck also reads it as a body section)
+    # once, as the figure's text row after the body (with the figure's head)
     body = (
         "<div><head>Intro</head><p>Text.</p></div>"
         '<figure xml:id="fig_0"><head>Figure 1</head><figDesc><div><p><s>A caption.</s>'
         "</p></div></figDesc></figure>"
         '<note place="foot" xml:id="foot_0"><div><p>A note.</p></div></note>'
     )
-    assert texts(convert(tei(tmp_path, body))) == ["Text.", "A caption.", "A note."]
-    # a div in a figure but outside its caption is still read
+    assert texts(convert(tei(tmp_path, body))) == ["Text.", "Figure 1 A caption.", "A note."]
+    # a figure is taken out of the body whole (.grobid_to_bibr12() removes //figure), so
+    # a div in a figure outside its caption is not body text
     body = (
         "<div><head>Intro</head><p>Text.</p>"
         '<figure xml:id="fig_0"><figDesc>A caption.</figDesc><div><p>Inside.</p></div>'
         "</figure></div>"
     )
-    assert texts(convert(tei(tmp_path, body))) == ["Text.", "Inside.", "A caption."]
+    assert texts(convert(tei(tmp_path, body))) == ["Text.", "A caption."]
 
 
-def test_figure_rows_only_for_figure_sections() -> None:
+def test_figure_rows_only_for_figure_elements() -> None:
     p = convert(IO_FIXTURES / "edge_body.tei.xml")
-    # metacheck adds a figure and a table row (section_id NA) per untyped section
-    assert not p.figure["section_id"].isna().any()
-    assert not p.table["section_id"].isna().any()
-    types = dict(zip(p.section["section_id"], p.section["section_type"], strict=True))
-    assert all(types[s] == "figure" for s in p.figure["section_id"])
-    assert all(types[s] == "table" for s in p.table["section_id"])
+    # one row per <figure> (two) and per <figure type="table"> (one), not per untyped
+    # section; Grobid lists floats after the body, so none has a section
+    assert p.figure["figure_id"].tolist() == [1, 2]
+    assert p.table["table_id"].tolist() == [1]
+    assert p.figure["section_id"].isna().all()
+    assert p.table["section_id"].isna().all()
+    assert set(p.section["section_type"].dropna()) <= {
+        "figure",
+        "intro",
+        "method",
+        "results",
+        "abstract",
+        "discussion",
+        "acknowledgment",
+        "appendix",
+        "references",
+    }
 
 
 def test_first_div_of_figure_sentences_is_a_figure() -> None:
@@ -139,7 +151,8 @@ def test_back_matter_outside_an_inner_div(tmp_path: Path) -> None:
     )
     p = convert(tei(tmp_path, "<div><head>Intro</head><p>Text.</p></div>", back))
     assert texts(p) == ["Text.", "Data are on the OSF.", "We thank A."]
-    assert p.section["section_type"].tolist() == ["intro", "availability", "acknowledgement"]
+    # Grobid's types in the 12.x names
+    assert p.section["section_type"].tolist() == ["intro", "data_availability", "acknowledgment"]
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])

@@ -1,0 +1,25 @@
+{
+  "id": "archive_disk_path.examples",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "a/V_V_2.R",
+      "a/V_V.R",
+      "a/v_v_3.R",
+      "b/_/x.R",
+      "t/x",
+      "ok/d.csv",
+      "sub/win.csv",
+      "Data/_nul.csv",
+      "x/_/y.csv",
+      "c_/x.tar_2.gz",
+      "c_/x.tar.gz",
+      null
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

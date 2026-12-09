@@ -65,21 +65,6 @@ def _rbind(a: pd.DataFrame, b: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([a, b], ignore_index=True)
 
 
-def _file_ext_stripped(path: str) -> str:
-    """``tools::file_path_sans_ext(basename(path))``."""
-    base = path.rstrip("/").rpartition("/")[2]
-    return re.sub(r"\.[A-Za-z0-9]+$", "", base)
-
-
-def _dirname(path: str) -> str:
-    """R ``dirname()`` of a ``/`` path."""
-    p = path.rstrip("/")
-    if "/" not in p:
-        return "."
-    d = p.rpartition("/")[0]
-    return d if d else "/"
-
-
 def _ordered_like(results: pd.DataFrame, order: Sequence[str | None]) -> pd.DataFrame:
     """``results[order(match(results$file_name, order)), ]`` (a name not in *order* last)."""
     pos: dict[str | None, int] = {}
@@ -227,7 +212,11 @@ def assess_py(
         _repro_read_failed_msg,
         _repro_run_light,
     )
-    from metacheck.repro.python import _repro_docker_image_py2, _repro_py_get_ipython
+    from metacheck.repro.python import (
+        _repro_docker_image_py2,
+        _repro_py_get_ipython,
+        _repro_py_local_modules,
+    )
     from metacheck.repro.runsupport import _repro_not_run_report
     from metacheck.repro.software import (
         _repro_is_py_test,
@@ -319,9 +308,8 @@ def assess_py(
         (p if p else names[i]).replace("\\", "/")
         for i, p in enumerate(file_paths or [None] * n_code)
     ]
-    local_modules = {_file_ext_stripped(p) for p in local_paths} | {
-        part for p in local_paths for part in _dirname(p).split("/")
-    }
+    # a folder counts only when it is a package or the code imports through it (P2-8)
+    local_modules = set(_repro_py_local_modules(code_text_list, local_paths))
     install_deps = install_deps[
         [p not in local_modules for p in h._chr_col(install_deps, "package")]
     ].reset_index(drop=True)
@@ -1315,6 +1303,8 @@ def _execute_py(
     py2_tried: list[str] = []
 
     def run_py(tbl: pd.DataFrame, order: Sequence[str]) -> pd.DataFrame | None:
+        # a file other files import is not run on its own, as for R (P2-2)
+        tbl = tbl[~tbl["file_name"].isin(list(imported))].reset_index(drop=True)
         try:
             if docker:
                 from metacheck.repro import docker as rdocker
@@ -1414,13 +1404,21 @@ def _execute_py(
                         deadline=_repro_clock_deadline(total_timeout),
                     )
                     sd_names = h._chr_col(structure_df, "file_name")
-                    got_names = [str(n).lower() for g, n in zip(got, sd_names, strict=True) if g]
+                    # by the file's own name, as for R (P2-4)
+                    got_names = {
+                        str(h._basename(str(n).replace("\\", "/"))).lower()
+                        for g, n in zip(got, sd_names, strict=True)
+                        if g
+                    }
                     fnames = _names(run_results, "file_name")
                     redo = [
                         fnames[i]
                         for i in range(len(run_results))
                         if stopped[i]
-                        and any(gn in _paste2(err0[i], se0[i]).lower() for gn in got_names)
+                        and any(
+                            u.lower() in got_names
+                            for u in _repro_unopened_files(_paste2(err0[i], se0[i]))
+                        )
                     ]
                     if redo:
                         res3 = _repro_later_pass(
@@ -1629,6 +1627,7 @@ def _execute_py(
         not_read_set = {n for n, x in zip(names, not_read, strict=True) if x}
         empty_set = {n for n, x in zip(names, empty, strict=True) if x}
         flag = _py2_flags(run_results, py2_set)
+        outcome_before = list(outcome)
         for i in range(len(run_results)):
             if flag[i] and fn_col[i] not in py2_tried:
                 outcome[i] = "python2"
@@ -1691,6 +1690,25 @@ def _execute_py(
                 error[i] = "the script stopped without a message"
         run_results["outcome"] = pd.array(outcome, dtype="string")
         run_results["error"] = pd.array(error, dtype="string")
+        # a script given one of these outcomes here did not fail on its code, so it keeps no
+        # kind of error, as for R (P2-5)
+        no_type = {
+            "docker_failed",
+            "needs_a_person",
+            "needs_internet",
+            "out_of_memory",
+            "not_downloaded",
+        }
+        if "error_type" in run_results.columns:
+            run_results["error_type"] = pd.array(
+                [
+                    None if o != b and o in no_type else t
+                    for o, b, t in zip(
+                        outcome, outcome_before, h._chr_col(run_results, "error_type"), strict=True
+                    )
+                ],
+                dtype="string",
+            )
         reason = _repro_failure_reason(
             outcome, [_paste2(error[i], stderr[i]) for i in range(len(outcome))]
         )
@@ -1933,6 +1951,16 @@ def _execution_report_py(
             f"{plural(n_docker, 'it was', 'they were')} not run.** This says nothing about the "
             "code; run the check again when Docker works."
         )
+    # as the R report does (P2-16)
+    person = [n for n, o in zip(rnames, oc, strict=True) if o == "needs_a_person"]
+    if person:
+        k = len(person)
+        report_exec += (
+            f" **{k:d} script{plural(k)} need{plural(k, 's', '')} a person** to answer a question "
+            "or use an app, which cannot be reproduced without one: "
+            + ", ".join(rc._na_str(p) for p in person)
+            + ". Reading the answer from a file or an argument, with a default, solves this."
+        )
     if internet:
         report_exec += " " + _repro_internet_text(a["net"])
     needs_net = [n for n, o in zip(rnames, oc, strict=True) if o == "needs_internet"]
@@ -2130,14 +2158,18 @@ def _modifications_py(
         d = rewrite_list[fn]
         if d is None or not len(d):
             continue
-        for ref, tgt, m, am in zip(
+        # a reference that works as written (`as_written`) is not changed, and is not counted in
+        # paths_rewritten: it has no row (metacheck E-14)
+        kept = h._col(d, "as_written") if "as_written" in d.columns else [False] * len(d)
+        for ref, tgt, m, am, kp in zip(
             h._chr_col(d, "ref"),
             h._chr_col(d, "target"),
             h._col(d, "matched"),
             h._col(d, "ambiguous"),
+            kept,
             strict=True,
         ):
-            if h._is_true(m) and not h._is_true(am) and tgt:
+            if h._is_true(m) and not h._is_true(am) and not h._is_true(kp) and tgt:
                 rows.append((fn, "path_rewrite", f'"{rc._na_str(ref)}" -> "{tgt}"'))
     for cfn, in_code, in_dep in zip(
         h._chr_col(name_corrections, "file_name"),

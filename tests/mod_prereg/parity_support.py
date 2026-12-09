@@ -141,6 +141,8 @@ def run_prereg(
     """
     from unittest import mock as umock
 
+    import pandas as pd
+
     import metacheck as pc
 
     items: list[Any] = []
@@ -149,7 +151,14 @@ def run_prereg(
     if read:
         got = pc.read([ROOT / r for r in read])
         items.extend(got if isinstance(got, pc.PaperList) else [got])
-    items.extend(tp(p.get("url") or [], p["id"], p.get("text")) for p in papers)
+    for p in papers:
+        made = tp(p.get("url") or [], p["id"], p.get("text"))
+        if p.get("info"):
+            info = made["info"].copy()
+            for k, v in p["info"].items():
+                info[k] = pd.array([v], dtype="string")
+            made["info"] = info
+        items.append(made)
     paper = plist(*items) if paperlist or len(items) > 1 else items[0]
     dirs = (LOCAL_MOCKS,) if mock == "local" else (mock,)
     with mocked(*dirs), umock.patch("metacheck.utils.online", return_value=True):

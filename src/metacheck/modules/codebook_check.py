@@ -359,6 +359,7 @@ def _codebook_check(
     # but the file is data, not a codebook, so it was never parsed, and the module said there
     # was no codebook (#651). Only the sheets set aside are read, as the positional fallback
     # would make definitions of a data sheet's rows.
+    n_doc_sheet_files = 0
     if isinstance(doc_sheets, pd.DataFrame) and len(doc_sheets) > 0:
         ds_loc = _vals(doc_sheets, "file_location") or [None] * len(doc_sheets)
         have = {locs[i] for i in cb_idx}
@@ -370,6 +371,8 @@ def _codebook_check(
         ds_sheet = _vals(doc_sheets, "sheet") or []
         ds_group = _vals(doc_sheets, "group") or [None] * len(doc_sheets)
         ds_pid = _vals(doc_sheets, "paper_id") or [None] * len(doc_sheets)
+        # counted with the codebook sources the report says were examined
+        n_doc_sheet_files = len(dict.fromkeys(ds_loc[k] for k in ds_idx))
         for loc in dict.fromkeys(ds_loc[k] for k in ds_idx):
             rows = [k for k in ds_idx if ds_loc[k] == loc]
             pv = parse_codebook(
@@ -681,7 +684,8 @@ def _codebook_check(
     l_cbvar = _vals(labels_df, "codebook_variable") or [None] * n_columns
     matched_norm_by_paper: dict[Any, set[Any]] = {}
     for pid, m, v in zip(pid_list, matched, l_cbvar, strict=True):
-        if not m or v is None or pid is None:
+        # a local folder checked without a paper has paper_id NA (#651): NA is a key too
+        if not m or v is None:
             continue
         parts = cb._r_strsplit_fixed(str(v), " | ")
         matched_norm_by_paper.setdefault(pid, set()).update(
@@ -694,7 +698,7 @@ def _codebook_check(
     if n_codebook_vars > 0:
         cv_norm = normalize_varname(cv_var)
         used_var = [
-            nv in matched_norm_by_paper.get(pid, set()) if pid is not None else False
+            nv in matched_norm_by_paper.get(pid, set())
             for nv, pid in zip(cv_norm, cv_pid, strict=True)
         ]
     else:
@@ -773,7 +777,7 @@ def _codebook_check(
         summary_text = "".join(f"\n-  {p}" for p in parts_txt)
 
     report: list[Any] = [_INTRO]
-    n_cb_files = len(cb_idx) + len(haven_idx)
+    n_cb_files = len(cb_idx) + len(haven_idx) + n_doc_sheet_files
     n_files = len(_unique(l_file))
     report.append(
         f"We examined {n_cb_files:d} codebook/README/label source{plural(n_cb_files)} and "
@@ -926,10 +930,21 @@ def _codebook_check(
     }
     for col, vals in cols_int.items():
         summary[col] = pd.Series(vals, dtype="Int64")
+    # The column groups the report counts ("We detected 3 column groups"), and those of them
+    # without a name: these two counted files (three scales in one file gave scale_blocks_n 1
+    # beside a report of 3 groups). Without the inventory of groups the count of files is all
+    # there is.
+    has_groups = isinstance(scale_groups, pd.DataFrame) and len(scale_groups) > 0
+    if has_groups:
+        assert scale_groups is not None
+        scale_blocks_n = len(scale_groups)
+        scale_unnamed_n = sum(1 for s in (_vals(scale_groups, "scale") or []) if not _ok(s))
+    else:
+        scale_blocks_n, scale_unnamed_n = n_scale_files, n_scale_unnamed
     for col, val in (
-        ("scale_blocks_n", n_scale_files),
+        ("scale_blocks_n", scale_blocks_n),
         ("scale_named_n", n_scales_found),
-        ("scale_unnamed_n", n_scale_unnamed),
+        ("scale_unnamed_n", scale_unnamed_n),
         ("task_files_n", n_task_files),
         ("task_named_n", n_tasks_found),
         ("task_paper_only_n", n_tasks_paper_only),

@@ -145,13 +145,13 @@
           "r": "data.frame(doi = c(\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"), reftext = c(\"Ref A\", \"Ref B\", \"Ref C\"), warning = c(\"Warn A\", \"Warn B\", \"Warn C\"))"
           "py": "pd.DataFrame({\"doi\": [\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"], \"reftext\": [\"Ref A\", \"Ref B\", \"Ref C\"], \"warning\": [\"Warn A\", \"Warn B\", \"Warn C\"]})"
   - "id": "ref_miscitation.xref_quirks"
-    "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "Only citation xrefs (bibr) count: a figure/table/footnote xref whose xref_id equals a bib_id is not a citation."}
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U117", "reason": "Ref b's only citation points to a sentence that does not exist (text_id 99): it says 'No in-text citations were detected.' instead of '*1 Instance:* > NA' (U117, kept). The footnote and figure xrefs are not citations on both sides."}
     "module": "ref_miscitation"
     "args":
       "paper":
         "$expr":
-          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(set_col(set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"), cites = list(0L, 1L, 1L, 2L, 0L)), \"xref\", \"text_id\", c(1L, 99L, 2L, 4L, 5L)), \"xref\", \"xref_id\", c(0L, 1L, NA, 2L, 0L)), \"xref\", \"xref_type\", c(\"bibr\", \"bibr\", \"bibr\", \"foot\", \"figure\"))"
-          "py": "(lambda H: H.set_col(H.set_col(H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"], cites=[0, 1, 1, 2, 0]), \"xref\", \"text_id\", [1, 99, 2, 4, 5]), \"xref\", \"xref_id\", [0, 1, None, 2, 0]), \"xref\", \"xref_type\", [\"bibr\", \"bibr\", \"bibr\", \"foot\", \"figure\"]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(set_col(set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"), cites = list(0L, 1L, 1L, 2L, 0L)), \"xref\", \"text_id\", c(1L, 99L, 2L, 4L, 5L)), \"xref\", \"target_id\", c(0L, 1L, NA, 2L, 0L)), \"xref\", \"xref_type\", c(\"bib\", \"bib\", \"bib\", \"foot\", \"figure\"))"
+          "py": "(lambda H: H.set_col(H.set_col(H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"], cites=[0, 1, 1, 2, 0]), \"xref\", \"text_id\", [1, 99, 2, 4, 5]), \"xref\", \"target_id\", [0, 1, None, 2, 0]), \"xref\", \"xref_type\", [\"bib\", \"bib\", \"bib\", \"foot\", \"figure\"]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
       "db":
         "$expr":
           "r": "data.frame(doi = c(\"10.1000/a\", \"10.1000/b\", \"10.1000/c\"), reftext = c(\"Ref A\", \"Ref B\", \"Ref C\"), warning = c(\"Warn A\", \"Warn B\", \"Warn C\"))"
@@ -232,31 +232,52 @@
         "$expr":
           "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); stress_db()"
           "py": "(lambda H: H.stress_db())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_retraction.bibr10_fixture"
+    "module": "ref_retraction"
+    "args":
+      "paper":
+        "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"
   - "id": "ref_retraction.bib_without_text_id"
     "module": "ref_retraction"
     "args":
       "paper":
-        "$paper": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"
+        "$expr":
+          "r": "local({p <- read(file.path(root, \"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\")); p$bib$text_id <- NULL; p})"
+          "py": "(lambda p: (p.__setitem__(\"bib\", p[\"bib\"].drop(columns=\"text_id\")), p)[1])(pc.read(\"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\"))"
   - "id": "ref_retraction.cermine_no_doi"
     "module": "ref_retraction"
     "args":
       "paper":
         "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.cermine.xml"
+  - "id": "ref_replication.bibr10_fixture"
+    "module": "ref_replication"
+    "args":
+      "paper":
+        "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"
   - "id": "ref_replication.bib_without_text_id"
     "module": "ref_replication"
     "args":
       "paper":
-        "$paper": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"
+        "$expr":
+          "r": "local({p <- read(file.path(root, \"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\")); p$bib$text_id <- NULL; p})"
+          "py": "(lambda p: (p.__setitem__(\"bib\", p[\"bib\"].drop(columns=\"text_id\")), p)[1])(pc.read(\"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\"))"
   - "id": "ref_replication.cermine_no_doi"
     "module": "ref_replication"
     "args":
       "paper":
         "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.cermine.xml"
+  - "id": "ref_miscitation.bibr10_fixture"
+    "module": "ref_miscitation"
+    "args":
+      "paper":
+        "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"
   - "id": "ref_miscitation.bib_without_text_id"
     "module": "ref_miscitation"
     "args":
       "paper":
-        "$paper": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"
+        "$expr":
+          "r": "local({p <- read(file.path(root, \"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\")); p$bib$text_id <- NULL; p})"
+          "py": "(lambda p: (p.__setitem__(\"bib\", p[\"bib\"].drop(columns=\"text_id\")), p)[1])(pc.read(\"upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json\"))"
   - "id": "ref_miscitation.cermine_no_doi"
     "module": "ref_miscitation"
     "args":

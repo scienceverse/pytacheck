@@ -1,12 +1,13 @@
 """The statements bibr extracts from a paper's structure (D84).
 
-bibr fills ``info.coi_statement``, ``info.funding_statement`` and
-``info.ethics_statement`` from the document itself (a JATS ``<fn-group>`` or
-``<notes>``, a section title), also when the statement is not in the main text
-the regular expressions of the COI, funding and ethics checks search. Those
-checks run their expressions first and fall back to bibr's statement for a
-paper they found nothing in: the first step of the cascade is the cheap,
-validated one, and bibr's statement fills its gaps.
+bibr fills ``info.funding_statement`` from the document itself (a JATS
+``<fn-group>`` or ``<notes>``, a section title), also when the statement is not
+in the main text the regular expressions of the funding check search. That check
+runs its expressions first and falls back to bibr's statement for a paper they
+found nothing in and that declares no funders: the first step of the cascade is
+the cheap, validated one, and bibr's statement fills its gaps. (metacheck 0.5
+reads ``info.coi_statement`` and ``info.ethics_statement`` itself, so the COI
+and ethics checks need no fallback.)
 """
 
 from __future__ import annotations
@@ -44,14 +45,17 @@ def bibr_statements(paper: Any, field: str) -> dict[str, str]:
     return out
 
 
-def with_bibr_statements(table: pd.DataFrame, paper: Any, field: str) -> pd.DataFrame:
+def with_bibr_statements(
+    table: pd.DataFrame, paper: Any, field: str, skip: set[str] | frozenset[str] = frozenset()
+) -> pd.DataFrame:
     """*table* (one row per paper with a statement: ``paper_id``, ``text``) with a row
-    for each paper it lacks whose bibr statement *field* exists, in paper order."""
+    for each paper it lacks whose bibr statement *field* exists, in paper order. Papers
+    in *skip* (by ID) get no row."""
     from metacheck._r.frames import bind_rows
 
     found = bibr_statements(paper, field)
     have = set(table["paper_id"].dropna().astype(str)) if "paper_id" in table.columns else set()
-    extra = {pid: text for pid, text in found.items() if pid not in have}
+    extra = {pid: text for pid, text in found.items() if pid not in have and pid not in skip}
     if not extra:
         return table
     rows = pd.DataFrame(
