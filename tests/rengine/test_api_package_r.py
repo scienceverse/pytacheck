@@ -166,11 +166,13 @@ def hermetic_link(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     http.close_client()
 
 
-def _asgi_package_check(**fields: str) -> tuple[dict[str, Any], bytes]:
+def _asgi_package_check(
+    files: dict[str, Any] | None = None, **fields: str
+) -> tuple[dict[str, Any], bytes]:
     request = httpx.Request(
         "POST",
         "http://test/package/check",
-        files=upload(),
+        files=upload() if files is None else files,
         data={"engine": "r", **fields},
     )
     body = request.read()
@@ -622,6 +624,70 @@ def test_client_disconnect_stops_package_r_run(
     assert _statuses(sent) == [503]
     answer = json.loads(b"".join(m.get("body", b"") for m in sent if "body" in m))
     assert answer["code"] == "engine_stopped"
+
+
+def _slow_unpacking(monkeypatch: pytest.MonkeyPatch, seconds: float) -> list[str]:
+    """Each member of an archive takes *seconds* to unpack; the members unpacked so far."""
+    from metacheck.datapackage import _open
+
+    done: list[str] = []
+    real = _open._unpackable
+
+    def slow(rel: str, limits: Any) -> bool:
+        done.append(rel)
+        time.sleep(seconds)
+        return real(rel, limits)
+
+    monkeypatch.setattr(_open, "_unpackable", slow)
+    return done
+
+
+def _many_files(n: int = 400) -> bytes:
+    return zip_bytes(
+        {"study/README.md": "# Study\n", **{f"study/d/f{i}.csv": "x" for i in range(n)}}
+    )
+
+
+def test_client_disconnect_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    app = create_app()
+    assert TestClient(app).get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.01)
+    scope, body = _asgi_package_check(files=upload(_many_files()))
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    receive = _leaving_client(body, lambda: len(done) >= 5)
+    asyncio.run(asyncio.wait_for(app(scope, receive, send), 60))
+    assert _statuses(sent) == [503]
+    answer = json.loads(b"".join(m.get("body", b"") for m in sent if "body" in m))
+    assert answer["code"] == "engine_stopped"
+    assert 5 <= len(done) < 200  # stopped while it unpacked (401 members)
+    assert not seen.exists()
+
+
+def test_deadline_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.02)  # 401 members: 8 seconds
+    r = client.post(
+        "/package/check",
+        files=upload(_many_files()),
+        data={"engine": "r", "deadline_seconds": "61.5"},
+    )
+    assert r.status_code == 503, r.text
+    assert r.json()["code"] == "engine_busy"
+    assert 0 < len(done) < 300  # stopped once less than 60 seconds were left
+    assert not seen.exists()
 
 
 def test_client_disconnect_while_waiting_for_slot_leaves_slot_free(

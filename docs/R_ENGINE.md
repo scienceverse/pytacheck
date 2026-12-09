@@ -82,7 +82,9 @@ paper and package R runs. A paper request waits for an R slot at most `METACHECK
 seconds (300); a package request waits at most 60 seconds (and refuses with 503 `engine_busy`
 before starting R if fewer than 60 seconds of `deadline_seconds` remain). A package link's
 download keeps those 60 seconds for R: it may take what the deadline leaves less 60 seconds
-(at least 10, at most the hosted download limit). A client that goes away stops its run.
+(at least 10, at most the hosted download limit). A client that goes away stops its run,
+also while its archive is being unpacked, and so do the server stopping and a deadline that
+leaves fewer than 60 seconds before R starts.
 `GET /engines` reports the limits; the error codes are in [API.md](API.md#the-r-engine).
 
 `GET /engines?refresh=1`, and the first look at R of a server whose default engine is Python,

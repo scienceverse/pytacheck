@@ -974,10 +974,19 @@ def _run_package_r(
         with contextlib.suppress(OSError):
             scrub.append(str(path.resolve()))
 
+    def unpacking() -> None:
+        # a large archive takes a while: the server stopping, the client going away and the
+        # deadline stop it as it unpacks, not only once it is unpacked
+        if rengine.stopping():
+            raise rengine.REngineStopped("The R run was stopped: the server is stopping")
+        if stop is not None and stop.is_set():
+            raise rengine.REngineStopped("The R run was stopped")
+        _package_r_timeout(deadline_at, package_r_timeout)
+
     def prepare(pkg_dir: Path) -> tuple[Path, str]:
         _note_path(pkg_dir.parent)
         _note_path(pkg_dir)
-        opened = unpack_package(archive_path, pkg_dir, **limits.unpack_kwargs())
+        opened = unpack_package(archive_path, pkg_dir, check=unpacking, **limits.unpack_kwargs())
         _note_path(opened.base_dir)
         pkg_name = link_name or opened.name or fallback or "package"
         chosen_name.append(pkg_name)

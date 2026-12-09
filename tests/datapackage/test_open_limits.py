@@ -339,3 +339,31 @@ def test_a_folder_is_never_scanned_or_limited(tmp_path: Path, small_floor: None)
     (root / "big.xlsx").write_bytes(_office(tmp_path, 20 * MB))
     with open_package(root, max_bytes=10, max_files=1) as pkg:  # the person's own files
         assert pkg.files()["rel"].tolist() == ["big.xlsx"]
+
+
+class _Stop(Exception):
+    pass
+
+
+@pytest.mark.parametrize("kind", ["zip", "tar"])
+def test_unpacking_stops_when_its_check_raises(tmp_path: Path, kind: str) -> None:
+    members = {f"pkg/f{i}.csv": b"x" for i in range(50)}
+    archive = (
+        _zip(tmp_path / "a.zip", dict(members))
+        if kind == "zip"
+        else _tar(tmp_path / "a.tar.gz", members)
+    )
+    calls = 0
+
+    def check() -> None:
+        nonlocal calls
+        calls += 1
+        if calls > 10:
+            raise _Stop
+
+    with pytest.raises(_Stop):
+        opening.unpack_package(archive, tmp_path / "out", check=check)
+    assert len(list((tmp_path / "out").rglob("*.csv"))) < 50
+    # without one, all of it is unpacked
+    opening.unpack_package(archive, tmp_path / "all")
+    assert len(list((tmp_path / "all").rglob("*.csv"))) == 50

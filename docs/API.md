@@ -108,7 +108,7 @@ An R run has its own limits (each a setting, [ENVIRONMENT.md](ENVIRONMENT.md#the
 * An R run may take `METACHECK_R_TIMEOUT` seconds (default 240); then R and everything it
   started are ended.
 * A client that goes away (closes its connection) stops its R run, also while it waits for
-  a slot.
+  a slot or, for a package, while its archive is being unpacked.
 * A server told to stop (SIGTERM or SIGINT) stops its R runs at once, also a request that
   waits for a slot (503 `engine_stopped`), starts no R run after that, answers its other
   requests, then ends what is left of R ([R_ENGINE.md](R_ENGINE.md#limits)).
