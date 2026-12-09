@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import re
 import time
 from collections.abc import Callable
@@ -485,22 +486,40 @@ def test_pairing_compares_each_tag_with_only_a_few_others(
     assert [t.name for t in tags if t.kept] == kept
 
 
-def _cpu_seconds(work: Callable[[], object]) -> float:
-    # CPU time, not wall time: a busy CI host must not fail a complexity check
-    start = time.process_time()
-    work()
-    return time.process_time() - start
+def _cpu_seconds(work: Callable[[], object], tries: int = 3) -> float:
+    """The least CPU time that this thread spends on *work*, of *tries* runs of it.
+
+    The thread's CPU time, not wall time nor the whole process's: a busy host, and other threads
+    of the test process, must not fail a complexity check. The garbage collector is off while
+    *work* runs, as a full collection costs time in proportion to all the objects of the process,
+    not to the work measured.
+    """
+    enabled = gc.isenabled()
+    gc.collect()
+    gc.disable()
+    try:
+        took = []
+        for _ in range(tries):
+            start = time.thread_time()
+            work()
+            took.append(time.thread_time() - start)
+    finally:
+        if enabled:
+            gc.enable()
+    return min(took)
 
 
-def _paired_in_markdown(text: str) -> tuple[float, list[str]]:
+def _paired_in_markdown(text: str, tries: int = 3) -> tuple[float, list[str]]:
     """The CPU time that pairing the inline tags of *text* takes, and the tags it keeps."""
     from metacheck.report.render import _markdown, _paired_html_rule
 
-    tokens = _markdown().parse(text)  # outside untrusted_markup(), the rule pairs nothing
-    state = SimpleNamespace(tokens=tokens)
+    # parsed before the time is taken, once for each run (a run changes the tokens); outside
+    # untrusted_markup(), the rule pairs nothing
+    states = [SimpleNamespace(tokens=_markdown().parse(text)) for _ in range(tries)]
+    pending = iter(states)
     with untrusted_markup():
-        took = _cpu_seconds(lambda: _paired_html_rule(state))
-    children = [c for t in tokens if t.type == "inline" for c in t.children or []]
+        took = _cpu_seconds(lambda: _paired_html_rule(next(pending)), tries)
+    children = [c for t in states[0].tokens if t.type == "inline" for c in t.children or []]
     return took, [c.content for c in children if c.type == "html_inline"]
 
 
