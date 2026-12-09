@@ -63,8 +63,9 @@ waits for an R slot at most ``METACHECK_R_SLOT_WAIT`` seconds (300) and its R ru
 most ``METACHECK_R_TIMEOUT`` seconds (240). R stops when the client goes away, and as soon as
 the server is told to stop (SIGTERM or SIGINT; no R run starts after that). Errors carry a
 ``code`` beside ``error``: 504 ``engine_timeout``, 503 ``engine_busy`` (no R slot or run
-user came free), 503 ``engine_unavailable`` (R cannot run here, or would run unisolated as
-root: :func:`metacheck.rengine.check_isolation`), 503 ``engine_stopped`` and 500
+user came free), 503 ``engine_unavailable`` (R cannot run here, would run unisolated as
+root, or another server holds every run user: :func:`metacheck.rengine.check_isolation`),
+503 ``engine_stopped`` and 500
 ``engine_failed``. ``/paper/check`` answers ``engine_build`` (the bridge's version and
 commit, R's and R metacheck's versions, metacheck's commit and whether R ran isolated);
 ``GET /engines`` answers the same for both engines (``refresh=1`` asks R again, in an R slot).
@@ -904,23 +905,30 @@ def create_app() -> FastAPI:
         # (plumber sets this for each /module request)
         old = options({"metacheck.keys.shared": True})
         rengine.allow_runs()
-        # an R run of a server that was killed outlives it: its run users start empty, and
-        # the run folders it left (copies of strangers' papers) go
-        left = await run_in_threadpool(rengine.sweep_run_users)
-        if left:
-            LOG.warning("Ended %d process(es) of the run users left by an earlier server", left)
-        removed = await run_in_threadpool(rengine.remove_left_runs)
-        if removed:
-            LOG.warning("Removed %d run folder(s) left by an earlier server", removed)
+        # a run user belongs to one server: this one holds those no other process holds (each
+        # one's lock, until it stops), and runs R, sweeps and removes run folders only for them
+        await run_in_threadpool(rengine.claim_run_users)
         try:
-            with _stop_r_on_signals():
-                yield
+            # an R run of a server that was killed outlives it: its run users start empty, and
+            # the run folders it left (copies of strangers' papers) go
+            left = await run_in_threadpool(rengine.sweep_run_users)
+            if left:
+                LOG.warning("Ended %d process(es) of the run users left by an earlier server", left)
+            removed = await run_in_threadpool(rengine.remove_left_runs)
+            if removed:
+                LOG.warning("Removed %d run folder(s) left by an earlier server", removed)
+            try:
+                with _stop_r_on_signals():
+                    yield
+            finally:
+                # R runs stopped (at the signal, or here for a server stopped otherwise) and no
+                # process of a run user outlives the server
+                await run_in_threadpool(rengine.shutdown)
         finally:
-            # R runs stopped (at the signal, or here for a server stopped otherwise) and no
-            # process of a run user outlives the server
-            await run_in_threadpool(rengine.shutdown)
-            # the server is done, so this process may run R again (another app, a caller of
-            # metacheck.rengine): uvicorn ends the lifespan only once no request is left
+            # the server is done: its run users go to the next server, and this process may run
+            # R again (another app, a caller of metacheck.rengine); uvicorn ends the lifespan only
+            # once no request is left
+            await run_in_threadpool(rengine.release_run_users)
             rengine.allow_runs()
             options(old)
 

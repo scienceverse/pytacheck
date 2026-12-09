@@ -111,20 +111,25 @@ Python). With one:
   each R run at a time (so at least `METACHECK_API_MAX_R_RUNS` of them). Each must be a user
   of its own, not root, not in root's group, not the system's shared `nobody` (uid 65534),
   and no two names of one uid: before and after every run, and when the server starts and
-  stops, **every** process of the run user is ended. They belong to one server process: two
-  servers, uvicorn's `--workers`, or a test run (each test server ends every process of its
-  run users when it starts) must not share them.
+  stops, **every** process of the run user is ended. A run user belongs to one process at a
+  time (below).
 * `METACHECK_R_RUN_DIR`: a folder of root's that only root may write to and others may pass
   (mode 0711), inside folders that only root may change (a sticky folder such as `/tmp` is
-  accepted on the way). Each run gets a folder in it (the request, a copy of the paper in
-  `paper/` under its own name, the runner and R's `TMPDIR`) that is handed to the run user
-  without following links, and removed after the run. A server that starts removes the run
-  folders a killed server left in it.
+  accepted on the way). Each run gets a folder in it, named after its run user's uid
+  (`metacheck-r-<uid>-...`: the request, a copy of the paper in `paper/` under its own name,
+  the runner and R's `TMPDIR`), that is handed to the run user without following links, and
+  removed after the run. It also holds each run user's lock (`run-user-<uid>.lock`). A server
+  that starts removes the run folders a killed server left in it, for the run users it holds.
 * `METACHECK_R_ENGINE_RSCRIPT`: a wrapper that drops to the run user and starts `Rscript`.
   pytacheck does not change its own user: it starts the wrapper with only `PATH`, the locale
   variables, `R_*` variables, `TMPDIR`, `METACHECK_R_RUN_USER` (the user of this run) and
   `METACHECK_R_RUN_ID` (the mark of this run's processes). The server's keys stay with the
   server.
+
+Make each run user a system user created for this and used for nothing else: no login, no
+password, no other service or person running as it. pytacheck refuses root, root's group, its
+own user and `nobody`, but it cannot tell whether something else runs as a run user, and it
+ends every process of the run user, whatever started it.
 
 The run user is enforced as well as asked for: R refuses to run unless it runs as the run user
 named in its request (`run.R` checks R's effective user before it reads the paper, and its
@@ -145,6 +150,23 @@ from root, looks again until none of them is still running (a stopped process ca
 stop or resume another), then kills them all. A run starts only once its run user has no
 process left; a run user a process of which could not be ended (one stuck in the kernel) is
 taken last, and a run on it is answered 503 `engine_busy` until it has none.
+
+A run user belongs to one process at a time, by its lock: an `flock` on
+`run-user-<uid>.lock` in `METACHECK_R_RUN_DIR`. A server takes the lock of each run user
+when it starts and keeps it until it stops (the kernel lets go of it when the server ends,
+however it ends, so the next server can take it), and it runs R as, ends the processes of and
+removes the run folders of only the run users it holds. A run user another process holds is
+skipped, with an error in the log that names that process; a server that holds none of its run
+users answers `engine=r` with 503 `engine_unavailable` (`GET /engines` says why) and runs
+Python's checks as before (a server started with `--engine r` does not start then, as when R
+is missing). Outside a server (`pytacheck r-engine`, the app, `metacheck.rengine.run()`), each
+run takes the lock of a free run user for its own length. So two servers, or a test run beside
+a server, no longer end each other's runs: the later one does without the run users the earlier
+one holds. A server takes every free run user it is given, so under uvicorn's `--workers` the
+first worker to start holds them all and the others answer `engine=r` with 503: run R in a
+server of one worker (as `pytacheck serve` starts). The lock is in the run folder, so it is seen
+only by servers that use the same `METACHECK_R_RUN_DIR`: servers that name the same run user
+must name the same run folder.
 
 `ci/r-engine/Rscript-isolated` is such a wrapper, the one the tests use (abridged):
 
@@ -203,7 +225,9 @@ root's files, has no network and no server key, a link left in place of the resu
 refused, a process of the run user that changes its pid in a loop is ended with the run and
 never sees the next one, one that stops every process of its user (the helper too) is ended
 and does not keep the next run from starting, a wrapper that does not drop to the run user
-fails closed, and a run does not start while its run user has a process. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
+fails closed, a run does not start while its run user has a process, and a second server leaves
+the run user the first one holds alone (its processes and run folders) and answers `engine=r`
+with 503 `engine_unavailable`. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
 `ci/r-engine/in-container.sh` fails on any skip pytest reports, also a whole file's).
 
 `ci/r-engine/` runs them in Docker, as the r-engine CI job does:

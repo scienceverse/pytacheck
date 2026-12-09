@@ -28,6 +28,7 @@ from metacheck import rengine
 from metacheck._version import UPSTREAM, __version__
 from metacheck.api.app import ApiConfigError, create_app
 from tests.rengine._fake import FAKE_COMMIT
+from tests.rengine._holder import Holder, as_root_with
 
 LINUX = sys.platform.startswith("linux")
 
@@ -662,3 +663,56 @@ def test_a_request_cancelled_while_it_waits_leaves_no_claim_on_the_slot() -> Non
         assert not sem.locked()  # no acquire left behind took it
 
     asyncio.run(main())
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_whose_run_users_another_server_holds_runs_python_only(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Two servers sharing a run folder: the second holds none of the run users, so the R
+    engine is unavailable there (503 engine_unavailable, also on GET /engines) and Python's
+    checks run; once the first has ended, the next server holds the run user."""
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    first = Holder(runs, "svr")
+    try:
+        assert first.held == ["svr"]
+        as_root_with(monkeypatch, runs, "svr")
+        with TestClient(create_app()) as client:
+            r = r_check(client)
+            assert r.status_code == 503, r.text
+            assert r.json()["code"] == "engine_unavailable"
+            assert "holds none of its run users" in r.json()["error"]
+            engines = client.get("/engines").json()["engines"]["r"]
+            assert engines["available"] is False and engines["code"] == "engine_unavailable"
+            python = client.post(
+                "/paper/check", files=upload(), data={"engine": "python", "modules": "marginal"}
+            )
+            assert python.status_code == 200, python.text
+    finally:
+        first.end()
+    assert rengine._CLAIMED == {} and rengine._SERVERS == []  # it held nothing, and has stopped
+    assert rengine.claim_run_users() == ("svr",)
+    rengine.release_run_users()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_server_with_r_as_its_default_does_not_start_while_another_holds_its_run_users(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A server meant to run R checks does not start without them: with ``--engine r`` and
+    every run user held by another server, it refuses to start, as when R is missing."""
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    monkeypatch.setenv("METACHECK_API_ENGINE", "r")
+    first = Holder(runs, "svr")
+    try:
+        assert first.held == ["svr"]
+        as_root_with(monkeypatch, runs, "svr")
+        with pytest.raises(ApiConfigError, match="Another process holds every run user"):
+            create_app()
+    finally:
+        first.end()
+    assert rengine._CLAIMED == {} and rengine._SERVERS == []  # it took no lock for good
+    assert rengine.claim_run_users() == ("svr",)
+    rengine.release_run_users()

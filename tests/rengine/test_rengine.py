@@ -6,6 +6,7 @@ and are skipped where R cannot run it.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
 import os
@@ -24,9 +25,17 @@ from metacheck.module import ModuleOutput
 from metacheck.rengine._decode import decode, module_output
 from metacheck.report.blocks import ReportTable
 from tests.rengine._fake import FAKE_COMMIT, SECRET
+from tests.rengine._holder import Holder, as_root_with
 
 ROOT = Path(__file__).resolve().parents[2]
 LINUX = sys.platform.startswith("linux")
+
+
+@pytest.fixture(autouse=True)
+def _no_run_users_held(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No run user's lock is held by this process when a test starts, nor by a server of it."""
+    monkeypatch.setattr(rengine, "_CLAIMED", {})
+    monkeypatch.setattr(rengine, "_SERVERS", [])
 
 
 def chr_(*v: object) -> dict:
@@ -409,14 +418,15 @@ def test_an_isolated_run_gets_no_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not {"PYTACHECK_API_KEY", "METACHECK_API_KEY", "METACHECK_APP_TOKENS"} & set(plain)
 
 
-def test_two_runs_never_share_a_run_user(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, 4242, 4242))
-    one = rengine.Isolation(("svr",), None)
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_two_runs_never_share_a_run_user(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, len(name), 1))
+    one = rengine.Isolation(("svr",), tmp_path)
     with rengine._run_user_slot(one, None, None) as user:
         assert user is not None and user.name == "svr"
         with pytest.raises(rengine.REngineBusy), rengine._run_user_slot(one, 0.3, None):
             pass
-    two = rengine.Isolation(("svr", "svr2"), None)
+    two = rengine.Isolation(("svr", "svr2"), tmp_path)
     with rengine._run_user_slot(two, None, None) as a, rengine._run_user_slot(two, 0.3, None) as b:
         assert {a.name, b.name} == {"svr", "svr2"}  # type: ignore[union-attr]
     with rengine._run_user_slot(one, 0, None) as user:  # free again
@@ -577,10 +587,11 @@ def test_a_run_user_in_roots_group_is_refused(monkeypatch: pytest.MonkeyPatch) -
         rengine._run_user("svr")
 
 
-def test_a_held_run_user_is_taken_last(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, 4242, 4242))
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_held_run_user_is_taken_last(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(rengine, "_run_user", lambda name: rengine._RunUser(name, len(name), 1))
     monkeypatch.setattr(rengine, "_HELD", {"svr"})
-    two = rengine.Isolation(("svr", "svr2"), None)
+    two = rengine.Isolation(("svr", "svr2"), tmp_path)
     with rengine._run_user_slot(two, None, None) as first:
         assert first is not None and first.name == "svr2"
         with rengine._run_user_slot(two, None, None) as second:  # the only one free
@@ -600,7 +611,8 @@ def test_no_run_starts_while_its_run_user_has_a_process(
     monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: False)
     with pytest.raises(rengine.REngineBusy, match="still has a process"):
         rengine.run(pc.demofile("json"), ["marginal"])
-    assert {"svr"} == rengine._HELD and list(runs.iterdir()) == []
+    assert {"svr"} == rengine._HELD
+    assert [p.name for p in runs.iterdir()] == ["run-user-4242.lock"]  # no run folder
     with pytest.raises(rengine.REngineBusy):  # not kept as "R unavailable"
         rengine.info(refresh=True)
     monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: True)
@@ -614,20 +626,34 @@ def test_no_run_starts_while_its_run_user_has_a_process(
 def test_a_starting_server_removes_the_run_folders_left_behind(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    left = tmp_path / "metacheck-r-abc123"
+    """Only those of the run users it holds: another server's may be its runs under way."""
+    left = tmp_path / "metacheck-r-4242-abc123"
     (left / "paper").mkdir(parents=True)
     (left / "paper" / "paper.json").write_text("{}")
-    (tmp_path / "metacheck-r-file").write_text("not a run folder")
+    (tmp_path / "metacheck-r-4242-file").write_text("not a run folder")
+    (tmp_path / "metacheck-r-4243-def456").mkdir()  # a run of a server that holds svr2
+    (tmp_path / "metacheck-r-ghi789").mkdir()  # not a run user's
     (tmp_path / "other").mkdir()
-    monkeypatch.setattr(rengine, "isolation", lambda: rengine.Isolation(("svr",), tmp_path))
+    monkeypatch.setattr(rengine, "isolation", lambda: rengine.Isolation(("svr", "svr2"), tmp_path))
     monkeypatch.setattr(rengine, "_is_root", lambda: True)
     monkeypatch.setattr(rengine, "_LINUX", True)
+    monkeypatch.setattr(
+        rengine, "_run_user", lambda name: rengine._RunUser(name, 4239 + len(name), 1)
+    )
+    monkeypatch.setattr(rengine, "_CLAIMED", {})
+    assert rengine.remove_left_runs() == 0  # it holds none of them
+    monkeypatch.setattr(rengine, "_CLAIMED", {4242: [-1, 1]})  # svr
     assert rengine.remove_left_runs() == 1
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["metacheck-r-file", "other"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == [
+        "metacheck-r-4242-file",
+        "metacheck-r-4243-def456",
+        "metacheck-r-ghi789",
+        "other",
+    ]
     # without run users the folder may be shared: nothing is removed
-    (tmp_path / "metacheck-r-xyz").mkdir()
+    (tmp_path / "metacheck-r-4242-xyz").mkdir()
     monkeypatch.setattr(rengine, "isolation", lambda: rengine.Isolation((), tmp_path))
-    assert rengine.remove_left_runs() == 0 and (tmp_path / "metacheck-r-xyz").exists()
+    assert rengine.remove_left_runs() == 0 and (tmp_path / "metacheck-r-4242-xyz").exists()
 
 
 def test_the_r_engine_command_names_the_commit(
@@ -780,6 +806,7 @@ def test_the_sweep_counts_the_processes_it_ended(monkeypatch: pytest.MonkeyPatch
 
     monkeypatch.setattr(rengine, "_end_user", end)
     monkeypatch.setattr(rengine, "_HELD", set())
+    monkeypatch.setattr(rengine, "_CLAIMED", {3: [-1, 1], 4: [-1, 1]})  # it holds both
     assert rengine.sweep_run_users() == 4
     assert {"svr2"} == rengine._HELD
 
@@ -857,3 +884,149 @@ def test_the_folders_on_the_way_to_the_run_folder_belong_to_root(
             rengine._check_run_dir(runs)
     else:
         rengine._check_run_dir(runs)
+
+
+# -- a run user belongs to one process at a time (a lock in the run folder) -------------------
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_second_server_neither_sweeps_nor_runs_as_the_first_servers_run_users(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Two servers, two processes, one run folder: the second skips the run user the first
+    holds (and says so), its sweeps and clean-up leave that user alone, and its runs run only
+    as the run user it holds."""
+    first = Holder(tmp_path, "svr")
+    try:
+        assert first.held == ["svr"]
+        as_root_with(monkeypatch, tmp_path, "svr,svr2")
+        swept: list[str] = []
+        monkeypatch.setattr(
+            rengine, "_end_user", lambda user, within=0: not swept.append(user.name)
+        )
+        monkeypatch.setattr(rengine, "_of_user", lambda uid: [])
+        for uid in (4242, 4243):
+            (tmp_path / f"metacheck-r-{uid}-left").mkdir()
+        with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+            assert rengine.claim_run_users() == ("svr2",)
+        assert (
+            f"The run user svr (METACHECK_R_RUN_USER) is held by another process (pid "
+            f"{first.proc.pid}): this server does not run R as it, nor end its processes"
+        ) in caplog.text
+        rengine.sweep_run_users()
+        assert swept == ["svr2"]
+        assert rengine.remove_left_runs() == 1
+        assert (tmp_path / "metacheck-r-4242-left").exists()  # may be a run of the first's
+        iso = rengine.check_isolation()
+        with rengine._run_user_slot(iso, None, None) as user:
+            assert user is not None and user.name == "svr2"
+            # svr is free, but not this server's: a second run waits for svr2
+            with pytest.raises(rengine.REngineBusy), rengine._run_user_slot(iso, 0.3, None):
+                pass
+        rengine.shutdown(wait=0)  # a server that stops
+        rengine.allow_runs()
+        assert swept == ["svr2", "svr2"]
+        rengine.release_run_users()
+    finally:
+        first.end()
+    # the first server has ended (its lock went with it): the next one holds both
+    swept.clear()
+    assert rengine.claim_run_users() == ("svr", "svr2")
+    rengine.sweep_run_users()
+    assert swept == ["svr", "svr2"]
+    rengine.release_run_users()
+    assert rengine._CLAIMED == {} and rengine._SERVERS == []
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_that_holds_no_run_user_cannot_run_r(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    first = Holder(tmp_path, "svr")
+    try:
+        as_root_with(monkeypatch, tmp_path, "svr")
+        monkeypatch.setattr(rengine, "rscript", lambda: "/usr/bin/Rscript-of-the-test")
+        monkeypatch.setattr(rengine, "_INFO", {})
+        with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+            assert rengine.claim_run_users() == ()
+        assert "This server holds none of its run users (METACHECK_R_RUN_USER)" in caplog.text
+        with pytest.raises(rengine.REngineUnavailable, match="holds none of its run users"):
+            rengine.check_isolation()
+        with pytest.raises(rengine.REngineUnavailable, match="holds none of its run users"):
+            rengine.info()
+        assert rengine._INFO == {}  # not kept: the other server may stop
+        rengine.release_run_users()
+        # not a server: a run takes a run user for itself, and none is free
+        with pytest.raises(rengine.REngineUnavailable, match="Another process holds every run"):
+            rengine.info()
+        assert rengine._INFO == {}
+    finally:
+        first.end()
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_run_outside_a_server_holds_its_run_user_while_it_runs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import fcntl
+
+    as_root_with(monkeypatch, tmp_path, "svr")
+    iso = rengine.check_isolation()
+
+    def taken() -> bool:
+        """Whether another holder (another open file, as another process) is refused."""
+        fd = os.open(tmp_path / "run-user-4242.lock", os.O_RDWR)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        finally:
+            os.close(fd)
+        return False
+
+    with rengine._run_user_slot(iso, None, None) as user:
+        assert user is not None and user.name == "svr"
+        assert taken()
+        assert (tmp_path / "run-user-4242.lock").read_text() == f"{os.getpid()}\n"
+    assert not taken() and rengine._CLAIMED == {}
+    # a server's run users stay held after its runs, until it stops
+    assert rengine.claim_run_users() == ("svr",)
+    with rengine._run_user_slot(iso, None, None):
+        pass
+    assert taken()
+    rengine.release_run_users()
+    assert not taken() and rengine._CLAIMED == {}
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_child_forked_by_a_server_does_not_keep_its_run_users(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A child forked (not exec'd) has copies of the server's open files: it closes those of
+    the locks, so that it does not keep them from the next server once the server has ended."""
+    first = Holder(tmp_path, "svr", "fork")
+    try:
+        assert first.held == ["svr"] and first.child > 0
+        first.end()  # the server ends; its forked child still runs
+        assert rengine._stat_fields(first.child) is not None
+        as_root_with(monkeypatch, tmp_path, "svr")
+        assert rengine.claim_run_users() == ("svr",)
+        rengine.release_run_users()
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(first.child, 9)
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_lock_that_is_not_a_plain_file_is_not_followed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    as_root_with(monkeypatch, tmp_path, "svr")
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.write_text("")
+    (tmp_path / "run-user-4242.lock").symlink_to(elsewhere)
+    with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+        assert rengine.claim_run_users() == ()
+    assert "Cannot open the lock of the run user svr" in caplog.text
+    assert elsewhere.read_text() == ""
+    rengine.release_run_users()

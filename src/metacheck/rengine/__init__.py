@@ -30,8 +30,10 @@ separated by commas) a server that runs as root hands each run's folder to a run
 starts the configured ``Rscript``, a wrapper that drops to that user, with only the locale,
 ``PATH`` and ``R_*`` variables of its environment. Before and after each run every process
 of the run user is ended, all at once (``kill(-1)`` as that user), and no run starts while
-one is left. The run users belong to one process: two servers, or uvicorn's workers, must not
-share them. A server that runs as root without a run user refuses to run R (fail closed).
+one is left. A run user belongs to one process at a time, by a lock file of its own in the run
+folder (``flock``): a server takes it when it starts and keeps it while it runs, any other
+caller for the length of a run, and a run user another process holds is neither run as nor
+swept. A server that runs as root without a run user refuses to run R (fail closed).
 Without isolation R gets this process's environment, less the server's own keys.
 """
 
@@ -73,10 +75,12 @@ __all__ = [
     "allow_runs",
     "available",
     "check_isolation",
+    "claim_run_users",
     "info",
     "isolation",
     "known_info",
     "paper_file",
+    "release_run_users",
     "remove_left_runs",
     "report_version",
     "rscript",
@@ -100,7 +104,7 @@ RESULT_MAX_BYTES = 16 * 1024 * 1024
 _STDERR_TAIL = 2000
 #: the most bytes of R's error output kept while R runs (it is read from a pipe as R writes)
 _ERRORS_KEPT = 64 * 1024
-#: the start of the name of each run's folder
+#: the start of the name of each run's folder (for a run user, then its uid: _run_prefix)
 _RUN_PREFIX = "metacheck-r-"
 #: the settings that are the server's own keys: R never gets them, isolated or not
 _SERVER_ONLY = ("API_KEY", "APP_TOKENS")
@@ -140,6 +144,10 @@ class REngineBusy(REngineError):
 
 class _NotEnded(REngineError):
     """A process an R run started could not be ended (its run user is held meanwhile)."""
+
+
+class _NotHeld(REngineUnavailable):
+    """Another process holds every run user this one could run R as (never kept: it may end)."""
 
 
 @dataclass(frozen=True)
@@ -214,12 +222,28 @@ def check_isolation(iso: Isolation | None = None) -> Isolation:
     Fails closed: raises :class:`REngineUnavailable` when this process runs as root and no run
     user is set (R would read strangers' files as root), and when run users are set but cannot
     be used: not on Linux, not running as root (only root hands a folder to another user), a
-    run user that does not exist, is root, is in root's group or is this process's own user
-    (every process of a run user is ended before and after each run), two names of one user, or
-    a run folder that is missing, not root's own, writable by others or out of the run users'
-    reach.
+    run user that does not exist, is root, is in root's group, is this process's own user or is
+    the system's shared ``nobody`` (every process of a run user is ended before and after each
+    run), two names of one user, a run folder that is missing, not root's own, writable by
+    others, inside a folder another user may change or out of the run users' reach; and, in a
+    server that holds its run users (:func:`claim_run_users`), when it holds none of them
+    (another process holds each one: checked at each call, as the rest).
     """
-    iso = isolation() if iso is None else iso
+    iso = _check_settings(isolation() if iso is None else iso)
+    if iso.on:
+        with _SLOTS:
+            serving, held = bool(_SERVERS), set(_CLAIMED)
+        if serving and not any(_run_user(name).uid in held for name in iso.users):
+            raise _NotHeld(
+                f"This server holds none of its run users ({env_name('R_RUN_USER')}): another "
+                "process holds each of them (docs/R_ENGINE.md, Isolation)"
+            )
+    return iso
+
+
+def _check_settings(iso: Isolation) -> Isolation:
+    """*iso*, once its settings are usable (:func:`check_isolation`, but for the run users
+    this process holds)."""
     users_var, dir_var = env_name("R_RUN_USER"), env_name("R_RUN_DIR")
     if not iso.on:
         if _is_root():
@@ -333,6 +357,14 @@ _BUSY: set[str] = set()
 #: the run users a process of which could not be ended: taken last, and a run starts as one
 #: only once it has no process left (checked before every run)
 _HELD: set[str] = set()
+#: the run users this process holds, by uid: the descriptor of the lock file it holds open, and
+#: how many holders of this process share it (servers, runs); the lock goes with the last one
+_CLAIMED: dict[int, list[int]] = {}
+#: the uids each server of this process holds (:func:`claim_run_users`): while there is one,
+#: runs run only as the run users it holds
+_SERVERS: list[tuple[int, ...]] = []
+#: the name of a run user's lock file in the run folder (by uid: a run user is its uid)
+_LOCK_NAME = "run-user-{uid}.lock"
 
 
 def _hold(name: str, held: bool = True) -> None:
@@ -343,26 +375,173 @@ def _hold(name: str, held: bool = True) -> None:
             _HELD.discard(name)
 
 
+def _claim(user: _RunUser, run_dir: Path | None) -> int | None:
+    """Take the lock of *user* in *run_dir* for this process (or count one more holder of it,
+    when this process has it): ``None`` once held, else the pid of the process that holds it
+    (0 when that is not known). Called under :data:`_SLOTS`.
+
+    The lock is an ``flock`` on a file of root's in the run folder, which only root may write
+    to, so no run user can take or replace it. It belongs to the open file: the kernel lets it
+    go when the process ends, however it ends, and a process R or a helper starts never has it
+    (the file is closed on exec, and in a forked child: :func:`_forget_claims`).
+    """
+    known = _CLAIMED.get(user.uid)
+    if known is not None:
+        known[1] += 1
+        return None
+    if run_dir is None:
+        raise REngineUnavailable(f"{env_name('R_RUN_USER')} needs {env_name('R_RUN_DIR')}")
+    import fcntl  # Unix only; isolation is Linux only
+
+    name = _LOCK_NAME.format(uid=user.uid)
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    try:
+        folder = os.open(run_dir, os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            fd = os.open(name, flags, 0o600, dir_fd=folder)
+        finally:
+            os.close(folder)
+    except OSError as exc:
+        LOG.error("Cannot open the lock of the run user %s (%s): %s", user.name, name, exc)
+        return 0
+    try:
+        found = os.fstat(fd)
+        if not stat.S_ISREG(found.st_mode) or found.st_uid != os.geteuid():
+            raise OSError(f"{name} is not a plain file of this server's user")
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        holder = os.pread(fd, 32, 0).decode("ascii", errors="replace").strip()
+        os.close(fd)
+        return int(holder) if holder.isdigit() else 0
+    except OSError as exc:
+        os.close(fd)
+        LOG.error("Cannot take the lock of the run user %s (%s): %s", user.name, name, exc)
+        return 0
+    # who holds it, for the log of a process that cannot take it
+    with contextlib.suppress(OSError):
+        os.ftruncate(fd, 0)
+        os.pwrite(fd, f"{os.getpid()}\n".encode(), 0)
+    _CLAIMED[user.uid] = [fd, 1]
+    return None
+
+
+def _unclaim(uid: int) -> None:
+    """One holder of this process fewer for the run user *uid*; the last lets go of its lock.
+    Called under :data:`_SLOTS`."""
+    known = _CLAIMED.get(uid)
+    if known is None:
+        return
+    known[1] -= 1
+    if known[1] <= 0:
+        del _CLAIMED[uid]
+        with contextlib.suppress(OSError):
+            os.ftruncate(known[0], 0)
+        with contextlib.suppress(OSError):
+            os.close(known[0])  # lets go of the lock
+
+
+def _forget_claims() -> None:
+    """In a child forked from this process (and not exec'd): close its copies of the lock
+    files, so that a child that outlives this process does not keep the next server from its
+    run users. Closing a copy lets go of nothing: the parent's descriptor still holds the lock."""
+    for fd, _holders in _CLAIMED.values():
+        with contextlib.suppress(OSError):
+            os.close(fd)
+    _CLAIMED.clear()
+    _SERVERS.clear()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_forget_claims)
+
+
+def claim_run_users() -> tuple[str, ...]:
+    """For a server that starts: take the lock of each run user no other process holds, and
+    keep them until :func:`release_run_users` (or until this process ends); the names held.
+
+    While a server of this process holds them, its runs run only as the run users it holds, and
+    :func:`sweep_run_users` and :func:`remove_left_runs` touch only those: a run user another
+    server holds (one that shares the run folder) is skipped, with an error in the log. A
+    server that holds none cannot run R (:func:`check_isolation` says so; the API answers 503
+    ``engine_unavailable``) and runs Python's checks as before. Without isolation, not as root or
+    not on Linux it holds nothing (and needs nothing).
+    """
+    iso = isolation()
+    taken: list[tuple[str, int]] = []
+    if iso.on and _LINUX and _is_root():
+        try:
+            _check_settings(iso)
+            users = [_run_user(name) for name in iso.users]
+        except REngineUnavailable:
+            users = []  # every R run says why
+        with _SLOTS:
+            for user in users:
+                holder = _claim(user, iso.run_dir)
+                if holder is None:
+                    taken.append((user.name, user.uid))
+                else:
+                    LOG.error(
+                        "The run user %s (%s) is held by another process%s: this server does not "
+                        "run R as it, nor end its processes",
+                        user.name,
+                        env_name("R_RUN_USER"),
+                        f" (pid {holder})" if holder else "",
+                    )
+        if users and not taken:
+            LOG.error(
+                "This server holds none of its run users (%s): the R engine is unavailable "
+                "(engine=r is a 503 engine_unavailable); Python's checks run",
+                env_name("R_RUN_USER"),
+            )
+    with _SLOTS:
+        _SERVERS.append(tuple(uid for _name, uid in taken))
+    return tuple(name for name, _uid in taken)
+
+
+def release_run_users() -> None:
+    """For a server that has stopped (after :func:`shutdown`): let go of the run users
+    :func:`claim_run_users` took."""
+    with _SLOTS:
+        if _SERVERS:
+            for uid in _SERVERS.pop():
+                _unclaim(uid)
+        _SLOTS.notify_all()
+
+
+def _holds(uid: int) -> bool:
+    with _SLOTS:
+        return uid in _CLAIMED
+
+
 @contextlib.contextmanager
 def _run_user_slot(
     iso: Isolation, wait: float | None, stop: Callable[[], bool] | None
 ) -> Iterator[_RunUser | None]:
     """A run user that no other run of this process has (``None`` without isolation): the
     sweep after a run ends every process of its user, so two runs never share one. A user
-    that is held (:data:`_HELD`) is taken only when no other is free."""
+    that is held (:data:`_HELD`) is taken only when no other is free.
+
+    Only a run user this process holds is taken: in a server, one it took when it started
+    (:func:`claim_run_users`); elsewhere, one whose lock this run takes for itself and lets go
+    of when it ends. Raises :class:`REngineUnavailable` when another process holds every one
+    of them (and none is busy with a run of this process, which could be waited for)."""
     if not iso.on:
         yield None
         return
+    users = [_run_user(name) for name in iso.users]
     deadline = None if wait is None else time.monotonic() + wait
     with _SLOTS:
         while True:
             if _stopping:
                 raise REngineStopped(_STOPPED)
-            free = [name for name in iso.users if name not in _BUSY]
-            if free:
-                taken = next((name for name in free if name not in _HELD), free[0])
-                _BUSY.add(taken)
+            taken, own = _take(users, iso.run_dir)
+            if taken is not None:
                 break
+            if not any(user.name in _BUSY for user in users):
+                raise _NotHeld(
+                    f"Another process holds every run user ({env_name('R_RUN_USER')}): R runs "
+                    "only as a run user no other process holds (docs/R_ENGINE.md, Isolation)"
+                )
             if stop is not None and stop():
                 raise REngineStopped("The R run was stopped")
             left = None if deadline is None else deadline - time.monotonic()
@@ -370,11 +549,32 @@ def _run_user_slot(
                 raise REngineBusy(f"Every run user ({env_name('R_RUN_USER')}) is busy")
             _SLOTS.wait(0.25 if left is None else min(0.25, left))
     try:
-        yield _run_user(taken)
+        yield taken
     finally:
         with _SLOTS:
-            _BUSY.discard(taken)
+            _BUSY.discard(taken.name)
+            if own:
+                _unclaim(taken.uid)
             _SLOTS.notify_all()
+
+
+def _take(users: list[_RunUser], run_dir: Path | None) -> tuple[_RunUser | None, bool]:
+    """A free run user this process holds, marked busy, and whether this run took its lock for
+    itself (no server of this process holds the run users); a held user (:data:`_HELD`) last.
+    Called under :data:`_SLOTS`."""
+    free = [user for user in users if user.name not in _BUSY]
+    for user in sorted(free, key=lambda user: user.name in _HELD):
+        if _SERVERS:
+            if user.uid not in _CLAIMED:
+                continue  # not this server's
+            own = False
+        elif _claim(user, run_dir) is None:
+            own = True
+        else:
+            continue  # another process holds it
+        _BUSY.add(user.name)
+        return user, own
+    return None, False
 
 
 #: what R answered, by ``Rscript``: its versions, or why it cannot run metacheck
@@ -402,7 +602,7 @@ def info(
             return known
     try:
         answer = _call({"info": True}, exe=exe, timeout=INFO_TIMEOUT, wait=wait)
-    except (REngineBusy, REngineStopped, REngineTimeout, _NotEnded):
+    except (REngineBusy, REngineStopped, REngineTimeout, _NotEnded, _NotHeld):
         raise  # says nothing about R (or not for good): asked again next time
     except REngineError as exc:
         failed = exc if isinstance(exc, REngineUnavailable) else None
@@ -577,12 +777,20 @@ def _run_env(user: _RunUser | None, tmp: Path, marker: str) -> dict[str, str]:
     return env
 
 
+def _run_prefix(uid: int) -> str:
+    """The start of the name of each folder of a run as the run user *uid*."""
+    return f"{_RUN_PREFIX}{uid}-"
+
+
 class _Folder:
     """A run's folder: made by this process, handed to the run user, then read back without
     following a link. Inputs go in before the handover; after the run only R's result is read."""
 
-    def __init__(self, base: Path | None) -> None:
-        self.path = Path(tempfile.mkdtemp(prefix=_RUN_PREFIX, dir=base))
+    def __init__(self, base: Path | None, user: _RunUser | None = None) -> None:
+        # a run user's folders are named after it: a server removes only the ones it left of
+        # the run users it holds (remove_left_runs)
+        prefix = _RUN_PREFIX if user is None else _run_prefix(user.uid)
+        self.path = Path(tempfile.mkdtemp(prefix=prefix, dir=base))
         self.fd: int | None = None
         if os.open in os.supports_dir_fd and hasattr(os, "O_DIRECTORY"):
             flags = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_NOFOLLOW", 0)
@@ -670,7 +878,7 @@ def _call(
                     "no R run starts as it until it has none"
                 )
             _hold(user.name, False)
-        folder = _Folder(iso.run_dir)
+        folder = _Folder(iso.run_dir, user)
         try:
             data = _run_in(
                 folder, request, exe=exe, timeout=timeout, stop=stop, paper=paper, user=user
@@ -1116,10 +1324,12 @@ def stopping() -> bool:
 
 
 def sweep_run_users() -> int:
-    """End every process of the run users; the number of processes ended.
+    """End every process of the run users this process holds (:func:`claim_run_users`); the
+    number of processes ended.
 
     For a server starting or stopping: a run of a server that was killed outlives it, and a
-    run user belongs to one server. Does nothing without isolation, or not as root.
+    run user belongs to one server. A run user another process holds is left alone: its
+    processes may be that server's runs. Does nothing without isolation, or not as root.
     """
     iso = isolation()
     if not (iso.on and _LINUX and _is_root()):
@@ -1129,6 +1339,8 @@ def sweep_run_users() -> int:
         try:
             user = _run_user(name)
         except REngineUnavailable:
+            continue
+        if not _holds(user.uid):
             continue
         before = set(_of_user(user.uid))
         if _end_user(user):
@@ -1144,10 +1356,19 @@ def sweep_run_users() -> int:
 def remove_left_runs() -> int:
     """Remove the run folders a server that was killed left in ``METACHECK_R_RUN_DIR`` (each
     holds a copy of a stranger's paper); the number removed. For a server that starts, with run
-    users: their run folder belongs to it alone. Without run users, run folders may be in a
-    folder other processes share, and they are left alone."""
+    users: only the folders of the run users it holds (:func:`claim_run_users`), as those of a
+    run user another server holds may be its runs under way. Without run users, run folders
+    may be in a folder other processes share, and they are left alone."""
     iso = isolation()
     if not (iso.on and iso.run_dir is not None and _LINUX and _is_root()):
+        return 0
+    prefixes = []
+    for name in iso.users:
+        with contextlib.suppress(REngineUnavailable):
+            user = _run_user(name)
+            if _holds(user.uid):
+                prefixes.append(_run_prefix(user.uid))
+    if not prefixes:
         return 0
     try:
         entries = list(os.scandir(iso.run_dir))
@@ -1155,7 +1376,7 @@ def remove_left_runs() -> int:
         return 0
     removed = 0
     for entry in entries:
-        if entry.name.startswith(_RUN_PREFIX) and entry.is_dir(follow_symlinks=False):
+        if entry.name.startswith(tuple(prefixes)) and entry.is_dir(follow_symlinks=False):
             shutil.rmtree(entry.path, ignore_errors=True)  # never follows a link (Linux)
             removed += 1
     return removed
@@ -1163,8 +1384,9 @@ def remove_left_runs() -> int:
 
 def shutdown(wait: float = 15.0) -> int:
     """Stop every R run of this process (:func:`stop_runs`), wait up to *wait* seconds for
-    them to end, then end every process of the run users (what a server does when it stops);
-    the number of run users' processes it ended. R runs stay stopped."""
+    them to end, then end every process of the run users it holds (what a server does when it
+    stops, before :func:`release_run_users`); the number of run users' processes it ended. R
+    runs stay stopped."""
     stop_runs()
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:

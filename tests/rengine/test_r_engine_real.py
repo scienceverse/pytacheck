@@ -528,7 +528,8 @@ def test_a_server_starts_by_removing_the_run_folders_left_behind(
     isolated: rengine.Isolation,
 ) -> None:
     assert isolated.run_dir is not None
-    left = isolated.run_dir / "metacheck-r-left-by-a-killed-server"
+    uid = rengine._run_user(isolated.users[0]).uid
+    left = isolated.run_dir / f"metacheck-r-{uid}-left-by-a-killed-server"
     (left / "paper").mkdir(parents=True)
     (left / "paper" / "paper.json").write_text("{}", encoding="utf-8")
     with TestClient(create_app()):
@@ -663,4 +664,63 @@ def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
         r = client.post("/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"})
     assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
     assert "must drop to it" in r.json()["error"]
+    assert _survivors() == []
+
+
+@pytest.mark.r_root
+def test_a_second_server_neither_sweeps_nor_runs_as_the_first_servers_run_user(
+    isolated: rengine.Isolation, shared: Path
+) -> None:
+    """Two servers, two processes, one run folder and one run user: the first holds it. The
+    second's start and stop leave the first's processes and run folders alone, and it answers
+    engine=r with 503 engine_unavailable and Python's checks as ever. Once the first has
+    stopped, the next server holds the run user and runs R."""
+    assert isolated.run_dir is not None
+    user = rengine._run_user(isolated.users[0])
+    plain = module(shared, "plain", "  list(summary_text = 'ran')")
+    first, url = _serve_with(plain)
+    drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+    left = isolated.run_dir / f"metacheck-r-{user.uid}-a-run-of-the-first-server"
+    sleeper = None
+    try:
+        left.mkdir()
+        sleeper = subprocess.Popen([*drop, "sleep", "120"], start_new_session=True)
+        deadline = time.monotonic() + 10
+        while sleeper.pid not in rengine._of_user(user.uid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        with TestClient(create_app()) as client:
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
+            assert "holds none of its run users" in r.json()["error"]
+            python = client.post(
+                "/paper/check", files=upload(), data={"engine": "python", "modules": "marginal"}
+            )
+            assert python.status_code == 200, python.text
+        # neither the second server's start nor its stop touched the first's
+        assert sleeper.poll() is None and left.exists()
+        # the first server runs R as its run user (its sweep before the run ends the sleeper)
+        r = httpx.post(f"{url}/paper/check", files=upload(), data={"engine": "r"}, timeout=180)
+        assert r.status_code == 200, r.text
+        assert sleeper.wait(10) == -signal.SIGKILL
+        first.send_signal(signal.SIGTERM)
+        first.wait(60)
+        # the first has stopped: the next server holds the run user, removes what the first
+        # left and runs R
+        with TestClient(create_app()) as client:
+            assert not left.exists()
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 200, r.text
+    finally:
+        if first.poll() is None:
+            first.kill()
+            first.wait(10)
+        if sleeper is not None and sleeper.poll() is None:
+            sleeper.kill()
+            sleeper.wait(10)
+        shutil.rmtree(left, ignore_errors=True)
     assert _survivors() == []
