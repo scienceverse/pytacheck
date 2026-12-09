@@ -9,7 +9,11 @@ end in ``FAKE_R_LOG``; ``hang`` notes its start there too), or one of the hostil
 result is a link to ``FAKE_R_SECRET``), ``fifo`` (the result is a named pipe) and
 ``plant`` (an ``err.txt`` link to the secret, a message on stderr, no result), ``loud`` (64 MiB on
 stderr, then ``the end of R's errors``, no result) and ``scrubbed`` (``ok``, leaving ``sleep`` in
-R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``).
+R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``). ``echo`` is
+``ok`` for a package that shows it as R metacheck's checks do: its files' names in the summary,
+the report's text and its tab headings, and their names and contents in the report's table.
+``error_path`` and ``crash_path`` are ``error`` and ``crash`` with a message that names a file in
+the run's folder (the version check answers).
 
 With ``FAKE_R_CHILD`` set, ``hang`` and ``orphan`` start ``sleep`` in a session of its own
 (as processx does) and write its pid there. ``FAKE_R_SEEN`` gets what the run saw: its request,
@@ -39,7 +43,7 @@ FAKE = textwrap.dedent(
         with open(os.environ["FAKE_R_SEEN"], "w") as fh:
             json.dump({"request": ask, "cwd": os.getcwd(), "tmpdir": os.environ.get("TMPDIR"),
                        "env": sorted(os.environ)}, fh)
-    if ask.get("info") and mode in ("hang", "slow", "orphan"):
+    if ask.get("info") and mode in ("hang", "slow", "orphan", "error_path", "crash_path"):
         mode = "ok"  # the version check answers; the run is what hangs, sleeps or leaves a child
 
     def child():
@@ -50,6 +54,10 @@ FAKE = textwrap.dedent(
 
     if mode == "crash":
         sys.stderr.write("Error in library(metacheck): there is no package called 'metacheck'\\n")
+        sys.exit(1)
+    if mode == "crash_path":  # R's own error names a file in the run's folder
+        missing = os.path.join(os.getcwd(), "package", "missing.csv")
+        sys.stderr.write("Error in file(con, 'r') : cannot open file '" + missing + "'\\n")
         sys.exit(1)
     if mode == "hang":
         if os.environ.get("FAKE_R_LOG"):
@@ -99,12 +107,42 @@ FAKE = textwrap.dedent(
     if mode == "error":
         names.append("error")
         values.append(chr("cannot open file 'paper.json'"))
+    elif mode == "error_path":
+        missing = os.path.join(ask.get("repository") or os.getcwd(), "data", "missing.csv")
+        names.append("error")
+        values.append(chr("cannot open file '" + missing + "' (in " + os.getcwd() + ")"))
     elif ask.get("info"):
         names.append("modules")
         values.append(chr("marginal", "stat_check", "data_check"))
     else:
         outputs = []
-        for module in ask["modules"]:
+        modules = ask.get("modules") or []
+        label = (
+            ask["repository"]
+            if ask.get("mode") == "repository"
+            else os.path.basename(ask["paper"])
+        )
+        report = "Found 2.\\n<!-- pytacheck-r-table 1 -->\\nThe end."
+        table = {"t": "df", "nrow": 1, "names": ["x"], "v": [chr("cell")]}
+        if mode == "echo" and ask.get("mode") == "repository":
+            # what R metacheck's repository checks do with a package: its file names and
+            # what its files say, in the text, a heading and a table of the report
+            files, texts = [], []
+            for folder, dirs, found in os.walk(ask["repository"]):
+                dirs.sort()
+                for name in sorted(found):
+                    path = os.path.join(folder, name)
+                    files.append(os.path.relpath(path, ask["repository"]))
+                    with open(path, encoding="utf-8", errors="replace") as fh:
+                        texts.append(fh.read(2000))
+            label = ", ".join(files)
+            report = (
+                "Files: " + label + "\\n<!-- pytacheck-r-table 1 -->\\n::: {.panel-tabset}\\n"
+                + "".join("##### " + f + "\\n\\nA file.\\n\\n" for f in files) + ":::\\n"
+            )
+            table = {"t": "df", "nrow": len(files), "names": ["File", "Content"],
+                     "v": [chr(*files), chr(*texts)]}
+        for module in modules:
             outputs.append({
                 "t": "module_output",
                 "names": ["module", "title", "section", "table", "report", "traffic_light",
@@ -112,17 +150,16 @@ FAKE = textwrap.dedent(
                 "v": [chr(module), chr(module.title()), chr("results"),
                       {"t": "df", "nrow": 2, "names": ["text", "p"],
                        "v": [chr("a", None), {"t": "dbl", "v": [0.04, "NaN"]}]},
-                      chr("Found 2.\\n<!-- pytacheck-r-table 1 -->\\nThe end."),
-                      chr("yellow"), chr(f"{module} ran on " + os.path.basename(ask["paper"])),
+                      chr(report), chr("yellow"), chr(f"{module} ran on " + label),
                       {"t": "lgl", "v": [None]}],
             })
         names += ["outputs", "tables"]
         values += [
-            {"t": "list", "names": list(ask["modules"]), "v": outputs},
+            {"t": "list", "names": list(modules), "v": outputs},
             {"t": "list", "names": None, "v": [{
                 "t": "list", "names": ["table", "colwidths", "maxrows", "escape", "column"],
-                "v": [{"t": "df", "nrow": 1, "names": ["x"], "v": [chr("cell")]}, chr("auto"),
-                      {"t": "dbl", "v": [2]}, {"t": "lgl", "v": [False]}, chr("body")],
+                "v": [table, chr("auto"), {"t": "dbl", "v": [2]}, {"t": "lgl", "v": [False]},
+                      chr("body")],
             }]},
         ]
     with open(result, "w", encoding="utf-8") as fh:
@@ -151,7 +188,14 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     monkeypatch.setenv("FAKE_R_MODE", "ok")
     monkeypatch.setenv("FAKE_R_PIDFILE", str(tmp_path / "pid"))
     monkeypatch.setenv("FAKE_R_SECRET", str(secret))
-    for name in ("R_RUN_USER", "R_RUN_DIR", "R_TIMEOUT", "R_SLOT_WAIT", "API_MAX_R_RUNS"):
+    for name in (
+        "R_RUN_USER",
+        "R_RUN_DIR",
+        "R_TIMEOUT",
+        "PACKAGE_R_TIMEOUT",
+        "R_SLOT_WAIT",
+        "API_MAX_R_RUNS",
+    ):
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
     monkeypatch.setattr(rengine, "_HELD", set())

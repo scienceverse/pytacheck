@@ -108,7 +108,7 @@ An R run has its own limits (each a setting, [ENVIRONMENT.md](ENVIRONMENT.md#the
 * An R run may take `METACHECK_R_TIMEOUT` seconds (default 240); then R and everything it
   started are ended.
 * A client that goes away (closes its connection) stops its R run, also while it waits for
-  a slot.
+  a slot or, for a package, while its archive is being unpacked.
 * A server told to stop (SIGTERM or SIGINT) stops its R runs at once, also a request that
   waits for a slot (503 `engine_stopped`), starts no R run after that, answers its other
   requests, then ends what is left of R ([R_ENGINE.md](R_ENGINE.md#limits)).
@@ -144,7 +144,7 @@ slot, waited for at most 10 seconds; without one, `r` says `available: false` an
           "metacheck_commit": "a106a118…", "isolated": true}
   },
   "limits": {"max_checks": 8, "max_r_runs": 1, "r_timeout_seconds": 240.0,
-             "r_slot_wait_seconds": 300.0}
+             "package_r_timeout_seconds": 300.0, "r_slot_wait_seconds": 300.0}
 }
 ```
 
@@ -153,6 +153,48 @@ Where R cannot run, `engines.r.available` is `false` and `error` and `code` say 
 `pytacheck serve --engine r` (or `METACHECK_API_ENGINE=r`) makes `r` the default for
 requests that name no engine; the server does not start where R cannot run metacheck. R
 needs the metacheck R package; see [R_ENGINE.md](R_ENGINE.md).
+
+### Data packages (`POST /package/check`)
+
+`POST /package/check` takes `file` (a zip or tar archive) or `link` (a public repository on
+GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always defaulting to
+`python`) and `deadline_seconds` (a positive number of seconds). Every 200 response carries
+`name`, `checks` (`check`, `status`, `result`), `report_html`, `engine` and `engine_build`:
+
+* **`engine=python` (default):** runs pytacheck's `datapackage` checks under the hosted limits
+  of `metacheck.app.package.HOSTED` (50 MB download, 1 GB unpacked, 20,000 files, no server
+  tokens, rules-only concepts).
+* **`engine=r`:** keeps pytacheck's download (for `link`, in one of the checks' slots of
+  `METACHECK_API_MAX_CHECKS`, as with Python), unpacking and hosted limits,
+  unpacking straight into the R run folder (`METACHECK_R_RUN_DIR`) before handing ownership
+  to the run user without following symlinks. Runs R metacheck's repository chain
+  (`repo_check`, `code_check`, `data_check`, `codebook_check`) in `repository` mode with
+  `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
+  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops; a
+  request cancelled while R runs stops R and keeps its R slot until R has ended. The wait for
+  the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower), and so is the wait
+  for a free run user. When `deadline_seconds` is given, download and wait time count against
+  it, less than 60 seconds remaining is answered with 503 `engine_busy` before R starts, and
+  R's time limit is `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default
+  `METACHECK_PACKAGE_R_TIMEOUT` 300 seconds; 504 `engine_timeout` when exceeded). A link's
+  download may take what is left less the 60 seconds kept for R (at least 10 seconds, at most
+  the hosted download limit), but that limit is looked at only once each MiB of the download has
+  arrived: the waits for the host (up to 20 seconds to connect and 60 seconds for each answer or
+  piece of data, for each redirect and each of up to 3 tries, with up to 30 seconds between
+  tries) are not cut by it, and a host that sends less than a MiB in the time left keeps the
+  download going until it has sent that MiB or the whole archive. So a slow host can take all
+  of R's minute, and the answer (503 `engine_busy`, or a 400 for the slow download) can come
+  after `deadline_seconds`, with no fixed bound on how long after.
+
+With either engine, `report_html` shows the package's file names and what its files say (a
+codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless
+kinds the checks write themselves are kept (links to web addresses, emphasis, line breaks,
+`<span title>`, charts as `data:` images), and only as a tag closed again on the same line
+(a table cell ends what is left open in it), so that a tag left open in a name cannot take in
+the rest of the page. A markdown image (`![...](...)`) is shown as text, so the page loads
+nothing from elsewhere. `checks[].result` is plain text, as the checks wrote it: a client
+that shows it as HTML escapes it first. An error names a file of the package as
+`package/...`, never a folder of the server.
 
 ### Migrating from metacheck's plumber API
 

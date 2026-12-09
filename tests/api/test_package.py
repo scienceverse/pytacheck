@@ -6,6 +6,7 @@ import dataclasses
 import io
 import logging
 import socket
+import sys
 import tempfile
 import zipfile
 from collections.abc import Iterator
@@ -102,6 +103,9 @@ def test_an_archive_is_checked_and_answered(client: TestClient, scratch: Path) -
     assert r.status_code == 200
     body = r.json()
     assert body["name"] == "study"
+    assert body["engine"] == "python"
+    assert body["engine_build"]["r_version"] is None
+    assert body["engine_build"]["isolated"] is False
     assert {row["check"] for row in body["checks"]} >= CHECKS
     assert all(set(row) == {"check", "status", "result"} for row in body["checks"])
     assert {row["check"]: row["status"] for row in body["checks"]}["package_files"] == "green"
@@ -353,3 +357,86 @@ def test_the_report_is_empty_when_it_cannot_be_rendered(
     assert r.status_code == 200
     assert r.json()["report_html"] == ""
     assert {row["check"] for row in r.json()["checks"]} >= CHECKS
+
+
+# -- what a package's names and contents may do in the report ------------------------------
+
+#: a package whose codebook's descriptions hold markup
+MARKUP_CODEBOOK = {
+    **PACKAGE,
+    "study/data/codebook.csv": (
+        "variable,description\n"
+        "id,<b onmouseover=alert(1)>participant</b>\n"
+        'score,<a href="javascript:alert(2)">the score</a>\n'
+    ),
+}
+
+
+def test_a_codebooks_markup_is_shown_not_run_in_the_report(client: TestClient) -> None:
+    from tests.report.page_safety import look
+
+    r = client.post("/package/check", files=upload(zip_bytes(MARKUP_CODEBOOK)))
+    assert r.status_code == 200
+    page = look(r.json()["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1  # the page's own
+    assert "<b onmouseover=alert(1)>participant" in page.text
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason='a Windows file name cannot hold < > or "')
+def test_file_names_with_markup_are_shown_not_run_in_the_report(client: TestClient) -> None:
+    from tests.report.page_safety import look
+
+    members = {
+        **MARKUP_CODEBOOK,
+        "study/data/<img src=x onerror=alert(3)>.csv": "id\n1\n",
+        "study/data/[x]{onclick=alert(4)}.csv": "id\n1\n",
+    }
+    r = client.post("/package/check", files=upload(zip_bytes(members)))
+    assert r.status_code == 200
+    page = look(r.json()["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1
+    assert "<img src=x onerror=alert(3)>.csv" in page.text
+
+
+#: a package whose data files each get a tab of the report
+TABBED = {
+    **PACKAGE,
+    "study/data/a.csv": "id\n1\n",
+    "study/data/b.csv": "id\n1\n",
+    "study/data/c.csv": "id\n1\n",
+}
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a Windows file name cannot hold < or >")
+@pytest.mark.parametrize(
+    "name",
+    [
+        "<b>x.csv",
+        "<i>x.csv",
+        "<b style=color:transparent>x.csv",
+        "<a href=http:evil.example>LOGIN HERE.csv",
+        "![i](http:evil.example).csv",
+    ],
+)
+def test_markup_left_open_in_a_file_name_does_not_take_in_the_report(
+    client: TestClient, name: str
+) -> None:
+    from tests.report.page_safety import look, tabsets, wrapped
+
+    def report(extra: str) -> str:
+        members = {**TABBED, f"study/data/{extra}": "id\n1\n"}
+        r = client.post("/package/check", files=upload(zip_bytes(members)))
+        assert r.status_code == 200
+        return str(r.json()["report_html"])
+
+    benign = report("x.csv")
+    html = report(name)
+    # the tabs and panes the page's script finds are those of a package without the markup,
+    # and no tab or table is inside an element the name opened
+    assert tabsets(html) == tabsets(benign) != []
+    assert wrapped(html) == wrapped(benign) == 0
+    page = look(html)
+    assert page.problems == []  # nothing loads: a markdown image is text too
+    assert name in page.text

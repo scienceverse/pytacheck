@@ -14,7 +14,7 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 RUN apt-get update -q \
  && apt-get install -q -y --no-install-recommends \
       "r-base-core=${R_DEBIAN_VERSION}" ca-certificates \
-      libxml2 libuv1t64 libpoppler-cpp2 python3 \
+      libarchive13t64 libwebpmux3 libxml2 libuv1t64 libpoppler-cpp2 python3 \
  && rm -rf /var/lib/apt/lists/* \
  && for tool in cc gcc g++ gfortran make; do \
       if command -v "$tool" >/dev/null; then echo "$tool came with R" >&2; exit 1; fi; \

@@ -1124,6 +1124,7 @@ def test_r_is_told_the_run_users_uid_and_gid(
                 timeout=30,
                 stop=None,
                 paper=None,
+                prepare_repository=None,
                 user=rengine._RunUser("svr", 4242, 4243),
             )
         request = json.loads((folder.path / "request.json").read_text())
