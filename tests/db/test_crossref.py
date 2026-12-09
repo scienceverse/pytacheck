@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import httpx
 import pandas as pd
 import pytest
@@ -252,7 +254,71 @@ def test_crossref_query_empty_and_offline(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: False)
     obs = cr.crossref_query(["a", "b"])
     assert obs["error"].tolist() == ["offline", "offline"]
-    assert obs["bib_text"].tolist() == ["a", "b"]
+    assert list(obs.columns) == ["ref", "DOI", "error"]
+    assert obs["ref"].tolist() == ["a", "b"]
+    # a reference table gives one row per reference (metacheck 0.5.2: M-1)
+    tab = cr.crossref_query(pd.DataFrame({"title": ["T1", "T2"], "authors": ["A1", "A2"]}))
+    assert list(tab.columns) == ["DOI", "error"]
+    assert tab["error"].tolist() == ["offline", "offline"]
+
+
+def test_add_bib_match_offline_with_references_without_doi(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # metacheck 0.5.2 (M-1): two or more references without a DOI stopped add_bib_match()
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: False)
+    paper = pc.demopaper()
+    bib = paper.bib.copy()
+    bib["doi"] = pd.Series([None] * len(bib), dtype="string")
+    paper.bib = bib
+    obs = cr.crossref_query(paper.bib)
+    assert len(obs) == len(paper.bib)
+    out = cr.add_bib_match(paper)
+    assert len(out["bib_match"]) == 0
+
+
+def test_crossref_query_leaves_missing_fields_out_of_the_search(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # metacheck 0.5.2 (M-2): the text "NA" was sent as a missing title or journal
+    seen: list[str] = []
+
+    def fake_batch(urls, **kwargs):
+        seen.extend(urls)
+        return [None] * len(urls)
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    ref = pd.DataFrame(
+        {
+            "title": ["Faux: Simulation for Factorial Designs", None],
+            "authors": ["Debruine, Lisa", "Smith, F"],
+            "container": [None, "Journal of Journals"],
+        }
+    )
+    obs = cr.crossref_query(ref)
+    assert not any(re.search(r"=NA(&|$)", u) for u in seen)
+    assert "query.container-title" not in seen[0]
+    assert "query.title" not in seen[1]
+    assert "query.author=Debruine%2C%20Lisa" in seen[0]
+    assert "query.container-title=Journal%20of%20Journals" in seen[1]
+    assert len(obs) == 2
+
+
+def test_a_doi_given_twice_is_requested_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[list[str]] = []
+
+    def fake_batch(urls, **kwargs):
+        asked.append(list(urls))
+        return [None] * len(urls)
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    out = cr.crossref_doi(["10.1234/a", "10.1234/b", "10.1234/a"])
+    assert len(asked[-1]) == 2
+    assert len(out) == 3
+    cr.datacite_doi(["10.1234/a", "10.1234/a"])
+    assert len(asked[-1]) == 1
 
 
 def test_crossref_query_throttled(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -553,7 +619,7 @@ def test_crossref_parse_item_authors_and_year() -> None:
 
 
 def test_crossref_query_offline_data_frame_shape(monkeypatch: pytest.MonkeyPatch) -> None:
-    """U13: one row per reference (R spreads a table's references over one row)."""
+    """U13: one row per reference (R spread a table's references over one row until 0.5.2)."""
     from metacheck.db import _utils
 
     monkeypatch.setattr(_utils, "online", lambda *a, **k: False)
@@ -561,10 +627,9 @@ def test_crossref_query_offline_data_frame_shape(monkeypatch: pytest.MonkeyPatch
         {"title": ["T1", "T2"], "author": ["A", None], "journal": ["J", "K"], "booktitle": "B"}
     )
     out = cr.crossref_query(refs)
-    assert list(out.columns) == ["bib_text", "DOI", "error"]
-    assert out["bib_text"].tolist() == ["T1; A; J", "T2; K"]
+    assert list(out.columns) == ["DOI", "error"]
     assert out["DOI"].isna().all() and out["error"].tolist() == ["offline", "offline"]
     assert cr.crossref_query(refs.iloc[0:0]).shape == (0, 0)
     # text references keep one row each
     text = cr.crossref_query(["ref one", "ref two"])
-    assert text["bib_text"].tolist() == ["ref one", "ref two"]
+    assert text["ref"].tolist() == ["ref one", "ref two"]

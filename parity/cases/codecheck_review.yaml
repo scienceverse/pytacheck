@@ -2963,36 +2963,6 @@
         - "r"
         "file_name":
         - "raw.csv"
-- "id": "code_missing_files.review.windows_drive"
-  "r": "metacheck:::.code_missing_files"
-  "py": "metacheck.codecheck.core._code_missing_files"
-  "args":
-    "code_files":
-      "$df":
-        "paper_id":
-        - "p"
-        "repo_url":
-        - "r"
-        "file_name":
-        - "a.R"
-        "loaded_refs":
-        - "C://folder/x.csv\x1Fhttps://site/y.csv"
-        "files_written":
-        - ""
-    "all_files":
-      "$df":
-        "repo_url":
-        - "r"
-        "file_name":
-        - "raw.csv"
-- "id": "is_web_address.review.schemes"
-  "r": "metacheck:::.is_web_address"
-  "py": "metacheck.utils._is_web_address"
-  "args":
-    "x":
-      "$expr":
-        "r": "c('https://site/x.csv', 'ftp://h/x', 's3://bucket/x', 'file:///C:/x.csv', 'url(\"https://site/x.csv\")', 'C://folder/x.csv', 'C:/folder/x.csv', 'data/x.csv', NA)"
-        "py": "['https://site/x.csv', 'ftp://h/x', 's3://bucket/x', 'file:///C:/x.csv', 'url(\"https://site/x.csv\")', 'C://folder/x.csv', 'C:/folder/x.csv', 'data/x.csv', None]"
 - "id": "code_missing_files.review.sync_no_refs_column"
   "r": "metacheck:::.code_missing_files"
   "py": "metacheck.codecheck.core._code_missing_files"
@@ -3252,3 +3222,231 @@
         - "r"
         "file_name":
         - "present.csv"
+- "id": "code_missing_files.review.windows_drive"
+  "r": "metacheck:::.code_missing_files"
+  "py": "metacheck.codecheck.core._code_missing_files"
+  "args":
+    "code_files":
+      "$df":
+        "paper_id":
+        - "p"
+        "repo_url":
+        - "r"
+        "file_name":
+        - "a.R"
+        "loaded_refs":
+        - "C://folder/x.csv\x1Fhttps://site/y.csv"
+        "files_written":
+        - ""
+    "all_files":
+      "$df":
+        "repo_url":
+        - "r"
+        "file_name":
+        - "raw.csv"
+- "id": "is_web_address.review.schemes"
+  "r": "metacheck:::.is_web_address"
+  "py": "metacheck.utils._is_web_address"
+  "args":
+    "x":
+      "$expr":
+        "r": "c('https://site/x.csv', 'ftp://h/x', 's3://bucket/x', 'file:///C:/x.csv', 'url(\"https://site/x.csv\"\
+          )', 'C://folder/x.csv', 'C:/folder/x.csv', 'data/x.csv', NA)"
+        "py": "['https://site/x.csv', 'ftp://h/x', 's3://bucket/x', 'file:///C:/x.csv', 'url(\"https://site/x.csv\"\
+          )', 'C://folder/x.csv', 'C:/folder/x.csv', 'data/x.csv', None]"
+- "id": "code_setwd.review.sync05_in_string"
+  "r": "code_setwd"
+  "py": "metacheck.codecheck.core.code_setwd"
+  "args":
+    "code_text":
+      "$chr":
+      - "x <- \"setwd('a')\""
+      - "cat(\"install.packages('x')\")"
+- "id": "code_install_packages.review.sync05_in_string"
+  "r": "code_install_packages"
+  "py": "metacheck.codecheck.core.code_install_packages"
+  "args":
+    "code_text":
+      "$chr":
+      - "x <- \"setwd('a')\""
+      - "cat(\"install.packages('x')\")"
+- "id": "code_setwd.review.sync05_dotted_name"
+  "r": "code_setwd"
+  "py": "metacheck.codecheck.core.code_setwd"
+  "args":
+    "code_text":
+      "$chr":
+      - "my.setwd(\"a\")"
+      - "my.install.packages(\"x\")"
+- "id": "code_install_packages.review.sync05_dotted_name"
+  "r": "code_install_packages"
+  "py": "metacheck.codecheck.core.code_install_packages"
+  "args":
+    "code_text":
+      "$chr":
+      - "my.setwd(\"a\")"
+      - "my.install.packages(\"x\")"
+- "id": "code_setwd.review.sync05_real"
+  "r": "code_setwd"
+  "py": "metacheck.codecheck.core.code_setwd"
+  "args":
+    "code_text":
+      "$chr":
+      - "setwd(\"a\")  # here"
+      - "utils::install.packages(\"x\")"
+- "id": "code_install_packages.review.sync05_real"
+  "r": "code_install_packages"
+  "py": "metacheck.codecheck.core.code_install_packages"
+  "args":
+    "code_text":
+      "$chr":
+      - "setwd(\"a\")  # here"
+      - "utils::install.packages(\"x\")"
+- "id": "code_setwd.review.sync05_after_string"
+  "r": "code_setwd"
+  "py": "metacheck.codecheck.core.code_setwd"
+  "args":
+    "code_text":
+      "$chr":
+      - "msg <- \"x\"; setwd(\"b\")"
+      - "y <- \"a\"; install.packages(\"z\")"
+- "id": "code_install_packages.review.sync05_after_string"
+  "r": "code_install_packages"
+  "py": "metacheck.codecheck.core.code_install_packages"
+  "args":
+    "code_text":
+      "$chr":
+      - "msg <- \"x\"; setwd(\"b\")"
+      - "y <- \"a\"; install.packages(\"z\")"
+- "id": "code_library_names.review.sync05_package_arg"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "library(package = \"dplyr\")"
+      - "require(package = tidyr)"
+    "lang": "R"
+- "id": "code_library_names.review.sync05_help_arg"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "library(help = \"stats\")"
+      - "library(ggplot2)"
+    "lang": "R"
+- "id": "code_library_names.review.sync05_in_string"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "x <- \"library(fake)\""
+      - "library(real)"
+    "lang": "R"
+- "id": "code_library_names.review.sync05_p_load_lines"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "pacman::p_load("
+      - "  dplyr,"
+      - "  tidyr"
+      - ")"
+      - "library(ggplot2)"
+    "lang": "R"
+- "id": "code_library_names.review.sync05_groundhog_string"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "groundhog.library(\"dplyr\", \"2020-01-01\")"
+      - "pkgs <- c(\"a\", \"b\")"
+    "lang": "R"
+- "id": "code_library_names.review.sync05_py_semicolon"
+  "r": "code_library_names"
+  "py": "metacheck.codecheck.core.code_library_names"
+  "args":
+    "code_text":
+      "$chr":
+      - "import numpy; import pandas as pd"
+      - "from scipy import stats"
+    "lang": "Python"
+- "id": "code_remove_comments.review.sync05_sas_same_line"
+  "r": "code_remove_comments"
+  "py": "metacheck.codecheck.core.code_remove_comments"
+  "args":
+    "code_text":
+      "$chr":
+      - "data a; /* note */ set b;"
+      - "/* whole */"
+      - "run;"
+    "lang": "SAS"
+- "id": "code_remove_comments.review.sync05_spss_same_line"
+  "r": "code_remove_comments"
+  "py": "metacheck.codecheck.core.code_remove_comments"
+  "args":
+    "code_text":
+      "$chr":
+      - "GET FILE='a.sav'. /* note */"
+      - "* comment."
+      - "FREQ x."
+    "lang": "SPSS"
+- "id": "code_remove_comments.review.sync05_stata_same_line"
+  "r": "code_remove_comments"
+  "py": "metacheck.codecheck.core.code_remove_comments"
+  "args":
+    "code_text":
+      "$chr":
+      - "use \"a.dta\" /* note */, clear"
+      - "* comment"
+      - "reg y x // trail"
+    "lang": "Stata"
+- "id": "code_file_refs.review.sync05_stata_no_ext"
+  "r": "code_file_refs"
+  "py": "metacheck.codecheck.core.code_file_refs"
+  "args":
+    "code_text":
+      "$chr":
+      - "use mydata, clear"
+      - "merge 1:1 id using other"
+      - "append using $dir/x"
+    "lang": "Stata"
+- "id": "code_file_refs.review.sync05_stata_quoted"
+  "r": "code_file_refs"
+  "py": "metacheck.codecheck.core.code_file_refs"
+  "args":
+    "code_text":
+      "$chr":
+      - "import delimited \"raw.csv\", clear"
+      - "joinby id using \"more.dta\""
+    "lang": "Stata"
+- "id": "code_file_refs.review.sync05_mplus_file_is"
+  "r": "code_file_refs"
+  "py": "metacheck.codecheck.core.code_file_refs"
+  "args":
+    "code_text":
+      "$chr":
+      - "DATA: FILE IS data.dat;"
+      - "VARIABLE: NAMES = a b;"
+    "lang": "Mplus"
+- "id": "code_file_refs.review.sync05_mplus_file_eq"
+  "r": "code_file_refs"
+  "py": "metacheck.codecheck.core.code_file_refs"
+  "args":
+    "code_text":
+      "$chr":
+      - "DATA: FILE = mydata.txt;"
+    "lang": "Mplus"
+- "id": "code_file_refs.review.sync05_r_file_arg"
+  "r": "code_file_refs"
+  "py": "metacheck.codecheck.core.code_file_refs"
+  "args":
+    "code_text":
+      "$chr":
+      - "d <- read.csv(file = \"x.csv\")"
+      - "e <- read.table(\"y.txt\", header = TRUE)"
+    "lang": "R"

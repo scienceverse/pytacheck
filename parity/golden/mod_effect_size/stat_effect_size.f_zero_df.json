@@ -104,15 +104,15 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
@@ -271,7 +271,7 @@
         "t": "chr",
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
-          "For F-tests with a reported eta-squared effect size, coherence checks yielded 1 indeterminate case.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 indeterminate case.",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = \"Zero, F(0, 0) = 1.00, ηp² = 0.50.\", \n    \"Effect Size\" = \"ηp² = 0.50\", \"Reported Test\" = \"F(0, 0) = 1.00\", \n    \"Test Type\" = \"F-test\", \"d Coherence\" = NA_character_, \"d Assumption\" = NA_character_, \n    \"d Coherence Note\" = NA_character_, \"eta Coherence\" = \"indeterminate\", \n    \"eta Assumption\" = \"none\", \"eta Coherence Note\" = \"The F-test's degrees of freedom do not give an eta-squared.\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
         ]
       },
@@ -338,6 +338,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

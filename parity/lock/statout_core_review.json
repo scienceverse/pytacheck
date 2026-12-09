@@ -4,7 +4,7 @@
 "read_r_output.adversarial.no_code_lines": {"r": "7f529c631e1d5bf2", "py": "e57c4ee10082af4c", "diff": ["[].data"]},
 "read_r_output.adversarial.single_string": {"r": "5462d5c0d64a00e9", "py": "5601ddbcb6182c94", "diff": ["[].data"]},
 "read_stat_tables.html.latin_meta": {"r": "bb906aaf67a05022", "py": "73e3896642d8cdeb", "diff": ["[].analysis[]", "[].data"]},
-"stat_output_json.partial_fields": {"r": "4c77ef9e0d951008", "py": "f3cd3bd7084879f4", "diff": ["analyses[].results[].result_id[]", "analyses[].results[].test_id[]", "analyses[].results[].values.w.stato_iri", "analyses[].results[].values.w.stato_label"]},
+"stat_output_json.partial_fields": {"r": "3d61c4e58e6b7be2", "py": "727e3b384531348b", "diff": ["analyses[].results[].result_id[]", "analyses[].results[].test_id[]", "analyses[].results[].values.w.result_id[]", "analyses[].results[].values.w.stato_iri[]", "analyses[].results[].values.w.stato_label[]", "analyses[].table_title"]},
 "stat_output_validate.partial_names": {"r": "afbf03cde09906ed", "py": "6724daa28b6b261f", "diff": ["issues", "summary.n_analyses[]", "summary.n_errors[]", "summary.n_results[]"]},
-"stat_results_long.partial_fields": {"r": "22d57aab00c863b0", "py": "2b9585a4e9334c89", "diff": ["result_id[]", "stato_iri[]", "stato_label[]", "table_title[]", "test_id[]"]}
+"stat_results_long.partial_fields": {"r": "b495304ff5bd448d", "py": "2b9585a4e9334c89", "diff": ["result_id[]", "stato_iri[]", "stato_label[]", "table_title[]", "test_id[]"]}
 }

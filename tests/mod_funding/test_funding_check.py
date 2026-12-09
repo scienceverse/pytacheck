@@ -15,6 +15,15 @@ import pytest
 import metacheck as pc
 from metacheck.modules import _funding as F
 
+
+def run(paper, module: str, **kwargs):  # type: ignore[no-untyped-def]
+    """``module_run()``; "funding_check_oi" is funding_check(overinclusive = TRUE), which replaced the
+    funding_check_oi module in metacheck 0.5."""
+    if module == "funding_check_oi":
+        return pc.module_run(paper, "funding_check", overinclusive=True, **kwargs)
+    return pc.module_run(paper, module, **kwargs)
+
+
 FOUND = "This research was funded by UKRI grant #202020."
 NONE = "The funding for arts is not great."
 
@@ -26,24 +35,26 @@ NONE = "The funding for arts is not great."
 
 @pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])
 def test_module_declarations(module: str, demo: pc.Paper) -> None:
-    mods = pc.module_list()
-    assert module in mods["name"].tolist()
+    mods = pc.module_list()["name"].tolist()
+    assert "funding_check" in mods
+    # metacheck 0.5 removed funding_check_oi: it is funding_check(overinclusive = TRUE)
+    assert "funding_check_oi" not in mods
 
-    pc.module_run(demo, module)
+    run(demo, module)
 
     # no funding
-    mo = pc.module_run(pc.test_paper([NONE]), module)
+    mo = run(pc.test_paper([NONE]), module)
     assert mo.traffic_light == "red"
     assert len(mo.table) == 0
 
     # has funding
-    mo = pc.module_run(pc.test_paper([FOUND]), module)
+    mo = run(pc.test_paper([FOUND]), module)
     assert mo.traffic_light == "green"
     assert len(mo.table) == 1
 
     # paperlist
     paper = pc.PaperList([pc.test_paper([FOUND]), pc.test_paper([NONE])])
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert len(mo.summary_table) == 2
     assert mo.summary_table["funding_found"].tolist() == [True, False]
 
@@ -53,33 +64,39 @@ def test_module_declarations(module: str, demo: pc.Paper) -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])
-def test_module_metadata(module: str) -> None:
-    info = pc.module_info(module)
-    assert info.name == module
+def test_module_metadata() -> None:
+    info = pc.module_info("funding_check")
+    assert info.name == "funding_check"
     assert info.keywords == ("general",)
     assert info.requires == ()
     assert info.description == "Identify and extract funding statements."
-    assert info.title == (
-        "Funding Check" if module == "funding_check" else "Funding Check (Overinclusive)"
-    )
+    assert info.title == "Funding Check"
 
 
 @pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])
 def test_outputs_green(module: str) -> None:
-    mo = pc.module_run(pc.test_paper([FOUND, "Other text."]), module)
+    mo = run(pc.test_paper([FOUND, "Other text."]), module)
     assert list(mo.table.columns) == ["paper_id", "text"]
     assert mo.table["text"].tolist() == [FOUND]
     assert mo.summary_text == "A funding statement was detected."
     assert mo.report[0] == "The following funding statement was detected:"
     assert mo.report[1].data.iloc[:, 0].tolist() == [FOUND]
-    assert mo.extras["na_replace"] is False
-    assert list(mo.summary_table.columns) == ["paper_id", "funding_found"]
+    assert mo.extras["na_replace"] == {"funding_found": False}
+    assert list(mo.summary_table.columns) == [
+        "paper_id",
+        "funding_found",
+        "funding_source",
+        "funder_n",
+        "award_n",
+        "notice",
+    ]
+    assert mo.summary_table["funding_source"].tolist() == ["text"]
+    assert mo.funders.empty
 
 
 @pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])
 def test_outputs_red_and_empty(module: str) -> None:
-    mo = pc.module_run(pc.test_paper([NONE]), module)
+    mo = run(pc.test_paper([NONE]), module)
     assert mo.traffic_light == "red"
     assert list(mo.table.columns) == ["paper_id", "text"]
     assert len(mo.table) == 0
@@ -92,7 +109,7 @@ def test_outputs_red_and_empty(module: str) -> None:
 def test_empty_paper_has_nothing_to_check(module: str) -> None:
     # metacheck 0.4: a paper with no text and no references gets .empty_input_result()
     paper = pc.test_paper([])
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert mo.traffic_light == "na"
     assert mo.summary_text == "There was no text to check."
     assert list(mo.summary_table.columns) == ["paper_id"]
@@ -100,7 +117,7 @@ def test_empty_paper_has_nothing_to_check(module: str) -> None:
 
 
 def test_funding_check_psychsci(psychsci: pc.PaperList) -> None:
-    mo = pc.module_run(psychsci, "funding_check")
+    mo = run(psychsci, "funding_check")
     assert mo.traffic_light == "green"
     assert mo.summary_table["funding_found"].tolist() == [True, True, True]
     assert mo.table["text"].iloc[1] == (
@@ -113,14 +130,14 @@ def test_funding_check_several_title_lines() -> None:
     # U103: metacheck's `if (!is.na(article[a + 1]))` stops for two "Funding" title
     # lines ("the condition has length > 1"); each title and its next line are kept
     paper = pc.test_paper(["Funding", "Funding:", "The study was supported by grant 123."])
-    mo = pc.module_run(paper, "funding_check")
+    mo = run(paper, "funding_check")
     assert mo.table["text"].tolist() == ["Funding Funding: The study was supported by grant 123."]
 
 
 def test_funding_check_out_of_range_index() -> None:
     # U103: "Funding" followed by an empty last line: metacheck pastes the line
     # after that, past the end, as "Funding NA"
-    mo = pc.module_run(pc.test_paper(["Funding", ""]), "funding_check")
+    mo = run(pc.test_paper(["Funding", ""]), "funding_check")
     assert mo.table["text"].tolist() == ["Funding"]
 
 
@@ -134,7 +151,7 @@ def test_funding_check_out_of_range_index() -> None:
 )
 def test_funding_check_foundation(sentence: str) -> None:
     # U104: metacheck's "Ffoundation(|s)" never matches, so these were missed
-    mo = pc.module_run(pc.test_paper(["Introduction text.", sentence]), "funding_check")
+    mo = run(pc.test_paper(["Introduction text.", sentence]), "funding_check")
     assert mo.table["text"].tolist() == [sentence]
 
 
@@ -148,7 +165,7 @@ def test_funding_check_acknowledgement_fallback() -> None:
             "References",
         ]
     )
-    mo = pc.module_run(paper, "funding_check")
+    mo = run(paper, "funding_check")
     assert mo.table["text"].tolist() == [
         "Thanks to the lab; this was funded partly by a charity. Project number 5 is ours."
     ]
@@ -162,19 +179,19 @@ def test_funding_check_oi_prefers_funding_sections() -> None:
         "Our study was funded by the ERC.",
         "Unrelated support for the theory in this paper.",
     ]
-    mo = pc.module_run(sectioned(sentences, ["intro", "funding", "discussion"]), "funding_check_oi")
+    mo = run(sectioned(sentences, ["intro", "funding", "discussion"]), "funding_check_oi")
     assert mo.table["text"].tolist() == ["Our study was funded by the ERC."]
     # U105: acknowledgment sections are favoured too (metacheck lists only
     # "acknowledgement", which is not its section type, and keeps all three)
     for ack in ("acknowledgment", "acknowledgement"):
-        mo = pc.module_run(sectioned(sentences, ["intro", ack, "discussion"]), "funding_check_oi")
+        mo = run(sectioned(sentences, ["intro", ack, "discussion"]), "funding_check_oi")
         assert mo.table["text"].tolist() == ["Our study was funded by the ERC."]
 
 
 def test_modules_do_not_mutate(psychsci: pc.PaperList) -> None:
     before = [p.copy() for p in psychsci]
     for module in ("funding_check", "funding_check_oi"):
-        pc.module_run(psychsci, module)
+        run(psychsci, module)
     assert all(a == b for a, b in zip(before, psychsci, strict=True))
 
 
@@ -294,10 +311,142 @@ def test_prefilter_matches_full_scan_for_tre_patterns() -> None:
             assert (full == fast).all(), pattern
 
 
-@pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])
+@pytest.mark.parametrize("module", ["funding_check"])
 def test_help_text_names_funding_statements(module: str) -> None:
     # U83: metacheck's help (copied from coi_check) says "the conflict of interest
     # statement was found"
     details = pc.module_info(module).details
     assert "the sentences in which the funding statement was found" in details
     assert "conflict of interest" not in details
+
+
+# ---------------------------------------------------------------------------
+# test-module-funding_check.R (metacheck 0.5)
+# ---------------------------------------------------------------------------
+
+UPSTREAM_FIXTURES = (
+    __import__("pathlib").Path(__file__).parents[2] / "upstream/metacheck/tests/testthat/fixtures"
+)
+
+
+def _info_paper(text: object, **info: object) -> pc.Paper:
+    from tests.mod_coi.parity_support import statement_paper
+
+    return statement_paper(text, **info)
+
+
+def test_overinclusive_has_the_steps_of_the_normal_search() -> None:
+    p = pc.test_paper(["We thank the foundation for its support of the authors."])
+    assert pc.module_run(p, "funding_check").traffic_light == "red"
+    mo = pc.module_run(p, "funding_check", overinclusive=True)
+    assert mo.traffic_light == "green"
+    assert mo.summary_table["funding_source"].tolist() == ["text"]
+    full = pc.read(UPSTREAM_FIXTURES / "bibr12" / "full.json")
+    assert pc.module_run(full, "funding_check").traffic_light == "green"
+    assert pc.module_run(full, "funding_check", overinclusive=True).traffic_light == "green"
+
+
+def test_declared_funders() -> None:
+    p = pc.read(UPSTREAM_FIXTURES / "formats" / "jats_cases.xml")
+    mo = pc.module_run(p, "funding_check")
+    assert mo.summary_table["funding_source"].tolist() == ["both"]
+    assert mo.funders["funder"].tolist() == ["Test Foundation"]
+    assert mo.summary_table["funder_n"].tolist() == [1]
+    assert mo.summary_table["award_n"].tolist() == [1]
+    # declared funders and no sentence about funding: still found
+    p = pc.read(UPSTREAM_FIXTURES / "bibr12" / "full.json")
+    mo = pc.module_run(p, "funding_check")
+    assert mo.traffic_light == "green"
+    assert mo.summary_table["funding_source"].tolist() == ["metadata"]
+    # a paper read from a PDF has no funding table
+    g = pc.read(pc.demofile("xml"))
+    mo = pc.module_run(g, "funding_check")
+    assert len(mo.funders) == 0
+    assert mo.summary_table["funder_n"].tolist() == [0]
+
+
+def test_notice_is_na_also_with_funding_text() -> None:
+    text = [
+        "In the original article, the funding statement was incomplete.",
+        "The correct statement is: This research was funded by the Dutch Research Council "
+        "(NWO), grant 452-17-013.",
+    ]
+    assert pc.module_run(pc.test_paper(text), "funding_check").traffic_light == "green"
+    mo = pc.module_run(_info_paper(text, article_type="correction"), "funding_check")
+    assert mo.traffic_light == "na"
+    assert "this is a correction notice" in mo.summary_text.lower()
+    assert mo.summary_table["funding_found"].tolist() == [True]
+    assert "NWO" in mo.table["text"].iloc[0]
+
+
+def test_notice_rule_per_paper() -> None:
+    from tests.mod_coi.parity_support import statement_papers
+
+    fund = "This research was funded by the Dutch Research Council (NWO), grant 452-17-013."
+    corr = {"article_type": "correction"}
+    mo = pc.module_run(
+        statement_papers(
+            [{"text": "Table 1 was wrong.", "paper_id": "n1", **corr},
+             {"text": "Table 2 was wrong.", "paper_id": "n2", **corr}]
+        ),
+        "funding_check",
+    )  # fmt: skip
+    assert mo.traffic_light == "na"
+    assert mo.summary_table["notice"].tolist() == ["a correction notice"] * 2
+    mo = pc.module_run(
+        statement_papers(
+            [{"text": fund, "paper_id": "n1", **corr}, {"text": fund, "paper_id": "n2", **corr}]
+        ),
+        "funding_check",
+    )
+    assert mo.traffic_light == "na"
+    mo = pc.module_run(
+        statement_papers(
+            [
+                {"text": fund, "paper_id": "n1", **corr},
+                {"text": "We ran a study.", "paper_id": "a1"},
+            ]
+        ),
+        "funding_check",
+    )
+    assert mo.traffic_light == "red"
+    assert mo.summary_text == "No funding statement was detected."
+    assert any("Not counted: 1 paper is a notice" in str(b) for b in mo.report)
+    mo = pc.module_run(
+        statement_papers(
+            [
+                {"text": "Table 1 was wrong.", "paper_id": "n1", **corr},
+                {"text": fund, "paper_id": "a1"},
+            ]
+        ),
+        "funding_check",
+    )
+    assert mo.traffic_light == "green"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "found"),
+    [
+        ("This research received no specific grant from any funding agency in the public, "
+         "commercial, or not-for-profit sectors.", True),
+        ("This research did not receive any specific grant from funding agencies in the public, "
+         "commercial, or not-for-profit sectors.", True),
+        ("This research received no external funding.", True),
+        ("The authors did not receive support from any organization for the submitted work.", True),
+        ("The authors did not receive any sponsorship to carry out the research reported in the "
+         "present manuscript.", True),
+        ("This study was not funded.", True),
+        ("The study was conducted without external funding.", True),
+        ("We have no funding to disclose.", True),
+        ("Open access funding provided by Eindhoven University of Technology.", True),
+        ("Participants did not receive any feedback on their performance.", False),
+        ("The control group did not receive any training.", False),
+        ("Children without any siblings were excluded.", False),
+    ],
+)  # fmt: skip
+def test_standard_no_funding_statements(sentence: str, found: bool) -> None:
+    note = pc.test_paper(
+        ["Author note", "Correspondence concerning this article should be addressed to A. Author.",
+         sentence]
+    )  # fmt: skip
+    assert (pc.module_run(note, "funding_check").traffic_light == "green") is found

@@ -1,0 +1,153 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message": {
+  "total-results": 3,
+  "items": [
+   {
+    "DOI": "10.1234/Test.0001.r1",
+    "type": "peer-review",
+    "review": {
+     "type": "referee-report",
+     "stage": "pre-publication",
+     "revision-round": "1"
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       10
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       10
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.1234/Test.0001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Review for: A test"
+    ],
+    "resource": {
+     "primary": {
+      "URL": "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1"
+     }
+    },
+    "author": [
+     {
+      "given": "Rita",
+      "family": "Reviewer"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1234/Test.0001.r1b",
+    "type": "peer-review",
+    "review": {
+     "type": "referee-report",
+     "stage": "pre-publication",
+     "revision-round": "1"
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       12
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       12
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.1234/Test.0001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Review for: A test"
+    ],
+    "resource": {
+     "primary": {
+      "URL": "https://www.webofscience.com/api/gateway/wos/peer-review/10.1234/Test.0001.r1b"
+     }
+    },
+    "author": [
+     {
+      "name": "Anonymous"
+     }
+    ]
+   },
+   {
+    "DOI": "10.1234/Test.0001.d1",
+    "type": "peer-review",
+    "review": {
+     "type": "editor-report",
+     "stage": "pre-publication",
+     "revision-round": "1"
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       20
+      ]
+     ]
+    },
+    "created": {
+     "date-parts": [
+      [
+       2025,
+       1,
+       20
+      ]
+     ]
+    },
+    "relation": {
+     "is-review-of": [
+      {
+       "id-type": "doi",
+       "id": "10.1234/Test.0001",
+       "asserted-by": "subject"
+      }
+     ]
+    },
+    "title": [
+     "Decision letter for: A test"
+    ],
+    "editor": [
+     {
+      "given": "Eddie",
+      "family": "Editorson"
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -24,6 +24,7 @@ import pandas as pd
 
 from metacheck._r import compile_r, gsub, sub, trimws
 from metacheck._values import as_float, field, is_missing
+from metacheck.archives import download as _download
 from metacheck.archives.dataverse import (
     RequestAbort,
     _as_numeric,
@@ -48,8 +49,6 @@ from metacheck.archives.dataverse import (
     _url_decode,
     _url_encode_reserved,
     _url_rows,
-    _verify_file_table,
-    _zip_members,
 )
 from metacheck.utils import _meta_orcids, _meta_related, _meta_text
 
@@ -236,6 +235,24 @@ def _dryad_share_doi(url: Any) -> dict[str, str | None]:
     return {"doi": doi, "error": error}
 
 
+#: R: ``.dryad_info_cols`` (given, empty, when no record of a call could be read)
+DRYAD_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "doi": "character",
+    "publication_date": "character",
+    "updated_date": "character",
+    "authors": "list",
+    "orcids": "character",
+    "description": "character",
+    "related": "character",
+    "license": "character",
+    "files": "list",
+    "storage_size": "numeric",
+    "files_total": "numeric",
+    "files_incomplete": "logical",
+}
+
+
 def dryad_info(
     dryad_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -331,7 +348,10 @@ def dryad_info(
                 _repo_info_cache_put("dryad", doi, got)
             id_info.append(got)
 
-        info = bind_rows(id_info)
+        from metacheck.archives.info_cache import _info_same_columns
+
+        # when no record was read, the columns of a read record, empty
+        info = _info_same_columns(bind_rows(id_info), DRYAD_INFO_COLS)
         data = left_join(table, ids, by="dryad_url")
         data = left_join(data, info, by="dryad_doi", suffix=("", ".dryad"))
         data = add_share_error(data)
@@ -954,8 +974,8 @@ def dryad_file_download(
             headers=_dryad_headers,
             reauth=_dryad_reauth,
             http_failure=_dryad_http_failure,
-            zip_members=lambda *a, **k: _dryad_zip_members(*a, **k),
-            verify=lambda f, to: _dryad_verify_downloads(f, to),
+            zip_members=lambda *a, **k: _download._archive_zip_members(*a, **k),
+            verify=lambda f, to: _download._archive_verify_downloads(f, to),
             what="Dryad dataset",
         )
         if done is None:
@@ -971,33 +991,3 @@ def _dryad_http_failure(url: str, status: int) -> str:
     (:func:`_dryad_401_hint`), so it can be told apart from other failures.
     """
     return f"HTTP {status}{_dryad_401_hint(url, status)}"
-
-
-def _dryad_zip_members(
-    url: str,
-    dest: str,
-    keep_types: Any = ("data", "documentation"),
-    max_file_size: float | None = 100,
-    size: Any = None,
-) -> pd.DataFrame | None:
-    """Port of R/archive-dryad.R::.dryad_zip_members(): extract wanted zip members.
-
-    Reads the zip's central directory with byte-range requests and fetches
-    only members of the *keep_types* categories no larger than
-    *max_file_size* MB into *dest*. Returns one row per member (``name``,
-    ``path``, ``size``, ``ok``), or ``None`` when the archive cannot be listed.
-    *size*, the zip's size as the listing gives it, saves the peek a ``HEAD``
-    request.
-    """
-    return _zip_members(url, dest, keep_types, max_file_size, size)
-
-
-def _dryad_verify_downloads(files: pd.DataFrame | None, download_to: str) -> Any:
-    """Port of R/archive-dryad.R::.dryad_verify_downloads(): check files on disk.
-
-    ``downloaded`` becomes whether each file is on disk under *download_to*
-    with the reported size and (for an MD5 or SHA-256 ``checksum_type``)
-    digest; adds ``size_on_disk`` and ``checksum_ok`` (missing for another
-    digest type: not verified). Rows extracted from a zip count as downloaded.
-    """
-    return _verify_file_table(files, download_to, typed=True, sha256=True)

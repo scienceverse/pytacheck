@@ -192,7 +192,6 @@
   "compare": {"ignore": ["paper_id", "table.paper_id", "summary_table.paper_id"]}
 # ---------------------------------------------------------------- F / eta coherence branches
 - "id": "stat_effect_size.f_branches"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U126", "reason": "'partial η2' (spelled out) is a partial eta-squared (match); metacheck reads it as an eta-squared ('cannot be reconstructed')."}
   "module": "stat_effect_size"
   "args":
     "paper":

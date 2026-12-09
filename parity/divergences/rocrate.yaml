@@ -1,0 +1,46 @@
+# repo_file_metadata(), the metadata cache and the compact repository archive (area rocrate,
+# metacheck 0.5.2) cases that differ from R. Format (see parity/cases.py):
+# "<area>/<id>": {kind, ref, reason[, r_text]}; refs are D- and U-entries of docs/UPSTREAM_ISSUES.md.
+
+# D90: dataset_description.json is documentation (R: data, by its extension)
+"rocrate/repo_archive_pack.demo":
+  kind: deliberate
+  ref: D90
+  reason: "the demonstration repository's dataset_description.json (Psych-DS metadata) is typed documentation, as ro-crate-metadata.json, where R's data_classify_files() types it data by its .json extension (D90): contents.tsv and the contents table give its type as documentation, and contents.tsv is 9 bytes longer"
+"rocrate/repo_file_metadata.demo": &d90_demo
+  kind: deliberate
+  ref: D90
+  reason: "the demonstration repository's dataset_description.json (Psych-DS metadata) is typed documentation, as ro-crate-metadata.json, where R's data_classify_files() types it data by its .json extension (D90) (metacheck:dataType); as documentation it is also read as a codebook, so the variables it describes give 'dataset_description.json | stroop_data_codebook.csv' as metacheck:labelSource where R names only the codebook"
+"rocrate/repo_file_metadata.demo.url": *d90_demo
+"rocrate/repo_file_metadata.demo.paper": *d90_demo
+# demo.refs / demo.refs_nodoi: also miss the #funding entity until lane L8's funding_check finds
+# "received no specific grant ..." in demopaper("stroop_effect") as R does; with that simulated
+# (and L10's 0.5.2 variableMeasured), D90 is their only difference (round 3)
+"rocrate/repo_file_metadata.demo.refs": *d90_demo
+"rocrate/repo_file_metadata.demo.refs_nodoi": *d90_demo
+"rocrate/repo_file_metadata.demo.psychds":
+  kind: deliberate
+  ref: D90
+  reason: "the demonstration repository's dataset_description.json (Psych-DS metadata) is typed documentation, as ro-crate-metadata.json, where R's data_classify_files() types it data by its .json extension (D90) (metacheck:dataType); as documentation it is also read as a codebook, so the variables it describes give 'dataset_description.json | stroop_data_codebook.csv' as metacheck:labelSource where R names only the codebook, in the RO-Crate and in the Psych-DS dataset_description.json written beside it"
+"rocrate/metadata_cache.data_check_only":
+  kind: deliberate
+  ref: D90
+  reason: "the demonstration repository's dataset_description.json (Psych-DS metadata) is typed documentation, as ro-crate-metadata.json, where R's data_classify_files() types it data by its .json extension (D90): metacheck:dataType of its entity in the cached RO-Crate"
+
+# U271: no variables, no variableMeasured (R: a dangling '#variable-')
+"rocrate/repo_file_metadata.empty": &u271
+  kind: r_bug_fixed
+  ref: U271
+  reason: "an empty folder has no variables: R refers the root's variableMeasured to '#variable-', an entity the crate does not have (paste0 of no ids); pytacheck leaves variableMeasured out (U271)"
+"rocrate/repo_file_metadata.fair.code_only":
+  kind: r_bug_fixed
+  ref: U271
+  reason: "a folder of code only has no variables: R refers the root's variableMeasured to '#variable-', an entity the crate does not have (paste0 of no ids); pytacheck leaves variableMeasured out (U271)"
+
+# U271 and D90 together: the cache of the demonstration repository after repo_check,
+# data_check and codebook_check
+"rocrate/metadata_cache.three_modules": &u271_d90
+  kind: r_bug_fixed
+  ref: U271
+  reason: "after repo_check alone the description has no variables: R refers the root's variableMeasured to '#variable-', an entity the crate does not have (paste0 of no ids); pytacheck leaves variableMeasured out (U271); in all three crates the demonstration repository's dataset_description.json (Psych-DS metadata) is typed documentation, as ro-crate-metadata.json, where R's data_classify_files() types it data by its .json extension (D90) (metacheck:dataType); as documentation it is also read as a codebook, so the variables it describes give 'dataset_description.json | stroop_data_codebook.csv' as metacheck:labelSource where R names only the codebook (codebook_check's crate)"
+"rocrate/metadata_cache.option_true": *u271_d90

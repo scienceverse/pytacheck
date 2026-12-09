@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -193,7 +194,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://doi.org/10.6084/m9.figshare.18093368.v1' target='_blank'>doi.org/10.6084/m9.figshare.18093368.v1<\/a>\", \n    Platform = \"figshare\", \"All Files\" = 4L, \"Data Files\" = 2L, \n    \"Code Files\" = 0L, READMEs = 1L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://doi.org/10.6084/m9.figshare.18093368.v1\", \n\"https://doi.org/10.6084/m9.figshare.18093368.v1\", \"https://doi.org/10.6084/m9.figshare.18093368.v1\", \n\"https://doi.org/10.6084/m9.figshare.18093368.v1\"), File = c(\"<a href='https://ndownloader.figshare.com/files/555' target='_blank'>data.csv<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/556' target='_blank'>readme.txt<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/557' target='_blank'>video.mp4<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/558' target='_blank'>missing.csv<\/a>\"\n), Size = c(\"8 B\", \"22 B\", \"52.4 MB\", \"4 B\"), Type = c(\"data\", \n\"readme\", \"video\", \"data\")), row.names = c(NA, -4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://doi.org/10.6084/m9.figshare.18093368.v1\", \n\"https://doi.org/10.6084/m9.figshare.18093368.v1\", \"https://doi.org/10.6084/m9.figshare.18093368.v1\", \n\"https://doi.org/10.6084/m9.figshare.18093368.v1\"), File = c(\"<a href='https://ndownloader.figshare.com/files/555' target='_blank'>data.csv<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/556' target='_blank'>readme.txt<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/557' target='_blank'>video.mp4<\/a>\", \n\"<a href='https://ndownloader.figshare.com/files/558' target='_blank'>missing.csv<\/a>\"\n), Size = c(\"8 B\", \"22 B\", \"52.4 MB\", \"4 B\"), Type = c(\"data\", \n\"readme\", \"video\", \"data\")), row.names = c(NA, 4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "README files were found in all repositories.",
           "#### File Classification",
           "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**data** (2 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"data.csv\", \"missing.csv\"), Group = c(\"ex1\", \n\"ex1\"), Path = c(\"data.csv\", \"missing.csv\")), row.names = c(NA, \n-2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**documentation** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"readme.txt\", Group = \"—\", Path = \"readme.txt\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**materials** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"video.mp4\", Group = \"ex1\", Path = \"video.mp4\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
@@ -229,6 +230,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -352,10 +354,104 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -657,6 +753,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -813,6 +910,13 @@
             "v": [
               "2022",
               "2022"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
             ]
           },
           {
@@ -1161,6 +1265,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

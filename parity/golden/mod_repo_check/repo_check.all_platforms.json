@@ -20,6 +20,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -1088,9 +1089,9 @@
               "data",
               "code",
               "data",
-              "file",
+              null,
               "archive",
-              "file",
+              null,
               "readme",
               "data",
               "code",
@@ -1204,7 +1205,7 @@
               "archive",
               "data",
               "archive",
-              null,
+              "experiment",
               "code",
               "text",
               "data",
@@ -3727,11 +3728,11 @@
           "- https://doi.org/10.5061/dryad.missing: unfound",
           "- https://osf.io/parc2: closed registration source",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/regc1' target='_blank'>osf.io/regc1<\/a>\", \n\"<a href='https://osf.io/regc2' target='_blank'>osf.io/regc2<\/a>\", \n\"<a href='https://osf.io/regp3' target='_blank'>osf.io/regp3<\/a>\", \n\"<a href='https://osf.io/parp3' target='_blank'>osf.io/parp3<\/a>\", \n\"<a href='https://osf.io/regor' target='_blank'>osf.io/regor<\/a>\", \n\"<a href='https://osf.io/privn' target='_blank'>osf.io/privn<\/a>\", \n\"<a href='https://github.com/gzorg/treerepo' target='_blank'>github.com/gzorg/treerepo<\/a>\", \n\"<a href='https://github.com/gzorg/bigrepo' target='_blank'>github.com/gzorg/bigrepo<\/a>\", \n\"<a href='https://github.com/gzorg/emptyrepo' target='_blank'>github.com/gzorg/emptyrepo<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj' target='_blank'>gitlab.com/gzorg/sub/glproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj' target='_blank'>gitlab.com/gzorg/bigproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/missing' target='_blank'>gitlab.com/gzorg/missing<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='https://www.psycharchives.org/handle/20.500.12034/17526' target='_blank'>www.psycharchives.org/handle/20.500.12034/17526<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678<\/a>\", \n\"<a href='https://zenodo.org/records/5550001' target='_blank'>zenodo.org/records/5550001<\/a>\", \n\"<a href='https://zenodo.org/records/5550005' target='_blank'>zenodo.org/records/5550005<\/a>\", \n\"<a href='https://zenodo.org/records/5559001' target='_blank'>zenodo.org/records/5559001<\/a>\", \n\"<a href='https://zenodo.org/records/5559010' target='_blank'>zenodo.org/records/5559010<\/a>\", \n\"<a href='https://zenodo.org/records/5559011' target='_blank'>zenodo.org/records/5559011<\/a>\", \n\"<a href='https://zenodo.org/records/5559012' target='_blank'>zenodo.org/records/5559012<\/a>\", \n\"<a href='https://zenodo.org/records/5559013' target='_blank'>zenodo.org/records/5559013<\/a>\", \n\"<a href='https://zenodo.org/records/5559014' target='_blank'>zenodo.org/records/5559014<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE<\/a>\", \n\"<a href='https://doi.org/10.6084/m9.figshare.18093368.v1' target='_blank'>doi.org/10.6084/m9.figshare.18093368.v1<\/a>\", \n\"<a href='https://figshare.com/projects/PERICLES_-_Heritage_values/133332' target='_blank'>figshare.com/projects/PERICLES_-_Heritage_values/133332<\/a>\", \n\"<a href='https://figshare.com/s/5e01cc0cae4cf3e2e14f' target='_blank'>figshare.com/s/5e01cc0cae4cf3e2e14f<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.j1fd7' target='_blank'>doi.org/10.5061/dryad.j1fd7<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.missing' target='_blank'>doi.org/10.5061/dryad.missing<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854001' target='_blank'>doi.org/10.5255/UKDA-SN-854001<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854100' target='_blank'>doi.org/10.5255/UKDA-SN-854100<\/a>\", \n\"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n\"<a href='https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5' target='_blank'>repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5<\/a>\", \n\"<a href='https://data.mendeley.com/datasets/vjtxybrc28' target='_blank'>data.mendeley.com/datasets/vjtxybrc28<\/a>\", \n\"<a href='https://knb.ecoinformatics.org/view/doi:10.5063/F1TIDY' target='_blank'>knb.ecoinformatics.org/view/doi:10.5063/F1TIDY<\/a>\"\n), \"Cited in\" = c(\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\"), Whose = c(\"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"a publication, not a deposit\", \"a publication, not a deposit\", \n\"the authors', for this paper\", \"a publication, not a deposit\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\"\n), Why = c(\"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a publication in a repository (its record says so), without data or code files\", \n\"a publication: a preprint, an article or a manuscript, not a deposit\", \n\"a link in the main text, not shown to be anyone else's\", \"a publication in a repository (its record says so), without data or code files\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\"\n)), row.names = c(NA, -37L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/regc1' target='_blank'>osf.io/regc1<\/a>\", \n\"<a href='https://osf.io/regc2' target='_blank'>osf.io/regc2<\/a>\", \n\"<a href='https://osf.io/regp3' target='_blank'>osf.io/regp3<\/a>\", \n\"<a href='https://osf.io/parp3' target='_blank'>osf.io/parp3<\/a>\", \n\"<a href='https://osf.io/regor' target='_blank'>osf.io/regor<\/a>\", \n\"<a href='https://osf.io/privn' target='_blank'>osf.io/privn<\/a>\", \n\"<a href='https://github.com/gzorg/treerepo' target='_blank'>github.com/gzorg/treerepo<\/a>\", \n\"<a href='https://github.com/gzorg/bigrepo' target='_blank'>github.com/gzorg/bigrepo<\/a>\", \n\"<a href='https://github.com/gzorg/emptyrepo' target='_blank'>github.com/gzorg/emptyrepo<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj' target='_blank'>gitlab.com/gzorg/sub/glproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj' target='_blank'>gitlab.com/gzorg/bigproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/missing' target='_blank'>gitlab.com/gzorg/missing<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='https://www.psycharchives.org/handle/20.500.12034/17526' target='_blank'>www.psycharchives.org/handle/20.500.12034/17526<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678<\/a>\", \n\"<a href='https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5' target='_blank'>repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5<\/a>\", \n\"<a href='https://zenodo.org/records/5550001' target='_blank'>zenodo.org/records/5550001<\/a>\", \n\"<a href='https://zenodo.org/records/5550005' target='_blank'>zenodo.org/records/5550005<\/a>\", \n\"<a href='https://zenodo.org/records/5559001' target='_blank'>zenodo.org/records/5559001<\/a>\", \n\"<a href='https://zenodo.org/records/5559010' target='_blank'>zenodo.org/records/5559010<\/a>\", \n\"<a href='https://zenodo.org/records/5559011' target='_blank'>zenodo.org/records/5559011<\/a>\", \n\"<a href='https://zenodo.org/records/5559012' target='_blank'>zenodo.org/records/5559012<\/a>\", \n\"<a href='https://zenodo.org/records/5559013' target='_blank'>zenodo.org/records/5559013<\/a>\", \n\"<a href='https://zenodo.org/records/5559014' target='_blank'>zenodo.org/records/5559014<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE<\/a>\", \n\"<a href='https://doi.org/10.6084/m9.figshare.18093368.v1' target='_blank'>doi.org/10.6084/m9.figshare.18093368.v1<\/a>\", \n\"<a href='https://figshare.com/projects/PERICLES_-_Heritage_values/133332' target='_blank'>figshare.com/projects/PERICLES_-_Heritage_values/133332<\/a>\", \n\"<a href='https://figshare.com/s/5e01cc0cae4cf3e2e14f' target='_blank'>figshare.com/s/5e01cc0cae4cf3e2e14f<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.j1fd7' target='_blank'>doi.org/10.5061/dryad.j1fd7<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.missing' target='_blank'>doi.org/10.5061/dryad.missing<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854001' target='_blank'>doi.org/10.5255/UKDA-SN-854001<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854100' target='_blank'>doi.org/10.5255/UKDA-SN-854100<\/a>\", \n\"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n\"<a href='https://data.mendeley.com/datasets/vjtxybrc28' target='_blank'>data.mendeley.com/datasets/vjtxybrc28<\/a>\", \n\"<a href='https://knb.ecoinformatics.org/view/doi:10.5063/F1TIDY' target='_blank'>knb.ecoinformatics.org/view/doi:10.5063/F1TIDY<\/a>\"\n), \"Cited in\" = c(\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\"), Whose = c(\"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"a publication, not a deposit\", \n\"a publication, not a deposit\", \"the authors', for this paper\", \n\"a publication, not a deposit\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\"\n), Why = c(\"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a publication in a repository (its record says so), without data or code files\", \n\"a publication: a preprint, an article or a manuscript, not a deposit\", \n\"a link in the main text, not shown to be anyone else's\", \"a publication in a repository (its record says so), without data or code files\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\", \"a link in the main text, not shown to be anyone else's\", \n\"a link in the main text, not shown to be anyone else's\")), row.names = c(NA, \n-37L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/parp3' target='_blank'>osf.io/parp3<\/a>\", \n\"<a href='https://osf.io/privn' target='_blank'>osf.io/privn<\/a>\", \n\"<a href='https://github.com/gzorg/treerepo' target='_blank'>github.com/gzorg/treerepo<\/a>\", \n\"<a href='https://github.com/gzorg/bigrepo' target='_blank'>github.com/gzorg/bigrepo<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj' target='_blank'>gitlab.com/gzorg/sub/glproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj' target='_blank'>gitlab.com/gzorg/bigproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/missing' target='_blank'>gitlab.com/gzorg/missing<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='https://www.psycharchives.org/handle/20.500.12034/17526' target='_blank'>www.psycharchives.org/handle/20.500.12034/17526<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678<\/a>\", \n\"<a href='https://zenodo.org/records/5550001' target='_blank'>zenodo.org/records/5550001<\/a>\", \n\"<a href='https://zenodo.org/records/5550005' target='_blank'>zenodo.org/records/5550005<\/a>\", \n\"<a href='https://zenodo.org/records/5559001' target='_blank'>zenodo.org/records/5559001<\/a>\", \n\"<a href='https://zenodo.org/records/5559011' target='_blank'>zenodo.org/records/5559011<\/a>\", \n\"<a href='https://zenodo.org/records/5559012' target='_blank'>zenodo.org/records/5559012<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE<\/a>\", \n\"<a href='https://doi.org/10.6084/m9.figshare.18093368.v1' target='_blank'>doi.org/10.6084/m9.figshare.18093368.v1<\/a>\", \n\"<a href='https://figshare.com/s/5e01cc0cae4cf3e2e14f' target='_blank'>figshare.com/s/5e01cc0cae4cf3e2e14f<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.j1fd7' target='_blank'>doi.org/10.5061/dryad.j1fd7<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.missing' target='_blank'>doi.org/10.5061/dryad.missing<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854001' target='_blank'>doi.org/10.5255/UKDA-SN-854001<\/a>\", \n\"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n\"<a href='https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5' target='_blank'>repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5<\/a>\", \n\"<a href='https://data.mendeley.com/datasets/vjtxybrc28' target='_blank'>data.mendeley.com/datasets/vjtxybrc28<\/a>\", \n\"<a href='https://knb.ecoinformatics.org/view/doi:10.5063/F1TIDY' target='_blank'>knb.ecoinformatics.org/view/doi:10.5063/F1TIDY<\/a>\", \n\"<a href='https://osf.io/parc1' target='_blank'>osf.io/parc1<\/a>\", \n\"<a href='https://osf.io/parc2' target='_blank'>osf.io/parc2<\/a>\", \n\"<a href='https://osf.io/regor' target='_blank'>osf.io/regor<\/a>\"\n), Platform = c(\"osf\", \"osf\", \"github\", \"github\", \"gitlab\", \"gitlab\", \n\"gitlab\", \"researchbox\", \"dspace\", \"dspace\", \"zenodo\", \"zenodo\", \n\"zenodo\", \"zenodo\", \"zenodo\", \"dataverse\", \"dataverse\", \"figshare\", \n\"figshare\", \"dryad\", \"dryad\", \"reshare\", \"researchdata4tu\", \"dspace7\", \n\"mendeley\", \"dataone\", \"osf\", \"osf\", \"osf\"), Error = c(NA, \"private\", \nNA, \"GitHub repo tree truncated (>100 000 items); too large to list\", \nNA, NA, \"invalid or inaccessible GitLab repository\", \"ResearchBox did not serve the box: download failed (HTTP 404)\", \n\"restricted access\", \"restricted access\", NA, NA, NA, NA, NA, \nNA, \"unfound\", NA, \"private share link (figshare.com/s/...) cannot be resolved without a browser\", \nNA, \"unfound\", NA, NA, NA, NA, NA, \"closed registration source (files retrieved from registration: https://osf.io/regc1)\", \n\"closed registration source\", NA), \"All Files\" = c(3L, 0L, 7L, \n0L, 4L, 95L, 0L, 0L, 1L, 2L, 2L, 2L, 8L, 2L, 1L, 4L, 0L, 4L, \n0L, 5L, 0L, 4L, 1L, 4L, 1L, 3L, 4L, 0L, 3L), \"Data Files\" = c(1L, \n0L, 2L, 0L, 2L, 0L, 0L, 0L, 0L, 1L, 1L, 0L, 1L, 1L, 0L, 2L, 0L, \n2L, 0L, 1L, 0L, 1L, 0L, 2L, 1L, 1L, 1L, 0L, 1L), \"Code Files\" = c(1L, \n0L, 1L, 0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 0L, 0L, \n0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 2L, 0L, 1L), READMEs = c(0L, \n0L, 1L, 0L, 1L, 0L, 0L, 0L, 1L, 1L, 0L, 1L, 1L, 0L, 0L, 0L, 0L, \n1L, 0L, 1L, 0L, 0L, 1L, 0L, 0L, 1L, 0L, 0L, 0L), Archives = c(1L, \n0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 2L, 0L, 0L, 0L, 0L, \n0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 1L)), row.names = c(NA, \n-29L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/parp3' target='_blank'>osf.io/parp3<\/a>\", \n\"<a href='https://osf.io/privn' target='_blank'>osf.io/privn<\/a>\", \n\"<a href='https://github.com/gzorg/treerepo' target='_blank'>github.com/gzorg/treerepo<\/a>\", \n\"<a href='https://github.com/gzorg/bigrepo' target='_blank'>github.com/gzorg/bigrepo<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj' target='_blank'>gitlab.com/gzorg/sub/glproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj' target='_blank'>gitlab.com/gzorg/bigproj<\/a>\", \n\"<a href='https://gitlab.com/gzorg/missing' target='_blank'>gitlab.com/gzorg/missing<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='https://www.psycharchives.org/handle/20.500.12034/17526' target='_blank'>www.psycharchives.org/handle/20.500.12034/17526<\/a>\", \n\"<a href='https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678' target='_blank'>bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678<\/a>\", \n\"<a href='https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5' target='_blank'>repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5<\/a>\", \n\"<a href='https://zenodo.org/records/5550001' target='_blank'>zenodo.org/records/5550001<\/a>\", \n\"<a href='https://zenodo.org/records/5550005' target='_blank'>zenodo.org/records/5550005<\/a>\", \n\"<a href='https://zenodo.org/records/5559001' target='_blank'>zenodo.org/records/5559001<\/a>\", \n\"<a href='https://zenodo.org/records/5559011' target='_blank'>zenodo.org/records/5559011<\/a>\", \n\"<a href='https://zenodo.org/records/5559012' target='_blank'>zenodo.org/records/5559012<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/ABC123<\/a>\", \n\"<a href='https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE' target='_blank'>dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE<\/a>\", \n\"<a href='https://doi.org/10.6084/m9.figshare.18093368.v1' target='_blank'>doi.org/10.6084/m9.figshare.18093368.v1<\/a>\", \n\"<a href='https://figshare.com/s/5e01cc0cae4cf3e2e14f' target='_blank'>figshare.com/s/5e01cc0cae4cf3e2e14f<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.j1fd7' target='_blank'>doi.org/10.5061/dryad.j1fd7<\/a>\", \n\"<a href='https://doi.org/10.5061/dryad.missing' target='_blank'>doi.org/10.5061/dryad.missing<\/a>\", \n\"<a href='https://doi.org/10.5255/UKDA-SN-854001' target='_blank'>doi.org/10.5255/UKDA-SN-854001<\/a>\", \n\"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n\"<a href='https://data.mendeley.com/datasets/vjtxybrc28' target='_blank'>data.mendeley.com/datasets/vjtxybrc28<\/a>\", \n\"<a href='https://knb.ecoinformatics.org/view/doi:10.5063/F1TIDY' target='_blank'>knb.ecoinformatics.org/view/doi:10.5063/F1TIDY<\/a>\", \n\"<a href='https://osf.io/parc1' target='_blank'>osf.io/parc1<\/a>\", \n\"<a href='https://osf.io/parc2' target='_blank'>osf.io/parc2<\/a>\", \n\"<a href='https://osf.io/regor' target='_blank'>osf.io/regor<\/a>\"\n), Platform = c(\"osf\", \"osf\", \"github\", \"github\", \"gitlab\", \"gitlab\", \n\"gitlab\", \"researchbox\", \"dspace\", \"dspace\", \"dspace7\", \"zenodo\", \n\"zenodo\", \"zenodo\", \"zenodo\", \"zenodo\", \"dataverse\", \"dataverse\", \n\"figshare\", \"figshare\", \"dryad\", \"dryad\", \"reshare\", \"researchdata4tu\", \n\"mendeley\", \"dataone\", \"osf\", \"osf\", \"osf\"), Error = c(NA, \"private\", \nNA, \"GitHub repo tree truncated (>100 000 items); too large to list\", \nNA, NA, \"invalid or inaccessible GitLab repository\", \"ResearchBox did not serve the box: download failed (HTTP 404)\", \n\"restricted access\", \"restricted access\", NA, NA, NA, NA, NA, \nNA, NA, \"unfound\", NA, \"private share link (figshare.com/s/...) cannot be resolved without a browser\", \nNA, \"unfound\", NA, NA, NA, NA, \"closed registration source (files retrieved from registration: https://osf.io/regc1)\", \n\"closed registration source\", NA), \"All Files\" = c(3L, 0L, 7L, \n0L, 4L, 95L, 0L, 0L, 1L, 2L, 4L, 2L, 2L, 8L, 2L, 1L, 4L, 0L, \n4L, 0L, 5L, 0L, 4L, 1L, 1L, 3L, 4L, 0L, 3L), \"Data Files\" = c(1L, \n0L, 2L, 0L, 2L, 0L, 0L, 0L, 0L, 1L, 2L, 1L, 0L, 1L, 1L, 0L, 2L, \n0L, 2L, 0L, 1L, 0L, 1L, 0L, 1L, 1L, 1L, 0L, 1L), \"Code Files\" = c(1L, \n0L, 1L, 0L, 1L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 0L, 1L, 0L, 0L, 0L, \n0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 2L, 0L, 1L), READMEs = c(0L, \n0L, 1L, 0L, 1L, 0L, 0L, 0L, 1L, 1L, 0L, 0L, 1L, 1L, 0L, 0L, 0L, \n0L, 1L, 0L, 1L, 0L, 0L, 1L, 0L, 1L, 0L, 0L, 0L), Archives = c(1L, \n0L, 1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 2L, 0L, 0L, 0L, \n0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 1L, 0L, 1L)), row.names = c(NA, \n-29L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://osf.io/parc1\", \"https://osf.io/parc1\", \n\"https://osf.io/parc1\", \"https://osf.io/parc1\", \"https://osf.io/parp3\", \n\"https://osf.io/parp3\", \"https://osf.io/parp3\", \"https://osf.io/regor\", \n\"https://osf.io/regor\", \"https://osf.io/regor\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://gitlab.com/gzorg/sub/glproj\", \"https://gitlab.com/gzorg/sub/glproj\", \n\"https://gitlab.com/gzorg/sub/glproj\", \"https://gitlab.com/gzorg/sub/glproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\"), File = c(\"<a href='https://osf.io/download/6306c5dabe75ef9b1a42a497/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a>\", \n\"<a href='https://osf.io/download/728f26dcbf00a4dc6ff74eaf/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/390168dd09634c23320ee85c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/6b8e1bad978a9d503046b5f3/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/8c19fcc5811a9ccd677664c3/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/5bfdcac066f8a8fd0457c76c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/52ed19e3de0a2f84c3d8a2a6/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/56420fcf747801c28a4eb4b1/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/74d22799339fdc0d61a5d280/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/data/study%201.csv' target='_blank'>study 1.csv<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/code/analysis.R' target='_blank'>analysis.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/code/config.json' target='_blank'>config.json<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/LICENSE' target='_blank'>LICENSE<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/archive.tar.gz' target='_blank'>archive.tar.gz<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/weird.file-name' target='_blank'>weird.file-name<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/data/d1.csv' target='_blank'>d1.csv<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/src/run.py' target='_blank'>run.py<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/x.json' target='_blank'>x.json<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f001.txt' target='_blank'>f001.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f002.txt' target='_blank'>f002.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f003.txt' target='_blank'>f003.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f004.txt' target='_blank'>f004.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f005.txt' target='_blank'>f005.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f006.txt' target='_blank'>f006.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f007.txt' target='_blank'>f007.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f008.txt' target='_blank'>f008.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f009.txt' target='_blank'>f009.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f010.txt' target='_blank'>f010.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f011.txt' target='_blank'>f011.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f012.txt' target='_blank'>f012.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f013.txt' target='_blank'>f013.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f014.txt' target='_blank'>f014.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f015.txt' target='_blank'>f015.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f016.txt' target='_blank'>f016.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f017.txt' target='_blank'>f017.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f018.txt' target='_blank'>f018.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f019.txt' target='_blank'>f019.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f020.txt' target='_blank'>f020.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f021.txt' target='_blank'>f021.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f022.txt' target='_blank'>f022.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f023.txt' target='_blank'>f023.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f024.txt' target='_blank'>f024.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f025.txt' target='_blank'>f025.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f026.txt' target='_blank'>f026.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f027.txt' target='_blank'>f027.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f028.txt' target='_blank'>f028.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f029.txt' target='_blank'>f029.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f030.txt' target='_blank'>f030.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f031.txt' target='_blank'>f031.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f032.txt' target='_blank'>f032.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f033.txt' target='_blank'>f033.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f034.txt' target='_blank'>f034.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f035.txt' target='_blank'>f035.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f036.txt' target='_blank'>f036.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f037.txt' target='_blank'>f037.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f038.txt' target='_blank'>f038.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f039.txt' target='_blank'>f039.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f040.txt' target='_blank'>f040.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f041.txt' target='_blank'>f041.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f042.txt' target='_blank'>f042.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f043.txt' target='_blank'>f043.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f044.txt' target='_blank'>f044.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f045.txt' target='_blank'>f045.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f046.txt' target='_blank'>f046.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f047.txt' target='_blank'>f047.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f048.txt' target='_blank'>f048.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f049.txt' target='_blank'>f049.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f050.txt' target='_blank'>f050.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f051.txt' target='_blank'>f051.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f052.txt' target='_blank'>f052.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f053.txt' target='_blank'>f053.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f054.txt' target='_blank'>f054.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f055.txt' target='_blank'>f055.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f056.txt' target='_blank'>f056.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f057.txt' target='_blank'>f057.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f058.txt' target='_blank'>f058.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f059.txt' target='_blank'>f059.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f060.txt' target='_blank'>f060.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f061.txt' target='_blank'>f061.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f062.txt' target='_blank'>f062.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f063.txt' target='_blank'>f063.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f064.txt' target='_blank'>f064.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f065.txt' target='_blank'>f065.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f066.txt' target='_blank'>f066.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f067.txt' target='_blank'>f067.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f068.txt' target='_blank'>f068.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f069.txt' target='_blank'>f069.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f070.txt' target='_blank'>f070.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f071.txt' target='_blank'>f071.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f072.txt' target='_blank'>f072.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f073.txt' target='_blank'>f073.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f074.txt' target='_blank'>f074.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f075.txt' target='_blank'>f075.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f076.txt' target='_blank'>f076.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f077.txt' target='_blank'>f077.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f078.txt' target='_blank'>f078.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f079.txt' target='_blank'>f079.txt<\/a>\"\n), Size = c(\"172 B\", \"413 B\", \"5 B\", \"6.4 kB\", \"172 B\", \"5 B\", \n\"6.4 kB\", \"172 B\", \"5 B\", \"6.4 kB\", \"120 B\", \"2 kB\", \"512 B\", \n\"64 B\", \"1.1 kB\", \"100 kB\", \"—\", \"1.2 kB\", \"56 B\", \"789 B\", \n\"—\", \"10 B\", \"20 B\", \"30 B\", \"40 B\", \"50 B\", \"60 B\", \"70 B\", \n\"80 B\", \"90 B\", \"100 B\", \"110 B\", \"120 B\", \"130 B\", \"140 B\", \n\"150 B\", \"160 B\", \"170 B\", \"180 B\", \"190 B\", \"200 B\", \"210 B\", \n\"220 B\", \"230 B\", \"240 B\", \"250 B\", \"260 B\", \"270 B\", \"280 B\", \n\"290 B\", \"300 B\", \"310 B\", \"320 B\", \"330 B\", \"340 B\", \"350 B\", \n\"360 B\", \"370 B\", \"380 B\", \"390 B\", \"400 B\", \"410 B\", \"420 B\", \n\"430 B\", \"440 B\", \"450 B\", \"460 B\", \"470 B\", \"480 B\", \"490 B\", \n\"500 B\", \"510 B\", \"520 B\", \"530 B\", \"540 B\", \"550 B\", \"560 B\", \n\"570 B\", \"580 B\", \"590 B\", \"600 B\", \"610 B\", \"620 B\", \"630 B\", \n\"640 B\", \"650 B\", \"660 B\", \"670 B\", \"680 B\", \"690 B\", \"700 B\", \n\"710 B\", \"720 B\", \"730 B\", \"740 B\", \"750 B\", \"760 B\", \"770 B\", \n\"780 B\", \"790 B\"), Type = c(\"code\", \"code\", \"data\", \"archive\", \n\"code\", \"data\", \"archive\", \"code\", \"data\", \"archive\", \"readme\", \n\"data\", \"code\", \"data\", \"file\", \"archive\", \"file\", \"readme\", \n\"data\", \"code\", \"data\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\")), row.names = c(NA, 100L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n*Showing the first 100 of 160 rows.*\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://osf.io/parc1\", \"https://osf.io/parc1\", \n\"https://osf.io/parc1\", \"https://osf.io/parc1\", \"https://osf.io/parp3\", \n\"https://osf.io/parp3\", \"https://osf.io/parp3\", \"https://osf.io/regor\", \n\"https://osf.io/regor\", \"https://osf.io/regor\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://github.com/gzorg/treerepo\", \"https://github.com/gzorg/treerepo\", \n\"https://gitlab.com/gzorg/sub/glproj\", \"https://gitlab.com/gzorg/sub/glproj\", \n\"https://gitlab.com/gzorg/sub/glproj\", \"https://gitlab.com/gzorg/sub/glproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\", \"https://gitlab.com/gzorg/bigproj\", \n\"https://gitlab.com/gzorg/bigproj\"), File = c(\"<a href='https://osf.io/download/6306c5dabe75ef9b1a42a497/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a>\", \n\"<a href='https://osf.io/download/728f26dcbf00a4dc6ff74eaf/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/390168dd09634c23320ee85c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/6b8e1bad978a9d503046b5f3/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/8c19fcc5811a9ccd677664c3/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/5bfdcac066f8a8fd0457c76c/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/52ed19e3de0a2f84c3d8a2a6/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/56420fcf747801c28a4eb4b1/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/74d22799339fdc0d61a5d280/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/data/study%201.csv' target='_blank'>study 1.csv<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/code/analysis.R' target='_blank'>analysis.R<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/code/config.json' target='_blank'>config.json<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/LICENSE' target='_blank'>LICENSE<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/archive.tar.gz' target='_blank'>archive.tar.gz<\/a>\", \n\"<a href='https://raw.githubusercontent.com/gzorg/treerepo/dev/weird.file-name' target='_blank'>weird.file-name<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/README.md' target='_blank'>README.md<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/data/d1.csv' target='_blank'>d1.csv<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/src/run.py' target='_blank'>run.py<\/a>\", \n\"<a href='https://gitlab.com/gzorg/sub/glproj/-/raw/develop/x.json' target='_blank'>x.json<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f001.txt' target='_blank'>f001.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f002.txt' target='_blank'>f002.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f003.txt' target='_blank'>f003.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f004.txt' target='_blank'>f004.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f005.txt' target='_blank'>f005.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f006.txt' target='_blank'>f006.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f007.txt' target='_blank'>f007.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f008.txt' target='_blank'>f008.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f009.txt' target='_blank'>f009.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f010.txt' target='_blank'>f010.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f011.txt' target='_blank'>f011.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f012.txt' target='_blank'>f012.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f013.txt' target='_blank'>f013.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f014.txt' target='_blank'>f014.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f015.txt' target='_blank'>f015.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f016.txt' target='_blank'>f016.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f017.txt' target='_blank'>f017.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f018.txt' target='_blank'>f018.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f019.txt' target='_blank'>f019.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f020.txt' target='_blank'>f020.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f021.txt' target='_blank'>f021.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f022.txt' target='_blank'>f022.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f023.txt' target='_blank'>f023.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f024.txt' target='_blank'>f024.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f025.txt' target='_blank'>f025.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f026.txt' target='_blank'>f026.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f027.txt' target='_blank'>f027.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f028.txt' target='_blank'>f028.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f029.txt' target='_blank'>f029.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f030.txt' target='_blank'>f030.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f031.txt' target='_blank'>f031.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f032.txt' target='_blank'>f032.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f033.txt' target='_blank'>f033.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f034.txt' target='_blank'>f034.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f035.txt' target='_blank'>f035.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f036.txt' target='_blank'>f036.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f037.txt' target='_blank'>f037.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f038.txt' target='_blank'>f038.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f039.txt' target='_blank'>f039.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f040.txt' target='_blank'>f040.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f041.txt' target='_blank'>f041.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f042.txt' target='_blank'>f042.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f043.txt' target='_blank'>f043.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f044.txt' target='_blank'>f044.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f045.txt' target='_blank'>f045.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f046.txt' target='_blank'>f046.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f047.txt' target='_blank'>f047.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f048.txt' target='_blank'>f048.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f049.txt' target='_blank'>f049.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f050.txt' target='_blank'>f050.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f051.txt' target='_blank'>f051.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f052.txt' target='_blank'>f052.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f053.txt' target='_blank'>f053.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f054.txt' target='_blank'>f054.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f055.txt' target='_blank'>f055.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f056.txt' target='_blank'>f056.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f057.txt' target='_blank'>f057.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f058.txt' target='_blank'>f058.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f059.txt' target='_blank'>f059.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f060.txt' target='_blank'>f060.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f061.txt' target='_blank'>f061.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f062.txt' target='_blank'>f062.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f063.txt' target='_blank'>f063.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f064.txt' target='_blank'>f064.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f065.txt' target='_blank'>f065.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f066.txt' target='_blank'>f066.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f067.txt' target='_blank'>f067.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f068.txt' target='_blank'>f068.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f069.txt' target='_blank'>f069.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f070.txt' target='_blank'>f070.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f071.txt' target='_blank'>f071.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f072.txt' target='_blank'>f072.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f073.txt' target='_blank'>f073.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f074.txt' target='_blank'>f074.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f075.txt' target='_blank'>f075.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f076.txt' target='_blank'>f076.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f077.txt' target='_blank'>f077.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f078.txt' target='_blank'>f078.txt<\/a>\", \n\"<a href='https://gitlab.com/gzorg/bigproj/-/raw/main/f079.txt' target='_blank'>f079.txt<\/a>\"\n), Size = c(\"172 B\", \"413 B\", \"5 B\", \"6.4 kB\", \"172 B\", \"5 B\", \n\"6.4 kB\", \"172 B\", \"5 B\", \"6.4 kB\", \"120 B\", \"2 kB\", \"512 B\", \n\"64 B\", \"1.1 kB\", \"100 kB\", \"—\", \"1.2 kB\", \"56 B\", \"789 B\", \n\"—\", \"10 B\", \"20 B\", \"30 B\", \"40 B\", \"50 B\", \"60 B\", \"70 B\", \n\"80 B\", \"90 B\", \"100 B\", \"110 B\", \"120 B\", \"130 B\", \"140 B\", \n\"150 B\", \"160 B\", \"170 B\", \"180 B\", \"190 B\", \"200 B\", \"210 B\", \n\"220 B\", \"230 B\", \"240 B\", \"250 B\", \"260 B\", \"270 B\", \"280 B\", \n\"290 B\", \"300 B\", \"310 B\", \"320 B\", \"330 B\", \"340 B\", \"350 B\", \n\"360 B\", \"370 B\", \"380 B\", \"390 B\", \"400 B\", \"410 B\", \"420 B\", \n\"430 B\", \"440 B\", \"450 B\", \"460 B\", \"470 B\", \"480 B\", \"490 B\", \n\"500 B\", \"510 B\", \"520 B\", \"530 B\", \"540 B\", \"550 B\", \"560 B\", \n\"570 B\", \"580 B\", \"590 B\", \"600 B\", \"610 B\", \"620 B\", \"630 B\", \n\"640 B\", \"650 B\", \"660 B\", \"670 B\", \"680 B\", \"690 B\", \"700 B\", \n\"710 B\", \"720 B\", \"730 B\", \"740 B\", \"750 B\", \"760 B\", \"770 B\", \n\"780 B\", \"790 B\"), Type = c(\"code\", \"code\", \"data\", \"archive\", \n\"code\", \"data\", \"archive\", \"code\", \"data\", \"archive\", \"readme\", \n\"data\", \"code\", \"data\", \"other\", \"archive\", \"other\", \"readme\", \n\"data\", \"code\", \"data\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \"text\", \n\"text\", \"text\")), row.names = c(NA, 100L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n*Showing the first 100 of 160 rows.*\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### Archive Files\n\nThe following files are not ZIP archives: archive.tar.gz, results.tar.gz. We recommend the `.zip` format for archives: only ZIP stores its file listing in a way that lets a tool inspect the contents without downloading the whole archive, so a `.zip` is more discoverable and re-usable than a `.7z`, `.rar`, `.tar` or `.tar.gz`.",
           "#### Proprietary E-Prime Files\n\nThe repository contains 1 E-Prime file (session1.edat2). These are proprietary **binary** formats that only the E-Prime software can open, so metacheck does not download or read them and other researchers cannot reuse them directly. 1 of them has no matching plain-text export. Please also upload the E-Prime **.txt export** (File → Export in E-Prime) for each, so the trial-level data is readable without the proprietary software.",
@@ -3755,7 +3756,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We could not check 8 repositories: https://osf.io/privn (private); https://github.com/gzorg/bigrepo (GitHub repo tree truncated (>100 000 items); too large to list); https://gitlab.com/gzorg/missing (invalid or inaccessible GitLab repository); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)); https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE (unfound); https://figshare.com/s/5e01cc0cae4cf3e2e14f (private share link (figshare.com/s/...) cannot be resolved without a browser); https://doi.org/10.5061/dryad.missing (unfound); https://osf.io/parc2 (closed registration source).\n-  We found 160 files in 29 repositories.\n-  We found 9 README files and 11 repositories without READMEs.\n-  We found 7 archive files.\n-  We found 1 proprietary E-Prime file.\n-  We found 2 repositories with restricted-access files.\n-  We found 1 registration-linked OSF project that is closed with no files reachable anywhere.\n-  We found 1 registration-linked OSF project that is closed; its files were retrieved from the OSF registration instead.\n-  We could not classify 3 files.\n-  We found 2 file naming problems to fix."
+          "\n-  We could not check 8 repositories: https://osf.io/privn (private); https://github.com/gzorg/bigrepo (GitHub repo tree truncated (>100 000 items); too large to list); https://gitlab.com/gzorg/missing (invalid or inaccessible GitLab repository); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)); https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/NOPE (unfound); https://figshare.com/s/5e01cc0cae4cf3e2e14f (private share link (figshare.com/s/...) cannot be resolved without a browser); https://doi.org/10.5061/dryad.missing (unfound); https://osf.io/parc2 (closed registration source).\n-  We found 160 files in 29 repositories.\n-  We found 10 README files and 11 repositories without READMEs.\n-  We found 7 archive files.\n-  We found 1 proprietary E-Prime file.\n-  We found 2 repositories with restricted-access files.\n-  We found 1 registration-linked OSF project that is closed with no files reachable anywhere.\n-  We found 1 registration-linked OSF project that is closed; its files were retrieved from the OSF registration instead.\n-  We could not classify 3 files.\n-  We found 2 file naming problems to fix."
         ]
       },
       {
@@ -3776,6 +3777,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -3899,10 +3901,149 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "provider",
+          "osf_node",
+          "storage_size",
+          "storage_n",
+          "repo_size",
+          "repo_name",
+          "archive_url",
+          "archive_member",
+          "archive_format",
+          "archive_size",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -4261,13 +4402,13 @@
               "Record 5559012",
               "Record 5559014",
               "Example Dataset",
-              "NA",
+              null,
               "Example Figshare dataset",
               "Example Figshare dataset",
               "PxW dataset",
-              "NA",
+              null,
               "Data from: An example study",
-              "NA",
+              null,
               "Interviews with rural households, 2016-2018",
               "An empty deposit",
               "Wind tunnel measurements",
@@ -4293,20 +4434,20 @@
               null,
               null,
               null,
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              null,
-              "NA",
               null,
               null,
               null,
-              "NA",
               null,
-              "NA",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -5199,6 +5340,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -5327,6 +5469,7 @@
               "https://www.psycharchives.org/handle/20.500.12034/17526",
               "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/1234",
               "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/5678",
+              "https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5",
               "https://zenodo.org/records/5550001",
               "https://zenodo.org/records/5550005",
               "https://zenodo.org/records/5559001",
@@ -5345,7 +5488,6 @@
               "https://doi.org/10.5255/UKDA-SN-854001",
               "https://doi.org/10.5255/UKDA-SN-854100",
               "https://doi.org/10.4121/16766929.v1",
-              "https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5",
               "https://data.mendeley.com/datasets/vjtxybrc28",
               "https://knb.ecoinformatics.org/view/doi:10.5063/F1TIDY"
             ]
@@ -5369,6 +5511,7 @@
               "dspace",
               "dspace",
               "dspace",
+              "dspace7",
               "zenodo",
               "zenodo",
               "zenodo",
@@ -5387,7 +5530,6 @@
               "reshare",
               "reshare",
               "researchdata4tu",
-              "dspace7",
               "mendeley",
               "dataone"
             ]
@@ -5414,11 +5556,11 @@
               "own_this",
               "own_this",
               "own_this",
+              "own_this",
               "not_data",
               "not_data",
               "own_this",
               "not_data",
-              "own_this",
               "own_this",
               "own_this",
               "own_this",
@@ -5456,11 +5598,11 @@
               "own",
               "own",
               "own",
+              "own",
               "not_data",
               "not_data",
               "own",
               "not_data",
-              "own",
               "own",
               "own",
               "own",
@@ -5498,11 +5640,11 @@
               "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
+              "a link in the main text, not shown to be anyone else's",
               "a publication in a repository (its record says so), without data or code files",
               "a publication: a preprint, an article or a manuscript, not a deposit",
               "a link in the main text, not shown to be anyone else's",
               "a publication in a repository (its record says so), without data or code files",
-              "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
               "a link in the main text, not shown to be anyone else's",
@@ -5537,6 +5679,7 @@
               null,
               null,
               null,
+              null,
               "All good",
               "A zip",
               "Stimuli and data",
@@ -5546,16 +5689,15 @@
               "Record 5559013",
               "Record 5559014",
               "Example Dataset",
-              "NA",
+              null,
               "Example Figshare dataset",
               "Example Figshare dataset",
-              "NA",
+              null,
               "Data from: An example study",
-              "NA",
+              null,
               "Interviews with rural households, 2016-2018",
               "An empty deposit",
               "Wind tunnel measurements",
-              null,
               "Survey of research data practices",
               "Soil temperature, Utqiagvik, Alaska, 2015-2020"
             ]
@@ -5579,21 +5721,21 @@
               null,
               null,
               null,
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              "NA",
-              null,
-              "NA",
               null,
               null,
-              "NA",
               null,
-              "NA",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -5605,6 +5747,7 @@
           {
             "t": "chr",
             "v": [
+              null,
               null,
               null,
               null,
@@ -5639,7 +5782,6 @@
               "Jane Doe; Solo",
               null,
               "Ada Author; Bob Builder",
-              null,
               "Ann Lee; Solo",
               "Jane Doe; Smith; National Snow and Ice Data Center; Blank Org"
             ]
@@ -5789,6 +5931,7 @@
               null,
               null,
               null,
+              null,
               "Dataset",
               "Dataset",
               null,
@@ -5807,7 +5950,6 @@
               "Dataset",
               "Dataset",
               "Dataset",
-              null,
               "Dataset",
               "Dataset"
             ]
@@ -5915,6 +6057,7 @@
               null,
               null,
               null,
+              null,
               "2026-01-01",
               "2026-01-01",
               "2026-01-01",
@@ -5933,7 +6076,6 @@
               "2020-01-01",
               null,
               "2021-10-12",
-              null,
               "2020-01-01",
               "2021-03-04"
             ]
@@ -5999,6 +6141,7 @@
               null,
               null,
               null,
+              null,
               "2026",
               "2026",
               "2026",
@@ -6017,7 +6160,6 @@
               "2020",
               null,
               "2021",
-              null,
               "2020",
               "2021"
             ]
@@ -6072,6 +6214,48 @@
               "registration",
               "",
               "registration",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Open-Ended Registration",
+              "Open-Ended Registration",
+              "Open-Ended Registration",
+              null,
+              "Open-Ended Registration",
               null,
               null,
               null,
@@ -6293,6 +6477,7 @@
               1,
               0,
               2,
+              4,
               2,
               2,
               8,
@@ -6311,7 +6496,6 @@
               4,
               0,
               1,
-              4,
               1,
               3
             ]
@@ -6342,48 +6526,7 @@
               true,
               true,
               true,
-              false,
               true,
-              false,
-              true,
-              false,
-              false,
-              true,
-              false,
-              true,
-              false,
-              true,
-              true,
-              true,
-              true
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              false,
-              false,
-              false,
-              true,
-              true,
-              false,
-              true,
-              false,
-              false,
-              true,
-              false,
-              false,
-              false,
-              false,
-              false,
-              true,
-              true,
-              false,
-              true,
-              false,
-              true,
-              false,
-              false,
               false,
               true,
               false,
@@ -6393,7 +6536,6 @@
               true,
               false,
               true,
-              false,
               false,
               true,
               true,
@@ -6418,7 +6560,50 @@
               false,
               false,
               false,
+              true,
+              true,
+              true,
               false,
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              true,
+              true,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
               false,
               false,
               true,
@@ -6437,7 +6622,6 @@
               false,
               false,
               false,
-              true,
               false,
               false
             ]
@@ -6506,8 +6690,8 @@
               0,
               0,
               0,
-              1,
               0,
+              1,
               0,
               0,
               0,
@@ -7322,6 +7506,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

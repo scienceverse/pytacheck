@@ -9,5 +9,15 @@
 "mod_repro_review/review.rv_no_file_name_col": &u242
   kind: r_bug_fixed
   ref: U242
-  reason: a code table without a file_name column has no files to assess, so there is no code to assess; metacheck 0.4.3.7 stops the module ("replacement has 0 rows, data has 1")
+  reason: a code table without a file_name column has no files to assess, so there is no code to assess; metacheck still stops the module (0.5.2.26, "replacement has 0 rows, data has 2")
 "mod_repro_review/tables.rv_no_file_name_col": *u242
+
+# U265: several papers are checked one at a time without the chain's tables
+"mod_repro/reproducibility_check.psychsci":
+  kind: r_bug_fixed
+  ref: U265
+  reason: several papers are checked one at a time; R gives each paper alone, loses the code table the chain carries and reruns code_check, which finds no code in the recorded repositories, so the two papers' injected scripts go unchecked (R light na, Python green)
+"mod_repro_review/review.rv_psychsci_omv":
+  kind: r_bug_fixed
+  ref: U265
+  reason: several papers are checked one at a time; R gives each paper alone, so it loses the chain's empty code table and data_check structure, reruns code_check and data_check on the recorded repositories, and misses 0956797613520608's sample.omv (R light na and no stat_output; Python the self-reproducible block, light yellow, 14 statistics and a match table)

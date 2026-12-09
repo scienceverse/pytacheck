@@ -1,0 +1,72 @@
+{
+  "id": "figure_files.jats.no_lookup",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 1,
+    "names": [
+      "paper_id",
+      "figure_id",
+      "file_name",
+      "file_url",
+      "label",
+      "caption",
+      "source",
+      "page_url"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "jats_cases"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "f1.png"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "1"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Figure 1 Mean scores. Error bars show 95% CIs."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "no address for automatic download"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.1234/jtc.2026.001"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

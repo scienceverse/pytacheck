@@ -1,0 +1,152 @@
+# Readers of publishers' XML and Word files (metacheck 0.5.2: R/import-jats.R,
+# R/import-jats-extras.R, ...). Written by tests/readers/gen_parity_cases.py;
+# goldens: python -m parity generate --area readers
+"area": "readers"
+"cases":
+# .xml_format(): the format of each file of fixtures/formats
+- "id": ".xml_format.apa"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"}
+- "id": ".xml_format.elsevier_cases"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/elsevier_cases.xml"}
+- "id": ".xml_format.europepmc_cases"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"}
+- "id": ".xml_format.jats_cases"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"}
+- "id": ".xml_format.preprint.cermine"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.cermine.xml"}
+- "id": ".xml_format.preprint.pdf.tei"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"}
+- "id": ".xml_format.published.cermine"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.cermine.xml"}
+- "id": ".xml_format.published.pdf.tei"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.pdf.tei.xml"}
+- "id": ".xml_format.quarto_jats"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/quarto_jats.xml"}
+- "id": ".xml_format.wiley_cases"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"}
+# read() of a publisher's XML: the whole paper (bibr export schema 12.6)
+- "id": "read.apa"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.jats_cases"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.europepmc_cases"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.quarto_jats"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/quarto_jats.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.preprint.cermine"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.cermine.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.published.cermine"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/published.cermine.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.elsevier_cases"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/elsevier_cases.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.wiley_cases"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+# read() of other XML papers and of Word files
+- "id": "read.to_err_is_human_xml"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.zotero_citations_docx"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/docx/zotero_citations.docx"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.mendeley_citations_docx"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/docx/mendeley_citations.docx"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.to_err_is_human_docx"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.docx"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+# add_xml(): metacheck's demo paper, its Word version complemented by its TEI version and back
+- "id": "add_xml.to_err_is_human.docx_from_xml"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/inst/demos/to_err_is_human.docx"}
+    "xml": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.to_err_is_human.xml_from_docx"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+    "xml": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.docx"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.to_err_is_human.xml_from_itself"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+    "xml": {"$file": "upstream/metacheck/inst/demos/to_err_is_human.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}

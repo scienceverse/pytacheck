@@ -175,16 +175,21 @@ in another process and uploads the archive it got. Every 200 response carries `n
   to the run user without following symlinks. Runs R metacheck's repository chain
   (`repo_check`, `code_check`, `data_check`, `codebook_check`) in `repository` mode with
   `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
-  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops.
-  Wait for the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower); when
-  `deadline_seconds` is given, download and slot-wait time count against it, a link's download
-  may take what is left less the 60 seconds kept for R (at least 10 seconds, at most the hosted
-  download limit; the limit is checked as the data arrives, so a host that is slow to connect
-  or to answer can still take some of R's minute, and then the answer is 503 `engine_busy` or
-  a 400 for the slow download), less than 60 seconds remaining is answered with 503
-  `engine_busy` before R starts, and R's time limit is
-  `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
-  300 seconds; 504 `engine_timeout` when exceeded).
+  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops; a
+  request cancelled while R runs stops R and keeps its R slot until R has ended. The wait for
+  the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower), and so is the wait
+  for a free run user. When `deadline_seconds` is given, download and wait time count against
+  it, less than 60 seconds remaining is answered with 503 `engine_busy` before R starts, and
+  R's time limit is `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default
+  `METACHECK_PACKAGE_R_TIMEOUT` 300 seconds; 504 `engine_timeout` when exceeded). A link's
+  download may take what is left less the 60 seconds kept for R (at least 10 seconds, at most
+  the hosted download limit), but that limit is looked at only once each MiB of the download has
+  arrived: the waits for the host (up to 20 seconds to connect and 60 seconds for each answer or
+  piece of data, for each redirect and each of up to 3 tries, with up to 30 seconds between
+  tries) are not cut by it, and a host that sends less than a MiB in the time left keeps the
+  download going until it has sent that MiB or the whole archive. So a slow host can take all
+  of R's minute, and the answer (503 `engine_busy`, or a 400 for the slow download) can come
+  after `deadline_seconds`, with no fixed bound on how long after.
 
 With either engine, `report_html` shows the package's file names and what its files say (a
 codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless

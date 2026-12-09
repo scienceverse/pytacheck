@@ -1,0 +1,120 @@
+{
+  "id": "match_reported_output.s17.rsq",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "text_id",
+      "grp_id",
+      "reported",
+      "n_components",
+      "n_matched",
+      "found",
+      "match_values",
+      "not_matched",
+      "source_file",
+      "analysis",
+      "confidence",
+      "plausible_split",
+      "n_sites"
+    ],
+    "v": [
+      {
+        "t": "int",
+        "v": [
+          1,
+          1
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "F=5.32",
+          "df1=1 df2=58"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          0
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          false
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "F=5.32",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.spv",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a1",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "full",
+          "none"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

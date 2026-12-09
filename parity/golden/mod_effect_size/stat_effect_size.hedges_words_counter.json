@@ -114,19 +114,19 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
@@ -336,7 +336,7 @@
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
           "For t-tests with a reported d, coherence checks yielded 2 matches under assumptions.",
-          "For F-tests with a reported eta-squared effect size, coherence checks yielded 1 match under assumptions.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 match under assumptions.",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"The effect was large, t(19) = 4.04, p < .001, g_z = .87.\", \n\"The groups differed, t(38) = 2.5, p = .017, g = .78.\", \"There was an effect, F(1, 40) = 6.5, p = .015, partial eta squared = .14.\"\n), \"Effect Size\" = c(\"g_z = .87\", \"g = .78\", \"partial eta squared = .14\"\n), \"Reported Test\" = c(\"t(19) = 4.04\", \"t(38) = 2.5\", \"F(1, 40) = 6.5\"\n), \"Test Type\" = c(\"t-test\", \"t-test\", \"F-test\"), \"d Coherence\" = c(\"match_under_assumptions\", \n\"match_under_assumptions\", NA), \"d Assumption\" = c(\"paired_gz\", \n\"independent_equal_n_g\", NA), \"d Coherence Note\" = c(\"Match under paired-samples Hedges' g_z (dz with the small-sample correction).\", \n\"Match under independent-samples Hedges' g_s, equal n (d with the small-sample correction; n1 = n2 = 20).\", \nNA), \"eta Coherence\" = c(NA, NA, \"match_under_assumptions\"), \n    \"eta Assumption\" = c(NA, NA, \"partial_eta_squared\"), \"eta Coherence Note\" = c(NA, \n    NA, \"Match under partial eta-squared formula from F and dfs.\"\n    )), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
         ]
       },
@@ -403,6 +403,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

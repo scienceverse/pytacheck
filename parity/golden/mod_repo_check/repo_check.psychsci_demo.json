@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -51,9 +52,8 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 60,
         "names": [
-          "repo_name",
           "repo_url",
           "file_name",
           "file_path",
@@ -61,6 +61,11 @@
           "file_location",
           "file_size",
           "file_type",
+          "provider",
+          "osf_node",
+          "storage_size",
+          "storage_n",
+          "repo_name",
           "data_type",
           "doc_role",
           "file_kind",
@@ -70,55 +75,1108 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://osf.io/629bx",
+              "https://osf.io/629bx",
+              "https://osf.io/629bx",
+              "https://osf.io/629bx",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda",
+              "https://osf.io/pngda"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "bad.R",
+              "bad.Rmd",
+              "example2.csv",
+              "Archive.zip",
+              "README",
+              "papercheck.png",
+              "DESCRIPTION",
+              "good-example.R",
+              "README.md",
+              "README.md",
+              "code.zip",
+              "processed-data.csv",
+              "data-13.csv",
+              "data-12.csv",
+              "data-11.csv",
+              "data-10.csv",
+              "data-09.csv",
+              "data-08.csv",
+              "data-07.csv",
+              "data-06.csv",
+              "data-04.csv",
+              "data-05.csv",
+              "data-02.csv",
+              "data-03.csv",
+              "data-14.csv",
+              "data-01.csv",
+              "data.xlsx",
+              "README",
+              "01.R",
+              "02.R",
+              "03.R",
+              "04.R",
+              "05.R",
+              "06.R",
+              "07.R",
+              "08.R",
+              "09.R",
+              "10.R",
+              "11.R",
+              "12.R",
+              "13.R",
+              "14.R",
+              "15.R",
+              "16.R",
+              "17.R",
+              "18.R",
+              "19.R",
+              "20.R",
+              "21.R",
+              "22.R",
+              "23.R",
+              "24.R",
+              "25.R",
+              "Archive.zip",
+              "file.txt",
+              "test-1.txt",
+              "README",
+              "test-2.txt",
+              "test-3.txt",
+              "test-4.txt"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "bad.R",
+              "bad.Rmd",
+              "example2.csv",
+              "Archive.zip",
+              "README",
+              "papercheck.png",
+              "DESCRIPTION",
+              "good-example.R",
+              "README.md",
+              "README.md",
+              "code.zip",
+              "processed-data.csv",
+              "data-13.csv",
+              "data-12.csv",
+              "data-11.csv",
+              "data-10.csv",
+              "data-09.csv",
+              "data-08.csv",
+              "data-07.csv",
+              "data-06.csv",
+              "data-04.csv",
+              "data-05.csv",
+              "data-02.csv",
+              "data-03.csv",
+              "data-14.csv",
+              "data-01.csv",
+              "data.xlsx",
+              "README",
+              "code/01.R",
+              "code/02.R",
+              "code/03.R",
+              "code/04.R",
+              "code/05.R",
+              "code/06.R",
+              "code/07.R",
+              "code/08.R",
+              "code/09.R",
+              "code/10.R",
+              "code/11.R",
+              "code/12.R",
+              "code/13.R",
+              "code/14.R",
+              "code/15.R",
+              "code/16.R",
+              "code/17.R",
+              "code/18.R",
+              "code/19.R",
+              "code/20.R",
+              "code/21.R",
+              "code/22.R",
+              "code/23.R",
+              "code/24.R",
+              "code/25.R",
+              "folder/Archive.zip",
+              "folder/file.txt",
+              "nest-1/test-1.txt",
+              "nest-1/README",
+              "nest-1/nest-2/test-2.txt",
+              "nest-1/nest-2/nest-3/test-3.txt",
+              "nest-1/nest-2/nest-3/nest-4/test-4.txt"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://osf.io/download/6935bc117049c887a125cb25/",
+              "https://osf.io/download/uq347/",
+              "https://osf.io/download/6935c4679ca0f02ea72a1a31/",
+              "https://osf.io/download/6976438ff9da155d0565c720/",
+              "https://osf.io/download/3a58t/",
+              "https://osf.io/download/w72ch/",
+              "https://osf.io/download/akh76/",
+              "https://osf.io/download/6979344e74d28a1d4cee7be5/",
+              "https://osf.io/download/6891f2f7157709eae14783e1/",
+              "https://osf.io/download/696a9633e299dcc1178da14e/",
+              "https://osf.io/download/696a965bf325b1d0f38da106/",
+              "https://osf.io/download/75qgk/",
+              "https://osf.io/download/kz37n/",
+              "https://osf.io/download/a5umt/",
+              "https://osf.io/download/dwqxt/",
+              "https://osf.io/download/hxjkp/",
+              "https://osf.io/download/rm9jq/",
+              "https://osf.io/download/fmtpv/",
+              "https://osf.io/download/dnwhm/",
+              "https://osf.io/download/6ns3w/",
+              "https://osf.io/download/uxj6r/",
+              "https://osf.io/download/5guks/",
+              "https://osf.io/download/b7pr2/",
+              "https://osf.io/download/e3phu/",
+              "https://osf.io/download/48mgp/",
+              "https://osf.io/download/5vk7y/",
+              "https://osf.io/download/k6gbt/",
+              "https://osf.io/download/ez87j/",
+              "https://osf.io/download/6a1c53b43e54533937713cd7/",
+              "https://osf.io/download/6a1c53b43e54533937713cd9/",
+              "https://osf.io/download/6a1c53b43e54533937713cdb/",
+              "https://osf.io/download/6a1c53b43e54533937713cdd/",
+              "https://osf.io/download/6a1c53b43e54533937713cdf/",
+              "https://osf.io/download/6a1c53b43e54533937713ce1/",
+              "https://osf.io/download/6a1c53b43e54533937713ce3/",
+              "https://osf.io/download/6a1c53b43e54533937713ce5/",
+              "https://osf.io/download/6a1c53b43e54533937713ce7/",
+              "https://osf.io/download/6a1c53b43e54533937713ce9/",
+              "https://osf.io/download/6a1c53b43e54533937713ceb/",
+              "https://osf.io/download/6a1c53b43e54533937713ced/",
+              "https://osf.io/download/6a1c53b43e54533937713cef/",
+              "https://osf.io/download/6a1c53b43e54533937713cf1/",
+              "https://osf.io/download/6a1c53b43e54533937713cf3/",
+              "https://osf.io/download/6a1c53b43e54533937713cf5/",
+              "https://osf.io/download/6a1c53b43e54533937713cf7/",
+              "https://osf.io/download/6a1c53b43e54533937713cf9/",
+              "https://osf.io/download/6a1c53b43e54533937713cfb/",
+              "https://osf.io/download/6a1c53b43e54533937713cfd/",
+              "https://osf.io/download/6a1c53b43e54533937713cff/",
+              "https://osf.io/download/6a1c53b43e54533937713d01/",
+              "https://osf.io/download/6a1c53b43e54533937713d03/",
+              "https://osf.io/download/6a1c53b43e54533937713d05/",
+              "https://osf.io/download/6a1c53b43e54533937713d07/",
+              "https://osf.io/download/69793452a632b245cf52acac/",
+              "https://osf.io/download/6892329b18e02c5277810aa9/",
+              "https://osf.io/download/hn9fs/",
+              "https://osf.io/download/qfvpy/",
+              "https://osf.io/download/b7eds/",
+              "https://osf.io/download/zyf34/",
+              "https://osf.io/download/3wv7h/"
+            ]
           },
           {
             "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "dbl",
-            "v": []
+            "v": [
+              172,
+              413,
+              5,
+              6410,
+              30,
+              1564236,
+              867,
+              null,
+              null,
+              887,
+              2726,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              185,
+              9113,
+              52,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              12,
+              58,
+              12,
+              12,
+              12
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "code",
+              "code",
+              "data",
+              "archive",
+              "readme",
+              "image",
+              null,
+              "code",
+              "readme",
+              "readme",
+              "archive",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "readme",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "archive",
+              "text",
+              "text",
+              "readme",
+              "text",
+              "text",
+              "text"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "github",
+              "github",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "github",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage",
+              "osfstorage"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "629bx",
+              "629bx",
+              "629bx",
+              "629bx",
+              "pngda",
+              "pngda",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "m4nbv",
+              "m4nbv",
+              "6nt4v",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "yt32c",
+              "j3gcx",
+              "j3gcx",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "mc45x",
+              "j3gcx",
+              "j3gcx",
+              "j3gcx",
+              "j3gcx",
+              "j3gcx"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              7000,
+              7000,
+              7000,
+              7000,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4,
+              4,
+              4,
+              4,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "629bx",
+              "629bx",
+              "629bx",
+              "629bx",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda",
+              "pngda"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "code",
+              "code",
+              "data",
+              "unknown",
+              "documentation",
+              "materials",
+              "unknown",
+              "code",
+              "documentation",
+              "documentation",
+              "code",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "documentation",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "unknown",
+              "documentation",
+              "documentation",
+              "documentation",
+              "documentation",
+              "documentation",
+              "documentation"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              "readme",
+              null,
+              null,
+              null,
+              "readme",
+              "readme",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "readme",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "supplemental",
+              "supplemental",
+              "readme",
+              "supplemental",
+              "supplemental",
+              "supplemental"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "code",
+              "code",
+              "data",
+              "archive",
+              "readme",
+              "materials",
+              "unknown",
+              "code",
+              "readme",
+              "readme",
+              "archive",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "data",
+              "readme",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "code",
+              "archive",
+              "documentation",
+              "documentation",
+              "readme",
+              "documentation",
+              "documentation",
+              "documentation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex1",
+              "ex1",
+              "ex1",
+              null,
+              "ex2",
+              "ex2",
+              "ex2",
+              null,
+              null,
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              null,
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              "ex2",
+              null,
+              "ex2",
+              "ex2",
+              "ex2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human"
+            ]
           }
         ]
       },
@@ -127,17 +1185,19 @@
         "v": [
           "#### Repositories that could not be checked",
           "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer, running the check again later may work.",
-          "- https://osf.io/48ncu: An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
-          "- https://osf.io/5tbm9: An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
-          "- https://osf.io/629bx: An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
+          "- https://osf.io/5tbm9: private",
           "- https://researchbox.org/4377: ResearchBox did not serve the box: download failed (HTTP 404)",
-          "Double-check permissions on repositories with no detectable files.",
+          "#### Partly Listed Repositories\n\nThe OSF refused part of the listing of https://osf.io/pngda (56 files listed), also when asked again, so what this report says about its files describes only the part that was listed. Run the check again later.",
           "#### Whose Deposits",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/48ncu' target='_blank'>osf.io/48ncu<\/a>\", \n\"<a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a>\", \n\"<a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a>\", \n\"<a href='https://github.com/Lak-ens/to_err_is_human' target='_blank'>github.com/Lak-ens/to_err_is_human<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='10.5281/zenodo.2669586' target='_blank'>10.5281/zenodo.2669586<\/a>\"\n), \"Cited in\" = c(\"text\", \"text\", \"text\", \"text\", \"text\", \"reference list\"\n), Whose = c(\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors', for this paper\", \n\"the authors', for this paper\", \"the authors' earlier code\"), \n    Why = c(\"a link in the main text, not shown to be anyone else's\", \n    \"a link in the main text, not shown to be anyone else's\", \n    \"a link in the main text, not shown to be anyone else's\", \n    \"a link in the main text, not shown to be anyone else's\", \n    \"a link in the main text, not shown to be anyone else's\", \n    \"an older reference by the authors\")), row.names = c(NA, \n-6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/48ncu' target='_blank'>osf.io/48ncu<\/a>\", \n\"<a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a>\", \n\"<a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a>\", \n\"<a href='https://github.com/Lak-ens/to_err_is_human' target='_blank'>github.com/Lak-ens/to_err_is_human<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\"\n), Platform = c(\"osf\", \"osf\", \"osf\", \"github\", \"researchbox\"), \n    Error = c(\"An unexpected request was made:<br>GET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors<br>Expected mock file: api.osf.io/v2/guids/48ncu.*\", \n    \"An unexpected request was made:<br>GET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors<br>Expected mock file: api.osf.io/v2/guids/48ncu.*\", \n    \"An unexpected request was made:<br>GET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors<br>Expected mock file: api.osf.io/v2/guids/48ncu.*\", \n    NA, \"ResearchBox did not serve the box: download failed (HTTP 404)\"\n    ), \"All Files\" = c(0L, 0L, 0L, 0L, 0L), \"Data Files\" = c(0L, \n    0L, 0L, 0L, 0L), \"Code Files\" = c(0L, 0L, 0L, 0L, 0L), READMEs = c(0L, \n    0L, 0L, 0L, 0L), Archives = c(0L, 0L, 0L, 0L, 0L)), row.names = c(NA, \n-5L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
-          "",
-          "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document."
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"<a href='https://osf.io/5tbm9' target='_blank'>osf.io/5tbm9<\/a>\", \n\"<a href='https://osf.io/629bx' target='_blank'>osf.io/629bx<\/a>\", \n\"<a href='https://researchbox.org/4377' target='_blank'>researchbox.org/4377<\/a>\", \n\"<a href='https://osf.io/pngda' target='_blank'>osf.io/pngda<\/a>\"\n), Platform = c(\"osf\", \"osf\", \"researchbox\", \"osf\"), Error = c(\"private\", \nNA, \"ResearchBox did not serve the box: download failed (HTTP 404)\", \nNA), \"All Files\" = c(0L, 4L, 0L, 56L), \"Data Files\" = c(0L, 1L, \n0L, 16L), \"Code Files\" = c(0L, 2L, 0L, 26L), READMEs = c(0L, \n0L, 0L, 5L), Archives = c(0L, 1L, 0L, 2L)), row.names = c(NA, \n-4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "#### Files",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://osf.io/629bx\", \"https://osf.io/629bx\", \n\"https://osf.io/629bx\", \"https://osf.io/629bx\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\", \"https://osf.io/pngda\", \"https://osf.io/pngda\", \n\"https://osf.io/pngda\"), File = c(\"<a href='https://osf.io/download/6935bc117049c887a125cb25/' target='_blank'>bad.R<\/a>\", \n\"<a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a>\", \n\"<a href='https://osf.io/download/6935c4679ca0f02ea72a1a31/' target='_blank'>example2.csv<\/a>\", \n\"<a href='https://osf.io/download/6976438ff9da155d0565c720/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/3a58t/' target='_blank'>README<\/a>\", \n\"<a href='https://osf.io/download/w72ch/' target='_blank'>papercheck.png<\/a>\", \n\"<a href='https://osf.io/download/akh76/' target='_blank'>DESCRIPTION<\/a>\", \n\"<a href='https://osf.io/download/6979344e74d28a1d4cee7be5/' target='_blank'>good-example.R<\/a>\", \n\"<a href='https://osf.io/download/6891f2f7157709eae14783e1/' target='_blank'>README.md<\/a>\", \n\"<a href='https://osf.io/download/696a9633e299dcc1178da14e/' target='_blank'>README.md<\/a>\", \n\"<a href='https://osf.io/download/696a965bf325b1d0f38da106/' target='_blank'>code.zip<\/a>\", \n\"<a href='https://osf.io/download/75qgk/' target='_blank'>processed-data.csv<\/a>\", \n\"<a href='https://osf.io/download/kz37n/' target='_blank'>data-13.csv<\/a>\", \n\"<a href='https://osf.io/download/a5umt/' target='_blank'>data-12.csv<\/a>\", \n\"<a href='https://osf.io/download/dwqxt/' target='_blank'>data-11.csv<\/a>\", \n\"<a href='https://osf.io/download/hxjkp/' target='_blank'>data-10.csv<\/a>\", \n\"<a href='https://osf.io/download/rm9jq/' target='_blank'>data-09.csv<\/a>\", \n\"<a href='https://osf.io/download/fmtpv/' target='_blank'>data-08.csv<\/a>\", \n\"<a href='https://osf.io/download/dnwhm/' target='_blank'>data-07.csv<\/a>\", \n\"<a href='https://osf.io/download/6ns3w/' target='_blank'>data-06.csv<\/a>\", \n\"<a href='https://osf.io/download/uxj6r/' target='_blank'>data-04.csv<\/a>\", \n\"<a href='https://osf.io/download/5guks/' target='_blank'>data-05.csv<\/a>\", \n\"<a href='https://osf.io/download/b7pr2/' target='_blank'>data-02.csv<\/a>\", \n\"<a href='https://osf.io/download/e3phu/' target='_blank'>data-03.csv<\/a>\", \n\"<a href='https://osf.io/download/48mgp/' target='_blank'>data-14.csv<\/a>\", \n\"<a href='https://osf.io/download/5vk7y/' target='_blank'>data-01.csv<\/a>\", \n\"<a href='https://osf.io/download/k6gbt/' target='_blank'>data.xlsx<\/a>\", \n\"<a href='https://osf.io/download/ez87j/' target='_blank'>README<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cd7/' target='_blank'>01.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cd9/' target='_blank'>02.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cdb/' target='_blank'>03.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cdd/' target='_blank'>04.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cdf/' target='_blank'>05.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ce1/' target='_blank'>06.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ce3/' target='_blank'>07.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ce5/' target='_blank'>08.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ce7/' target='_blank'>09.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ce9/' target='_blank'>10.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ceb/' target='_blank'>11.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713ced/' target='_blank'>12.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cef/' target='_blank'>13.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cf1/' target='_blank'>14.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cf3/' target='_blank'>15.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cf5/' target='_blank'>16.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cf7/' target='_blank'>17.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cf9/' target='_blank'>18.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cfb/' target='_blank'>19.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cfd/' target='_blank'>20.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713cff/' target='_blank'>21.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713d01/' target='_blank'>22.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713d03/' target='_blank'>23.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713d05/' target='_blank'>24.R<\/a>\", \n\"<a href='https://osf.io/download/6a1c53b43e54533937713d07/' target='_blank'>25.R<\/a>\", \n\"<a href='https://osf.io/download/69793452a632b245cf52acac/' target='_blank'>Archive.zip<\/a>\", \n\"<a href='https://osf.io/download/6892329b18e02c5277810aa9/' target='_blank'>file.txt<\/a>\", \n\"<a href='https://osf.io/download/hn9fs/' target='_blank'>test-1.txt<\/a>\", \n\"<a href='https://osf.io/download/qfvpy/' target='_blank'>README<\/a>\", \n\"<a href='https://osf.io/download/b7eds/' target='_blank'>test-2.txt<\/a>\", \n\"<a href='https://osf.io/download/zyf34/' target='_blank'>test-3.txt<\/a>\", \n\"<a href='https://osf.io/download/3wv7h/' target='_blank'>test-4.txt<\/a>\"\n), Size = c(\"172 B\", \"413 B\", \"5 B\", \"6.4 kB\", \"30 B\", \"1.6 MB\", \n\"867 B\", \"—\", \"—\", \"887 B\", \"2.7 kB\", \"185 B\", \"185 B\", \"185 B\", \n\"185 B\", \"185 B\", \"185 B\", \"185 B\", \"185 B\", \"185 B\", \"185 B\", \n\"185 B\", \"185 B\", \"185 B\", \"185 B\", \"185 B\", \"9.1 kB\", \"52 B\", \n\"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \n\"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \n\"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \n\"12 B\", \"58 B\", \"12 B\", \"12 B\", \"12 B\"), Type = c(\"code\", \"code\", \n\"data\", \"archive\", \"readme\", \"image\", \"other\", \"code\", \"readme\", \n\"readme\", \"archive\", \"data\", \"data\", \"data\", \"data\", \"data\", \n\"data\", \"data\", \"data\", \"data\", \"data\", \"data\", \"data\", \"data\", \n\"data\", \"data\", \"data\", \"readme\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \"code\", \n\"code\", \"code\", \"code\", \"code\", \"code\", \"archive\", \"text\", \"text\", \n\"readme\", \"text\", \"text\", \"text\")), row.names = c(NA, 60L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
+          "#### Unclassified Files\n\n1 file is of a kind metacheck does not know, so it is not counted as data, code or documentation: DESCRIPTION. This is no problem in itself.",
+          "#### File Classification",
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (29 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"bad.R\", \"bad.Rmd\", \"good-example.R\", \n\"code.zip\", \"01.R\", \"02.R\", \"03.R\", \"04.R\", \"05.R\", \"06.R\", \"07.R\", \n\"08.R\", \"09.R\", \"10.R\", \"11.R\", \"12.R\", \"13.R\", \"14.R\", \"15.R\", \n\"16.R\", \"17.R\", \"18.R\", \"19.R\", \"20.R\", \"21.R\", \"22.R\", \"23.R\", \n\"24.R\", \"25.R\"), Group = c(\"ex1\", \"ex1\", \"ex2\", \"ex2\", \"ex2\", \n\"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \n\"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \n\"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\"), Path = c(\"bad.R\", \n\"bad.Rmd\", \"good-example.R\", \"code.zip\", \"code/01.R\", \"code/02.R\", \n\"code/03.R\", \"code/04.R\", \"code/05.R\", \"code/06.R\", \"code/07.R\", \n\"code/08.R\", \"code/09.R\", \"code/10.R\", \"code/11.R\", \"code/12.R\", \n\"code/13.R\", \"code/14.R\", \"code/15.R\", \"code/16.R\", \"code/17.R\", \n\"code/18.R\", \"code/19.R\", \"code/20.R\", \"code/21.R\", \"code/22.R\", \n\"code/23.R\", \"code/24.R\", \"code/25.R\")), row.names = c(NA, -29L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**data** (17 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"example2.csv\", \"processed-data.csv\", \n\"data-13.csv\", \"data-12.csv\", \"data-11.csv\", \"data-10.csv\", \"data-09.csv\", \n\"data-08.csv\", \"data-07.csv\", \"data-06.csv\", \"data-04.csv\", \"data-05.csv\", \n\"data-02.csv\", \"data-03.csv\", \"data-14.csv\", \"data-01.csv\", \"data.xlsx\"\n), Group = c(\"ex1\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \n\"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \"ex2\", \n\"ex2\"), Path = c(\"example2.csv\", \"processed-data.csv\", \"data-13.csv\", \n\"data-12.csv\", \"data-11.csv\", \"data-10.csv\", \"data-09.csv\", \"data-08.csv\", \n\"data-07.csv\", \"data-06.csv\", \"data-04.csv\", \"data-05.csv\", \"data-02.csv\", \n\"data-03.csv\", \"data-14.csv\", \"data-01.csv\", \"data.xlsx\")), row.names = c(NA, \n-17L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**documentation** (10 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"README\", \"README.md\", \"README.md\", \"README\", \n\"file.txt\", \"test-1.txt\", \"README\", \"test-2.txt\", \"test-3.txt\", \n\"test-4.txt\"), Group = c(\"—\", \"—\", \"—\", \"—\", \"ex2\", \"ex2\", \n\"—\", \"ex2\", \"ex2\", \"ex2\"), Path = c(\"README\", \"README.md\", \n\"README.md\", \"README\", \"folder/file.txt\", \"nest-1/test-1.txt\", \n\"nest-1/README\", \"nest-1/nest-2/test-2.txt\", \"nest-1/nest-2/nest-3/test-3.txt\", \n\"nest-1/nest-2/nest-3/nest-4/test-4.txt\")), row.names = c(NA, \n-10L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**materials** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"papercheck.png\", Group = \"ex2\", Path = \"papercheck.png\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**unknown** (3 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"Archive.zip\", \"DESCRIPTION\", \"Archive.zip\"\n), Group = c(\"ex1\", \"ex2\", \"ex2\"), Path = c(\"Archive.zip\", \"DESCRIPTION\", \n\"folder/Archive.zip\")), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
         ]
       },
       {
@@ -149,7 +1209,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We could not check 4 repositories: https://osf.io/48ncu (An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*); https://osf.io/5tbm9 (An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*); https://osf.io/629bx (An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)).\n-  We found 1 empty repository.\n-  We found 0 files in 5 repositories.\n-  We found 0 README files and 1 repository without READMEs."
+          "\n-  We could not check 2 repositories: https://osf.io/5tbm9 (private); https://researchbox.org/4377 (ResearchBox did not serve the box: download failed (HTTP 404)).\n-  We listed only part of 1 OSF project, because the OSF refused part of the listing; run the check again.\n-  We found 60 files in 4 repositories.\n-  We found 5 README files and 1 repository without READMEs.\n-  We found 3 archive files.\n-  We could not classify 1 file."
         ]
       },
       {
@@ -170,6 +1230,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -193,15 +1254,6 @@
               0,
               0,
               0,
-              5
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0,
-              0,
-              0,
               4
             ]
           },
@@ -211,7 +1263,7 @@
               0,
               0,
               0,
-              0
+              2
             ]
           },
           {
@@ -220,7 +1272,7 @@
               0,
               0,
               0,
-              0
+              60
             ]
           },
           {
@@ -229,7 +1281,7 @@
               0,
               0,
               0,
-              0
+              17
             ]
           },
           {
@@ -238,7 +1290,7 @@
               0,
               0,
               0,
-              0
+              28
             ]
           },
           {
@@ -247,7 +1299,7 @@
               0,
               0,
               0,
-              0
+              5
             ]
           },
           {
@@ -256,7 +1308,16 @@
               0,
               0,
               0,
-              0
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              1
             ]
           },
           {
@@ -275,6 +1336,15 @@
               0,
               0,
               5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0
             ]
           },
           {
@@ -362,7 +1432,115 @@
       },
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "provider",
+          "osf_node",
+          "storage_size",
+          "storage_n",
+          "repo_name",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
         "names": [
           "paper_id",
           "repo_url",
@@ -374,17 +1552,13 @@
             "t": "chr",
             "v": [
               "to_err_is_human",
-              "to_err_is_human",
-              "to_err_is_human",
               "to_err_is_human"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "https://osf.io/48ncu",
               "https://osf.io/5tbm9",
-              "https://osf.io/629bx",
               "https://researchbox.org/4377"
             ]
           },
@@ -392,17 +1566,13 @@
             "t": "chr",
             "v": [
               "osf",
-              "osf",
-              "osf",
               "researchbox"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
-              "An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
-              "An unexpected request was made:\nGET https://api.osf.io/v2/guids/48ncu?embed=bibliographic_contributors\nExpected mock file: api.osf.io/v2/guids/48ncu.*",
+              "private",
               "ResearchBox did not serve the box: download failed (HTTP 404)"
             ]
           }
@@ -438,7 +1608,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "paper_id",
           "repo_url",
@@ -448,19 +1618,27 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "to_err_is_human"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://osf.io/pngda"
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              56
+            ]
           },
           {
-            "t": "lgl",
-            "v": []
+            "t": "chr",
+            "v": [
+              "refused by the OSF"
+            ]
           }
         ]
       },
@@ -494,17 +1672,20 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 4,
         "names": [
-          "repo_url",
           "doi",
           "license",
-          "readme",
+          "repo_url",
           "title",
+          "description",
+          "category",
+          "osf_type",
           "creators",
+          "creator_orcids",
           "published",
           "updated",
-          "description",
+          "readme",
           "keywords",
           "homepage",
           "owner_type",
@@ -521,121 +1702,208 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/5tbm9",
+              "https://osf.io/629bx",
+              "https://osf.io/pngda",
               "https://github.com/Lak-ens/to_err_is_human"
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "Public",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "nodes",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "2024-05-27",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              "2026-01-25",
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "int",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "to_err_is_human"
+              "to_err_is_human",
+              "to_err_is_human",
+              "to_err_is_human",
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "own_this"
+              "own_this",
+              "own_this",
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "own"
+              "own",
+              "own",
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "a link in the main text, not shown to be anyone else's"
+              "a link in the main text, not shown to be anyone else's",
+              "a link in the main text, not shown to be anyone else's",
+              null,
+              null
             ]
           }
         ]
@@ -665,6 +1933,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -771,9 +2040,9 @@
           {
             "t": "chr",
             "v": [
+              "Papercheck Test",
               null,
-              null,
-              null,
+              "Public",
               null,
               null,
               "faux: Simulation for Factorial Designs"
@@ -782,9 +2051,9 @@
           {
             "t": "chr",
             "v": [
+              "This is my test description",
               null,
-              null,
-              null,
+              "",
               null,
               null,
               "Create datasets with factorial structure through simulation by specifying variable parameters."
@@ -793,7 +2062,7 @@
           {
             "t": "chr",
             "v": [
-              null,
+              "Daniel Lakens; Lisa DeBruine",
               null,
               null,
               null,
@@ -815,7 +2084,7 @@
           {
             "t": "chr",
             "v": [
-              null,
+              "Lakens; DeBruine",
               null,
               null,
               null,
@@ -826,7 +2095,7 @@
           {
             "t": "chr",
             "v": [
-              null,
+              "2",
               null,
               null,
               null,
@@ -870,9 +2139,9 @@
           {
             "t": "chr",
             "v": [
+              "2025-11-28",
               null,
-              null,
-              null,
+              "2024-05-27",
               null,
               null,
               "2023-02-03"
@@ -883,7 +2152,7 @@
             "v": [
               null,
               null,
-              null,
+              "2026-01-25",
               null,
               null,
               null
@@ -892,9 +2161,9 @@
           {
             "t": "chr",
             "v": [
+              "2025",
               null,
-              null,
-              null,
+              "2024",
               null,
               null,
               "2023"
@@ -903,7 +2172,29 @@
           {
             "t": "chr",
             "v": [
+              "registrations",
               null,
+              "nodes",
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "registration",
+              null,
+              "",
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "OSF Preregistration",
               null,
               null,
               null,
@@ -914,18 +2205,7 @@
           {
             "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
+              "Daniel Lakens; Lisa DeBruine",
               null,
               null,
               null,
@@ -971,7 +2251,7 @@
             "v": [
               0,
               0,
-              0,
+              4,
               0,
               0,
               1
@@ -982,7 +2262,7 @@
             "v": [
               false,
               false,
-              false,
+              true,
               false,
               false,
               true
@@ -993,7 +2273,7 @@
             "v": [
               false,
               false,
-              false,
+              true,
               false,
               false,
               false
@@ -1004,7 +2284,7 @@
             "v": [
               false,
               false,
-              false,
+              true,
               false,
               false,
               false
@@ -1047,10 +2327,10 @@
             "t": "chr",
             "v": [
               "method:Method",
-              "availability:Data Availability",
-              "availability:Data Availability",
-              "availability:Data Availability",
-              "availability:Data Availability",
+              "data_availability:Data Availability",
+              "data_availability:Data Availability",
+              "data_availability:Data Availability",
+              "data_availability:Data Availability",
               null
             ]
           },
@@ -1167,7 +2447,7 @@
           {
             "t": "lgl",
             "v": [
-              false,
+              true,
               false,
               false,
               false,
@@ -1183,7 +2463,7 @@
               null,
               null,
               null,
-              "0"
+              "1"
             ]
           }
         ]
@@ -1192,7 +2472,6 @@
         "t": "df",
         "nrow": 0,
         "names": [
-          "repo_name",
           "repo_url",
           "file_name",
           "file_path",
@@ -1200,15 +2479,16 @@
           "file_location",
           "file_size",
           "file_type",
+          "provider",
+          "osf_node",
+          "storage_size",
+          "storage_n",
+          "repo_name",
           "data_type",
           "doc_role",
           "file_kind"
         ],
         "v": [
-          {
-            "t": "chr",
-            "v": []
-          },
           {
             "t": "chr",
             "v": []
@@ -1246,13 +2526,70 @@
             "v": []
           },
           {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
             "t": "chr",
             "v": []
           }
         ]
       },
       {
-        "t": "null"
+        "t": "list",
+        "names": [
+          "roster",
+          "found",
+          "missing",
+          "extra",
+          "agrees"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ex1",
+              "ex2"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
       },
       {
         "t": "lgl",
@@ -1283,7 +2620,7 @@
             "v": []
           },
           {
-            "t": "chr",
+            "t": "lgl",
             "v": []
           }
         ]
@@ -1322,6 +2659,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

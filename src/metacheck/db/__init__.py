@@ -57,6 +57,7 @@ _EXPORTS: dict[str, str] = {
     "regcheck_setup_local": "metacheck.db.regcheck_local",
     "regcheck_start_local": "metacheck.db.regcheck_local",
     "regcheck_stop_local": "metacheck.db.regcheck_local",
+    "crossref_peer_reviews": "metacheck.db.peer_review",
 }
 
 __all__ = sorted(_EXPORTS)

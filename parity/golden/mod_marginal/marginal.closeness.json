@@ -39,16 +39,29 @@
         "t": "df",
         "nrow": 7,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "It was marginally non-significant (p = .07).",
+              "A trend-level significance was found.",
+              "Results approached conventional levels of significance.",
+              "The effect was marginally statistically significant.",
+              "Marginal significance was not reached.",
+              "Scores trended towards significance and were almost significant.",
+              "The result bordered on significance, a borderline significant trend."
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -62,39 +75,39 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "It was marginally non-significant (p = .07).",
-              "A trend-level significance was found.",
-              "Results approached conventional levels of significance.",
-              "The effect was marginally statistically significant.",
-              "Marginal significance was not reached.",
-              "Scores trended towards significance and were almost significant.",
-              "The result bordered on significance, a borderline significant trend."
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -197,6 +210,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

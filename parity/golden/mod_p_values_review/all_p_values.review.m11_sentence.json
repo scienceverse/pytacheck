@@ -1,0 +1,227 @@
+{
+  "id": "all_p_values.review.m11_sentence",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "all_p_values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "List All P-Values"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 4,
+        "names": [
+          "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "paper_id",
+          "header",
+          "section_type",
+          "place",
+          "p_comp",
+          "p_value",
+          "p_name"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p ≤ .001",
+              "p ≈ .04",
+              "p ≤ .05",
+              "p = -.13"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).",
+              "The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Test",
+              "Test",
+              "Test",
+              "Test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "≤",
+              "≈",
+              "≤",
+              "="
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0.001,
+              0.04,
+              0.05,
+              -0.13
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p ≤ .001\", \"p ≈ .04\", \"p ≤ .05\", \n\"p = -.13\"), Sentence = c(\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\", \n\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\", \n\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\", \n\"The first effect was reliable, t(134) = -2.32, p = -.13, the second too (p ≤ .001), and the third was close (p ≈ .04), unlike the fourth (p ≤ .05).\"\n)), row.names = c(NA, -4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+          "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 4 p-values"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "p_values"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -140,7 +140,9 @@ def zip_peek_from_bytes(data: bytes) -> pd.DataFrame | None:
 
 
 def test_zip_peek_edge_cases() -> None:
-    assert zip_peek_from_bytes((DATA / "empty.zip").read_bytes()) is None
+    # a valid zip without files is listed as such (metacheck 0.5, D-9)
+    empty = zip_peek_from_bytes((DATA / "empty.zip").read_bytes())
+    assert empty is not None and len(empty) == 0
     zp._ZIP_PEEK_CACHE.clear()
     assert zip_peek_from_bytes((DATA / "notzip.bin").read_bytes()) is None
     zp._ZIP_PEEK_CACHE.clear()

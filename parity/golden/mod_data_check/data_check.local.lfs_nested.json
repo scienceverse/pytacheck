@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -152,10 +169,10 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio"
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown"
             ]
           },
           {
@@ -382,6 +399,150 @@
               null,
               null
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none",
+              "none"
+            ]
           }
         ]
       },
@@ -400,7 +561,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## level1.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c = c(3L, 5L, 7L), d = c(4L, 6L, 8L)), row.names = c(NA, \n3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n## level2.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(a = c(1L, 3L, 5L), b = c(2L, 4L, 6L)), row.names = c(NA, \n3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## level2.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"a\", \"b\"), Representation = c(\"numeric\", \n\"numeric\"), Level = c(\"ratio\", \"ratio\"), Concept = c(\"\", \"\"), \n    Role = c(\"measure\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(3L, \n    3L), \"% Missing\" = c(0, 0), \"N Unique\" = c(3L, 3L), Mean = c(3, \n    4), SD = c(2, 2), Min = c(1, 2), Max = c(5, 6)), row.names = c(\"a\", \n\"b\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## level1.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"c\", \"d\"), Representation = c(\"numeric\", \n\"numeric\"), Level = c(\"ratio\", \"ratio\"), Concept = c(\"\", \"\"), \n    Role = c(\"measure\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(3L, \n    3L), \"% Missing\" = c(0, 0), \"N Unique\" = c(3L, 3L), Mean = c(5, \n    6), SD = c(2, 2), Min = c(3, 4), Max = c(7, 8)), row.names = c(\"c\", \n\"d\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## level2.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"a\", \"b\"), Representation = c(\"numeric\", \n\"numeric\"), Level = c(\"unknown\", \"unknown\"), Concept = c(\"\", \n\"\"), Role = c(\"measure\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(3L, \n3L), \"% Missing\" = c(0, 0), \"N Unique\" = c(3L, 3L), Mean = c(3, \n4), SD = c(2, 2), Min = c(1, 2), Max = c(5, 6)), row.names = c(\"a\", \n\"b\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## level1.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"c\", \"d\"), Representation = c(\"numeric\", \n\"numeric\"), Level = c(\"unknown\", \"unknown\"), Concept = c(\"\", \n\"\"), Role = c(\"measure\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(3L, \n3L), \"% Missing\" = c(0, 0), \"N Unique\" = c(3L, 3L), Mean = c(5, \n6), SD = c(2, 2), Min = c(3, 4), Max = c(7, 8)), row.names = c(\"c\", \n\"d\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 4 columns across 2 data files.",
           "#### Careless Responding",
@@ -910,6 +1071,34 @@
         "nrow": 0,
         "names": [
           "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
           "repo_url",
           "repo_type",
           "repo_error"
@@ -1069,6 +1258,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

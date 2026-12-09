@@ -139,7 +139,7 @@ for name, path in ERRORS.items():
                 "x": expr(
                     f".grobid_to_bibr('{path}', schema_version = '12.0')",
                     f"__import__('metacheck.io.grobid', fromlist=['x'])"
-                    f"._grobid_to_bibr(str({H}._path({path!r})), None, '12.0')",
+                    f"._grobid_to_bibr(str({H}._path({path!r})), '12.0')",
                 )
             },
         }

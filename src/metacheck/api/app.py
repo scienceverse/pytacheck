@@ -43,8 +43,9 @@ package) or a ``link`` field (the link of a public repository), and optional ``e
 concepts by rules). Under ``engine=r`` it downloads and unpacks under the same hosted limits
 straight into the R run folder, runs R metacheck's repository modules
 (``repo_check``, ``code_check``, ``data_check``, ``codebook_check``) in an R slot under the
-same isolation, stops on client disconnect, and caps slot wait (60 s) and R timeout
-(``METACHECK_PACKAGE_R_TIMEOUT``, default 300 s) against ``deadline_seconds``. It answers
+same isolation, stops on client disconnect, and caps the waits for an R slot and for a free
+run user (60 s each) and R timeout (``METACHECK_PACKAGE_R_TIMEOUT``, default 300 s) against
+``deadline_seconds``. It answers
 ``name``, ``checks`` (``check``, ``status`` and ``result`` for each module), ``report_html``,
 ``engine`` and ``engine_build``.
 
@@ -117,6 +118,7 @@ import tempfile
 import threading
 import time
 import uuid
+import warnings
 import weakref
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
@@ -988,7 +990,8 @@ def _parse_deadline(value: Any) -> float | None:
 def _package_r_slot_wait(
     deadline_at: float | None, r_wait: float, *, now: float | None = None
 ) -> float:
-    """Seconds a package R run may wait for an R slot (capped at 60 s and ``r_wait``).
+    """Seconds a package R run may wait for an R slot, and for a free run user (capped at 60 s
+    and ``r_wait``).
 
     Raises :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
     :data:`PACKAGE_R_MIN_REMAINING` seconds before R starts.
@@ -1019,9 +1022,12 @@ def _package_r_download_timeout(
 
     The hosted limit (*download_seconds*), and not the time R needs: no more than the
     deadline leaves once :data:`PACKAGE_R_MIN_REMAINING` seconds are held back for R, but at
-    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. (The download checks it as its data arrives: a
-    host slow to connect or to answer can still take some of R's time.) Raises :class:`ApiError` (503 ``engine_busy``)
-    when *deadline_at* leaves less than :data:`PACKAGE_R_MIN_REMAINING` seconds.
+    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. The download looks at it only once each MiB has
+    arrived, and it does not cut the waits for the host (to connect, and for each answer or piece
+    of data, for each redirect and try): a slow host can take all of R's time, and the answer
+    can come after the deadline, with no fixed bound on how long after. Raises
+    :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
+    :data:`PACKAGE_R_MIN_REMAINING` seconds.
     """
     if deadline_at is None:
         return download_seconds
@@ -1143,6 +1149,7 @@ def _run_package_r(
     link_name: str | None = None,
     deadline_at: float | None = None,
     package_r_timeout: float = 300.0,
+    r_wait: float = 300.0,
     stop: threading.Event | None = None,
 ) -> Any:
     """Check the package archive at *archive_path* using R metacheck's repository modules.
@@ -1150,6 +1157,8 @@ def _run_package_r(
     Unpacks directly into the R run folder under *limits* before handing ownership to the run
     user, runs ``run.R`` in ``repository`` mode (``repo_check``, ``code_check``, ``data_check``,
     ``codebook_check``), verifies the build, and scrubs internal folder paths from the answer.
+    It waits for a free run user at most as long as for an R slot (:func:`_package_r_slot_wait`
+    of *r_wait*).
     """
     from metacheck import rengine
     from metacheck.datapackage._check import _stand_in_paper
@@ -1201,6 +1210,8 @@ def _run_package_r(
             rengine.REPOSITORY_MODULES,
             timeout=compute_timeout,
             stop=None if stop is None else stop.is_set,
+            # for a run user, as for the R slot (and no longer than the deadline leaves)
+            wait=_package_r_slot_wait(deadline_at, r_wait),
         )
         known = _checked_build(r_run)
         by_name = dict(r_run.outputs)
@@ -1607,8 +1618,6 @@ def create_app() -> FastAPI:
 
     @app.post("/paper/module")
     async def run_module(request: Request) -> Any:
-        from metacheck.module import module_find
-
         def pre(mp: dict[str, Any]) -> tuple[int, str] | None:
             name = mp.get("name")
             if not name:
@@ -1619,9 +1628,8 @@ def create_app() -> FastAPI:
             return None
 
         def handler(paper: Any, mp: dict[str, Any], _rid: str) -> Any:
-            spec = module_find(mp["name"])
             try:
-                return spec.func(paper)
+                return _run_module(paper, mp["name"])
             except Exception as exc:
                 raise ApiError(500, f"Error running module '{mp['name']}': {exc}") from exc
 
@@ -1629,7 +1637,7 @@ def create_app() -> FastAPI:
 
     @app.post("/paper/check")
     async def check(request: Request) -> Any:
-        from metacheck.module import ModuleError, ModuleOutput, module_run
+        from metacheck.module import ModuleError
         from metacheck.papers.tables import paper_table
 
         def pre(mp: dict[str, Any]) -> tuple[Any, ...] | None:
@@ -1686,20 +1694,7 @@ def create_app() -> FastAPI:
         def run_python(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any]:
             entries = _check_selection(mp)
             names = [str(ref) for ref, _ in entries]
-            full: dict[str, ModuleOutput] = {}
-            for name, args in zip(names, (a for _, a in entries), strict=True):
-                try:
-                    full[name] = module_run(paper, name, **args)
-                except Exception as exc:
-                    full[name] = ModuleOutput(
-                        module=name,
-                        title=name,
-                        section="general",
-                        summary_text="Error running module",
-                        report=f"Error running module '{name}': {exc}",
-                        traffic_light="fail",
-                    )
-            return names, full
+            return names, _run_modules(paper, entries)
 
         def handler(paper: Any, mp: dict[str, Any], request_id: str) -> Any:
             from metacheck._version import UPSTREAM
@@ -1956,18 +1951,25 @@ def create_app() -> FastAPI:
                 if gone.is_set() or stop.is_set() or rengine.stopping():
                     why = "the server is stopping" if rengine.stopping() else "the client went away"
                     return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                return await run_in_threadpool(
-                    contextvars.copy_context().run,
-                    _run_package_r,
-                    archive_path,
-                    fallback,
-                    folder,
-                    limits,
-                    request_id,
-                    link_name=link_name,
-                    deadline_at=deadline_at,
-                    package_r_timeout=package_r_timeout,
-                    stop=stop,
+                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                return await _until_ended(
+                    asyncio.ensure_future(
+                        run_in_threadpool(
+                            contextvars.copy_context().run,
+                            _run_package_r,
+                            archive_path,
+                            fallback,
+                            folder,
+                            limits,
+                            request_id,
+                            link_name=link_name,
+                            deadline_at=deadline_at,
+                            package_r_timeout=package_r_timeout,
+                            r_wait=r_wait,
+                            stop=stop,
+                        )
+                    ),
+                    stop,
                 )
             finally:
                 r_slot.release()
@@ -2104,6 +2106,73 @@ def create_app() -> FastAPI:
         app.post("/package/fetch")(package_fetch)
 
     return app
+
+
+#: the standard fields of a module's result, in the order /paper/check gives them
+_RESULT_FIELDS = (
+    "module",
+    "title",
+    "table",
+    "summary_table",
+    "summary_text",
+    "report",
+    "traffic_light",
+)
+
+
+def _run_module(paper: Any, name: str) -> dict[str, Any]:
+    """Port of plumber's ``run_module()``: one module for ``/paper/module``.
+
+    The module is run with :func:`~metacheck.module.module_run`, as ``/paper/check`` and
+    :func:`~metacheck.report.report.report` run it, and the result has the same fields as in
+    ``/paper/check`` (module, title, table, summary_table, summary_text, report,
+    traffic_light), followed by the module's own extra fields. The copy of the paper that
+    ``module_run()`` adds is left out.
+    """
+    from metacheck.module import module_run
+
+    out = module_run(paper, name)
+    result = {k: out.get(k) for k in _RESULT_FIELDS}
+    result["report"] = _report_text(result["report"])
+    for k, v in out.results().items():
+        result.setdefault(k, v)
+    return result
+
+
+def _run_modules(paper: Any, entries: Sequence[tuple[Any, Mapping[str, Any]]]) -> dict[str, Any]:
+    """Port of plumber's ``run_modules()``: the modules of ``/paper/check`` in one chain.
+
+    The modules are run with :func:`~metacheck.report.report.report_module_run`, as
+    :func:`~metacheck.report.report.report` runs them: each module receives the results of
+    the modules before it. ``repo_check`` goes first, so ``code_check``, ``data_check``
+    and ``codebook_check`` use its file listing and do not run it again, and
+    ``ethics_check`` goes last, as it reads the results of the others (R-12). A module that
+    stops with an error is kept as a result with the traffic light "fail" and the section
+    "general". Returns the module outputs by name, ordered by report section.
+    """
+    from dataclasses import replace
+
+    from metacheck.report.report import report_module_run
+
+    names = [str(ref) for ref, _ in entries]
+    args = {str(ref): dict(a) for ref, a in entries if a}
+    first = ("repo_check", "code_check", "data_check", "codebook_check")
+    last = "ethics_check"
+    ordered = (
+        [m for m in first if m in names]
+        + [m for m in names if m not in first and m != last]
+        + ([last] if last in names else [])
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        full = report_module_run(paper, ordered, args=args)
+    # a pack module's output is named by its bare name ("policy"); the results keep the
+    # name it was asked for ("inst::policy")
+    asked = {name.rsplit("::", 1)[-1]: name for name in ordered}
+    return {
+        asked.get(name, name): (out if out.section else replace(out, section="general"))
+        for name, out in full.items()
+    }
 
 
 def _report_text(report: Any) -> Any:

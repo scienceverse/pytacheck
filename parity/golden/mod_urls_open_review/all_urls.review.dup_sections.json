@@ -39,16 +39,27 @@
         "t": "df",
         "nrow": 5,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/abc",
+              "https://osf.io/abc",
+              "https://github.com/x/y",
+              "https://github.com/x/y",
+              "https://osf.io/p"
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -57,6 +68,16 @@
               2,
               2,
               3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
@@ -70,23 +91,13 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://osf.io/abc",
-              "https://osf.io/abc",
-              "https://github.com/x/y",
-              "https://github.com/x/y",
-              "https://osf.io/p"
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -176,6 +187,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

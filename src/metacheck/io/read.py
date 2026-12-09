@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import os
 import warnings
 from collections.abc import Sequence
@@ -20,30 +21,95 @@ __all__ = ["SOURCE_EXTENSIONS", "read"]
 SOURCE_EXTENSIONS = (".pdf", ".docx", ".doc", ".html", ".htm", ".xhtml", ".epub", ".nxml")
 
 
-def _read_xml(path: str, schema_version: str | None = "12.0") -> Paper:
-    # R: read() calls .grobid_to_bibr(fp) (grobid_to_bibr() would save JSON)
+def _publisher_readers() -> Any:
+    """The readers of publishers' full-text XML and Word files (``R/import-jats.R`` and
+    friends), or ``None`` where they are not available. They live in
+    :mod:`metacheck.io.formats`, which provides ``xml_format(path)`` (a dict with
+    ``format``), ``read_xml_fulltext(path)`` and ``docx_to_bibr12(path)``."""
+    try:
+        from metacheck.io import formats
+    except ImportError:
+        return None
+    return formats
+
+
+def _xml_format_of(path: str | PathLike[str]) -> str | None:
+    """The format of an XML file (``.xml_format(fp)$format``): "tei" for Grobid's TEI;
+    ``None`` when it cannot be told."""
+    formats = _publisher_readers()
+    if formats is None:
+        return None
+    try:
+        return cast(str, formats.xml_format(os.fspath(path))["format"])
+    except Exception:  # R: tryCatch(..., error = \(e) FALSE): read as Grobid TEI
+        return None
+
+
+def _read_xml_fulltext(path: str) -> Paper:
+    """Port of ``.read_xml_fulltext()``: an XML full-text file in whichever format it is.
+
+    Grobid's TEI is read by :func:`metacheck.io.grobid._grobid_to_bibr`; a publisher's
+    JATS, Elsevier's or Wiley's XML and the other formats by :mod:`metacheck.io.formats`.
+    """
+    formats = _publisher_readers()
+    if formats is not None:
+        return cast(Paper, formats.read_xml_fulltext(path))
     from metacheck.io.grobid import _grobid_to_bibr
 
-    return _grobid_to_bibr(path, None, schema_version)
+    return _grobid_to_bibr(path)
 
 
-def _read_one(
-    path: str, include_images: bool, bibr_options: dict[str, Any], schema_version: str | None
-) -> Paper:
+def _read_one(path: str, include_images: bool, bibr_options: dict[str, Any]) -> Paper:
     # *path* is used as given (R keeps "./p.xml" or "dir//p.xml" as the XML
     # paper's file_name), so it is not normalised through pathlib here.
-    # R: grepl("\\.json$", fp, ignore.case = TRUE), then "\\.xml$"
     base = os.path.basename(path)
     name = base.lower()
     if name.endswith(".json"):
         return read_bibr(path, include_images)
     if name.endswith(".xml"):
-        return _read_xml(path, schema_version)
+        return _read_xml_fulltext(path)
+    if name.endswith(".docx"):
+        formats = _publisher_readers()
+        if formats is not None and hasattr(formats, "docx_to_bibr12"):
+            return cast(Paper, formats.docx_to_bibr12(path))
     if os.path.splitext(name)[1] in SOURCE_EXTENSIONS:
         from metacheck.io.bibr import chew
 
         return cast(Paper, chew(Path(path), include_images=include_images, **bibr_options))
-    raise ValueError(f"Don't know how to read {base!r}")
+    raise ValueError(f"not a JSON, XML or DOCX file: {base!r}")
+
+
+@functools.cache
+def _document_extensions() -> frozenset[str]:
+    """The extensions of documents (``file_types`` of type text, web or book)."""
+    from metacheck.fileinfo.types import file_types
+
+    ft = file_types()
+    return frozenset(ft.loc[ft["type"].isin(["text", "web", "book"]), "ext"].dropna().astype(str))
+
+
+def _list_papers(dir_path: str, recursive: bool) -> list[str]:
+    """The files of a folder ``read()`` reads: JSON, XML and DOCX files.
+
+    A paper in a format ``read()`` does not read (a PDF, a web page, a .doc) is named in
+    a warning; data, code and images in the folder are not papers and are passed over.
+    """
+    from metacheck._r.regex import grepl
+
+    in_dir = list_files(dir_path, "", recursive=recursive)
+    root = os.path.expanduser(dir_path)
+    readable = grepl(r"\.(json|xml|docx)$", in_dir, ignore_case=True)
+    not_read: list[str] = []
+    docs = _document_extensions()
+    for f, ok in zip(in_dir, readable, strict=True):
+        name = os.path.basename(f)
+        if not ok and "." in name and name.rsplit(".", 1)[1].lower() in docs:
+            not_read.append(f[len(root) + 1 :] if f.startswith(root + "/") else name)
+    if not_read:
+        shown = ", ".join(not_read[:10])
+        more = f" and {len(not_read) - 10:d} more" if len(not_read) > 10 else ""
+        warnings.warn(f"Not read, as not a JSON, XML or DOCX file: {shown}{more}", stacklevel=3)
+    return [f for f, ok in zip(in_dir, readable, strict=True) if ok]
 
 
 def read(
@@ -54,63 +120,62 @@ def read(
     schema_version: str | None = "12.0",
     **bibr_options: Any,
 ) -> Paper | PaperList:
-    """Read paper(s) from bibr JSON or Grobid XML files, or a directory of them.
+    """Read paper(s) from bibr JSON, Grobid XML, a publisher's XML or Word files, or a folder.
 
-    Like ``metacheck::read()``: a directory is scanned for ``.json``/``.xml``
-    files as ``list.files()`` does (lower-case extensions only, hidden files
-    and directories skipped, full paths in R's sort order), a ``.xml`` is
-    skipped when a ``.json`` of the same name is read and repeated paths are
-    read once. A file that cannot be read is logged and skipped with a warning
-    that names it and says why, and a single paper is returned unwrapped. A
-    single file that cannot be read raises its error (a deliberate difference:
-    metacheck warns and returns an empty list). A JSON file with a root ``schema_version`` is a bibr export:
-    schema 12.x is read natively (:mod:`metacheck.io.bibr12`), any other
-    version (bibr 11.x included) is refused; files without one (bibr v10.x and
-    older) are read exactly as metacheck reads them. Source documents (PDF,
-    DOCX, HTML, ...) are extracted with bibr when the ``metacheck[bibr]`` extra
-    is installed; ``bibr_options`` are passed to :func:`metacheck.io.bibr.chew`.
+    Like ``metacheck::read()``: a folder is scanned for ``.json``, ``.xml`` and
+    ``.docx`` files (any case of the extension; hidden files and folders skipped, full paths
+    in R's sort order); other documents in it (a PDF, a web page, a .doc or .txt file) are
+    named in a warning. A ``.xml`` is skipped when a ``.json`` of the same name is read,
+    and repeated paths are read once. A file that cannot be read is logged and skipped with a
+    warning that names it and says why, and a single paper is returned unwrapped. A single
+    file that cannot be read raises its error (a deliberate difference: metacheck warns and
+    returns an empty list).
 
-    ``schema_version`` says how a Grobid TEI (``.xml``) file is converted:
-    ``"12.0"`` (the default) gives a paper in bibr export schema 12.x form, as
-    ``grobid_to_bibr(schema_version="12.0")`` does; ``None`` gives metacheck's
-    older conversion, which is what ``metacheck::read()`` returns. Deliberate
-    difference: metacheck's ``read()`` has no such argument and always converts
-    TEI to its older format. JSON files are read as they are.
+    Every paper is in bibr export schema 12.x form. A JSON file with a root
+    ``schema_version`` is a bibr export: schema 12.x is read natively
+    (:mod:`metacheck.io.bibr12`), any other version (bibr 11.x included) is refused; files
+    without one (metacheck's older form, bibr v10.x) are brought to the 12.x form. An XML
+    file is read in whichever format it is (Grobid's TEI, JATS, Elsevier, ...). Source
+    documents (PDF, HTML, ...) are extracted with bibr when the ``metacheck[bibr]`` extra is
+    installed; ``bibr_options`` are passed to :func:`metacheck.io.bibr.chew`.
+
+    ``schema_version`` is ``None`` or ``"12.0"``, which mean the same (kept for scripts
+    written for pytacheck releases in which ``None`` gave metacheck's older conversion).
     """
     if schema_version is not None and (
         not isinstance(schema_version, str) or schema_version != "12.0"
     ):
         raise ValueError('schema_version must be None or "12.0"')
-    from metacheck._r.regex import grep, gsub
+    from metacheck._r.regex import grepl, sub
 
     if isinstance(file_path, str | PathLike):
         names = [os.fspath(file_path)]
     else:
         names = [os.fspath(p) for p in file_path]
 
-    # R: list.files(dir, "\\.(json|xml)$", recursive = recursive, full.names = TRUE)
     if len(names) == 1 and os.path.isdir(os.path.expanduser(names[0])):
-        names = list_files(names[0], r"\.(json|xml)$", recursive=recursive)
+        names = _list_papers(names[0], recursive)
     if not names:
         from metacheck.utils import message
 
-        message("No JSON or XML files found.")  # metacheck's message(): stderr, verbose()
+        message("No JSON, XML or DOCX files found.")  # metacheck's message(): stderr, verbose()
         return PaperList()
 
-    # R: setdiff(file_path, gsub("\\.json$", ".xml", grep("\\.json$", file_path)))
-    # drops the XML twin of a JSON file (names compared exactly, case-sensitive)
-    # and repeated names
-    xml_dupes = set(gsub(r"\.json$", ".xml", grep(r"\.json$", names, value=True)))
+    # the XML twin of a JSON file is not read (names compared in any case), nor a repeated name
+    json_names = [
+        n for n, j in zip(names, grepl(r"\.json$", names, ignore_case=True), strict=True) if j
+    ]
+    xml_dupes = {str(sub(r"\.json$", ".xml", n, ignore_case=True)).lower() for n in json_names}
     kept: dict[str, None] = {}
     for name in names:
-        if name not in xml_dupes:
+        if name.lower() not in xml_dupes:
             kept.setdefault(name)
     paths = list(kept)  # as given: R stores an XML's path verbatim as its file_name
 
     papers: list[Paper] = []
     for p in paths:
         try:
-            papers.append(_read_one(p, include_images, bibr_options, schema_version))
+            papers.append(_read_one(p, include_images, bibr_options))
         except Exception as exc:  # R: tryCatch(error = ...) around every file
             logger("read", {"file": p, "error": str(exc)})
             if len(paths) == 1:

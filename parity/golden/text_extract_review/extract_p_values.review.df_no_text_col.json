@@ -1,11 +1,11 @@
 {
   "id": "extract_p_values.review.df_no_text_col",
   "ok": false,
-  "error": "Can't subset rows with `!grepl(\"^[ηƞ]\", p$text)`.\n✖ Logical subscript `!grepl(\"^[ηƞ]\", p$text)` must be size 1 or 1, not 0.",
+  "error": "Can't subset rows with `!grepl(\"^[ηƞȠɳ]\", p$text)`.\n✖ Logical subscript `!grepl(\"^[ηƞȠɳ]\", p$text)` must be size 1 or 1, not 0.",
   "warnings": [
     "Unknown or uninitialised column: `text`."
   ],
   "value": null,
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

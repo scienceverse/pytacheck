@@ -484,7 +484,8 @@ def test_fair_repo_defaults_replace_nothing_and_run_no_code(proj: Path, fair_run
     import inspect
 
     params = inspect.signature(FAIR_repo).parameters
-    assert list(params) == ["path", "output_dir", "paper", "overwrite", "execute"]
+    assert list(params) == ["path", "output_dir", "paper", "overwrite", "execute", "psychds"]
+    assert params["psychds"].default is True
     assert params["output_dir"].default is inspect.Parameter.empty
     assert params["paper"].default is None
     assert params["overwrite"].default is False

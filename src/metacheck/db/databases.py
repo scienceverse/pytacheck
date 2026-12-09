@@ -28,6 +28,8 @@ from typing import TYPE_CHECKING, Any
 from metacheck.db._utils import user_data_dir
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import pandas as pd
 
 __all__ = [
@@ -40,6 +42,9 @@ __all__ = [
 ]
 
 _FORMAT = 1
+# further attributes a database may carry beside its date (FLoRA: its release's version
+# and DOI); optional keys of the file, absent when the database has none
+_EXTRA_ATTRS = ("version", "doi")
 _DTYPES = {"string": "string", "integer": "Int64", "number": "float64", "boolean": "boolean"}
 
 
@@ -61,6 +66,10 @@ def _frame(obj: dict[str, Any]) -> pd.DataFrame:
     )
     date = obj.get("date")
     frame.attrs["date"] = dt.date.fromisoformat(date) if date else None
+    # FLoRA's release version and DOI (attr(FLoRA(), "version") / "doi")
+    for key in _EXTRA_ATTRS:
+        if obj.get(key) is not None:
+            frame.attrs[key] = obj[key]
     return frame
 
 
@@ -109,10 +118,20 @@ def load_database(name: str) -> pd.DataFrame:
     return _newest_database(name).copy(deep=False)
 
 
-def _newest_database(name: str) -> pd.DataFrame:
+def _newer(internal: pd.DataFrame, external: pd.DataFrame) -> bool:
+    """The refreshed copy wins when its date is later than the bundled one's."""
+    ext_date = external.attrs.get("date")
+    int_date = internal.attrs.get("date")
+    return ext_date is not None and (int_date is None or ext_date > int_date)
+
+
+def _newest_database(
+    name: str, use_external: Callable[[pd.DataFrame, pd.DataFrame], bool] = _newer
+) -> pd.DataFrame:
     """:func:`load_database` without the copy: the process-wide cached frame itself,
     the same object until the newest copy changes (so it can key derived caches).
-    Private because a caller that wrote into it would change every later lookup."""
+    Private because a caller that wrote into it would change every later lookup.
+    *use_external* decides whether the refreshed copy is used (FLoRA has its own rule)."""
     internal = _bundled(name)
     ext = user_database_path(name)
     if ext.exists():
@@ -121,11 +140,8 @@ def _newest_database(name: str) -> pd.DataFrame:
             external = _read_cached(str(ext.resolve()), st.st_mtime_ns, st.st_size)
         except (OSError, ValueError, KeyError):
             external = None
-        if external is not None:
-            ext_date = external.attrs.get("date")
-            int_date = internal.attrs.get("date")
-            if ext_date is not None and (int_date is None or ext_date > int_date):
-                return external
+        if external is not None and use_external(internal, external):
+            return external
     return internal
 
 
@@ -181,6 +197,9 @@ def write_database(
         "columns": columns,
         "data": data,
     }
+    for key in _EXTRA_ATTRS:
+        if frame.attrs.get(key) is not None:
+            obj[key] = str(frame.attrs[key])
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_name(p.name + ".tmp")

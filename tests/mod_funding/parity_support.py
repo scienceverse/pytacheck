@@ -61,6 +61,7 @@ def _pattern_table() -> dict[str, Callable[[], list[str]]]:
         "get_common_3": lambda: ["required to disclose.*disclosed none"],
         "get_common_4": lambda: [F._pattern_common_4()],
         "get_common_5": lambda: [F._pattern_common_5()],
+        "get_common_6": lambda: [F._pattern_common_6()],
         "negate_absence_1": lambda: [F._pattern_negate_absence_1()],
         "get_acknow_1": lambda: [F._ACKNOW_1],
         "get_acknow_2": lambda: [F._ACKNOW_2],

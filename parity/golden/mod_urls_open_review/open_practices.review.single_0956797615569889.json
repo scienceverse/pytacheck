@@ -52,7 +52,8 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
           {
@@ -64,7 +65,7 @@
           {
             "t": "int",
             "v": [
-              224
+              222
             ]
           },
           {
@@ -76,7 +77,7 @@
           {
             "t": "int",
             "v": [
-              27
+              28
             ]
           },
           {
@@ -88,7 +89,7 @@
           {
             "t": "chr",
             "v": [
-              "The complete Open Practices Disclosure for this article can be found at <ref type=\"url\" target=\"http://pss.sagepub.com/content/by/supplemental-data\">http://pss.sagepub  .com/content/by/supplemental-data<\/ref>."
+              null
             ]
           },
           {
@@ -106,7 +107,7 @@
           {
             "t": "chr",
             "v": [
-              "annex"
+              "appendix"
             ]
           },
           {
@@ -138,14 +139,23 @@
             "v": [
               false
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "supplement"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Data was openly shared for this article, based on the following text:\n\n> The complete Open Practices Disclosure for this article can be found at http://pss.sagepub.com/content/by/supplemental-data.",
-          "We did not detect open sharing of code, which could be because there is no code related to this article, or the repository is not recognized by our code. If there is code, please consider sharing it in a repository."
+          "We did not detect open sharing of data, which could be because there is no data related to this article, or the repository is not recognized by our code. If there is data, please consider sharing it in a repository.",
+          "The article points to its own supplement:\n\n> The complete Open Practices Disclosure for this article can be found at http://pss.sagepub.com/content/by/supplemental-data.",
+          "We did not detect open sharing of code, which could be because there is no code related to this article, or the repository is not recognized by our code. If there is code, please consider sharing it in a repository.",
+          "The data availability statement says that the data are in the article or its supplement:\n\n> All authors approved the final version of the manuscript for submission. A. Catarino had full access to all data in the study and takes responsibility for the integrity and accuracy of the analyses. The stimuli used in the main think/no-think task reported in this article are available at https://osf.io/t9j8e/?view_only=f171281f212f4435917b16a9e581a73b. The complete Open Practices Disclosure for this article can be found at http://pss.sagepub.com/content/by/supplemental-data.",
+          "The article declares what each author contributed."
         ]
       },
       {
@@ -157,7 +167,7 @@
       {
         "t": "chr",
         "v": [
-          "Shared data detected."
+          "Neither shared data nor code detected."
         ]
       },
       {
@@ -170,10 +180,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -185,12 +216,6 @@
           {
             "t": "lgl",
             "v": [
-              true
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
               false
             ]
           },
@@ -210,6 +235,30 @@
             "t": "lgl",
             "v": [
               false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "supplement"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -259,6 +308,114 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "All authors approved the final version of the manuscript for submission. A. Catarino had full access to all data in the study and takes responsibility for the integrity and accuracy of the analyses. The stimuli used in the main think/no-think task reported in this article are available at https://osf.io/t9j8e/?view_only=f171281f212f4435917b16a9e581a73b. The complete Open Practices Disclosure for this article can be found at http://pss.sagepub.com/content/by/supplemental-data."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "supplement"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -285,6 +442,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

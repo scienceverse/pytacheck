@@ -104,6 +104,13 @@ _FILE_TYPE_CROSSWALK = {
     "text": "documentation",
     "web": "documentation",
     "archive": "unknown",
+    # a questionnaire saved by a survey program (Triple-S .sss, ...) is what the participant
+    # saw; a Qualtrics .qsf and a LimeSurvey .lss are documentation by their own rule in
+    # the registry, because parse_qsf() and parse_lss() read them as a codebook
+    "survey": "materials",
+    "experiment": "materials",  # PsychoPy / OpenSesame / Inquisit / E-Prime files
+    "reference": "documentation",  # .bib, .csl, CITATION.cff
+    "typesetting": "documentation",  # LaTeX styles and sources
 }
 
 #: R: .fixed_ext_type -- format-locked data_check type by extension
@@ -758,19 +765,34 @@ def _make_unique(names: Sequence[str | None], sep: str) -> list[str | None]:
     return out
 
 
-def _data_doc_role(file_name: Sequence[str | None] | str) -> list[str | None]:
+def _data_doc_role(
+    file_name: Sequence[str | None] | str, data_type: Sequence[str | None] | None = None
+) -> list[str | None]:
     """A documentation file's role: readme, license, codebook or supplemental.
 
     Port of ``.data_doc_role()``; ``None`` for files that are not documentation.
+    *data_type* is the caller's classification of the files when it has one: classifying
+    again by the name without the folder could contradict it ("Materials/notes.pdf" is
+    materials, "notes.pdf" alone is documentation).
     """
     names = _as_list(file_name)
     if not names:
         return []
-    is_doc = [t == "documentation" for t in data_classify_files(names)]
+    types = list(data_type) if data_type is not None else data_classify_files(names)
+    is_doc = [t == "documentation" for t in types]
     cat_raw = _file_category(names)
     exts = file_ext(names)
+    descr_re = r"^data(set)?[ _.-]?descriptions?($|[ _.-])"
+    # A "Data description" file is the README by its name, in whatever folder it lies, so
+    # for these few files the name alone still decides
+    is_descr = [nm is not None and bool(grepl(descr_re, _tolower(_r_basename(nm)))) for nm in names]
+    descr_doc = [d and dc for d, dc in zip(is_descr, is_doc, strict=True)]
+    if data_type is not None and any(is_descr):
+        at = [i for i, d in enumerate(is_descr) if d]
+        for i, t in zip(at, data_classify_files([names[i] for i in at]), strict=True):
+            descr_doc[i] = t == "documentation"
     roles: list[str | None] = []
-    for nm, doc, cat, e in zip(names, is_doc, cat_raw, exts, strict=True):
+    for nm, doc, dd, cat, e in zip(names, is_doc, descr_doc, cat_raw, exts, strict=True):
         base = "" if nm is None else _r_basename(nm)
         low = _tolower(base)
         ext = _tolower(e or "")
@@ -778,7 +800,7 @@ def _data_doc_role(file_name: Sequence[str | None] | str) -> list[str | None]:
             role: str | None = "readme"
         elif low == "ro-crate-metadata.json" or grepl(r"^readme($|\.)", low):
             role = "readme"
-        elif doc and grepl(r"^data(set)?[ _.-]?descriptions?($|[ _.-])", low):
+        elif dd:
             # "Data description.docx" (title, creators, licence, folder layout and a
             # description of every file) is the deposit's README under another name
             # (#487). Only a documentation file gets the role, so a
@@ -786,7 +808,7 @@ def _data_doc_role(file_name: Sequence[str | None] | str) -> list[str | None]:
             role = "readme"
         elif grepl(r"^(licen[sc]e|copying)($|\.)", low):
             role = "license"
-        elif cat == "codebook" or ext == "qsf":
+        elif cat == "codebook" or ext in ("qsf", "lss"):
             role = "codebook"
         elif doc:
             role = "supplemental"
@@ -2027,6 +2049,14 @@ def _iconv_utf16(raw: bytes, enc: str) -> str | None:
     return None if "\0" in out else out
 
 
+def _valid_utf8(b: bytes) -> bool:
+    try:
+        b.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
 def text_peek(path: str | os.PathLike[str] | None, n: float = 20) -> list[str]:
     """The first *n* lines of a text file, tolerating BOMs and UTF-16.
 
@@ -2052,8 +2082,19 @@ def text_peek(path: str | os.PathLike[str] | None, n: float = 20) -> list[str]:
     if not raw:
         return []
     txt: str | None = None
-    if b"\0" in raw[:1000]:
-        for enc in ("UTF-16", "UTF-16LE", "UTF-16BE"):
+    nul = [i for i, b in enumerate(raw[:1000]) if b == 0]
+    if nul:
+        # Without a byte order mark "UTF-16" is read as big-endian, which gave Chinese
+        # characters for the little-endian text Windows writes. In text of mostly English
+        # letters the empty byte is the second of each pair when the text is little-endian.
+        has_bom = len(raw) >= 2 and raw[0] in (254, 255) and raw[0] + raw[1] == 509
+        if has_bom:
+            encs: tuple[str, ...] = ("UTF-16", "UTF-16LE", "UTF-16BE")
+        elif sum(i % 2 == 1 for i in nul) / len(nul) >= 0.5:
+            encs = ("UTF-16LE", "UTF-16BE")
+        else:
+            encs = ("UTF-16BE", "UTF-16LE")
+        for enc in encs:
             t = _iconv_utf16(raw, enc)
             if t:
                 txt = t
@@ -2063,6 +2104,13 @@ def text_peek(path: str | os.PathLike[str] | None, n: float = 20) -> list[str]:
         raw = raw.rstrip(b"\0")
         if b"\0" in raw:
             return []
+        # Only part of the file was read, so it can end inside a character of more than
+        # one byte, which made the whole text invalid UTF-8: that character is left out.
+        if size > len(raw) and not _valid_utf8(raw):
+            for k in (1, 2, 3):
+                if _valid_utf8(raw[:-k]):
+                    raw = raw[:-k]
+                    break
         txt = raw.decode("utf-8", "surrogateescape")
     txt = txt.removeprefix("﻿")
     lines = _utf8_lines(_split_text_lines(txt))
@@ -2176,19 +2224,34 @@ _CANDIDATES = (",", ";", "\t", "|")
 def _sniff_delimiter(path: str | os.PathLike[str]) -> str:
     """The field delimiter of the first non-blank, non-comment line (``.sniff_delimiter()``)."""
     reader = _LineReader(path)
-    line: str | None = None
-    for _ in range(10):
-        line = reader.next()
-        if line is None:
-            break
-        stripped = trimws(line)
-        if stripped != "" and not stripped.startswith("#"):
-            break
+
+    def next_line() -> str | None:
+        # the next line that is not blank or a comment, of at most 10 lines
+        line: str | None = None
+        for _ in range(10):
+            line = reader.next()
+            if line is None:
+                break
+            stripped = trimws(line)
+            if stripped != "" and not stripped.startswith("#"):
+                break
+        return line
+
+    line = next_line()
     if line is None:
         return ","
     counts = _separators(line, _CANDIDATES)
     if max(counts) == 0:
         return ","
+    # a delimiter that occurs as often in the next line is preferred: a comma in one column
+    # name of a tab-separated file does not make it a csv
+    second = next_line()
+    if second is not None:
+        same = [
+            c > 0 and s == c for c, s in zip(counts, _separators(second, _CANDIDATES), strict=True)
+        ]
+        if any(same):
+            counts = [c if s else 0 for c, s in zip(counts, same, strict=True)]
     return _CANDIDATES[counts.index(max(counts))]
 
 
@@ -2549,7 +2612,11 @@ def data_read_head(
                 df = _strip_qualtrics(df)
             if df is not None and len(df) >= 1:
                 try:
-                    raw = _utf8_repair_df(_read_delim_fast(path, sep=sep, header=False, n_rows=6))
+                    raw = _utf8_repair_df(
+                        _read_delim_fast(
+                            path, sep=sep, header=False, n_rows=readers.HEADER_SCAN_ROWS
+                        )
+                    )
                 except Exception:
                     raw = None
                 if raw is not None and len(raw) >= 2:

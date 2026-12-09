@@ -1,0 +1,31 @@
+{
+  "id": ".paper_notice.types",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "a correction notice",
+      "a correction notice",
+      "a correction notice",
+      "an addendum",
+      "a retraction notice",
+      "an expression of concern",
+      null,
+      null
+    ],
+    "names": [
+      "p_correction",
+      "p_Corrigendum",
+      "p_erratum",
+      "p_addendum",
+      "p_partial.retraction",
+      "p_expression.of.concern",
+      "p_research.article",
+      "p_NA."
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

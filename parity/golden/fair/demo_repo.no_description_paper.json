@@ -25,7 +25,6 @@
           "README.md",
           "analysis/analysis.qmd",
           "analysis/clean_data.R",
-          "analysis/renv.lock",
           "data/raw/study-stroopraw_data.csv",
           "data/study-stroopdata_data.csv",
           "dataset_description.json",
@@ -34,6 +33,7 @@
           "logs/log.md",
           "logs/stroop_effect_paper.<results>",
           "logs/stroop_effect_paper.files.json",
+          "renv.lock",
           "ro-crate-metadata.json"
         ]
       },
@@ -43,11 +43,11 @@
           "LICENSE",
           "analysis/analysis.qmd",
           "analysis/clean_data.R",
-          "analysis/renv.lock",
           "data/raw/study-stroopraw_data.csv",
           "data/study-stroopdata_data.csv",
           "documentation/references.bib",
-          "documentation/stroop_data_codebook.csv"
+          "documentation/stroop_data_codebook.csv",
+          "renv.lock"
         ],
         "v": [
           {
@@ -66,12 +66,6 @@
             "t": "chr",
             "v": [
               "a50d2489918eabd051f87e0ab5447a05"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "93c17fdd6bfac34a3c6b90d028a37a37"
             ]
           },
           {
@@ -96,6 +90,12 @@
             "t": "chr",
             "v": [
               "d61e6f7cfea1561ef486040392336d87"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "93c17fdd6bfac34a3c6b90d028a37a37"
             ]
           }
         ]
@@ -148,6 +148,9 @@
                   "@type",
                   "name",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:concept",
                   "metacheck:role",
                   "minValue",
                   "maxValue",
@@ -171,13 +174,31 @@
                   {
                     "t": "chr",
                     "v": [
-                      "ratio"
+                      "nominal"
                     ]
                   },
                   {
                     "t": "chr",
                     "v": [
-                      "measure"
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "all different"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
                     ]
                   },
                   {
@@ -197,6 +218,7 @@
                     "names": [
                       "n",
                       "n_missing",
+                      "n_unique",
                       "mean",
                       "sd",
                       "se",
@@ -218,6 +240,12 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
                         ]
                       },
                       {
@@ -299,6 +327,8 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
                   "minValue",
                   "maxValue",
@@ -340,7 +370,19 @@
                   {
                     "t": "chr",
                     "v": [
-                      "ratio"
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
                     ]
                   },
                   {
@@ -366,6 +408,7 @@
                     "names": [
                       "n",
                       "n_missing",
+                      "n_unique",
                       "mean",
                       "sd",
                       "se",
@@ -387,6 +430,12 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
                         ]
                       },
                       {
@@ -468,6 +517,8 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
                   "minValue",
                   "maxValue",
@@ -509,7 +560,19 @@
                   {
                     "t": "chr",
                     "v": [
-                      "ratio"
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
                     ]
                   },
                   {
@@ -535,6 +598,9 @@
                     "names": [
                       "n",
                       "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
                       "mean",
                       "sd",
                       "se",
@@ -556,6 +622,24 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          129
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "16.13"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
                         ]
                       },
                       {
@@ -637,8 +721,13 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
+                  "minValue",
+                  "maxValue",
                   "metacheck:statistics",
+                  "metacheck:categoryStatistics",
                   "metacheck:representation",
                   "metacheck:sourceFile"
                 ],
@@ -682,14 +771,50 @@
                   {
                     "t": "chr",
                     "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
                       "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2013
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2014
                     ]
                   },
                   {
                     "t": "list",
                     "names": [
                       "n",
-                      "n_missing"
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
                     ],
                     "v": [
                       {
@@ -702,6 +827,99 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "2013"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          2013.3664
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4837
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0423
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2014
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5482
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -1.7124
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "2013",
+                      "2014"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          48
                         ]
                       }
                     ]
@@ -729,9 +947,11 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:concept",
                   "metacheck:role",
-                  "valuePattern",
+                  "metacheck:statistics",
                   "metacheck:representation",
                   "metacheck:sourceFile"
                 ],
@@ -775,6 +995,18 @@
                   {
                     "t": "chr",
                     "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "all different"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
                       "id"
                     ]
                   },
@@ -785,9 +1017,31 @@
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique"
+                    ],
                     "v": [
-                      "1|2|3|4|5"
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      }
                     ]
                   },
                   {
@@ -813,6 +1067,8 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
                   "minValue",
                   "maxValue",
@@ -854,7 +1110,19 @@
                   {
                     "t": "chr",
                     "v": [
-                      "ratio"
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
                     ]
                   },
                   {
@@ -880,6 +1148,7 @@
                     "names": [
                       "n",
                       "n_missing",
+                      "n_unique",
                       "mean",
                       "sd",
                       "se",
@@ -901,6 +1170,12 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
                         ]
                       },
                       {
@@ -982,6 +1257,8 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
                   "minValue",
                   "maxValue",
@@ -1023,7 +1300,19 @@
                   {
                     "t": "chr",
                     "v": [
-                      "ratio"
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
                     ]
                   },
                   {
@@ -1049,6 +1338,9 @@
                     "names": [
                       "n",
                       "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
                       "mean",
                       "sd",
                       "se",
@@ -1070,6 +1362,24 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          129
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "16.13"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
                         ]
                       },
                       {
@@ -1151,8 +1461,13 @@
                   "metacheck:labelSource",
                   "metacheck:codebookVariable",
                   "metacheck:measurementLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
                   "metacheck:role",
+                  "minValue",
+                  "maxValue",
                   "metacheck:statistics",
+                  "metacheck:categoryStatistics",
                   "metacheck:representation",
                   "metacheck:sourceFile"
                 ],
@@ -1196,14 +1511,50 @@
                   {
                     "t": "chr",
                     "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
                       "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2013
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2014
                     ]
                   },
                   {
                     "t": "list",
                     "names": [
                       "n",
-                      "n_missing"
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
                     ],
                     "v": [
                       {
@@ -1216,6 +1567,99 @@
                         "t": "int",
                         "v": [
                           0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "2013"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          2013.3664
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4837
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0423
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2014
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5482
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -1.7124
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "2013",
+                      "2014"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          48
                         ]
                       }
                     ]
@@ -1328,6 +1772,14 @@
                 "names": [
                   "metacheck",
                   "ddi",
+                  "caseQuantity",
+                  "classificationLevel",
+                  "missingValue",
+                  "summaryStatistic",
+                  "categoryStatistic",
+                  "codeList",
+                  "concept",
+                  "questionText",
                   "populationOfConcern",
                   "targetSampleSize",
                   "obtainedDate",
@@ -1346,6 +1798,54 @@
                     "t": "chr",
                     "v": [
                       "https://ddialliance.org/Specification/DDI-Lifecycle/3.3/"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CaseQuantity"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:ClassificationLevel"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:MissingValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:SummaryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CategoryStatistic"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:CodeList"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:Concept"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ddi:QuestionText"
                     ]
                   },
                   {
@@ -1451,10 +1951,14 @@
                   "name",
                   "description",
                   "keywords",
+                  "citation",
                   "author",
                   "license",
+                  "funding",
                   "dateCreated",
+                  "datePublished",
                   "hasPart",
+                  "variableMeasured",
                   "about",
                   "metacheck:softwareRequirements"
                 ],
@@ -1509,6 +2013,20 @@
                   },
                   {
                     "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "#paper"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
                     "names": null,
                     "v": [
                       {
@@ -1539,6 +2057,26 @@
                           "LICENSE"
                         ]
                       }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "#funding"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<date>"
                     ]
                   },
                   {
@@ -1672,7 +2210,7 @@
                           {
                             "t": "chr",
                             "v": [
-                              "analysis/renv.lock"
+                              "renv.lock"
                             ]
                           }
                         ]
@@ -1743,6 +2281,124 @@
                             "t": "chr",
                             "v": [
                               "CHANGES.md"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-4"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-6"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-7"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-8"
                             ]
                           }
                         ]
@@ -1938,6 +2594,8 @@
                   "@type",
                   "name",
                   "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
                   "programmingLanguage"
                 ],
                 "v": [
@@ -1978,6 +2636,18 @@
                     ]
                   },
                   {
+                    "t": "chr",
+                    "v": [
+                      "137fdee28393a7ed2fbc9061b3b5d473efba3fc198afbedf99f591a8e2f02d6f"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "code"
+                    ]
+                  },
+                  {
                     "t": "list",
                     "names": [
                       "@id"
@@ -2001,6 +2671,8 @@
                   "name",
                   "encodingFormat",
                   "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
                   "programmingLanguage"
                 ],
                 "v": [
@@ -2047,6 +2719,18 @@
                     ]
                   },
                   {
+                    "t": "chr",
+                    "v": [
+                      "70a910f4561adf61b2471ed1c67068078fc56f03253a125b73ead9ae98691105"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "code"
+                    ]
+                  },
+                  {
                     "t": "list",
                     "names": [
                       "@id"
@@ -2068,7 +2752,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType"
                 ],
                 "v": [
                   {
@@ -2094,6 +2780,18 @@
                     "v": [
                       "832"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "8c1bf190403d02a31e3fd3674dd2614811a0d64d9db0295b0839b6fce5d0b929"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "documentation"
+                    ]
                   }
                 ]
               },
@@ -2104,7 +2802,13 @@
                   "@type",
                   "name",
                   "encodingFormat",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
+                  "caseQuantity",
+                  "metacheck:variableCount",
+                  "metacheck:tableKind",
+                  "metacheck:variables"
                 ],
                 "v": [
                   {
@@ -2136,6 +2840,98 @@
                     "v": [
                       "2853"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "37191c2a59b599f4ceb7c1cf16a8adcc0eb79d2e8a77e8725422dc607e41cedf"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      131
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-2"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-3"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-4"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
@@ -2146,7 +2942,16 @@
                   "@type",
                   "name",
                   "encodingFormat",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType",
+                  "caseQuantity",
+                  "metacheck:variableCount",
+                  "metacheck:tableKind",
+                  "metacheck:unitVariable",
+                  "metacheck:rowsPerUnit",
+                  "metacheck:unitEvidence",
+                  "metacheck:variables"
                 ],
                 "v": [
                   {
@@ -2178,6 +2983,116 @@
                     "v": [
                       "2871"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "98921d7966188d7fe810695a3bea39f2453ce59d1d2f4d70b5a6b2060722050c"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "data"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      131
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      4
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "one row per unit"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "participant_id"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier by its name"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-5"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-6"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-7"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "#variable-8"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               },
@@ -2188,7 +3103,9 @@
                   "@type",
                   "name",
                   "encodingFormat",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType"
                 ],
                 "v": [
                   {
@@ -2220,6 +3137,18 @@
                     "v": [
                       "366"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "33faef6f13c7b73bf79de414fdd21a3532dc566ea4541b855564dcb8107d0901"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "documentation"
+                    ]
                   }
                 ]
               },
@@ -2229,7 +3158,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType"
                 ],
                 "v": [
                   {
@@ -2255,6 +3186,18 @@
                     "v": [
                       "1070"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "477e594393d44e7a74ac72192058cb20f170479add4e04222d3b57d902560c40"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "documentation"
+                    ]
                   }
                 ]
               },
@@ -2264,7 +3207,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType"
                 ],
                 "v": [
                   {
@@ -2288,7 +3233,19 @@
                   {
                     "t": "chr",
                     "v": [
-                      "2466"
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "documentation"
                     ]
                   }
                 ]
@@ -2299,13 +3256,15 @@
                   "@id",
                   "@type",
                   "name",
-                  "contentSize"
+                  "contentSize",
+                  "sha256",
+                  "metacheck:dataType"
                 ],
                 "v": [
                   {
                     "t": "chr",
                     "v": [
-                      "analysis/renv.lock"
+                      "renv.lock"
                     ]
                   },
                   {
@@ -2325,6 +3284,18 @@
                     "v": [
                       "7153"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "370c43379793c9477bc7928c13d94137bdd30f21b3c01761cf57cb2db0c01a42"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "code"
+                    ]
                   }
                 ]
               },
@@ -2334,7 +3305,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "encodingFormat"
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -2360,6 +3333,18 @@
                     "v": [
                       "application/json"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "7912"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -2369,7 +3354,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "encodingFormat"
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -2395,6 +3382,18 @@
                     "v": [
                       "application/json"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -2404,7 +3403,9 @@
                   "@id",
                   "@type",
                   "name",
-                  "encodingFormat"
+                  "encodingFormat",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -2430,6 +3431,18 @@
                     "v": [
                       "<results>"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -2438,7 +3451,9 @@
                 "names": [
                   "@id",
                   "@type",
-                  "name"
+                  "name",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -2458,6 +3473,18 @@
                     "v": [
                       "log.md"
                     ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
                   }
                 ]
               },
@@ -2466,7 +3493,9 @@
                 "names": [
                   "@id",
                   "@type",
-                  "name"
+                  "name",
+                  "contentSize",
+                  "sha256"
                 ],
                 "v": [
                   {
@@ -2485,6 +3514,1814 @@
                     "t": "chr",
                     "v": [
                       "CHANGES.md"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "275"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<masked>"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "concept",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PPNR"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "all different"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      131
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          66
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          37.9605
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          3.3166
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          66
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          33.5
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          98.5
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          65
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -1.2275
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/raw/study-stroopraw_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Reaction time (in seconds) to name all words in the congruent block of the Stroop task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6.636
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      31.669
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          15.1019
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.0994
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.3582
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          14.788
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          12.243
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          17.1295
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.8865
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.6907
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1.0771
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "21.871 | 22.82 | 14.81 | 10.142 | 14.414"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/raw/study-stroopraw_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-3"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Reaction time (in seconds) to name all words in the incongruent block of the Stroop task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      10.396
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      35.135
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          129
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "16.13"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          23.0047
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.7836
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4179
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          22.651
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          19.485
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          26.137
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          6.652
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1605
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.284
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "21.974 | 25.116 | 18.5 | 20.786 | 22.097"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/raw/study-stroopraw_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "categoryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-4"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Year"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Year in which the data were collected"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "year"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2013
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2014
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "2013"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          2013.3664
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4837
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0423
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2014
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5482
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -1.7124
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "2013",
+                      "2014"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          48
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/raw/study-stroopraw_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "concept",
+                  "metacheck:role",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-5"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "participant_id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Participant identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "participant_id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "all different"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "identifier"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "text"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/study-stroopdata_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-6"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Reaction time (in seconds) to name all words in the congruent block of the Stroop task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "congruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      6.636
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      31.669
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          15.1019
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.0994
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.3582
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          14.788
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          12.243
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          17.1295
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.8865
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.6907
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          1.0771
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "21.871 | 22.82 | 14.81 | 10.142 | 14.414"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/study-stroopdata_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sampleValues",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-7"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Reaction time (in seconds) to name all words in the incongruent block of the Stroop task"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "incongruent"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "continuous"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numbers with decimals or many values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "non-negative numbers"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      10.396
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      35.135
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          129
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "16.13"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          23.0047
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          4.7836
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4179
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          22.651
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          19.485
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          26.137
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          6.652
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.1605
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -0.284
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "21.974 | 25.116 | 18.5 | 20.786 | 22.097"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/study-stroopdata_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description",
+                  "metacheck:labelSource",
+                  "metacheck:codebookVariable",
+                  "classificationLevel",
+                  "metacheck:levelEvidence",
+                  "metacheck:shape",
+                  "metacheck:role",
+                  "minValue",
+                  "maxValue",
+                  "summaryStatistic",
+                  "categoryStatistic",
+                  "metacheck:representation",
+                  "metacheck:sourceFile"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#variable-8"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "PropertyValue"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "year"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Year in which the data were collected"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "stroop_data_codebook.csv"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "year"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "nominal"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "two values"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "measure"
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2013
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2014
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "n",
+                      "n_missing",
+                      "n_unique",
+                      "mode",
+                      "mode_n",
+                      "mean",
+                      "sd",
+                      "se",
+                      "median",
+                      "p25",
+                      "p75",
+                      "iqr",
+                      "skewness",
+                      "kurtosis"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          131
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          0
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "2013"
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          2013.3664
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.4837
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.0423
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2013
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2014
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          0.5482
+                        ]
+                      },
+                      {
+                        "t": "dbl",
+                        "v": [
+                          -1.7124
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "2013",
+                      "2014"
+                    ],
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          83
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          48
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "numeric"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data/study-stroopdata_data.csv"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "citation"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#paper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ScholarlyArticle"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "The Stroop Effect: A Reproducible Analysis"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "https://doi.org/10.32614/cran.package.pwr"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "https://doi.org/10.3389/fpsyg.2013.00863"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "@id"
+                        ],
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "https://doi.org/10.1037/0033-2909.109.2.163"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "description"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#funding"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Grant"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Funding"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors."
                     ]
                   }
                 ]
@@ -3230,6 +6067,306 @@
                     ]
                   }
                 ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "author",
+                  "datePublished",
+                  "metacheck:referenceSource",
+                  "metacheck:referenceText"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "https://doi.org/10.32614/cran.package.pwr"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Book"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Pwr: Basic functions for power analysis"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Champely, S"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2020"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "the paper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Champely, S. (2020). Pwr: Basic functions for power analysis. https://doi.org/10.32614/CRAN.package.pwr"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "author",
+                  "datePublished",
+                  "isPartOf",
+                  "metacheck:volume",
+                  "metacheck:referenceSource",
+                  "metacheck:referenceText"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "https://doi.org/10.3389/fpsyg.2013.00863"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ScholarlyArticle"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Lakens, D"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2013"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "#journal-frontiers-in-psychology"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "4"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "the paper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. Frontiers in Psychology, 4. https://doi.org/10.3389/fpsyg.2013.00863"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name",
+                  "author",
+                  "datePublished",
+                  "isPartOf",
+                  "pagination",
+                  "metacheck:volume",
+                  "metacheck:issue",
+                  "metacheck:referenceSource",
+                  "metacheck:referenceText"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "https://doi.org/10.1037/0033-2909.109.2.163"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ScholarlyArticle"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Half a century of research on the Stroop effect: An integrative review"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Macleod, C M"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1991"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "@id"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "#journal-psychological-bulletin"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "163-203"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "109"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "2"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "the paper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "MacLeod, C. M. (1991). Half a century of research on the Stroop effect: An integrative review. Psychological Bulletin, 109(2), 163-203. https://doi.org/10.1037/0033-2909.109.2.163"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#journal-frontiers-in-psychology"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Periodical"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Frontiers in Psychology"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "@id",
+                  "@type",
+                  "name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "#journal-psychological-bulletin"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Periodical"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Psychological Bulletin"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -3710,7 +6847,7 @@
                   "documentation/stroop_data_codebook.csv",
                   "LICENSE",
                   "README.md",
-                  "analysis/renv.lock"
+                  "renv.lock"
                 ]
               },
               {
@@ -3724,7 +6861,7 @@
                   "documentation/stroop_data_codebook.csv",
                   "LICENSE",
                   "README.md",
-                  "analysis/renv.lock"
+                  "renv.lock"
                 ]
               },
               {
@@ -4118,6 +7255,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

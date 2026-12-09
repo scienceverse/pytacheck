@@ -9,17 +9,15 @@
   "metacheck_modules": [
     "all_p_values",
     "all_urls",
-    "causal_claims",
     "code_check",
     "codebook_check",
     "coi_check",
-    "coi_check_oi",
     "data_check",
     "ethics_check",
     "funding_check",
-    "funding_check_oi",
     "marginal",
     "open_practices",
+    "peer_review",
     "power",
     "prereg_check",
     "psychds_check",
@@ -57,7 +55,8 @@
         "ref_replication",
         "ref_retraction",
         "ref_pubpeer",
-        "ref_summary"
+        "ref_summary",
+        "peer_review"
       ]
     },
     "repository": {

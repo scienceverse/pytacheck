@@ -33,6 +33,7 @@ _DTYPES: dict[str, str] = {
     "osf_type": "string",
     "public": "boolean",
     "category": "string",
+    "template": "string",
     "registration": "boolean",
     "preprint": "boolean",
     "self": "string",
@@ -1391,6 +1392,10 @@ def _osf_reg_data(data: Any, _context: list[dict[str, Any]] | None = None) -> pd
             "name": c.first(("attributes", "title")),
             "osf_type": c.first(("type",)),
             "category": "registration",
+            # the registration's template ("OSF Preregistration", "Open-Ended
+            # Registration", ...), which tells a preregistration from a frozen copy of
+            # files (metacheck #747)
+            "template": c.first(("attributes", "registration_supplement")),
             "registration": c.first(("attributes", "registration")),
             "preprint": c.first(("attributes", "preprint")),
             "self": c.first(("links", "self")),

@@ -176,8 +176,8 @@ def test_constant_flags_constant_and_near_constant() -> None:
 def test_constant_factor_uses_level_order() -> None:
     x = pd.Series(pd.Categorical(["x", "x"], categories=["x", "y"]))
     r = data_check_constant(x)
-    # an unused level still counts in table(): one of two levels covers 100%
-    assert r["problem"] and r["near"]
+    # an unused level is dropped (metacheck 0.5.2): the column is constant, not near-constant
+    assert r["problem"] and not r["near"]
 
 
 def test_empty_flags_all_missing_columns() -> None:

@@ -870,6 +870,39 @@ def test_a_user_whose_helper_is_always_stopped_never_counts_as_free(
     assert len(tries) == 4  # free once the helper got through, and not before
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_user_counts_as_free_only_once_a_look_after_the_helper_finds_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A process the helper's kill(-1) reached can take a while to go (one stuck in the kernel
+    may still hold files of an earlier run's folder): the run user counts as free only once a
+    look at /proc after a helper that got through finds none of its processes, and not at all
+    while one is still there when the time is up."""
+    looks: list[int] = []
+    tries: list[float] = []
+    stays = {"looks": 3}
+
+    def of_user(uid: int) -> list[int]:
+        looks.append(uid)
+        return [61] if len(looks) <= stays["looks"] else []
+
+    def helper(user: rengine._RunUser, timeout: float = 0) -> bool:
+        tries.append(timeout)
+        return True  # it got through every time
+
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    monkeypatch.setattr(rengine, "_of_user", of_user)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5) is True
+    assert len(looks) == 4 and len(tries) == 4  # free at the first look that found none
+    looks.clear()
+    tries.clear()
+    stays["looks"] = sys.maxsize
+    start = time.monotonic()
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=0.3) is False
+    assert time.monotonic() - start >= 0.3 and len(tries) > 1 and len(looks) == len(tries)
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
 def test_a_helper_that_fails_at_once_is_tried_again_only_after_a_moment(
     monkeypatch: pytest.MonkeyPatch,
@@ -942,12 +975,14 @@ def test_stopping_and_killing_from_here_signals_only_a_process_whose_start_it_re
 
 @pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
 @pytest.mark.parametrize("setpriv", ["/usr/bin/setpriv", None])
-def test_the_helper_drops_to_the_run_user_only_once_it_runs(
+def test_the_helper_drops_to_the_run_user_in_a_group_of_its_own_only_once_it_runs(
     monkeypatch: pytest.MonkeyPatch, setpriv: str | None
 ) -> None:
     """With setpriv the helper starts as root and drops to the run user only once it runs, so
     it never holds this process's descriptors (a run user's lock) as a process the run user
-    could stop; without it, Python drops to the user in the child."""
+    could stop; without it, Python drops to the user in the child. Either way it takes the run
+    user's uid (its kill(-1) reaches the processes of that uid) but neither the run user's group
+    nor root's: a process of the run user could otherwise trace it and change what it does."""
     import shutil
     import subprocess
 
@@ -960,13 +995,15 @@ def test_the_helper_drops_to_the_run_user_only_once_it_runs(
     monkeypatch.setattr(rengine, "_may_end", lambda user: True)
     monkeypatch.setattr(shutil, "which", lambda name, path=None: setpriv)
     monkeypatch.setattr(subprocess, "run", run)
-    assert rengine._kill_all_of(rengine._RunUser("svr", 4242, 4243), timeout=1) is True
+    user = rengine._RunUser("svr", 4242, 4243)
+    assert rengine._kill_all_of(user, timeout=1) is True
     [(command, kwargs)] = ran
+    assert rengine._HELPER_GID == 65534 and rengine._HELPER_GID not in (user.gid, 0)
     if setpriv:
         assert command == [
             "/usr/bin/setpriv",
             "--reuid=4242",
-            "--regid=4243",
+            "--regid=65534",
             "--clear-groups",
             "--",
             "/bin/sh",
@@ -976,7 +1013,7 @@ def test_the_helper_drops_to_the_run_user_only_once_it_runs(
         assert not {"user", "group", "extra_groups"} & set(kwargs)
     else:
         assert command == ["/bin/sh", "-c", "kill -s KILL -- -1; exit $((10 + $?))"]
-        assert (kwargs["user"], kwargs["group"], kwargs["extra_groups"]) == (4242, 4243, [])
+        assert (kwargs["user"], kwargs["group"], kwargs["extra_groups"]) == (4242, 65534, [])
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
@@ -1174,17 +1211,43 @@ def test_the_result_r_writes_is_read_up_to_16_mib() -> None:
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
-@pytest.mark.parametrize(("name", "uid"), [("nobody", 4242), ("shared", 65534)])
+@pytest.mark.parametrize(
+    ("name", "uid", "gid"),
+    [
+        ("nobody", 4242, 4242),
+        ("shared", 65534, 65534),
+        ("shared", 65534, 4242),
+        ("shared", 4242, 65534),
+    ],
+    ids=["by name", "its uid and group", "its uid", "its group"],
+)
 def test_the_system_s_shared_user_is_refused(
-    monkeypatch: pytest.MonkeyPatch, name: str, uid: int
+    monkeypatch: pytest.MonkeyPatch, name: str, uid: int, gid: int
 ) -> None:
     import pwd
 
     monkeypatch.setattr(
-        pwd, "getpwnam", lambda _name: type("Entry", (), {"pw_uid": uid, "pw_gid": uid})()
+        pwd, "getpwnam", lambda _name: type("Entry", (), {"pw_uid": uid, "pw_gid": gid})()
     )
     with pytest.raises(rengine.REngineUnavailable, match="shared user"):
         rengine._run_user(name)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_run_user_in_the_helper_s_group_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The helper that ends a run user's processes runs in the group 65534, so that none of them
+    can trace it: a run user listed in that group (which it could take as its own, with newgrp)
+    is refused; one in other groups is taken."""
+    import pwd
+
+    monkeypatch.setattr(
+        pwd, "getpwnam", lambda _name: type("Entry", (), {"pw_uid": 4242, "pw_gid": 4242})()
+    )
+    monkeypatch.setattr(os, "getgrouplist", lambda _name, gid: [gid, 27, 65534])
+    with pytest.raises(rengine.REngineUnavailable, match="in the group 65534"):
+        rengine._run_user("svr")
+    monkeypatch.setattr(os, "getgrouplist", lambda _name, gid: [gid, 27])
+    assert rengine._run_user("svr") == rengine._RunUser("svr", 4242, 4242)
 
 
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")

@@ -18,7 +18,7 @@ Each *set* is a folder here. Its cases are defined in `inputs.py`.
 
 The inputs are pinned in `inputs.py`, so a new row in
 `parity/accuracy/matrix.toml` does not change the oracle. The network and LLM
-modules (causal_claims, ref_pubpeer, power, prereg_check, reg_check,
+modules (ref_pubpeer, peer_review, power, prereg_check, reg_check,
 psychds_check, reproducibility_check) are not in `modules`: offline they only
 fail or return `na`. Their parity cases cover them until HARNESS-NET records
 real-paper runs. The differential suites and the parity cases get sets of their

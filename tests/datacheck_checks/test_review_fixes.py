@@ -130,8 +130,9 @@ def test_scalar_name_error_paths() -> None:
     with pytest.raises(ValueError, match="length zero"):
         C._concept_is_date([], ["2020-01-01"])
     assert C._concept_is_rt(None, [1.0]) is False
-    assert C._concept_is_condition(["cond", "x", "Group"], [1]) == [True, False, True]
-    assert C._concept_is_condition([], [1]) == []
+    # by the name alone since metacheck 0.5.2
+    assert C._concept_is_condition(["cond", "x", "Group"]) == [True, False, True]
+    assert C._concept_is_condition([]) == []
     assert C.data_check_pii_geo(["lat", "x"], [52.1, 4.3, 51.9])["problem"] is True
 
 
@@ -165,7 +166,8 @@ def test_row_scan_types_object_columns_from_all_values() -> None:
     )
     res = C.data_promote_header_row(df)
     assert res["promoted"] == 1
-    assert list(res["df"].columns) == ["Participant", "Score", "V3"]
+    # a blank name is "...3" as readxl names it (metacheck 0.5.2; it was V3)
+    assert list(res["df"].columns) == ["Participant", "Score", "...3"]
     strip = C.data_strip_qualtrics_header(
         pd.DataFrame(
             {

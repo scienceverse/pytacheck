@@ -50,7 +50,7 @@ def test_stat_p_exact(psychsci) -> None:
             "Bad p-value example (p > .1)",
             "Bad p-value example (p = n.s.)",
             "Bad p-value example; p=ns",
-            "Bad p-value example; p ≤ .001",
+            "OK p-value example; p ≤ .001",
             "OK p-value example; p < .001",
             "OK p-value example; p < .0005",
         ]
@@ -58,7 +58,8 @@ def test_stat_p_exact(psychsci) -> None:
     mod_output = module_run(paper, module)
     assert mod_output.traffic_light == "red"
     assert len(mod_output.table) == 12
-    assert int(mod_output.table["imprecise"].sum()) == 10
+    # "p ≤ .001" is as precise as "p < .001" (metacheck M-11)
+    assert int(mod_output.table["imprecise"].sum()) == 9
 
     # zero p-values
     paper = pc.test_paper(
@@ -107,7 +108,7 @@ def test_all_p_values_traffic_lights(demo) -> None:
     assert out.traffic_light == "info"
     assert out.summary_text == "We found 3 p-values"
     assert out.summary_table["p_values"].tolist() == [3]
-    assert out.table["text"].tolist() == ["p = 0.005", "p =0.152", "p > .05"]
+    assert out.table["text"].tolist() == ["p = 0.005", "p = 0.152", "p > .05"]
 
     out = module_run(pc.test_paper("One p = .01 here."), "all_p_values")
     assert out.summary_text == "We found 1 p-value"

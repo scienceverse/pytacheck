@@ -616,11 +616,11 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio"
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
+              "unknown"
             ]
           },
           {
@@ -777,15 +777,15 @@
           {
             "t": "chr",
             "v": [
+              "interval",
               "nominal",
+              "continuous",
+              "interval",
+              "unknown",
               "nominal",
-              "ratio",
-              "nominal",
-              "ratio",
-              "nominal",
-              "",
-              "ratio",
-              "ratio",
+              "unknown",
+              "continuous",
+              "continuous",
               "nominal"
             ]
           },
@@ -981,7 +981,7 @@
             "v": [
               "nominal",
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -1104,9 +1104,9 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio"
+              "unknown",
+              "unknown",
+              "unknown"
             ]
           },
           {
@@ -1228,6 +1228,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

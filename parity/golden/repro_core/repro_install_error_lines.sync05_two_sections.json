@@ -1,0 +1,14 @@
+{
+  "id": "repro_install_error_lines.sync05_two_sections",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "ERROR: compilation failed for package 'xfun' | foo.c:1: error: 'Rf_allocSExp' was not declared"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

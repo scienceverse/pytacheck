@@ -12,6 +12,9 @@ from metacheck.archives.api_keys import api_key_status as api_key_status
 from metacheck.archives.api_keys import api_keys_use as api_keys_use
 from metacheck.archives.api_keys import github_pat as github_pat
 from metacheck.archives.api_keys import openalex_key as openalex_key
+from metacheck.archives.archive_pack import repo_archive_pack as repo_archive_pack
+from metacheck.archives.archive_pack import repo_archive_unpack as repo_archive_unpack
+from metacheck.archives.archive_pack import repo_cache_archive as repo_cache_archive
 from metacheck.archives.aspredicted import aspredicted_info as aspredicted_info
 from metacheck.archives.aspredicted import aspredicted_links as aspredicted_links
 from metacheck.archives.cache import metacheck_cache_info as metacheck_cache_info
@@ -67,6 +70,7 @@ from metacheck.archives.ldbase import ldbase_links as ldbase_links
 from metacheck.archives.local import local_files as local_files
 from metacheck.archives.mendeley import mendeley_info as mendeley_info
 from metacheck.archives.mendeley import mendeley_links as mendeley_links
+from metacheck.archives.metadata_cache import metadata_cache_dir as metadata_cache_dir
 from metacheck.archives.osf import osf_api_check as osf_api_check
 from metacheck.archives.osf import osf_cache_clear as osf_cache_clear
 from metacheck.archives.osf import osf_check_id as osf_check_id
@@ -85,6 +89,7 @@ from metacheck.archives.psycharchives import (
 )
 from metacheck.archives.psycharchives import psycharchives_info as psycharchives_info
 from metacheck.archives.psycharchives import psycharchives_links as psycharchives_links
+from metacheck.archives.registry import registry_links as registry_links
 from metacheck.archives.researchbox import rbox_file_download as rbox_file_download
 from metacheck.archives.researchbox import rbox_files as rbox_files
 from metacheck.archives.researchbox import rbox_info as rbox_info
@@ -98,6 +103,9 @@ from metacheck.archives.reshare import reshare_links as reshare_links
 from metacheck.archives.seq import seq_archive_info as seq_archive_info
 from metacheck.archives.seq import seq_archive_links as seq_archive_links
 from metacheck.archives.seq import seq_archive_size as seq_archive_size
+from metacheck.archives.supplements import figure_files as figure_files
+from metacheck.archives.supplements import supplement_files as supplement_files
+from metacheck.archives.supplements import supplement_links as supplement_links
 from metacheck.archives.zenodo import invenio_links as invenio_links
 from metacheck.archives.zenodo import zenodo_file_download as zenodo_file_download
 from metacheck.archives.zenodo import zenodo_info as zenodo_info
@@ -156,6 +164,7 @@ from metacheck.datacheck.columns import data_col_stats as data_col_stats
 from metacheck.datacheck.columns import data_col_type as data_col_type
 from metacheck.datacheck.columns import match_column_labels as match_column_labels
 from metacheck.datacheck.columns import parse_codebook as parse_codebook
+from metacheck.datacheck.columns import parse_lss as parse_lss
 from metacheck.datacheck.columns import parse_qsf as parse_qsf
 from metacheck.datacheck.files import data_classify_files as data_classify_files
 from metacheck.datacheck.files import data_format as data_format
@@ -183,6 +192,7 @@ from metacheck.db.orcid import check_orcid as check_orcid
 from metacheck.db.orcid import credit_roles as credit_roles
 from metacheck.db.orcid import get_orcid as get_orcid
 from metacheck.db.orcid import orcid_person as orcid_person
+from metacheck.db.peer_review import crossref_peer_reviews as crossref_peer_reviews
 from metacheck.db.pubpeer import pubpeer_comments as pubpeer_comments
 from metacheck.db.regcheck import regcheck_base_url as regcheck_base_url
 from metacheck.db.regcheck import regcheck_compare as regcheck_compare
@@ -198,10 +208,12 @@ from metacheck.db.retractionwatch import rw as rw
 from metacheck.db.retractionwatch import rw_date as rw_date
 from metacheck.db.retractionwatch import rw_update as rw_update
 from metacheck.fair.repo import FAIR_repo as FAIR_repo
+from metacheck.fair.repo_file_metadata import repo_file_metadata as repo_file_metadata
 from metacheck.fileinfo.category import file_category as file_category
 from metacheck.fileinfo.category import filetype as filetype
 from metacheck.fileinfo.naming import check_file_naming as check_file_naming
 from metacheck.fileinfo.types import file_types as file_types
+from metacheck.io.add_xml import add_xml as add_xml
 from metacheck.io.bibr import chew as chew
 from metacheck.io.bibr_convert import convert_bibr as convert_bibr
 from metacheck.io.bibr_convert import format_bib_authors as format_bib_authors
@@ -327,7 +339,6 @@ from metacheck.statout.stata import import_stata_smcl as import_stata_smcl
 from metacheck.statout.stato_map import stato_type_column as stato_type_column
 from metacheck.stats.core import stats as stats
 from metacheck.stats.statcheck import statcheck as statcheck
-from metacheck.text import causal_relations as causal_relations
 from metacheck.text import expand_text as expand_text
 from metacheck.text import extract_eq as extract_eq
 from metacheck.text import extract_p_values as extract_p_values
@@ -337,6 +348,7 @@ from metacheck.text import json_expand as json_expand
 from metacheck.text import search_text as search_text
 from metacheck.text import text_expand as text_expand
 from metacheck.text import text_search as text_search
+from metacheck.text.randomization import randomization_sentences as randomization_sentences
 from metacheck.utils import message as message
 from metacheck.utils import online as online
 from metacheck.utils import path_sanitize as path_sanitize

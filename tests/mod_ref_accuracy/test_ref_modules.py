@@ -61,7 +61,7 @@ def test_ref_consistency_iteration(psychsci: pc.PaperList) -> None:
 
 def test_ref_consistency_green_and_na() -> None:
     cited = ra_xrefs(
-        [0, 1, 3, 4], ["(DeBruine 2025)", "(Eagly and Wood 1999)", "(Lakens 2018)", "(Smith 2021)"]
+        [1, 2, 4, 5], ["(DeBruine 2025)", "(Eagly and Wood 1999)", "(Lakens 2018)", "(Smith 2021)"]
     )
     out = pc.module_run(cited, "ref_consistency")
     assert out.traffic_light == "green"
@@ -98,14 +98,14 @@ def test_ref_consistency_missing_xrefs() -> None:
 def test_ref_consistency_duplicate_bib_match_rows() -> None:
     # U114: ref_table() repeats a reference for each bib_match row; metacheck then
     # counts 7 references (n_bib) and lists reference 3 twice for the demo's 5
-    out = pc.module_run(ra_demo(dup_match=[2, 3]), "ref_consistency")
+    out = pc.module_run(ra_demo(dup_match=[3, 4]), "ref_consistency")
     assert out.summary_table.loc[0, ["n_bib", "n_xrefs", "n_missing", "n_extra"]].tolist() == [
         5,
         1,
         0,
         4,
     ]
-    assert out.table["bib_id"].tolist() == [0, 1, 3, 4]
+    assert out.table["bib_id"].tolist() == [1, 2, 4, 5]
 
 
 def test_ref_consistency_paperlist_fills_zero() -> None:
@@ -208,7 +208,16 @@ def test_ref_accuracy_min_mismatches(demo: pc.Paper) -> None:
 
 
 def test_ref_accuracy_green_lists_references_without_doi() -> None:
-    paper = ra_demo([("bib", 0, "doi", ""), ("bib", 4, "doi", ""), ("bib_match", 3, "title", "")])
+    # the 0.5.2 demo's bib_match has no scores: give bib 4's match the 61.8 it had,
+    # on the 0-1 scale of a bibr 12.x paper
+    paper = ra_demo(
+        [
+            ("bib", 1, "doi", ""),
+            ("bib", 5, "doi", ""),
+            ("bib_match", 4, "title", ""),
+            ("bib_match", 4, "score", 0.618),
+        ]
+    )
     out = pc.module_run(paper, "ref_accuracy")
     assert out.traffic_light == "green"
     assert out.summary_table["no_doi"].tolist() == [3]
@@ -218,7 +227,7 @@ def test_ref_accuracy_green_lists_references_without_doi() -> None:
     (tbl,) = ra_report_tables(out)
     assert tbl["Suggested DOI"].tolist() == ["", "", ""]
 
-    # the CrossRef match of bib 3 scored 61.8: suggested only when suggest_score allows
+    # the CrossRef match of bib 4 scored 61.8: suggested only when suggest_score allows
     out = pc.module_run(paper, "ref_accuracy", suggest_score=60)
     (tbl,) = ra_report_tables(out)
     assert tbl["Suggested DOI"].tolist()[1] == (
@@ -230,17 +239,17 @@ def test_ref_accuracy_green_lists_references_without_doi() -> None:
 def test_ref_accuracy_report_strikes_cited_values() -> None:
     paper = ra_demo(
         [
-            ("bib", 2, "title", "Zzz"),
-            ("bib", 2, "authors", "Nobody, X"),
-            ("bib", 2, "container", "Journal of Nothing"),
-            ("bib", 2, "year", 1990),
-            ("bib_match", 2, "doi", "10.9999/other"),
+            ("bib", 3, "title", "Zzz"),
+            ("bib", 3, "authors", "Nobody, X"),
+            ("bib", 3, "container", "Journal of Nothing"),
+            ("bib", 3, "year", 1990),
+            ("bib_match", 3, "doi", "10.9999/other"),
         ]
     )
     # the five labels of the cell are longer than the report's default cut of a cell
     with local_options({"metacheck.report_max_cell_chars": 2000}):
         out = pc.module_run(paper, "ref_accuracy")
-    row = out.table[out.table["bib_id"] == 2].iloc[0]
+    row = out.table[out.table["bib_id"] == 3].iloc[0]
     for flag in ("title", "author", "container", "year", "doi"):
         assert row[f"{flag}_mismatch"]
     (tbl,) = ra_report_tables(out)
@@ -381,8 +390,9 @@ def test_incompatible_join_keys_error_like_dplyr() -> None:
     from metacheck.module import ModuleError
     from tests.mod_ref_accuracy.edits import ra_setcol
 
-    # a character xref_id cannot be joined with the integer bib_id (dplyr refuses)
-    p = ra_setcol(ra_demo(), "xref", "xref_id", ["2", "0", "0", None, "1"], "string")
+    # a character target_id (the cited bib_id of a 12.x citation) cannot be joined with
+    # the integer bib_id (dplyr refuses)
+    p = ra_setcol(ra_demo(), "xref", "target_id", ["3", "1", "1", None, "2"], "string")
     with pytest.raises(ModuleError, match="Can't join `x\\$bib_id` with `y\\$bib_id`"):
         pc.module_run(p, "ref_consistency")
     # so is a character text_id, even though every joined row has an NA text_id
@@ -390,7 +400,7 @@ def test_incompatible_join_keys_error_like_dplyr() -> None:
     with pytest.raises(ModuleError, match="Can't join `x\\$text_id` with `y\\$text_id`"):
         pc.module_run(p, "ref_consistency")
     # integer and double keys join
-    p = ra_setcol(ra_demo(), "xref", "xref_id", [2.0, 0.0, 0.0, None, 1.0], "float64")
+    p = ra_setcol(ra_demo(), "xref", "target_id", [3.0, 1.0, 1.0, None, 2.0], "float64")
     assert pc.module_run(p, "ref_consistency").traffic_light == "yellow"
 
 

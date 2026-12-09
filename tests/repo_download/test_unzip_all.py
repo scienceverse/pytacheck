@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import struct
 import warnings
 import zlib
@@ -210,14 +209,13 @@ def test_unzip_all_names_the_members_whose_path_leaves_the_folder(tmp_path: Path
     res = _unzip_all(str(REVIEW / "climb.zip"), str(tmp_path))
     assert res is not None
     bad = res[res["path"].isna()]
-    # Windows cannot make a folder named "...." (its name loses the dots), so the members in
-    # one are not written there, as utils::unzip() in R is not either
-    expected = {"its path leads outside the folder"}
-    if os.name == "nt":
-        expected.add("the file could not be written to disk")
-    assert set(bad["reason"]) == expected
-    assert {"../evil.csv", "/abs.csv", "C:/drive.csv", "z/../../up.csv"} <= set(bad["name"])
+    # a folder named "...." is written as "_", which every system can make (#752)
+    assert set(bad["reason"]) == {"its path leads outside the folder"}
+    assert {"../evil.csv", "C:/drive.csv", "z/../../up.csv"} <= set(bad["name"])
+    # a path from the root is written inside the folder, without its "/" (#756)
+    assert "/abs.csv" not in set(bad["name"])
     got = _written(tmp_path)
+    assert "abs.csv" in got
     assert "evil.csv" not in got and "z/up.csv" not in got and "drive.csv" not in got
     assert "ok/data.csv" in got and "x/y.csv" in got
     assert not (tmp_path.parent / "evil.csv").exists()

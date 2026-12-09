@@ -48,6 +48,7 @@ from metacheck.report.report import (
     report_qmd,
     report_repository,
 )
+from metacheck.utils import local_options
 
 
 @pytest.fixture(autouse=True)
@@ -147,6 +148,17 @@ def test_report_table_static() -> None:
     html = report_table(huge, maxrows=10).to_html()
     assert f"Showing the first {STATIC_MAX_ROWS} of {STATIC_MAX_ROWS + 100} rows" in html
     assert html.count("<tr>") == STATIC_MAX_ROWS + 1
+    # the option metacheck.report_max_rows raises the cap when set above it (R-15), and does
+    # not lower it when set below
+    with local_options({"metacheck.report_max_rows": STATIC_MAX_ROWS + 50}):
+        html = report_table(huge, maxrows=10).to_html()
+    assert f"Showing the first {STATIC_MAX_ROWS + 50} of {STATIC_MAX_ROWS + 100} rows" in html
+    with local_options({"metacheck.report_max_rows": STATIC_MAX_ROWS + 200}):
+        html = report_table(huge, maxrows=10).to_html()
+    assert "Showing the first" not in html and html.count("<tr>") == STATIC_MAX_ROWS + 101
+    with local_options({"metacheck.report_max_rows": 10}):
+        html = report_table(huge, maxrows=10).to_html()
+    assert f"Showing the first {STATIC_MAX_ROWS} of" in html
     # table_chunk(static=True) writes the same static table in a raw HTML block
     chunk = table_chunk(scroll_table(table), static=True)
     assert chunk.lstrip().startswith("```{=html}\n") and 'class="dt-static"' in chunk
@@ -363,13 +375,40 @@ def test_report_find_callout_returns_the_body_as_html() -> None:
         '::: {.callout-note title="Output - a.R (ok)" collapse="true"}\n\n'
         "**stdout**\n\n````\nx < y & z\n````\n\n:::\n"
     )
-    found = _report_find_callout(["Some text.", callout], "Output - ")
+    found = _report_find_callout(["Some text.", callout], "Output - a.R (ok)")
     assert found is not None
     title, body = found
     assert title == "Output - a.R (ok)"
     assert body == "<strong>stdout</strong>\n\n<pre>x &lt; y &amp; z</pre>"
-    assert _report_find_callout(["Some text."], "Output - ") is None
-    assert _report_find_callout(["Output - without a callout"], "Output - ") is None
+    assert _report_find_callout(["Some text."], "Output - a.R (ok)") is None
+    assert (
+        _report_find_callout(["Output - a.R (ok) without a callout"], "Output - a.R (ok)") is None
+    )
+
+
+@pytest.mark.parametrize("rtype", ["brief", "simple_brief"])
+def test_report_find_callout_finds_a_title_as_written(rtype: str) -> None:
+    # R-1: the title is searched for as it is written, not as a pattern; the full report
+    # writes it as an attribute, the simple report as a bold line
+    def title(file: str) -> str:
+        return f"Output \u2014 {file} (errored)"
+
+    report_type(rtype)
+    for file in ("analysis.R", "analysis (1).R", "data[1.R", "a+b.R"):
+        chunk = collapse_section("````\nboom < 1\n````", title=title(file))
+        if rtype == "simple_brief":
+            chunk = static_markdown(chunk)
+        found = _report_find_callout(["Some prose.", chunk], title(file))
+        assert found == (title(file), "<pre>boom &lt; 1</pre>")
+    both = "\n".join(
+        static_markdown(c) if rtype == "simple_brief" else c
+        for c in (
+            collapse_section("````\nFIRST\n````", title=title("a.R")),
+            collapse_section("````\nSECOND\n````", title=title("b.R")),
+        )
+    )
+    assert _report_find_callout(both, title("b.R")) == (title("b.R"), "<pre>SECOND</pre>")
+    assert _report_find_callout(both, title("c.R")) is None
 
 
 def test_report_file_findings_by_file_splits_and_dedupes() -> None:

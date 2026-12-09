@@ -1,3 +1,3 @@
 {
-"coi_check_oi.turkish_dotted_i": {"r": "bb7175fe86087b97", "py": "32d7763729f00ea6", "diff": ["report[]", "summary_table.coi_found[]", "summary_text[]", "table", "traffic_light[]"]}
+"coi_check_oi.turkish_dotted_i": {"r": "c4628fef177e8417", "py": "9669a35e51f7843b", "diff": ["report[]", "summary_table.coi_found[]", "summary_table.coi_source[]", "summary_text[]", "table", "traffic_light[]"]}
 }

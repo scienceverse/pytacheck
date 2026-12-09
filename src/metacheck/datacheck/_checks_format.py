@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import os
 import re
+from collections import Counter
+from collections.abc import Sequence
 from typing import Any
 
 import pandas as pd
@@ -360,7 +362,17 @@ def _detect_header_row(rows: Any, max_scan: int = 4) -> dict[str, Any]:
     of character vectors (the first physical rows). Returns ``header_row``
     (the 0-based index of the header in *rows*: 0 means the first row is
     already the header -- R's ``header_row`` minus one), ``stripped`` (the rows
-    above it) and ``improved`` (the body type-consistency gained).
+    above it) and ``improved`` (the body type-consistency gained). When the header
+    is not the first row also ``data_row`` (0-based index of the first row of data,
+    more than one below the header when rows of labels lie between) and ``names``
+    (the column names put together from more than one row, else ``None``).
+
+    Rows above the header are banners, spacers and stale headers, or titles (one
+    filled cell in a table of three or more columns) and empty rows. A header of two
+    rows (group labels over merged cells, names that repeat in each group: "M", "SD",
+    "M", "SD") is read as one, with the group label before each repeated name
+    ("Easy: M"); a row of labels between the header and the data is left out of the
+    data and names a column the header leaves without a name.
     """
     none: dict[str, Any] = {"header_row": 0, "stripped": [], "improved": 0}
     orig = list(rows)
@@ -374,34 +386,143 @@ def _detect_header_row(rows: Any, max_scan: int = 4) -> dict[str, Any]:
     scan_n = min(int(max_scan) + 1, n - 1)
     # body_numeric[h - 1] = consistency of the rows below candidate header h (1-based)
     body_numeric = [_numeric_col_fraction_rows(rows[h:n], ncols) for h in range(1, scan_n + 1)]
+
+    # (rows are numbered from 1 below, as in R)
+    def cells(r: int) -> list[str]:
+        v = [None if s is None else s.strip(WS) for s in rows[r - 1]][:ncols]
+        v += [None] * (ncols - len(v))
+        return ["" if s is None else s for s in v]
+
+    all_cells = [cells(r) for r in range(1, n + 1)]
+    n_filled = [sum(1 for s in c if s != "") for c in all_cells]
+
+    def filled(r: int) -> int:
+        return n_filled[r - 1]
+
+    def text_names(r: int) -> list[str]:
+        v = [s for s in all_cells[r - 1] if s != "" and s.upper() not in _NA_LIKE]
+        v = [s for s, p in zip(v, _is_placeholder_name(v), strict=True) if not p]
+        return [s for s, f in zip(v, _as_num_safe(v), strict=True) if f is None]
+
+    def n_numbers(r: int) -> int:
+        v = [s for s in all_cells[r - 1] if s != ""]
+        return sum(1 for f in _as_num_safe(v) if f is not None and f == f)
+
+    def is_title(r: int) -> bool:
+        return filled(r) == 0 or (ncols >= 3 and filled(r) <= 1)
+
+    def is_group(r: int) -> bool:
+        return filled(r) >= 2 and filled(r) / ncols <= 0.5 and len(text_names(r)) == filled(r)
+
+    def under_groups(r: int) -> bool:
+        above = [a for a in range(r - 1, 0, -1) if filled(a) > 0]
+        return (
+            bool(above)
+            and is_group(above[0])
+            and filled(r) / ncols > 0.5
+            and n_numbers(r) == 0
+            and len(text_names(r)) >= 2
+        )
+
+    # Walk down from the top: strip a leading row only while it is junk (a banner,
+    # spacer or stale header, judged against the most consistent body further down;
+    # or an empty row or a title). A row of names below a row of group labels is the
+    # second row of a two-row header, not a banner.
     strip = 0
     while strip < scan_n - 1:
-        junk = _is_junk_above_header(rows[strip], body_numeric[strip + 1])
-        if junk is None:
-            raise ValueError("missing value where TRUE/FALSE needed")
-        if not junk:
-            break
+        r = strip + 1
+        later = max(body_numeric[strip + 1 : scan_n])
+        if not is_title(r):
+            if under_groups(r):
+                break
+            junk = _is_junk_above_header(rows[r - 1], later)
+            if junk is None:
+                raise ValueError("missing value where TRUE/FALSE needed")
+            if not junk:
+                break
         strip += 1
     if strip < 1:
         return none
-    hdr_vals = [None if s is None else s.strip(WS) for s in rows[strip]]
-    ph = _is_placeholder_name(hdr_vals)
-    hdr_real = [
-        s
-        for s, p in zip(hdr_vals, ph, strict=True)
-        if s is not None and s != "" and s.upper() not in _NA_LIKE and not p
-    ]
-    hdr_text = [s for s, f in zip(hdr_real, _as_num_safe(hdr_real), strict=True) if f is None]
-    if len(hdr_text) < 2:
+
+    # The row to promote needs real variable NAMES; a headerless numeric file has none.
+    hdr = strip + 1
+    if len(text_names(hdr)) < 2:
+        # The names of a two-row header repeat under each group label, so the walk
+        # took the row of names for a banner: the header is then the last row above
+        # the data filled over more than half of the table with names only.
+        full = [
+            r for r in range(1, strip + 1)
+            if filled(r) / ncols > 0.5 and len(text_names(r)) >= 2 and n_numbers(r) == 0
+        ]  # fmt: skip
+        if not full or max(full) < 2:
+            return none
+        hdr = max(full)
+    # Above a table of text nothing but the titles shows where the header is: it may
+    # not hold a number, a row must follow it, and it must name as many columns as
+    # any row below it fills.
+    only_titles = all(is_title(r) for r in range(1, hdr))
+    numbers_below = any(b >= 0.3 for b in body_numeric[hdr - 1 : scan_n])
+    if not numbers_below and (
+        not only_titles
+        or n_numbers(hdr) > 0
+        or hdr >= n
+        or filled(hdr + 1) == 0
+        or filled(hdr) / ncols < 0.5
+        or filled(hdr) < max(n_filled[hdr:n])
+    ):
         return none
+
+    # Only accept if the promotion did not WORSEN typing (>=, not >).
     base_numeric = body_numeric[0]
-    new_numeric = body_numeric[strip]
+    new_numeric = body_numeric[hdr - 1]
     if new_numeric < base_numeric:
         return none
+
+    # Rows of labels between the header and the data (question texts, units): a row
+    # without a number after which more columns hold only numbers.
+    data_row = hdr + 1
+    while (
+        data_row <= scan_n
+        and data_row < n
+        and filled(data_row) > 0
+        and n_numbers(data_row) == 0
+        and body_numeric[data_row - 1] > body_numeric[data_row - 2]
+    ):
+        data_row += 1
+    names_row = list(all_cells[hdr - 1])
+    for r in range(hdr + 1, data_row):
+        names_row = [c if nm == "" and c != "" else nm for nm, c in zip(names_row, all_cells[r - 1], strict=True)]  # fmt: skip
+    above = [a for a in range(hdr - 1, 0, -1) if filled(a) > 0]
+    composed = data_row > hdr + 1
+    # A header of more than two rows: a column without a name takes the nearest
+    # label above it in its own column (a title names no column).
+    for r in (a for a in above if filled(a) >= 2):
+        up = [nm == "" and c != "" for nm, c in zip(names_row, all_cells[r - 1], strict=True)]
+        if any(up):
+            names_row = [c if u else nm for nm, c, u in zip(names_row, all_cells[r - 1], up, strict=True)]  # fmt: skip
+            composed = True
+    # A row of group labels directly above the header: each label stands over the
+    # columns up to the next one, and is put before a name that occurs more than once.
+    if above and is_group(above[0]):
+        group = all_cells[above[0] - 1]
+        spread = list(group)
+        for j in range(1, len(spread)):
+            if spread[j] == "":
+                spread[j] = spread[j - 1]
+        counts = Counter(names_row)
+        twice = [
+            nm != "" and nm != g and s != "" and counts[nm] > 1
+            for nm, g, s in zip(names_row, group, spread, strict=True)
+        ]
+        names_row = [f"{s}: {nm}" if t else nm for nm, s, t in zip(names_row, spread, twice, strict=True)]  # fmt: skip
+        composed = composed or any(twice)
+
     return {
-        "header_row": strip,
-        "stripped": orig[:strip],  # R returns the rows as given
+        "header_row": hdr - 1,
+        "stripped": orig[: hdr - 1],  # R returns the rows as given
         "improved": new_numeric - base_numeric,
+        "data_row": data_row - 1,
+        "names": names_row if composed else None,
     }
 
 
@@ -442,7 +563,9 @@ def data_promote_header_row(df: Any, raw_rows: Any = None, max_scan: int = 4) ->
     are the first rows of the file read without a header (a list of character
     vectors); without them the reader-assigned names and *df*'s first rows are
     the scan window. Returns ``{"df": ..., "promoted": n, "stripped": [...]}``
-    (``promoted`` = number of metadata rows removed above the header).
+    (``promoted`` = number of metadata rows removed above the header); after a
+    promotion also ``below`` (rows of labels left out between the header and the
+    data) and ``composed`` (whether the names were put together from several rows).
     """
     unchanged = {"df": df, "promoted": 0, "stripped": []}
     if df is None or len(df) < 2 or df.shape[1] < 2:
@@ -460,19 +583,30 @@ def data_promote_header_row(df: Any, raw_rows: Any = None, max_scan: int = 4) ->
     if det["header_row"] < 1:
         return unchanged
     hdr = det["header_row"] + 1  # R's 1-based header row
-    new_names_raw = [None if s is None else s.strip(WS) for s in rows[hdr - 1]]
+    # the rows of labels between the header and the data are left out too
+    below = det.get("data_row", hdr) - hdr
+    if hdr + below > len(df):
+        return unchanged
+    names_from = det.get("names") or rows[hdr - 1]
+    new_names_raw = [None if s is None else s.strip(WS) for s in names_from]
     n_strip = len(det["stripped"])
     new_names = [
         s if s is not None and s != "" else f"V{j + 1}" for j, s in enumerate(new_names_raw)
     ]
     new_names = _make_unique(new_names)
-    candidate = _r_rows(df, hdr)
+    candidate = _r_rows(df, hdr + below)
     if len(new_names) == candidate.shape[1]:
         candidate = candidate.copy(deep=False)
         candidate.columns = pd.Index(new_names, dtype=object)
     candidate = candidate.reset_index(drop=True)
     candidate = _retype_numeric_safe(candidate)
-    return {"df": candidate, "promoted": n_strip, "stripped": det["stripped"]}
+    return {
+        "df": candidate,
+        "promoted": n_strip,
+        "stripped": det["stripped"],
+        "below": below,
+        "composed": det.get("names") is not None,
+    }
 
 
 def _retype_numeric_safe(df: pd.DataFrame) -> pd.DataFrame:
@@ -528,6 +662,33 @@ def _file_ext(path: str) -> str:
     return file_ext1(path)
 
 
+_JSON_TEXT_RE = re.compile(rb'^\s*(\[\s*\{|\{\s*")')
+
+
+def _text_holds_json(paths: Sequence[Any]) -> list[bool]:
+    """Which delimited-text files (.txt, .csv, .tsv, .dat) hold JSON, not a table.
+
+    Port of ``.text_holds_json()``: a jsPsych result saved as .txt read as a table was
+    a one-row table of thousands of columns. Only the first 256 bytes are read.
+    """
+    out: list[bool] = []
+    for p in paths:
+        ok = False
+        if p is not None and isinstance(p, str | os.PathLike):
+            ext = _file_ext(os.fspath(p)).lower()
+            if ext in ("txt", "csv", "tsv", "dat") and os.path.exists(p):
+                try:
+                    with open(p, "rb") as fh:
+                        b = fh.read(256)
+                except OSError:
+                    b = b""
+                if b.startswith(b"\xef\xbb\xbf"):
+                    b = b[3:]
+                ok = _JSON_TEXT_RE.match(b.replace(b"\x00", b"")) is not None
+        out.append(ok)
+    return out
+
+
 def _bh_is_trial_level_file(path: Any) -> bool:
     """Is a file a trial-level format (Behaverse / Inquisit / E-Prime / jsPsych)?
 
@@ -553,7 +714,9 @@ def _bh_is_trial_level_file(path: Any) -> bool:
     # 1.5 hours for one table of 12,110 columns with 250-character names; metacheck #477). A first
     # line that is blank has no names, so such a file is not trial-level.
     try:
-        fields = _header_fields(p, "\t" if ext == "iqdat" else ",")
+        # the separator found most often in the header line: a .tsv or a semicolon-separated
+        # .csv was split at commas, into one field
+        fields = _header_fields(p, "\t" if ext == "iqdat" else None)
     except Exception:
         return False
     if not fields:
@@ -588,7 +751,7 @@ def _utf8_bom_connection(raw: bytes, complete: bool) -> bytes:
     return raw
 
 
-def _header_fields(path: str, sep: str) -> list[str]:
+def _header_fields(path: str, sep: str | None) -> list[str]:
     """The fields of a file's first line, as R's ``scan()`` splits it.
 
     The line is read through ``file(path, encoding = "UTF-8-BOM")``
@@ -613,6 +776,10 @@ def _header_fields(path: str, sep: str) -> list[str]:
     line = re.split(r"\r\n|\n|\r", text, maxsplit=1)[0]
     if line == "":
         return []
+    if sep is None:
+        # the most frequent of comma, tab and semicolon (the first on a tie)
+        counts = [line.count(s) for s in (",", "\t", ";")]
+        sep = (",", "\t", ";")[counts.index(max(counts))]
     rows = list(csv.reader([line], delimiter=sep, quotechar='"', doublequote=True))
     return rows[0] if rows else []
 

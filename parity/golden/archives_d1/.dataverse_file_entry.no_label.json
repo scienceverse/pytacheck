@@ -7,10 +7,17 @@
     "t": "list",
     "names": [
       "name",
+      "path",
       "size",
       "url"
     ],
     "v": [
+      {
+        "t": "chr",
+        "v": [
+          "My data.csv"
+        ]
+      },
       {
         "t": "chr",
         "v": [
@@ -31,6 +38,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

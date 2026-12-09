@@ -109,17 +109,17 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
@@ -304,7 +304,7 @@
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
           "For t-tests with a reported d, coherence checks yielded 1 match under assumptions.",
-          "For F-tests with a reported eta-squared effect size, coherence checks yielded 1 match under assumptions.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 match under assumptions.",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"A was bigger than B, t(124) = 1.23, p 0.013, d = 0.34.\", \n\"We also ran an ANOVA, F(1, 13) = 2.34, p = .23, ηp² = 0.15.\"\n), \"Effect Size\" = c(\"d = 0.34\", \"ηp² = 0.15\"), \"Reported Test\" = c(\"t(124) = 1.23\", \n\"F(1, 13) = 2.34\"), \"Test Type\" = c(\"t-test\", \"F-test\"), \"d Coherence\" = c(\"match_under_assumptions\", \nNA), \"d Assumption\" = c(\"independent_unequal_n_range\", NA), \"d Coherence Note\" = c(\"Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).\", \nNA), \"eta Coherence\" = c(NA, \"match_under_assumptions\"), \"eta Assumption\" = c(NA, \n\"partial_eta_squared\"), \"eta Coherence Note\" = c(NA, \"Match under partial eta-squared formula from F and dfs.\"\n)), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
         ]
       },
@@ -371,6 +371,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -115,21 +115,21 @@ DISPLAY = ["1e5", "1E5", " 1.5", "1.5 ", "1,5", "Inf", "-Inf", "NaN", "0x10", "1
            "0.00049", "0.0005000001", "2.0005", "-2.5", "1e15", "1e16", "123456789.1239", "99.9995",
            "+", "-", ".", "..", "1e", "e5", "TRUE", "0.1234567890123456789"]  # fmt: skip
 vec_case(
-    "spv_display_value.more",
-    f'c(vapply(c({", ".join(q(s) for s in DISPLAY)}), metacheck:::.spv_display_value, "", USE.NAMES = FALSE), '
-    "metacheck:::.spv_display_value(1e5), metacheck:::.spv_display_value(0.1 + 0.2), "
-    "metacheck:::.spv_display_value(-0.0004), metacheck:::.spv_display_value(123456.7), "
-    "metacheck:::.spv_display_value(TRUE), metacheck:::.spv_display_value(7L), "
-    "metacheck:::.spv_display_value(Inf), metacheck:::.spv_display_value(1e300))",
-    f"[pc.statout.spv._spv_display_value(v) for v in [{', '.join(q(s) for s in DISPLAY)}]] + "
-    "[pc.statout.spv._spv_display_value(v) for v in [1e5, 0.1 + 0.2, -0.0004, 123456.7, True, 7, "
+    "stat_display_value.more",
+    f'c(vapply(c({", ".join(q(s) for s in DISPLAY)}), metacheck:::.stat_display_value, "", USE.NAMES = FALSE), '
+    "metacheck:::.stat_display_value(1e5), metacheck:::.stat_display_value(0.1 + 0.2), "
+    "metacheck:::.stat_display_value(-0.0004), metacheck:::.stat_display_value(123456.7), "
+    "metacheck:::.stat_display_value(TRUE), metacheck:::.stat_display_value(7L), "
+    "metacheck:::.stat_display_value(Inf), metacheck:::.stat_display_value(1e300))",
+    f"[pc.stats.helpers._stat_display_value(v) for v in [{', '.join(q(s) for s in DISPLAY)}]] + "
+    "[pc.stats.helpers._stat_display_value(v) for v in [1e5, 0.1 + 0.2, -0.0004, 123456.7, True, 7, "
     'float("inf"), 1e300]]',
 )
 vec_case(
-    "spv_html_escape.more",
-    "c(metacheck:::.spv_html_escape(0.1 + 0.2), metacheck:::.spv_html_escape(1e5), "
-    'metacheck:::.spv_html_escape(100000L), metacheck:::.spv_html_escape(TRUE), metacheck:::.spv_html_escape("&amp;"))',
-    "[pc.statout.spv._spv_html_escape(v) for v in [0.1 + 0.2, 1e5, 100000, True, '&amp;']]",
+    "stat_html_escape.more",
+    "c(metacheck:::.stat_html_escape(0.1 + 0.2), metacheck:::.stat_html_escape(1e5), "
+    'metacheck:::.stat_html_escape(100000L), metacheck:::.stat_html_escape(TRUE), metacheck:::.stat_html_escape("&amp;"))',
+    "[pc.stats.helpers._stat_html_escape(v) for v in [0.1 + 0.2, 1e5, 100000, True, '&amp;']]",
 )
 # pivot with a numeric value column and NA dimension labels
 vec_case(
@@ -274,6 +274,12 @@ fn_case(
     "metacheck.statout.stata.import_stata_smcl",
     {"path": {"$file": p}},
 )
+fn_case(
+    "import_stata_smcl.upstream_s9",
+    "import_stata_smcl",
+    "metacheck.statout.stata.import_stata_smcl",
+    {"path": {"$file": f"{FX}/upstream_s9.smcl"}},
+)
 expr_case(
     "export_stata_smcl_html.tricky",
     EXPORT_R.format(fn="export_stata_smcl_html", p=p, post="x"),
@@ -358,6 +364,12 @@ fn_case(
     "import_mplus_output",
     "metacheck.statout.mplus.import_mplus_output",
     {"path": {"$file": p}},
+)
+fn_case(
+    "import_mplus_output.upstream_s10",
+    "import_mplus_output",
+    "metacheck.statout.mplus.import_mplus_output",
+    {"path": {"$file": f"{FX}/upstream_s10.out"}},
 )
 expr_case(
     "export_mplus_html.tricky",

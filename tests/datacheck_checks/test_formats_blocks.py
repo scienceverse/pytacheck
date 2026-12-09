@@ -179,8 +179,9 @@ def test_detect_header_row_strips_a_banner() -> None:
     assert _detect_header_row(ok)["header_row"] == 0
     numeric = [["1", "1", "3"], ["2", "2", "4"], ["3", "5", "6"]]
     assert _detect_header_row(numeric)["header_row"] == 0
+    # an empty row above a row of names is not the header (metacheck 0.5.2: R's header_row 2)
     text = [["", "", ""], ["term", "def", "note"], ["a", "b", "c"]]
-    assert _detect_header_row(text)["header_row"] == 0
+    assert _detect_header_row(text)["header_row"] == 1
 
 
 def test_promote_header_row() -> None:
@@ -209,7 +210,7 @@ def test_promote_header_row() -> None:
 def test_promote_header_row_names_are_unique() -> None:
     df = pd.DataFrame({"...1": ["id", "1", "2"], "...2": ["id", "3", "4"], "...3": ["", "5", "6"]})
     out = data_promote_header_row(df)
-    assert list(out["df"].columns) == ["id", "id.1", "V3"]
+    assert list(out["df"].columns) == ["id", "id.1", "...3"]
 
 
 def test_placeholder_names() -> None:

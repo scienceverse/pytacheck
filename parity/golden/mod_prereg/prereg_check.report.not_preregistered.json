@@ -1,0 +1,14 @@
+{
+  "id": "prereg_check.report.not_preregistered",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "### ℹ️ Preregistration Check {#preregistration-check .info}\n\nNo preregistration links were found.\n\nNo preregistration links were found.\n\nThe article states that the study was not preregistered:\n\n> This study was not preregistered.\n\n::: {.callout-note title=\"How It Works\" collapse=\"true\"}\n\nRetrieve information from preregistrations in a standardised way,\nand make them easier to check.\n\nThe Preregistration Check module identifies preregistrations on the OSF and AsPredicted based on links in the manuscript, retrieves the preregistration text, and organizes the information into a template. The module retrieves text from the OSF with its API, and from AsPredicted with ResearchBox's API when a ResearchBox key is set (see `rbox_token()`), or else from the preregistration's web page. The information in the preregistration is returned. An AsPredicted link that could not be read is named in the report, with the reason.\n\nThe module can’t extract information from non-structured preregistration templates (i.e., where the preregistration is uploaded in a single text field) and it can’t retrieve information in preregistrations that are stored as text documents on the OSF.\n\nWhen the article links an OSF project and not the registration, the registrations made from that project are read, and the report says that the article links the project. When the sentence with the link says the study was registered, and no registration was made from the project, the report says so and the check is yellow: a project can be changed after the fact. An Open-Ended Registration, the OSF's free-text template that is also used to store a fixed copy of files, counts as a preregistration only when the article says, without denying it, that the study was preregistered, or the sentence with the link says it was registered; otherwise it is named in the report and not counted (`open_ended_not_counted`). The OSF is asked once per linked id, and the answers are kept for the session (`osf_cache_clear()`).\n\nThe summary table also says what the article itself states: `not_preregistered` (with the sentence in `not_preregistered_statement`) when it says the study was not preregistered, and `registered_report` when the article type or the title names a Registered Report.\n\nIf you want to extend the package to be able to download information from other preregistration sites, reach out to the Metacheck development team.\n\nThis module was developed by Daniel Lakens and Lisa DeBruine\n\nRead more in the [metacheck manual](https://www.scienceverse.org/metacheck_book/chapters/mod-prereg-check.html).\n\n:::\n"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

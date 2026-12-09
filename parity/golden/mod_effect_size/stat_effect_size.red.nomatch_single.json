@@ -104,15 +104,15 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
@@ -271,7 +271,7 @@
         "t": "chr",
         "v": [
           "All tests had effect sizes, but some effect sizes do not match the reported test statistic.",
-          "For F-tests with a reported eta-squared effect size, coherence checks yielded 1 no match.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 no match.",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = \"F(1, 13) = 2.34, ηp² = 0.35.\", \"Effect Size\" = \"ηp² = 0.35\", \n    \"Reported Test\" = \"F(1, 13) = 2.34\", \"Test Type\" = \"F-test\", \n    \"d Coherence\" = NA_character_, \"d Assumption\" = NA_character_, \n    \"d Coherence Note\" = NA_character_, \"eta Coherence\" = \"no_match\", \n    \"eta Assumption\" = \"partial_eta_squared\", \"eta Coherence Note\" = \"No match under partial eta-squared formula from F and dfs. Tolerance = 0.01. A no-match can occur when fewer than 2 decimal places are reported.\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
         ]
@@ -339,6 +339,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -18,9 +18,8 @@ import pytest
 import respx
 
 from metacheck.archives import dataverse
-from metacheck.archives.dataverse import _zip_members, dataverse_file_download
-from metacheck.archives.dryad import _dryad_zip_members
-from metacheck.archives.figshare import _figshare_zip_members
+from metacheck.archives.dataverse import dataverse_file_download
+from metacheck.archives.download import _archive_zip_members
 from tests.archives_gz.zipserve import MEMBERS, ZipServer, fresh_peek_cache, make_zip
 
 URL = "https://dataverse.harvard.edu/api/access/datafile/42"
@@ -39,7 +38,9 @@ def _serve(server: ZipServer) -> respx.MockRouter:
     return router
 
 
-@pytest.mark.parametrize("members", [_zip_members, _dryad_zip_members, _figshare_zip_members])
+@pytest.mark.parametrize(
+    "members", [_archive_zip_members, _archive_zip_members, _archive_zip_members]
+)
 def test_zip_members_fetch_wanted_members(members: Any, tmp_path: Path) -> None:
     server = ZipServer(DATA)
     with _serve(server):
@@ -56,8 +57,8 @@ def test_zip_members_fetch_wanted_members(members: Any, tmp_path: Path) -> None:
 
 def test_zip_members_types_cap_and_failures(tmp_path: Path) -> None:
     with _serve(ZipServer(DATA)):
-        out = _zip_members(URL, str(tmp_path), ["code", "materials"], None)
-        none = _zip_members(URL, str(tmp_path), "output", None)
+        out = _archive_zip_members(URL, str(tmp_path), ["code", "materials"], None)
+        none = _archive_zip_members(URL, str(tmp_path), "output", None)
     assert out is not None
     assert sorted(out["name"].tolist()) == ["bundle/code/analysis.R", "bundle/stimuli/face.png"]
     for name in out["name"]:
@@ -65,7 +66,7 @@ def test_zip_members_types_cap_and_failures(tmp_path: Path) -> None:
     assert none is not None and len(none) == 0 and list(none.columns) == ["name", "size"]
 
     with fresh_peek_cache(), _serve(ZipServer(DATA, head_length=False)):
-        assert _zip_members(URL, str(tmp_path), "data", 10) is None
+        assert _archive_zip_members(URL, str(tmp_path), "data", 10) is None
 
 
 def _zip_dataset(host: str, doi: str, pb: Any = None) -> pd.DataFrame:

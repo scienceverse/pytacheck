@@ -52,9 +52,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -102,15 +109,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l2_1_r1_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "lower"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -0.760357
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.760357"
                                 ]
                               },
                               {
@@ -130,15 +158,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l2_1_r1_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "upper"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.122614
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.122614"
                                 ]
                               },
                               {
@@ -167,6 +216,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -174,6 +224,12 @@
                 "t": "chr",
                 "v": [
                   "Cohen's d"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Cohen's d (negligible)"
                 ]
               },
               {
@@ -218,15 +274,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l2_2_r1_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.1811285
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.1811285"
                                 ]
                               },
                               {
@@ -246,15 +323,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l2_2_r1_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "lower"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -0.760357
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.760357"
                                 ]
                               },
                               {
@@ -274,15 +372,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l2_2_r1_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "upper"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.122614
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.122614"
                                 ]
                               },
                               {
@@ -311,9 +430,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -360,13 +486,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l3_1_r1_cohen_s"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Cohen's"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -0.12
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.12"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Cohen's"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -383,9 +544,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Cohen's d"
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -434,15 +602,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l3_2_r1_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -0.12
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.12"
                                 ]
                               },
                               {
@@ -462,13 +651,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l3_2_r1_ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -0.73
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.73"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -476,13 +700,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l3_2_r1_ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.51
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.51"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -499,9 +758,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Welch Two Sample t-test"
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -550,15 +816,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l5_1_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.556
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.556"
                                 ]
                               },
                               {
@@ -578,15 +865,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l5_1_r1_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   9.9934
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "9.9934"
                                 ]
                               },
                               {
@@ -606,15 +914,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l5_1_r1_p_value"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p-value"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.1508
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.1508"
                                 ]
                               },
                               {
@@ -643,9 +972,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -686,8 +1022,8 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
-                          "df",
+                          "df_df1",
+                          "df_df2",
                           "mse",
                           "f"
                         ],
@@ -695,21 +1031,10 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  1
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
@@ -717,19 +1042,37 @@
                               {
                                 "t": "chr",
                                 "v": [
-                                  "2, 560"
+                                  "synthetic_r_l6_1_r1_df_df1"
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "number of degrees of freedom"
+                                  "df1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  2
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "http://purl.obolibrary.org/obo/STATO_0000069"
+                                  "2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "numerator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000498"
                                 ]
                               }
                             ]
@@ -737,29 +1080,134 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r1_df_df2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  560
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "560"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "denominator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000527"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r1_mse"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   1.02
                                 ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.02"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
+                                ]
                               }
                             ]
                           },
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r1_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   41.86
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "41.86"
                                 ]
                               },
                               {
@@ -810,8 +1258,8 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
-                          "df",
+                          "df_df1",
+                          "df_df2",
                           "mse",
                           "f"
                         ],
@@ -819,21 +1267,10 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  2
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
@@ -841,19 +1278,37 @@
                               {
                                 "t": "chr",
                                 "v": [
-                                  "1, 280"
+                                  "synthetic_r_l6_1_r2_df_df1"
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "number of degrees of freedom"
+                                  "df1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  1
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "http://purl.obolibrary.org/obo/STATO_0000069"
+                                  "1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "numerator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000498"
                                 ]
                               }
                             ]
@@ -861,29 +1316,134 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r2_df_df2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  280
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "280"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "denominator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000527"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r2_mse"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.98
                                 ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.98"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
+                                ]
                               }
                             ]
                           },
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l6_1_r2_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.12
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.12"
                                 ]
                               },
                               {
@@ -912,9 +1472,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -955,7 +1522,6 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
                           "n1",
                           "n2",
                           "statistic",
@@ -966,57 +1532,134 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  1
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  20
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  20
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l7_1_r1_n1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "n1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  20
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "20"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "n1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l7_1_r1_n2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "n2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  20
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "20"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "n2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l7_1_r1_statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2.31
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2.31"
                                 ]
                               },
                               {
@@ -1036,15 +1679,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l7_1_r1_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   37.8
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "37.8"
                                 ]
                               },
                               {
@@ -1064,15 +1728,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l7_1_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.0265
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.0265"
                                 ]
                               },
                               {
@@ -1101,9 +1786,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1150,13 +1842,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l8_1_r1_hedges"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Hedges'"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.45
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.45"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Hedges'"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1173,9 +1900,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Hedges' g"
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1224,15 +1958,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l8_2_r1_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.45
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.45"
                                 ]
                               },
                               {
@@ -1252,13 +2007,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l8_2_r1_ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.02
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.02"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1266,13 +2056,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l8_2_r1_ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.88
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.88"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1289,9 +2114,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1338,15 +2170,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l9_1_r1_d_rm"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d (rm)"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.33
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.33"
                                 ]
                               },
                               {
@@ -1375,9 +2228,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "d (rm)"
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1426,15 +2286,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l9_2_r1_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.33
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.33"
                                 ]
                               },
                               {
@@ -1454,13 +2335,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l9_2_r1_ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.10"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1468,13 +2384,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l9_2_r1_ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.55
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.55"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1491,9 +2442,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1540,13 +2498,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l10_1_r1_glass"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Glass'"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -0.2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.20"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Glass'"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1563,9 +2556,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Glass' delta"
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1614,15 +2614,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l10_2_r1_d"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "d"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -0.2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.20"
                                 ]
                               },
                               {
@@ -1642,13 +2663,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l10_2_r1_ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -0.61
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-0.61"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_lower"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1656,13 +2712,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l10_2_r1_ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.22
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.22"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ci_upper"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1679,9 +2770,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1728,13 +2826,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l11_1_r1_eta2_partial"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Eta2 (partial)"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.13
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.13"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Eta2 (partial)"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1751,9 +2884,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -1804,13 +2944,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r1_emmean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "emmean"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   4.12
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4.12"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "emmean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1818,15 +2993,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r1_se"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "SE"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.211
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.211"
                                 ]
                               },
                               {
@@ -1846,15 +3042,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r1_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   58
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "58"
                                 ]
                               },
                               {
@@ -1874,15 +3091,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r1_lower_cl"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "lower.CL"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.7
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.70"
                                 ]
                               },
                               {
@@ -1902,15 +3140,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r1_upper_cl"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "upper.CL"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   4.54
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4.54"
                                 ]
                               },
                               {
@@ -1971,13 +3230,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r2_emmean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "emmean"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   3.55
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.55"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "emmean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1985,15 +3279,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r2_se"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "SE"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.211
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.211"
                                 ]
                               },
                               {
@@ -2013,15 +3328,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r2_df"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   58
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "58"
                                 ]
                               },
                               {
@@ -2041,15 +3377,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r2_lower_cl"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "lower.CL"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.13
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.13"
                                 ]
                               },
                               {
@@ -2069,15 +3426,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l12_1_r2_upper_cl"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "upper.CL"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.97
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.97"
                                 ]
                               },
                               {
@@ -2106,9 +3484,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -2157,15 +3542,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l13_1_r1_estimate"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Estimate"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.234
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.234"
                                 ]
                               },
                               {
@@ -2185,15 +3591,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l13_1_r1_std_error"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Std. Error"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.100"
                                 ]
                               },
                               {
@@ -2213,15 +3640,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l13_1_r1_t_value"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t value"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   12.34
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "12.340"
                                 ]
                               },
                               {
@@ -2250,9 +3698,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -2293,7 +3748,6 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
                           "rsq",
                           "sersq",
                           "lcl_ucl"
@@ -2302,29 +3756,36 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  1
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l15_1_r1_rsq"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Rsq"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.1523
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.1523"
                                 ]
                               },
                               {
@@ -2344,11 +3805,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l15_1_r1_sersq"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "SErsq"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.0801   -0.0047"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -2372,13 +3854,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l15_1_r1_lcl_ucl"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "LCL UCL"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.3093
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.3093"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "LCL UCL"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -2395,9 +3912,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -2438,8 +3962,8 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
-                          "df",
+                          "df_df1",
+                          "df_df2",
                           "mse",
                           "f"
                         ],
@@ -2447,21 +3971,10 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
-                            ],
-                            "v": [
-                              {
-                                "t": "dbl",
-                                "v": [
-                                  1
-                                ]
-                              }
-                            ]
-                          },
-                          {
-                            "t": "list",
-                            "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
@@ -2469,19 +3982,37 @@
                               {
                                 "t": "chr",
                                 "v": [
-                                  "2, 560"
+                                  "synthetic_r_l16_1_r1_df_df1"
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "number of degrees of freedom"
+                                  "df1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  2
                                 ]
                               },
                               {
                                 "t": "chr",
                                 "v": [
-                                  "http://purl.obolibrary.org/obo/STATO_0000069"
+                                  "2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "numerator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000498"
                                 ]
                               }
                             ]
@@ -2489,29 +4020,134 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l16_1_r1_df_df2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  560
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "560"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "denominator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000527"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l16_1_r1_mse"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   1.02
                                 ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.02"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "MSE"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
+                                ]
                               }
                             ]
                           },
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l16_1_r1_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   41.86
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "41.86"
                                 ]
                               },
                               {
@@ -2540,9 +4176,16 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
               {
                 "t": "chr",
                 "v": [
@@ -2594,15 +4237,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_coef"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "coef"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -46200
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-4.62e+04"
                                 ]
                               },
                               {
@@ -2622,15 +4286,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_std_err"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "std err"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   4449.507
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4449.507"
                                 ]
                               },
                               {
@@ -2650,15 +4335,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -10.384
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-10.384"
                                 ]
                               },
                               {
@@ -2678,15 +4384,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_p_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "P>|t|"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.000"
                                 ]
                               },
                               {
@@ -2706,13 +4433,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_0_025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -55000
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-5.5e+04"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -2720,13 +4482,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r1_0_975"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -37400
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-3.74e+04"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -2776,15 +4573,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_coef"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "coef"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -188.2184
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-188.2184"
                                 ]
                               },
                               {
@@ -2804,15 +4622,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_std_err"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "std err"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   20.093
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "20.093"
                                 ]
                               },
                               {
@@ -2832,15 +4671,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -9.367
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-9.367"
                                 ]
                               },
                               {
@@ -2860,15 +4720,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_p_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "P>|t|"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.000"
                                 ]
                               },
                               {
@@ -2888,13 +4769,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_0_025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -228.118
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-228.118"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -2902,13 +4818,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "synthetic_r_l17_1_r2_0_975"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -148.318
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-148.318"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -2925,6 +4876,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

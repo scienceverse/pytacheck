@@ -150,21 +150,20 @@ def test_no_statements_report() -> None:
         "related to this article, or the repository is not recognized by our code. If there "
         "is code, please consider sharing it in a repository.",
     ]
-    assert mo.na_replace == {"data_open": False, "code_open": False, "no_data": False}
+    assert mo.na_replace == {"data_open": False, "code_open": False}
     st = mo.summary_table
-    assert st.columns.tolist() == [
+    # metacheck 0.5.2: the sharing kinds, the data availability statement, badges,
+    # licence and contributions follow the flags and statements
+    assert st.columns.tolist()[:6] == [
         "paper_id",
         "data_open",
         "code_open",
         "materials_open",
         "prereg_open",
         "on_request",
-        "no_data",
-        "data_statements",
-        "code_statements",
-        "materials_statements",
-        "prereg_statements",
     ]
+    assert "no_data" not in st.columns  # D83's column is gone (metacheck 0.5.1 reads the statement)
+    assert st["data_statement_kind"].tolist() == ["none"]
     assert st["data_open"].tolist() == [False]
     # a paper without a flagged sentence has FALSE, not NA, in every flag (U106)
     assert st["materials_open"].tolist() == [False]
@@ -188,14 +187,17 @@ def test_on_request_report() -> None:
         "Materials can be shared by request.",
     ]
     mo = run(pc.test_paper(texts))
-    assert mo.traffic_light == "yellow"
-    assert mo.summary_text == "Shared code detected; some sharing is only on request."
+    # metacheck 0.5.1: data that are only on request make the light red
+    assert mo.traffic_light == "red"
+    assert mo.summary_text == "Shared code detected; data is available only on request."
+    assert mo.summary_table["data_on_request"].tolist() == [True]
     # U107: one paragraph quotes every on-request sentence (metacheck: one each)
     assert len(mo.report) == 3
     assert mo.report[0].startswith("We did not detect open sharing of data")
     assert mo.report[1] == (
         "Code was openly shared for this article, based on the following text:\n\n> " + texts[0]
     )
+    assert mo.report[2].startswith("Data available upon request is too often not available")
     assert mo.report[2].endswith("> " + texts[1] + "\n\n> " + texts[2])
 
 
@@ -256,9 +258,9 @@ def test_paperlist_summary_text(psychsci: pc.PaperList, demo: pc.Paper) -> None:
     papers = pc.PaperList([*psychsci, demo])
     mo = run(papers)
     assert mo.traffic_light == "info"
-    # U106: the two papers without a flagged sentence count as "neither" (metacheck: 0)
+    # U106: the papers without a flagged sentence count as "neither" (metacheck: 0)
     assert mo.summary_text == (
-        "1 paper shared both data and code, 1 only data, 0 only code, and 2 neither."
+        "1 paper shared both data and code, 0 only data, 0 only code, and 3 neither."
     )
     assert mo.report == mo.summary_text
     # table rows follow the paper order, then text_id
@@ -288,25 +290,21 @@ def test_empty_paper_list() -> None:
     assert len(mo.summary_table) == 0
 
 
-def test_text_table_without_text_column_errors_like_r() -> None:
-    # text_search() searches the first column and drops `text`: with matching rows
-    # R's tibble refuses the 0-length on_request (R 4.5.3 / metacheck), without
-    # them summarise() fails on `text[data]` as for an empty paper list
+def test_text_table_without_text_column_errors() -> None:
+    # text_search() searches the first column and drops `text`, so the module cannot
+    # quote its sentences and fails (metacheck fails too; its message is not checked here)
     prefix = "Running the module 'open_practices' produced errors: "
     p = pc.test_paper(["hello"])
     t = p.text.assign(note="data are available on the osf")
     p.text = t[["note"] + [c for c in t.columns if c not in ("note", "text")]]
     with pytest.raises(ModuleError) as err:
         run(p)
-    assert str(err.value) == (
-        prefix
-        + "Assigned data `grepl(on_request, table$text)` must be compatible with existing data."
-    )
+    assert str(err.value) == prefix + "open_practices needs a text table with a `text` column."
     p = pc.test_paper(["data are available on the osf"])
     p.text = p.text.drop(columns="text")
     with pytest.raises(ModuleError) as err:
         run(p)
-    assert str(err.value) == prefix + "In argument: `data_statements = list(unique(text[data]))`."
+    assert str(err.value).startswith(prefix)
 
 
 def test_does_not_mutate_paper(demo: pc.Paper) -> None:
@@ -404,12 +402,16 @@ def test_statement_sentences_need_no_data_word() -> None:
         "All data used are publicly available. They can be found at https://osf.io/abc.",
     )
     mo = run(paper)
+    # metacheck 0.5.1 (#750): the statement in `info` is read as a whole and sorted into a
+    # kind; it is not added to the table of sentences
     assert (mo.traffic_light, mo.summary_text) == ("yellow", "Shared data detected.")
-    assert mo.table["text"].tolist() == ["They can be found at https://osf.io/abc."]
-    assert mo.table["text_id"].isna().all()  # the statement is not in the text
-    assert mo.summary_table["data_statements"].tolist() == [
-        ["They can be found at https://osf.io/abc."]
+    assert len(mo.table) == 0
+    st = mo.summary_table
+    assert st["data_statement_kind"].tolist() == ["repository"]
+    assert st["data_statement"].tolist() == [
+        "All data used are publicly available. They can be found at https://osf.io/abc."
     ]
+    assert st["data_open"].tolist() == [True]
 
 
 def test_statement_in_the_text_is_not_added_twice() -> None:
@@ -425,8 +427,11 @@ def test_statement_naming_code_is_not_a_data_statement() -> None:
         ["We ran a study."], "The analysis code can be found at https://github.com/a/b."
     )
     mo = run(paper)
+    # the statement is a data availability statement of no known kind; the code it names
+    # is not in the text, so no code is found (metacheck 0.5.1)
     assert mo.summary_table["data_open"].tolist() == [False]
-    assert mo.summary_table["code_open"].tolist() == [True]
+    assert mo.summary_table["code_open"].tolist() == [False]
+    assert mo.summary_table["data_statement_kind"].tolist() == ["other"]
 
 
 def test_no_data_to_share() -> None:
@@ -436,22 +441,28 @@ def test_no_data_to_share() -> None:
         "analyzed in this study.",
     )
     mo = run(paper)
+    # metacheck 0.5.1: the statement's kind is "no_data" and the report quotes it; the light
+    # and summary are those of a paper that shared neither
     assert mo.traffic_light == "yellow"
-    assert mo.summary_text == "No shared code detected; the paper states it has no data to share."
-    assert mo.summary_table["no_data"].tolist() == [True]
-    assert mo.report[0] == (
-        "The data availability statement says there are no data to share for this article."
+    assert mo.summary_text == "Neither shared data nor code detected."
+    assert mo.summary_table["data_statement_kind"].tolist() == ["no_data"]
+    assert mo.report[-1] == (
+        "The data availability statement says that there are no data to share:\n\n> "
+        "Data sharing is not applicable to this article as no new data were created or "
+        "analyzed in this study."
     )
 
 
-def test_no_data_with_shared_code_is_green() -> None:
+def test_no_data_with_shared_code() -> None:
     paper = _with_statement(
         ["The simulation code is available at https://github.com/a/b."],
         "No data were collected for this study.",
     )
     mo = run(paper)
-    assert mo.traffic_light == "green"
-    assert mo.summary_text == "Shared code detected; the paper states it has no data to share."
+    # metacheck 0.5.1: shared code alone is yellow, also when the paper has no data
+    assert mo.traffic_light == "yellow"
+    assert mo.summary_text == "Shared code detected."
+    assert mo.summary_table["data_statement_kind"].tolist() == ["no_data"]
 
 
 def test_no_data_counts_in_a_paper_list() -> None:
@@ -462,7 +473,8 @@ def test_no_data_counts_in_a_paper_list() -> None:
         ]
     )
     mo = run(papers)
+    # metacheck 0.5.1: the summary does not count the statements; the table has their kinds
     assert mo.summary_text == (
-        "0 papers shared both data and code, 1 only data, 0 only code, and 1 neither; "
-        "1 paper states that there are no data to share."
+        "0 papers shared both data and code, 1 only data, 0 only code, and 1 neither."
     )
+    assert mo.summary_table["data_statement_kind"].tolist() == ["no_data", "none"]

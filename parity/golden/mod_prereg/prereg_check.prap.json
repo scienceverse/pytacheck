@@ -56,7 +56,9 @@
           "sample_size",
           "name",
           "finally",
-          "paper_id"
+          "via_project",
+          "paper_id",
+          "counted"
         ],
         "v": [
           {
@@ -164,7 +166,19 @@
           {
             "t": "chr",
             "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "p_7v28u"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
             ]
           }
         ]
@@ -197,7 +211,12 @@
         "nrow": 1,
         "names": [
           "paper_id",
-          "preregistration"
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report"
         ],
         "v": [
           {
@@ -207,9 +226,39 @@
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           }
         ]
@@ -222,6 +271,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

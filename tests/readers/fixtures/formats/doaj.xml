@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://doaj.org/static/doaj/doajArticles.xsd">
+<record>
+<language>eng</language>
+<publisher>Test Press</publisher>
+<journalTitle>Test Journal</journalTitle>
+<issn>2222-2222</issn>
+<eissn>3333-3333</eissn>
+<publicationDate>2022-05-17</publicationDate>
+<volume>8</volume>
+<issue>2</issue>
+<startPage>45</startPage>
+<endPage>60</endPage>
+<doi>10.1234/doaj.2022.1</doi>
+<title language="eng">A DOAJ record</title>
+<authors>
+<author><name>Ada Byron</name><email>ada@example.org</email><affiliationId>1</affiliationId><orcid_id>https://orcid.org/0000-0002-1825-0097</orcid_id></author>
+<author><name>Ben Berg</name><affiliationId>2</affiliationId></author>
+</authors>
+<affiliationsList>
+<affiliationName affiliationId="1">Test University</affiliationName>
+<affiliationName affiliationId="2">Example Institute</affiliationName>
+</affiliationsList>
+<abstract language="eng">The participants completed the task, t(38) = 2.50, p = .017. The effect was as expected.</abstract>
+<fullTextUrl format="html">https://example.org/article/1</fullTextUrl>
+<keywords language="eng"><keyword>tests</keyword><keyword>records</keyword></keywords>
+</record>
+</records>

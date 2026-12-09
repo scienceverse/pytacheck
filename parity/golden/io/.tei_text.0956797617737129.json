@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 242,
+    "nrow": 227,
     "names": [
       "text",
       "text_id",
@@ -246,22 +246,7 @@
           "All authors approved the final version of the manuscript for submission.",
           "Additional supporting information can be found at http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 Note 1.",
           "We ran another conceptually similar preregistered study.",
-          "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (osf.io/n7sfm).",
-          "Fig 2.",
-          "Results from Study 1 (N = 68): mean learning rate as a function of whether participants received good news versus bad news, separately for the self and friend conditions.",
-          "The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update.",
-          "Error bars represent standard errors of the mean.",
-          "Asterisks indicate significant differences between conditions (p < .05).",
-          "Fig 3.",
-          "Results from (a) Study 2a (N = 170), (b) Study 2b (N = 470), and Study 3 (N = 285): mean learning rate as a function of whether participants received good versus bad news.",
-          "Results are shown separately for the friend, identifiable-stranger, and unidentifiable-stranger conditions (Study 2a); the identifiable-and unidentifiable-stranger conditions (Study 2b); and the liked-and disliked-stranger conditions (Study 3).",
-          "The learning rate is the unstandardized regression coefficient indicating the strength of the relationship between the estimation error and the subsequent update.",
-          "Error bars represent standard errors of the mean.",
-          "Asterisks indicate significant differences between conditions (p < .05).",
-          "Fig 4.",
-          "Results from Study 4 (N = 76): mean donation amount as a function of participants' learning rate bias.",
-          "Error bars represent standard errors of the mean.",
-          "The asterisk indicates that the difference between conditions was significant (p < .05)."
+          "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (osf.io/n7sfm)."
         ]
       },
       {
@@ -493,22 +478,7 @@
           224,
           225,
           226,
-          227,
-          228,
-          229,
-          230,
-          231,
-          232,
-          233,
-          234,
-          235,
-          236,
-          237,
-          238,
-          239,
-          240,
-          241,
-          242
+          227
         ]
       },
       {
@@ -740,22 +710,7 @@
           47,
           48,
           48,
-          48,
-          49,
-          49,
-          49,
-          49,
-          49,
-          50,
-          50,
-          50,
-          50,
-          50,
-          50,
-          51,
-          51,
-          51,
-          51
+          48
         ]
       },
       {
@@ -987,42 +942,12 @@
           18,
           19,
           19,
-          19,
-          20,
-          20,
-          20,
-          20,
-          20,
-          21,
-          21,
-          21,
-          21,
-          21,
-          21,
-          22,
-          22,
-          22,
-          22
+          19
         ]
       },
       {
         "t": "int",
         "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
           null,
           null,
           null,
@@ -1481,22 +1406,7 @@
           "<head>Author Contributions<\/head>",
           "<head>Supplemental Material<\/head>",
           "<head>Supplemental Material<\/head>",
-          "<head>Supplemental Material<\/head>",
-          "<head>Fig 2.<\/head>",
-          "<head>Fig 2.<\/head>",
-          "<head>Fig 2.<\/head>",
-          "<head>Fig 2.<\/head>",
-          "<head>Fig 2.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 3.<\/head>",
-          "<head>Fig 4.<\/head>",
-          "<head>Fig 4.<\/head>",
-          "<head>Fig 4.<\/head>",
-          "<head>Fig 4.<\/head>"
+          "<head>Supplemental Material<\/head>"
         ]
       },
       {
@@ -1728,22 +1638,7 @@
           "contribution",
           "annex",
           "annex",
-          "annex",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure",
-          "figure"
+          "annex"
         ]
       },
       {
@@ -1975,26 +1870,11 @@
           null,
           "Additional supporting information can be found at <ref type=\"url\" target=\"http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129<\/ref> Note 1.",
           null,
-          "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (<ref type=\"url\" target=\"http://www.osf.io/n7sfm\">osf.io/n7sfm<\/ref>).",
-          null,
-          null,
-          null,
-          null,
-          "Asterisks indicate significant differences between conditions (p &lt; .05).",
-          null,
-          null,
-          null,
-          null,
-          null,
-          "Asterisks indicate significant differences between conditions (p &lt; .05).",
-          null,
-          null,
-          null,
-          "The asterisk indicates that the difference between conditions was significant (p &lt; .05)."
+          "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (<ref type=\"url\" target=\"http://www.osf.io/n7sfm\">osf.io/n7sfm<\/ref>)."
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

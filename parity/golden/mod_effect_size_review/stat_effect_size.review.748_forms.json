@@ -1,0 +1,986 @@
+{
+  "id": "stat_effect_size.review.748_forms",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "stat_effect_size"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Effect Sizes in t-tests and F-tests"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 21,
+        "names": [
+          "paper_id",
+          "text_id",
+          "test",
+          "test_text",
+          "es",
+          "section_id",
+          "paragraph_id",
+          "text",
+          "d_reported",
+          "d_reported_text",
+          "t_value",
+          "df",
+          "d_implied_paired_dz",
+          "d_implied_paired_drm_r05",
+          "d_implied_indep_equal_n",
+          "d_implied_indep_unequal_min",
+          "d_implied_indep_unequal_max",
+          "d_implied_paired_gz",
+          "d_implied_indep_equal_n_g",
+          "d_implied_n",
+          "d_coherence",
+          "d_coherence_assumption",
+          "d_coherence_note",
+          "f_reported",
+          "f_reported_text",
+          "df1",
+          "df2",
+          "eta_implied_partial",
+          "omega_implied_partial",
+          "eta_coherence",
+          "eta_coherence_assumption",
+          "eta_coherence_note"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              20
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "t-test",
+              "t-test",
+              "t-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "t-test",
+              "F-test",
+              "F-test",
+              "t-test",
+              "F-test",
+              "F-test",
+              "F-test",
+              "t-test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 37) = 0.63",
+              "F(1, 65) = 4.22",
+              "F(21, 41) = 2.20",
+              "F(1,10) = 200.56",
+              "F(1,10) = 69.510",
+              "F(3,95) = 55.22",
+              "F(3, 40) = 9.83",
+              "t = 3",
+              "t(40) = 2.1",
+              "t(30) = 2.5",
+              "F(1, 95) = 6.8",
+              "F(2, 50) = 3.1",
+              "F(1, 30) = 5.2",
+              "t(28) = 2.2",
+              "F(11, 67) = 9.31",
+              "F(1, 473) = 3193",
+              "t < 1",
+              "F(1, 40) = 4.1",
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1",
+              "t(50) = 2.0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ηp2 = .03",
+              "ηp2 = .06",
+              "partial η2 = 0.53",
+              "ηp2 = .95",
+              "ηp2 = 0.874",
+              "R² = 0.64",
+              "variance explained = 0.42",
+              null,
+              "d = 0.65",
+              null,
+              "R² = .30; ΔR² = .05",
+              "R² = .90",
+              "R² = .15",
+              null,
+              "adjusted R² = 0.54",
+              "R² = .87; variance explained = 0.871",
+              null,
+              null,
+              "adjusted R2 = .08",
+              "variance explained = 0.125",
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 37) = 0.63, ƞp2 = .03, p = .95.",
+              "F(1, 65) = 4.22, p = .04, Ƞp2 = .06.",
+              "F(21, 41) = 2.20, p < 0.05, partial ɳ2 = 0.53.",
+              "F(1,10) = 200.56, p < .001, np2 = .95.",
+              "F(1,10) = 69.510, p < 0.001, n2p = 0.874.",
+              "The model was significant, R² = 0.64, F(3,95) = 55.22, p < .001.",
+              "F (3, 40) = 9.83, p < 0.001), accounting for 42% of the variance.",
+              "The groups differed, t = 3, p = .01.",
+              "In groups of n1 = 20 and n2 = 22, t(40) = 2.1, p = .04, d = 0.65.",
+              "The prediction error differed from zero, t(30) = 2.5, p = .02, R² = .40.",
+              "R² = .30, ΔR² = .05, F(1, 95) = 6.8, p = .01.",
+              "R² = .90, F(2, 50) = 3.1, p = .05.",
+              "F(1, 30) = 5.2, p = .03, R² = .15, and t(28) = 2.2, p = .04.",
+              "F(1, 30) = 5.2, p = .03, R² = .15, and t(28) = 2.2, p = .04.",
+              "sitting, F(11, 67) = 9.31, p < 0.001, adjusted R² = 0.54.",
+              "The model explained 87.1% of the variance, F(1, 473) = 3,193, p < .001, R² = .87.",
+              "There was no difference, t < 1.",
+              "An n2 of 22, F(1, 40) = 4.1, n2 = 22.",
+              "Adjusted, F(2, 50) = 3.1, adj. R2 = .08.",
+              "Explained 12.5% of the total variance, F(2, 50) = 3.1, t(50) = 2.0.",
+              "Explained 12.5% of the total variance, F(2, 50) = 3.1, t(50) = 2.0."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.65",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "d = 0.65",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "2.1",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "40",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.327964899966073",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.463812409514355",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.648074069840786",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.648074069840786",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "1.52159455834989",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.321776882985581",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "0.635846257202281",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "n1 = n2 = 21, N = 42",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "indeterminate",
+              "match_under_assumptions",
+              "indeterminate",
+              null,
+              null,
+              null,
+              "indeterminate",
+              null,
+              null,
+              "indeterminate",
+              null,
+              null,
+              null,
+              "indeterminate"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "none",
+              "independent_equal_n",
+              "none",
+              null,
+              null,
+              null,
+              "none",
+              null,
+              null,
+              "none",
+              null,
+              null,
+              null,
+              "none"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "No parseable t(df)=value found.",
+              "Match under independent-samples equal-n assumption (n1 = n2 = 21, N = 42).",
+              "No parseable d effect size found.",
+              null,
+              null,
+              null,
+              "No parseable d effect size found.",
+              null,
+              null,
+              "No parseable t(df)=value found.",
+              null,
+              null,
+              null,
+              "No parseable d effect size found."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.63",
+              "4.22",
+              "2.2",
+              "200.56",
+              "69.51",
+              "55.22",
+              "9.83",
+              null,
+              null,
+              null,
+              "6.8",
+              "3.1",
+              "5.2",
+              null,
+              "9.31",
+              "3193",
+              null,
+              "4.1",
+              "3.1",
+              "3.1",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 37) = 0.63",
+              "F(1, 65) = 4.22",
+              "F(21, 41) = 2.20",
+              "F(1,10) = 200.56",
+              "F(1,10) = 69.510",
+              "F(3,95) = 55.22",
+              "F(3, 40) = 9.83",
+              null,
+              null,
+              null,
+              "F(1, 95) = 6.8",
+              "F(2, 50) = 3.1",
+              "F(1, 30) = 5.2",
+              null,
+              "F(11, 67) = 9.31",
+              "F(1, 473) = 3193",
+              null,
+              "F(1, 40) = 4.1",
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2",
+              "1",
+              "21",
+              "1",
+              "1",
+              "3",
+              "3",
+              null,
+              null,
+              null,
+              "1",
+              "2",
+              "1",
+              null,
+              "11",
+              "1",
+              null,
+              "1",
+              "2",
+              "2",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "37",
+              "65",
+              "41",
+              "10",
+              "10",
+              "95",
+              "40",
+              null,
+              null,
+              null,
+              "95",
+              "50",
+              "30",
+              null,
+              "67",
+              "473",
+              null,
+              "40",
+              "50",
+              "50",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.032932566649242",
+              "0.0609650390060676",
+              "0.529816513761468",
+              "0.952507598784195",
+              "0.874229656646963",
+              "0.63554055090923",
+              "0.424377608288962",
+              null,
+              null,
+              null,
+              "0.0667976424361493",
+              "0.110320284697509",
+              "0.147727272727273",
+              null,
+              "0.604509769198985",
+              "0.870976541189307",
+              null,
+              "0.0929705215419501",
+              "0.110320284697509",
+              "0.110320284697509",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "-0.0188487009679063",
+              "0.0458558815152378",
+              "0.285714285714286",
+              "0.943278502552467",
+              "0.850950192522668",
+              "0.621646411373538",
+              "0.375797985529862",
+              null,
+              null,
+              null,
+              "0.056420233463035",
+              "0.0734265734265734",
+              "0.116022099447514",
+              null,
+              "0.536412182383663",
+              "0.870466321243523",
+              null,
+              "0.0687361419068736",
+              "0.0734265734265734",
+              "0.0734265734265734",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              "match_under_assumptions",
+              null,
+              null,
+              null,
+              "indeterminate",
+              "no_match",
+              "match_under_assumptions",
+              null,
+              "indeterminate",
+              "match_under_assumptions",
+              null,
+              "indeterminate",
+              "indeterminate",
+              "no_match",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "partial_eta_squared",
+              "partial_eta_squared",
+              "partial_eta_squared",
+              "partial_eta_squared",
+              "partial_eta_squared",
+              "r_squared",
+              "r_squared",
+              null,
+              null,
+              null,
+              "r_squared",
+              "r_squared",
+              "r_squared",
+              null,
+              "none",
+              "r_squared",
+              null,
+              "none",
+              "none",
+              "r_squared",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Match under partial eta-squared formula from F and dfs.",
+              "Match under partial eta-squared formula from F and dfs.",
+              "Match under partial eta-squared formula from F and dfs.",
+              "Match under partial eta-squared formula from F and dfs.",
+              "Match under partial eta-squared formula from F and dfs.",
+              "Match under R-squared of the whole model from F and dfs.",
+              "Match under R-squared of the whole model from F and dfs.",
+              null,
+              null,
+              null,
+              "R-squared reported next to a change in R-squared or an adjusted R-squared; the F-test may test the change, which cannot be checked from F and dfs.",
+              "No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.",
+              "Match under R-squared of the whole model from F and dfs.",
+              null,
+              "Effect size reported but not verifiable from F and degrees of freedom alone.",
+              "Match under R-squared of the whole model from F and dfs.",
+              null,
+              "No parseable eta-squared effect size found.",
+              "Effect size reported but not verifiable from F and degrees of freedom alone.",
+              "No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.",
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We recommend checking the sentences below, and add any missing effect sizes.",
+          "For t-tests with a reported d, coherence checks yielded 1 match under assumptions.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 9 matches under assumptions, 2 no matches, 3 indeterminate cases.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"The groups differed, t = 3, p = .01.\", \"The prediction error differed from zero, t(30) = 2.5, p = .02, R² = .40.\", \n\"F(1, 30) = 5.2, p = .03, R² = .15, and t(28) = 2.2, p = .04.\", \n\"There was no difference, t < 1.\", \"An n2 of 22, F(1, 40) = 4.1, n2 = 22.\", \n\"Explained 12.5% of the total variance, F(2, 50) = 3.1, t(50) = 2.0.\"\n)), names = \"\", row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n",
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"F(2, 37) = 0.63, ƞp2 = .03, p = .95.\", \n\"F(1, 65) = 4.22, p = .04, Ƞp2 = .06.\", \"F(21, 41) = 2.20, p < 0.05, partial ɳ2 = 0.53.\", \n\"F(1,10) = 200.56, p < .001, np2 = .95.\", \"F(1,10) = 69.510, p < 0.001, n2p = 0.874.\", \n\"The model was significant, R² = 0.64, F(3,95) = 55.22, p < .001.\", \n\"F (3, 40) = 9.83, p < 0.001), accounting for 42% of the variance.\", \n\"The groups differed, t = 3, p = .01.\", \"In groups of n1 = 20 and n2 = 22, t(40) = 2.1, p = .04, d = 0.65.\", \n\"The prediction error differed from zero, t(30) = 2.5, p = .02, R² = .40.\", \n\"R² = .30, ΔR² = .05, F(1, 95) = 6.8, p = .01.\", \"R² = .90, F(2, 50) = 3.1, p = .05.\", \n\"F(1, 30) = 5.2, p = .03, R² = .15, and t(28) = 2.2, p = .04.\", \n\"F(1, 30) = 5.2, p = .03, R² = .15, and t(28) = 2.2, p = .04.\", \n\"sitting, F(11, 67) = 9.31, p < 0.001, adjusted R² = 0.54.\", \n\"The model explained 87.1% of the variance, F(1, 473) = 3,193, p < .001, R² = .87.\", \n\"There was no difference, t < 1.\", \"An n2 of 22, F(1, 40) = 4.1, n2 = 22.\", \n\"Adjusted, F(2, 50) = 3.1, adj. R2 = .08.\", \"Explained 12.5% of the total variance, F(2, 50) = 3.1, t(50) = 2.0.\", \n\"Explained 12.5% of the total variance, F(2, 50) = 3.1, t(50) = 2.0.\"\n), \"Effect Size\" = c(\"ηp2 = .03\", \"ηp2 = .06\", \"partial η2 = 0.53\", \n\"ηp2 = .95\", \"ηp2 = 0.874\", \"R² = 0.64\", \"variance explained = 0.42\", \nNA, \"d = 0.65\", NA, \"R² = .30; ΔR² = .05\", \"R² = .90\", \"R² = .15\", \nNA, \"adjusted R² = 0.54\", \"R² = .87; variance explained = 0.871\", \nNA, NA, \"adjusted R2 = .08\", \"variance explained = 0.125\", NA\n), \"Reported Test\" = c(\"F(2, 37) = 0.63\", \"F(1, 65) = 4.22\", \n\"F(21, 41) = 2.20\", \"F(1,10) = 200.56\", \"F(1,10) = 69.510\", \"F(3,95) = 55.22\", \n\"F(3, 40) = 9.83\", \"t = 3\", \"t(40) = 2.1\", \"t(30) = 2.5\", \"F(1, 95) = 6.8\", \n\"F(2, 50) = 3.1\", \"F(1, 30) = 5.2\", \"t(28) = 2.2\", \"F(11, 67) = 9.31\", \n\"F(1, 473) = 3193\", \"t < 1\", \"F(1, 40) = 4.1\", \"F(2, 50) = 3.1\", \n\"F(2, 50) = 3.1\", \"t(50) = 2.0\"), \"Test Type\" = c(\"F-test\", \"F-test\", \n\"F-test\", \"F-test\", \"F-test\", \"F-test\", \"F-test\", \"t-test\", \"t-test\", \n\"t-test\", \"F-test\", \"F-test\", \"F-test\", \"t-test\", \"F-test\", \"F-test\", \n\"t-test\", \"F-test\", \"F-test\", \"F-test\", \"t-test\"), \"d Coherence\" = c(NA, \nNA, NA, NA, NA, NA, NA, \"indeterminate\", \"match_under_assumptions\", \n\"indeterminate\", NA, NA, NA, \"indeterminate\", NA, NA, \"indeterminate\", \nNA, NA, NA, \"indeterminate\"), \"d Assumption\" = c(NA, NA, NA, \nNA, NA, NA, NA, \"none\", \"independent_equal_n\", \"none\", NA, NA, \nNA, \"none\", NA, NA, \"none\", NA, NA, NA, \"none\"), \"d Coherence Note\" = c(NA, \nNA, NA, NA, NA, NA, NA, \"No parseable t(df)=value found.\", \"Match under independent-samples equal-n assumption (n1 = n2 = 21, N = 42).\", \n\"No parseable d effect size found.\", NA, NA, NA, \"No parseable d effect size found.\", \nNA, NA, \"No parseable t(df)=value found.\", NA, NA, NA, \"No parseable d effect size found.\"\n), \"eta Coherence\" = c(\"match_under_assumptions\", \"match_under_assumptions\", \n\"match_under_assumptions\", \"match_under_assumptions\", \"match_under_assumptions\", \n\"match_under_assumptions\", \"match_under_assumptions\", NA, NA, \nNA, \"indeterminate\", \"no_match\", \"match_under_assumptions\", NA, \n\"indeterminate\", \"match_under_assumptions\", NA, \"indeterminate\", \n\"indeterminate\", \"no_match\", NA), \"eta Assumption\" = c(\"partial_eta_squared\", \n\"partial_eta_squared\", \"partial_eta_squared\", \"partial_eta_squared\", \n\"partial_eta_squared\", \"r_squared\", \"r_squared\", NA, NA, NA, \n\"r_squared\", \"r_squared\", \"r_squared\", NA, \"none\", \"r_squared\", \nNA, \"none\", \"none\", \"r_squared\", NA), \"eta Coherence Note\" = c(\"Match under partial eta-squared formula from F and dfs.\", \n\"Match under partial eta-squared formula from F and dfs.\", \"Match under partial eta-squared formula from F and dfs.\", \n\"Match under partial eta-squared formula from F and dfs.\", \"Match under partial eta-squared formula from F and dfs.\", \n\"Match under R-squared of the whole model from F and dfs.\", \"Match under R-squared of the whole model from F and dfs.\", \nNA, NA, NA, \"R-squared reported next to a change in R-squared or an adjusted R-squared; the F-test may test the change, which cannot be checked from F and dfs.\", \n\"No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.\", \n\"Match under R-squared of the whole model from F and dfs.\", NA, \n\"Effect size reported but not verifiable from F and degrees of freedom alone.\", \n\"Match under R-squared of the whole model from F and dfs.\", NA, \n\"No parseable eta-squared effect size found.\", \"Effect size reported but not verifiable from F and degrees of freedom alone.\", \n\"No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.\", \nNA)), row.names = c(NA, -21L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "red"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 6 t-tests and/or F-tests where effect sizes are not reported. Check these tests in the table below, and consider adding effect sizes."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "ttests_with_es",
+          "ttests_without_es",
+          "Ftests_with_es",
+          "Ftests_without_es"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              14
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

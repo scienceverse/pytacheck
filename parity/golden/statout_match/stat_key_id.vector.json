@@ -1,0 +1,24 @@
+{
+  "id": "stat_key_id.vector",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "STATO:0000176",
+      "mcSTAT:sumOfSquares",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "STATO:0000700",
+      null,
+      null,
+      null
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

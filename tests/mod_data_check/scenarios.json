@@ -166,6 +166,19 @@
       }
     ]
   },
+  "relations": {
+    "repos": [
+      {
+        "dir": "relations",
+        "repo_url": "https://osf.io/relat",
+        "files": [
+          "README.md",
+          "data/trials.csv",
+          "data/wide.csv"
+        ]
+      }
+    ]
+  },
   "careless_clean": {
     "repos": [
       {

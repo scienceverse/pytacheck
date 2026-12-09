@@ -9,6 +9,8 @@
       "paper_id",
       "info",
       "author",
+      "affiliation",
+      "funding",
       "text",
       "section",
       "url",
@@ -16,7 +18,19 @@
       "xref",
       "figure",
       "table",
-      "eq"
+      "footnote",
+      "eq",
+      "subject",
+      "related",
+      "contributor",
+      "supplement",
+      "review",
+      "review_text",
+      "info_match",
+      "affiliation_match",
+      "funding_match",
+      "bib_match",
+      "extraction"
     ],
     "v": [
       {
@@ -30,17 +44,55 @@
         "nrow": 1,
         "names": [
           "title",
+          "abstract",
           "keywords",
           "doi",
-          "file_hash",
-          "input_format",
-          "file_name",
-          "bibr_version",
+          "title_formatted",
+          "abstract_formatted",
+          "pmid",
+          "pmcid",
+          "arxiv",
+          "language",
           "paper_type",
-          "paper_type_confidence",
           "oecd_l1",
           "oecd_l2",
-          "oecd_confidence"
+          "journal",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "issn",
+          "publisher",
+          "published",
+          "published_date",
+          "license",
+          "license_url",
+          "license_spdx",
+          "funding_statement",
+          "coi_statement",
+          "ethics_statement",
+          "data_availability",
+          "article_type",
+          "received_date",
+          "revised_date",
+          "accepted_date",
+          "copyright_statement",
+          "copyright_holder",
+          "copyright_year",
+          "significance_statement",
+          "ai_statement",
+          "open_practices_statement",
+          "word_count",
+          "figure_count",
+          "table_count",
+          "ref_count",
+          "page_count",
+          "file_name",
+          "sha256",
+          "input_format",
+          "schema_version",
+          "file_hash",
+          "bibr_version"
         ],
         "v": [
           {
@@ -50,54 +102,31 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "An abstract sentence. Another one."
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
               {
-                "t": "null"
+                "t": "chr",
+                "v": []
               }
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "52b06485a28ac9ad"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "grobid 0.8.1"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "<repo>/tests/io/fixtures/tables_empty_first.tei.xml"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "10.5"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "unknown"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0
+              null
             ]
           },
           {
@@ -113,7 +142,259 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "tables_empty_first.tei.xml"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "8fb0f91b2d44d152b83fd1b7fab26c68d3ab3e19cf6c53adac1e553aad133930"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "tei"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "12.0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "8fb0f91b2d44d152"
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null
             ]
@@ -123,8 +404,146 @@
       {
         "t": "df",
         "nrow": 0,
-        "names": [],
-        "v": []
+        "names": [
+          "author_id",
+          "given",
+          "family",
+          "suffix",
+          "literal",
+          "email",
+          "corresponding",
+          "orcid",
+          "role",
+          "credit_roles"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "affiliation_id",
+          "text",
+          "institution",
+          "department",
+          "city",
+          "country",
+          "author_ids",
+          "ror"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "funder",
+          "award_ids",
+          "funder_doi",
+          "recipients"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
       },
       {
         "t": "df",
@@ -144,9 +563,9 @@
               "An abstract sentence.",
               "Another one.",
               "See Table 1 and Table 2.",
-              "First table.",
-              "Second table.",
-              "Ref one. 2020."
+              "Ref one. 2020.",
+              "Table 1: First table.",
+              "Table 2: Second table."
             ]
           },
           {
@@ -174,12 +593,12 @@
           {
             "t": "int",
             "v": [
-              0,
-              0,
+              1,
               1,
               2,
               3,
-              4
+              null,
+              null
             ]
           },
           {
@@ -198,7 +617,7 @@
             "v": [
               null,
               null,
-              "See Table <ref type=\"table\" target=\"#tab_0\">1<\/ref> and Table <ref type=\"table\" target=\"#tab_1\">2<\/ref>.",
+              null,
               null,
               null,
               null
@@ -208,23 +627,21 @@
       },
       {
         "t": "df",
-        "nrow": 5,
+        "nrow": 3,
         "names": [
           "section_id",
           "header",
+          "level",
           "parent_section_id",
-          "section_type",
-          "classification_score"
+          "section_type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              0,
               1,
               2,
-              3,
-              4
+              3
             ]
           },
           {
@@ -232,16 +649,20 @@
             "v": [
               "Abstract",
               "Results",
-              "Table 1 :",
-              "Table 2 :",
               "References"
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
-              null,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null,
               null
@@ -252,19 +673,7 @@
             "v": [
               "abstract",
               "results",
-              "table",
-              "table",
               "references"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           }
         ]
@@ -273,17 +682,37 @@
         "t": "df",
         "nrow": 0,
         "names": [
+          "url_id",
           "href",
           "link_text",
-          "text_id"
+          "text_id",
+          "start",
+          "end",
+          "table_id"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": []
+          },
           {
             "t": "chr",
             "v": []
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
             "v": []
           },
           {
@@ -296,6 +725,8 @@
         "t": "df",
         "nrow": 1,
         "names": [
+          "bib_id",
+          "text_id",
           "bib_type",
           "doi",
           "title",
@@ -303,48 +734,72 @@
           "editors",
           "publisher",
           "year",
+          "year_suffix",
+          "date",
+          "published_date",
+          "container",
           "volume",
           "issue",
-          "container",
-          "bib_id",
-          "year_suffix",
-          "text_id"
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "is_in_press",
+          "arxiv",
+          "pmid",
+          "series",
+          "access_date",
+          "note",
+          "relation"
         ],
         "v": [
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "article"
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              "journal_article"
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -356,13 +811,19 @@
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020"
             ]
           },
           {
@@ -372,21 +833,87 @@
             ]
           },
           {
-            "t": "int",
+            "t": "chr",
             "v": [
-              0
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              ""
+              null
             ]
           },
           {
-            "t": "int",
+            "t": "chr",
             "v": [
-              6
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -396,16 +923,26 @@
         "nrow": 2,
         "names": [
           "xref_id",
+          "target_id",
           "xref_type",
           "contents",
-          "text_id"
+          "text_id",
+          "start",
+          "end"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              0,
-              1
+              1,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2
             ]
           },
           {
@@ -428,6 +965,20 @@
               3,
               3
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              10,
+              22
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              11,
+              23
+            ]
           }
         ]
       },
@@ -436,11 +987,24 @@
         "nrow": 0,
         "names": [
           "figure_id",
+          "label",
           "section_id",
+          "text_id",
           "image",
-          "page_number"
+          "caption",
+          "page_number",
+          "alt_text",
+          "image_file"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
           {
             "t": "int",
             "v": []
@@ -454,7 +1018,19 @@
             "v": []
           },
           {
+            "t": "chr",
+            "v": []
+          },
+          {
             "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           }
         ]
@@ -464,10 +1040,14 @@
         "nrow": 2,
         "names": [
           "table_id",
+          "label",
           "section_id",
+          "text_id",
           "html",
           "contents",
-          "page_number"
+          "caption",
+          "page_number",
+          "header_rows"
         ],
         "v": [
           {
@@ -478,17 +1058,31 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
             "t": "int",
             "v": [
-              2,
-              3
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5,
+              6
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<table/>",
-              "<table>\n  <row>\n    <cell>Group<\/cell>\n    <cell>SD<\/cell>\n  <\/row>\n  <row>\n    <cell>a<\/cell>\n    <cell>1.5<\/cell>\n  <\/row>\n<\/table>"
+              null,
+              null
             ]
           },
           {
@@ -496,7 +1090,9 @@
             "names": null,
             "v": [
               {
-                "t": "null"
+                "t": "list",
+                "names": null,
+                "v": []
               },
               {
                 "t": "list",
@@ -521,6 +1117,20 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "Table 1: First table.",
+              "Table 2: Second table."
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
             "t": "int",
             "v": [
               null,
@@ -533,8 +1143,35 @@
         "t": "df",
         "nrow": 0,
         "names": [
+          "footnote_id",
+          "label",
+          "text_id"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "eq_id",
           "text_id",
+          "start",
+          "end",
           "grp_id",
+          "verbatim",
           "lhs",
           "df",
           "comp",
@@ -550,6 +1187,22 @@
             "v": []
           },
           {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
             "t": "chr",
             "v": []
           },
@@ -566,9 +1219,714 @@
             "v": []
           }
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "subject_id",
+          "scheme",
+          "term",
+          "code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "related_id",
+          "relation",
+          "doi",
+          "url",
+          "title"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "contributor_id",
+          "given",
+          "family",
+          "literal",
+          "orcid",
+          "role",
+          "affiliation"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "supplement_id",
+          "label",
+          "text_id",
+          "caption",
+          "doi",
+          "url",
+          "file_name",
+          "media_type"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_id",
+          "review_type",
+          "title",
+          "round",
+          "date",
+          "doi",
+          "url",
+          "contributor_ids"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_text_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "service",
+          "service_id",
+          "score",
+          "bib_type",
+          "doi",
+          "title",
+          "author",
+          "editor",
+          "publisher",
+          "year",
+          "published_date",
+          "container",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "affiliation_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code",
+          "funder_doi"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "bib_id",
+          "service",
+          "service_id",
+          "score",
+          "bib_type",
+          "doi",
+          "title",
+          "author",
+          "editor",
+          "publisher",
+          "year",
+          "published_date",
+          "container",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "producer",
+          "converter",
+          "completed_at",
+          "ocr",
+          "llm",
+          "warnings"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "grobid"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.8.1"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "metacheck"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.5.2.26"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<now>"
+            ]
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_SOURCE_IS_TEI"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "The PDF Grobid read was not found next to the TEI file, so source is the TEI file."
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_FLOAT_SECTION_UNKNOWN"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Grobid lists figures and tables after the body, so the section each is printed in is unknown: their section_id is null."
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

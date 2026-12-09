@@ -446,6 +446,102 @@ def main() -> None:
             # parity/divergences/archives.yaml
         )
     )
+    # names not every system allows are written under other names and listed under their own
+    # (#752); a zip member from the root is unpacked inside the folder, installed software is
+    # not unpacked (#756)
+    cases.append(
+        call(
+            "expand.names.zip", "rv_expand", "expand", {"fn": ZIP_FN, "fixture": "review/names.zip"}
+        )
+    )
+    cases.append(
+        call(
+            "expand.names.tar.gz",
+            "rv_expand",
+            "expand",
+            {"fn": TAR_FN, "fixture": "review/names.tar.gz"},
+        )
+    )
+    cases.append(
+        {
+            "id": "archive_disk_path.examples",
+            "r": ".archive_disk_path",
+            "py": "metacheck.archives.zip_peek._archive_disk_path",
+            "args": {
+                "rel": {
+                    "$chr": [
+                        "a/V|V.R",
+                        "a/V_V.R",
+                        "a/v?v.R",
+                        "b/ /x.R",
+                        "t. /x",
+                        "ok/d.csv",
+                        "sub\\win.csv",
+                        "Data/nul.csv",
+                        "x/..../y.csv",
+                        "c:/x.tar.gz",
+                        "c_/x.tar.gz",
+                        None,
+                    ]
+                }
+            },
+        }
+    )
+    cases.append(
+        {
+            "id": "zip_member_path.examples",
+            "r": ".zip_member_path",
+            "py": "metacheck.archives.zip_peek._zip_member_path",
+            "args": {"name": ["/a/b.csv", "\\x.csv", "c.csv", "//d/e.csv", "f/\\g.R"]},
+        }
+    )
+    cases.append(
+        {
+            "id": "url_encoded.examples",
+            "r": ".url_encoded",
+            "py": "metacheck.archives.zip_peek._url_encoded",
+            "args": {
+                "url": [
+                    "https://x.org/files/my data/100%25 done.csv",
+                    "https://osf.io/download/abc12/",
+                    "https://x.org/my data.csv",
+                    "https://x.org/a%20b.csv",
+                    "https://x.org/50% done.csv",
+                    "https://zenodo.org/api/records/1/files/täst (1).csv/content",
+                    "https://api.osf.io/v2/nodes/abcde/files/?page[size]=100&filter[name]=a#f",
+                    'https://x.org/a"b<c>d{e}|f^g`h.csv',
+                    "http://[::1]/a b",
+                    "C:/local dir/my file.zip",
+                    "HTTPS://x.org/a b",
+                ]
+            },
+        }
+    )
+    cases.append(
+        {
+            "id": "archive_keep.installed_software",
+            "r": ".archive_keep",
+            "py": "metacheck.archives.zip_peek._archive_keep",
+            "args": {
+                "name": [
+                    "exp/node_modules/lodash/index.js",
+                    "exp/node_modules/lodash/package.json",
+                    "exp/node_modules/lodash/README.md",
+                    "exp/site-packages/pkg/data.csv",
+                    "exp/vendor/lib.js",
+                    "exp/external/survey.csv",
+                    "exp/src/experiment.js",
+                    "exp/src/stimuli.json",
+                    "data/raw.csv",
+                    "exp/node_modules/inner.zip",
+                    "renv/library/R-4.4/x/DESCRIPTION",
+                    "py/__pycache__/m.cpython-312.pyc",
+                    "jspsych-6.3.1/jspsych.js",
+                ],
+                "skip_types": "materials",
+            },
+        }
+    )
 
     # -- download_repo_files() over the range server -----------------------------
     arc_p = f"{SRV}/paths.zip"

@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 3,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -53,11 +54,27 @@
         ],
         "v": [
           {
+            "t": "chr",
+            "v": [
+              "This retrospective cohort study used electronic health records.",
+              "We retrospectively reviewed the records of 412 patients treated at the university hospital.",
+              "Consent was waived because the data were anonymised."
+            ]
+          },
+          {
             "t": "int",
             "v": [
               1,
               2,
               3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1
             ]
           },
           {
@@ -69,19 +86,11 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "This retrospective cohort study used electronic health records.",
-              "We retrospectively reviewed the records of 412 patients treated at the university hospital.",
-              "Consent was waived because the data were anonymised."
+              null,
+              null,
+              null
             ]
           },
           {
@@ -170,7 +179,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -228,6 +238,12 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -247,6 +263,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

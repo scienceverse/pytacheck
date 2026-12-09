@@ -43,7 +43,8 @@ def test_ref_miscitation_custom_db(demo: pc.Paper) -> None:
     )
     out = module_run(demo, "ref_miscitation", db=db)
     assert out.table["doi"].iloc[0] == test_doi
-    assert out.summary_table[f"miscite_{test_doi}"].tolist() == [1]
+    # the bib_id of the miscited reference (2 since the demo is bibr 12.x)
+    assert out.summary_table[f"miscite_{test_doi}"].tolist() == [2]
     assert out.traffic_light == "yellow"
 
 
@@ -162,7 +163,7 @@ def test_ref_replication_no_references() -> None:
     out = module_run(demo_no_refs(), "ref_replication")
     assert out.traffic_light == "na"
     assert out.table is None
-    assert out.report == "We found no references with DOIs"
+    assert out.report == "We found no references with DOIs, so none could be checked against FLoRA."
 
 
 def test_ref_replication_no_dois() -> None:
@@ -182,8 +183,9 @@ def test_ref_replication_demo(demo: pc.Paper) -> None:
     assert out.table["replication_outcome"].tolist() == ["failed"]
     assert out.table["replication_type"].tolist() == ["replication"]
     tbl = report_tbl(out)
-    assert tbl["table"].columns.tolist() == ["Reference", "Replication", "Outcome", "Type"]
-    assert tbl["colwidths"] == [0.3, 0.4, 0.15, 0.15]
+    # metacheck 0.5.2: the type is in the Replication column's label, not a column of its own
+    assert tbl["table"].columns.tolist() == ["Reference", "Replication", "Outcome"]
+    assert tbl["colwidths"] == [0.35, 0.45, 0.2]
     assert (
         tbl["table"]["Replication"]
         .iloc[0]
@@ -233,8 +235,8 @@ def test_ref_replication_already_cited() -> None:
     assert out.traffic_light == "na"
     assert len(out.table) == 0
     assert out.report == (
-        "We checked 2 references with DOIs. "
-        "No citations to articles in the FLoRA database were found."
+        "We checked 2 references with DOIs. We found no replications or reproductions "
+        "in the FLoRA database to add for the originals you cited."
     )
     # U116: only the paper's own references count (metacheck compares with every
     # paper of a list, so "rep" citing the replication hid it from "orig")
@@ -357,6 +359,10 @@ def test_test_paper(name: str) -> None:
     assert out.traffic_light == "na"
     if name == "ref_miscitation":
         assert out.summary_text == "We detected no miscited papers"
+    elif name == "ref_replication":
+        assert out.summary_text == (
+            "We found no references with DOIs, so none could be checked against FLoRA."
+        )
     else:
         assert out.summary_text == "We found no references with DOIs"
 
@@ -490,12 +496,15 @@ def test_ref_miscitation_many_citations_is_fast_and_exact() -> None:
 
 
 @pytest.mark.parametrize("name", ["ref_retraction", "ref_replication"])
-def test_bib_without_text_id_errors_like_r(name: str, upstream_dir) -> None:
-    # R's ref_table() cannot join a bib without text_id to the text table
-    paper = pc.read(upstream_dir / "inst" / "demos" / "golden_bibr_10_2.json")
-    assert "text_id" not in paper["bib"].columns
-    with pytest.raises(pc.ModuleError, match="Join columns in `x` must be present"):
-        module_run(paper, name)
+def test_bibr10_paper_without_bib_text_id_runs(name: str, upstream_dir) -> None:
+    # metacheck 0.5.2 removed inst/demos/golden_bibr_10_2.json; ref_table() now joins a
+    # bib without text_id (R stopped with "Join columns in `x` must be present")
+    path = (
+        upstream_dir / "tests" / "testthat" / "fixtures" / "formats" / "bibr10_to_err_is_human.json"
+    )
+    paper = pc.read(path)
+    out = module_run(paper, name)
+    assert out.traffic_light in {"na", "info", "green", "yellow", "red"}
 
 
 # -- DOIs match whatever their case (U157) ------------------------------------------
@@ -571,6 +580,10 @@ def test_ref_consistency_counts_bib_xrefs_of_older_bibr_exports() -> None:
     # metacheck only read "bibr", so all references of a bibr export were never cited
     for xref_type in ("bib", "bibr"):
         paper = ref_paper(["10.1/a", "10.1/b", "10.1/c"], cites=[0, 1])
+        # an older export: no schema 12.x, and the xref_id is the cited bib_id
+        paper.info = paper.info.drop(columns="schema_version")
+        paper.xref["xref_id"] = paper.xref["target_id"]
+        paper.xref = paper.xref.drop(columns="target_id")
         paper.xref["xref_type"] = pd.array([xref_type] * 2, dtype="string")
         summary = module_run(paper, "ref_consistency").summary_table
         assert summary["n_bib"].tolist() == [3], xref_type

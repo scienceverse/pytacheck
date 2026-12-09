@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 9,
+    "nrow": 6,
     "names": [
       "text",
       "text_id",
@@ -25,10 +25,7 @@
           "We used https://osf.io/48ncu and  here.",
           "Own prefix kept and  inherited.",
           "Unused own prefix.",
-          "Foreign default q namespace.",
-          "A caption  with a pointer.",
-          "Table caption.",
-          "A footnote  pointer."
+          "Foreign default q namespace."
         ]
       },
       {
@@ -39,10 +36,7 @@
           3,
           4,
           5,
-          6,
-          7,
-          8,
-          9
+          6
         ]
       },
       {
@@ -53,10 +47,7 @@
           2,
           3,
           4,
-          5,
-          6,
-          7,
-          8
+          5
         ]
       },
       {
@@ -67,18 +58,12 @@
           1,
           1,
           1,
-          1,
-          2,
-          3,
-          4
+          1
         ]
       },
       {
         "t": "int",
         "v": [
-          null,
-          null,
-          null,
           null,
           null,
           null,
@@ -95,10 +80,7 @@
           "<head>Method <ptr xlink:href=\"#h\"/><\/head>",
           "<head>Method <ptr xlink:href=\"#h\"/><\/head>",
           "<head>Method <ptr xlink:href=\"#h\"/><\/head>",
-          "<head>Method <ptr xlink:href=\"#h\"/><\/head>",
-          "<head>Figure 1 :<\/head>",
-          "<head>Table 1 :<\/head>",
-          ""
+          "<head>Method <ptr xlink:href=\"#h\"/><\/head>"
         ]
       },
       {
@@ -109,10 +91,7 @@
           "method",
           "method",
           "method",
-          "method",
-          "figure",
-          "table",
-          "foot"
+          "method"
         ]
       },
       {
@@ -123,14 +102,11 @@
           "We used <ref type=\"url\" target=\"https://osf.io/48ncu\">https://osf.io/48ncu<\/ref> and <ptr xlink:href=\"https://github.com/x\"/> here.",
           "<p xmlns:b=\"urn:b\">Own prefix <b:q>kept<\/b:q> and <ptr xlink:href=\"h\"/> inherited.",
           "<p xmlns:c=\"urn:c\">Unused own prefix.",
-          "Foreign default <m><i>q<\/i><\/m> namespace.",
-          "A caption <ptr xlink:href=\"https://img.org\"/> with a pointer.",
-          null,
-          "<note place=\"foot\" n=\"1\" xml:id=\"foot_0\">   <p>A footnote <ptr xlink:href=\"https://f.org\"/> pointer.<\/p> <\/note>"
+          "Foreign default <m><i>q<\/i><\/m> namespace."
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

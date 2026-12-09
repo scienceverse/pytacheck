@@ -8,6 +8,7 @@ request fails the test.
 from __future__ import annotations
 
 import json
+import warnings
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ import pytest
 import respx
 
 from metacheck import utils
+from metacheck.archives import download as _download
 from metacheck.archives.zenodo_upload import (
     ZenodoMetadata,
     _pb_say,
@@ -495,8 +497,6 @@ def test_zenodo_zip_members(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
     import sys
     import types
 
-    from metacheck.archives import zenodo
-
     fetched: list[list[str]] = []
     fake = types.ModuleType("metacheck.archives.zip_peek")
     fake.zip_peek = lambda url, size=None: pd.DataFrame(  # type: ignore[attr-defined]
@@ -517,17 +517,17 @@ def test_zenodo_zip_members(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> 
             "data" if n.endswith(".csv") else "materials" for n in names
         ],
     )
-    out = zenodo._zenodo_zip_members(
+    out = _download._archive_zip_members(
         "https://x/z.zip", str(tmp_path), keep_types="data", max_file_size=10
     )
     assert fetched == [["d/data.csv"]]  # too big and unknown-size members are skipped
     assert out["ok"].tolist() == [True]
 
-    none = zenodo._zenodo_zip_members("https://x/z.zip", str(tmp_path), keep_types="code")
+    none = _download._archive_zip_members("https://x/z.zip", str(tmp_path), keep_types="code")
     assert len(none) == 0 and list(none.columns) == ["name", "size"]
 
     fake.zip_peek = lambda url: None  # type: ignore[attr-defined]
-    assert zenodo._zenodo_zip_members("https://x/z.zip", str(tmp_path)) is None
+    assert _download._archive_zip_members("https://x/z.zip", str(tmp_path)) is None
 
 
 def test_zenodo_upload_as_zip_leaves_out_skipped_files(
@@ -552,3 +552,45 @@ def test_zenodo_upload_as_zip_leaves_out_skipped_files(
     assert list(fake.files) == ["p.zip"]
     with zipfile.ZipFile(__import__("io").BytesIO(fake.files["p.zip"])) as zf:
         assert sorted(zf.namelist()) == ["p/README.md", "p/x/data.csv"]
+
+
+def test_zenodo_upload_publish_leaves_a_record_with_a_failed_file_as_a_draft(
+    respx_mock: respx.MockRouter, tmp_path: Path
+) -> None:
+    # metacheck 0.5 (A2-1): publishing cannot be undone on Zenodo
+    proj = tmp_path / "Study"
+    proj.mkdir()
+    (proj / "a.csv").write_text("a\n", newline="\n")
+    (proj / "b.csv").write_text("b\n", newline="\n")
+    fake = _Zenodo(respx_mock)
+
+    def put(request: httpx.Request) -> httpx.Response:
+        if str(request.url).endswith("b.csv"):
+            return httpx.Response(500, json={"message": "Server error"})
+        return fake._put(request)
+
+    respx_mock.routes.clear()
+    respx_mock.get(f"{SANDBOX}/deposit/depositions").mock(return_value=httpx.Response(200, json=[]))
+    respx_mock.post(f"{SANDBOX}/deposit/depositions").mock(
+        return_value=httpx.Response(
+            201, json={"id": 9, "links": {"bucket": "https://sandbox.zenodo.org/api/files/bkt"}}
+        )
+    )
+    respx_mock.put(url__startswith="https://sandbox.zenodo.org/api/files/bkt/").mock(
+        side_effect=put
+    )
+    respx_mock.put(f"{SANDBOX}/deposit/depositions/9").mock(return_value=httpx.Response(200))
+    publish = respx_mock.post(f"{SANDBOX}/deposit/depositions/9/actions/publish").mock(
+        return_value=httpx.Response(202, json={})
+    )
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        out = zenodo_upload(
+            str(proj), zenodo_pat="fake-token", ask=False, as_zip=False, publish=True
+        )
+    msgs = [str(x.message) for x in w]
+    assert any("failed to upload" in m for m in msgs)
+    assert any("Study was left as a draft" in m for m in msgs)
+    assert not publish.called
+    assert out["published"].tolist() == [False]
+    assert out["files_uploaded"].tolist() == [1]

@@ -578,8 +578,8 @@ def _code_not_text(path: str | os.PathLike[str] | None) -> str | None:
 
     Port of ``R/code_check.R::.code_not_text()``. A file was taken for what its name says: saved
     R data and a PNG image named ``.R`` showed 0 code lines and no error, and an HTML page
-    named ``.py`` was read as Python (metacheck #700). A file starting with a byte order mark
-    of UTF-16 is text (it has zero bytes between its letters).
+    named ``.py`` was read as Python (metacheck #700). Whether a file is compressed or binary
+    is decided by :func:`_binary_kind_raw`, as :func:`code_read` decides it (metacheck K-6).
     """
     try:
         with open(path, "rb") as fh:  # type: ignore[arg-type]
@@ -588,27 +588,30 @@ def _code_not_text(path: str | os.PathLike[str] | None) -> str | None:
         return None
     if not b:
         return None
-    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return None
-    if b[:2] == b"\x1f\x8b" or b[:3] == b"BZh" or b[:5] == b"\xfd7zXZ":
-        return "it is a compressed file (such as saved R data), not code"
     if b[:4] == b"\x89PNG":
         return "it is a PNG image, not code"
     if b[:4] == b"%PDF":
         return "it is a PDF file, not code"
     if b[:4] == b"PK\x03\x04":
         return "it is a zip archive, not code"
-    if b"\x00" in b:
+    # compressed or binary as code_read() decides it (_binary_kind_raw()): UTF-16 text, with or
+    # without a byte order mark, is text, and so is a script whose first letters are "BZh"
+    kind = _binary_kind_raw(b)
+    if kind == "binary":
         return "it holds binary data, not text"
-    head = b[:1024].decode("latin-1")
+    if kind is not None:
+        return "it is a compressed file (such as saved R data), not code"
+    # without the zero bytes of UTF-16
+    head = b[:1024].replace(b"\x00", b"").decode("latin-1")
     if re.match(r"^[ \t\n\r\f\v]*<(!doctype html|html)", head, flags=re.IGNORECASE):
         return "it is an HTML page, not code"
     return None
 
 
 def _code_lang1(file_name: Any) -> str | None:
+    # a missing name has no language (metacheck K-10: R stopped on it before)
     if is_missing(file_name):
-        raise ValueError("missing value where TRUE/FALSE needed")
+        return None
     # a space at the end of a name ("analysis.R ", which Windows cannot even store) hid the
     # extension (metacheck #700)
     ext = _file_ext(str(file_name).rstrip(" \t\r\n")).lower()
@@ -1218,6 +1221,39 @@ def _code_expand_zip(
     the listing had, without archive columns, so that later calls make the same choice of files
     from this listing as ``data_check`` makes from its own.
     """
+    from metacheck.archives.zip_peek import _is_zip, _zip_local_source, zip_peek
+
+    # A zip of the user's own (`local_path` is the zip, or a folder holding it), which has no
+    # file_url, is unpacked on disk as data_check unpacks it, three levels deep: it was left to
+    # data_check, so code_check found no code in a zip data_check read (metacheck #757)
+    has_url = _has_value(_col(all_files, "file_url"))
+    locs = _col(all_files, "file_location")
+    own = [
+        z
+        and not u
+        and not is_missing(loc)
+        and str(loc) != ""
+        and os.path.exists(str(loc))
+        and not r
+        for z, u, loc, r in zip(
+            _is_zip(_col(all_files, "file_name")),
+            has_url,
+            locs,
+            _in_renv_folder(all_files),
+            strict=True,
+        )
+    ]
+    if any(own):
+        own_rows = _code_expand_inner_zips(
+            all_files.loc[own].reset_index(drop=True),
+            all_files,
+            cache=cache,
+            max_file_size=max_file_size,
+            max_download_size=max_download_size,
+            levels=3,
+        )
+        all_files = _bind(all_files, [own_rows])
+
     names = _col(all_files, "file_name")
     urls = _col(all_files, "file_url")
     is_zip = [
@@ -1226,7 +1262,6 @@ def _code_expand_zip(
     ]
     if not any(is_zip):
         return all_files
-    from metacheck.archives.zip_peek import _is_zip, _zip_local_source, zip_peek
 
     local = _zip_local_source(all_files)
     sizes = _col(all_files, "file_size")
@@ -1913,20 +1948,33 @@ def _code_pos_in_string(L: str | None, pos: int | None) -> bool:
     return quote is not None
 
 
-def _live_calls(
-    lines: list[str | None], pattern: str, call_start: str, column: str
-) -> pd.DataFrame:
-    ids, texts = _search_matches(lines, pattern)
-    start_rx = compile_r(call_start, perl=True)
-    keep = []
-    for line_id in ids:
-        line = lines[line_id - 1]
-        m = start_rx.search(line) if line is not None else None
-        keep.append(not _code_pos_in_string(line, m.start() + 1 if m else None))
+def _code_calls_of(code_text: str | Sequence[str], call_pat: str, column: str) -> pd.DataFrame:
+    """The calls of one function in code, for :func:`code_setwd` and :func:`code_install_packages`.
+
+    Port of ``R/code_check.R::.code_calls_of()``: the call as written (column *column*, up to
+    the last ``)`` on the line, so ``setwd(dirname(path))`` is shown whole) and its ``line``.
+    The name must not be the end of a longer name (``my_setwd(x)`` is another function;
+    metacheck K-5), and a call inside a string literal is text, not a call.
+    """
+    lines = _split_lines(code_text) or []
+    start_rx = compile_r(rf"(?<![\w.]){call_pat}\s*\(", perl=True)
+    call_rx = compile_r(rf"(?<![\w.]){call_pat}\s*\(.*\)", perl=True)
+    calls: list[str] = []
+    ids: list[int] = []
+    for i, line in enumerate(lines, start=1):
+        if line is None:
+            continue
+        m = start_rx.search(line)
+        if m is None or _code_pos_in_string(line, m.start() + 1):
+            continue
+        whole = call_rx.search(line)
+        if whole is not None:
+            calls.append(whole.group(0))
+            ids.append(i)
     return pd.DataFrame(
         {
-            column: pd.Series([t for t, k in zip(texts, keep, strict=True) if k], dtype="string"),
-            "line": pd.Series([i for i, k in zip(ids, keep, strict=True) if k], dtype="Int64"),
+            column: pd.Series(calls, dtype="string"),
+            "line": pd.Series(ids, dtype="Int64"),
         }
     )
 
@@ -1938,8 +1986,7 @@ def code_setwd(code_text: str | Sequence[str]) -> pd.DataFrame:
     as written, to the last ``)`` on the line) and ``line``; a ``setwd(``
     inside a string literal is not a call.
     """
-    lines = _split_lines(code_text) or []
-    return _live_calls(lines, r"setwd\s*\(.*\)", r"setwd\s*\(", "setwd_call")
+    return _code_calls_of(code_text, "setwd", "setwd_call")
 
 
 def code_install_packages(code_text: str | Sequence[str]) -> pd.DataFrame:
@@ -1948,13 +1995,8 @@ def code_install_packages(code_text: str | Sequence[str]) -> pd.DataFrame:
     Port of ``R/code_check.R::code_install_packages()``: columns
     ``install_packages_call`` and ``line``.
     """
-    lines = _split_lines(code_text) or []
-    return _live_calls(
-        lines,
-        r"(?:utils::)?install\.packages\s*\(.*\)",
-        r"(?:utils::)?install\.packages\s*\(",
-        "install_packages_call",
-    )
+    # optionally namespace-qualified: utils::install.packages(...)
+    return _code_calls_of(code_text, r"(?:utils::)?install\.packages", "install_packages_call")
 
 
 # ---------------------------------------------------------------------------
@@ -1997,8 +2039,71 @@ def _code_strip_inline_comment(L: str | None, marker: str) -> str | None:
     return L
 
 
+def _code_nc(
+    code_text: str | Sequence[str | None], lang: str, comments_removed: bool
+) -> list[str | None]:
+    """The code without comments: *code_text* itself when *comments_removed* says it is already
+    :func:`code_remove_comments`'s result (metacheck K-9), else that function's result."""
+    if comments_removed is True:
+        return [code_text] if isinstance(code_text, str) else list(code_text)
+    return code_remove_comments(code_text, lang)
+
+
 def _flags(pattern: str, lines: list[str | None]) -> list[bool]:
     return list(grepl(pattern, lines))
+
+
+def _code_strip_inline_comments(lines: Sequence[str | None], marker: str) -> list[str | None]:
+    """Each line without its end-of-line comment *marker* (``.code_strip_inline_comments()``).
+
+    A missing line stays missing (metacheck now keeps it, where it stopped before).
+    """
+    return [L if L is None else _code_strip_inline_comment(L, marker) for L in lines]
+
+
+def _code_drop_block_comments(
+    lines: list[str | None],
+    open_: str,
+    close: str,
+    line_comment: str,
+    strip: str | None = None,
+) -> list[str | None]:
+    """The lines of SAS, SPSS or Stata code that are not comments.
+
+    Port of ``R/code_check.R::.code_drop_block_comments()``. A ``/* */`` comment that opens
+    and closes on one line is taken out of the line, so the code before it stays (metacheck K-2:
+    ``use data.dta /* wave 1 */`` was dropped whole, and its file neither checked nor counted).
+    *strip* is an end-of-line comment marker (Stata's ``//``), skipped inside strings.
+    """
+    if not lines:
+        return list(lines)
+    pair = [L is not None and "/*" in L and "*/" in L for L in lines]
+    no_pair = [
+        str(gsub(r"/\*.*?\*/", "", L, perl=True)) if p else L
+        for L, p in zip(lines, pair, strict=True)
+    ]
+    blank = trimws(no_pair)
+    only_comment = [p and b == "" for p, b in zip(pair, blank, strict=True)]
+    ends = _flags(close, lines)
+    starts_np = _flags(open_, no_pair)
+    ends_np = _flags(close, no_pair)
+    comment_np = _flags(line_comment, no_pair)
+    keep = [
+        not oc and not s and not c
+        for oc, s, c in zip(only_comment, starts_np, comment_np, strict=True)
+    ]
+    in_block = False
+    for ln in range(len(lines)):
+        if in_block:
+            keep[ln] = False
+            if ends[ln]:
+                in_block = False
+        elif starts_np[ln] and not only_comment[ln] and not ends_np[ln]:
+            in_block = True
+    out = [L for L, k in zip(no_pair, keep, strict=True) if k]
+    if strip is not None:
+        out = _code_strip_inline_comments(out, strip)
+    return out
 
 
 def code_remove_comments(
@@ -2017,54 +2122,24 @@ def code_remove_comments(
 
     if lang == "R":
         drop = _flags(r"^(\s*$|\s*#|```\s*\{r)", lines)
-        return [
-            _code_strip_inline_comment(s, "#") for s, d in zip(lines, drop, strict=True) if not d
-        ]
+        return _code_strip_inline_comments(
+            [s for s, d in zip(lines, drop, strict=True) if not d], "#"
+        )
     if lang == "Python":
         drop = _flags(r"^\s*#", lines)
-        kept = [
-            _code_strip_inline_comment(s, "#") for s, d in zip(lines, drop, strict=True) if not d
-        ]
+        kept = _code_strip_inline_comments(
+            [s for s, d in zip(lines, drop, strict=True) if not d], "#"
+        )
         blank = trimws(kept)
         return [s for s, b in zip(kept, blank, strict=True) if b != ""]
     if lang == "SAS":
-        starts = _flags(r"/\*", lines)
-        ends = _flags(r"\*/", lines)
-        line_comment = _flags(r"^\s*\*.*;\s*$", lines)
-        for L, sb, eb, lc in zip(lines, starts, ends, line_comment, strict=True):
-            if not in_block and sb:
-                in_block = True
-            if not in_block and not lc:
-                out.append(L)
-            if in_block and eb:
-                in_block = False
-        return out
+        return _code_drop_block_comments(lines, r"/\*", r"\*/", r"^\s*\*.*;\s*$")
     if lang == "SPSS":
-        starts = _flags(r"/\*|COMMENT BEGIN", lines)
-        ends = _flags(r"\*/|COMMENT END\.", lines)
-        line_comment = _flags(r"^\s*(\*|COMMENT)", lines)
-        for L, sb, eb, lc in zip(lines, starts, ends, line_comment, strict=True):
-            if not in_block and sb:
-                in_block = True
-            if not in_block and not lc:
-                out.append(L)
-            if in_block and eb:
-                in_block = False
-        return out
+        return _code_drop_block_comments(
+            lines, r"/\*|COMMENT BEGIN", r"\*/|COMMENT END\.", r"^\s*(\*|COMMENT)"
+        )
     if lang == "Stata":
-        starts = _flags(r"/\*", lines)
-        ends = _flags(r"\*/", lines)
-        line_comment = _flags(r"^\s*\*", lines)
-        for L, sb, eb, lc in zip(lines, starts, ends, line_comment, strict=True):
-            if not in_block and sb:
-                in_block = True
-            if not in_block and not lc:
-                if L is not None and "//" in L:
-                    L = _code_strip_inline_comment(L, "//")
-                out.append(L)
-            if in_block and eb:
-                in_block = False
-        return out
+        return _code_drop_block_comments(lines, r"/\*", r"\*/", r"^\s*\*", strip="//")
     if lang == "Mplus":
         drop = _flags(r"^\s*!", lines)
         return list(sub("!.*$", "", [s for s, d in zip(lines, drop, strict=True) if not d]))
@@ -2082,8 +2157,8 @@ def code_remove_comments(
                 continue
             if wl:
                 continue
-            out.append(_code_strip_inline_comment(L, "%"))
-        return out
+            out.append(L)
+        return _code_strip_inline_comments(out, "%")
     return list(lines)
 
 
@@ -2218,7 +2293,9 @@ _IMPORT_REGEX = {
 
 
 def code_library_lines(
-    code_text: str | Sequence[str], lang: str | Sequence[str] = LANGS
+    code_text: str | Sequence[str],
+    lang: str | Sequence[str] = LANGS,
+    comments_removed: bool = False,
 ) -> pd.DataFrame:
     """The lines that load libraries/packages (after removing comments).
 
@@ -2227,7 +2304,8 @@ def code_library_lines(
     case, as ``search_text()`` does.
     """
     lang = _match_arg(lang)
-    lines = code_remove_comments(code_text, lang)
+    # comments_removed: code_text is already code_remove_comments()'s result
+    lines = _code_nc(code_text, lang, comments_removed)
     hits = grepl(_IMPORT_REGEX[lang], lines, ignore_case=True, perl=True)
     return pd.DataFrame(
         {
@@ -2362,7 +2440,9 @@ def _code_loader_functions(code_text: Sequence[str | None]) -> list[str]:
 
 
 def code_library_names(
-    code_text: str | Sequence[str], lang: str | Sequence[str] = LANGS
+    code_text: str | Sequence[str],
+    lang: str | Sequence[str] = LANGS,
+    comments_removed: bool = False,
 ) -> pd.DataFrame:
     """The names of the packages a code file loads.
 
@@ -2384,7 +2464,7 @@ def code_library_names(
     lang = _match_arg(lang)
     if lang in ("SPSS", "SAS", "Stata", "Mplus", "MATLAB"):
         return _empty_packages()
-    lines = code_remove_comments(code_text, lang)
+    lines = _code_nc(code_text, lang, comments_removed)
     if not lines:
         return _empty_packages()
 
@@ -2425,6 +2505,10 @@ def code_library_names(
     # 0.3 ms a line: minutes for a script of 800,000 lines (metacheck #700).
     r_words = re.compile("library|require|p_load|install|::")
     py_words = re.compile(r"^\s*(?:from|import)\s")
+    # groundhog.library("library(a); library(b)", date) holds code in a string; in any other file,
+    # a call named inside a string is text, not a call: message("please run library(x) first"),
+    # and the XPath "ancestor::sec" (metacheck K-3)
+    code_in_strings = any(s is not None and "groundhog.library" in s for s in lines)
     for ln, L in enumerate(lines, start=1):
         if L is None or not (r_words if lang == "R" else py_words).search(L):
             continue
@@ -2434,11 +2518,24 @@ def code_library_names(
             # evaluates its argument, so a bare word there is a variable
             # not when a point comes before the name: groundhog.library(c("a", "b"), date) was read
             # as library(c), so a package called "c" was installed (it has its own search, below)
+            # library(package = "lme4") names the package with its argument's name
             for fn in ("library", "require", "requireNamespace"):
-                for call in regextract_all(
-                    rf"(?<![\w.]){fn}\s*\(\s*([A-Za-z0-9._'\"]+)([^)]*)", L, perl=True
-                ):
-                    parts = regexec(rf"^{fn}\s*\(\s*([A-Za-z0-9._'\"]+)(.*)$", call, perl=True)
+                call_rx = compile_r(
+                    rf"(?<![\w.]){fn}\s*\(\s*(?:package\s*=\s*)?([A-Za-z0-9._'\"]+)([^)]*)",
+                    perl=True,
+                )
+                for hit in call_rx.finditer(L):
+                    if not code_in_strings and _code_pos_in_string(L, hit.start() + 1):
+                        continue
+                    call = hit.group(0)
+                    parts = regexec(
+                        rf"^{fn}\s*\(\s*(?:package\s*=\s*)?([A-Za-z0-9._'\"]+)(.*)$",
+                        call,
+                        perl=True,
+                    )
+                    # another named argument comes first: library(help = dplyr)
+                    if grepl(r"^\s*=(?!=)", parts[2], perl=True):
+                        continue
                     bare_is_name = fn != "requireNamespace" and not grepl(
                         char_only, parts[2], perl=True
                     )
@@ -2461,19 +2558,6 @@ def code_library_names(
                     perl=True,
                 )
                 add(variables.get(parts[1], []), parts[2], ln)
-            # pacman::p_load(a, b, c); with character.only = TRUE, or given as
-            # p_load(char = pkgs), the arguments are variables instead
-            pl = _cap(r"\bp_load\s*\(([^)]*)\)", L, 1)
-            if pl is not None:
-                args = strsplit(pl, r"\s*,\s*")
-                chr_arg = grepl(r"^\s*char\s*=", args)
-                args = [
-                    str(sub(r"^\s*char\s*=\s*", "", a)) if c else a
-                    for a, c in zip(args, chr_arg, strict=True)
-                ]
-                bare_is_name = not any(chr_arg) and not grepl(char_only, pl, perl=True)
-                args = [a for a in args if not grepl("=", a)]  # other named arguments
-                add([p for a in args for p in arg_packages(a, bare_is_name)], "p_load", ln)
             # install.packages("x") / renv::install("x") / BiocManager::install("x"):
             # the first argument, a name or c(...) of names; it is always
             # evaluated, so a bare word there is a variable
@@ -2486,9 +2570,14 @@ def code_library_names(
                 add([p for t in toks for p in arg_packages(t, False)], "install", ln)
             # pkg::fun / pkg:::fun namespace-qualified calls (all on the line), but not the source
             # in groundhog.library("github::user/repo", date)
-            ns = regextract_all(
-                r"\b(?!(?:github|gitlab)::[\w.-]+/)([A-Za-z][A-Za-z0-9._]*):{2,3}", L, perl=True
-            )
+            # not inside a string: "std::vector", "see dplyr::filter"
+            ns = [
+                h.group(0)
+                for h in compile_r(
+                    r"\b(?!(?:github|gitlab)::[\w.-]+/)([A-Za-z][A-Za-z0-9._]*):{2,3}", perl=True
+                ).finditer(L)
+                if code_in_strings or not _code_pos_in_string(L, h.start() + 1)
+            ]
             if ns:
                 add(sub(":{2,3}$", "", ns), "namespace", ln)
         else:
@@ -2496,6 +2585,9 @@ def code_library_names(
             if fr is not None:
                 add([sub(r"\..*$", "", fr)], "import", ln)
             im = _cap(r"^\s*import\s+(.+)$", L, 1)
+            # import os; import json: the statements after the first one too
+            if im is not None:
+                im = str(sub(";.*$", "", gsub(r";\s*import\s+", ", ", im)))
             if im is not None:
                 parts = strsplit(im, r"\s*,\s*")
                 top = sub(r"\..*$", "", sub(r"\s+as\s+.*$", "", trimws(parts)))
@@ -2507,6 +2599,24 @@ def code_library_names(
     # library() search above has read.
     if lang == "R":
         joined = "\n".join("NA" if s is None else s for s in lines)
+        # pacman::p_load(a, b, c): one or more packages, which may run over several lines. With
+        # character.only = TRUE, or given as p_load(char = pkgs), the arguments are variables
+        # instead (metacheck K-3)
+        for hit in compile_r(r"\bp_load\s*\([^)]*\)", perl=True).finditer(joined):
+            pl = str(sub(r"(?s)^p_load\s*\((.*)\)$", r"\1", hit.group(0), perl=True))
+            args = strsplit(str(trimws(pl)), r"\s*,\s*")
+            chr_arg = grepl(r"^\s*char\s*=", args)
+            args = [
+                str(sub(r"^\s*char\s*=\s*", "", a)) if c else a
+                for a, c in zip(args, chr_arg, strict=True)
+            ]
+            bare_is_name = not any(chr_arg) and not grepl(char_only, pl, perl=True)
+            args = [a for a in args if not grepl("=", a)]  # other named arguments
+            add(
+                [p for a in args for p in arg_packages(a, bare_is_name)],
+                "p_load",
+                joined[: hit.start()].count("\n") + 1,
+            )
         gpat = r"(?<![\w.])groundhog\.library\s*\(\s*(?:pkg\s*=\s*)?(?:c\s*\([^)]*\)|[^,)]+)"
         positions = gregexpr_all(gpat, joined, perl=True)
         calls = regextract_all(gpat, joined, perl=True)
@@ -3175,8 +3285,8 @@ _LOAD_REGEX = {
     "SPSS": _alternation(
         [r"\/?FILE", r"FILE\s+HANDLE\s+.+\s+\/NAME", r"GET\s+SAS\s+DATA"], r"\s*="
     ),
-    "Stata": r"\b(use|import\s+delimited|insheet|merge|append)\b",
-    "Mplus": r"\bFILE\s*=",
+    "Stata": r"\b(use|import\s+[a-z0-9]+|insheet|merge|append|joinby|cross)\b",
+    "Mplus": r"\bFILE\s*(=|IS\b)",
     "MATLAB": _alternation(
         [
             "load",
@@ -3256,17 +3366,29 @@ def _code_write_regex(lang: str) -> str | None:
 
 _QUOTED_FILE = "(['\"])(?!\\.\\1)[^'\"]+\\.[A-Za-z0-9]{1,8}(?:\\.[A-Za-z0-9]{1,8})*\\1"
 _FORMAT_SPEC = r"^%[-+ 0#]*[0-9]*(\.[0-9]+)?[diouxXeEfgGaAscp]$"
-_UNQUOTED = {
-    "SAS": [(r"infile\s+([^\s;]+)", 1), (r"datafile\s*=\s*([^\s;]+)", 1)],
-    "SPSS": [(r"GET\s+DATA.*?/FILE\s*=\s*([^\s]+)", 1)],
+#: Bare-word file names, by language: (pattern, group, whether Stata adds ``.dta``).
+_UNQUOTED: dict[str, list[tuple[str, int, bool]]] = {
+    "SAS": [(r"infile\s+([^\s;]+)", 1, False), (r"datafile\s*=\s*([^\s;]+)", 1, False)],
+    "SPSS": [(r"GET\s+DATA.*?/FILE\s*=\s*([^\s]+)", 1, False)],
+    # `use` may name variables first (use id age using big.dta); a name in double quotes may
+    # hold spaces; Stata adds .dta to a name without an extension (metacheck K-4)
     "Stata": [
-        (r"^\s*use\s+([^,\s]+)", 1),
-        (r"import\s+delimited\s+using\s+([^,\s]+)", 1),
-        (r"insheet\s+using\s+([^,\s]+)", 1),
-        (r"merge\b.*?using\s+([^,\s]+)", 1),
-        (r"append\b.*?using\s+([^,\s]+)", 1),
+        (r'^\s*use\s+(?:.*?\busing\s+)?("[^"]+"|[^,\s]+)', 1, True),
+        (r'import\s+[a-z0-9]+\s+(?:.*?\busing\s+)?("[^"]+"|[^,\s]+)', 1, False),
+        (r'insheet\s+using\s+("[^"]+"|[^,\s]+)', 1, False),
+        (r'(?:merge|append|joinby|cross)\b.*?using\s+("[^"]+"|[^,\s]+)', 1, True),
     ],
+    # FILE IS ex3.1.dat; and FILE = ex3.1.dat; without quotes, as in the Mplus user's guide; only
+    # a name with an extension, so that a TITLE saying "this file is ..." gives nothing
+    "Mplus": [(r"FILE\s*(?:=|IS)\s*([^\s;'\"]+\.[A-Za-z0-9]{1,8})\s*;", 1, False)],
 }
+#: The quoted value of an argument that never names a file (na.strings = "N.A", sheet = "Sheet.1"),
+#: taken out of R and Python reading lines (metacheck K-4)
+_NOT_FILE_ARGS = (
+    r"\b(?:na|na\.strings|na_values|sheet|sheet_name|range|sep|dec|delim|delimiter|quote|"
+    r"encoding|fileEncoding|col_types|colClasses|comment|comment\.char|cmd|text)"
+    r"\s*=\s*(['\"])[^'\"]*\1"
+)
 
 
 def _code_blank_write_opens(
@@ -3382,11 +3504,11 @@ def _code_blank_mplus_savedata(code_text: Sequence[str | None]) -> list[str]:
 #: the files Stata and SAS write, named without quotes (metacheck 0.4.4.4, #648)
 _UNQUOTED_WRITES = {
     "Stata": [
-        (r"^\s*(?:save|saveold)\s+([^,\s]+)", 1),
-        (r"\busing\s+([^,\s]+)", 1),
-        (r"graph\s+export\s+([^,\s]+)", 1),
+        (r"^\s*(?:save|saveold)\s+([^,\s]+)", 1, False),
+        (r"\busing\s+([^,\s]+)", 1, False),
+        (r"graph\s+export\s+([^,\s]+)", 1, False),
     ],
-    "SAS": [(r"outfile\s*=\s*([^\s;]+)", 1), (r"\bfile\s*=\s*([^\s;]+)", 1)],
+    "SAS": [(r"outfile\s*=\s*([^\s;]+)", 1, False), (r"\bfile\s*=\s*([^\s;]+)", 1, False)],
 }
 
 
@@ -3395,6 +3517,7 @@ def code_file_refs(
     lang: str | Sequence[str] = LANGS,
     include_writes: bool = False,
     writes_only: bool = False,
+    comments_removed: bool = False,
 ) -> list[str]:
     """The files that (comment-free) code reads.
 
@@ -3409,7 +3532,7 @@ def code_file_refs(
     deposit makes as missing (metacheck 0.4.4.4, #648).
     """
     lang = _match_arg(lang)
-    lines: Sequence[str | None] = code_remove_comments(code_text, lang)
+    lines: Sequence[str | None] = _code_nc(code_text, lang, comments_removed)
     # Python's open() and MATLAB's fopen() are reading calls below, but with a writing mode they
     # create the file, and Mplus's SAVEDATA names a file the model writes: outputs, left out
     # unless writes are asked for
@@ -3445,6 +3568,7 @@ def code_file_refs(
     # searched as a whole too (metacheck #568)
     if lang in ("R", "Python"):
         load_lines = [*load_lines, *_code_open_calls(lines, pattern)[0]]
+        load_lines = list(gsub(_NOT_FILE_ARGS, "", load_lines, perl=True))
     found = [m for ms in regextract_all(_QUOTED_FILE, load_lines, perl=True) for m in ms]
     loaded = list(gsub("^['\"]|['\"]$", "", found))
     spec = grepl(_FORMAT_SPEC, loaded, perl=True)
@@ -3453,11 +3577,21 @@ def code_file_refs(
     quoted = grepl(_QUOTED_FILE, load_lines, perl=True)
     unquoted = [s for s, q in zip(load_lines, quoted, strict=True) if not q]
     extra: list[str] = []
-    for regex, group in (_UNQUOTED_WRITES if writes_only is True else _UNQUOTED).get(lang, []):
-        extra.extend(
-            m[group] for m in regexec(no_case + regex, unquoted, perl=True) if len(m) >= group + 1
-        )
-    extra = list(gsub("[\"']$", "", gsub("^[\"']", "", extra)))
+    for regex, group, dta in (_UNQUOTED_WRITES if writes_only is True else _UNQUOTED).get(lang, []):
+        vals = [
+            str(sub(r"^([\"'])(.*)\1$", r"\2", m[group]))
+            for m in regexec(no_case + regex, unquoted, perl=True)
+            if len(m) >= group + 1
+        ]
+        if dta:
+            # not a name that ends in a macro: `file' and $file hold the extension
+            vals = [
+                v + ".dta"
+                if not re.search(r"\.[A-Za-z0-9]{1,8}$", v) and not re.search(r"[`$'][^/]*$", v)
+                else v
+                for v in vals
+            ]
+        extra.extend(vals)
     return list(dict.fromkeys([*loaded, *extra]))
 
 

@@ -1,0 +1,557 @@
+{
+  "id": "stat_output_json.combined_df_repeated_header",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "schema",
+      "schema_version",
+      "paper_id",
+      "source_file",
+      "source_format",
+      "analyses"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "metacheck-statistical-output"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "1.0"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "p"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.R"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "R"
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "analysis",
+              "table_title",
+              "results"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "Anova"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Anova"
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "result_id",
+                      "test_id",
+                      "row_label",
+                      "values"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "a_r_l2_1_r1"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "a_r_l2_1_a"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "a"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "df_df1",
+                          "df_df2",
+                          "f_1",
+                          "f_2"
+                        ],
+                        "v": [
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r1_df_df1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "numerator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000498"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r1_df_df2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  560
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "560"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "denominator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000527"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r1_f_1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  3.1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F-statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000282"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r1_f_2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F-statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000282"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "result_id",
+                      "test_id",
+                      "row_label",
+                      "values"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "a_r_l2_1_r2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "a_r_l2_1_b"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "b"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": [
+                          "df_df1",
+                          "df_df2",
+                          "f_1",
+                          "f_2"
+                        ],
+                        "v": [
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r2_df_df1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df1"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "numerator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000498"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r2_df_df2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df2"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  280
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "280"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "denominator degrees of freedom"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000527"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r2_f_1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  4.2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4.2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F-statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000282"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "t": "list",
+                            "names": [
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
+                            ],
+                            "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "a_r_l2_1_r2_f_2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
+                                "t": "dbl",
+                                "v": [
+                                  2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F-statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "http://purl.obolibrary.org/obo/STATO_0000282"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

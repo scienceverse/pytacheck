@@ -13,6 +13,32 @@
       "$expr":
         "r": "local({source('tests/mod_data_check/dc_helpers.R', local = TRUE); dc_run('basic')})"
         "py": "__import__('tests.mod_data_check.helpers', fromlist=['_']).dc_run('basic')"
+- "id": "data_check.relations"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_data_check/dc_helpers.R', local = TRUE); dc_run('relations')})"
+        "py": "__import__('tests.mod_data_check.helpers', fromlist=['_']).dc_run('relations')"
+- "id": "data_check.relations_describe_only"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_data_check/dc_helpers.R', local = TRUE); dc_run('relations', describe_only\
+          \ = TRUE)})"
+        "py": "__import__('tests.mod_data_check.helpers', fromlist=['_']).dc_run('relations', describe_only=True)"
+- "id": "data_check.relations_previews_partial"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_data_check/dc_helpers.R', local = TRUE); dc_run('relations', max_previews_size\
+          \ = 0.01)})"
+        "py": "__import__('tests.mod_data_check.helpers', fromlist=['_']).dc_run('relations', max_previews_size=0.01)"
 - "id": "data_check.flags_red"
   "r": "base::identity"
   "py": "tests.mod_data_check.helpers.identity"
@@ -688,6 +714,19 @@
           \ fromlist=['_']).dv_careless_block, __import__('pandas').DataFrame({'a': [3, 1, 2, None], 'b':\
           \ [3, 2, 2, 4], 'c': [3, 3, 2, 4], 'd': [3, 4, 2, 4], 'e': [3, 5, 2, 4], 'f': [2, 1, 2, 4]}),\
           \ ['r1', 'r2', 'r3', 'r4'], '1-5', 'panas')"
+- "id": "dv_careless_block.no_id"
+  "r": "base::identity"
+  "py": "tests.mod_data_check.helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "local({source('tests/mod_data_check/dc_helpers.R', local = TRUE); e <- dc_env(); dc_with_careless(e$.dv_careless_block(data.frame(a\
+          \ = c(3, 1, 2, 4), b = c(3, 2, 2, 4), c = c(3, 3, 2, 4), d = c(3, 4, 2, 4), e = c(3, 5, 2, 4),\
+          \ f = c(3, 1, 2, 4)), c(NA, 'r2', ' ', 'r4'), '1-5', 'panas'))})"
+        "py": "__import__('tests.mod_data_check.helpers', fromlist=['_']).with_careless(__import__('metacheck.modules._data_check',\
+          \ fromlist=['_']).dv_careless_block, __import__('pandas').DataFrame({'a': [3, 1, 2, 4], 'b':\
+          \ [3, 2, 2, 4], 'c': [3, 3, 2, 4], 'd': [3, 4, 2, 4], 'e': [3, 5, 2, 4], 'f': [3, 1, 2, 4]}),\
+          \ [None, 'r2', ' ', 'r4'], '1-5', 'panas')"
 - "id": "dv_careless_block.none"
   "r": "base::identity"
   "py": "tests.mod_data_check.helpers.identity"

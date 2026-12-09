@@ -9,6 +9,8 @@
       "paper_id",
       "info",
       "author",
+      "affiliation",
+      "funding",
       "text",
       "section",
       "url",
@@ -16,8 +18,19 @@
       "xref",
       "figure",
       "table",
+      "footnote",
       "eq",
-      "bib_match"
+      "subject",
+      "related",
+      "contributor",
+      "supplement",
+      "review",
+      "review_text",
+      "info_match",
+      "affiliation_match",
+      "funding_match",
+      "bib_match",
+      "extraction"
     ],
     "v": [
       {
@@ -31,17 +44,55 @@
         "nrow": 1,
         "names": [
           "title",
+          "abstract",
           "keywords",
           "doi",
-          "file_hash",
-          "input_format",
-          "file_name",
-          "bibr_version",
+          "title_formatted",
+          "abstract_formatted",
+          "pmid",
+          "pmcid",
+          "arxiv",
+          "language",
           "paper_type",
-          "paper_type_confidence",
           "oecd_l1",
           "oecd_l2",
-          "oecd_confidence"
+          "journal",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "issn",
+          "publisher",
+          "published",
+          "published_date",
+          "license",
+          "license_url",
+          "license_spdx",
+          "funding_statement",
+          "coi_statement",
+          "ethics_statement",
+          "data_availability",
+          "article_type",
+          "received_date",
+          "revised_date",
+          "accepted_date",
+          "copyright_statement",
+          "copyright_holder",
+          "copyright_year",
+          "significance_statement",
+          "ai_statement",
+          "open_practices_statement",
+          "word_count",
+          "figure_count",
+          "table_count",
+          "ref_count",
+          "page_count",
+          "file_name",
+          "sha256",
+          "input_format",
+          "schema_version",
+          "file_hash",
+          "bibr_version"
         ],
         "v": [
           {
@@ -51,57 +102,31 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations."
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  null
-                ]
+                "t": "chr",
+                "v": []
               }
             ]
           },
           {
             "t": "chr",
             "v": [
-              "10.32614/10.5281/zenodo.2669586"
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "62ede2964b174f6d"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "grobid 0.9.0"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "/Users/debruine/rproj/scienceverse/metacheck/inst/demos/to_err_is_human.xml"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "10.0"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "unknown"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0
+              null
             ]
           },
           {
@@ -117,7 +142,259 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "to_err_is_human.pdf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "a26373a4f28e3718c84fafb510916131a15daea45ffa232e802871f71281ab6f"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pdf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "12.0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "a26373a4f28e3718"
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null
             ]
@@ -131,11 +408,13 @@
           "author_id",
           "given",
           "family",
-          "affiliation",
+          "suffix",
+          "literal",
           "email",
           "corresponding",
           "orcid",
-          "role"
+          "role",
+          "credit_roles"
         ],
         "v": [
           {
@@ -165,17 +444,25 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              ""
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              ""
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -189,9 +476,9 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              ""
+              null,
+              null,
+              null
             ]
           },
           {
@@ -199,18 +486,33 @@
             "names": null,
             "v": [
               {
-                "t": "list",
-                "names": null,
+                "t": "chr",
                 "v": []
               },
               {
-                "t": "list",
-                "names": null,
+                "t": "chr",
                 "v": []
               },
               {
-                "t": "list",
-                "names": null,
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
                 "v": []
               }
             ]
@@ -219,7 +521,91 @@
       },
       {
         "t": "df",
-        "nrow": 37,
+        "nrow": 0,
+        "names": [
+          "affiliation_id",
+          "text",
+          "institution",
+          "department",
+          "city",
+          "country",
+          "author_ids",
+          "ror"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "funder",
+          "award_ids",
+          "funder_doi",
+          "recipients"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 38,
         "names": [
           "text",
           "text_id",
@@ -246,8 +632,8 @@
               "We subsequently coded all manuscripts for mistakes, and counted the total number of mistakes.",
               "We also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had.",
               "We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).",
-              "On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d =0.59.",
-              "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.",
+              "On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d = 0.59.",
+              "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.",
               "There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).",
               "Since our data are simulated for demonstration purposes, of course they confirm our hypotheses.",
               "It seems automated tools can help prevent errors by providing researchers with feedback about potential mistakes, and researchers feel the app",
@@ -256,19 +642,20 @@
               "The authors declare a conflict of interest.",
               "We really want to see this project succeed and help researchers make their papers better.",
               "We conducted a sensitivity power analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% power.",
-              "We simulated the data using Faux (DeBruine 2025) (Table 1, Figure 1).2",
+              "We simulated the data using Faux (DeBruine 2025) (Table 1, Figure 1).",
+              "2",
               "The code we used for this analysis is as follows.",
               "pwr::pwr.t.test(n = 50, power = 0.8, alternative = \"greater\") is useful.",
               "We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.",
-              "Figure2: The effect of experience on the reduction in errors.",
-              "The average number of mistakes and usefulness score for the control and experimental conditions.",
-              "The simulated data.",
-              "Remember, this is a demo and none of this is real.",
               "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
               "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
               "Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.",
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
-              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.",
+              "Figure2: The effect of experience on the reduction in errors.",
+              "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions.",
+              "Figure 1: The simulated data.",
+              "Remember, this is a demo and none of this is real."
             ]
           },
           {
@@ -310,7 +697,8 @@
               34,
               35,
               36,
-              37
+              37,
+              38
             ]
           },
           {
@@ -340,6 +728,7 @@
               10,
               10,
               11,
+              12,
               12,
               13,
               14,
@@ -358,23 +747,21 @@
           {
             "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              1,
               1,
               1,
               1,
               2,
               2,
+              2,
+              2,
               3,
               3,
-              3,
-              3,
-              3,
-              3,
-              3,
-              3,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
               4,
               4,
               5,
@@ -382,24 +769,28 @@
               6,
               6,
               7,
-              8,
-              8,
-              8,
+              7,
               8,
               9,
+              9,
+              9,
+              9,
+              9,
               10,
-              11,
-              12,
-              13,
-              13,
-              13,
-              13,
-              13
+              10,
+              10,
+              10,
+              10,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "int",
             "v": [
+              null,
               null,
               null,
               null,
@@ -445,12 +836,6 @@
               null,
               null,
               null,
-              "Although intentional dishonesty might be a successful way to boost creativity <ref type=\"bibr\" target=\"#b2\">(Gino and Wiltermuth 2014)<\/ref>, it is safe to say most mistakes researchers make are unintentional.",
-              null,
-              null,
-              null,
-              "In this study<ref type=\"foot\" target=\"#foot_0\">foot_0<\/ref> we examine whether automated checks reduce the amount of errors that researchers make in scientific manuscripts.",
-              "This study was preregistered at <ref type=\"url\" target=\"https://osf.io/48ncu\">https://osf.io/48ncu<\/ref> and on AsPredicted at <ref type=\"url\" target=\"https://aspredicted.org/by8i8v.pdf\">https://aspredicted.org/by8i8v.pdf<\/ref>.",
               null,
               null,
               null,
@@ -458,22 +843,29 @@
               null,
               null,
               null,
-              "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>).",
-              null,
-              null,
-              "Data and analysis code is available on GitHub from <ref type=\"url\" target=\"https://github.com/Lak-\">https://github.com/Lak-<\/ref>ens/to_err_is_human and from <ref type=\"url\" target=\"https://researchbox.org/4377\">https://researchbox.org/4377<\/ref>.",
-              "Data is also available from <ref type=\"url\" target=\"https://osf.io/5tbm9\">https://osf.io/5tbm9<\/ref> and code is also available from <ref type=\"url\" target=\"https://osf.io/629bx\">https://osf.io/629bx<\/ref>.",
-              null,
-              null,
-              null,
-              "We simulated the data using Faux (DeBruine 2025) (Table <ref type=\"table\">1<\/ref>, Figure <ref type=\"figure\" target=\"#fig_1\">1<\/ref>).2",
               null,
               null,
               null,
               null,
               null,
               null,
-              "<note place=\"foot\" n=\"1\" xml:id=\"foot_0\">   <p>Remember, this is a demo and none of this is real.<\/p> <\/note>",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -485,19 +877,18 @@
       },
       {
         "t": "df",
-        "nrow": 14,
+        "nrow": 10,
         "names": [
           "section_id",
           "header",
+          "level",
           "parent_section_id",
-          "section_type",
-          "classification_score"
+          "section_type"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              0,
               1,
               2,
               3,
@@ -507,17 +898,14 @@
               7,
               8,
               9,
-              10,
-              11,
-              12,
-              13
+              10
             ]
           },
           {
             "t": "chr",
             "v": [
               "Abstract",
-              "[div-01]",
+              null,
               "Method",
               "Procedure",
               "Discussion",
@@ -525,20 +913,27 @@
               "Author Notes",
               "Power Analysis",
               "Results",
-              "Figure 2 :",
-              "Table 1 :",
-              "Figure 1 :",
-              "",
               "References"
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
-              null,
-              null,
-              null,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               null,
               null,
               null,
@@ -559,34 +954,11 @@
               "method",
               "method",
               "discussion",
-              "availability",
-              "contribution",
-              "annex",
-              "annex",
-              "figure",
-              "table",
-              "figure",
-              "foot",
+              "data_availability",
+              "author_contributions",
+              "appendix",
+              "appendix",
               "references"
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null
             ]
           }
         ]
@@ -595,11 +967,26 @@
         "t": "df",
         "nrow": 6,
         "names": [
+          "url_id",
           "href",
           "link_text",
-          "text_id"
+          "text_id",
+          "start",
+          "end",
+          "table_id"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
           {
             "t": "chr",
             "v": [
@@ -632,6 +1019,39 @@
               21,
               21
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              32,
+              75,
+              51,
+              103,
+              28,
+              81
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              52,
+              109,
+              74,
+              131,
+              48,
+              101
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -639,6 +1059,8 @@
         "t": "df",
         "nrow": 5,
         "names": [
+          "bib_id",
+          "text_id",
           "bib_type",
           "doi",
           "title",
@@ -646,24 +1068,54 @@
           "editors",
           "publisher",
           "year",
+          "year_suffix",
+          "date",
+          "published_date",
+          "container",
           "volume",
           "issue",
           "first_page",
           "last_page",
-          "container",
-          "bib_id",
-          "year_suffix",
-          "text_id"
+          "edition",
+          "version",
+          "url",
+          "is_in_press",
+          "arxiv",
+          "pmid",
+          "series",
+          "access_date",
+          "note",
+          "relation"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              30,
+              31,
+              32,
+              33,
+              34
+            ]
+          },
           {
             "t": "chr",
             "v": [
               "book",
-              "article",
-              "article",
-              "article",
-              "article"
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article"
             ]
           },
           {
@@ -672,7 +1124,7 @@
               "10.32614/10.5281/zenodo.2669586",
               "10.1037/0003-066x.54.6.408",
               "10.1177/0956797614520714",
-              "",
+              null,
               "10.0000/0123456789"
             ]
           },
@@ -699,21 +1151,21 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -729,21 +1181,61 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "54",
-              "25",
-              "1",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2025",
+              "1999",
+              "2014",
+              "2018",
+              "2021"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "American Psychologist",
+              "Psychological Science",
+              "Psychological Science",
+              "Journal of Journals"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "54",
+              "25",
+              "1",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               "6",
               "4",
-              "",
-              ""
+              null,
+              null
             ]
           },
           {
@@ -770,40 +1262,100 @@
             "t": "chr",
             "v": [
               null,
-              "American Psychologist",
-              "Psychological Science",
-              "Psychological Science",
-              "Journal of Journals"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0,
-              1,
-              2,
-              3,
-              4
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
-              "",
-              "",
-              "",
-              ""
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
-            "t": "int",
+            "t": "chr",
             "v": [
-              33,
-              34,
-              35,
-              36,
-              37
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -813,25 +1365,38 @@
         "nrow": 5,
         "names": [
           "xref_id",
+          "target_id",
           "xref_type",
           "contents",
-          "text_id"
+          "text_id",
+          "start",
+          "end"
         ],
         "v": [
           {
             "t": "int",
             "v": [
+              1,
               2,
-              0,
-              0,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3,
+              1,
+              1,
               null,
-              1
+              2
             ]
           },
           {
             "t": "chr",
             "v": [
-              "bibr",
+              "bib",
               "foot",
               "figure",
               "table",
@@ -857,6 +1422,26 @@
               25,
               25
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              78,
+              13,
+              139,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              104,
+              19,
+              140,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -865,9 +1450,14 @@
         "nrow": 2,
         "names": [
           "figure_id",
+          "label",
           "section_id",
+          "text_id",
           "image",
-          "page_number"
+          "caption",
+          "page_number",
+          "alt_text",
+          "image_file"
         ],
         "v": [
           {
@@ -878,10 +1468,24 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "2",
+              "1"
+            ]
+          },
+          {
             "t": "int",
             "v": [
-              9,
-              11
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              35,
+              37
             ]
           },
           {
@@ -892,7 +1496,28 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "Figure2: The effect of experience on the reduction in errors.",
+              "Figure 1: The simulated data."
+            ]
+          },
+          {
             "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null,
               null
@@ -905,10 +1530,14 @@
         "nrow": 1,
         "names": [
           "table_id",
+          "label",
           "section_id",
+          "text_id",
           "html",
           "contents",
-          "page_number"
+          "caption",
+          "page_number",
+          "header_rows"
         ],
         "v": [
           {
@@ -918,15 +1547,27 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "1"
+            ]
+          },
+          {
             "t": "int",
             "v": [
-              10
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              36
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<table>\n  <row>\n    <cell>Condition<\/cell>\n    <cell cols=\"2\">Mistakes Usefulness<\/cell>\n  <\/row>\n  <row>\n    <cell>control<\/cell>\n    <cell>10.90<\/cell>\n    <cell>4.50<\/cell>\n  <\/row>\n  <row>\n    <cell>experimental<\/cell>\n    <cell>9.12<\/cell>\n    <cell>5.06<\/cell>\n  <\/row>\n<\/table>"
+              null
             ]
           },
           {
@@ -934,8 +1575,47 @@
             "names": null,
             "v": [
               {
-                "t": "null"
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Condition",
+                      "Mistakes Usefulness",
+                      "Mistakes Usefulness"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "control",
+                      "10.90",
+                      "4.50"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "experimental",
+                      "9.12",
+                      "5.06"
+                    ]
+                  }
+                ]
               }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Table 1: The average number of mistakes and usefulness score for the control and experimental conditions."
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
             ]
           },
           {
@@ -948,16 +1628,67 @@
       },
       {
         "t": "df",
+        "nrow": 1,
+        "names": [
+          "footnote_id",
+          "label",
+          "text_id"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              38
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 13,
         "names": [
+          "eq_id",
           "text_id",
+          "start",
+          "end",
           "grp_id",
+          "verbatim",
           "lhs",
           "df",
           "comp",
           "rhs"
         ],
         "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -972,8 +1703,44 @@
               16,
               17,
               24,
-              27,
-              27
+              28,
+              28
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -988,10 +1755,28 @@
               2,
               2,
               2,
-              5,
               3,
               4,
-              4
+              5,
+              5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -1070,6 +1855,450 @@
       },
       {
         "t": "df",
+        "nrow": 0,
+        "names": [
+          "subject_id",
+          "scheme",
+          "term",
+          "code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "related_id",
+          "relation",
+          "doi",
+          "url",
+          "title"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "contributor_id",
+          "given",
+          "family",
+          "literal",
+          "orcid",
+          "role",
+          "affiliation"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "supplement_id",
+          "label",
+          "text_id",
+          "caption",
+          "doi",
+          "url",
+          "file_name",
+          "media_type"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_id",
+          "review_type",
+          "title",
+          "round",
+          "date",
+          "doi",
+          "url",
+          "contributor_ids"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "review_text_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "service",
+          "service_id",
+          "score",
+          "bib_type",
+          "doi",
+          "title",
+          "author",
+          "editor",
+          "publisher",
+          "year",
+          "published_date",
+          "container",
+          "volume",
+          "issue",
+          "first_page",
+          "last_page",
+          "edition",
+          "version",
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "affiliation_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "funding_id",
+          "service",
+          "service_id",
+          "score",
+          "name",
+          "country_code",
+          "funder_doi"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 3,
         "names": [
           "bib_id",
@@ -1079,11 +2308,11 @@
           "bib_type",
           "doi",
           "title",
-          "authors",
-          "editors",
+          "author",
+          "editor",
           "publisher",
           "year",
-          "date",
+          "published_date",
           "container",
           "volume",
           "issue",
@@ -1091,15 +2320,20 @@
           "last_page",
           "edition",
           "version",
-          "url"
+          "url",
+          "license_url",
+          "license_spdx",
+          "funder",
+          "authors",
+          "editors"
         ],
         "v": [
           {
             "t": "int",
             "v": [
-              1,
               2,
-              3
+              3,
+              4
             ]
           },
           {
@@ -1123,15 +2357,15 @@
             "v": [
               null,
               null,
-              61.7559
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "article",
-              "article",
-              "article"
+              "journal_article",
+              "journal_article",
+              "journal_article"
             ]
           },
           {
@@ -1155,75 +2389,166 @@
             "names": null,
             "v": [
               {
-                "t": "df",
-                "nrow": 2,
-                "names": [
-                  "given",
-                  "family"
-                ],
+                "t": "list",
+                "names": null,
                 "v": [
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Alice H.",
-                      "Wendy"
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Alice H."
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Eagly"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Eagly",
-                      "Wood"
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Wendy"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Wood"
+                        ]
+                      }
                     ]
                   }
                 ]
               },
               {
-                "t": "df",
-                "nrow": 2,
-                "names": [
-                  "given",
-                  "family"
-                ],
+                "t": "list",
+                "names": null,
                 "v": [
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Francesca",
-                      "Scott S."
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Francesca"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Gino"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Gino",
-                      "Wiltermuth"
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Scott S."
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Wiltermuth"
+                        ]
+                      }
                     ]
                   }
                 ]
               },
               {
-                "t": "df",
-                "nrow": 3,
-                "names": [
-                  "given",
-                  "family"
-                ],
+                "t": "list",
+                "names": null,
                 "v": [
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Daniël",
-                      "Anne M.",
-                      "Peder M."
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Daniël"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Lakens"
+                        ]
+                      }
                     ]
                   },
                   {
-                    "t": "chr",
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
                     "v": [
-                      "Lakens",
-                      "Scheel",
-                      "Isager"
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Anne M."
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Scheel"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Peder M."
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Isager"
+                        ]
+                      }
                     ]
                   }
                 ]
@@ -1338,11 +2663,305 @@
               "https://doi.org/10.1177/0956797614520714",
               "https://doi.org/10.1177/2515245918770963"
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "df",
+                "nrow": 2,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Alice H.",
+                      "Wendy"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Eagly",
+                      "Wood"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 2,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Francesca",
+                      "Scott S."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Gino",
+                      "Wiltermuth"
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 3,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Daniël",
+                      "Anne M.",
+                      "Peder M."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Lakens",
+                      "Scheel",
+                      "Isager"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "producer",
+          "converter",
+          "completed_at",
+          "ocr",
+          "llm",
+          "warnings"
+        ],
+        "v": [
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "grobid"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.9.0"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "name",
+              "version",
+              "build_sha"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "metacheck"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.5.1.11"
+                ]
+              },
+              {
+                "t": "null"
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2026-05-27T08:58:00Z"
+            ]
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "null"
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_FLOAT_SECTION_UNKNOWN"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Grobid lists figures and tables after the body, so the section each is printed in is unknown: their section_id is null."
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "code",
+                  "message"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "METACHECK_MATCH_SCORE_NOT_0_1"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "1 bib_match score(s) were not on the 0-1 scale (e.g. CrossRef relevance scores) and were written as null"
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

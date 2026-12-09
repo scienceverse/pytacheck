@@ -310,7 +310,7 @@
             "v": [
               null,
               "other",
-              "platform",
+              "package",
               "how_to_run"
             ]
           },
@@ -319,7 +319,7 @@
             "v": [
               null,
               "RuntimeError: deliberate failure for testing",
-              "ModuleNotFoundError: No module named 'google.colab'",
+              "ModuleNotFoundError: No module named 'google'",
               "ImportError: attempted relative import with no known parent package"
             ]
           },
@@ -351,7 +351,7 @@
           "**1 script could not run because its own dependency is unavailable** — the package failed to `pip install`. This is an infrastructure limitation, not a defect in the paper's code, so it does **not** force the traffic light red.",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"colab.py\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "*Expand a row below to see the output each script produced.*",
-          "::: {.callout-tip title=\"Output — colab.py (dependency_unavailable)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in <module>\n    from google.colab import drive\nModuleNotFoundError: No module named 'google.colab'\n````\n\n:::\n",
+          "::: {.callout-tip title=\"Output — colab.py (dependency_unavailable)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in <module>\n    from google.colab import drive\nModuleNotFoundError: No module named 'google'\n````\n\n:::\n",
           "::: {.callout-tip title=\"Output — errors.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/errors.py\", line 6, in <module>\n    raise RuntimeError(\"deliberate failure for testing\")\nRuntimeError: deliberate failure for testing\n````\n\n:::\n",
           "::: {.callout-tip title=\"Output — ok.py (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\nmean_a = 2.0\nmean_b = 5.5\n````\n\n:::\n",
           "::: {.callout-tip title=\"Output — relative.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/relative.py\", line 1, in <module>\n    from . import helpers\nImportError: attempted relative import with no known parent package\n````\n\n:::\n"
@@ -366,7 +366,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  We assessed 4 Python code files for reproducibility and ran 3 of them.\n-  1 of 4 Python scripts ran without error when executed.\n-  Of the others, 1 did not reproduce and 2 could not be checked automatically.\n-  1 installable Python dependency detected."
+          "\n-  We assessed 4 Python code files for reproducibility and ran 3 of them.\n-  1 of 4 Python scripts ran without error when executed.\n-  Of the others, 1 did not reproduce, 1 could not run because a package or program was not available, and 1 could not be checked automatically.\n-  1 installable Python dependency detected."
         ]
       },
       {
@@ -487,49 +487,7 @@
           {
             "t": "int",
             "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              2
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              0
+              1
             ]
           },
           {
@@ -542,6 +500,48 @@
             "t": "int",
             "v": [
               1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
@@ -600,61 +600,13 @@
           0,
           0,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         "names": [
           "repro_code_n",
           "repro_runnable",
           "repro_missing_inputs",
-          "repro_deps",
-          "repro_ran_ok",
-          "repro_scripts_n",
-          "repro_not_analysis_n",
-          "repro_not_downloaded_n",
-          "repro_ran_n",
-          "repro_code_error_n",
-          "repro_dependency_n",
-          "repro_time_n",
-          "repro_not_checkable_n",
-          "repro_fail_file",
-          "repro_fail_package",
-          "repro_fail_undefined",
-          "repro_fail_syntax",
-          "repro_fail_environment",
-          "repro_fail_settings",
-          "repro_fail_platform",
-          "repro_fail_how_to_run",
-          "repro_fail_from_report",
-          "repro_fail_internet",
-          "repro_fail_download",
-          "repro_fail_interactive",
-          "repro_fail_time",
-          "repro_fail_no_message",
-          "repro_fail_other"
+          "repro_deps"
         ]
       },
       {
@@ -705,7 +657,7 @@
           {
             "t": "chr",
             "v": [
-              "ModuleNotFoundError: No module named 'google.colab'",
+              "ModuleNotFoundError: No module named 'google'",
               "RuntimeError: deliberate failure for testing",
               "",
               "ImportError: attempted relative import with no known parent package"
@@ -741,7 +693,7 @@
           {
             "t": "chr",
             "v": [
-              "Traceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in <module>\n    from google.colab import drive\nModuleNotFoundError: No module named 'google.colab'",
+              "Traceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in <module>\n    from google.colab import drive\nModuleNotFoundError: No module named 'google'",
               "Traceback (most recent call last):\n  File \"<root>/errors.py\", line 6, in <module>\n    raise RuntimeError(\"deliberate failure for testing\")\nRuntimeError: deliberate failure for testing",
               "",
               "Traceback (most recent call last):\n  File \"<root>/relative.py\", line 1, in <module>\n    from . import helpers\nImportError: attempted relative import with no known parent package"
@@ -854,7 +806,7 @@
           {
             "t": "chr",
             "v": [
-              "platform",
+              "package",
               "other",
               null,
               "how_to_run"
@@ -863,7 +815,7 @@
           {
             "t": "chr",
             "v": [
-              "not_checkable",
+              "dependency",
               "code_error",
               "ran",
               "not_checkable"
@@ -885,7 +837,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 0,
         "names": [
           "file_name",
           "change_type",
@@ -896,38 +848,23 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "ok.py",
-              "errors.py"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "path_rewrite",
-              "path_rewrite"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "\"data.csv\" -> \"data.csv\"",
-              "\"data.csv\" -> \"data.csv\""
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              null,
-              null
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "c6bddd1637cba3b2a59b10de84580c45e47b644ab33316c764cd3b0382e530b6",
-              "cb168129d47f7de7a4e3af416ef3045c0c74e941721faa17cc5df7cad95514ac"
-            ]
+            "v": []
           }
         ]
       },
@@ -1042,7 +979,7 @@
           {
             "t": "chr",
             "v": [
-              "0.4.4.40"
+              "0.5.2.26"
             ]
           },
           {
@@ -1144,7 +1081,7 @@
       {
         "t": "chr",
         "v": [
-          "We ran the paper's 4 Python scripts in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script. We did not install packages the scripts need.\n\n**1 of 4 scripts ran to the end**: 1 did not reproduce, and 2 could not be checked automatically (1 needed Google Colab, 1 needed to be started as part of its package).\n\n| Script | Result | What happened |\n|---|---|---|\n| colab.py | Could not be checked | It needs Google Colab, which our computer is not. This is not an error in the script. |\n| errors.py | Stopped with an error | <code>RuntimeError: deliberate failure for testing<\/code> |\n| ok.py | Ran to the end |  |\n| relative.py | Stopped with an error | <code>ImportError: attempted relative import with no known parent package<\/code> |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A script runs only on one platform.**\n\n- <code>colab.py<\/code> needs Google Colab.\n\nWe could not check these scripts, because the computer we run the code on is not that platform. Say in the README which platform the code needs. Where you can, let the analysis also run without it, for example by reading the data from files in the deposit.\n\n**A script is part of a package of your code, and Python cannot run it on its own.**\n\n- <code>relative.py<\/code>\n\nIt imports other files of its package with <code>from .<\/code>, which works only when it is started as a module, as <code>python -m package.module<\/code> from the folder above the package. Put the command that starts it in the README.\n\n**Metacheck can't automatically establish what caused the error, or how it should be improved.**\n\n- <code>errors.py<\/code>\n\nThe error message of each script is in the table above.\n\n### Comparison with the paper\n\nWe found no statistical tests in the paper to compare with the output of the code."
+          "We ran the paper's 4 Python scripts in the order they depend on each other, each in a separate R or Python session, for at most 1 minute per script. We did not install packages the scripts need.\n\n**1 of 4 scripts ran to the end**: 1 did not reproduce, 1 could not run because a package or program was not available, and 1 could not be checked automatically (1 needed to be started as part of its package).\n\n| Script | Result | What happened |\n|---|---|---|\n| colab.py | Could not run on our server | It needs the Python package google, which is not installed on our server (we do not install packages). This is not an error in the script. |\n| errors.py | Stopped with an error | <code>RuntimeError: deliberate failure for testing<\/code> |\n| ok.py | Ran to the end |  |\n| relative.py | Stopped with an error | <code>ImportError: attempted relative import with no known parent package<\/code> |\n\n### How to make your code run on another computer\n\nWe ran your code on a clean computer, the way a reader or reviewer would. Below is each problem we found, the scripts it affects, and how to fix it. Fix them in the order given: a problem near the top can cause the ones below it.\n\n**A package could not be installed.**\n\n- <code>colab.py<\/code> needs <code>google<\/code>.\n\n<code>google<\/code> could not be installed with <code>pip<\/code>. List it with its version in <code>requirements.txt<\/code>. If it is not on PyPI, or its name there differs from the name the code imports, say in the README how to install it.\n\n**A script is part of a package of your code, and Python cannot run it on its own.**\n\n- <code>relative.py<\/code>\n\nIt imports other files of its package with <code>from .<\/code>, which works only when it is started as a module, as <code>python -m package.module<\/code> from the folder above the package. Put the command that starts it in the README.\n\n**Metacheck can't automatically establish what caused the error, or how it should be improved.**\n\n- <code>errors.py<\/code>\n\nThe error message of each script is in the table above.\n\n### Comparison with the paper\n\nWe found no statistical tests in the paper to compare with the output of the code."
         ]
       },
       {
@@ -1155,6 +1092,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

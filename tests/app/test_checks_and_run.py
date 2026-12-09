@@ -157,9 +157,11 @@ def test_a_file_without_text_is_not_a_paper(tmp_path: Path) -> None:
     empty.write_text('{"paper_id": "empty", "schema_version": "12.0"}')
     with pytest.raises(run.UserError, match="No text was found in this file"):
         run.check_paper(empty, workdir=tmp_path)
+    # metacheck 0.5.2 reads a web page saved as .xml (.html_to_bibr12()); an empty one is
+    # not a paper
     page = tmp_path / "page.xml"
-    page.write_text("<html><body><p>hello</p></body></html>")
-    with pytest.raises(run.UserError, match="No text was found in this file"):
+    page.write_text("<html><body></body></html>")
+    with pytest.raises(run.UserError, match="could not be read as a paper"):
         run.check_paper(page, workdir=tmp_path)
 
 
@@ -206,7 +208,9 @@ def test_markup_in_a_paper_cannot_load_anything_in_the_report(tmp_path: Path) ->
     assert needle in text
     evil = tmp_path / "evil.json"
     evil.write_text(
-        text.replace(needle, "<script>fetch('http://x.example')</script>", 1), encoding="utf-8"
+        # every copy: metacheck 0.5.2's demo JSON holds the sentence twice
+        text.replace(needle, "<script>fetch('http://x.example')</script>"),
+        encoding="utf-8",
     )
     analysis = run.check_paper(evil, workdir=tmp_path)
     assert "<script>fetch('http://x.example')</script>" in analysis.html  # unescaped, as in R

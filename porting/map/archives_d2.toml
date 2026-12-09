@@ -11,6 +11,10 @@
 # psycharchives.py's _resp_body_json, used by every JSON-based port here.
 [files]
 "R/archive-dataone.R" = ["src/metacheck/archives/dataone.py"]
+"R/archive-registry.R" = ["src/metacheck/archives/registry.py"]
+"inst/extdata/repo_registry.tsv" = ["src/metacheck/resources/data/repo_registry.tsv"]
+"data-raw/re3data.R" = ["src/metacheck/resources/data/repo_registry.tsv"]
+"data-raw/repo_registry.R" = ["src/metacheck/resources/data/repo_registry.tsv"]
 "R/archive-dspace7.R" = ["src/metacheck/archives/dspace7.py", "src/metacheck/archives/psycharchives.py"]
 "R/archive-4tu.R" = ["src/metacheck/archives/fourtu.py", "src/metacheck/archives/figshare.py"]
 "R/archive-psycharchives.R" = ["src/metacheck/archives/psycharchives.py"]
@@ -26,6 +30,13 @@
 "R/archive-aspredicted.R" = ["src/metacheck/archives/aspredicted.py"]
 
 [functions]
+registry_links = "metacheck.archives.registry:registry_links"
+".repo_registry" = "metacheck.archives.registry:_repo_registry"
+".registry_match_hosts" = "metacheck.archives.registry:_registry_match_hosts"
+".registry_names_index" = "metacheck.archives.registry:_registry_names_index"
+".registry_words" = "metacheck.archives.registry:_registry_words"
+".registry_match_names" = "metacheck.archives.registry:_registry_match_names"
+".registry_text_kept" = "metacheck.archives.registry:_registry_text_kept"
 # R/archive-dataone.R
 ".dataone_hosts" = "metacheck.archives.dataone:_dataone_hosts"
 ".dataone_host_regex" = "metacheck.archives.dataone:_dataone_host_regex"
@@ -61,6 +72,8 @@
 "psycharchives_links" = "metacheck.archives.psycharchives:psycharchives_links"
 "psycharchives_info" = "metacheck.archives.psycharchives:psycharchives_info"
 ".psycharchives_info" = "metacheck.archives.psycharchives:_psycharchives_info"
+".dspace_md_val" = "metacheck.archives.psycharchives:_dspace_md_val"
+".dspace_access_word" = "metacheck.archives.psycharchives:_dspace_access_word"
 ".psycharchives_rest" = "metacheck.archives.psycharchives:_psycharchives_rest"
 "psycharchives_file_download" = "metacheck.archives.psycharchives:psycharchives_file_download"
 # R/archive-researchbox.R
@@ -77,8 +90,6 @@
 ".reshare_info" = "metacheck.archives.reshare:_reshare_info"
 ".reshare_headers" = "metacheck.archives.reshare:_reshare_headers"
 "reshare_file_download" = "metacheck.archives.reshare:reshare_file_download"
-".reshare_zip_members" = "metacheck.archives.reshare:_reshare_zip_members"
-".reshare_verify_downloads" = "metacheck.archives.reshare:_reshare_verify_downloads"
 # R/archive-mendeley.R
 "mendeley_links" = "metacheck.archives.mendeley:mendeley_links"
 ".mendeley_id" = "metacheck.archives.mendeley:_mendeley_id"
@@ -118,7 +129,6 @@
 ".eprints_resolve_doi_url" = "metacheck.archives.reshare:_eprints_resolve_doi_url"
 # R/archive-zenodo.R (Invenio installations other than Zenodo, metacheck #636)
 ".invenio_hosts" = "metacheck.archives.zenodo:_invenio_hosts"
-".invenio_host_regex" = "metacheck.archives.zenodo:_invenio_host_regex"
 "invenio_links" = "metacheck.archives.zenodo:invenio_links"
 ".invenio_record_url" = "metacheck.archives.zenodo:_invenio_record_url"
 ".invenio_files" = "metacheck.archives.zenodo:_invenio_files"
@@ -131,6 +141,8 @@
 ".dspace7_on_known_host" = "metacheck.archives.dspace7:_on_known_host"
 ".rbox_unfound_path" = "metacheck.archives.researchbox:_unfound_path"
 [data]
+".repo_registry_cache" = "metacheck.archives.registry:_REGISTRY_CACHE"
+".registry_deposit_rx" = "metacheck.archives.registry:_REGISTRY_DEPOSIT_RX"
 ".dataone_hosts()" = "metacheck.archives.dataone:DATAONE_HOSTS"
 ".dspace7_hosts()" = "metacheck.archives.dspace7:DSPACE7_HOSTS"
 ".dspace_legacy_hosts()" = "metacheck.archives.psycharchives:DSPACE_LEGACY_HOSTS"

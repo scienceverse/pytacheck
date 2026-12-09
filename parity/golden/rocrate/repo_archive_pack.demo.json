@@ -1,0 +1,401 @@
+{
+  "id": "repo_archive_pack.demo",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "contents",
+      "tsv",
+      "files",
+      "sizes",
+      "unpack",
+      "restored",
+      "restored_sha256"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 10,
+        "names": [
+          "path",
+          "size",
+          "type",
+          "keep",
+          "reason",
+          "sha256",
+          "form",
+          "block",
+          "offset",
+          "stored_size",
+          "gz_level",
+          "gz_header",
+          "content_sha256",
+          "tif_compression"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "code/analysis.qmd",
+              "code/clean_data.R",
+              "code/references.bib",
+              "data/raw/stroop_raw.csv",
+              "data/stroop_data.csv",
+              "dataset_description.json",
+              "documentation/stroop_data_codebook.csv",
+              "LICENSE",
+              "README.md",
+              "renv.lock"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              9733,
+              736,
+              832,
+              2853,
+              2871,
+              1665,
+              366,
+              1070,
+              2466,
+              7153
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "code",
+              "code",
+              "documentation",
+              "data",
+              "data",
+              "data",
+              "documentation",
+              "documentation",
+              "documentation",
+              "code"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "05cddcb9443805b16072da0c3681a5f345151164701b8ca36b02ed4b0f3c2377",
+              "7076dfbe7db826678415ee52cc570206d48738a2b6d3b2520c72c9be8903c44f",
+              "8c1bf190403d02a31e3fd3674dd2614811a0d64d9db0295b0839b6fce5d0b929",
+              "37191c2a59b599f4ceb7c1cf16a8adcc0eb79d2e8a77e8725422dc607e41cedf",
+              "98921d7966188d7fe810695a3bea39f2453ce59d1d2f4d70b5a6b2060722050c",
+              "73df27ac51f44a2dc358fc369bf54b84c23a9e054db533e8d03c10334105019c",
+              "33faef6f13c7b73bf79de414fdd21a3532dc566ea4541b855564dcb8107d0901",
+              "477e594393d44e7a74ac72192058cb20f170479add4e04222d3b57d902560c40",
+              "935362a4c74b4ad8f9d783b757256e71d7458aeb1411f12a37a08f04e2e7144e",
+              "370c43379793c9477bc7928c13d94137bdd30f21b3c01761cf57cb2db0c01a42"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              19276,
+              29009,
+              1070,
+              1902,
+              4755,
+              7992,
+              7626,
+              0,
+              16810,
+              9657
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              9733,
+              736,
+              832,
+              2853,
+              2871,
+              1665,
+              366,
+              1070,
+              2466,
+              7153
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "\"path\"\t\"size\"\t\"type\"\t\"keep\"\t\"reason\"\t\"sha256\"\t\"form\"\t\"block\"\t\"offset\"\t\"stored_size\"\t\"gz_level\"\t\"gz_header\"\t\"content_sha256\"\t\"tif_compression\"",
+          "\"code/analysis.qmd\"\t9733\t\"code\"\tTRUE\t\"\"\t\"05cddcb9443805b16072da0c3681a5f345151164701b8ca36b02ed4b0f3c2377\"\t\"plain\"\t1\t19276\t9733\tNA\tNA\tNA\tNA",
+          "\"code/clean_data.R\"\t736\t\"code\"\tTRUE\t\"\"\t\"7076dfbe7db826678415ee52cc570206d48738a2b6d3b2520c72c9be8903c44f\"\t\"plain\"\t1\t29009\t736\tNA\tNA\tNA\tNA",
+          "\"code/references.bib\"\t832\t\"documentation\"\tTRUE\t\"\"\t\"8c1bf190403d02a31e3fd3674dd2614811a0d64d9db0295b0839b6fce5d0b929\"\t\"plain\"\t1\t1070\t832\tNA\tNA\tNA\tNA",
+          "\"data/raw/stroop_raw.csv\"\t2853\t\"data\"\tTRUE\t\"\"\t\"37191c2a59b599f4ceb7c1cf16a8adcc0eb79d2e8a77e8725422dc607e41cedf\"\t\"plain\"\t1\t1902\t2853\tNA\tNA\tNA\tNA",
+          "\"data/stroop_data.csv\"\t2871\t\"data\"\tTRUE\t\"\"\t\"98921d7966188d7fe810695a3bea39f2453ce59d1d2f4d70b5a6b2060722050c\"\t\"plain\"\t1\t4755\t2871\tNA\tNA\tNA\tNA",
+          "\"dataset_description.json\"\t1665\t\"data\"\tTRUE\t\"\"\t\"73df27ac51f44a2dc358fc369bf54b84c23a9e054db533e8d03c10334105019c\"\t\"plain\"\t1\t7992\t1665\tNA\tNA\tNA\tNA",
+          "\"documentation/stroop_data_codebook.csv\"\t366\t\"documentation\"\tTRUE\t\"\"\t\"33faef6f13c7b73bf79de414fdd21a3532dc566ea4541b855564dcb8107d0901\"\t\"plain\"\t1\t7626\t366\tNA\tNA\tNA\tNA",
+          "\"LICENSE\"\t1070\t\"documentation\"\tTRUE\t\"\"\t\"477e594393d44e7a74ac72192058cb20f170479add4e04222d3b57d902560c40\"\t\"plain\"\t1\t0\t1070\tNA\tNA\tNA\tNA",
+          "\"README.md\"\t2466\t\"documentation\"\tTRUE\t\"\"\t\"935362a4c74b4ad8f9d783b757256e71d7458aeb1411f12a37a08f04e2e7144e\"\t\"plain\"\t1\t16810\t2466\tNA\tNA\tNA\tNA",
+          "\"renv.lock\"\t7153\t\"code\"\tTRUE\t\"\"\t\"370c43379793c9477bc7928c13d94137bdd30f21b3c01761cf57cb2db0c01a42\"\t\"plain\"\t1\t9657\t7153\tNA\tNA\tNA\tNA"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "block_0001.xz",
+          "contents.tsv"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          1575
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 10,
+        "names": [
+          "path",
+          "form",
+          "restored",
+          "identical",
+          "content_identical"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "code/analysis.qmd",
+              "code/clean_data.R",
+              "code/references.bib",
+              "data/raw/stroop_raw.csv",
+              "data/stroop_data.csv",
+              "dataset_description.json",
+              "documentation/stroop_data_codebook.csv",
+              "LICENSE",
+              "README.md",
+              "renv.lock"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain",
+              "plain"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "code/analysis.qmd",
+          "code/clean_data.R",
+          "code/references.bib",
+          "data/raw/stroop_raw.csv",
+          "data/stroop_data.csv",
+          "dataset_description.json",
+          "documentation/stroop_data_codebook.csv",
+          "LICENSE",
+          "README.md",
+          "renv.lock"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "05cddcb9443805b16072da0c3681a5f345151164701b8ca36b02ed4b0f3c2377",
+          "7076dfbe7db826678415ee52cc570206d48738a2b6d3b2520c72c9be8903c44f",
+          "8c1bf190403d02a31e3fd3674dd2614811a0d64d9db0295b0839b6fce5d0b929",
+          "37191c2a59b599f4ceb7c1cf16a8adcc0eb79d2e8a77e8725422dc607e41cedf",
+          "98921d7966188d7fe810695a3bea39f2453ce59d1d2f4d70b5a6b2060722050c",
+          "73df27ac51f44a2dc358fc369bf54b84c23a9e054db533e8d03c10334105019c",
+          "33faef6f13c7b73bf79de414fdd21a3532dc566ea4541b855564dcb8107d0901",
+          "477e594393d44e7a74ac72192058cb20f170479add4e04222d3b57d902560c40",
+          "935362a4c74b4ad8f9d783b757256e71d7458aeb1411f12a37a08f04e2e7144e",
+          "370c43379793c9477bc7928c13d94137bdd30f21b3c01761cf57cb2db0c01a42"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 4,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -53,6 +54,15 @@
         ],
         "v": [
           {
+            "t": "chr",
+            "v": [
+              "Ethics approval was obtained.",
+              "The IRB approved it.",
+              "Participants were recruited.",
+              "Mice were housed in cages."
+            ]
+          },
+          {
             "t": "int",
             "v": [
               1,
@@ -62,30 +72,30 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "Ethics approval was obtained.",
-              "The IRB approved it.",
-              "Participants were recruited.",
-              "Mice were housed in cages."
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -181,7 +191,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -239,6 +250,12 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
           }
         ]
       },
@@ -258,6 +275,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

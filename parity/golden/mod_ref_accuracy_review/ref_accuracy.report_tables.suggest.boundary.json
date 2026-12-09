@@ -27,7 +27,7 @@
             "t": "chr",
             "v": [
               "",
-              "",
+              "<a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a>",
               ""
             ]
           }
@@ -35,6 +35,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

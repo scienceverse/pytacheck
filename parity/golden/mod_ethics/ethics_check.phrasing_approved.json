@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 3,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -53,6 +54,14 @@
         ],
         "v": [
           {
+            "t": "chr",
+            "v": [
+              "All studies were approved by the Scientific Council of Research and Creation at the West University of Timisoara regarding compliance with ethical aspects in scientific research.",
+              "The research received approval from the Basque Center on Cognition, Brain and Language (BCBL)'s Ethics and Scientific Committee (ref.: 030522SM).",
+              "All experiments were approved by the University of Western Australia's Human Research Ethics Office."
+            ]
+          },
+          {
             "t": "int",
             "v": [
               1,
@@ -61,27 +70,27 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "All studies were approved by the Scientific Council of Research and Creation at the West University of Timisoara regarding compliance with ethical aspects in scientific research.",
-              "The research received approval from the Basque Center on Cognition, Brain and Language (BCBL)'s Ethics and Scientific Committee (ref.: 030522SM).",
-              "All experiments were approved by the University of Western Australia's Human Research Ethics Office."
+              null,
+              null,
+              null
             ]
           },
           {
@@ -170,7 +179,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -260,6 +270,14 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text"
+            ]
           }
         ]
       },
@@ -279,6 +297,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

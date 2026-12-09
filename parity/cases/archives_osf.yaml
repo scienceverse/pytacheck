@@ -5,6 +5,22 @@
   "py": "metacheck.archives.osf.osf_check_id"
   "args":
     "osf_id": "pngda"
+- "id": "osf_check_id.view_only_bare"
+  "r": "osf_check_id"
+  "py": "metacheck.archives.osf.osf_check_id"
+  "args":
+    "osf_id":
+      "$chr":
+      - "osf.io/abcde/?view_only=0123abcdef"
+      - "https://osf.io/abcde/?view_only=0123abcdef"
+- "id": "osf_items_before.pages"
+  "r": "identity"
+  "py": "tests.repo_download._parity_helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "c(metacheck:::.osf_items_before('https://api.osf.io/v2/x/?page=3', list(links = list(meta = list(per_page = 10)))), metacheck:::.osf_items_before('https://api.osf.io/v2/x/?a=1&page=1', list(meta = list(per_page = 10))), metacheck:::.osf_items_before('https://api.osf.io/v2/x/', list(links = list(meta = list(per_page = 10)))), metacheck:::.osf_items_before('https://api.osf.io/v2/x/?page=3', list()))"
+        "py": "[__import__('metacheck.archives.osf', fromlist=['x'])._osf_items_before(u, c) for u, c in [('https://api.osf.io/v2/x/?page=3', {'links': {'meta': {'per_page': 10}}}), ('https://api.osf.io/v2/x/?a=1&page=1', {'meta': {'per_page': 10}}), ('https://api.osf.io/v2/x/', {'links': {'meta': {'per_page': 10}}}), ('https://api.osf.io/v2/x/?page=3', {})]]"
 - "id": "osf_check_id.vector"
   "r": "osf_check_id"
   "py": "metacheck.archives.osf.osf_check_id"

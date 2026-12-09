@@ -1,6 +1,6 @@
 """Tests for metacheck.archives.figshare (port of tests/testthat/test-archive-figshare.R, plus more).
 
-The R tests for ``.figshare_project_articles()`` and ``figshare_info()`` query
+The R tests for ``.figshare_group_articles()`` and ``figshare_info()`` query
 the live API; here they run against the recorded responses in ``mocks/``.
 """
 
@@ -14,16 +14,15 @@ import pytest
 
 import metacheck as pc
 from metacheck.archives import figshare
+from metacheck.archives.download import _archive_verify_downloads
 from metacheck.archives.figshare import (
-    _figshare_collection_articles,
     _figshare_collection_id,
     _figshare_doi_prefix_hosts,
+    _figshare_group_articles,
     _figshare_headers,
     _figshare_id,
-    _figshare_project_articles,
     _figshare_project_id,
     _figshare_vanity_hosts,
-    _figshare_verify_downloads,
     figshare_file_download,
     figshare_info,
     figshare_links,
@@ -76,7 +75,7 @@ def test_figshare_id() -> None:
     ]
     assert _figshare_id(urls) == [
         "18093368", "18093368", "18093368", "18093368", "18093368",
-        "12345", None, None, None, None,
+        None, None, None, None, None,  # a file's number is no article id (metacheck 0.5)
         "6934484", "19095317", "14122688", "14618526",
         "25808182", "13712533",
     ]  # fmt: skip
@@ -111,12 +110,12 @@ def test_figshare_project_id() -> None:
 
 
 def test_figshare_project_articles(mock_api: object) -> None:
-    ids = _figshare_project_articles("133332")
+    ids = _figshare_group_articles("project", "133332")
     assert ids == ["18093368", "6934484"]
     assert all(i.isdigit() for i in ids)
-    assert _figshare_project_articles("999") == []
+    assert _figshare_group_articles("project", "999") == []
     with pytest.warns(UserWarning, match="Figshare project 404404 could not be found"):
-        assert _figshare_project_articles("404404") == []
+        assert _figshare_group_articles("project", "404404") == []
 
 
 def test_figshare_collection_id() -> None:
@@ -138,9 +137,9 @@ def test_figshare_collection_id() -> None:
 
 
 def test_figshare_collection_articles(mock_api: object) -> None:
-    assert _figshare_collection_articles("8742785") == ["6934484", "18093368"]
+    assert _figshare_group_articles("collection", "8742785") == ["6934484", "18093368"]
     with pytest.warns(UserWarning, match="Figshare collection 404405 could not be found"):
-        assert _figshare_collection_articles("404405") == []
+        assert _figshare_group_articles("collection", "404405") == []
 
 
 def test_figshare_info_expands_a_collection(mock_api: object) -> None:
@@ -181,7 +180,7 @@ def test_figshare_project_articles_paginates(serve: object) -> None:
             base.format(2): httpx.Response(200, json=page2),
         }
     )
-    ids = _figshare_project_articles("7")
+    ids = _figshare_group_articles("project", "7")
     assert ids == [str(i) for i in range(101)]
     assert len(seen) == 2
 
@@ -269,7 +268,7 @@ def test_figshare_verify_downloads_hashes_without_type(tmp_path: Path) -> None:
             "extracted": pd.array([None, 3], dtype="Int64"),
         }
     )
-    out = _figshare_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["checksum_ok"].tolist() == [True, False]
     # an extracted zip row counts as downloaded whatever its checksum
     assert out["downloaded"].tolist() == [True, True]
@@ -434,8 +433,8 @@ def test_figshare_info_keeps_a_doi_the_api_does_not_know(serve: object, online: 
     assert pd.isna(info["figshare_id"].iloc[0])
 
 
-def test_figshare_file_path() -> None:
-    path = figshare._figshare_file_path
+def test_repo_file_path() -> None:
+    path = figshare._repo_file_path
     assert path("a.csv", "Experiment_1") == "Experiment_1/a.csv"
     assert path("a.csv", "Experiment_1/raw/") == "Experiment_1/raw/a.csv"
     assert path("Readme.pdf", "") == "Readme.pdf"
@@ -561,3 +560,40 @@ def test_repo_check_lists_figshare_files_under_their_folders() -> None:
     # a listing cached before paths existed: the name, as before
     row = rc.figshare_row({}, _fs_file(11, "a.csv", 3))
     assert row["file_path"] == "a.csv"
+
+
+def test_figshare_group_articles_asks_the_project_or_collection_address_page_after_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # metacheck 0.5 (A2-14)
+    from metacheck.archives import figshare as fs
+
+    asked: list[str] = []
+
+    def query(url: str, *a: object, **k: object) -> httpx.Response:
+        asked.append(url)
+        first = "page=1&" in url
+        n, start = (100, 0) if first else (2, 100)
+        return httpx.Response(
+            200,
+            json=[{"id": start + i} for i in range(1, n + 1)],
+            request=httpx.Request("GET", url),
+        )
+
+    monkeypatch.setattr(fs, "_query", query)
+    assert _figshare_group_articles("project", "7") == [str(i) for i in range(1, 103)]
+    assert _figshare_group_articles("collection", "8", host="data.4tu.nl") == [
+        str(i) for i in range(1, 103)
+    ]
+    assert asked == [
+        "https://api.figshare.com/v2/projects/7/articles?page=1&page_size=100",
+        "https://api.figshare.com/v2/projects/7/articles?page=2&page_size=100",
+        "https://data.4tu.nl/v2/collections/8/articles?page=1&page_size=100",
+        "https://data.4tu.nl/v2/collections/8/articles?page=2&page_size=100",
+    ]
+
+    monkeypatch.setattr(fs, "_query", lambda url, *a, **k: None)
+    with pytest.warns(
+        UserWarning, match="Figshare collection 9 could not be found on api.figshare.com"
+    ):
+        assert _figshare_group_articles("collection", "9") == []

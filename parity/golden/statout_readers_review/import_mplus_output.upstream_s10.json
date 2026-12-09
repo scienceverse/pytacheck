@@ -1,0 +1,106 @@
+{
+  "id": "import_mplus_output.upstream_s10",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "list",
+        "names": [
+          "analysis",
+          "title",
+          "data",
+          "syntax",
+          "table_index"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "MODEL RESULTS"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 2,
+            "names": [
+              "group",
+              "V1",
+              "Estimate",
+              "S.E.",
+              "Est./S.E.",
+              "Two-Tailed P-Value"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "F        BY",
+                  "F        BY"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Y1",
+                  "Y2"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1.000",
+                  "0.832"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.000",
+                  "0.093"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "",
+                  "8.946"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "",
+                  "0.000"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "MODEL: f BY y1 y2;"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -43,6 +43,16 @@ cases:
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "tests/fixtures/bibr_v12_inspect.json"}
+- "id": "read.publisher_xml_full_12_6"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"}
+- "id": "read.publisher_xml_12_6"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json"}
 - "id": "read.probe_docx.images"
   "r": "read"
   "py": "metacheck.read"
@@ -424,6 +434,16 @@ cases:
   "py": "metacheck.paper_validate"
   "args":
     "paper": {"$paper": "tests/fixtures/bibr_v12_inspect.json"}
+- "id": "paper_validate.publisher_xml_full_12_6"
+  "r": "paper_validate"
+  "py": "metacheck.paper_validate"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"}
+- "id": "paper_validate.publisher_xml_12_6"
+  "r": "paper_validate"
+  "py": "metacheck.paper_validate"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json"}
 - "id": "paper_validate.demo"
   "r": "paper_validate"
   "py": "metacheck.paper_validate"
@@ -464,6 +484,16 @@ cases:
   "py": "metacheck.ref_table"
   "args":
     "paper": {"$paper": "tests/fixtures/bibr_v12_inspect.json"}
+- "id": "ref_table.publisher_xml_full_12_6"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json"}
+- "id": "ref_table.publisher_xml_12_6"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json"}
 - "id": "ref_table.list"
   "r": "ref_table"
   "py": "metacheck.ref_table"
@@ -584,6 +614,16 @@ cases:
   "py": "tests.bibr12._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "local({f <- paper_write(read('tests/fixtures/bibr_v12_inspect.json'), 'inspect', save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'); x <- readLines(f, encoding = 'UTF-8'); i <- which(trimws(x) == '\"converter\": {'); x[i + 1] <- '<converter name>'; x[i + 2] <- '<converter version>'; x})", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).written_lines(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('tests/fixtures/bibr_v12_inspect.json')), 'inspect')"}}
+- "id": "paper_write.text.publisher_xml_full_12_6"
+  "r": "identity"
+  "py": "tests.bibr12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "local({f <- paper_write(read('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'); x <- readLines(f, encoding = 'UTF-8'); i <- which(trimws(x) == '\"converter\": {'); x[i + 1] <- '<converter name>'; x[i + 2] <- '<converter version>'; x})", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).written_lines(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json')), None)"}}
+- "id": "paper_write.text.publisher_xml_12_6"
+  "r": "identity"
+  "py": "tests.bibr12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "local({f <- paper_write(read('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'); x <- readLines(f, encoding = 'UTF-8'); i <- which(trimws(x) == '\"converter\": {'); x[i + 1] <- '<converter name>'; x[i + 2] <- '<converter version>'; x})", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).written_lines(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json')), None)"}}
 - "id": "paper_write.text.probe_docx.images"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
@@ -626,6 +666,18 @@ cases:
   "args":
     "x": {"$expr": {"r": "read(paper_write(read('tests/fixtures/bibr_v12_inspect.json'), 'inspect', save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'))", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).write_read(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('tests/fixtures/bibr_v12_inspect.json')), 'inspect')"}}
   "compare": {"ignore": ["extraction.converter"]}
+- "id": "paper_write.roundtrip.publisher_xml_full_12_6"
+  "r": "identity"
+  "py": "tests.bibr12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "read(paper_write(read('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'))", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).write_read(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json')), None)"}}
+  "compare": {"ignore": ["extraction.converter"]}
+- "id": "paper_write.roundtrip.publisher_xml_12_6"
+  "r": "identity"
+  "py": "tests.bibr12._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "read(paper_write(read('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0'))", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).write_read(pc.read(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._path('upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json')), None)"}}
+  "compare": {"ignore": ["extraction.converter"]}
 - "id": "paper_write.roundtrip.probe_docx.images"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
@@ -659,7 +711,7 @@ cases:
   "r": "paper_write"
   "py": "metacheck.paper_write"
   "args":
-    "paper": {"$paper": "demo"}
+    "paper": {"$expr": {"r": "local({p <- paper('older'); p$info$schema_version <- NA_character_; p})", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).older_paper('older')"}}
     "save_path": {"$expr": {"r": "local({d <- tempfile('pc_bibr12_'); dir.create(d); d})", "py": "str(__import__('tests.bibr12._parity_helpers', fromlist=['x'])._tempdir())"}}
     "schema_version": "12.0"
 - "id": "paper_write.error.later_12x"
@@ -766,21 +818,25 @@ cases:
   "module": "coi_check"
   "args":
     "paper": {"$read": ["upstream/metacheck/inst/demos/to_err_is_human.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"]}
-- "id": "module.coi_check_oi.preprint"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.preprint"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"}
-- "id": "module.coi_check_oi.PMC4383902"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.PMC4383902"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/PMC4383902.json"}
-- "id": "module.coi_check_oi.full"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.full"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json"}
-- "id": "module.coi_check_oi.mixed"
-  "module": "coi_check_oi"
+- "id": "module.coi_check.overinclusive.mixed"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper": {"$read": ["upstream/metacheck/inst/demos/to_err_is_human.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"]}
 - "id": "module.ethics_check.preprint"
   "module": "ethics_check"
@@ -814,21 +870,25 @@ cases:
   "module": "funding_check"
   "args":
     "paper": {"$read": ["upstream/metacheck/inst/demos/to_err_is_human.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"]}
-- "id": "module.funding_check_oi.preprint"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.preprint"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"}
-- "id": "module.funding_check_oi.PMC4383902"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.PMC4383902"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/PMC4383902.json"}
-- "id": "module.funding_check_oi.full"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.full"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json"}
-- "id": "module.funding_check_oi.mixed"
-  "module": "funding_check_oi"
+- "id": "module.funding_check.overinclusive.mixed"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper": {"$read": ["upstream/metacheck/inst/demos/to_err_is_human.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json", "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json"]}
 - "id": "module.open_practices.preprint"
   "module": "open_practices"

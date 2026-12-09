@@ -143,8 +143,11 @@ def test_gitlab_tree_files_failures(mocks: object) -> None:
     assert gitlab_tree_files("nothing") == gated
     assert gitlab_tree_files("gzorg/nometa") == gated
 
+    # no answer for the file list says nothing about the files: not listed, rather than
+    # listed as empty (metacheck 0.5)
     notree = gitlab_tree_files("gzorg/notree")
-    assert notree["gated"] is False
+    assert notree["gated"] is True
+    assert notree["reason"] == "GitLab did not send the whole file list"
     assert notree["files"] is None
     assert notree["default_branch"] == "trunk"
 

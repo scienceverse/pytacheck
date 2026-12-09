@@ -84,6 +84,14 @@ _STRIKE = '<span style="color:#c00;text-decoration:line-through">'
 # small R helpers
 
 
+def _doi_clean_one(x: str) -> str | None:
+    """``doi_clean()`` of one DOI (``None`` when it gives ``NA``)."""
+    from metacheck.db.doi import doi_clean
+
+    out = doi_clean(x)
+    return None if out is None or out != out else str(out)
+
+
 def _na(x: Any) -> bool:
     if x is None or x is pd.NA or x is pd.NaT:
         return True
@@ -526,7 +534,10 @@ def ref_accuracy(
             # its "unresolved" tier and no_match instead)
             doi_mismatch.append(None)  # TRUE & TRUE & NA
         else:
-            doi_mismatch.append(_tolower(o) != _tolower(m))
+            # both compared without a "https://doi.org/" or "doi:" before them, as the
+            # lookup itself does (metacheck 0.5.2: M-5)
+            co, cm = _doi_clean_one(o), _doi_clean_one(m)
+            doi_mismatch.append(None if co is None or cm is None else co.lower() != cm.lower())
     table["doi_mismatch"] = _lgl(doi_mismatch, idx)
 
     # year: only flag when more than `year_tolerance` years apart

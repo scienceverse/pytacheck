@@ -21,10 +21,12 @@ from __future__ import annotations
 import ast
 import datetime
 import os
+import posixpath
 import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 import warnings
@@ -96,10 +98,9 @@ _IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
 def _python(python_bin: str | None = None) -> str | None:
-    """The ``python`` to run: *python_bin* on ``PATH`` (or a path), else ``python3``, ``python``."""
-    if python_bin is not None:
-        return shutil.which(python_bin)
-    return shutil.which("python3") or shutil.which("python")
+    """The ``python`` the paper's scripts run with (see :func:`_repro_find_python`), or
+    ``None`` when there is none."""
+    return _repro_find_python("python" if python_bin is None else python_bin) or None
 
 
 # ---------------------------------------------------------------------------
@@ -197,8 +198,9 @@ def _py_toml_requirements(lines: Sequence[str]) -> list[str]:
 def _repro_py_manifest_pins(manifest_text: Any) -> pd.DataFrame:
     """Per-package requirements from a ``requirements.txt`` or ``pyproject.toml``.
 
-    Port of ``.repro_py_manifest_pins()``: ``package`` (lowercased, as PyPI names are
-    case-insensitive) and ``requirement`` (the text to give ``pip install``). A
+    Port of ``.repro_py_manifest_pins()``: ``package`` (in lower case with ``-`` for ``_``
+    and ``.``, as PyPI compares names; for an install from a repository or web address the
+    name after ``#egg=``, and such a line without a name is left out) and ``requirement`` (the text to give ``pip install``). A
     ``requirements.txt`` line keeps its pin; comments, blank lines and option lines
     (``-r``, ``-e``, ``--...``) name no package, and an inline comment and per-requirement
     options (``--hash=...``) are dropped. In a ``pyproject.toml`` only the dependency
@@ -232,10 +234,81 @@ def _repro_py_manifest_pins(manifest_text: Any) -> pd.DataFrame:
         reqs = [str(trimws(re.sub(r"\s+--\S.*$", "", x))) for x in kept]
     rows: list[tuple[str, str]] = []
     for req in reqs:
+        # an install from a repository or web address ("git+https://...") names its package
+        # after "#egg="; its leading identifier is "git" or "https", and such a line without
+        # a name is left out (P2-7)
+        egg = re.match(r"^[A-Za-z0-9+]+://.*#egg=([A-Za-z0-9][A-Za-z0-9._-]*)", req)
         m = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)", req)
-        if req != "" and m:
-            rows.append((m.group(1).lower(), req))
+        if egg:
+            rows.append((_repro_py_norm_name(egg.group(1)), req))
+        elif req != "" and m and not re.match(r"^[A-Za-z0-9+]+://", req):
+            rows.append((_repro_py_norm_name(m.group(1)), req))
     return result(rows)
+
+
+def _repro_py_local_modules(code_text_list: Any, paths: Sequence[str]) -> list[str]:
+    """The names of the repository's own Python modules, which are not packages to install.
+
+    Port of ``.repro_py_local_modules()`` (P2-8): every file's name, every folder that is a
+    package (it holds ``__init__.py``), and every folder the code imports through to a file
+    or folder it holds (``from utils import helpers``, with ``utils/helpers.py``). A folder
+    that only has a package's name is none: with ``matplotlib/fig1.py`` and ``import
+    matplotlib.pyplot``, matplotlib was not installed and the script stopped. *code_text_list*
+    is the code of the files (a list or a mapping of line lists), *paths* their paths in the
+    repository.
+    """
+
+    def stem(p: str) -> str:
+        base = posixpath.basename(p)
+        return (
+            re.sub(r"\.[A-Za-z0-9]+$", "", base)
+            if re.search(r"[^.]\.[A-Za-z0-9]+$", base)
+            else base
+        )
+
+    def dir_of(p: str) -> str:
+        return posixpath.dirname(p) or "."
+
+    norm = [p.replace("\\", "/") for p in paths]
+    stems = [stem(p) for p in norm]
+    dirs = [dir_of(p) for p in norm]
+    # "folder file" and "folder subfolder" for all that the repository holds
+    held = {f"{posixpath.basename(d) or d} {s}" for d, s in zip(dirs, stems, strict=True)} | {
+        f"{posixpath.basename(dir_of(d)) or dir_of(d)} {posixpath.basename(d) or d}" for d in dirs
+    }
+
+    def names_in(part: str) -> list[str]:
+        return [x.strip() for x in (re.sub(r"\s+as\s+.*$", "", y) for y in part.split(","))]
+
+    # each import in full: "a.b" for `import a.b` and for `from a import b`
+    texts = list(code_text_list.values()) if hasattr(code_text_list, "values") else code_text_list
+    dotted: list[str] = []
+    for txt in texts:
+        for line in _chr_list(txt):
+            if line is None or re.match(r"^\s*#", line):
+                continue
+            m1 = re.match(r"^\s*import\s+([A-Za-z0-9_., ]+)", line)
+            if m1:
+                dotted += names_in(m1.group(1))
+            m2 = re.match(r"^\s*from\s+([A-Za-z0-9_.]+)\s+import\s+([A-Za-z0-9_, ()*]+)", line)
+            if m2:
+                dotted += [f"{m2.group(1)}.{x}" for x in names_in(re.sub(r"[()]", "", m2.group(2)))]
+    through = [
+        p[k]
+        for p in (d.split(".") for d in dict.fromkeys(dotted))
+        for k in range(len(p) - 1)
+        if f"{p[k]} {p[k + 1]}" in held
+    ]
+    init_dirs = [
+        posixpath.basename(d) or d for d, s in zip(dirs, stems, strict=True) if s == "__init__"
+    ]
+    return list(dict.fromkeys([*(s for s in stems if s != "__init__"), *init_dirs, *through]))
+
+
+def _repro_py_norm_name(name: str) -> str:
+    """A package name as PyPI compares names: ``-``, ``_`` and ``.`` are one character,
+    capitals are ignored (``.repro_py_norm_name()``)."""
+    return re.sub(r"[-_.]+", "-", name.lower())
 
 
 def repro_dependencies_py(code_text: Any, manifest_text: Any = None) -> pd.DataFrame:
@@ -329,10 +402,16 @@ def _requirements(install_deps: pd.DataFrame) -> list[str]:
 
 
 def _install_rows(
-    pkgs: Sequence[str | None], srcs: Sequence[str | None], ok: Sequence[bool], msgs: Sequence[str]
+    pkgs: Sequence[str | None],
+    srcs: Sequence[str | None],
+    ok: Sequence[bool],
+    msgs: Sequence[str],
+    notes: Sequence[str] | None = None,
 ) -> pd.DataFrame:
     """The install result frame: ``via_archive`` is always false and ``category`` NA (pip has
-    no archive to fall back on, and its messages are not classified)."""
+    no archive to fall back on, and its messages are not classified); ``version_note`` says
+    that a pinned version was replaced by the current one, else ``""``."""
+    notes = [""] * len(pkgs) if notes is None else notes
     return _install_frame(
         [
             {
@@ -342,8 +421,9 @@ def _install_rows(
                 "message": m,
                 "via_archive": False,
                 "category": None,
+                "version_note": nt,
             }
-            for p, s, o, m in zip(pkgs, srcs, ok, msgs, strict=True)
+            for p, s, o, m, nt in zip(pkgs, srcs, ok, msgs, notes, strict=True)
         ]
     )
 
@@ -399,6 +479,7 @@ def repro_install_deps_py(
                 errors="replace",
                 stdin=subprocess.DEVNULL,
                 timeout=timeout,
+                env=_scripts_env(),
                 check=False,
             )  # fmt: skip
             return res.returncode == 0, res.stderr or ""
@@ -409,15 +490,26 @@ def repro_install_deps_py(
 
     ok: list[bool] = []
     msgs: list[str] = []
+    notes: list[str] = []
     for pkg, ref in zip(pkgs, refs, strict=True):
         req = _py_requirement(pkg, ref)
         good, err = pip(req)
-        # a pinned version that does not install is replaced by the current one
+        # a pinned version that does not install is replaced by the current one, and the
+        # row says so, as the Docker install does (P2-16)
+        replaced = False
         if not good and req != (pkg or ""):
             good, err = pip(pkg or "")
+            replaced = good
         ok.append(good)
         msgs.append("" if good else str(trimws(err)))
-    return _install_rows(pkgs, _chr_list(install_deps["source"]), ok, msgs)
+        notes.append(
+            "the pinned version "
+            + re.sub(r"['\"\\%]", "", req)
+            + " could not be installed, so the current one was"
+            if replaced
+            else ""
+        )
+    return _install_rows(pkgs, _chr_list(install_deps["source"]), ok, msgs, notes)
 
 
 # ---------------------------------------------------------------------------
@@ -439,8 +531,8 @@ def _classify_py_error(
     defined``). Its type is ``undefined_variable`` for a ``NameError``,
     ``dependency_unavailable`` when the pip name of the module a ``No module named`` names
     (its top-level package) is among the packages that could not be installed, else the
-    exception's class name when the last line reads ``<Name>Error: ...``, else ``None``
-    (metacheck: NA).
+    exception's class name when the last line reads ``<Name>Error: ...``, else ``runtime``,
+    as for R (P2-16; it was NA).
     """
     lines = [x for x in stderr.split("\n") if trimws(x) != ""]
     last = lines[-1] if lines else stderr
@@ -458,7 +550,8 @@ def _classify_py_error(
     elif undef is not None:
         etype = "undefined_variable"
     else:
-        etype = exc_type
+        # no exception named: "runtime", as the R runners give (P2-16)
+        etype = exc_type or "runtime"
     return last, etype, undef, dep_unavailable
 
 
@@ -579,7 +672,7 @@ def repro_run_scripts_py(
                 if folders[i] and roots[i]
                 else []
             )
-            env = dict(os.environ)
+            env = _scripts_env()
             env["PYTHONPATH"] = os.pathsep.join([*own, *([pythonpath] if pythonpath else [])])
             env["MPLBACKEND"] = "Agg"
             env["QT_QPA_PLATFORM"] = "offscreen"
@@ -609,7 +702,7 @@ def repro_run_scripts_py(
                         )
                         returncode = proc.returncode
                     except subprocess.TimeoutExpired:
-                        is_timeout, condition = True, _timed_out_text(exe)
+                        is_timeout = True
                     except OSError as exc:
                         condition = str(exc)
                 elapsed = time.monotonic() - t0
@@ -617,25 +710,31 @@ def repro_run_scripts_py(
                 clock["status"] = returncode
                 so, se = str(trimws(_read_cap(out_file))), str(trimws(_read_cap(err_file)))
             secs = as_character(round(elapsed, 1))
-            if condition is not None:
-                _message(
-                    "[repro/py]   <- '", fn, "' done in ", secs, "s (",
-                    "timed out" if is_timeout else "condition/error", ")",
-                )  # fmt: skip
-                # no output and no script lines, as R's row for a stopped command
+            if is_timeout:
+                # stopped at its time limit: timed_out, with the limit in the error text and
+                # the output it gave so far, as the Docker runners do (P2-1)
+                _message("[repro/py]   <- '", fn, "' done in ", secs, "s (timed out)")
                 rows.append(
-                    _run_row(
+                    _py_run_row(
                         fn,
-                        "timed_out" if is_timeout else "errored",
-                        condition,
-                        # stopped by the time left for all scripts, not its own limit (#581)
-                        "deadline" if is_timeout and cut_by_deadline else None,
                         None,
-                        "",
-                        "",
+                        True,
+                        so,
+                        se,
                         elapsed,
+                        exec_lines,
+                        run_timeout,
+                        failed_deps,
+                        cut_by_deadline=cut_by_deadline,
                     )
                 )
+                continue
+            if condition is not None:
+                _message(
+                    "[repro/py]   <- '", fn, "' done in ", secs, "s (condition/error)"
+                )  # fmt: skip
+                # no output and no script lines, as R's row for a stopped command
+                rows.append(_run_row(fn, "errored", condition, None, None, "", "", elapsed))
                 continue
             _message(
                 "[repro/py]   <- '", fn, "' done in ", secs, "s (",
@@ -763,6 +862,93 @@ def _repro_py2_modules() -> list[str]:
     ]  # fmt: skip
 
 
+def _own_venv_scripts() -> str | None:
+    """The scripts folder (``bin``, ``Scripts``) of pytacheck's own virtual environment.
+
+    ``None`` when pytacheck does not run in a virtual environment. ``uv run`` and an
+    activated environment put this folder first on ``PATH``, so a plain lookup of
+    ``python`` finds pytacheck's own interpreter, with pytacheck's dependencies installed.
+    """
+    if sys.prefix == sys.base_prefix:
+        return None
+    return sysconfig.get_path("scripts")
+
+
+def _same_dir(a: str, b: str) -> bool:
+    """Whether two folder names name the same folder (not resolving a venv's symlinked
+    ``python``: only the folders are compared)."""
+    if not a or not b:
+        return False
+    if os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b)):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def _path_without_own_venv(path: str | None = None) -> str:
+    """*path* (default ``PATH``) without the folder of pytacheck's own virtual environment."""
+    path = os.environ.get("PATH", "") if path is None else path
+    own = _own_venv_scripts()
+    if own is None:
+        return path
+    return os.pathsep.join(e for e in path.split(os.pathsep) if not _same_dir(e, own))
+
+
+def _scripts_env(base: Mapping[str, str] | None = None) -> dict[str, str]:
+    """The environment of the paper's Python processes: *base* (default this process's)
+    without pytacheck's own virtual environment (its folder on ``PATH``, ``VIRTUAL_ENV``),
+    so that a script that starts ``python`` gets the interpreter the run uses."""
+    env = dict(os.environ if base is None else base)
+    if _own_venv_scripts() is None:
+        return env
+    env.pop("VIRTUAL_ENV", None)
+    env.pop("VIRTUAL_ENV_PROMPT", None)
+    for key in [k for k in env if k.upper() == "PATH"]:
+        env[key] = _path_without_own_venv(env[key])
+    return env
+
+
+def _which_python(cand: str) -> tuple[str | None, bool]:
+    """*cand* on ``PATH`` outside pytacheck's own virtual environment, and whether that
+    environment held it. A name with a folder in it is taken as given."""
+    exe = shutil.which(cand)
+    own = _own_venv_scripts()
+    if not exe or own is None or os.path.dirname(cand) or not _same_dir(os.path.dirname(exe), own):
+        return exe, False
+    return shutil.which(cand, path=_path_without_own_venv()), True
+
+
+def _venv_base_python() -> str | None:
+    """The interpreter pytacheck's own virtual environment was made from: it has none of the
+    packages installed in that environment."""
+    base = getattr(sys, "_base_executable", None)
+    if (
+        base
+        and os.path.isfile(base)
+        and not _same_dir(os.path.dirname(base), _own_venv_scripts() or "")
+    ):
+        return str(base)
+    return None
+
+
+def _python_works(exe: str) -> bool:
+    """Whether *exe* runs (on Windows ``python3`` can be a placeholder that only opens the
+    Microsoft Store)."""
+    try:
+        res = subprocess.run(  # noqa: S603 - a configured python, run to see that it works
+            [exe, "-c", "import sys"],
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return res.returncode == 0
+
+
 def _repro_find_python(python_bin: str | None = "python") -> str:
     """Port of ``R/reproducibility_check_python.R::.repro_find_python()``.
 
@@ -771,26 +957,24 @@ def _repro_find_python(python_bin: str | None = "python") -> str:
     running it, because on Windows ``python3`` can be a placeholder that only opens the
     Microsoft Store. Returns ``""`` when neither works.
 
-    Unlike :func:`_python`, which only looks a name up (``python3`` before ``python`` when
-    no name is given, and no second candidate for a name that is given), this tries
-    *python_bin* first and then ``python3``, each by running it.
+    The paper's scripts are judged against the user's Python, not against pytacheck's own
+    dependencies: when pytacheck runs in a virtual environment, that environment's folder
+    is left out of the lookup (``uv run`` and activation put it first on ``PATH``, where R's
+    lookup never finds it), and when only that folder held a candidate, the interpreter the
+    environment was made from is used instead. A name with a folder in it is used as given.
+    A conda environment or a system install has no such clean interpreter to fall back on
+    and keeps R's plain ``PATH`` rule.
     """
+    hidden = False
     for cand in _unique(c for c in (python_bin, "python3") if c is not None):
-        exe = shutil.which(cand)
-        if not exe:
-            continue
-        try:
-            res = subprocess.run(  # noqa: S603 - a configured python, run to see that it works
-                [exe, "-c", "import sys"],
-                capture_output=True,
-                stdin=subprocess.DEVNULL,
-                timeout=30,
-                check=False,
-            )
-        except (OSError, subprocess.SubprocessError):
-            continue
-        if res.returncode == 0:
+        exe, own = _which_python(cand)
+        hidden = hidden or own
+        if exe and _python_works(exe):
             return str(exe)
+    if hidden:
+        base = _venv_base_python()
+        if base and _python_works(base):
+            return base
     return ""
 
 

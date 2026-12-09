@@ -37,78 +37,19 @@
       },
       {
         "t": "df",
-        "nrow": 15,
+        "nrow": 16,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type"
         ],
         "v": [
-          {
-            "t": "int",
-            "v": [
-              1,
-              3,
-              3,
-              4,
-              5,
-              5,
-              5,
-              6,
-              6,
-              7,
-              7,
-              8,
-              9,
-              9,
-              10
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ]
-          },
           {
             "t": "chr",
             "v": [
@@ -126,7 +67,92 @@
               "files.example.net/pub",
               "https://osf.io/abc",
               "https://osf.io/d,e,f",
+              "https://osf.io/abc",
               "https://github.com"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              3,
+              3,
+              4,
+              5,
+              5,
+              5,
+              6,
+              6,
+              7,
+              7,
+              8,
+              9,
+              9,
+              10,
+              10
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -146,12 +172,14 @@
               "Mail me at someone@example.com or ftp://files.example.net/pub.",
               "Trailing dots https://osf.io/abc... and commas https://osf.io/d,e,f.",
               "Trailing dots https://osf.io/abc... and commas https://osf.io/d,e,f.",
+              "A URL with spaces https://osf. io/abc and a tab https://github.com/\tx.",
               "A URL with spaces https://osf. io/abc and a tab https://github.com/\tx."
             ]
           },
           {
             "t": "chr",
             "v": [
+              "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
@@ -186,12 +214,14 @@
               "Test",
               "Test",
               "Test",
+              "Test",
               "Test"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "unknown",
               "unknown",
               "unknown",
               "unknown",
@@ -243,7 +273,7 @@
           {
             "t": "int",
             "v": [
-              15
+              16
             ]
           }
         ]
@@ -256,6 +286,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

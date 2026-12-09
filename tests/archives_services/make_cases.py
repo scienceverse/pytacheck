@@ -532,6 +532,81 @@ expr_case(
 )
 
 
+# ---------------------------------------------------------------- re3data registry (#755, #660)
+REG_TEXT = [
+    "Atomic coordinates have been deposited in the Protein Data Bank under accession code 6JNX.",
+    "The data are available from the UK Data Service (study 8000).",
+    "the pdb file was converted with a script that is available on request.",
+    "Crystal data are deposited at the CCDC under 2000001.",
+    "Mass spectrometry data were deposited to ProteomeXchange via PRIDE (PXD000001).",
+    "Variants were submitted to ClinVar.",
+    "We used data from the UK Data Service.",
+    "Sequences are in the NCBI Gene Expression Omnibus under GSE1.",
+]
+REG_URL = [
+    "https://www.rcsb.org/structure/6JNX",
+    "https://files.rcsb.org/download/6JNX.pdb",
+    "https://www.ebi.ac.uk/pride/archive/projects/PXD000001",
+    "https://www.ebi.ac.uk/about",
+    "https://www.ccdc.cam.ac.uk/solutions/software/csd/entry/1",
+    "https://www.ccdc.cam.ac.uk/",
+    "https://www.ncbi.nlm.nih.gov/clinvar/variation/1.",
+]
+for cid, text, url in [
+    ("mixed", REG_TEXT, REG_URL),
+    ("names", REG_TEXT, None),
+    ("links", ["See the links."], REG_URL),
+    (
+        "link_and_name",
+        ["Coordinates are in the Protein Data Bank (https://www.rcsb.org/structure/6JNX)."],
+        ["https://www.rcsb.org/structure/6JNX"],
+    ),
+    (
+        "none",
+        ["No repository here.", "Data are at https://osf.io/abcde."],
+        ["https://osf.io/abcde"],
+    ),
+]:
+    expr_case(
+        f"registry_links.{cid}",
+        f"registry_links({tp_r(text, url)})",
+        f"lambda m: m.registry.registry_links({tp_py(text, url)})",
+        IGNORE_PID,
+    )
+for cid, paper in [
+    ("demo", {"$paper": "demo"}),
+    ("psychsci", {"$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci"]}),
+]:
+    cases.append(
+        {
+            "id": f"registry_links.{cid}",
+            "r": "registry_links",
+            "py": "metacheck.archives.registry.registry_links",
+            "args": {"paper": paper},
+        }
+    )
+REG_HREF = [
+    "https://www.rcsb.org/structure/6JNX",
+    "http://files.rcsb.org/x.pdb",
+    "rcsb.org",
+    "https://www.ebi.ac.uk/pride",
+    "https://www.ebi.ac.uk/pridex",
+    "https://www.ccdc.cam.ac.uk/Solutions/Software/CSD/",
+    "https://example.org/",
+    "",
+]
+expr_case(
+    ".registry_match_hosts.vector",
+    f"metacheck:::.registry_match_hosts(c({', '.join(rq(h) for h in REG_HREF)}, NA)) - 1L",
+    f"lambda m: m.registry._registry_match_hosts({py_list(REG_HREF)[:-1]}, None])",
+)
+expr_case(
+    ".registry_words.vector",
+    'metacheck:::.registry_words(c("RCSB-PDB, the Protein Data Bank (PDB)", "", "a_b c3"))',
+    'lambda m: m.registry._registry_words(["RCSB-PDB, the Protein Data Bank (PDB)", "", "a_b c3"])',
+)
+
+
 def main() -> None:
     header = (
         "# Parity cases for the services of metacheck 0.4.4.18: sequence and expression archives,\n"

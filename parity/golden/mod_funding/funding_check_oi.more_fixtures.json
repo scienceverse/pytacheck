@@ -14,19 +14,20 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "funders",
       "na_replace"
     ],
     "v": [
       {
         "t": "chr",
         "v": [
-          "funding_check_oi"
+          "funding_check"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Funding Check (Overinclusive)"
+          "Funding Check"
         ]
       },
       {
@@ -37,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 6,
+        "nrow": 15,
         "names": [
           "paper_id",
           "text"
@@ -46,10 +47,19 @@
           {
             "t": "chr",
             "v": [
+              "preprint.cermine",
+              "published.cermine",
+              "published.cermine",
               "debruine-child",
+              "preprint.cermine",
+              "preprint.cermine",
+              "published.cermine",
+              "published.cermine",
+              "published.cermine",
               "debruine-fret",
               "debruine-sex",
               "debruine-tnl",
+              "published.cermine",
               "debruine-fret",
               "debruine-tnl"
             ]
@@ -57,10 +67,19 @@
           {
             "t": "chr",
             "v": [
+              "As Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them.",
+              "Because Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them. .",
+              "Even though not each conclusion found full support in each study, the pattern was robust across the studies.",
               "Evidence from self-report studies supports the hypothesis that men favor children who are perceived as facially resembling them (Burch & Gallup, 2000; Volk & Quinsey, 2002). Platek, Burch, Panyavin, Wasserman, and Gallup (2002) and Platek et al. (2003) provided some of the first experimental evidence consistent with the hypothesis that men are more sensitive than women are to children's resemblance to self, reporting a series of results based on reactions to images of child faces that were digitally manipulated to resemble the experimental participants.",
+              "Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person towards an uninvolved third party (Silver & Sabini, 1978) .",
+              "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
+              "Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person toward an uninvolved third party (Silver & Sabini, 1978) .",
+              "Three studies support three conclusions about inferences of envy.",
+              "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
+              "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).",
               "I thank M. Wilson, M. Daly, D. Earn, P. Ramos, P. Cooper, T. Addison, A. Clark, P. Barclay, M. Burke and the Animal Behaviour journal club for their comments and support.",
               "I wish to thank M. Wilson, M. Daly, B.C. Jones, S. Balshine, M. MacKenzie and D. Feinberg for comments and support."
             ]
@@ -71,7 +90,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"Evidence from self-report studies supports the hypothesis that men favor children who are perceived as facially resembling them (Burch & Gallup, 2000; Volk & Quinsey, 2002). Platek, Burch, Panyavin, Wasserman, and Gallup (2002) and Platek et al. (2003) provided some of the first experimental evidenc…\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"I thank M. Wilson, M. Daly, D. Earn, P. Ramos, P. Cooper, T. Addison, A. Clark, P. Barclay, M. Burke and the Animal Behaviour journal club for their comments and support.\", \n\"I wish to thank M. Wilson, M. Daly, B.C. Jones, S. Balshine, M. MacKenzie and D. Feinberg for comments and support.\"\n)), names = \"\", row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"As Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them.\", \n\"Because Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them. .\", \n\"Even though not each conclusion found full support in each study, the pattern was robust across the studies.\", \n\"Evidence from self-report studies supports the hypothesis that men favor children who are perceived as facially resembling them (Burch & Gallup, 2000; Volk & Quinsey, 2002). Platek, Burch, Panyavin, Wasserman, and Gallup (2002) and Platek et al. (2003) provided some of the first experimental evidenc…\", \n\"Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person towards an uninvolved third party (Silver & Sabini, 1978) .\", \n\"Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.\", \n\"Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person toward an uninvolved third party (Silver & Sabini, 1978) .\", \n\"Three studies support three conclusions about inferences of envy.\", \n\"Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1, LA 4029/2-1).\", \n\"I thank M. Wilson, M. Daly, D. Earn, P. Ramos, P. Cooper, T. Addison, A. Clark, P. Barclay, M. Burke and the Animal Behaviour journal club for their comments and support.\", \n\"I wish to thank M. Wilson, M. Daly, B.C. Jones, S. Balshine, M. MacKenzie and D. Feinberg for comments and support.\"\n)), names = \"\", row.names = c(NA, -15L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -91,7 +110,11 @@
         "nrow": 6,
         "names": [
           "paper_id",
-          "funding_found"
+          "funding_found",
+          "funding_source",
+          "funder_n",
+          "award_n",
+          "notice"
         ],
         "v": [
           {
@@ -112,20 +135,101 @@
               true,
               true,
               true,
-              false,
-              false
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
       },
       {
-        "t": "lgl",
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "funder",
+          "funder_doi",
+          "award_ids"
+        ],
         "v": [
-          false
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "funding_found"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

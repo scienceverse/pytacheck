@@ -41,6 +41,7 @@
       "get_common_3",
       "get_common_4",
       "get_common_5",
+      "get_common_6",
       "get_acknow_1",
       "get_acknow_2",
       "negate_absence_1",
@@ -268,6 +269,12 @@
       {
         "t": "chr",
         "v": [
+          "(\\b(received?|obtained?|had|has|have|got)\\s+no\\s+(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(did|does|do)\\s+not\\s+(receive|obtain|get|have)\\s+(any\\s+)?(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(was|were|is|are)\\s+not\\s+(externally\\s+)?(funded|financed|sponsored)\\b|\\bwithout\\s+(any\\s+)?(\\w+\\s+)?(funding|financial support|grants?)\\b|\\bno\\s+(\\w+\\s+)?funding\\s+to\\s+(disclose|report|declare)\\b|\\bopen access funding (provided|enabled|organi[sz]ed|paid) by\\b)"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "^Acknowledg(|e)ment(|s) (of|and) ([Ss]upport |\\b[Ff]unding|\\b[Ff]inancial)"
         ]
       },
@@ -304,6 +311,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

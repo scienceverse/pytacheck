@@ -25,6 +25,7 @@
 "gitlab_pat" = "metacheck.archives.gitlab:gitlab_pat"
 ".gitlab_pat" = "metacheck.archives.gitlab:_gitlab_pat"
 "gitlab_tree_files" = "metacheck.archives.gitlab:gitlab_tree_files"
+".tree_files_table" = "metacheck.archives.github:_tree_files_table"
 ".gitlab_blob_sizes" = "metacheck.archives.gitlab:_gitlab_blob_sizes"
 "zenodo_links" = "metacheck.archives.zenodo:zenodo_links"
 ".zenodo_id" = "metacheck.archives.zenodo:_zenodo_id"
@@ -32,8 +33,6 @@
 ".zenodo_unread" = "metacheck.archives.zenodo:_zenodo_unread"
 ".zenodo_info" = "metacheck.archives.zenodo:_zenodo_info"
 "zenodo_file_download" = "metacheck.archives.zenodo:zenodo_file_download"
-".zenodo_zip_members" = "metacheck.archives.zenodo:_zenodo_zip_members"
-".zenodo_verify_downloads" = "metacheck.archives.zenodo:_zenodo_verify_downloads"
 ".pb_say" = "metacheck.archives.zenodo_upload:_pb_say"
 ".zenodo_api" = "metacheck.archives.zenodo_upload:_zenodo_api"
 "zenodo_pat" = "metacheck.archives.zenodo_upload:zenodo_pat"
@@ -47,7 +46,6 @@
 ".zenodo_meta_from_folder" = "metacheck.archives.zenodo_upload:_zenodo_meta_from_folder"
 ".zenodo_build_metadata" = "metacheck.archives.zenodo_upload:_zenodo_build_metadata"
 "zenodo_upload" = "metacheck.archives.zenodo_upload:zenodo_upload"
-".zenodo_regex_escape" = "metacheck.archives.zenodo_upload:_zenodo_regex_escape"
 
 # helpers standing in for R/package functions used by this area
 # R/api-keys.R
@@ -84,7 +82,6 @@
 "%empty_or%" = "metacheck.archives.github:_empty_or"
 "metacheck::file_types" = "metacheck.fileinfo.types:file_types"
 "gitcreds::gitcreds_get" = "metacheck.archives.github:_github_token"
-"tools::md5sum" = "metacheck.archives.zenodo:_md5sum"
 ".is_zip (fallback until metacheck.archives.zip_peek exists)" = "metacheck.archives.zenodo:_is_zip"
 "list.files(recursive = TRUE)" = "metacheck.archives.zenodo_upload:_list_rel"
 "utils::zip" = "metacheck.archives.zenodo_upload:_make_zip"

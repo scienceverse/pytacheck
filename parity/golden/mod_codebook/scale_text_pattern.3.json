@@ -10,7 +10,7 @@
       {
         "t": "chr",
         "v": [
-          "Big[\\s._/'’-]*Five[\\s._/'’-]*Inventory[\\s._/'’-]*BFI[\\s._/'’-]*2|\\bBFI\\-2\\b"
+          "\\bBig[^A-Za-z0-9]*Five[^A-Za-z0-9]*Inventory[^A-Za-z0-9]*BFI[^A-Za-z0-9]*2\\b|(?-i:\\bBFI-2\\b)"
         ]
       },
       {
@@ -21,6 +21,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

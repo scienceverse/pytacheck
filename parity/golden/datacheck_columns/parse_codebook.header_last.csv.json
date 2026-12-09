@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 2,
+    "nrow": 1,
     "names": [
       "codebook_variable",
       "label",
@@ -21,68 +21,59 @@
       {
         "t": "chr",
         "v": [
-          null,
           "variable"
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           "label"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "header_last.csv",
           "header_last.csv"
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "structured",
           "structured"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -118,7 +118,7 @@ def cran_links(paper: Any) -> pd.DataFrame:
         out_rows.append((i, p, pid))
     if not out_rows:
         return none
-    return pd.DataFrame(
+    out = pd.DataFrame(
         {
             "paper_id": pd.Series([r[2] for r in out_rows], dtype="string"),
             "href": pd.Series(_cran_url([r[1] for r in out_rows]), dtype="string"),
@@ -134,6 +134,11 @@ def cran_links(paper: Any) -> pd.DataFrame:
             ),
         }
     )
+    # the ownership step looks for the link as the paper writes it
+    from metacheck.archives.handle import _repo_link_alias_note
+
+    _repo_link_alias_note(out["href"].tolist(), out["link"].tolist())
+    return out
 
 
 def _cran_people(author: Any) -> str | None:
@@ -162,22 +167,18 @@ def cran_info(
     With *cache*, each answer is kept for the session.
     """
     from metacheck.archives import _spinner, _tick
-    from metacheck.archives.dataverse import _chr_values
     from metacheck.archives.info_cache import (
+        _info_links_input_text,
+        _info_links_join,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.archives.psycharchives import _column
     from metacheck.archives.seq import _seq_get
 
-    raw: Any = (
-        cran_url[_column(cran_url, id_col)].tolist()
-        if isinstance(cran_url, pd.DataFrame)
-        else cran_url
-    )
-    values, _ = _chr_values(raw)
-    urls = [u for u in dict.fromkeys(v for v in values if v is not None) if u != ""]
+    # a vector or a table of links (metacheck 0.5: .info_links_input())
+    given = _info_links_input_text(cran_url, id_col, "cran_url")
+    urls = given["valid"]
     cols = [
         "cran_url",
         "package",
@@ -190,7 +191,10 @@ def cran_info(
         "error",
     ]
     if not urls:
-        return pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
+        empty = pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
+        if not isinstance(cran_url, pd.DataFrame):
+            return empty
+        return cast(pd.DataFrame, _info_links_join(given, empty, "cran_url", ".cran"))
     rows: list[pd.DataFrame] = []
     with _spinner(pb, "Retrieve") as bar:
         for u in urls:
@@ -234,4 +238,6 @@ def cran_info(
             if cache is True and _repo_info_ok(res):
                 _repo_info_cache_put("cran", u, res)
             rows.append(res)
-    return bind_rows(rows)
+    # the records joined to the links as given, so repeated links and the other columns of a
+    # table come back
+    return cast(pd.DataFrame, _info_links_join(given, bind_rows(rows), "cran_url", ".cran"))

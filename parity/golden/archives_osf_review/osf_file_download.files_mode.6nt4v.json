@@ -2,9 +2,7 @@
   "id": "osf_file_download.files_mode.6nt4v",
   "ok": true,
   "error": null,
-  "warnings": [
-    "1 of 1 file from 6nt4v did not arrive on disk (e.g. processed-data.csv). The returned table marks it downloaded = FALSE. Rerun to try again."
-  ],
+  "warnings": [],
   "value": {
     "t": "list",
     "names": [
@@ -23,6 +21,7 @@
           "size",
           "downloads",
           "provider",
+          "path",
           "downloaded",
           "download_path",
           "osf_project",
@@ -74,9 +73,15 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "osfstorage/Processed_Data/processed-data.csv"
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
-              false
+              true
             ]
           },
           {
@@ -100,7 +105,7 @@
           {
             "t": "dbl",
             "v": [
-              null
+              185
             ]
           },
           {
@@ -113,10 +118,12 @@
       },
       {
         "t": "chr",
-        "v": []
+        "v": [
+          "6nt4v/osfstorage/Processed_Data/processed-data.csv"
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

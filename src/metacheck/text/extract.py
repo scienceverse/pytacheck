@@ -58,14 +58,18 @@ _MINUS_SIGN = "\u2212"  # U+2212, which text from PDFs often has for "-"
 _MINUS = f"-{_MINUS_SIGN}"
 # GROBID reads the minus sign as A with a grave accent and the multiplication sign as A with a
 # circumflex or a tilde in some PDFs ("p<2.2Â10 À16" was read as 2.2; #642)
-_SCI_MINUS = f"[{_MINUS}\u00c0]"
-_SCI_E = f"(e\\s*{_SCI_MINUS}\\d+)?"
-_SCI_10 = f"(\\s*[x\\*×\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*\\d+)?"
-# Eta, or the Latin letter that looks like it (U+019E), with an optional squared sign:
-# before a p, it is partial eta squared written with its subscript after it ("η² p = .06"),
-# which extract_p_values() and extract_eq() do not read as a p-value (metacheck 0.4.3.27,
-# #336)
-_ETA = "\u03b7\u019e"
+# The minus of an exponent may also be an en or em dash (SAGE's XML writes "p = 1.5e\u20135", "p
+# < 10\u20134") or the superscript minus, and the digits of the power may be superscript digits
+# ("10\u207b\u00b9\u2075\u00b9"; metacheck #647)
+_SCI_MINUS = f"[{_MINUS}\u2013\u2014\u00c0\u207b]"
+_SCI_DIGITS = "[\\d\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+"
+_SCI_E = f"(e\\s*{_SCI_MINUS}{_SCI_DIGITS})?"
+_SCI_10 = f"(\\s*[x\\*×\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS})?"
+# Eta, or a Latin letter that looks like it (U+019E, U+0220, U+0273; metacheck #748), with an
+# optional squared sign: before a p, it is partial eta squared written with its subscript after
+# it ("η² p = .06"), which extract_p_values() and extract_eq() do not read as a p-value
+# (metacheck 0.4.3.27, #336)
+_ETA = "\u03b7\u019e\u0220\u0273"
 _ETA_P_PREFIX = f"[{_ETA}]\\s*[\u00b22\u2082]?\\s*"
 
 # Names written after p, glued or after a space, hyphen or underscore, that make it a corrected
@@ -90,17 +94,20 @@ _P_SIDES = r"(?:\(?\s*(?i:one|two|1|2)[\s-]?(?i:sided|tailed)\s*\)?\s*)"
 # Numbers without a decimal point (#642): a whole first number before scientific notation
 # ("p < 1e-10", "p = 5 x 10 -8"), a capital E ("p = 2.4E-08" was read as 2.4), 10 to a power with
 # nothing before it ("p < 10 -15"), and a whole 0 or 1 ("p = 1")
-_P_SCI_E = f"[eE]\\s*{_SCI_MINUS}\\d+"
-_P_SCI_X = f"[x\\*\u00d7\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*\\d+"
-# what may follow a whole 0 or 1: a bracket, a semicolon, or a comma with no digit after it;
-# after 1 also a full stop or the end of the text. Not "p < 0." (the digits of "p < 0.05" were
-# lost), "p = 0,05", "p = 0·05", "p = 1/6", "P = 1 bar" or "p = 1 × 10⁻⁶"
-_P_END01 = r"\s*(?:[)\];]|,(?!\s*\d))"
+_P_SCI_E = f"[eE]\\s*{_SCI_MINUS}{_SCI_DIGITS}"
+_P_SCI_X = f"[x\\*\u00d7\u00c2\u00c3]\\s*10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}"
+# what may follow a whole 0 or 1: a bracket, a semicolon, or a comma with no digit after it,
+# unless the digits are a percentage ("p = 1, 95% CI"; #647); after 1 also a full stop or the end
+# of the text. Not "p < 0." (the digits of "p < 0.05" were lost), "p = 1/6" or "P = 1 bar"
+_P_END01 = r"\s*(?:[)\];]|,(?!\s*\d(?!\d*\s*%)))"
 _P_NUMBER = (
     r"n\.?s\.?"  # ns
     r"|\d?\.\d+"  # a number with a decimal point
     f"|[1-9](?=\\s*(?:{_P_SCI_E}|{_P_SCI_X}))"  # 1e-10, 5 x 10^-8
-    f"|10\\s*\\^?\\s*{_SCI_MINUS}\\s*\\d+"  # 10^-15, written "10 -15"
+    f"|10\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}"  # 10^-15, written "10 -15"
+    # a decimal comma, only after a 0 and with no second comma glued to the digits: "p = 0,037",
+    # not "p = 1,000 permutations" or "p = 0,1,2" (#647)
+    r"|0,\d+(?!\d*,\d)"
     f"|0(?={_P_END01})"  # p = 0
     f"|1(?={_P_END01}|\\s*\\.(?!\\s*\\d)|\\s*$)"  # p = 1
 )
@@ -178,7 +185,7 @@ _EQ_PATTERN = (
     f"((?:{_MINUS_SIGN}\\s)?[0-9\\.,+\\-{_MINUS_SIGN}]*[0-9]|\\[[^\\]]+\\]|n\\.?\\s*s\\.?)"
     # 10 to a power with nothing before it, "p < 10 -15", was "10": kept below only for a
     # p-value, as elsewhere "10 -15" can be a range (#642)
-    f"((?<=(?<![\\d.])10)\\s*\\^?\\s*{_SCI_MINUS}\\s*\\d+)?"
+    f"((?<=(?<![\\d.])10)\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS})?"
     # also match scientific notation, with GROBID's A-accent readings of the minus and
     # multiplication signs ("2.2Â10 À16"; #642)
     f"\\s*{_SCI_E}"
@@ -336,7 +343,15 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         raise TypeError("$ operator is invalid for atomic vectors")
     # a p right after eta is partial eta squared ("η² p = .06"), not a p-value (#336)
     eta = grepl(f"^[{_ETA}]", p["text"].tolist())
-    p = p.loc[[not e for e in eta]]
+    p = p.loc[[not e for e in eta]].copy()
+    # where each p-value stands, and the p-values in the cells of the tables, which are no
+    # sentence of the text (metacheck #736)
+    p["place"] = pd.Series(_p_place(p, paper), index=p.index, dtype="string")
+    if not negative:
+        cells = _p_table_cells(paper, pattern)
+        if cells is not None:
+            p = _bind_cells(p, cells)
+    p = p.reset_index(drop=True)
     texts = [None if pd.isna(t) else str(t) for t in p["text"].tolist()]
     comps = list(regextract(_OP_RUN, texts, perl=True))
 
@@ -377,8 +392,12 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         ]
         p["p_value"] = pd.Series(num, index=p.index, dtype="float64")
     else:
-        # the one reader of written scientific notation, shared with the matcher's _norm_value()
-        values = _sci_text(values, ten_power=True)
+        # the one reader of written scientific notation, shared with the matcher's _norm_value();
+        # a decimal comma is a decimal point (#647), also when white space follows it inside a
+        # sentence ("p = 0,037 was found"; metacheck reads only a value at the end, U268)
+        values = _sci_text(
+            [None if v is None else _decimal_comma(v) for v in values], ten_power=True
+        )
         p["p_value"] = pd.Series([as_float(v) for v in values], index=p.index, dtype="float64")
     p["p_comp"] = pd.Series(comps, index=p.index, dtype="string")
     # the name after the p: a raw and a corrected p-value of one table are two rows
@@ -417,8 +436,10 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     # A value below 0 or above 1 is not a p-value when a unit follows it, a logarithm comes
     # before it, or the p is part of a name or a formula ("P = 2.9 µm", "-log10 P = 7.5", "Ca/P
     # = 1.67"; _p_not_a_value(); #351)
+    # (a table cell has no sentence: its value stands as written)
     pv = p["p_value"].to_numpy(dtype="float64")
-    odd = ~np.isnan(pv) & ((pv < 0) | (pv > 1))
+    in_cell = (p["place"] == "table_cell").to_numpy(dtype=bool)
+    odd = ~np.isnan(pv) & ((pv < 0) | (pv > 1)) & ~in_cell
     if odd.any():
         # every p-value of those sentences, so _p_clause() counts their places
         pids = p["paper_id"].tolist() if "paper_id" in p.columns else [None] * len(p)
@@ -442,7 +463,11 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     # otherwise often a probability or a model parameter ("with p = 1", "ARIMA values p = 0")
     texts = [None if pd.isna(t) else str(t) for t in p["text"].tolist()]
     comps = p["p_comp"].tolist()
-    whole = grepl(f"[{_OPS}]\\s*[01]$", trimws(texts))
+    places = p["place"].tolist()
+    whole = [
+        w and pl != "table_cell"
+        for w, pl in zip(grepl(f"[{_OPS}]\\s*[01]$", trimws(texts)), places, strict=True)
+    ]
     if any(whole):
         idx = [i for i, w in enumerate(whole) if w]
         ok = [comps[i] in ("=", "==", "\u2248", "~") for i in idx]
@@ -452,6 +477,149 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         drop_idx = {i for i, k, r in zip(idx, ok, reports, strict=True) if not (k and r)}
         p = p.loc[[i not in drop_idx for i in range(len(p))]].reset_index(drop=True)
     return p
+
+
+_DECIMAL_COMMA = re.compile(r"^0,(\d+)$", re.ASCII)
+
+
+def _decimal_comma(value: str) -> str:
+    """A p-value written with a decimal comma (``0,037``) as one with a point (#647).
+
+    The value is trimmed first: the match of a p-value inside a sentence keeps the white space
+    after it (U268).
+    """
+    m = _DECIMAL_COMMA.match(value.strip())
+    return f"0.{m[1]}" if m else value
+
+
+def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
+    """Where each p-value stands (port of ``.p_place()``, metacheck #736).
+
+    "body", "figure_caption" or "table_note" (a table's caption and notes, one line of the
+    text). A figure's or table's line is its ``text_id``; a paper read before 12.x (an older
+    bibr file) has only its ``section_id``. A text table or strings have no figures or tables:
+    every p-value is in the body.
+    """
+    from metacheck.papers.model import Paper, PaperList
+    from metacheck.papers.tables import paper_table
+
+    place = ["body"] * len(p)
+    if not len(p) or not isinstance(paper, Paper | PaperList):
+        return place
+    pids = p["paper_id"].tolist() if "paper_id" in p.columns else [None] * len(p)
+    tids = p["text_id"].tolist() if "text_id" in p.columns else [None] * len(p)
+    sids = p["section_id"].tolist() if "section_id" in p.columns else None
+
+    def mark(rows: pd.DataFrame, label: str) -> None:
+        if not len(rows):
+            return
+        rp = rows["paper_id"].tolist()
+        rt = rows["text_id"].tolist() if "text_id" in rows.columns else [None] * len(rows)
+        rs = rows["section_id"].tolist() if "section_id" in rows.columns else [None] * len(rows)
+        by_text = {
+            (_key_part(a), _key_part(b)) for a, b in zip(rp, rt, strict=True) if not is_missing(b)
+        }
+        by_section = {
+            (_key_part(a), _key_part(s))
+            for a, b, s in zip(rp, rt, rs, strict=True)
+            if is_missing(b) and not is_missing(s)
+        }
+        for i in range(len(p)):
+            if place[i] != "body":
+                continue
+            pid = _key_part(pids[i]) if "paper_id" in p.columns else _only_paper(rp)
+            at = (pid, _key_part(tids[i])) in by_text
+            if not at and by_section and sids is not None:
+                at = (pid, _key_part(sids[i])) in by_section
+            if at:
+                place[i] = label
+
+    mark(paper_table(paper, "table"), "table_note")
+    mark(paper_table(paper, "figure"), "figure_caption")
+    return place
+
+
+def _only_paper(paper_ids: list[Any]) -> str:
+    """The paper of a single paper's figures or tables (its search result has no ``paper_id``)."""
+    return _key_part(paper_ids[0]) if paper_ids else "NA"
+
+
+# a p-value in a cell of a p-value column: the cell's own comparison and its number (#736)
+_CELL_COMP = "[<>=~\u2248\u2264\u2265]{1,2}"
+_CELL_NUMBER = (
+    "(?:0?\\.\\d+|1\\.0+|\\d\\.?\\d*\\s*(?:[eE]\\s*-\\s*\\d+|[x\u00d7]\\s*10\\s*\\^?\\s*-\\s*\\d+)|"
+    "(?i:n\\.?s\\.?))"
+)
+_CELL_VALUE = f"^\\s*({_CELL_COMP})?\\s*({_CELL_NUMBER})\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
+
+
+def _p_table_cells(paper: Any, pattern: str) -> pd.DataFrame | None:
+    """The p-values in the cells of a paper's tables (port of ``.p_table_cells()``, #736).
+
+    A p-value written out in a cell ("p = .03"), found with *pattern*, and the value in a column
+    whose header names a p-value (a header of the family "p", as the readers of statistical
+    output type it), written as "p = .03" or "p < .001" with the cell's own comparison. A bare 0
+    or 1 is left out: in a p column it is as often a count. Each row stands at its table's line
+    in the text (``text_id``, the caption) with place "table_cell".
+    """
+    from metacheck.papers.model import Paper, PaperList
+    from metacheck.papers.tables import paper_table
+    from metacheck.statout.match_reported import _stat_family
+
+    if not isinstance(paper, Paper | PaperList):
+        return None
+    tb = paper_table(paper, "table")
+    # (a paper read before 12.x has no contents or no line for its tables)
+    if not len(tb) or not {"contents", "text_id"} <= set(tb.columns):
+        return None
+    cell_rx = compile_r(_CELL_VALUE, perl=True)
+    hit_rx = compile_r(pattern, perl=True)
+    sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
+    rows: list[tuple[Any, Any, Any, str]] = []
+    for ct, tid, sid, pid in zip(
+        tb["contents"].tolist(), tb["text_id"].tolist(), sids, tb["paper_id"].tolist(), strict=True
+    ):
+        if not isinstance(ct, list | tuple) or len(ct) < 2 or is_missing(tid):
+            continue
+        header = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in _cells(ct[0])]
+        p_col = {k for k, fam in enumerate(_stat_family(header)) if fam == "p"}
+        for row in ct[1:]:
+            for k, value in enumerate(_cells(row)):
+                cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
+                if not cell:
+                    continue
+                m = cell_rx.search(cell) if k in p_col else None
+                if m is not None:
+                    rows.append((pid, sid, tid, f"p {m.group(1) or '='} {m.group(2)}"))
+                else:
+                    rows.extend((pid, sid, tid, h.group(0)) for h in hit_rx.finditer(cell))
+    if not rows:
+        return None
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r[0] for r in rows], dtype="string"),
+            "section_id": pd.Series([r[1] for r in rows], dtype="Int64"),
+            "text_id": pd.Series([r[2] for r in rows], dtype="Int64"),
+            "text": pd.Series([r[3] for r in rows], dtype="string"),
+            "place": pd.Series(["table_cell"] * len(rows), dtype="string"),
+        }
+    )
+
+
+def _cells(row: Any) -> list[Any]:
+    """The cells of one row of a table's contents (a list; a single string is one cell)."""
+    if isinstance(row, list | tuple):
+        return list(row)
+    if isinstance(row, np.ndarray):
+        return cast("list[Any]", row.tolist())
+    return [row]
+
+
+def _bind_cells(p: pd.DataFrame, cells: pd.DataFrame) -> pd.DataFrame:
+    """``dplyr::bind_rows(p, cells)``: the cells' rows after the text's, new columns after."""
+    from metacheck._r.frames import bind_rows
+
+    return bind_rows([p, cells])
 
 
 def _key_part(x: Any) -> str:
@@ -510,12 +678,13 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     ``text_id`` 1, 2, ...; ``text_id`` and ``paper_id`` are ``NA`` when a table
     has none).
     """
-    from metacheck.stats.helpers import _stat_chi_join, _stat_decimal_point
+    from metacheck.stats.helpers import _stat_chi_join, _stat_decimal_point, _stat_eta_lookalike
 
     table = _strings_table(paper)
     # "p = 0·0079" in the style of The Lancet (#648), and "χ 2 (10) = 9.61": the chi joined to
     # its 2 (#351)
-    table = _stat_chi_join(_stat_decimal_point(table))
+    # "ƞp2 = .03": a letter that looks like eta read as eta (#748)
+    table = _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(table)))
     if isinstance(table, pd.DataFrame):
         doc = Doc.from_frame(table.copy(deep=False))
     else:
@@ -567,11 +736,14 @@ def _eq_of_table(table: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-_TEN_POWER = compile_r("^10(?=\\s|\\^|\u00c0)\\s*\\^?\\s*[-\u00c0]\\s*\\d+$", perl=True)
+_TEN_POWER = compile_r(
+    f"^10(?=\\s|\\^|[\u2212\u2013\u2014\u00c0\u207b])\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS}$",
+    perl=True,
+)
 
 
 def _sub_ten(v: str) -> str:
-    """``sub("^10(?=\\s|\\^|À)\\s*\\^?\\s*[-À]\\s*\\d+$", "10", v, perl = TRUE)"""
+    """A value "10 -15" (10 to a power, also with a dash or superscripts) read as "10"."""
     return "10" if _TEN_POWER.search(v) else v
 
 

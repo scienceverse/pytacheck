@@ -2,53 +2,15 @@
   "id": "tables.psychsci",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)",
+    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)"
+  ],
   "value": {
     "t": "list",
     "names": null,
-    "v": [
-      {
-        "t": "df",
-        "nrow": 2,
-        "names": [
-          "Order",
-          "File",
-          "Runs after",
-          "Basis"
-        ],
-        "v": [
-          {
-            "t": "int",
-            "v": [
-              1,
-              2
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "errors.R",
-              "ok.R"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "—",
-              "—"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "none",
-              "none"
-            ]
-          }
-        ]
-      }
-    ]
+    "v": []
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

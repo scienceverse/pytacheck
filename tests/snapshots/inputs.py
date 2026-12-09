@@ -6,9 +6,9 @@ take their cases from here, so they cannot drift apart.
 
 The inputs are pinned here, not read from ``parity/accuracy/matrix.toml``: a new
 accuracy row must not change what the rewrite is compared with. They are the
-matrix of September 2026 (19 offline paper modules on 21 papers, 4 repository
+matrix of September 2026 (17 offline paper modules on 21 papers, 4 repository
 modules on 10 repositories), the demo paper, the psychsci list and the spike's
-3-paper list. The network and LLM modules (causal_claims, ref_pubpeer, power,
+3-paper list. The network and LLM modules (ref_pubpeer, peer_review, power,
 prereg_check, reg_check, psychds_check, reproducibility_check) are not here:
 offline they fail or return ``na`` only, and their parity cases cover them.
 
@@ -49,10 +49,8 @@ PAPER_MODULES = (
     "all_p_values",
     "all_urls",
     "coi_check",
-    "coi_check_oi",
     "ethics_check",
     "funding_check",
-    "funding_check_oi",
     "marginal",
     "open_practices",
     "ref_accuracy",

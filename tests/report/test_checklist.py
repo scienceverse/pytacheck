@@ -163,7 +163,10 @@ def test_checklist_qmd() -> None:
     # "More detail", by its title
     assert "<details><summary>Show the files</summary>" in txt
     assert "## More detail" in txt
-    assert "<details><summary>Size</summary>" in txt
+    # with an id that the one-line check's title links to
+    size_id = re.search(r'<details id="(detail-\d+)"><summary>Size</summary>', txt)
+    assert size_id is not None
+    assert f"(#{size_id.group(1)})" in txt
     # metacheck's logo and the module's: two images, as data: URIs
     assert txt.count('alt="logo"') == 2
     assert "data:font/ttf;base64," in txt

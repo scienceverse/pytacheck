@@ -2,10 +2,6 @@
 # from R on purpose. Format (see parity/cases.py): "<area>/<id>": {kind, ref,
 # reason}; kind is one of parity.cases.DIVERGENCE_KINDS, ref the
 # docs/UPSTREAM_ISSUES.md entry.
-"llm_review/llm.input.na_only":
-  kind: r_bug_fixed
-  ref: U251
-  reason: "when every text is NA there is nothing to ask and every answer is missing (R stops with \"object 'structured' not found\", because its early return for this case uses `structured` before it is defined)"
 "llm_review/llm.input.text_col_answer":
   kind: r_bug_fixed
   ref: U19
@@ -19,18 +15,20 @@
 # Cases of other lanes' areas that differ from R because of core-lane fixes
 # (text_search(), module_run(), module_report(), llm(), pubpeer_comments()).
 # The module code is unchanged; the core function it calls no longer has the bug.
-"mod_urls_open_review/all_urls.review.chain_after_open_practices": &u77_chain
-  kind: r_bug_fixed
-  ref: U77
-  reason: all_urls' na_replace = 0 fills only its own columns (R recycles it over the chained summary table, so open_practices' NA cells became 0 and its logical columns numeric)
-"mod_urls_open_review/all_urls.review.chain_after_open_practices_none": *u77_chain
-"mod_urls_open_review/all_urls.review.chain_after_open_practices_twice": *u77_chain
-"mod_urls_open_review/all_urls.review.chain_single_after_open_practices": *u77_chain
-# U158
+# (U77, na_replace over the chained summary table, was fixed in metacheck (fbf62413, #507): the
+# chain's summary tables agree; what differs is all_urls' own table, D82.)
+"mod_urls_open_review/all_urls.review.chain_after_open_practices": &d82_chain
+  kind: deliberate
+  ref: D82
+  reason: "all_urls' table adds the link_text, url, domain and source columns (the summary tables of the chain agree since metacheck fixed U77)"
+"mod_urls_open_review/all_urls.review.chain_after_open_practices_none": *d82_chain
+"mod_urls_open_review/all_urls.review.chain_after_open_practices_twice": *d82_chain
+"mod_urls_open_review/all_urls.review.chain_single_after_open_practices": *d82_chain
+# D82 (was U158 until metacheck fixed "et al.Premotor" itself)
 "mod_urls_open/all_urls.psychsci":
-  kind: r_bug_fixed
-  ref: U158
-  reason: "\"et al.Premotor\" (et al. glued to the next word) is not a URL"
+  kind: deliberate
+  ref: D82
+  reason: "the dotted name pwr.t.test is not a URL; all_urls adds the link_text, url, domain and source columns"
 # D76: json_expand() reads JSON with metacheck._json.loads and flattens it (no jsonlite value model)
 "text_extract/json_expand.complex":
   kind: deliberate

@@ -26,6 +26,7 @@
           "formatted",
           "header",
           "section_type",
+          "place",
           "p_comp",
           "p_value",
           "p_name"
@@ -43,7 +44,7 @@
             "t": "chr",
             "v": [
               "p = 0.005",
-              "p =0.152",
+              "p = 0.152",
               "p > .05"
             ]
           },
@@ -66,9 +67,9 @@
           {
             "t": "int",
             "v": [
-              3,
-              3,
-              3
+              4,
+              4,
+              4
             ]
           },
           {
@@ -84,7 +85,7 @@
             "v": [
               null,
               null,
-              "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>)."
+              null
             ]
           },
           {
@@ -101,6 +102,14 @@
               "method",
               "method",
               "method"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body"
             ]
           },
           {
@@ -185,6 +194,7 @@
               "paper_id",
               "header",
               "section_type",
+              "place",
               "p_comp",
               "p_value",
               "p_name"
@@ -194,7 +204,7 @@
                 "t": "chr",
                 "v": [
                   "p = 0.005",
-                  "p =0.152",
+                  "p = 0.152",
                   "p > .05"
                 ]
               },
@@ -217,9 +227,9 @@
               {
                 "t": "int",
                 "v": [
-                  3,
-                  3,
-                  3
+                  4,
+                  4,
+                  4
                 ]
               },
               {
@@ -235,7 +245,7 @@
                 "v": [
                   null,
                   null,
-                  "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>)."
+                  null
                 ]
               },
               {
@@ -260,6 +270,14 @@
                   "method",
                   "method",
                   "method"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "body",
+                  "body",
+                  "body"
                 ]
               },
               {
@@ -291,7 +309,7 @@
           {
             "t": "chr",
             "v": [
-              "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p = 0.005\", \"p =0.152\", \"p > .05\"), \n    Sentence = c(\"On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d =0.59.\", \n    \"On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.\", \n    \"There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).\"\n    )), row.names = c(NA, -3L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+              "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p = 0.005\", \"p = 0.152\", \"p > .05\"), \n    Sentence = c(\"On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d = 0.59.\", \n    \"On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.\", \n    \"There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).\"\n    )), row.names = c(NA, -3L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
               "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
             ]
           },
@@ -401,7 +419,7 @@
                 "t": "chr",
                 "v": [
                   "The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code on GitHub that do not load libraries in one location, (3b) load files that are not shared in the repository, (3c) lack comments, and (3d) have absolute file paths; (4) imprecise reporting of non-significant p-values; (5) tests with and without effect sizes; (6) use of \"marginally significant\" to describe non-significant findings; (7) a power analysis reporting some of the essential attributes; and (8) retrieving information from preregistrations.",
-                  "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152."
+                  "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152."
                 ]
               },
               {
@@ -421,8 +439,8 @@
               {
                 "t": "int",
                 "v": [
-                  0,
-                  3
+                  1,
+                  4
                 ]
               },
               {
@@ -466,7 +484,7 @@
             "t": "chr",
             "v": [
               "You described effects with terms related to 'marginally significant'. If *p* values above 0.05 are interpreted as an effect, you inflate the alpha level, and increase the Type 1 error rate. If a *p* value is higher than the prespecified alpha level, it should be interpreted as a non-significant result.",
-              "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code o…\", \n\"On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.\"\n), \"Section Header\" = c(\"Abstract\", \"Procedure\")), row.names = c(NA, \n-2L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+              "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the FLoRA replication database, and (2e) missing/mismatched/incorrect citations and references; (3a) R files with code o…\", \n\"On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.\"\n), \"Section Header\" = c(\"Abstract\", \"Procedure\")), row.names = c(NA, \n-2L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
               "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate at which non-significant p-values are interpreted as marginally significant, see:\n\nOlsson-Collentine A, van Assen MALM, Hartgerink CHJ (2019). &ldquo;The Prevalence of Marginally Significant Results in Psychology Over Time.&rdquo; <em>Psychological Science<\/em>, <b>30<\/b>, 576&ndash;586. <a href=\"https://doi.org/10.1177/0956797619830326\">doi:10.1177/0956797619830326<\/a>.\n\nFor the list of terms used to identifify marginally significant results, see this [blog post by Matthew Hankins](https://web.archive.org/web/20251001114321/https://mchankins.wordpress.com/2013/04/21/still-not-significant-2/).\n\n:::\n"
             ]
           },
@@ -510,6 +528,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -60,8 +60,18 @@ def test_max_calls(llm_on: Path, restore_llm_options: None) -> None:
 
 
 def test_no_calls(llm_on: Path) -> None:
+    # metacheck 0.5.2 stops only when there are no rows; texts that are all
+    # missing get missing answers (C-2)
     with pytest.raises(ValueError, match="No calls to the LLM"):
-        L.llm(pd.DataFrame({"x": ["a"]}), "s", model="groq/x")
+        L.llm(pd.DataFrame({"text": pd.Series([], dtype="string")}), "s", model="groq/x")
+    out = L.llm(pd.DataFrame({"text": [None, None]}), "s", model="groq/x")
+    assert out["answer"].isna().all()
+    # with a type, no answer column is added
+    out = L.llm(
+        [None, None], "Say something", type=L.type_object(a=L.type_string()), model="groq/x"
+    )
+    assert len(out) == 2
+    assert "answer" not in out.columns
 
 
 # ---------------------------------------------------------------------------

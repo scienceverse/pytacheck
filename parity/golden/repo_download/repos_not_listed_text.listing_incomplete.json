@@ -1,0 +1,32 @@
+{
+  "id": "repos_not_listed_text.listing_incomplete",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "report",
+      "summary"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "#### Repositories not listed in full",
+          "The checks below did not see every file of these repositories, because they could not be listed in full:",
+          "- https://doi.org/10.5061/dryad.x1: the host could not list every file (12 files listed). Run the check again later.",
+          "- https://osf.io/abcde: the listing stopped at the request limit (1 file listed). Run the check again with `cache = TRUE` to list the next part, or raise `osf_max_requests`."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We could not list every file of 2 repositories, so the checks did not see all their files: https://doi.org/10.5061/dryad.x1 (the host could not list every file); https://osf.io/abcde (listed in part: the request limit was reached)."
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

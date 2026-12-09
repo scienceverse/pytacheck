@@ -43,14 +43,38 @@ _NUMBER_TEXT = r"^[-+]?[0-9.]+([eE][-+]?[0-9]+)?$"
 # ---- a number as a paper writes it (metacheck 0.4.4.3, #642) -------------------------
 
 _SCI_WS = re.compile(r"\s")
-_SCI_MINUS = re.compile("[\u2212\u00c0]")
+# an en or em dash or the superscript minus as the minus, and superscript digits (#647)
+_SCI_MINUS = re.compile("[\u2212\u2013\u2014\u00c0\u207b]")
+_SCI_SUPERSCRIPTS = str.maketrans(
+    "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079", "0123456789"
+)
 _SCI_TEN_POWER = re.compile(r"^([<>]?)10\^?(?=-\d)")
 _SCI_TIMES = re.compile("[x*\u00d7\u00c2\u00c3]10\\^?(?=[-+]?\\d)")
 
 
+def _zero_counts(paper: Any, **counts: Any) -> pd.DataFrame:
+    """The summary table of a module that found no tests: one row per paper, *counts* as 0.
+
+    ``.per_paper_table()`` (metacheck M-12) for a paper or paper list. A text table
+    (``text_search()`` output, which ``module_run()`` accepts) gets a row per distinct
+    ``paper_id`` of the table, where metacheck stops with "paper must be a paper or paperlist
+    object" (U269).
+    """
+    from metacheck.modules._empty import per_paper_table
+
+    if not isinstance(paper, pd.DataFrame):
+        return per_paper_table(paper, **counts)
+    ids = paper["paper_id"] if "paper_id" in paper.columns else pd.Series([], dtype="string")
+    distinct = list(dict.fromkeys(str(i) for i in ids if not is_missing(i)))
+    out = pd.DataFrame({"paper_id": pd.Series(distinct, dtype="string")})
+    for name, value in counts.items():
+        out[name] = [value] * len(distinct)
+    return out
+
+
 def _sci_text_one(s: str, ten_power: bool) -> str:
     s = _SCI_WS.sub("", s)
-    s = _SCI_MINUS.sub("-", s)
+    s = _SCI_MINUS.sub("-", s).translate(_SCI_SUPERSCRIPTS)
     if ten_power:
         s = _SCI_TEN_POWER.sub(r"\g<1>1e", s)
     return _SCI_TIMES.sub("e", s)
@@ -59,8 +83,9 @@ def _sci_text_one(s: str, ten_power: bool) -> str:
 def _sci_text(x: Any, ten_power: bool = False) -> Any:
     """Port of ``.sci_text()``: a number as a paper writes it, in the form R reads.
 
-    Spaces are removed, the Unicode minus and "A with a grave accent" (GROBID's reading of
-    the minus in some PDFs) become ``"-"``, and "x 10^", the multiplication sign or "A with a
+    Spaces are removed, the Unicode minus, an en or em dash, the superscript minus and "A
+    with a grave accent" (GROBID's reading of the minus in some PDFs) become ``"-"``,
+    superscript digits become digits (metacheck 0.5.x, #647), and "x 10^", the multiplication sign or "A with a
     circumflex or a tilde" (GROBID's readings of it) before 10 and an exponent become
     ``"e"``: ``"1.8 x 10 -6"`` and ``"2.2Â10 À16"`` are ``"1.8e-6"`` and ``"2.2e-16"``.
     With *ten_power*, 10 to a power with nothing before it (``"10 -15"``, where reading the
@@ -208,6 +233,25 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     return out
 
 
+def _stat_eta_lookalike(paper: Any) -> Any:
+    """A paper's text with the letters that look like eta read as eta (``.stat_eta_lookalike()``).
+
+    Latin n with a long right leg (U+019E, its capital U+0220) and n with a retroflex hook
+    (U+0273) are put in for the Greek letter by authors or typesetters ("\u019ep2 = .03",
+    "partial \u02732 = 0.53"; #748), so extract_eq() dropped them or did not read the
+    equation. In a result they are never anything else.
+    """
+    return _stat_text_apply(paper, _stat_eta_lookalike_text, "[\u019e\u0220\u0273]")
+
+
+def _stat_eta_lookalike_text(x: Any) -> Any:
+    """The eta look-alikes of strings read as eta (for :func:`_stat_eta_lookalike`)."""
+    return [s.translate(_ETA_LOOKALIKE) if isinstance(s, str) else s for s in x]
+
+
+_ETA_LOOKALIKE = str.maketrans("\u019e\u0220\u0273", "\u03b7\u03b7\u03b7")
+
+
 def _stat_decimal_point(paper: Any) -> Any:
     """A paper's text with a raised dot between two digits read as a decimal point.
 
@@ -332,7 +376,8 @@ _GREEK_RANGE = "Ͱ-Ͽ"
 _TEST_STAT_HEAD = (
     "(?<![\\w\u0370-\u03ff-])(?:t|F|z|Z|r|rs|R(?![\u00b22])|W|U|H|D|V|Q|T|B|b|d|g|OR|HR|RR|"
     "\u03c7\\s?[\u00b22\u2082]?|X\\s?[2\u00b2]|chi[- ]?squared?|chi\\s?[2\u00b2]|\u03c1|rho|\u03c4|\u03b2|\u03b7\u00b2?p?|\u03c9\u00b2?)"
-    "[0-9]{0,4}\\s*(?:\\([^()]{0,40}\\)|\\[[^\\]\\[]{0,40}\\])?\\s*"
+    # a closing bar of an absolute value ("|t(68)| < 2") may stand before the comparison (#647)
+    "[0-9]{0,4}\\s*(?:\\([^()]{0,40}\\)|\\[[^\\]\\[]{0,40}\\])?\\s*\\|?\\s*"
     "(?:=|<|>|\u2264|\u2265|\u00bc)\\s*[-\u2212\u00c0]?\\s*"
 )
 _TEST_STAT_PATTERN = _TEST_STAT_HEAD + "\\.?\\d"
@@ -412,7 +457,9 @@ def _pnt() -> SimpleNamespace:
         "orange|yellow|purple|pink|colou?red|bold|thick|shaded)\\s+)+"
         "(?:dots?|circles?|squares?|triangles?|diamonds?|lines?|bars?|arrows?|symbols?|markers?|"
         "boxes|cells?|areas?|regions?|channels?|clusters?|voxels?|points?|values?|entries|estimates|numbers|fonts?|text)"
-        "|bold(?:ed|face)?\\s+(?:values?|entries|estimates|numbers|coefficients|correlations|cells?|text|font)"
+        "|bold(?:ed|face)?\\s+(?:values?|entries|estimates|numbers|coefficients|correlations|cells?|text|font|type(?:face)?)"
+        # "An x indicates that the effect was nonsignificant (p > .05)" (#736)
+        "|an\\s+x\\b|checkmarks?|check\\s+marks?|crosses|ticks?|dashes|blanks?"
     )
     verb = "(?:indicat|denot|represent|mark|show|highlight|depict|signif|correspond|identif)\\w*"
     legend = (
@@ -425,6 +472,20 @@ def _pnt() -> SimpleNamespace:
         # "* and ** indicate p < .05 and p < .01", "red dotted line: corrected p < .05"
         f"|(?:{symbol}\\s*)+(?:(?:and|or|,)\\s*(?:{symbol}\\s*)+)*(?:indicat|denot|represent|mark|correspond)\\w*"
         f"|\\b(?:{vis})\\s*:"
+    )
+    # forms of a legend read only in a table note or a figure caption (#736): "means differ at
+    # p < .05", "significant at p < .05", "(p < .05) for all", "means with different
+    # subscripts differ". In the body the same words report a result against the level ("the
+    # groups differed at p < .05").
+    note_before = (
+        "\\b(?:differ(?:s|ed)?|different|significan(?:t|ce|tly))\\s+(?:significantly\\s+)?"
+        "(?:at|from\\s+(?:zero|0|chance|each\\s+other)\\s+at)\\s*(?:the\\s+)?"
+        "(?:\\(?\\s*(?:two|one)-tailed\\s*\\)?\\s*)?(?:level\\s+of\\s+)?$"
+    )
+    note_after = "^\\s*\\)?\\s*(?:for|in)\\s+all\\b"
+    note_clause = (
+        "\\b(?:different|differing)\\s+(?:superscripts?|subscripts?|letters)\\b|"
+        "\\b(?:superscripts?|subscripts?|letters)\\s+(?:differ|denote|indicate|mark)"
     )
     # the end of a clause: ";", or a full stop with a space or a marker after it
     boundary = f";|\\.\\s+|\\.(?={symbol})|:\\s+(?=[A-Z])"
@@ -447,6 +508,9 @@ def _pnt() -> SimpleNamespace:
         thresh=rx(thresh, True),
         reach=rx(reach, True),
         legend=rx(legend, True),
+        note_before=rx(note_before, True),
+        note_after=rx(note_after, True),
+        note_clause=rx(note_clause, True),
         boundary=rx(boundary),
         p_plural=rx("^[pP]\\s*['’]?s\\b"),
         all_both=rx("\\b(?:all|both|each)\\s*\\(?\\s*$", True),
@@ -507,10 +571,13 @@ def _reports_test(sentence: Any, nonzero: Any = False) -> list[bool]:
     ]
 
 
+# a p-value: also with a decimal comma ("p = 0,03"), and a power of ten written with an en or em
+# dash, a superscript minus or superscript digits (metacheck 0.5.x)
 _OTHER_P = (
     "(?<![\\w])[pP]s?(?:-?values?)?\\s*[=<>\u2264\u2265\u2248~\u00bc]\\s*"
-    "(?:\\d?\\.\\d|\\d+\\s*(?:[eE]|[x\u00d7*\u00c2\u00c3]\\s*10)\\s*[-\u2212\u00c0]"
-    "|10\\s*\\^?\\s*[-\u2212\u00c0]\\s*\\d)"
+    "(?:\\d?\\.\\d|0,\\d|\\d+\\s*(?:[eE]|[x\u00d7*\u00c2\u00c3]\\s*10)\\s*"
+    "[-\u2212\u2013\u2014\u00c0\u207b]"
+    "|10\\s*\\^?\\s*[-\u2212\u2013\u2014\u00c0\u207b]\\s*[\\d\u2070\u00b9\u00b2\u00b3\u2074-\u2079])"
 )
 _TEST_WORDS = (
     "\\btest(?:s|ed|ing)?\\b|significan|\\bdiffer|Fisher|Wilcoxon|Mann.?Whitney|"
@@ -603,6 +670,9 @@ def _p_not_test(p: pd.DataFrame) -> list[str | None]:
     ]
     ptexts = [("" if is_missing(t) else str(t)).strip(" \t\r\n") for t in p["text"]]
     ctx_before, ctx_after = _p_clause_lists(p)
+    # where the p-value stands: a table note or a figure caption has legends of its own
+    places = list(p["place"]) if "place" in p.columns else ["body"] * n
+    in_note = [pl in ("table_note", "figure_caption") for pl in places]
 
     r = _pnt()
     for i in range(n):
@@ -612,6 +682,17 @@ def _p_not_test(p: pd.DataFrame) -> list[str | None]:
         if before is None or after is None:
             continue  # not found: may be a result
         clause = f"{before} {after}"
+        if (
+            in_note[i]
+            and not r.stat_name.search(clause)
+            and (
+                r.note_before.search(before)
+                or r.note_after.search(after)
+                or r.note_clause.search(clause)
+            )
+        ):
+            out[i] = "legend"
+            continue
 
         # a marker note: unless a test statistic comes right before the p-value, with no
         # other p-value between them ("t52 = 6.92, ***p < .001"), or right after it

@@ -141,13 +141,14 @@ def test_no_documented_range_means_no_range_check() -> None:
 def test_values_are_classified_as_missing_codes_or_typos() -> None:
     cc = cbc_run("missing_codes")
     sv = cc.scale_violations
-    # q1's code list includes its declared missing code 9 (so the documented
-    # range is 1-9, as in R); -99 is a conventional missing code, 12 a typo.
+    # q1's declared missing code 9 is a valid value but not a point of the scale
+    # (metacheck 0.5.2), so the documented range is 1-3 and 5 lies outside it;
+    # -99 is a conventional missing code, 12 a typo.
     assert sv["column"].tolist() == ["q1", "q2"]
-    assert sv["documented"].tolist() == ["[1, 9]", "[1, 5]"]
-    assert sv["values"].tolist() == ["-99, 12", "77"]
-    assert sv["kinds"].tolist() == ["missing, typo:2", "missing"]
-    assert sv["n_values"].tolist() == [2, 1]
+    assert sv["documented"].tolist() == ["[1, 3]", "[1, 5]"]
+    assert sv["values"].tolist() == ["-99, 5, 12", "77"]
+    assert sv["kinds"].tolist() == ["missing, unexplained, typo:2", "missing"]
+    assert sv["n_values"].tolist() == [3, 1]
 
 
 # ── Traffic light ────────────────────────────────────────────────────────────

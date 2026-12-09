@@ -1,0 +1,188 @@
+{
+  "id": "funding_check_oi.wiley_cases",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "funders",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "funding_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Funding Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "No funding statement was detected in the text, but the article's metadata names its funders.",
+          "The article's metadata names 1 funder:",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"Test Research Council\", \"Funder Registry\" = \"<a href='https://doi.org/10.13039/501100000270' target='_blank'>10.13039/501100000270<\/a>\", \n    \"Award numbers\" = \"TRC-1, TRC-2\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "green"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The article's metadata names its funders; no funding statement was detected in the text."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "funding_found",
+          "funding_source",
+          "funder_n",
+          "award_n",
+          "notice"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "wiley_cases"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "metadata"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "funder",
+          "funder_doi",
+          "award_ids"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "wiley_cases"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Test Research Council"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.13039/501100000270"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "TRC-1",
+                  "TRC-2"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "funding_found"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

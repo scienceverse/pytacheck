@@ -21,7 +21,7 @@ import itertools
 import math
 import re
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -30,7 +30,6 @@ from metacheck._r.regex import grepl, gsub, regexec, regextract_all, strsplit
 from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
-from metacheck.modules._statements import with_bibr_statements
 from metacheck.papers.tables import paper_table
 from metacheck.report import scroll_table
 from metacheck.text import text_search
@@ -544,39 +543,50 @@ def _coi_short_text(x: Sequence[Any], max_sentences: int = 5, max_chars: int = 1
 # ---------------------------------------------------------------------------
 
 
-def coi_results(table: pd.DataFrame, short: bool = False) -> dict[str, Any]:
-    """The shared tail of the COI modules: summary table, traffic light and report.
+def _coi_declared(paper: Any) -> pd.DataFrame:
+    """Port of ``inst/modules/coi_check.R::.coi_declared()``.
 
-    With *short*, the report shows a statement as :func:`_coi_short_text` cuts it (coi_check;
-    the table keeps the whole statement).
+    The conflict-of-interest statement an article declares: one ``paper_id``/``text`` row
+    per paper whose info table has one (a paper read from a publisher's XML).
     """
-    ids = table["paper_id"].drop_duplicates()
-    summary_table = pd.DataFrame(
+    empty = pd.DataFrame(
+        {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+    )
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return empty
+    if not isinstance(info, pd.DataFrame) or not {"paper_id", "coi_statement"} <= set(info.columns):
+        return empty
+    stmt = info["coi_statement"]
+    has = [isinstance(s, str) and s != "" for s in stmt.tolist()]
+    return pd.DataFrame(
         {
-            "paper_id": ids.reset_index(drop=True),
-            "coi_found": pd.Series([True] * len(ids), dtype="boolean"),
+            "paper_id": pd.Series(
+                [str(p) for p, h in zip(info["paper_id"], has, strict=True) if h], dtype="string"
+            ),
+            "text": pd.Series([s for s, h in zip(stmt, has, strict=True) if h], dtype="string"),
         }
     )
-    tl = "green" if len(table) else "red"
-    if tl == "green":
-        report: Any = [
-            "The following conflict of interest statement was detected.",
-            scroll_table(
-                _coi_short_text(table["text"].tolist()) if short else table["text"].tolist()
-            ),
-        ]
-        summary_text = "A conflict of interest statement was detected."
-    else:
-        report = "No conflict of interest statement was detected. Consider adding one."
-        summary_text = "No conflict of interest statement was detected."
-    return {
-        "table": table,
-        "summary_table": summary_table,
-        "na_replace": False,
-        "traffic_light": tl,
-        "summary_text": summary_text,
-        "report": report,
-    }
+
+
+def _coi_overinclusive(paper: Any) -> pd.DataFrame:
+    """Port of ``inst/modules/coi_check.R::.coi_overinclusive()``.
+
+    The looser search of ``overinclusive = TRUE``: the sections with a word for an interest
+    and a word for a conflict, one row per section.
+    """
+    table = text_search(paper, _OI_PATTERN_MAIN, search_header=True)
+    table = text_search(table, _OI_PATTERN_INC, search_header=True)
+    table = text_search(table, _OI_PATTERN_EXC, exclude=True)
+    # merge the text by section/id
+    return cast(pd.DataFrame, text_search(table, return_="section"))
+
+
+_OI_PATTERN_MAIN = [r"\binterests?\b", r"\bCOI\b"]
+_OI_PATTERN_INC = ["conflict", "compet", "disclosure", "declaration"]
+# definitely exclude
+_OI_PATTERN_EXC = ["financial disclosure"]
 
 
 @module(
@@ -585,42 +595,121 @@ def coi_results(table: pd.DataFrame, short: bool = False) -> dict[str, Any]:
     details="""
         The COI Check module uses regular expressions to check sentences for words related to conflict of interest statements. It will return the sentences in which the conflict of interest statement was found.
 
+        With `overinclusive = TRUE` the sentence search is looser: every section with "interest" or "COI" and one of "conflict", "compet", "disclosure" or "declaration" is returned. This gives more false positives, but is less likely to miss a statement. (Until version 0.5.1 this was the separate module `coi_check_oi`.)
+
         The function incorporates code from [rtransparent](https://github.com/serghiou/rtransparent), which is no longer maintained. For their validation, see [the paper](https://doi.org/10.1371/journal.pbio.3001107).
     """,
     keywords=["general"],
     author=["Daniel Lakens <d.lakens@tue.nl>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+    },
 )
-def coi_check(paper: Any) -> dict[str, Any]:
+def coi_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
     """Port of ``inst/modules/coi_check.R::coi_check()``."""
+    from metacheck._r.frames import bind_rows
+    from metacheck.papers.tables import _paper_notice, paper_id
+
     if paper_is_empty(paper):
         return empty_input_result(paper)
-    sentences = text_search(paper)
-    paper_ids = sentences["paper_id"].astype("string")
-    texts = sentences["text"].tolist()
-    # dplyr::summarise(text = rtransparent_coi(text), .by = paper_id)
-    groups: dict[Any, list[Any]] = {}
-    for pid, txt in zip(paper_ids.tolist(), texts, strict=True):
-        groups.setdefault(pid, []).append(txt)
-    ids = list(groups)
-    coi = [rtransparent_coi(groups[pid]) for pid in ids]
-    keep = [c != "" for c in coi]
-    table = pd.DataFrame(
-        {
-            "paper_id": pd.Series([p for p, k in zip(ids, keep, strict=True) if k], dtype="string"),
-            "text": pd.Series([c for c, k in zip(coi, keep, strict=True) if k], dtype="string"),
-        }
-    )
+    if overinclusive is True:
+        # the looser search: every section that names an interest and a conflict
+        table = _coi_overinclusive(paper)
+    else:
+        sentences = text_search(paper)
+        paper_ids = sentences["paper_id"].astype("string")
+        texts = sentences["text"].tolist()
+        # dplyr::summarise(text = rtransparent_coi(text), .by = paper_id)
+        groups: dict[Any, list[Any]] = {}
+        for pid, txt in zip(paper_ids.tolist(), texts, strict=True):
+            groups.setdefault(pid, []).append(txt)
+        ids = list(groups)
+        coi = [rtransparent_coi(groups[pid]) for pid in ids]
+        keep = [c != "" for c in coi]
+        table = pd.DataFrame(
+            {
+                "paper_id": pd.Series(
+                    [p for p, k in zip(ids, keep, strict=True) if k], dtype="string"
+                ),
+                "text": pd.Series([c for c, k in zip(coi, keep, strict=True) if k], dtype="string"),
+            }
+        )
     # A section whose heading names a conflict of interest is the statement, with its heading
     # (see _coi_section_statement()): the words "conflict of interest" are often only in the
     # heading, above "None." or "All three authors worked at Code Ocean", which the sentence
     # search above cannot see (#695, point 19). A paper without such a section keeps the
-    # sentence search's statement.
+    # sentence search's statement. The looser search keeps all it found: the section is added
+    # only for a paper where it found nothing.
     from_section = _coi_section_statement(paper)
+    if overinclusive is True and len(from_section):
+        from_section = from_section[~from_section["paper_id"].isin(table["paper_id"])]
     if len(from_section):
-        table = pd.concat(
-            [table[~table["paper_id"].isin(from_section["paper_id"])], from_section],
-            ignore_index=True,
-        )
-    # D84: a paper the expressions found nothing in gets bibr's statement
-    return coi_results(with_bibr_statements(table, paper, "coi_statement"), short=True)
+        table = bind_rows([table[~table["paper_id"].isin(from_section["paper_id"])], from_section])
+        table = table.reset_index(drop=True)
+
+    # The statement the article declares (a paper read from a publisher's XML has it in
+    # info.coi_statement) wins over a search that found nothing: it is the statement.
+    # coi_source says where the statement is from: "text", "metadata" or "both".
+    declared = _coi_declared(paper)
+    from_text = set(table["paper_id"].dropna().astype(str))
+    only_meta = declared[~declared["paper_id"].isin(from_text)]
+    if len(only_meta):
+        table = bind_rows([table, only_meta]).reset_index(drop=True)
+    declared_ids = set(declared["paper_id"].astype(str))
+
+    tl = "green" if len(table) else "red"
+    if tl == "green":
+        report: Any = [
+            "The following conflict of interest statement was detected.",
+            scroll_table(_coi_short_text(table["text"].tolist())),
+        ]
+        summary_text = "A conflict of interest statement was detected."
+    else:
+        report = "No conflict of interest statement was detected. Consider adding one."
+        summary_text = "No conflict of interest statement was detected."
+
+    # A notice about another article (a correction, a retraction) reports no study: without a
+    # statement it is "na", not red (see _paper_notice()); a list without a statement is "na"
+    # when every paper is such a notice. The notice is given for every paper, so a paper
+    # without a statement gets a row too.
+    notice = _paper_notice(paper)
+    all_ids = [str(i) for i in paper_id(paper)]
+    found = set(table["paper_id"].dropna().astype(str))
+    source = [
+        None
+        if pid not in found
+        else ("metadata" if pid not in from_text else ("both" if pid in declared_ids else "text"))
+        for pid in all_ids
+    ]
+    summary_table = pd.DataFrame(
+        {
+            "paper_id": pd.Series(all_ids, dtype="string"),
+            "coi_found": pd.Series([pid in found for pid in all_ids], dtype="boolean"),
+            "coi_source": pd.Series(source, dtype="string"),
+            "notice": pd.Series([notice.get(pid) for pid in all_ids], dtype="string"),
+        }
+    )
+    kinds = list(notice.values())
+    if tl == "red" and kinds and all(k is not None for k in kinds):
+        tl = "na"
+        if len(kinds) == 1:
+            summary_text = (
+                f"No conflict of interest statement was detected; this is {kinds[0]}, "
+                "where none is expected."
+            )
+        else:
+            summary_text = (
+                f"No conflict of interest statement was detected; all {len(kinds)} papers are "
+                "notices about another article, where none is expected."
+            )
+        report = summary_text
+
+    return {
+        "table": table,
+        "summary_table": summary_table,
+        "na_replace": {"coi_found": False},
+        "traffic_light": tl,
+        "summary_text": summary_text,
+        "report": report,
+    }

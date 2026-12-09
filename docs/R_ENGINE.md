@@ -80,14 +80,19 @@ bounded by `deadline_seconds - 15` when a deadline is sent; a 504 `engine_timeou
 slot of its own: `METACHECK_API_MAX_R_RUNS` R runs at a time (default 1), shared between
 paper and package R runs. A paper request waits for an R slot at most `METACHECK_R_SLOT_WAIT`
 seconds (300; then a 503 `engine_busy`), as it does for a free run user (Isolation); a
-package request waits at most 60 seconds (and refuses with 503 `engine_busy` before starting
-R if fewer than 60 seconds of `deadline_seconds` remain). A package link's download keeps
-those 60 seconds for R: it may take what the deadline leaves less 60 seconds (at least 10, at
-most the hosted download limit). That limit is checked as the data arrives: a host that is
-slow to connect or to answer can still take some of R's minute (the answer is then 503
-`engine_busy`, or a 400 for the slow download). A client that goes away stops its run, also
-while its archive is being unpacked, and so do the server stopping and a deadline that leaves
-fewer than 60 seconds before R starts.
+package request waits at most 60 seconds for each (and refuses with 503 `engine_busy` before
+starting R if fewer than 60 seconds of `deadline_seconds` remain). A package link's download
+keeps those 60 seconds for R: it may take what the deadline leaves less 60 seconds (at least 10,
+at most the hosted download limit). That limit is looked at only once each MiB of the download
+has arrived: the waits for the host (up to 20 seconds to connect and 60 seconds for each answer
+or piece of data, for each redirect and each of up to 3 tries, with up to 30 seconds between
+tries) are not cut by it, and a host that sends less than a MiB in the time left keeps the
+download going until it has sent that MiB or the whole archive. So a slow host can take all of
+R's minute, and the answer (503 `engine_busy`, or a 400 for the slow download) can come after
+`deadline_seconds`, with no fixed bound on how long after. A client that goes away stops its
+run, also while its archive is being unpacked, and so do the server stopping and a deadline that
+leaves fewer than 60 seconds before R starts. A request cancelled while R runs (paper or
+package) stops R and keeps its R slot until R has ended, so no other R run starts beside it.
 `GET /engines` reports the limits; the error codes are in [API.md](API.md#the-r-engine).
 
 The time limit (`METACHECK_R_TIMEOUT`, or `METACHECK_PACKAGE_R_TIMEOUT`) bounds R alone. On
@@ -128,8 +133,8 @@ Python). With one:
 
 * `METACHECK_R_RUN_USER`: the unprivileged users R runs as, separated by commas, one for
   each R run at a time (so at least `METACHECK_API_MAX_R_RUNS` of them). Each must be a user
-  of its own, not root, not in root's group, not the system's shared `nobody` (uid 65534),
-  and no two names of one uid: before and after every run, and when the server starts and
+  of its own, not root, not in root's group, not the system's shared `nobody` (uid 65534)
+  nor in its group (gid 65534, the group of the helper below), and no two names of one uid: before and after every run, and when the server starts and
   stops, **every** process of the run user is ended. A run user belongs to one process at a
   time (below).
 * `METACHECK_R_RUN_DIR`: a folder of root's that only root may write to and others may pass
@@ -148,8 +153,8 @@ Python). With one:
 
 Make each run user a system user created for this and used for nothing else: no login, no
 password, no other service or person running as it. pytacheck refuses root, root's group, its
-own user and `nobody`, but it cannot tell whether something else runs as a run user, and it
-ends every process of the run user, whatever started it.
+own user, `nobody` and a user in group 65534, but it cannot tell whether something else runs as
+a run user, and it ends every process of the run user, whatever started it.
 
 The run user is enforced as well as asked for: R refuses to run unless it runs as the run user
 named in its request, with that user's group and no group of root's (`run.R` checks R's user
@@ -170,9 +175,15 @@ user in one step, so a process that forks and exits in a loop cannot slip betwee
 `/proc` and a kill. Only then does `/proc` show whether they have ended. The helper's exit
 status says that `kill` ran (10, or 11 when there was nothing to signal); any other status,
 such as that of a `setpriv` that refuses `--reuid`, `--regid` or `--clear-groups`, is a helper
-that failed, and is logged. That helper runs as the run user, so a process of the run user can
-stop it (one that stops every process of its user in a loop): when the helper has not ended
-within 5 seconds, or failed, pytacheck ends the run user's processes from root, pass after pass:
+that failed, and is logged. The helper runs with the run user's uid, which is what lets its
+`kill(-1)` reach the run user's processes, but in a group of its own: gid 65534 (`nogroup`),
+with no other group. Without privileges, Linux lets a process trace another (`ptrace`) or reach
+into its memory (`/proc/<pid>/mem`) only when the other's user and group ids are all its own,
+so no process of the run user can take the helper over and make it skip its `kill` yet exit
+with 10 (which is why a run user in group 65534 is refused). A process of the run user can still
+stop or kill the helper (one that stops every process of its user in a loop stops the helper
+too), and that is a helper that failed: when the helper has not ended within 5 seconds, or
+failed, pytacheck ends the run user's processes from root, pass after pass:
 each pass stops every process of the run user it finds (and those a second look finds, started
 meanwhile), then kills each of them. A stopped process cannot start another one until it is
 resumed, and a killed one cannot be resumed, so processes that resume each other are gone after
@@ -269,8 +280,9 @@ stopped with SIGTERM: within seconds, not at the time limit), and the `engine_bu
 The tests marked `r_root` check the isolation as root, with a run user and a wrapper (for
 both `/paper/check` and `/package/check`): R cannot read root's files, has no network and no
 server key, a link left in place of the result is refused, a process of the run user that
-changes its pid in a loop is ended with the run and never sees the next one, one that stops
-every process of its user (the helper too) is ended and does not keep the next run from
+changes its pid in a loop is ended with the run and never sees the next one, no process of
+the run user can trace the helper that ends them (it runs in a group of its own), one that
+stops every process of its user (the helper too) is ended and does not keep the next run from
 starting, nor do processes that resume each other while one of them stops the helper, a
 wrapper that does not drop to the run user (or keeps root's group) fails closed, a run does
 not start while its run user has a process, a server ends what its run users left before it

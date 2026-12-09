@@ -26,8 +26,6 @@
 ".dryad_auth" = "metacheck.archives.dryad:_dryad_auth"
 ".dryad_oauth_client" = "metacheck.archives.dryad:_dryad_oauth_client"
 "dryad_file_download" = "metacheck.archives.dryad:dryad_file_download"
-".dryad_zip_members" = "metacheck.archives.dryad:_dryad_zip_members"
-".dryad_verify_downloads" = "metacheck.archives.dryad:_dryad_verify_downloads"
 ".dryad_download_one_file" = "metacheck.archives.dryad:_dryad_http_failure"
 # R/archive-figshare.R
 ".figshare_vanity_hosts" = "metacheck.archives.figshare:_figshare_vanity_hosts"
@@ -35,18 +33,16 @@
 ".figshare_host_regex" = "metacheck.archives.figshare:_figshare_host_regex"
 "figshare_links" = "metacheck.archives.figshare:figshare_links"
 ".figshare_id" = "metacheck.archives.figshare:_figshare_id"
+".repo_file_path" = "metacheck.archives.figshare:_repo_file_path"
 ".figshare_project_id" = "metacheck.archives.figshare:_figshare_project_id"
-".figshare_project_articles" = "metacheck.archives.figshare:_figshare_project_articles"
+".figshare_group_articles" = "metacheck.archives.figshare:_figshare_group_articles"
 ".figshare_collection_id" = "metacheck.archives.figshare:_figshare_collection_id"
-".figshare_collection_articles" = "metacheck.archives.figshare:_figshare_collection_articles"
 "figshare_info" = "metacheck.archives.figshare:figshare_info"
 ".figshare_info" = "metacheck.archives.figshare:_figshare_info"
 ".figshare_headers" = "metacheck.archives.figshare:_figshare_headers"
 "figshare_pat" = "metacheck.archives.figshare:figshare_pat"
 ".figshare_pat" = "metacheck.archives.figshare:_figshare_pat"
 "figshare_file_download" = "metacheck.archives.figshare:figshare_file_download"
-".figshare_zip_members" = "metacheck.archives.figshare:_figshare_zip_members"
-".figshare_verify_downloads" = "metacheck.archives.figshare:_figshare_verify_downloads"
 # R/archive-dataverse.R
 ".dataverse_hosts" = "metacheck.archives.dataverse:_dataverse_hosts"
 ".dataverse_host_regex" = "metacheck.archives.dataverse:_dataverse_host_regex"
@@ -62,8 +58,6 @@
 "dataverse_pat" = "metacheck.archives.dataverse:dataverse_pat"
 ".dataverse_pat" = "metacheck.archives.dataverse:_dataverse_pat"
 "dataverse_file_download" = "metacheck.archives.dataverse:dataverse_file_download"
-".dataverse_zip_members" = "metacheck.archives.dataverse:_dataverse_zip_members"
-".dataverse_verify_downloads" = "metacheck.archives.dataverse:_dataverse_verify_downloads"
 
 # data: the allowlists as module-level constants (R returns them from functions)
 # R/archive-dryad.R: sharing links (#484); R/archive-figshare.R: DOI lookup prefixes
@@ -97,8 +91,6 @@
 "*_file_download() size caps, folder, download loop, copy, verify, warning" = "metacheck.archives.dataverse:_download_file_table"
 "*_file_download() multi-id branch" = "metacheck.archives.dataverse:_download_many"
 "*_file_download() return columns" = "metacheck.archives.dataverse:_finish_file_table"
-"*_zip_members() body" = "metacheck.archives.dataverse:_zip_members"
-"*_verify_downloads() body" = "metacheck.archives.dataverse:_verify_file_table"
 "req_perform() of a file download (streamed to disk)" = "metacheck.archives.dataverse:_fetch_file"
 "httr2::oauth_client() / req_oauth_client_credentials()" = "metacheck.archives.dryad:DryadOAuthClient"
 # added by the adversarial review

@@ -52,7 +52,8 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
           {
@@ -100,15 +101,15 @@
           {
             "t": "int",
             "v": [
-              1,
-              5,
-              5,
+              2,
               6,
-              8,
-              8,
-              16,
-              16,
-              19
+              6,
+              7,
+              9,
+              9,
+              17,
+              17,
+              20
             ]
           },
           {
@@ -129,14 +130,14 @@
             "t": "chr",
             "v": [
               null,
-              "For Study 2b, we preregistered the hypothesis, sampling procedures, and analysis plan (<ref type=\"url\" target=\"https://osf.io/a5bmw/\">https://osf.io/  a5bmw/<\/ref>).",
-              "We report the preregistered analyses in the <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Supplemental Material,<\/ref> which produced the same results as reported here.",
-              "Because the predicted interaction between valence and identifiability was only at trend level, we conducted a preregistered replication study using a larger sample on the basis of the effect size found in Study 2a (<ref type=\"url\" target=\"https://osf.io/a5bmw/\">osf.io/  a5bmw/<\/ref>).",
               null,
-              "In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Supplemental Material<\/ref> for factor analyses confirming one general-likability dimension) as well as intelligence and health.",
-              "All data and materials have been made publicly available via the Open Science Framework and can be accessed at <ref type=\"url\" target=\"file://localhost/opt/grobid/grobid-home/tmp/osf.io/6b4ag\">osf  .io/6b4ag<\/ref>.",
-              "The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: <ref type=\"url\" target=\"http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67\">osf.io/a5bmw/register/565fb3678c5e4a66b5582f67;<\/ref> Study 3: <ref type=\"url\" target=\"http://www.osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be\">osf  .io/zmf4c/register/564d31db8c5e4a7c9694b2be<\/ref>).",
-              "Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (<ref type=\"url\" target=\"http://www.osf.io/n7sfm\">osf.io/n7sfm<\/ref>)."
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -156,7 +157,7 @@
           {
             "t": "chr",
             "v": [
-              "[div-01]",
+              null,
               "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers",
               "Study 2: Vicarious Optimism Is Greater for Identifiable Strangers",
               "Results",
@@ -176,9 +177,9 @@
               "results",
               "method",
               "method",
-              "availability",
-              "availability",
-              "annex"
+              "data_availability",
+              "data_availability",
+              "appendix"
             ]
           },
           {
@@ -249,6 +250,20 @@
               false,
               false,
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null,
+              null,
+              null,
+              "supplement",
+              "repository",
+              null,
+              "repository"
             ]
           }
         ]
@@ -257,7 +272,8 @@
         "t": "chr",
         "v": [
           "Data was openly shared for this article, based on the following text:\n\n> All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag.",
-          "Code was openly shared for this article, based on the following text:\n\n> Detailed descriptions of our planned analyses as well as the full set of materials, including all additional measures, can be found at the Open Science Framework (osf.io/6b4ag).\n\n> In a pilot study, another set of participants (N = 40) rated both strangers (liked and disliked) on likability (likability, generosity, warmth, blameworthiness, morality, friendliness; see the https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129 for factor analyses confirming one general-likability dimension) as well as intelligence and health.\n\n> Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm)."
+          "Code was openly shared for this article, based on the following text:\n\n> Detailed descriptions of our planned analyses as well as the full set of materials, including all additional measures, can be found at the Open Science Framework (osf.io/6b4ag).\n\n> Preregistered hypotheses and analysis plans, materials, methods, and results for this study can be found at the Open Science Framework (http://www.osf.io/n7sfm).",
+          "The article declares what each author contributed."
         ]
       },
       {
@@ -282,10 +298,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -322,6 +359,24 @@
             "t": "lgl",
             "v": [
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
             ]
           },
           {
@@ -380,6 +435,114 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "All data and materials have been made publicly available via the Open Science Framework and can be accessed at osf.io/6b4ag. The design and analysis plans for Studies 2b and 3 were preregistered at the Open Science Framework (Study 2b: http://www.osf.io/a5bmw/register/565fb3678c5e4a66b5582f67 Study 3: osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be). The complete Open Practices Disclosure for this article can be found at http://journals.sagepub.com/doi/suppl/10.1177/0956797617737129. This article has received badges for Open Data, Open Materials, and Preregistration. More information about the Open Practices badges can be found at http://www.psychologicalscience.org/publications/badges."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -406,6 +569,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

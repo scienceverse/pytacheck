@@ -8,10 +8,11 @@ import metacheck as pc
 
 def test_demopaper_tables(demo: pc.Paper) -> None:
     assert demo.paper_id == "to_err_is_human"
-    assert len(demo.text) == 37
+    assert len(demo.text) == 38  # the demo of metacheck 0.5.2.26
     assert str(demo.text["text_id"].dtype) == "Int64"
     assert demo.title == "To Err is Human: An Empirical Investigation"
-    assert demo.funding is None  # schema table the paper lacks -> None (R NULL)
+    # a 12.x paper has every schema table; the demo has no funding rows (R: 0 x 5 data frame)
+    assert demo.funding is not None and len(demo.funding) == 0
 
 
 def test_lazy_tables_materialise_once(demo: pc.Paper) -> None:

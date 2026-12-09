@@ -317,7 +317,7 @@ def test_engine_r_link_downloads_without_token_and_runs_r(
         )
         r = client.post(
             "/package/check",
-            data={"link": "https://github.com/o/repo", "engine": "r", "deadline_seconds": "690"},
+            data={"link": "https://github.com/o/repo", "engine": "r", "deadline_seconds": "700"},
         )
     assert r.status_code == 200, r.text
     body = r.json()
@@ -417,11 +417,11 @@ def test_deadline_arithmetic_helpers() -> None:
     # 90s left: wait capped at 30s, timeout = 75s
     assert _package_r_slot_wait(now + 90.0, 300.0, now=now) == 30.0
     assert _package_r_timeout(now + 90.0, 300.0, now=now) == 75.0
-    # 390s (Platform upload) and 690s (link): wait capped at 60s, timeout capped at 300s
-    assert _package_r_slot_wait(now + 390.0, 300.0, now=now) == 60.0
-    assert _package_r_timeout(now + 390.0, 300.0, now=now) == 300.0
-    assert _package_r_slot_wait(now + 690.0, 300.0, now=now) == 60.0
-    assert _package_r_timeout(now + 690.0, 300.0, now=now) == 300.0
+    # deadlines with time to spare (more than 60s + 300s): wait capped at 60s, timeout at 300s
+    assert _package_r_slot_wait(now + 400.0, 300.0, now=now) == 60.0
+    assert _package_r_timeout(now + 400.0, 300.0, now=now) == 300.0
+    assert _package_r_slot_wait(now + 700.0, 300.0, now=now) == 60.0
+    assert _package_r_timeout(now + 700.0, 300.0, now=now) == 300.0
     # smaller configured package_r_timeout wins over remaining - 15
     assert _package_r_timeout(now + 200.0, 120.0, now=now) == 120.0
 
@@ -480,7 +480,7 @@ def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
     now = 1000.0
     assert _package_r_download_timeout(None, 300.0, now=now) == 300.0
     # the hosted limit while the deadline leaves more than it and R's minute
-    assert _package_r_download_timeout(now + 690.0, 300.0, now=now) == 300.0
+    assert _package_r_download_timeout(now + 700.0, 300.0, now=now) == 300.0
     assert _package_r_download_timeout(now + 360.0, 300.0, now=now) == 300.0
     # else what is left once R's minute is held back
     assert _package_r_download_timeout(now + 150.0, 300.0, now=now) == 90.0
@@ -497,8 +497,8 @@ def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
 
 @pytest.mark.parametrize(
     ("deadline", "low", "high"),
-    [(None, 300.0, 300.0), ("690", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
-    ids=["none", "690", "150", "62"],
+    [(None, 300.0, 300.0), ("700", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
+    ids=["none", "700", "150", "62"],
 )
 def test_link_download_is_given_the_deadline_less_rs_minute(
     r_env: Path,
@@ -556,7 +556,7 @@ def test_deadline_bounds_r_timeout_to_remaining_minus_15(
     assert 65.0 <= seen_timeouts[-1] <= 75.0
 
     r2 = client.post(
-        "/package/check", files=upload(), data={"engine": "r", "deadline_seconds": "390"}
+        "/package/check", files=upload(), data={"engine": "r", "deadline_seconds": "400"}
     )
     assert r2.status_code == 200, r2.text
     assert seen_timeouts[-1] == 300.0
@@ -780,6 +780,93 @@ def test_client_disconnect_while_waiting_for_slot_leaves_slot_free(
             client.post("/package/check", files=upload(), data={"engine": "r"}).status_code == 200
         )
     assert log.read_text().split() == ["start", "end", "start", "end"]
+
+
+def test_a_cancelled_package_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The request's task cancelled while R runs in a worker thread (which cannot be cancelled):
+    R is stopped, and no other R run starts before it has ended, as on /paper/check."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_R_MODE", "slow")
+    monkeypatch.setenv("FAKE_R_SLEEP", "2")
+    monkeypatch.setenv("FAKE_R_LOG", str(log))
+    app = create_app()
+    active, peak, lock = 0, 0, threading.Lock()
+    real_run = rengine.run_repository
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            return real_run(*args, **kwargs)
+        finally:
+            time.sleep(0.5)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(rengine, "run_repository", counted)
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    def check() -> Any:
+        scope, body = _asgi_package_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        first = asyncio.ensure_future(check())
+        while not (log.exists() and "start" in log.read_text()):
+            await asyncio.sleep(0.05)
+        first.cancel()  # the request's task, while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+        await asyncio.gather(check(), check())  # a slot given back twice would let these overlap
+
+    asyncio.run(asyncio.wait_for(main(), 120))
+    assert peak == 1  # no R run started beside another
+    # the first run was stopped (it never ended by itself); the cancelled request has no answer
+    assert log.read_text().split() == ["start"] + ["start", "end"] * 3
+    assert _statuses(sent) == [200, 200, 200]
+
+
+@pytest.mark.parametrize(
+    ("slot_wait", "deadline", "low", "high"),
+    [(None, None, 60.0, 60.0), ("7", None, 7.0, 7.0), (None, "90", 25.0, 30.0)],
+    ids=["at most a minute", "R_SLOT_WAIT", "deadline"],
+)
+def test_a_package_run_waits_for_a_run_user_at_most_as_long_as_for_an_r_slot(
+    r_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    slot_wait: str | None,
+    deadline: str | None,
+    low: float,
+    high: float,
+) -> None:
+    """The wait for a free run user is bounded as the wait for an R slot is: a minute, or
+    METACHECK_R_SLOT_WAIT if lower, and no longer than the deadline leaves before R's minute."""
+    if slot_wait is not None:
+        monkeypatch.setenv("METACHECK_R_SLOT_WAIT", slot_wait)
+    rengine.info()  # known: the version check takes no run user in the request
+    waits: list[float | None] = []
+    real_slot = rengine._run_user_slot
+
+    def slot(iso: Any, wait: float | None, stop: Any) -> Any:
+        waits.append(wait)
+        return real_slot(iso, wait, stop)
+
+    monkeypatch.setattr(rengine, "_run_user_slot", slot)
+    data = {"engine": "r"} if deadline is None else {"engine": "r", "deadline_seconds": deadline}
+    r = TestClient(create_app()).post("/package/check", files=upload(), data=data)
+    assert r.status_code == 200, r.text
+    assert len(waits) == 1
+    assert waits[0] is not None and low <= waits[0] <= high
 
 
 def test_root_without_run_user_fails_closed_before_download_or_r(
@@ -1187,7 +1274,7 @@ def test_real_r_package_check_demofile_repo(
     r = client.post(
         "/package/check",
         files=upload(archive, "stroop_effect_paper.zip"),
-        data={"engine": "r", "deadline_seconds": "390"},
+        data={"engine": "r", "deadline_seconds": "400"},
     )
     assert r.status_code == 200, r.text
     body = r.json()
@@ -1299,6 +1386,71 @@ def test_real_r_package_check_unreadable_xls_ends_cleanly(real_r: rengine.REngin
     assert _survivors() == []
 
 
+@pytest.mark.r
+def test_real_r_cancelled_package_request_stops_r_and_keeps_its_r_slot(
+    real_r: rengine.REngineInfo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With R metacheck itself: a package request whose task is cancelled while R runs stops R,
+    and keeps its R slot until R has ended, so the next package run starts only then."""
+    app = create_app()
+    started = threading.Event()
+    real_wait = rengine._wait
+
+    def wait(*args: Any, **kwargs: Any) -> Any:
+        started.set()  # R has started
+        return real_wait(*args, **kwargs)
+
+    monkeypatch.setattr(rengine, "_wait", wait)
+    active, peak, lock = 0, 0, threading.Lock()
+    ended: list[str] = []
+    real_run = rengine.run_repository
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            run = real_run(*args, **kwargs)
+        except rengine.REngineStopped:
+            ended.append("stopped")
+            raise
+        finally:
+            time.sleep(0.5)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+        ended.append("answered")
+        return run
+
+    monkeypatch.setattr(rengine, "run_repository", counted)
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    def check() -> Any:
+        scope, body = _asgi_package_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        first = asyncio.ensure_future(check())
+        while not started.is_set():
+            await asyncio.sleep(0.05)
+        await asyncio.sleep(0.2)
+        first.cancel()  # the request's task, while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+
+    asyncio.run(asyncio.wait_for(main(), 300))
+    assert peak == 1  # the second run started only once the first had ended
+    assert ended == ["stopped", "answered"]
+    assert _statuses(sent) == [200]
+    assert _survivors() == []
+
+
 @pytest.mark.r_root
 def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> None:
     assert isolated.run_dir is not None
@@ -1322,7 +1474,7 @@ def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> N
     r = client.post(
         "/package/check",
         files=upload(buf.getvalue(), "stroop_effect_paper.zip"),
-        data={"engine": "r", "deadline_seconds": "390"},
+        data={"engine": "r", "deadline_seconds": "400"},
     )
     assert r.status_code == 200, r.text
     body = r.json()
@@ -1332,4 +1484,35 @@ def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> N
     assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
     assert str(isolated.run_dir) not in r.text
     assert [p for p in isolated.run_dir.iterdir() if p.name.startswith("metacheck-r-")] == []
+    assert _survivors() == []
+
+
+@pytest.mark.r_root
+def test_real_r_isolated_package_check_waits_for_a_run_user_no_longer_than_for_an_r_slot(
+    isolated: rengine.Isolation, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """As root with its run user: while another run of this process has the only run user, a
+    package check waits for it no longer than for an R slot (here 2 seconds), then answers 503
+    engine_busy, and R does not start."""
+    assert len(isolated.users) == 1
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "2")
+    client = TestClient(create_app())
+    answer: dict[str, httpx.Response] = {}
+
+    def check() -> None:
+        answer["r"] = client.post("/package/check", files=upload(), data={"engine": "r"})
+
+    thread = threading.Thread(target=check)
+    with rengine._run_user_slot(isolated, None, None):  # another run has the run user
+        start = time.monotonic()
+        thread.start()
+        thread.join(30)
+        took = time.monotonic() - start
+        answered = "r" in answer
+    thread.join(120)  # a check that still waited runs once the run user is free
+    assert answered, "the package check still waited for the run user after 30 seconds"
+    r = answer["r"]
+    assert r.status_code == 503 and r.json()["code"] == "engine_busy", r.text
+    assert "is busy" in r.json()["error"]
+    assert took < 20
     assert _survivors() == []

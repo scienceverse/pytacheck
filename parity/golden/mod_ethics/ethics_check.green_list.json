@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 28,
+        "nrow": 27,
         "names": [
           "text",
           "text_id",
@@ -71,8 +71,7 @@
               "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
               "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
               "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
-              "During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame.",
-              "Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items).",
+              "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items).",
               "Only one participant was >80 years, the age range of all other older adults was 60-77, comparable to that of the young adults.",
               "In addition, older participants completed the Montreal Cognitive Assessment to screen for cognitive impairment.",
               "Informed written consent was obtained from each participant before the study.",
@@ -89,34 +88,33 @@
           {
             "t": "int",
             "v": [
-              40,
+              39,
               168,
               119,
-              28,
-              37,
-              41,
+              27,
+              36,
+              40,
+              42,
               43,
-              44,
-              65,
+              64,
+              72,
               73,
-              74,
-              76,
-              78,
-              81,
-              83,
-              231,
-              232,
+              75,
+              77,
+              80,
+              82,
+              276,
               154,
               161,
               170,
               171,
               182,
-              132,
-              136,
-              231,
-              337,
-              338,
-              354
+              131,
+              135,
+              229,
+              334,
+              335,
+              351
             ]
           },
           {
@@ -137,8 +135,7 @@
               18,
               18,
               18,
-              53,
-              53,
+              105,
               38,
               39,
               40,
@@ -155,40 +152,38 @@
           {
             "t": "int",
             "v": [
-              3,
+              4,
               11,
-              5,
-              3,
-              3,
-              3,
-              4,
-              4,
               6,
+              4,
+              4,
+              4,
+              5,
+              5,
               7,
-              7,
-              7,
-              7,
-              7,
-              7,
-              29,
-              29,
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              null,
               11,
               11,
               11,
               11,
               13,
-              8,
               9,
-              15,
-              23,
-              23,
-              24
+              10,
+              16,
+              24,
+              24,
+              25
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
               null,
               null,
               null,
@@ -223,7 +218,6 @@
             "v": [
               null,
               null,
-              "The studies were conducted in accordance with the Declaration of Helsinki and received ethics approval from the Institutional Review Board of the University of Amsterdam <ref type=\"bibr\">(2018-SP-8824;<\/ref> <ref type=\"bibr\">2018-SP-9418)<\/ref>.",
               null,
               null,
               null,
@@ -256,8 +250,7 @@
             "v": [
               "0956797615569889",
               "203020",
-              "published.pdf.tei",
-              "0956797615569889",
+              "published",
               "0956797615569889",
               "0956797615569889",
               "0956797615569889",
@@ -276,12 +269,12 @@
               "203020",
               "203020",
               "203020",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei"
+              "published",
+              "published",
+              "published",
+              "published",
+              "published",
+              "published"
             ]
           },
           {
@@ -302,8 +295,7 @@
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
-              "Fig 2.",
-              "Fig 2.",
+              null,
               "4.1 | Participants",
               "4.1 | Participants",
               "4.1 | Participants",
@@ -335,8 +327,7 @@
               "method",
               "method",
               "method",
-              "figure",
-              "figure",
+              null,
               "method",
               "method",
               "method",
@@ -379,7 +370,6 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
@@ -412,7 +402,6 @@
               "own",
               "own",
               "own",
-              "own",
               "own"
             ]
           },
@@ -422,7 +411,6 @@
               null,
               null,
               null,
-              true,
               true,
               true,
               true,
@@ -479,7 +467,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -487,7 +476,7 @@
             "v": [
               "0956797615569889",
               "203020",
-              "published.pdf.tei"
+              "published"
             ]
           },
           {
@@ -564,7 +553,8 @@
                   "In this phase, participants were shown the cue objects alone.",
                   "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
                   "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
-                  "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition."
+                  "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
+                  "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
                 ]
               },
               {
@@ -589,6 +579,14 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text"
+            ]
           }
         ]
       },
@@ -608,6 +606,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

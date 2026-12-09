@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 7,
         "names": [
           "text",
           "text_id",
@@ -56,15 +56,21 @@
           {
             "t": "chr",
             "v": [
+              "American Psychologist, 65(8), 698–706. https://doi.org/10.1037/0003 -066X.65.8.698 Frischen, A., Bayliss, A. P., & Tipper, S. P. (2007). Gaze cueing of attention: Visual attention, social cognition, and individual differences. Psychological Bulletin, 133(4), 694–724. https://doi.org/10.1037/0033-2909 .133.4.694 Hareli, S., & Hess, U. (2010). What emotional reactions can tell us about the nature of others: An appraisal perspective on person perception. Cognition and Emotion, 24(1), 128–140. https://doi.org/10.1080/026999 30802613828 Judd, C. M., Westfall, J., & Kenny, D. A. (2017). Experiments with more than one random factor: Designs, analytic models, and statistical power. Annual Review of Psychology, 68(1), 601–625. https://doi.org/10.1146/annurev-psych-122414-033702 Kayyal, M., Widen, S., & Russell, J. A. (2015). Context is more powerful than we think: Contextual cues override facial cues even for valence.",
               "The sample provided approximately 90% power to find an effect of dZ = 0.35 for our predicted contrasts using α = .05 in a two-tailed test.",
               "We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants' responses would work against proper tests of our hypotheses. The sample provided approximately 90% power to find an effect of dZ = 0.33 for our predicted contrasts using α = .05 in a two-tailed test.",
               "Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% power to find an effect of d Z = 0.35 for our predicted contrasts using a = .05 in a two-tailed test.",
-              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants' responses would work against proper tests of our hypotheses. The sample provided approximately 90% power to find an effect of d Z = 0.33 for our predicted contrasts using a = .05 in a two-tailed test."
+              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants' responses would work against proper tests of our hypotheses. The sample provided approximately 90% power to find an effect of d Z = 0.33 for our predicted contrasts using a = .05 in a two-tailed test.",
+              "Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18–68; 25 male). The sample provided approximately 90% power to find an effect of dZ = 0.35 for our predicted contrasts using a = .05 in a two-tailed test.",
+              "Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17–69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants’ responses would work against proper tests of our hypotheses. The sample provided approximately 90% power to find an effect of dZ = 0.33 for our predicted contrasts using a = .05 in a two-tailed test."
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -74,24 +80,33 @@
           {
             "t": "int",
             "v": [
+              135,
               23,
               48,
               22,
-              38
+              38,
+              42,
+              68
             ]
           },
           {
             "t": "int",
             "v": [
-              7,
-              15,
+              32,
               8,
-              15
+              16,
+              9,
+              16,
+              9,
+              17
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -104,21 +119,30 @@
               null,
               null,
               null,
+              null,
+              null,
+              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "preprint.pdf.tei",
-              "preprint.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei"
+              "published.cermine",
+              "preprint",
+              "preprint",
+              "published",
+              "published",
+              "published.cermine",
+              "published.cermine"
             ]
           },
           {
             "t": "chr",
             "v": [
+              "Conclusion",
+              "Participants",
+              "Participants",
               "Participants",
               "Participants",
               "Participants",
@@ -128,6 +152,9 @@
           {
             "t": "chr",
             "v": [
+              "discussion",
+              "method",
+              "method",
               "method",
               "method",
               "method",
@@ -140,12 +167,18 @@
               "unknown",
               "unknown",
               "unknown",
+              "unknown",
+              "unknown",
+              "unknown",
               "unknown"
             ]
           },
           {
             "t": "lgl",
             "v": [
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -158,7 +191,10 @@
               1,
               2,
               3,
-              4
+              4,
+              5,
+              6,
+              7
             ]
           }
         ]
@@ -167,9 +203,9 @@
         "t": "chr",
         "v": [
           "You chose to not use an LLM to assess if all information was reported, so please check for all required information manually.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(power_id = 1:4, power_type = c(\"unknown\", \"unknown\", \n\"unknown\", \"unknown\")), row.names = c(NA, -4L), class = c(\"tbl_df\", \n\"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(power_id = 1:7, power_type = c(\"unknown\", \"unknown\", \n\"unknown\", \"unknown\", \"unknown\", \"unknown\", \"unknown\")), row.names = c(NA, \n-7L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
           "",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(power_id = c(\"1\", \"2\", \"3\", \"4\"), text = c(\"The sample provided approximately 90% <strong>power<\/strong> to find an effect of dZ = 0.35 for our predicted contrasts using α = .05 in a two-tailed test.\", \n\"We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants…\", \n\"Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of d Z = 0.35 for our predicted contrasts using a = .0…\", \n\"Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the ta…\"\n)), row.names = c(NA, -4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(power_id = c(\"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"\n), text = c(\"American Psychologist, 65(8), 698–706. https://doi.org/10.1037/0003 -066X.65.8.698 Frischen, A., Bayliss, A. P., & Tipper, S. P. (2007). Gaze cueing of attention: Visual attention, social cognition, and individual differences. Psychological Bulletin, 133(4), 694–724. https://doi.org/10.1037/0033-290…\", \n\"The sample provided approximately 90% <strong>power<\/strong> to find an effect of dZ = 0.35 for our predicted contrasts using α = .05 in a two-tailed test.\", \n\"We excluded two additional participants because they mentioned after finishing the study that they did not understand that the target, the person, and the object were supposed to be in the same situation. Even though this exclusion criterion was not preregistered, we reasoned that these participants…\", \n\"Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18-68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of d Z = 0.35 for our predicted contrasts using a = .0…\", \n\"Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17-69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the ta…\", \n\"Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18–68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of dZ = 0.35 for our predicted contrasts using a = .05…\", \n\"Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17–69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the ta…\"\n)), row.names = c(NA, -7L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
         ]
       },
@@ -182,7 +218,7 @@
       {
         "t": "chr",
         "v": [
-          "We detected 4 potential power analyses."
+          "We detected 7 potential power analyses."
         ]
       },
       {
@@ -197,17 +233,17 @@
           {
             "t": "chr",
             "v": [
-              "preprint.pdf.tei",
-              "published.pdf.tei",
+              "preprint",
+              "published",
               "published.cermine"
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
               2,
               2,
-              0
+              3
             ]
           },
           {
@@ -233,6 +269,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

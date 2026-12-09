@@ -16,6 +16,8 @@ Python reader here, which is used without it, for ASCII streams, and whenever
 the C reader stops (the Python reader then gives the result or R's error).
 ``METACHECK_RDS_READER=python`` turns the C reader off.
 
+:func:`workspace_largest_data_frame` gives the data frame of a workspace that
+``.read_rdata_isolated()`` reads (the one with the most cells);
 :func:`workspace_first_data_frame` reproduces ``load()`` into ``new.env()``
 followed by ``Filter(is.data.frame, as.list(e))[[1]]``, including the order
 in which R's hashed environment lists its bindings.
@@ -42,7 +44,14 @@ import pandas as pd
 from metacheck._env import env_get
 from metacheck.datacheck._strings import RAW_STRING
 
-__all__ = ["RObject", "r_frame_to_pandas", "read_rdata", "read_rds", "workspace_first_data_frame"]
+__all__ = [
+    "RObject",
+    "r_frame_to_pandas",
+    "read_rdata",
+    "read_rds",
+    "workspace_first_data_frame",
+    "workspace_largest_data_frame",
+]
 
 # SEXPTYPEs
 NILSXP, SYMSXP, LISTSXP, CLOSXP, ENVSXP, PROMSXP, LANGSXP = 0, 1, 2, 3, 4, 5, 6
@@ -661,6 +670,24 @@ def workspace_first_data_frame(path: str | Path) -> RObject | None:
         if isinstance(obj, RObject) and is_data_frame(obj):
             return obj
     return None
+
+
+def workspace_largest_data_frame(path: str | Path) -> RObject | None:
+    """The data frame with the most cells of an ``.RData`` workspace (of equal ones the
+    first by name), as ``.read_rdata_isolated()`` chooses it: the objects of a workspace
+    have no fixed order, so the first one could be a two-row codebook beside the data.
+    """
+    from metacheck._r.base import r_sort_key
+
+    frames = [
+        (name, obj)
+        for name, obj in read_rdata(path)
+        if not name.startswith(".") and isinstance(obj, RObject) and is_data_frame(obj)
+    ]
+    if not frames:
+        return None
+    size = {name: float(_nrow(obj)) * len(obj.value or []) for name, obj in frames}
+    return min(frames, key=lambda f: (-size[f[0]], r_sort_key(f[0])))[1]
 
 
 # -----------------------------------------------------------------------------

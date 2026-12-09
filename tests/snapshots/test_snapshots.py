@@ -217,8 +217,8 @@ def test_the_sets_have_the_pinned_number_of_cases() -> None:
         + len(inputs.REPOSITORY_MODULES) * len(inputs.REPOSITORY_INPUTS)
         + n_paper * 3
     )
-    assert len(modules) == 496
-    assert len(inputs.SETS["fixtures"].cases()) == 4 * n_paper == 76
+    assert len(modules) == 448
+    assert len(inputs.SETS["fixtures"].cases()) == 4 * n_paper == 68
 
 
 def test_the_matrix_cases_carry_the_accuracy_reports_ids() -> None:
@@ -342,8 +342,12 @@ def test_the_duplicate_paragraph_fixture_repeats_one_body_paragraph_exactly(
     assert kinds[section] == "results"  # a body section, not the references
     assert before.loc[rows, "text"].str.contains(r"\bp = ").any()
     for name in list(plain.keys()):
-        if name != "text":
+        if name == "text":
+            continue
+        if isinstance(plain[name], pd.DataFrame):
             pd.testing.assert_frame_equal(doubled[name], plain[name])
+        else:  # the extraction record (a dict, metacheck 0.5.2)
+            assert doubled[name] == plain[name]
 
 
 def test_duplicate_paragraph_rejects_a_paragraph_that_is_not_there(upstream_dir: Path) -> None:
@@ -515,7 +519,7 @@ def test_list_shows_every_set(script: ModuleType, capsys: pytest.CaptureFixture[
     out = capsys.readouterr().out
     assert "modules" in out
     assert "fixtures" in out
-    assert "496 cases" in out
+    assert "448 cases" in out
 
 
 def test_the_recorder_writes_git_only_under_the_recording_python(
@@ -569,7 +573,7 @@ def test_record_then_diff_shows_the_added_and_changed_cases(
     assert script.main(["--out", str(tmp_path / "new"), *selection]) == 0
     out = capsys.readouterr().out
     assert "fixtures: 4 cases (0 raise)" in out
-    assert "duplicate_paragraph: base differs from the expected output in 0 of 19 modules" in out
+    assert "duplicate_paragraph: base differs from the expected output in 0 of 17 modules" in out
     assert store.read_index(tmp_path / "new", "fixtures").keys() == {
         "all_urls.duplicate_paragraph",
         "all_urls.duplicate_paragraph.before",

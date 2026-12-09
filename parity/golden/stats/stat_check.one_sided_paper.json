@@ -52,10 +52,11 @@
           "decision_error",
           "one_tailed_in_txt",
           "apa_factor",
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -182,6 +183,15 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "The effect went the other way, t(507.82) = -1.93, p = .973.",
+              "Half the p, t(40) = 1.93, p = .03.",
+              "Not fitting, t(40) = 1.93, p = .30.",
+              "An F, F(1, 40) = 3.72, p = .03."
+            ]
+          },
+          {
             "t": "int",
             "v": [
               2,
@@ -191,30 +201,30 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "The effect went the other way, t(507.82) = -1.93, p = .973.",
-              "Half the p, t(40) = 1.93, p = .03.",
-              "Not fitting, t(40) = 1.93, p = .30.",
-              "An F, F(1, 40) = 3.72, p = .03."
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -337,6 +347,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

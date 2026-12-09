@@ -292,6 +292,29 @@ def test_an_unchanged_golden_keeps_its_bytes(
     assert acc.read_golden("m") == data
 
 
+def test_a_variant_runs_its_module_with_its_arguments(tmp_path: Path) -> None:
+    path = tmp_path / "matrix.toml"
+    inp = "upstream/metacheck/inst/demos/to_err_is_human.xml"
+    path.write_text(
+        '[papers]\nmodules = ["coi_check"]\n'
+        'variants = [{name = "coi_check_oi", module = "coi_check", args = {overinclusive = true}}]\n'
+        f'inputs = ["{inp}"]\n'
+    )
+    plain, variant = acc.load_matrix(path)
+    assert (plain.module, plain.function, plain.args) == ("coi_check", "coi_check", ())
+    assert (variant.module, variant.function) == ("coi_check_oi", "coi_check")
+    assert variant.id == "coi_check_oi.demos--to_err_is_human.xml"
+    spec = variant.spec()
+    assert spec["module"] == "coi_check"
+    assert spec["args"] == {"paper": {"$paper": inp}, "overinclusive": True}
+    assert acc.golden_path(variant.module).name == "coi_check_oi.json.gz"
+    path.write_text(
+        f'[papers]\nvariants = [{{name = "x", module = "coi_check"}}]\ninputs = ["{inp}"]\n'
+    )
+    with pytest.raises(ValueError, match="needs a name, a module and args"):
+        acc.load_matrix(path)
+
+
 def test_matrix_inputs_must_be_in_the_corpus(tmp_path: Path) -> None:
     path = tmp_path / "matrix.toml"
     path.write_text('[papers]\nmodules = ["marginal"]\ninputs = ["tests/nope.xml"]\n')

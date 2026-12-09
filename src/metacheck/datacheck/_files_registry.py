@@ -209,6 +209,8 @@ EXT_REGISTRY: tuple[tuple[str, str | None, bool, str | None, str | None], ...] =
     ("afdesign", "output", False, None, None),
     ("pt", "output", False, None, None),
     ("qsf", "documentation", False, None, None),
+    # a LimeSurvey survey-structure file: parse_lss() reads its questions and coded answers
+    ("lss", "documentation", False, None, None),
     ("log", "documentation", False, None, None),
     ("bib", "documentation", False, None, None),
     ("csl", "documentation", False, None, None),
