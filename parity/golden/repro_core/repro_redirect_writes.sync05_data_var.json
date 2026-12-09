@@ -1,0 +1,56 @@
+{
+  "id": "repro_redirect_writes.sync05_data_var",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "call_text",
+      "replacement",
+      "redirected_name",
+      "target",
+      "line"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "write.csv(d, \"../data/clean.csv\")",
+          "saveRDS(d, out)"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "write.csv(d, \"{{REPRO_OUTPUT}}clean.csv\")",
+          "saveRDS(d, \"{{REPRO_OUTPUT}}out.rds\")"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "clean.csv",
+          "out.rds"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "../data/clean.csv",
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

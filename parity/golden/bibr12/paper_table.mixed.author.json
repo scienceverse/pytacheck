@@ -10,15 +10,14 @@
       "author_id",
       "given",
       "family",
-      "affiliation",
+      "suffix",
+      "literal",
       "email",
       "corresponding",
       "orcid",
       "role",
-      "paper_id",
-      "suffix",
-      "literal",
-      "credit_roles"
+      "credit_roles",
+      "paper_id"
     ],
     "v": [
       {
@@ -60,9 +59,9 @@
       {
         "t": "chr",
         "v": [
-          "",
-          "",
-          "",
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -72,9 +71,21 @@
       {
         "t": "chr",
         "v": [
-          "",
-          "",
-          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
           "jane@example.org",
           "lange.jens@outlook.com",
           null,
@@ -96,9 +107,9 @@
       {
         "t": "chr",
         "v": [
-          "",
-          "",
-          "",
+          null,
+          null,
+          null,
           "https://orcid.org/0000-0002-1825-0097",
           null,
           null,
@@ -110,24 +121,57 @@
         "names": null,
         "v": [
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
-            "t": "list",
-            "names": null,
+            "t": "chr",
             "v": []
           },
           {
             "t": "chr",
             "v": [
               "conceptualization"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://credit.niso.org/contributor-roles/conceptualization/"
             ]
           },
           {
@@ -155,66 +199,9 @@
           "preprint",
           "preprint"
         ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          null,
-          null,
-          null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "list",
-        "names": null,
-        "v": [
-          {
-            "t": "null"
-          },
-          {
-            "t": "null"
-          },
-          {
-            "t": "null"
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://credit.niso.org/contributor-roles/conceptualization/"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          },
-          {
-            "t": "chr",
-            "v": []
-          }
-        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

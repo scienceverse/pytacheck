@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XML>
+<ISCJOURNAL>
+<TitleE>Test Journal</TitleE>
+<VOL>5</VOL>
+<NO>2</NO>
+<YEAR>2020</YEAR>
+<ARTICLES>
+<DOI>10.1234/isc.2020.1</DOI>
+<ARTICLE>
+<TitleF>عنوان آزمایشی</TitleF>
+<TitleE>An ISC article</TitleE>
+<PAGES><PAGE><FPAGE>12</FPAGE><TPAGE>24</TPAGE></PAGE></PAGES>
+<AUTHORS>
+<AUTHOR><Name>علی</Name><NameE>Ali</NameE><Family>احمدی</Family><FamilyE>Ahmadi</FamilyE><EMAILS><Email>ali@example.org</Email></EMAILS><Organizations><Organization>Test University</Organization></Organizations></AUTHOR>
+<AUTHOR><NameE>Sara</NameE><MidNameE>M.</MidNameE><FamilyE>Karimi</FamilyE></AUTHOR>
+</AUTHORS>
+<ABSTRACTS>
+<ABSTRACT><LANGUAGE>en</LANGUAGE><CONTENT>&lt;p&gt;The participants completed the task, t(38) = 2.50, p = .017.&lt;/p&gt; The ISC format.</CONTENT></ABSTRACT>
+</ABSTRACTS>
+<KEYWORDS><KEYWORD><KeyText>tests</KeyText></KEYWORD><KEYWORD><KeyText>ISC</KeyText></KEYWORD></KEYWORDS>
+<REFRENCES><REFRENCE><REF>Smith, A. (2020). A study. Test Journal, 3, 1-10. https://doi.org/10.1234/tj.2020.1</REF></REFRENCE></REFRENCES>
+</ARTICLE>
+</ARTICLES>
+</ISCJOURNAL>
+</XML>

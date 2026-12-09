@@ -39,168 +39,18 @@
 # caused by the report lane's module_report() fix (U128), not by this lane
 
 # --- repo_check module (inst/modules/repo_check.R) --------------------------
-# ownership engine and repo_metadata description columns (metacheck 0.4.4.2/0.4.4.3): not ported yet (D141, D142)
-"mod_repo_check/repo_check.no_links": &d141_ownership
-  kind: deliberate
-  ref: D141
-  reason: "metacheck 0.4.4.3 labels every repository link (ownership table, summary_table repo_own/repo_others/ref_others, a Whose Deposits report block) and adds description columns to repo_metadata; pytacheck does not port the ownership engine or those columns yet"
-"mod_repo_check/repo_check.no_links.paperlist": *d141_ownership
-"mod_repo_check/repo_check.osf.view_only_private": *d141_ownership
-"mod_repo_check/repo_check.osf.view_only_both_links": *d141_ownership
-"mod_repo_check/repo_check.osf.view_only_public": *d141_ownership
-"mod_repo_check/repo_check.osf.view_only_paperlist": *d141_ownership
-"mod_repo_check/repo_check.report.osf_view_only": *d141_ownership
-"mod_repo_check/repo_check.researchbox.peer_review_private": *d141_ownership
-"mod_repo_check/repo_check.researchbox.peer_review_unknown": *d141_ownership
-"mod_repo_check/repo_check.researchbox.peer_review_public": *d141_ownership
-"mod_repo_check/repo_check.researchbox.plain_public": *d141_ownership
-"mod_repo_check/repo_check.researchbox.not_public": *d141_ownership
-"mod_repo_check/repo_check.researchbox.not_public_page": *d141_ownership
-"mod_repo_check/repo_check.researchbox.passcode_not_public": *d141_ownership
-"mod_repo_check/repo_check.researchbox.other_error": *d141_ownership
-"mod_repo_check/repo_check.researchbox.peer_review_both": *d141_ownership
-"mod_repo_check/repo_check.researchbox.report_private": *d141_ownership
-"mod_repo_check/repo_check.researchbox.report_not_public": *d141_ownership
-"mod_repo_check/repo_check.local_only.no_path": *d141_ownership
-"mod_repo_check/repo_check.local_only.many_types": *d141_ownership
-"mod_repo_check/repo_check.osf.not_linkable": *d141_ownership
-"mod_repo_check/repo_check.osf.not_found": *d141_ownership
-"mod_repo_check/repo_check.osf.preprint": *d141_ownership
-"mod_repo_check/repo_check.local.code_files": *d141_ownership
-"mod_repo_check/repo_check.local.vector": *d141_ownership
-"mod_repo_check/repo_check.local.tidy": *d141_ownership
-"mod_repo_check/repo_check.local.messy": *d141_ownership
-"mod_repo_check/repo_check.local.roster_extra": *d141_ownership
-"mod_repo_check/repo_check.local.roster_missing": *d141_ownership
-"mod_repo_check/repo_check.local.roster_missing_one": *d141_ownership
-"mod_repo_check/repo_check.local.edat_ok": *d141_ownership
-"mod_repo_check/repo_check.local.zip": *d141_ownership
-"mod_repo_check/repo_check.local.unknown_type": *d141_ownership
-"mod_repo_check/repo_check.local.no_paper": *d141_ownership
-"mod_repo_check/repo_check.local.rpkg": *d141_ownership
-"mod_repo_check/repo_check.local.desc_only": *d141_ownership
-"mod_repo_check/repo_check.local.rpkg_root": *d141_ownership
-"mod_repo_check/repo_check.local.vendored": *d141_ownership
-"mod_repo_check/repo_check.local.missing_path": *d141_ownership
-"mod_repo_check/repo_check.local.paperlist": *d141_ownership
-"mod_repo_check/repo_check.osf.629bx": *d141_ownership
-"mod_repo_check/repo_check.osf.no_files": *d141_ownership
-"mod_repo_check/repo_check.osf.readme_zip": *d141_ownership
-"mod_repo_check/repo_check.osf.view_only": *d141_ownership
-"mod_repo_check/repo_check.osf.green": *d141_ownership
-"mod_repo_check/repo_check.osf.large": *d141_ownership
-"mod_repo_check/repo_check.osf.components": *d141_ownership
-"mod_repo_check/repo_check.osf.mjrpy": *d141_ownership
-"mod_repo_check/repo_check.osf.msfcn": *d141_ownership
-"mod_repo_check/repo_check.osf.yt32c": *d141_ownership
-"mod_repo_check/repo_check.osf.3cz2e": *d141_ownership
-"mod_repo_check/repo_check.osf.not_public": *d141_ownership
-"mod_repo_check/repo_check.osf.file_guid": *d141_ownership
-"mod_repo_check/repo_check.osf.file_guid2": *d141_ownership
-"mod_repo_check/repo_check.osf.component": *d141_ownership
-"mod_repo_check/repo_check.osf.registration": *d141_ownership
-"mod_repo_check/repo_check.osf.invalid_id": *d141_ownership
-"mod_repo_check/repo_check.osf_github": *d141_ownership
-"mod_repo_check/repo_check.osf.badge_excluded": *d141_ownership
-"mod_repo_check/repo_check.osf.local": *d141_ownership
-"mod_repo_check/repo_check.osf.local_only": *d141_ownership
-"mod_repo_check/repo_check.osf.no_peek": *d141_ownership
-"mod_repo_check/repo_check.osf.paperlist": *d141_ownership
-"mod_repo_check/repo_check.demo": *d141_ownership
-"mod_repo_check/repo_check.psychsci_demo": *d141_ownership
-"mod_repo_check/repo_check.bibr12.preprint": *d141_ownership
-"mod_repo_check/repo_check.bibr12.paperlist": *d141_ownership
-"mod_repo_check/repo_check.zenodo.zip": *d141_ownership
-"mod_repo_check/repo_check.zenodo.paperlist": *d141_ownership
-"mod_repo_check/repo_check.github.demo": *d141_ownership
-"mod_repo_check/repo_check.github.invalid": *d141_ownership
-"mod_repo_check/repo_check.report.osf_github": *d141_ownership
-"mod_repo_check/repo_check.report.messy": *d141_ownership
-"mod_repo_check/repo_check.tables.osf_github": *d141_ownership
-"mod_repo_check/repo_check.github.tree": *d141_ownership
-"mod_repo_check/repo_check.github.truncated": *d141_ownership
-"mod_repo_check/repo_check.github.empty": *d141_ownership
-"mod_repo_check/repo_check.gitlab.project": *d141_ownership
-"mod_repo_check/repo_check.gitlab.big": *d141_ownership
-"mod_repo_check/repo_check.gitlab.missing": *d141_ownership
-"mod_repo_check/repo_check.zenodo.records": *d141_ownership
-"mod_repo_check/repo_check.zenodo.peek": *d141_ownership
-"mod_repo_check/repo_check.dataverse": *d141_ownership
-"mod_repo_check/repo_check.figshare": *d141_ownership
-"mod_repo_check/repo_check.figshare.share_link": *d141_ownership
-"mod_repo_check/repo_check.dryad": *d141_ownership
-"mod_repo_check/repo_check.reshare": *d141_ownership
-"mod_repo_check/repo_check.researchdata4tu": *d141_ownership
-"mod_repo_check/repo_check.mendeley": *d141_ownership
-"mod_repo_check/repo_check.dataone": *d141_ownership
-"mod_repo_check/repo_check.dataone.nameless": *d141_ownership
-"mod_repo_check/repo_check.zenodo.publications": *d141_ownership
-"mod_repo_check/repo_check.zenodo.only_publication": *d141_ownership
-"mod_repo_check/repo_check.zenodo.nameless": *d141_ownership
-"mod_repo_check/repo_check.dspace7": *d141_ownership
-"mod_repo_check/repo_check.dspace.psycharchives": *d141_ownership
-"mod_repo_check/repo_check.dspace.bonndoc": *d141_ownership
-"mod_repo_check/repo_check.dspace.restricted": *d141_ownership
-"mod_repo_check/repo_check.researchbox": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_closed_mirror": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_closed": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_closed_plural": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_public_parent": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_parent_linked": *d141_ownership
-"mod_repo_check/repo_check.osf.reg_orphan": *d141_ownership
-"mod_repo_check/repo_check.osf.private": *d141_ownership
-"mod_repo_check/repo_check.all_platforms": *d141_ownership
-"mod_repo_check/repo_check.all_platforms.paperlist": *d141_ownership
-"mod_repo_check/repo_check.all_platforms.report": *d141_ownership
-"mod_repo_check/repo_check.all_platforms.tables": *d141_ownership
-"mod_repo_check/repo_check.zenodo.same_record_twice": *d141_ownership
-"mod_repo_check/repo_check.github.shared": *d141_ownership
-"mod_repo_check/repo_check.osf_license": *d141_ownership
-"mod_repo_check/repo_check.cache": *d141_ownership
-"mod_repo_check_review/repo_check.module.no_links": *d141_ownership
-"mod_repo_check_review/repo_check.module.local_tidy": *d141_ownership
-"mod_repo_check_review/repo_check.module.empty_paper": *d141_ownership
-"mod_repo_check_review/repo_check.module.empty_paperlist": *d141_ownership
-"mod_repo_check_review/repo_check.local.sizes": *d141_ownership
-"mod_repo_check_review/repo_check.local.edat_many": *d141_ownership
-"mod_repo_check_review/repo_check.local.edat_many.report": *d141_ownership
-"mod_repo_check_review/repo_check.local.edat_one": *d141_ownership
-"mod_repo_check_review/repo_check.local.unknown_many": *d141_ownership
-"mod_repo_check_review/repo_check.local.unknown_many.report": *d141_ownership
-"mod_repo_check_review/repo_check.local.suggest_only": *d141_ownership
-"mod_repo_check_review/repo_check.local.suggest_only.report": *d141_ownership
-"mod_repo_check_review/repo_check.local.readme_variants": *d141_ownership
-"mod_repo_check_review/repo_check.local.two_folders": *d141_ownership
-"mod_repo_check_review/repo_check.local.two_folders.report": *d141_ownership
-"mod_repo_check_review/repo_check.local.single_file": *d141_ownership
-"mod_repo_check_review/repo_check.local.trailing_slash": *d141_ownership
-"mod_repo_check_review/repo_check.local.study_readme": *d141_ownership
-"mod_repo_check_review/repo_check.local.only_docs": *d141_ownership
-"mod_repo_check_review/repo_check.local.vendored_only": *d141_ownership
-"mod_repo_check_review/repo_check.local.hidden": *d141_ownership
-"mod_repo_check_review/repo_check.local.unicode": *d141_ownership
-"mod_repo_check_review/repo_check.local.several_folders.paperlist": *d141_ownership
-"mod_repo_check_review/repo_check.osf.paperlist.order": *d141_ownership
-"mod_repo_check_review/repo_check.gated.mixed": *d141_ownership
-"mod_repo_check_review/repo_check.gated.mixed.tables": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.no_peek": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.no_peek.report": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.peek_rich": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.peek_rich.report": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.peek_rich.tables": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.peek_same_zip": *d141_ownership
-"mod_repo_check_review/repo_check.zenodo.peek_shared.paperlist": *d141_ownership
-"mod_repo_check_review/repo_check.osf.reg.paperlist": *d141_ownership
-"mod_repo_check_review/repo_check.osf.reg.closed_parent_linked": *d141_ownership
-"mod_repo_check_review/repo_check.osf.reg.closed_parent_linked.report": *d141_ownership
-"mod_repo_check_review/repo_check.figshare.share_link_and_article": *d141_ownership
-"mod_repo_check_review/repo_check.osf_license.invalid": *d141_ownership
-"mod_repo_check_review/repo_check.osf.local.paperlist": *d141_ownership
-
+# The ownership engine (R/repo-ownership.R) is connected to repo_check (sync to metacheck 0.5.2.26): the
+# D141/D142/D148/D152/D156/D158 marks were removed, their cases match R (D165 and D166 were
+# interim entries of this sync, never shipped).
 "mod_repo_check/repo_check.osf.registration2":
   kind: r_bug_fixed
   ref: U122
-  reason: when following a registration to its source project fails, the registration is reported with its files and the error; R reports "no repositories found"
+  reason: when following a registration to its source project fails, the registration is reported with its files and the error; R reports "no repositories found", and its ownership row then lacks the registration's record and files (no-repository path)
+# U272: no_repo_info() never sees osf_desc_all (exists(inherits = FALSE) in a nested function)
+"mod_repo_check/repo_check.osf.preprint":
+  kind: r_bug_fixed
+  ref: U272
+  reason: "a paper whose only link is an OSF preprint gets the no-repository result; pytacheck's ownership row reads the preprint's OSF record (title, description, dates, osf_type preprints) and labels it not_data (a publication, not a deposit), so repo_own is 0; metacheck's no_repo_info() drops the OSF records it read (exists('osf_desc_all', inherits = FALSE) inside the nested function is always FALSE) and labels it own_this with empty record columns, repo_own 1"
 "mod_repo_check/repo_check.dspace.unfound": &u43_one
   kind: r_bug_fixed
   ref: U43
@@ -210,7 +60,7 @@
 "mod_repo_check/repo_check.dspace.found_and_unfound":
   kind: r_bug_fixed
   ref: U43
-  reason: an unknown DSpace item beside a found one is kept, flagged "invalid or inaccessible DSpace item" (an empty repository, so yellow); metacheck drops it with the repositories without files and counts one repository. The found item's licence is its dc.rights.license, not the access status in dc.rights (U227)
+  reason: an unknown DSpace item beside a found one is kept, flagged "invalid or inaccessible DSpace item" (an empty repository, so yellow); metacheck drops it with the repositories without files and counts one repository. Its repo_metadata row, which metacheck leaves without an ownership, is labelled own_this (a link in the main text) with the paper's id, as every repository kept
 
 # --- statout readers (R/spv.R, R/jasp.R, R/omv.R, R/stata.R, R/mplus.R) ------
 "statout_readers/import_spv.modern": &u148_tpl
@@ -223,15 +73,14 @@
 "statout_readers_review/import_spv.spv_strings": *u148_tpl
 "statout_readers_review/export_spv_html.spv_strings": *u148_tpl
 "statout_readers_review/spv_decode_light_table.t2": *u148_tpl
-"statout_readers_review/export_spv_html.spv_charts": &u148_chart
-  kind: r_bug_fixed
-  ref: U148
-  reason: a chart whose fitted line cannot be drawn (scalar, function, formula) is drawn without that line; since 0.4.3.7 R replaces the whole chart by the note '(This chart could not be drawn.)' (as does this port for a box plot without data) instead of failing the export
-"statout_readers_review/import_spv.attrs.spv_charts": &d63_fits
+"statout_readers_review/export_spv_html.spv_charts":
   kind: deliberate
   ref: D63
-  reason: only a fitted-curve text that is arithmetic in x is listed and drawn; R keeps any expression its parser accepts (TRUE, a * x, if/function/assignment, x %% 2) as a legend entry
-"statout_readers_review/import_spv.attrs.spv_charts_ok": *d63_fits
+  reason: the chart is drawn; since 0.5.x R accepts NA_real_ as a fit, its length-1 result stops lines() and R replaces the whole chart by '(This chart could not be drawn.)' (U148); here NA_real_ is no fit (D63)
+"statout_readers_review/import_spv.attrs.spv_charts":
+  kind: deliberate
+  ref: D63
+  reason: a fitted-curve text is read as arithmetic in x with Python's parser; since 0.5.x R accepts the same operators and functions but reads them with R's, so R-only spellings of them (`x`, 2L, Inf, NA_real_, x |> exp()) are fits in R and not here
 "statout_readers_review/url_decode.vector": &u148_img
   kind: r_bug_fixed
   ref: U148
@@ -240,10 +89,6 @@
   kind: r_bug_fixed
   ref: U144
   reason: a case of the case-data box plot with a missing category is dropped, like one with a missing value; R (which decodes the plot since 0.4.3.7) lists it with the category 'NaN'
-"statout_readers_review/smcl_command_chunks.vector":
-  kind: r_bug_fixed
-  ref: U140
-  reason: a Stata command is its '. ' line and the echo lines right after it; R counts echo-looking lines anywhere in the chunk (as .r_echo_chunks(), U140)
 
 # --- match_reported_output() (R/match-reported.R, R/match-table.R) -----------
 "statout_match_review/match_reported_output.tt.na_sentence_pos":
@@ -261,14 +106,11 @@
 "statout_match_review/match_reported_output.tt.no_text_id.summary": *u142_tid
 "statout_match_review/match_reported_output.tt.no_text_id.no_sites": *u142_tid
 "statout_match_review/match_reported_output.tt.no_text_id.no_sites.summary": *u142_tid
-"statout_match_review/match_reported_output.table_paper.no_section_id": &u142_tab
+"statout_match_review/match_reported_output.table_paper.no_table_id": &u142_tab
   kind: r_bug_fixed
   ref: U142
-  reason: table tests are built without a section_id (no caption) or table_id (numbered by position); R drops them all or fails the call
-"statout_match_review/match_reported_output.table_paper.no_section_id.summary": *u142_tab
-"statout_match_review/match_reported_output.table_paper.no_table_id": *u142_tab
+  reason: table tests of a paper table without a table_id are numbered by position; R fails the call (a table without a section_id is read since 0.5.x, as here)
 "statout_match_review/match_reported_output.table_paper.no_table_id.summary": *u142_tab
-"statout_match_review/table_tests.no_section_id": *u142_tab
 # U143 (bibr12 cases): a table's own caption is used for any paper, not only 12.x ones
 # D80 (code_extract_r() reads chunks statically instead of running knitr::purl())
 "codecheck/code_extract_r.my_qmd_first_chunk_python_qmd.doc0": &d80_expr
@@ -333,17 +175,3 @@
 # D89: file_types has one type per extension (metacheck d52b3fd), so a .json
 # file is data (R at the pin: code) and counts as a data file, not a code file
 # D91: the naming table shows "Required"/"Suggestion" (metacheck 8c1f6c1)
-
-# --- repo_check: services of metacheck 0.4.4.18 (#660) -----------------------
-"mod_repo_check/repo_check.file_share.dropbox": *d141_ownership
-"mod_repo_check/repo_check.file_share.two": *d141_ownership
-"mod_repo_check/repo_check.file_share.with_local": *d141_ownership
-"mod_repo_check/repo_check.file_share.none": *d141_ownership
-"mod_repo_check/repo_check.local.kinds": *d141_ownership
-"mod_repo_check/repo_check.seq.geo_only": &d152_own_deposits
-  kind: deliberate
-  ref: D152
-  reason: "metacheck 0.4.4.18 lists the authors' own GEO / SRA / ENA / ArrayExpress / CRAN / ICPSR deposits in a report block and the summary and counts them (archive_own_n, cran_own_n, icpsr_own_n, ref_own, archive_deposits); they rest on the ownership engine (D141), so pytacheck sets every such link aside and lists none"
-"mod_repo_check/repo_check.seq.with_local": *d152_own_deposits
-"mod_repo_check/repo_check.cran.only": *d152_own_deposits
-"mod_repo_check/repo_check.icpsr.only": *d152_own_deposits

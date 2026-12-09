@@ -120,7 +120,7 @@ def _frame(rows: Sequence[tuple[Any, ...]], columns: Sequence[str]) -> pd.DataFr
 
 
 def _check_rows(file_names: list[str | None]) -> list[Row]:
-    """``.file_naming_check_one()`` for every file at once, rows in file order.
+    """The rules that apply to each file on its own, for every file at once, rows in file order.
 
     A name with bytes that are not valid UTF-8 is checked like any other (its
     undecodable bytes count as special, non-ASCII characters); metacheck's
@@ -141,39 +141,32 @@ def _check_rows(file_names: list[str | None]) -> list[Row]:
     return rows
 
 
-def _scalar(x: Any, what: str) -> str | None:
-    values = _chr_list(x)
-    if len(values) == 1:
-        return values[0]
-    # R: `if (grepl(" ", base, fixed = TRUE))` needs exactly one value
-    if not values:
-        raise ValueError("argument is of length zero")
-    raise ValueError(f"the condition has length > 1 ({what})")
+def _file_naming_check_names(file_name: Any) -> pd.DataFrame:
+    """Port of ``R/file-naming.R::.file_naming_check_names()`` (metacheck 0.5.2).
 
-
-def _file_naming_check_one(file_name: Any, data_type: Any = None) -> pd.DataFrame:  # noqa: ARG001
-    """Port of ``R/file-naming.R::.file_naming_check_one()``.
-
-    Checks ONE file name (its basename) against the rules that apply to a file
-    in isolation -- spaces, special characters and diacritics. Returns the violations as a data frame
-    with columns ``rule`` and ``detail`` (0 rows when clean).
+    Checks every file name (its basename) against the rules that apply to a file in
+    isolation -- spaces, special characters and diacritics -- at once. Returns one row per
+    file and rule broken, the files in the order given and each file's rules in rule order:
+    ``file_name``, ``rule``, ``detail`` (0 rows when every name is clean).
     """
-    name = _scalar(file_name, "file_name")
-    rows = _check_rows([name])
-    return _frame([(r[1], r[2]) for r in rows], ["rule", "detail"])
+    return _frame(_check_rows(_chr_list(file_name)), ["file_name", "rule", "detail"])
 
 
 # -- zero padding --------------------------------------------------------------
 
 
-def _padding_rows(file_names: list[str | None]) -> list[Row]:
+def _padding_rows(file_names: list[str | None], folder: list[str] | None = None) -> list[Row]:
     bases = [_r_basename(f) for f in file_names]
     parts = regexec(_PADDING_RX, bases)
-    # families: prefix and suffix around the LAST run of digits, first-seen order
+    if folder is None:
+        folder = [""] * len(file_names)
+    # families: the folder, and the prefix and suffix around the LAST run of digits, in
+    # first-seen order. Only files of one folder of one repository are compared
+    # ("fig1.png" in one repository was marked because another repository held "fig10.png").
     families: dict[str, list[tuple[int, int]]] = {}
     for i, p in enumerate(parts):
         if p and len(p) == 4:
-            families.setdefault(f"{p[1]}\r{p[3]}", []).append((i, len(p[2])))
+            families.setdefault(f"{folder[i]}\r{p[1]}\r{p[3]}", []).append((i, len(p[2])))
     rows: list[Row] = []
     for members in families.values():
         if len(members) < 2:
@@ -187,8 +180,11 @@ def _padding_rows(file_names: list[str | None]) -> list[Row]:
     return rows
 
 
-def _file_naming_check_padding(file_names: Any) -> pd.DataFrame:
+def _file_naming_check_padding(file_names: Any, folder: Any = None) -> pd.DataFrame:
     """Port of ``R/file-naming.R::.file_naming_check_padding()``.
+
+    *folder* is the repository and folder each file is in: only files of one folder are
+    compared; ``None`` compares all files, as in one folder.
 
     Within a family of files sharing the text around their last run of digits
     (``data-2.csv``, ``data-11.csv`` -> ``data-<N>.csv``), numbers narrower
@@ -196,7 +192,8 @@ def _file_naming_check_padding(file_names: Any) -> pd.DataFrame:
     lexicographic sort matches numeric sort. Families of one are never
     reported. Returns ``file_name``, ``rule``, ``detail``.
     """
-    return _frame(_padding_rows(_chr_list(file_names)), ["file_name", "rule", "detail"])
+    fold = None if folder is None else [str(f) for f in _chr_list(folder)]
+    return _frame(_padding_rows(_chr_list(file_names), fold), ["file_name", "rule", "detail"])
 
 
 # -- path lengths --------------------------------------------------------------
@@ -317,6 +314,11 @@ def _rep_len(x: Any, n: int) -> list[str | None]:
     return [values[i % len(values)] for i in range(n)]
 
 
+def _paste_na(x: Any) -> str:
+    """``as.character()`` then ``paste()`` of one value: ``NA`` is ``"NA"``."""
+    return "NA" if x is None or (isinstance(x, float) and x != x) else str(x)
+
+
 def check_file_naming(
     file_name: Any, file_path: Any = None, data_type: Any = None, repo: Any = None
 ) -> pd.DataFrame:
@@ -366,7 +368,17 @@ def check_file_naming(
     # a file without a name (a platform listing can have one) has nothing to check
     keep = [i for i, nm in enumerate(names) if nm is not None]
     rows = _check_rows([names[i] for i in keep])
-    rows += _padding_rows([nm for nm in names if nm is not None])
+    # sibling files are the files of one folder of one repository
+    repos = [""] * n if repo is None else [_paste_na(r) for r in _rep_len(repo, n)]
+    path_all = _rep_len(paths, n)
+    folder = [
+        f"{r}\r{'NA' if p is None else _r_dirname(p.replace(chr(92), '/'))}"
+        for r, p in zip(repos, path_all, strict=True)
+    ]
+    rows += _padding_rows(
+        [nm for nm in names if nm is not None],
+        [f for f, nm in zip(folder, names, strict=True) if nm is not None],
+    )
     rows += _length_rows([p for p in paths if p is not None])
     rows += [
         (f, rule, detail)

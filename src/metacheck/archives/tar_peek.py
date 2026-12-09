@@ -238,11 +238,7 @@ def _tar_peek(
     disk for later sessions. ``None`` when the archive was not listed.
     """
     from metacheck.archives import download as dlm
-    from metacheck.archives.zip_peek_cache import (
-        _zip_peek_cache_get,
-        _zip_peek_cache_has,
-        _zip_peek_cache_put,
-    )
+    from metacheck.archives.zip_peek_cache import _zip_peek_cache_lookup, _zip_peek_cache_put
 
     if url in _TAR_PEEK_CACHE:
         return _TAR_PEEK_CACHE[url]  # type: ignore[no-any-return]
@@ -251,8 +247,8 @@ def _tar_peek(
 
     # Keyed apart from zip_peek()'s entries for the same URL.
     key = f"tar:{url}"
-    if cache is True and _zip_peek_cache_has(key):
-        listing = _zip_peek_cache_get(key)
+    hit, listing = _zip_peek_cache_lookup(key) if cache is True else (False, None)
+    if hit:
         _TAR_PEEK_CACHE[url] = listing
         return listing  # type: ignore[no-any-return]
 

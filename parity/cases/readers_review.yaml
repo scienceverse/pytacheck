@@ -1,0 +1,460 @@
+# Readers of other XML formats: the small made-up files of metacheck's
+# tests/testthat/test-import-xml-formats.R (tests/readers/fixtures/formats).
+# Written by tests/readers/gen_parity_cases.py
+"area": "readers_review"
+"cases":
+# .xml_format() of every file
+- "id": ".xml_format.aps"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/aps.xml"}
+- "id": ".xml_format.bits"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/bits.xml"}
+- "id": ".xml_format.crossref"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/crossref.xml"}
+- "id": ".xml_format.doaj"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/doaj.xml"}
+- "id": ".xml_format.docbook"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/docbook.xml"}
+- "id": ".xml_format.endnote"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/endnote.xml"}
+- "id": ".xml_format.fmt_bits"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_bits.xml"}
+- "id": ".xml_format.fmt_crossref"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_crossref.xml"}
+- "id": ".xml_format.fmt_docbook"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_docbook.xml"}
+- "id": ".xml_format.fmt_error"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_error.xml"}
+- "id": ".xml_format.fmt_html404"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_html404.xml"}
+- "id": ".xml_format.fmt_junk"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_junk.xml"}
+- "id": ".xml_format.fmt_odf"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_odf.xml"}
+- "id": ".xml_format.fmt_ojs"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_ojs.xml"}
+- "id": ".xml_format.fmt_pdf"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_pdf.xml"}
+- "id": ".xml_format.fmt_pdf2xml"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_pdf2xml.xml"}
+- "id": ".xml_format.fmt_png"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_png.xml"}
+- "id": ".xml_format.fmt_pubmed_articleset"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_pubmed_articleset.xml"}
+- "id": ".xml_format.fmt_pubmed_set"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_pubmed_set.xml"}
+- "id": ".xml_format.fmt_scielo"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_scielo.xml"}
+- "id": ".xml_format.fmt_taggedpdf"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_taggedpdf.xml"}
+- "id": ".xml_format.fmt_unknown"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_unknown.xml"}
+- "id": ".xml_format.fmt_word_document"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_word_document.xml"}
+- "id": ".xml_format.fmt_word_pkg"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/fmt_word_pkg.xml"}
+- "id": ".xml_format.isc"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/isc.xml"}
+- "id": ".xml_format.library"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/library.xml"}
+- "id": ".xml_format.notice"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/notice.xml"}
+- "id": ".xml_format.ocr_lines"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/ocr_lines.xml"}
+- "id": ".xml_format.odf"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/odf.xml"}
+- "id": ".xml_format.ojs"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/ojs.xml"}
+- "id": ".xml_format.own_format"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/own_format.xml"}
+- "id": ".xml_format.page"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/page.xml"}
+- "id": ".xml_format.pdf2xml"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/pdf2xml.xml"}
+- "id": ".xml_format.pubmed_articleset"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/pubmed_articleset.xml"}
+- "id": ".xml_format.pubmed_efetch"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/pubmed_efetch.xml"}
+- "id": ".xml_format.scielo"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/scielo.xml"}
+- "id": ".xml_format.segments"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/segments.xml"}
+- "id": ".xml_format.spreadsheet"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/spreadsheet.xml"}
+- "id": ".xml_format.taggedpdf"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/taggedpdf.xml"}
+- "id": ".xml_format.word_pkg"
+  "r": ".xml_format"
+  "py": "metacheck.io.formats.xml_format"
+  "args":
+    "path": {"$file": "tests/readers/fixtures/formats/word_pkg.xml"}
+# .read_xml_fulltext() of files that are refused (read() only warns about them)
+- "id": ".read_xml_fulltext.fmt_html404"
+  "r": ".read_xml_fulltext"
+  "py": "metacheck.io.formats.read_xml_fulltext"
+  "args":
+    "fp": {"$file": "tests/readers/fixtures/formats/fmt_html404.xml"}
+- "id": ".read_xml_fulltext.fmt_error"
+  "r": ".read_xml_fulltext"
+  "py": "metacheck.io.formats.read_xml_fulltext"
+  "args":
+    "fp": {"$file": "tests/readers/fixtures/formats/fmt_error.xml"}
+- "id": ".read_xml_fulltext.fmt_png"
+  "r": ".read_xml_fulltext"
+  "py": "metacheck.io.formats.read_xml_fulltext"
+  "args":
+    "fp": {"$file": "tests/readers/fixtures/formats/fmt_png.xml"}
+- "id": ".read_xml_fulltext.library"
+  "r": ".read_xml_fulltext"
+  "py": "metacheck.io.formats.read_xml_fulltext"
+  "args":
+    "fp": {"$file": "tests/readers/fixtures/formats/library.xml"}
+# read() of the files that hold an article
+- "id": "read.aps"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/aps.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.bits"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/bits.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.crossref"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/crossref.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.doaj"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/doaj.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.docbook"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/docbook.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.endnote"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/endnote.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.isc"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/isc.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.notice"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/notice.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.ocr_lines"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/ocr_lines.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.odf"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/odf.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.ojs"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/ojs.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.own_format"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/own_format.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.page"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/page.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.pdf2xml"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/pdf2xml.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.pubmed_articleset"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/pubmed_articleset.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.pubmed_efetch"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/pubmed_efetch.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.scielo"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/scielo.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.segments"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/segments.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.spreadsheet"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/spreadsheet.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.taggedpdf"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/taggedpdf.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.word_pkg"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/formats/word_pkg.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+# add_xml(): a paper complemented by another XML version of the same article
+- "id": "add_xml.publisher_from_pmc"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/publisher/paper1.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/pmc/paper1.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.pmc_from_publisher"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/pmc/paper1.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/publisher/paper1.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.again"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$call": {"r": "add_xml", "py": "metacheck.io.add_xml.add_xml", "args": {"paper": {"$paper": "tests/readers/fixtures/add_xml/pmc/paper1.xml"}, "xml": {"$file": "tests/readers/fixtures/add_xml/publisher/paper1.xml"}}}}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/publisher/paper1.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.paperlist.files"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$read": ["tests/readers/fixtures/add_xml/pmc/paper1.xml", "tests/readers/fixtures/add_xml/pmc/paper2.xml"]}
+    "xml": {"$expr": {"r": "file.path(root, c('tests/readers/fixtures/add_xml/publisher/paper1.xml', 'tests/readers/fixtures/add_xml/unmatched/paper9.xml'))", "py": "__import__('tests.readers._parity_helpers', fromlist=['x']).paths('tests/readers/fixtures/add_xml/publisher/paper1.xml', 'tests/readers/fixtures/add_xml/unmatched/paper9.xml')"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.paperlist.folder"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$read": ["tests/readers/fixtures/add_xml/pmc/paper1.xml", "tests/readers/fixtures/add_xml/pmc/paper2.xml"]}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/publisher"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.paperlist.paper"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$read": ["tests/readers/fixtures/add_xml/pmc/paper1.xml", "tests/readers/fixtures/add_xml/pmc/paper2.xml"]}
+    "xml": {"$paper": "tests/readers/fixtures/add_xml/publisher/paper1.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.paperlist.unmatched"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$read": ["tests/readers/fixtures/add_xml/other/a.xml", "tests/readers/fixtures/add_xml/other/b.xml"]}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/unmatched/paper9.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.supplement.none"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/supp_a/p.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/supp_c/p.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.supplement.one"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/supp_b/p.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/supp_c/p.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.supplement.third"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/supp_a/p.xml"}
+    "xml": {"$expr": {"r": "file.path(root, c('tests/readers/fixtures/add_xml/supp_b/p.xml', 'tests/readers/fixtures/add_xml/supp_c/p.xml'))", "py": "__import__('tests.readers._parity_helpers', fromlist=['x']).paths('tests/readers/fixtures/add_xml/supp_b/p.xml', 'tests/readers/fixtures/add_xml/supp_c/p.xml')"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.other_article"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/other/a.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/other/b.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.unreadable"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/other/a.xml"}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/other/bad.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.no_file"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$paper": "tests/readers/fixtures/add_xml/other/a.xml"}
+    "xml": {"$chr": []}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+- "id": "add_xml.not_a_paper"
+  "r": "add_xml"
+  "py": "metacheck.io.add_xml.add_xml"
+  "args":
+    "paper": {"$chr": ["x"]}
+    "xml": {"$file": "tests/readers/fixtures/add_xml/pmc/paper1.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at", "paper1.extraction.converter", "paper1.extraction.completed_at", "paper2.extraction.converter", "paper2.extraction.completed_at", "a.extraction.converter", "a.extraction.completed_at", "b.extraction.converter", "b.extraction.completed_at"]}
+# read() of a made-up Word .docx: a footnote, link words, a merged table cell
+- "id": "read.docx_synthetic"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/readers/fixtures/docx/synthetic.docx"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}

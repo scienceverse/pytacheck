@@ -412,7 +412,9 @@ def _repro_prov_reset() -> None:
 
 
 def _repro_prov_note_docker(kind: str, args: Sequence[str], image: str | None) -> None:
-    """Note a ``docker run``: ``kind`` is ``r_run``, ``r_install``, ``python_run``, ``python_install``.
+    """Note a ``docker run``: ``kind`` is ``r_run``, ``r_install``, ``python_run``, ``python_install``,
+    or ``image_build`` (an image derived for missing system libraries, #652; its args hold
+    the Dockerfile's FROM and apt-get line).
 
     Noted once per kind and image (Python 2 scripts run in another image than
     Python 3 ones). The container's random name is left out; the rest is kept as given.

@@ -431,10 +431,10 @@ VERIFY_R = (
     'writeLines("x,y", file.path(d, "a.csv")); '
     'files <- data.frame(id = c("1", "2"), key = c("a.csv", "b"), path = c("a.csv", NA), '
     'size = c("4", "x"), checksum = c(NA, NA), checksum_type = c("md5", NA){extra}); '
-    "metacheck:::.{fn}_verify_downloads(files, d)"
+    "metacheck:::.archive_verify_downloads(files, d)"
 )
 VERIFY_PY = (
-    'm.{mod}._{fn}_verify_downloads((m.write_files(d, {{"a.csv": "x,y"}}), pd.DataFrame({{'
+    'm.download._archive_verify_downloads((m.write_files(d, {{"a.csv": "x,y"}}), pd.DataFrame({{'
     '"id": pd.array(["1", "2"], dtype="string"), "key": pd.array(["a.csv", "b"], dtype="string"), '
     '"path": pd.array(["a.csv", None], dtype="string"), "size": pd.array(["4", "x"], dtype="string"), '
     '"checksum": pd.array([None, None], dtype="string"), '
@@ -611,10 +611,10 @@ VERIFY_DL_R = (
     'writeLines("x,y", file.path(d, "a.csv")); '
     'files <- data.frame(id = c("1", "2", "3", "4"), key = "a.csv", path = "a.csv", size = 4, '
     "checksum = NA_character_, checksum_type = NA_character_, downloaded = {dl}); "
-    "metacheck:::.{fn}_verify_downloads(files, d)"
+    "metacheck:::.archive_verify_downloads(files, d)"
 )
 VERIFY_DL_PY = (
-    'm.{mod}._{fn}_verify_downloads((m.write_files(d, {{"a.csv": "x,y"}}), pd.DataFrame({{'
+    'm.download._archive_verify_downloads((m.write_files(d, {{"a.csv": "x,y"}}), pd.DataFrame({{'
     '"id": pd.array(["1", "2", "3", "4"], dtype="string"), '
     '"key": pd.array(["a.csv"] * 4, dtype="string"), '
     '"path": pd.array(["a.csv"] * 4, dtype="string"), "size": [4.0] * 4, '

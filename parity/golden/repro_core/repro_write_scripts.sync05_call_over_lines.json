@@ -1,0 +1,145 @@
+{
+  "id": "repro_write_scripts.sync05_call_over_lines",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "table",
+      "written",
+      "files"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "file_name",
+          "script_path",
+          "run_dir",
+          "setwd_removed",
+          "env_calls_replaced",
+          "screen_calls_replaced",
+          "slashes_fixed",
+          "setwd_folder_removed",
+          "setwd_paths",
+          "lib_loc_removed",
+          "writes_redirected",
+          "family_replaced",
+          "family_detail",
+          "library_injected"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "a.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<root>/a.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<root>"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "out/x.csv -> output/x.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "write.csv(d, ",
+              "  \"output/x.csv\")",
+              "",
+              "y <- 1"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.R"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

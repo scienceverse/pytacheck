@@ -1471,10 +1471,10 @@
           {
             "t": "chr",
             "v": [
-              "",
+              "empty",
               "nominal",
               "nominal",
-              "ratio"
+              "unknown"
             ]
           },
           {
@@ -1609,10 +1609,10 @@
           {
             "t": "chr",
             "v": [
-              "",
+              "empty",
               "nominal",
               "nominal",
-              "ratio"
+              "unknown"
             ]
           },
           {
@@ -1747,10 +1747,10 @@
           {
             "t": "chr",
             "v": [
-              "",
+              "empty",
               "nominal",
               "nominal",
-              "ratio"
+              "unknown"
             ]
           },
           {
@@ -1939,7 +1939,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              0.75,
               575,
               null
             ]
@@ -1947,7 +1947,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              0.463,
               122.474,
               null
             ]
@@ -1955,7 +1955,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              0,
               400,
               null
             ]
@@ -1963,7 +1963,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              1,
               750,
               null
             ]
@@ -2025,16 +2025,16 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
+              "unknown",
+              "unknown",
+              "continuous",
+              "continuous",
+              "unknown",
+              "continuous",
+              "continuous",
+              "continuous",
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -2136,7 +2136,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              0.406,
               2.812,
               6.188,
               230.722,
@@ -2145,14 +2145,14 @@
               146.688,
               20.091,
               17.849,
-              null,
+              0.438,
               3.217
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
+              0.499,
               1.615,
               1.786,
               123.939,
@@ -2161,14 +2161,14 @@
               68.563,
               6.027,
               1.787,
-              null,
+              0.504,
               0.978
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
+              0,
               1,
               4,
               71.1,
@@ -2177,14 +2177,14 @@
               52,
               10.4,
               14.5,
-              null,
+              0,
               1.513
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
+              1,
               8,
               8,
               472,
@@ -2193,7 +2193,7 @@
               335,
               33.9,
               22.9,
-              null,
+              1,
               5.424
             ]
           }
@@ -2239,7 +2239,7 @@
             "v": [
               "nominal",
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -2366,11 +2366,11 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio",
-              "ratio"
+              "continuous",
+              "continuous",
+              "continuous",
+              "continuous",
+              "continuous"
             ]
           },
           {
@@ -2512,7 +2512,7 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -2624,7 +2624,7 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -2736,7 +2736,7 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -2975,6 +2975,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

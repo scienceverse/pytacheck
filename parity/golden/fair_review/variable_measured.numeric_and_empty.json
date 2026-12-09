@@ -118,6 +118,8 @@
               "@type",
               "name",
               "description",
+              "metacheck:measurementLevel",
+              "metacheck:shape",
               "metacheck:quality",
               "metacheck:sourceFile"
             ],
@@ -149,6 +151,18 @@
               {
                 "t": "chr",
                 "v": [
+                  "empty"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "empty"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
                   "study-a/data/a.csv"
                 ]
               }
@@ -160,7 +174,7 @@
               "@type",
               "name",
               "metacheck:measurementLevel",
-              "valuePattern",
+              "metacheck:statistics",
               "metacheck:representation",
               "metacheck:sourceFile"
             ],
@@ -184,9 +198,24 @@
                 ]
               },
               {
-                "t": "chr",
+                "t": "list",
+                "names": [
+                  "n",
+                  "n_missing"
+                ],
                 "v": [
-                  "a|b"
+                  {
+                    "t": "dbl",
+                    "v": [
+                      100
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      0
+                    ]
+                  }
                 ]
               },
               {
@@ -207,6 +236,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

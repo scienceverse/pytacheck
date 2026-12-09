@@ -1,0 +1,156 @@
+{
+  "id": "match_column_labels.lss",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "paper_id",
+      "source_file",
+      "column_name",
+      "group",
+      "label",
+      "codebook_variable",
+      "label_source",
+      "label_status",
+      "label_method",
+      "value_labels",
+      "missing_values",
+      "question",
+      "coding_instructions",
+      "scale_group"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "paperA",
+          "paperA",
+          "paperA",
+          "paperA"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "data.csv",
+          "data.csv",
+          "data.csv",
+          "data.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "country",
+          "calm_SQ001",
+          "tools_python",
+          "age"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Where do you live?",
+          "I feel calm",
+          "Which tools do you use?",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "country",
+          "calm_SQ001",
+          "tools",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "limesurvey.lss",
+          "limesurvey.lss",
+          "limesurvey.lss",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "labelled",
+          "labelled",
+          "labelled",
+          "unlabelled"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "rules",
+          "rules",
+          "lss_question_tag",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "{\"NL\":\"Netherlands\",\"BE\":\"Belgium\"}",
+          "{\"A1\":\"Not at all\",\"A2\":\"Somewhat\",\"A3\":\"Very\"}",
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Where do you live?",
+          "How do you feel?",
+          "Which tools do you use?",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "country",
+          "calm",
+          "tools",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

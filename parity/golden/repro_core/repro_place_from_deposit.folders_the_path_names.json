@@ -14,7 +14,7 @@
     "v": [
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "script",
           "file",
@@ -25,25 +25,29 @@
           {
             "t": "chr",
             "v": [
+              "plot.R",
               "plot.R"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "popmap_Cm.txt"
+              "popmap_Cm.txt",
+              "output/"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "zip/output/ADMIXTURE/popmap/popmap_Cm.txt"
+              "zip/output/ADMIXTURE/popmap/popmap_Cm.txt",
+              "zip/output/"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "code/output/ADMIXTURE/popmap/popmap_Cm.txt"
+              "code/output/ADMIXTURE/popmap/popmap_Cm.txt",
+              "code/output/"
             ]
           }
         ]
@@ -69,6 +73,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -251,6 +251,30 @@
       },
       {
         "t": "df",
+        "nrow": 2,
+        "names": [
+          "id",
+          "score"
+        ],
+        "v": [
+          {
+            "t": "dbl",
+            "v": [
+              1,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              5,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 3,
         "names": [
           "Column",
@@ -287,7 +311,7 @@
           {
             "t": "chr",
             "v": [
-              "",
+              "empty",
               "nominal",
               "nominal"
             ]
@@ -344,32 +368,32 @@
             "t": "dbl",
             "v": [
               null,
-              null,
-              null
+              2.5,
+              4.5
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null,
-              null
+              2.121,
+              2.121
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null,
-              null
+              1,
+              3
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null,
-              null
+              4,
+              6
             ]
           }
         ]
@@ -413,7 +437,7 @@
             "t": "chr",
             "v": [
               "nominal",
-              "",
+              "unknown",
               "nominal"
             ]
           },
@@ -468,15 +492,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
+              21918,
               null,
               null
             ]
@@ -484,7 +500,7 @@
           {
             "t": "dbl",
             "v": [
-              null,
+              30989.662,
               null,
               null
             ]
@@ -492,7 +508,15 @@
           {
             "t": "dbl",
             "v": [
+              5,
               null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              43831,
               null,
               null
             ]
@@ -622,19 +646,8 @@
             "v": [
               null,
               null,
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              null,
-              null,
-              null,
-              null,
+              0.375,
+              3.25,
               null,
               null
             ]
@@ -644,8 +657,8 @@
             "v": [
               null,
               null,
-              null,
-              null,
+              0.177,
+              1.061,
               null,
               null
             ]
@@ -655,8 +668,19 @@
             "v": [
               null,
               null,
+              0.25,
+              2.5,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
               null,
               null,
+              0.5,
+              4,
               null,
               null
             ]
@@ -701,9 +725,9 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio",
-              "ratio"
+              "constant",
+              "constant",
+              "constant"
             ]
           },
           {
@@ -757,9 +781,9 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null
+              1,
+              2,
+              3
             ]
           },
           {
@@ -773,17 +797,17 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null
+              1,
+              2,
+              3
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
-              null,
-              null
+              1,
+              2,
+              3
             ]
           }
         ]
@@ -884,7 +908,7 @@
             "v": [
               null,
               null,
-              null
+              21983
             ]
           },
           {
@@ -892,7 +916,7 @@
             "v": [
               null,
               null,
-              null
+              31074.515
             ]
           },
           {
@@ -900,7 +924,7 @@
             "v": [
               null,
               null,
-              null
+              10
             ]
           },
           {
@@ -908,7 +932,7 @@
             "v": [
               null,
               null,
-              null
+              43956
             ]
           }
         ]
@@ -949,8 +973,8 @@
           {
             "t": "chr",
             "v": [
-              "ratio",
-              "ratio"
+              "constant",
+              "constant"
             ]
           },
           {
@@ -998,8 +1022,8 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null
+              2,
+              1
             ]
           },
           {
@@ -1012,15 +1036,15 @@
           {
             "t": "dbl",
             "v": [
-              null,
-              null
+              2,
+              1
             ]
           },
           {
             "t": "dbl",
             "v": [
-              null,
-              null
+              2,
+              1
             ]
           }
         ]
@@ -1111,28 +1135,140 @@
             "t": "dbl",
             "v": [
               null,
-              null
+              6
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null
+              1.414
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null
+              5
             ]
           },
           {
             "t": "dbl",
             "v": [
               null,
-              null
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "Column",
+          "Representation",
+          "Level",
+          "Concept",
+          "Role",
+          "Unit",
+          "Rows",
+          "% Missing",
+          "N Unique",
+          "Mean",
+          "SD",
+          "Min",
+          "Max"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "id",
+              "score"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "numeric"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "nominal",
+              "nominal"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "id",
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "measure"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              6
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              1.414
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              5
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              7
             ]
           }
         ]
@@ -1187,7 +1323,7 @@
               "<span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span>",
               "<span title='This file reads as a table but is not a usable dataset (the file has no data rows or columns). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (th…",
               "<span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span>",
-              "<span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dat…",
+              "<span title='The column header is on row 3; above it is a partial label row (Survey export); then an empty row. Remove the rows above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on …",
               "<span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span>"
             ]
           }
@@ -1246,7 +1382,7 @@
               "Empty rows",
               "Not a rectangular dataset",
               "Empty or unnamed columns",
-              "Not a rectangular dataset",
+              "Header not on first row",
               "Empty rows",
               "Empty or unnamed columns"
             ]
@@ -1262,7 +1398,7 @@
               "1 fully empty row inside the data range.",
               "This file reads as a table but is not a usable dataset (the file has no data rows or columns). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.",
               "2 columns are empty or have a blank header.",
-              "This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.",
+              "The column header is on row 3; above it is a partial label row (Survey export); then an empty row. Remove the rows above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.",
               "1 fully empty row inside the data range.",
               "1 column is empty or has a blank header."
             ]
@@ -1271,6 +1407,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

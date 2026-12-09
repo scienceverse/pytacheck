@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -230,7 +231,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='tests/mod_repo_check/fixtures/rpkg_root' target='_blank'>tests/mod_repo_check/fixtures/rpkg_root<\/a>\", \n    Platform = \"local\", \"All Files\" = 7L, \"Data Files\" = 1L, \n    \"Code Files\" = 2L, READMEs = 1L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\"\n), File = c(\"study_data.rda\", \"DESCRIPTION\", \"LICENSE\", \"foo.Rd\", \n\"NAMESPACE\", \"foo.R\", \"README.md\"), Size = c(\"5 B\", \"30 B\", \"4 B\", \n\"11 B\", \"12 B\", \"20 B\", \"8 B\"), Type = c(\"data\", NA, NA, \"code\", \nNA, \"code\", \"readme\")), row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\", \n\"tests/mod_repo_check/fixtures/rpkg_root\", \"tests/mod_repo_check/fixtures/rpkg_root\"\n), File = c(\"study_data.rda\", \"DESCRIPTION\", \"LICENSE\", \"foo.Rd\", \n\"NAMESPACE\", \"foo.R\", \"README.md\"), Size = c(\"5 B\", \"30 B\", \"4 B\", \n\"11 B\", \"12 B\", \"20 B\", \"8 B\"), Type = c(\"data\", \"other\", \"other\", \n\"code\", \"other\", \"code\", \"readme\")), row.names = c(NA, 7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "README files were found in all repositories.",
           "#### Unclassified Files\n\n2 files are of a kind metacheck does not know, so they are not counted as data, code or documentation: DESCRIPTION, NAMESPACE. This is no problem in itself.",
           "#### File Classification",
@@ -267,6 +268,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -390,10 +392,104 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "file_path",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -575,6 +671,7 @@
           "file_paper_words",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -611,6 +708,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -924,6 +1025,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

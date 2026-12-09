@@ -58,10 +58,11 @@ GROBID_ENV = GROBID_ENVS[-1]
 LIVENESS_TIMEOUT = 6.0
 
 NO_SERVER = "The PDF server did not answer. Try again in a minute, or use the demo paper."
-BAD_TYPE = "This file type is not supported. Upload a PDF, a GROBID XML file or a bibr JSON file."
-BAD_PAPER = (
-    "This file could not be read as a paper. Check that it is a PDF, GROBID XML or bibr JSON."
-)
+#: the paper formats the app reads, as the messages name them: pc.read() reads an article's XML
+#: in GROBID's TEI or a publisher's format (JATS, Elsevier, ...)
+PAPER_FORMATS = "a PDF, an article's XML (from GROBID or a publisher, such as JATS) or a bibr JSON"
+BAD_TYPE = f"This file type is not supported. Upload {PAPER_FORMATS} file."
+BAD_PAPER = f"This file could not be read as a paper. Check that it is {PAPER_FORMATS} file."
 BAD_PDF = "The PDF server could not read this PDF. Try another copy of the paper."
 NO_TEXT = "No text was found in this file, so there is nothing to check."
 NO_TEXT_PDF = "No text was found in this PDF. Is it a scanned image?"
@@ -256,7 +257,7 @@ def read_paper(
     bibr_key: str = "",
     progress: Progress | None = None,
 ) -> Any:
-    """Read a bibr JSON, GROBID XML or PDF file into a paper.
+    """Read a bibr JSON, an article's XML (GROBID's TEI or a publisher's) or a PDF into a paper.
 
     A PDF is turned into text by GROBID, or by bibr with ``pdf="bibr"`` and a key.
     ``progress`` is told which stage this is (see :data:`Progress`).

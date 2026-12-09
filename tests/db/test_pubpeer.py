@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import httpx
 import pandas as pd
-import pytest
 import respx
 
 from metacheck.db.pubpeer import _request_body, pubpeer_comments
@@ -74,10 +73,31 @@ def test_case_insensitive_join_keeps_input_case() -> None:
     assert pp["users"].tolist()[0] == "Ann, Bob"
 
 
-def test_connection_failure_raises() -> None:
+def test_connection_failure_gives_none_after_three_tries() -> None:
+    # metacheck 0.4.4.41: asked up to 3 times; no answer at all gives NULL, not an error
     with respx.mock() as router:
-        router.post("https://pubpeer.com/v3/publications").mock(
+        route = router.post("https://pubpeer.com/v3/publications").mock(
             side_effect=httpx.ConnectError("down")
         )
-        with pytest.raises(ConnectionError):
-            pubpeer_comments(["10.1/abc"])
+        assert pubpeer_comments(["10.1/abc"]) is None
+    assert route.call_count == 3
+
+
+def test_a_busy_answer_is_asked_again() -> None:
+    body = {"feedbacks": [{"id": "10.1/abc", "total_comments": 2, "url": "u", "users": "A"}]}
+    with respx.mock() as router:
+        route = router.post("https://pubpeer.com/v3/publications").mock(
+            side_effect=[httpx.Response(503), httpx.Response(200, json=body)]
+        )
+        pp = pubpeer_comments(["10.1/abc"])
+    assert route.call_count == 2
+    assert pp["total_comments"].tolist() == [2]
+
+
+def test_a_client_error_is_not_asked_again() -> None:
+    with respx.mock() as router:
+        route = router.post("https://pubpeer.com/v3/publications").mock(
+            return_value=httpx.Response(404)
+        )
+        assert pubpeer_comments(["10.1/abc"]) is None
+    assert route.call_count == 1

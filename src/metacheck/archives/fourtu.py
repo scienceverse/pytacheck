@@ -137,6 +137,22 @@ def researchdata4tu_info(
 ) -> pd.DataFrame:
     """Port of R/archive-4tu.R::researchdata4tu_info(): look up 4TU.ResearchData articles.
 
+    See :func:`_researchdata4tu_info_all`. The requests send the 4TU.ResearchData token
+    (:func:`researchdata4tu_pat`), never the Figshare one: ``_figshare_info()`` sends the token
+    ``figshare_pat()`` returns, so it is set to the 4TU token for the call, as in
+    :func:`researchdata4tu_file_download` (metacheck 0.5, A2-2).
+    """
+    from metacheck.utils import local_options
+
+    with local_options({"metacheck.figshare.pat": _researchdata4tu_pat()}):
+        return _researchdata4tu_info_all(researchdata4tu_url, id_col=id_col, pb=pb, cache=cache)
+
+
+def _researchdata4tu_info_all(
+    researchdata4tu_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
+) -> pd.DataFrame:
+    """The body of :func:`researchdata4tu_info`.
+
     *researchdata4tu_url* is a URL/DOI/id, a sequence of them, or a table
     whose *id_col* (1-based position or name) holds them (e.g. from
     :func:`researchdata4tu_links`). Each
@@ -217,7 +233,12 @@ def researchdata4tu_info(
             )
             for v in valid
         ]
+        from metacheck.archives.figshare import FIGSHARE_INFO_COLS
+        from metacheck.archives.info_cache import _info_same_columns
+
         info = bind_rows(id_info).rename(columns={"figshare_id": "researchdata4tu_id"})
+        # when no article was read, the columns of a read article, empty
+        info = _info_same_columns(info, FIGSHARE_INFO_COLS)
         data = left_join(table, ids, by="researchdata4tu_url")
         data = left_join(data, info, by="researchdata4tu_id", suffix=("", ".researchdata4tu"))
         _tick(bar, "...4TU.ResearchData retrieval complete!")

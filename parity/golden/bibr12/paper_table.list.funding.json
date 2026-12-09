@@ -10,6 +10,8 @@
       "funding_id",
       "funder",
       "award_ids",
+      "funder_doi",
+      "recipients",
       "paper_id"
     ],
     "v": [
@@ -48,12 +50,33 @@
       {
         "t": "chr",
         "v": [
+          null,
+          null
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "PMC4383902",
           "demo"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

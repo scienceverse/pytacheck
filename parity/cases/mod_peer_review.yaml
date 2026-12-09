@@ -1,0 +1,151 @@
+# Parity cases for the peer_review module (inst/modules/peer_review.R) and
+# crossref_peer_reviews() (R/peer-review.R). Hand-written. The lookup cases replay the
+# synthetic recordings of tests/mod_peer_review/mocks (written by
+# tests/mod_peer_review/make_mocks.py) on both sides.
+"area": "mod_peer_review"
+"cases":
+- "id": "peer_review.jats_cases"
+  "note": "the reviews a publisher's XML prints, with their text"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"
+    "lookup": false
+- "id": "peer_review.wiley_cases"
+  "note": "Wiley: the XML links to the review history on Publons"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"
+    "lookup": false
+- "id": "peer_review.europepmc_cases"
+  "note": "Europe PMC's XML of an eLife article: three reviews with their text"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"
+    "lookup": false
+- "id": "peer_review.paperlist"
+  "note": "a list: one row per paper in the summary table"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"
+      - "upstream/metacheck/tests/testthat/fixtures/formats/wiley_cases.xml"
+      - "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"
+    "lookup": false
+- "id": "peer_review.sentence_link"
+  "note": "a sentence that says where the reports are, in a paper without metadata"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(c(\"The peer review reports for this article are available at https://example.org/reviews/12.\", \"We thank two reviewers for their comments.\")); p$paper_id <- p$info$paper_id <- \"p_link\"; p })()"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"The peer review reports for this article are available at https://example.org/reviews/12.\",\"We thank two reviewers for their comments.\"], \"p_link\")"
+    "lookup": false
+- "id": "peer_review.sentence_no_link"
+  "note": "sentences about reviewers without a link, and a link in the references"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(c(\"We thank the reviewers for their comments.\", \"The reviewer reports helped us (see https://example.org/thanks).\")); p$paper_id <- p$info$paper_id <- \"p_nolink\"; p })()"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We thank the reviewers for their comments.\",\"The reviewer reports helped us (see https://example.org/thanks).\"], \"p_nolink\")"
+    "lookup": false
+- "id": "peer_review.nothing"
+  "note": "nothing found: \"na\""
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(c(\"This article was peer reviewed.\")); p$paper_id <- p$info$paper_id <- \"p_none\"; p })()"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"This article was peer reviewed.\"], \"p_none\")"
+    "lookup": false
+- "id": "peer_review.demo"
+  "note": "the demo paper, without lookup"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$paper": "demo"
+    "lookup": false
+- "id": "peer_review.psychsci"
+  "note": "psychsci papers (PDF-derived), without lookup"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
+      - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"
+      - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json"
+    "lookup": false
+- "id": "peer_review.lookup.xml_and_crossref"
+  "note": "the XML's reviews, also registered at Crossref; PubPeer comments (one by Statcheck)"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/europepmc_cases.xml"
+    "lookup": true
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "peer_review.lookup.crossref_europepmc"
+  "note": "Crossref's records (Web of Science, one listed only by the article's record) and their text from Europe PMC's XML; the sentence's link to the history is dropped"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(c(\"We tested an idea.\", \"The peer review history is available at https://www.webofscience.com/wos/op/publon/review/123.\")); p$paper_id <- p$info$paper_id <- \"p_b\"; p$info$doi <- \"10.1234/Test.0001\"; p })()"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We tested an idea.\",\"The peer review history is available at https://www.webofscience.com/wos/op/publon/review/123.\"], \"p_b\", doi=\"10.1234/Test.0001\")"
+    "lookup": true
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "peer_review.lookup.not_asked"
+  "note": "Crossref does not answer and nothing is found: \"fail\""
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "(function() { p <- test_paper(c(\"We tested another idea.\")); p$paper_id <- p$info$paper_id <- \"p_c\"; p$info$doi <- \"10.1234/nocrossref\"; p })()"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We tested another idea.\"], \"p_c\", doi=\"10.1234/nocrossref\")"
+    "lookup": true
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "peer_review.lookup.paperlist"
+  "note": "a list: PubPeer asked once; a paper without a DOI is not looked up"
+  "module": "peer_review"
+  "args":
+    "paper":
+      "$expr":
+        "r": "paperlist((function() { p <- test_paper(c(\"We tested an idea.\", \"The peer review history is available at https://www.webofscience.com/wos/op/publon/review/123.\")); p$paper_id <- p$info$paper_id <- \"p_b\"; p$info$doi <- \"10.1234/Test.0001\"; p })(), (function() { p <- test_paper(c(\"We tested another idea.\")); p$paper_id <- p$info$paper_id <- \"p_c\"; p$info$doi <- \"10.1234/nocrossref\"; p })(), (function() { p <- test_paper(c(\"We ran a study.\")); p$paper_id <- p$info$paper_id <- \"p_nodoi\"; p })())"
+        "py": "__import__('metacheck').PaperList([__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We tested an idea.\",\"The peer review history is available at https://www.webofscience.com/wos/op/publon/review/123.\"], \"p_b\", doi=\"10.1234/Test.0001\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We tested another idea.\"], \"p_c\", doi=\"10.1234/nocrossref\"), __import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper([\"We ran a study.\"], \"p_nodoi\")])"
+    "lookup": true
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "crossref_peer_reviews.registered"
+  "note": "reviews of the DOI as given and the ones the article record lists (in capitals)"
+  "r": "crossref_peer_reviews"
+  "py": "metacheck.db.peer_review.crossref_peer_reviews"
+  "args":
+    "doi": "10.1234/Test.0001"
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "crossref_peer_reviews.elife"
+  "note": "eLife: an editor report titled Decision letter is a decision letter"
+  "r": "crossref_peer_reviews"
+  "py": "metacheck.db.peer_review.crossref_peer_reviews"
+  "args":
+    "doi": "https://doi.org/10.7554/elife.00001"
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "crossref_peer_reviews.not_asked"
+  "note": "Crossref does not answer: NULL"
+  "r": "crossref_peer_reviews"
+  "py": "metacheck.db.peer_review.crossref_peer_reviews"
+  "args":
+    "doi": "10.1234/nocrossref"
+  "mock_dir": "tests/mod_peer_review/mocks"
+- "id": "crossref_peer_reviews.na"
+  "note": "no DOI: no rows"
+  "r": "crossref_peer_reviews"
+  "py": "metacheck.db.peer_review.crossref_peer_reviews"
+  "args":
+    "doi":
+      "$NA": true

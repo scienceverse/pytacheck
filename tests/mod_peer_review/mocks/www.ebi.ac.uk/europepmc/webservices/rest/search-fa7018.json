@@ -1,0 +1,15 @@
+{
+ "version": "6.9",
+ "hitCount": 1,
+ "resultList": {
+  "result": [
+   {
+    "id": "PMC0000001",
+    "source": "PMC",
+    "pmcid": "PMC0000001",
+    "doi": "10.1234/test.0001",
+    "title": "A test"
+   }
+  ]
+ }
+}

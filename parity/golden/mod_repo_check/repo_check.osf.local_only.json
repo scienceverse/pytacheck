@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -230,7 +231,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='upstream/metacheck/tests/testthat/fixtures/code_files' target='_blank'>upstream/metacheck/tests/testthat/fixtures/code_files<\/a>\", \n    Platform = \"local\", \"All Files\" = 7L, \"Data Files\" = 1L, \n    \"Code Files\" = 5L, READMEs = 1L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\"\n), File = c(\"analysis_no_comments.R\", \"analysis.R\", \"data.csv\", \n\"README.md\", \"stata_latin1.do\", \"stata_utf16.do\", \"helper.R\"), \n    Size = c(\"85 B\", \"166 B\", \"12 B\", \"48 B\", \"112 B\", \"134 B\", \n    \"55 B\"), Type = c(\"code\", \"code\", \"data\", \"readme\", \"code\", \n    \"code\", \"code\")), row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\", \n\"upstream/metacheck/tests/testthat/fixtures/code_files\", \"upstream/metacheck/tests/testthat/fixtures/code_files\"\n), File = c(\"analysis_no_comments.R\", \"analysis.R\", \"data.csv\", \n\"README.md\", \"stata_latin1.do\", \"stata_utf16.do\", \"helper.R\"), \n    Size = c(\"85 B\", \"166 B\", \"12 B\", \"48 B\", \"112 B\", \"134 B\", \n    \"55 B\"), Type = c(\"code\", \"code\", \"data\", \"readme\", \"code\", \n    \"code\", \"code\")), row.names = c(NA, 7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "README files were found in all repositories.",
           "#### File Classification",
           "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (5 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"analysis_no_comments.R\", \"analysis.R\", \n\"stata_latin1.do\", \"stata_utf16.do\", \"helper.R\"), Group = c(\"ex1\", \n\"ex1\", \"ex1\", \"ex1\", \"ex1\"), Path = c(\"analysis_no_comments.R\", \n\"analysis.R\", \"stata_latin1.do\", \"stata_utf16.do\", \"subdir/helper.R\"\n)), row.names = c(NA, -5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**data** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"data.csv\", Group = \"ex1\", Path = \"data.csv\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**documentation** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"README.md\", Group = \"—\", Path = \"README.md\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
@@ -266,6 +267,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -389,10 +391,104 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "file_path",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -574,6 +670,7 @@
           "file_paper_words",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -610,6 +707,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -923,6 +1024,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,0 +1,112 @@
+{
+  "paper_id": "bibr10_na_section_floats",
+  "info": [
+    {
+      "title": "Floats without a section",
+      "keywords": null,
+      "doi": "",
+      "file_hash": "62ede2964b174f6d",
+      "input_format": "grobid 0.9.0",
+      "file_name": "bibr10_na_section_floats.xml",
+      "bibr_version": "10.0",
+      "paper_type": "unknown",
+      "paper_type_confidence": 0,
+      "oecd_l1": null,
+      "oecd_l2": null,
+      "oecd_confidence": null
+    }
+  ],
+  "author": [],
+  "text": [
+    {
+      "text": "The introduction has one sentence.",
+      "text_id": 1,
+      "paragraph_id": 1,
+      "section_id": 0,
+      "page_number": null,
+      "formatted": null
+    },
+    {
+      "text": "A line Grobid put in no section.",
+      "text_id": 2,
+      "paragraph_id": 2,
+      "section_id": null,
+      "page_number": null,
+      "formatted": null
+    },
+    {
+      "text": "Another line in no section.",
+      "text_id": 3,
+      "paragraph_id": 3,
+      "section_id": null,
+      "page_number": null,
+      "formatted": null
+    },
+    {
+      "text": "Figure 1. The design.",
+      "text_id": 4,
+      "paragraph_id": 4,
+      "section_id": 1,
+      "page_number": null,
+      "formatted": null
+    },
+    {
+      "text": "The method has one sentence.",
+      "text_id": 5,
+      "paragraph_id": 5,
+      "section_id": 2,
+      "page_number": null,
+      "formatted": null
+    }
+  ],
+  "section": [
+    {
+      "section_id": 0,
+      "header": "Introduction",
+      "parent_section_id": null,
+      "section_type": "intro",
+      "classification_score": null
+    },
+    {
+      "section_id": 1,
+      "header": "Figure 1",
+      "parent_section_id": null,
+      "section_type": "figure",
+      "classification_score": null
+    },
+    {
+      "section_id": 2,
+      "header": "Method",
+      "parent_section_id": null,
+      "section_type": "method",
+      "classification_score": null
+    }
+  ],
+  "url": [],
+  "bib": [],
+  "xref": [],
+  "figure": [
+    {
+      "figure_id": 1,
+      "section_id": 1,
+      "image": null,
+      "page_number": null
+    },
+    {
+      "figure_id": 2,
+      "section_id": null,
+      "image": null,
+      "page_number": null
+    }
+  ],
+  "table": [
+    {
+      "table_id": 1,
+      "section_id": null,
+      "html": null,
+      "page_number": null
+    }
+  ],
+  "eq": [],
+  "bib_match": []
+}

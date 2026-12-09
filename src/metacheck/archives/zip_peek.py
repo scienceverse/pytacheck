@@ -37,7 +37,7 @@ import zipfile
 import zlib
 from collections.abc import Iterable, Sequence
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 from urllib.parse import urlsplit
 
 from metacheck._r import grepl, gsub, plural, strsplit, sub
@@ -234,6 +234,8 @@ def _head_size(url: str, skip_on_api_limit: bool = False) -> float:
     """
     from metacheck.archives.download import _storage_request
 
+    # a space or other character an address may not hold, encoded (#667)
+    url = _url_encoded(url)
     try:
         resp = _storage_request(
             "HEAD",
@@ -299,6 +301,8 @@ def _range_size(url: str, skip_on_api_limit: bool = False) -> float:
     ``bytes=0-0``; a 206 or 416 answer with a positive total in its
     ``Content-Range`` gives the size, anything else ``nan`` (R ``NA``).
     """
+    # a space or other character an address may not hold, encoded (#667)
+    url = _url_encoded(url)
     try:
         status, total, _body = _http_range_get(url, "bytes=0-0", skip_on_api_limit)
         if status in (206, 416) and math.isfinite(total) and total > 0:
@@ -814,7 +818,37 @@ def _zip_list_local(path: str) -> pd.DataFrame | None:
             infos = zf.infolist()
     except Exception:  # not a zip, or a damaged one
         return None
-    return _entry_table(infos) if infos else None
+    # a zip that holds no files is listed as such (0 rows; metacheck 0.5, D-9)
+    return _entry_table(infos)
+
+
+_URL_BAD_PERCENT_RX = re.compile(r"%(?![0-9A-Fa-f]{2})")
+_URL_NOT_ALLOWED_RX = re.compile(r"[^\]\[!$&'()*+,;=:/?@#A-Za-z0-9._~%-]")
+
+
+@overload
+def _url_encoded(url: str) -> str: ...
+@overload
+def _url_encoded(url: None) -> None: ...
+@overload
+def _url_encoded(url: list[str | None]) -> list[str | None]: ...
+def _url_encoded(url: Any) -> Any:
+    """Port of ``R/repo-download.R::.url_encoded()`` (metacheck #667, 0.5).
+
+    A web address with every character an address may not hold encoded (a space, a letter
+    outside ASCII as its UTF-8 bytes, a "%" that does not begin an escape); the escapes already
+    in it are kept, so encoding twice changes nothing. ``utils::URLencode()``, used before, left
+    an address untouched as soon as it held one escape. A path of a file on disk and ``None``
+    are returned as they are.
+    """
+    if url is None or isinstance(url, str):
+        if url is None or not url.startswith(("http://", "https://")):
+            return url
+        url = _URL_BAD_PERCENT_RX.sub("%25", url)
+        return _URL_NOT_ALLOWED_RX.sub(
+            lambda m: "".join(f"%{b:02X}" for b in m.group(0).encode("utf-8")), url
+        )
+    return [_url_encoded(u) for u in url]
 
 
 def zip_peek(
@@ -854,6 +888,8 @@ def zip_peek(
 
     if _is_local_file(url):  # a local file can change: not cached
         return _zip_list_local(os.fspath(url))
+    # a space or other character an address may not hold, encoded (#667)
+    url = _url_encoded(url)
 
     with _CACHE_LOCK:
         if url in _ZIP_PEEK_CACHE:
@@ -864,7 +900,8 @@ def zip_peek(
             _ZIP_PEEK_CACHE[url] = None
         return None
 
-    if cache is True and disk._zip_peek_cache_has(url):
+    if cache is True:
+        # the stored entry is read once (metacheck 0.5: .zip_peek_cache_entry())
         hit, cd = disk._zip_peek_cache_lookup(url)
         if hit:
             with _CACHE_LOCK:
@@ -887,7 +924,8 @@ def zip_peek(
             return done(None)
         with opened[0] as zf:
             infos = zf.infolist()
-        return done(_entry_table(infos) if infos else None)
+        # an archive that says it holds no files is listed as such (0 rows)
+        return done(_entry_table(infos))
     finally:
         _PEEK_TRANSIENT.reset(token)
 
@@ -1225,6 +1263,8 @@ def _zip_fetch_members(
     """
     import pandas as pd
 
+    if isinstance(url, str):
+        url = _url_encoded(url)
     try:
         cd = zip_peek(url, cache=cache, skip_on_api_limit=skip_on_api_limit, size=size)
     except Exception:
@@ -1528,6 +1568,8 @@ def _archive_rows(
     label: str,
     skip_types: Any,
     archive: Any = None,
+    name: Sequence[str] | None = None,
+    disk: Sequence[str | None] | None = None,
 ) -> pd.DataFrame:
     """Port of ``R/zip-peek.R::.archive_rows()``: rows for the files of an extracted archive.
 
@@ -1547,6 +1589,10 @@ def _archive_rows(
     The files get the archive's path in ``archive_file_path`` (*label*) and its file on disk in
     ``archive_file_location`` (*archive*), as ``data_check`` drops the archive's row once it is
     unpacked, and ``reproducibility_check`` puts the archive itself in the run folder (#648).
+
+    *name* and *disk* give, for the archive's files, the path inside the archive and the path it
+    was written to (:func:`_archive_disk_path`): a file written under another name is listed
+    under its own (#752).
     """
     import pandas as pd
 
@@ -1561,10 +1607,16 @@ def _archive_rows(
     if not rel:
         return empty
     loc = [f"{dest}/{r}" for r in rel]
-    base = [os.path.basename(p) for p in loc]
+    if name is not None and disk is not None:
+        own: dict[str, str] = {}
+        for n, d in zip(name, disk, strict=True):
+            if d is not None:
+                own.setdefault(d, n.replace("\\", "/"))
+        rel = [own.get(r, r) for r in rel]
+    base = [os.path.basename(r) for r in rel]
     types = data_classify_files(base)
     roles = _data_doc_role(base)
-    fmt = data_format([_tolower(e) for e in _file_ext(loc)])
+    fmt = data_format([_tolower(e) for e in _file_ext(rel)])
     keep = _archive_keep(rel, skip_types)
     if not any(keep):
         return empty
@@ -1668,16 +1720,82 @@ def _zip_name(info: Any) -> str:
     return _decode_zip_name(_zip_raw_name(info), bool(info.flag_bits & 0x800))
 
 
-def _zip_disk_name(name: str, windows: bool = os.name == "nt") -> str:
-    """The name :func:`_unzip_all` writes member *name* under, below its folder: on
-    Windows with ``"/"`` for ``"\\"`` and without a leading drive (``C:/x.csv`` is
-    ``x.csv``); elsewhere *name* itself."""
-    if not windows:
-        return name
-    name = name.replace("\\", "/")
-    if len(name) >= 2 and name[1] == ":" and name[0].isalpha():
-        name = name[2:].lstrip("/")
-    return name
+@overload
+def _zip_member_path(name: str) -> str: ...
+@overload
+def _zip_member_path(name: list[str]) -> list[str]: ...
+def _zip_member_path(name: str | list[str]) -> str | list[str]:
+    """Port of ``R/zip-peek.R::.zip_member_path()``: the path a zip member is written to inside
+    the folder it is unpacked into: its name with ``/`` between folders, without a ``/`` at
+    its start.
+
+    A zip program that stores the path from the root (``/raw_data.zip``: two zips of
+    ResearchBox box 7922) means a path inside the archive; Info-ZIP and Python write it without
+    the ``/`` too. Such a member was never unpacked (#756). A ``..`` folder or a drive letter
+    still leads outside (:func:`_zip_unsafe_path`). A sequence of names gives a list.
+    """
+    if not isinstance(name, str):
+        return [_zip_member_path(n) for n in name]
+    return re.sub("^/+", "", name.replace("\\", "/"))
+
+
+def _archive_disk_path(rel: Sequence[str | None]) -> list[str | None]:
+    """Port of ``R/zip-peek.R::.archive_disk_path()``: where each of an archive's files is
+    written below the folder the archive is unpacked into.
+
+    The path itself, or, when a part of it is a name that not every system allows (Windows
+    allows no ``|``, ``?``, ``*``, ``<``, ``>``, ``:`` or ``"``, and no name that ends in
+    a space or a dot), that path with such names changed (:func:`~metacheck.utils._portable_path`).
+    Such files were left out on Windows (#752: "V|V updated sensitivity analyses.R" in a
+    ResearchBox backup). When a changed path is that of another file (also when they differ
+    only in capitals), ``_<n>`` is added before its extension. *rel* must be all the files of
+    the archive, so that a file gets the same path whichever files are unpacked. The file's own
+    name stays its name in the file table; only the copy on disk has the other name.
+    """
+    from metacheck.utils import _portable_path
+
+    slashed = [None if r is None else r.replace("\\", "/") for r in rel]
+    disk = _portable_path(slashed)
+    changed = [
+        k for k, (r, d) in enumerate(zip(slashed, disk, strict=True)) if r is not None and d != r
+    ]
+    if not changed:
+        return disk
+    key = [None if d is None else d.lower() for d in disk]
+    for k in changed:
+        base = str(disk[k])
+        others = {v for j, v in enumerate(key) if j != k and v is not None}
+        cand, n = base, 1
+        while cand.lower() in others:
+            n += 1
+
+            def numbered(m: re.Match[str], n: int = n) -> str:
+                return f"_{n}{m.group(1) or ''}"
+
+            cand = re.sub(r"([.][^./]*)?$", numbered, base, count=1)
+        disk[k] = cand
+        key[k] = cand.lower()
+    return disk
+
+
+#: Folders a package manager fills with the software a project installs, or with compiled
+#: copies (R: ``.installed_software_folder_pat`` in R/code_check.R).
+_INSTALLED_SOFTWARE_FOLDER_RX = re.compile(
+    r"(^|/)(node_modules|bower_components|jspm_packages|site-packages|dist-packages|"
+    r"__pycache__|renv/library)/",
+    re.IGNORECASE,
+)
+
+
+def _in_installed_software_folder(path: Sequence[str | None]) -> list[bool]:
+    """Port of ``R/code_check.R::.in_installed_software_folder()``: whether each path is in a
+    folder that a package manager fills (npm's node_modules, Bower, jspm, Python's
+    site-packages and dist-packages, renv's library, __pycache__). Nothing in it is the
+    authors' own, not even a package.json or a README (#756)."""
+    return [
+        bool(_INSTALLED_SOFTWARE_FOLDER_RX.search("" if p is None else p.replace("\\", "/")))
+        for p in path
+    ]
 
 
 def _zip_unsafe_path(rel: str) -> bool:
@@ -1734,11 +1852,18 @@ def _unzip_all(path: str, exdir: str, files: Sequence[str] | None = None) -> pd.
     except Exception:  # not a zip, or a damaged one
         return None
     with zf:
+        all_names = _zip_names(zf)
         infos: dict[str, zipfile.ZipInfo] = {}
-        for info in zf.infolist():
-            name = _zip_name(info)
+        for name, info in zip(all_names, zf.infolist(), strict=True):
             if not name.endswith("/"):
                 infos.setdefault(name, info)
+        # a name that starts with "/" is written inside the folder, without it (#756); one that
+        # not every system allows is written under another name (#752)
+        disk_of: dict[str, str | None] = {}
+        for name, d in zip(
+            all_names, _archive_disk_path([_zip_member_path(n) for n in all_names]), strict=True
+        ):
+            disk_of.setdefault(name, d)
         names = list(infos) if files is None else [str(f) for f in files]
         paths: list[str | None] = [None] * len(names)
         reasons: list[str | None] = [None] * len(names)
@@ -1746,7 +1871,7 @@ def _unzip_all(path: str, exdir: str, files: Sequence[str] | None = None) -> pd.
             os.makedirs(exdir, exist_ok=True)
         for k, name in enumerate(names):
             found = infos.get(name)
-            rel = name.replace("\\", "/")
+            rel = _zip_member_path(name)
             if found is None:
                 reasons[k] = "not in the archive"
                 continue
@@ -1767,7 +1892,7 @@ def _unzip_all(path: str, exdir: str, files: Sequence[str] | None = None) -> pd.
             if len(data) != info.file_size:
                 reasons[k] = _zip_unpack_reason(info.compress_type, info.flag_bits)
                 continue
-            target = os.path.join(exdir, _zip_disk_name(name))
+            target = os.path.join(exdir, disk_of.get(name) or rel)
             try:
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 with open(target, "wb") as fh:
@@ -1960,8 +2085,25 @@ def _archive_keep(name: Sequence[str | None], skip_types: Any) -> list[bool]:
             _is_zip(base), _is_tar_archive(base), _is_single_compress(base), strict=True
         )
     ]
+    # other people's software the archive bundles is not unpacked (#756): nothing in a folder a
+    # package manager fills (node_modules), and code in the other folders that hold it
+    # (vendor/, third_party/), which data_check calls materials. 11,497 of the 30,123 files of
+    # one jsPsych project, almost all in node_modules, were unpacked one by one.
+    from metacheck.datacheck.files import _is_others_code_path
+
+    is_code = [t == "code" for t in types]
+    others = [
+        a or (c and b)
+        for a, b, c in zip(
+            _in_installed_software_folder(path),
+            _is_others_code_path(path, is_code=is_code),
+            is_code,
+            strict=True,
+        )
+    ]
     return [
-        (
+        not o
+        and (
             (
                 (t in ("data", "code") or (t == "documentation" and r in ("codebook", "readme")))
                 and t not in skip
@@ -1970,7 +2112,7 @@ def _archive_keep(name: Sequence[str | None], skip_types: Any) -> list[bool]:
         )
         and not re.search("(^|/)__MACOSX/", str(p))
         and not u
-        for t, r, p, u, ia in zip(types, roles, path, useless, inner, strict=True)
+        for t, r, p, u, ia, o in zip(types, roles, path, useless, inner, others, strict=True)
     ]
 
 
@@ -2133,13 +2275,19 @@ def _expand_zip(
         return empty
     names = [n for n, _ in entries]
     sizes = [s for _, s in entries]
+    # where each file is written: under another name when its own is not allowed on every
+    # system (#752)
+    disks = _archive_disk_path([_zip_member_path(n) for n in names])
+    disk_of: dict[str, str] = {}
+    for n, d in zip(names, disks, strict=True):
+        disk_of.setdefault(n, str(d))
     keep = _archive_keep(names, skip_types)
     over = [k and s > max_bytes for k, s in zip(keep, sizes, strict=True)]
     for n, o in zip(names, over, strict=True):
         if o:
-            _unlink(dest, _zip_disk_name(n))
+            _unlink(dest, disk_of[n])
     want = [n for n, k, o in zip(names, keep, over, strict=True) if k and not o]
-    missing = [n for n in want if not os.path.exists(f"{dest}/{_zip_disk_name(n)}")]
+    missing = [n for n in want if not os.path.exists(f"{dest}/{disk_of[n]}")]
     size_of = dict(zip(names, sizes, strict=True))
     fit = _fit_budget([size_of[n] for n in missing], max_total, missing)
     no_room = [n for n, f in zip(missing, fit, strict=True) if not f]
@@ -2167,9 +2315,13 @@ def _expand_zip(
             shutil.rmtree(part, ignore_errors=True)
             raise
         os.makedirs(dest, exist_ok=True)
-        _move_extracted(part, dest, [_zip_disk_name(n) for n in missing])
+        _move_extracted(part, dest, [disk_of[n] for n in missing])
     label = _archive_label(zip_row, zip_path)
-    rows = _archive_rows(dest, zip_row, label, skip_types, archive=zip_path) if want else empty
+    rows = (
+        _archive_rows(dest, zip_row, label, skip_types, archive=zip_path, name=names, disk=disks)
+        if want
+        else empty
+    )
     out = _with_oversize(
         rows,
         zip_row,
@@ -2301,13 +2453,19 @@ def _expand_tar(
         # the sizes of a plain tar come from its headers (a link has none)
         by_member = dict(zip(listing["member"].tolist(), listing["size"].tolist(), strict=True))
         sizes = [float(by_member.get(n, math.nan)) for n in stored]
+    # where each file is written: under another name when its own is not allowed on every
+    # system (#752)
+    disks = _archive_disk_path(names)
+    disk_of: dict[str, str] = {}
+    for n, d in zip(names, disks, strict=True):
+        disk_of.setdefault(n, str(d))
     keep = _archive_keep(names, skip_types)
     over = [k and not math.isnan(s) and s > max_bytes for k, s in zip(keep, sizes, strict=True)]
     for n, o in zip(names, over, strict=True):
         if o:
-            _unlink(dest, n)
+            _unlink(dest, disk_of[n])
     want = [n for n, k, o in zip(names, keep, over, strict=True) if k and not o]
-    missing = [n for n in want if not os.path.exists(f"{dest}/{n}")]
+    missing = [n for n in want if not os.path.exists(f"{dest}/{disk_of[n]}")]
     # a plain tar gives the sizes before anything is unpacked
     no_room: list[str] = []
     no_room_size: list[float] = []
@@ -2318,16 +2476,20 @@ def _expand_tar(
         no_room_size = [size_of[n] for n in no_room]
         missing = [n for n, f in zip(missing, fit, strict=True) if f]
     new_files = list(missing)
+    failed: list[str] = []
     if missing:
         part = f"{dest}.part"
         shutil.rmtree(part, ignore_errors=True)
         stored_of = dict(zip(names, stored, strict=True))
         try:
+            # a name that is not valid UTF-8, or that not every system allows, is written under
+            # the name it is given on disk (#752: the tar program wrote such a file under a name
+            # of its own choice or not at all, and it was then not found, without a word)
             _untar_all(
                 tar_path,
                 part,
                 members={stored_of[n] for n in missing},
-                rename={stored_of[n]: n for n in missing if stored_of[n] != n},
+                rename={stored_of[n]: disk_of[n] for n in missing if stored_of[n] != disk_of[n]},
             )
         except Exception:  # noqa: S110 - R: tryCatch(untar(...), error = NULL)
             pass
@@ -2335,18 +2497,35 @@ def _expand_tar(
             shutil.rmtree(part, ignore_errors=True)
             raise
         os.makedirs(dest, exist_ok=True)
-        _move_extracted(part, dest, missing)
+        _move_extracted(part, dest, [disk_of[n] for n in missing])
+        # a file that was still not written is named, as for a zip
+        failed = [n for n in missing if not os.path.isfile(f"{dest}/{disk_of[n]}")]
+        if failed:
+            import pandas as pd
+
+            from metacheck.archives import _message
+
+            note = _unzip_failed_note(
+                pd.DataFrame(
+                    {"name": failed, "path": [None] * len(failed), "reason": _TAR_FAILED_REASON}
+                ),
+                os.path.basename(tar_path),
+            )
+            if note is not None:
+                _message(note)
     # sizes only known once unpacked (compressed tar)
     for i, n in enumerate(names):
-        got = f"{dest}/{n}"
+        got = f"{dest}/{disk_of[n]}"
         if n in want and os.path.isfile(got) and os.path.getsize(got) > max_bytes:
             sizes[i] = float(os.path.getsize(got))
             over[i] = True
-            _unlink(dest, n)
+            _unlink(dest, disk_of[n])
     # a compressed tar: of the files just unpacked, those that do not fit are removed again
     if not plain and new_files and math.isfinite(max_total):
         got_size = [
-            float(os.path.getsize(f"{dest}/{n}")) if os.path.isfile(f"{dest}/{n}") else math.nan
+            float(os.path.getsize(f"{dest}/{disk_of[n]}"))
+            if os.path.isfile(f"{dest}/{disk_of[n]}")
+            else math.nan
             for n in new_files
         ]
         within = _fit_budget(got_size, max_total, new_files)
@@ -2355,10 +2534,10 @@ def _expand_tar(
         no_room = [n for n, f in zip(new_files, fit, strict=True) if not f]
         no_room_size = [g for g, f in zip(got_size, fit, strict=True) if not f]
         for n in no_room:
-            _unlink(dest, n)
+            _unlink(dest, disk_of[n])
     label = _archive_label(tar_row, tar_path)
     rows = (
-        _archive_rows(dest, tar_row, label, skip_types, archive=tar_path)
+        _archive_rows(dest, tar_row, label, skip_types, archive=tar_path, name=names, disk=disks)
         if any(k and not o for k, o in zip(keep, over, strict=True))
         else empty
     )
@@ -2370,9 +2549,20 @@ def _expand_tar(
         [s for s, o in zip(sizes, over, strict=True) if o],
         archive=tar_path,
     )
-    return _with_oversize(
+    out = _with_oversize(
         out, tar_row, label, no_room, no_room_size, archive=tar_path, attr_name="over_budget"
     )
+    if failed:
+        import pandas as pd
+
+        out.attrs["unpack_failed"] = pd.DataFrame(
+            {"archive": [label] * len(failed), "file_name": failed, "reason": _TAR_FAILED_REASON}
+        )
+    return out
+
+
+#: Why a member of a tar was not unpacked (R: ``.tar_failed_reason``).
+_TAR_FAILED_REASON = "the tar program did not write it"
 
 
 def _open_compressed(path: str, ext: str) -> Any:

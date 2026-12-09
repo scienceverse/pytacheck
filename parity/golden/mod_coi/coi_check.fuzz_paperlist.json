@@ -139,7 +139,9 @@
         "nrow": 40,
         "names": [
           "paper_id",
-          "coi_found"
+          "coi_found",
+          "coi_source",
+          "notice"
         ],
         "v": [
           {
@@ -231,17 +233,115 @@
               true,
               true
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              null,
+              "text",
+              null,
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              null,
+              "text",
+              null,
+              null,
+              null,
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              "text",
+              null,
+              null,
+              "text",
+              "text",
+              "text",
+              null,
+              "text",
+              "text",
+              null,
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
       {
-        "t": "lgl",
+        "t": "list",
+        "names": [
+          "coi_found"
+        ],
         "v": [
-          false
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

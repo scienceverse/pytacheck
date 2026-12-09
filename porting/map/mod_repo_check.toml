@@ -10,3 +10,6 @@
 # ResearchBox, legacy DSpace, DSpace 7, Zenodo, Dataverse, Figshare, Dryad,
 # ReShare, 4TU.ResearchData, Mendeley Data, DataONE), local folders, and
 # utils:::format.object_size(units = "auto", standard = "SI", digits = 1).
+# R/utils.R helpers used only by repo_check's per-deposit metadata (meta_rows())
+".meta_col" = "metacheck.modules._repo_check:_meta_col"
+".meta_people" = "metacheck.modules._repo_check:_meta_people"

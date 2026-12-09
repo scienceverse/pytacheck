@@ -6,7 +6,7 @@ ArrayExpress. Papers name these deposits by accession number ("GSE149523", "PRJN
 ENA's portal answers for all three, also for a run, experiment, sample or submission number,
 which it resolves to its study.
 
-What each record gives (the ownership step of metacheck, which pytacheck does not have, D141):
+What each record gives (read by the ownership step, archives/ownership.py):
 
 * GEO: title, contributors by name, submission date, and the PubMed ids of the papers it belongs
   to (turned into DOIs);
@@ -210,6 +210,10 @@ def _seq_fetch(url: str) -> dict[str, Any]:
     status = int(r.status_code)
     if status != 200:
         return {"text": None, "unreachable": status in (408, 429) or status >= 500}
+    # an answer without a body (httr2: "Can't retrieve empty body") is an answer without the
+    # record (metacheck 0.5)
+    if not r.content:
+        return {"text": None, "unreachable": False}
     return {"text": str(r.text), "unreachable": False}
 
 
@@ -338,14 +342,18 @@ def _seq_geo_info(url: str) -> pd.DataFrame:
     people = []
     for p in people_raw:
         parts = [x for x in p.split(",") if x]
-        people.append(f"{parts[0]} {parts[-1]}" if parts else "NA")
+        # a name of one word (a consortium) is written once (metacheck 0.5, A2-5)
+        people.append(" ".join(dict.fromkeys([parts[0], parts[-1]])) if parts else "NA")
     titles = tag("Series_title")
     obj["title"] = titles[0] if titles else None
     obj["creators"] = "; ".join(dict.fromkeys(people)) if people else None
-    obj["organisation"] = "; ".join(tag("Series_contact_institute"))
+    # no institute and no summary give NA, as the other archives do
+    institutes = tag("Series_contact_institute")
+    obj["organisation"] = "; ".join(institutes) if institutes else None
     dates = tag("Series_submission_date")
     obj["publication_date"] = _seq_date(dates[0] if dates else None)
-    obj["description"] = " ".join(tag("Series_summary"))[:2000]
+    summary = tag("Series_summary")
+    obj["description"] = " ".join(summary)[:2000] if summary else None
     dois = _seq_pubmed_dois(tag("Series_pubmed_id"))
     if dois:
         obj["related"] = " | ".join(f"IsSupplementTo:{d}" for d in dois)
@@ -580,6 +588,58 @@ def _seq_geo_suppl_bytes(acc: str) -> float:
     return total
 
 
+def _seq_size_row(
+    row: dict[str, Any], type_: Any, acc: Any, info: pd.DataFrame, i: int
+) -> dict[str, Any]:
+    """One record of :func:`seq_archive_size`, filled in *row*."""
+    if type_ == "ena":
+        study_v = info["study"].iloc[i] if "study" in info.columns else None
+        study = acc if is_missing(study_v) else study_v
+        t = _seq_get(
+            f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={study}"
+            "&result=read_run&fields=run_accession,fastq_bytes,submitted_bytes&format=tsv"
+        )
+        tab = _read_tsv(t)
+        # a file report, also one without runs (its header alone): 0 runs; another answer (a
+        # message instead of a report) gives no size (metacheck 0.5, E-10)
+        header = (t or "").split("\n", 1)[0].rstrip("\r").split("\t")
+        if tab is not None and "run_accession" in header:
+            total = 0.0
+            for r in tab:
+                b = r.get("fastq_bytes") or r.get("submitted_bytes") or ""
+                for part in b.split(";"):
+                    try:
+                        total += float(part)
+                    except ValueError:
+                        continue
+            row["units"] = len(tab)
+            row["unit"] = "runs"
+            row["bytes"] = total
+    elif type_ == "geo":
+        t = _seq_get(
+            f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={acc}&targ=self&form=text&view=brief"
+        )
+        if t is not None:
+            row["units"] = len(re.findall(r"(?m)^!Series_sample_id", t))
+            row["unit"] = "samples"
+            row["bytes"] = _seq_geo_suppl_bytes(str(acc))
+    elif type_ == "arrayexpress":
+        try:
+            j = json.loads(
+                _seq_get(f"https://www.ebi.ac.uk/biostudies/api/v1/studies/{acc}/info") or ""
+            )
+        except Exception:
+            j = None
+        if isinstance(j, dict) and j.get("files") is not None:
+            try:
+                row["units"] = int(j["files"])
+                row["unit"] = "files"
+            except (TypeError, ValueError):
+                pass
+
+    return row
+
+
 def seq_archive_size(info: Any) -> pd.DataFrame:
     """Port of ``R/archive-seq.R::seq_archive_size()``: the size of sequence and expression archive deposits.
 
@@ -605,48 +665,13 @@ def seq_archive_size(info: Any) -> pd.DataFrame:
         u = info["seq_url"].iloc[i]
         acc = info["accession"].iloc[i]
         type_ = info["repo_type"].iloc[i] if "repo_type" in info.columns else None
-        row: dict[str, Any] = {"seq_url": u, "units": None, "unit": None, "bytes": float("nan")}
-        if type_ == "ena":
-            study_v = info["study"].iloc[i] if "study" in info.columns else None
-            study = acc if is_missing(study_v) else study_v
-            t = _seq_get(
-                f"https://www.ebi.ac.uk/ena/portal/api/filereport?accession={study}"
-                "&result=read_run&fields=run_accession,fastq_bytes,submitted_bytes&format=tsv"
-            )
-            tab = _read_tsv(t)
-            if tab is not None:
-                total = 0.0
-                for r in tab:
-                    b = r.get("fastq_bytes") or r.get("submitted_bytes") or ""
-                    for part in b.split(";"):
-                        try:
-                            total += float(part)
-                        except ValueError:
-                            continue
-                row["units"] = len(tab)
-                row["unit"] = "runs"
-                row["bytes"] = total
-        elif type_ == "geo":
-            t = _seq_get(
-                f"https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={acc}&targ=self&form=text&view=brief"
-            )
-            if t is not None:
-                row["units"] = len(re.findall(r"(?m)^!Series_sample_id", t))
-                row["unit"] = "samples"
-                row["bytes"] = _seq_geo_suppl_bytes(str(acc))
-        elif type_ == "arrayexpress":
-            try:
-                j = json.loads(
-                    _seq_get(f"https://www.ebi.ac.uk/biostudies/api/v1/studies/{acc}/info") or ""
-                )
-            except Exception:
-                j = None
-            if isinstance(j, dict) and j.get("files") is not None:
-                try:
-                    row["units"] = int(j["files"])
-                    row["unit"] = "files"
-                except (TypeError, ValueError):
-                    pass
+        unknown: dict[str, Any] = {"seq_url": u, "units": None, "unit": None, "bytes": float("nan")}
+        # an answer that cannot be read gives NA for its record; the other records keep their
+        # sizes (metacheck 0.5, E-10)
+        try:
+            row = _seq_size_row(dict(unknown), type_, acc, info, i)
+        except Exception:
+            row = unknown
         out_rows.append(row)
     return pd.DataFrame(
         {

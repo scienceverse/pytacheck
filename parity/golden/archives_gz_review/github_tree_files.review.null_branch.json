@@ -37,6 +37,7 @@
           "path",
           "download_url",
           "size",
+          "ext",
           "type"
         ],
         "v": [
@@ -121,12 +122,25 @@
           {
             "t": "chr",
             "v": [
-              "file",
+              "",
+              "gitignore",
+              "",
+              "md",
+              "json",
+              "",
+              "bin",
+              "csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               "config",
-              "file",
+              null,
               "text",
               "data",
-              "file",
+              null,
               "exec",
               "data"
             ]
@@ -234,6 +248,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

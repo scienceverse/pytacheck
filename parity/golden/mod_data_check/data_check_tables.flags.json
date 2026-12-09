@@ -287,17 +287,17 @@
           {
             "t": "chr",
             "v": [
-              "",
-              "ratio",
+              "empty",
+              "continuous",
               "nominal",
-              "ratio",
-              "ratio",
-              "nominal",
-              "nominal",
+              "continuous",
+              "continuous",
               "nominal",
               "nominal",
-              "ratio",
-              "ratio",
+              "nominal",
+              "nominal",
+              "continuous",
+              "continuous",
               "ratio"
             ]
           },
@@ -413,7 +413,7 @@
               0.244,
               null,
               null,
-              null,
+              0.833,
               null,
               52.083,
               4.35,
@@ -430,7 +430,7 @@
               1.136,
               null,
               null,
-              null,
+              0.389,
               null,
               0.212,
               0.145,
@@ -447,7 +447,7 @@
               -1.699,
               null,
               null,
-              null,
+              0,
               null,
               51.7,
               4.1,
@@ -464,7 +464,7 @@
               1.77,
               null,
               null,
-              null,
+              1,
               null,
               52.4,
               4.6,
@@ -531,6 +531,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

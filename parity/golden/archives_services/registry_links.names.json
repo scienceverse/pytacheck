@@ -1,0 +1,106 @@
+{
+  "id": "registry_links.names",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 4,
+    "names": [
+      "paper_id",
+      "href",
+      "repo_type",
+      "registry_id",
+      "registry_name",
+      "access",
+      "named",
+      "link",
+      "text_id"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://ukdataservice.ac.uk/",
+          "https://www.proteomexchange.org/",
+          "https://www.ebi.ac.uk/pride/",
+          "https://www.ncbi.nlm.nih.gov/clinvar/"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "registry",
+          "registry",
+          "registry",
+          "registry"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "r3d100010230",
+          "r3d100010692",
+          "r3d100010137",
+          "r3d100013331"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "UK Data Service",
+          "ProteomeXchange",
+          "PRoteomics IDEntifications Database",
+          "ClinVar"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "embargoed|restricted",
+          "open|restricted",
+          "open|restricted",
+          "open"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          2,
+          5,
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

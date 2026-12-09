@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 22,
+    "nrow": 24,
     "names": [
       "footnote_id",
       "label",
@@ -18,6 +18,8 @@
         "v": [
           1,
           1,
+          1,
+          2,
           1,
           2,
           1,
@@ -50,6 +52,8 @@
           null,
           null,
           "1",
+          "2",
+          "1",
           null,
           "1",
           "2",
@@ -76,6 +80,8 @@
           186,
           104,
           105,
+          594,
+          595,
           578,
           587,
           588,
@@ -103,6 +109,8 @@
           "debruine-sex",
           "debruine-tnl",
           "debruine-tnl",
+          "apa",
+          "apa",
           "preprint",
           "published",
           "published",
@@ -123,6 +131,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

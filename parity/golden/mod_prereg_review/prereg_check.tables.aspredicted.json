@@ -9,7 +9,7 @@
     "v": [
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
           "id",
           "title",
@@ -19,7 +19,6 @@
           {
             "t": "chr",
             "v": [
-              "<a href='https://osf.io/5xysn' target='_blank'>5xysn<\/a>",
               "<a href='https://aspredicted.org/by8i8v.pdf' target='_blank'>by8i8v<\/a>",
               "<a href='https://aspredicted.org/ve2qn.pdf' target='_blank'>ve2qn<\/a>"
             ]
@@ -27,7 +26,6 @@
           {
             "t": "chr",
             "v": [
-              "Should Governments Invest More in Nudges?",
               "To err is human",
               "How infants encode unexpected events: a SSVEP study"
             ]
@@ -35,7 +33,6 @@
           {
             "t": "chr",
             "v": [
-              "Open-Ended Registration",
               "AsPredicted",
               "AsPredicted"
             ]
@@ -44,7 +41,7 @@
       },
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
           "id",
           "sample_size"
@@ -53,7 +50,6 @@
           {
             "t": "chr",
             "v": [
-              "5xysn",
               "by8i8v",
               "ve2qn"
             ]
@@ -61,7 +57,6 @@
           {
             "t": "chr",
             "v": [
-              null,
               "We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.",
               "Nine-month-old (9 months 0 days – 9 months 30 days) full-term born infants will be tested. The age was selected based on former studies indicating VOE responses for the core knowledge domains (e.g., Reid et al., 2009). Previous EEG studies used final samples between 10 and 50 infants (cf Hoehl & Wah…"
             ]
@@ -70,12 +65,11 @@
       },
       {
         "t": "df",
-        "nrow": 20,
+        "nrow": 16,
         "names": [
           "Field",
           "Preregistration 1",
-          "Preregistration 2",
-          "Preregistration 3"
+          "Preregistration 2"
         ],
         "v": [
           {
@@ -86,11 +80,7 @@
               "id",
               "link",
               "date_created",
-              "date_modified",
               "date_registered",
-              "embargo_end_date",
-              "ia_url",
-              "description",
               "existing_data_explanation",
               "research_questions",
               "design_dependent_variables",
@@ -106,41 +96,12 @@
           {
             "t": "chr",
             "v": [
-              "Open-Ended Registration",
-              "Should Governments Invest More in Nudges?",
-              "5xysn",
-              "https://osf.io/5xysn",
-              "2017-02-28T18:22:56.738000",
-              "2017-02-28T19:47:12.367000",
-              "2017-02-28T18:25:34.318000",
-              "",
-              "https://archive.org/details/osf-registrations-5xysn-v1",
-              "With many “nudge units” already established and more in the planning stages, governments must decide on the appropriate amount of resources to invest in them. An important question, then, is to determine how efficiently nudge initiatives achieve their objectives. To be maximally impactful, future po…",
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              null,
-              "p_ap_tables"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "AsPredicted",
               "To err is human",
               "by8i8v",
               "https://aspredicted.org/by8i8v.pdf",
               "2025/11/27 23:20 (PT)",
-              null,
               "2025-11-27",
-              null,
-              null,
-              null,
               "No, no data have been collected for this study yet.",
               "Automation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.",
               "We will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.",
@@ -161,11 +122,7 @@
               "ve2qn",
               "https://aspredicted.org/ve2qn.pdf",
               "2017/08/18 06:55 (PT)",
-              null,
               "2017-08-18",
-              null,
-              null,
-              null,
               "No, no data have been collected for this study yet",
               "We assess infants’ brain responses to unexpected events (violation of expectation response). Specifically, we will present sequences with a physically or socially expected or unexpected outcome (e.g. a ball falling through a table), while flickering these sequences at a theta (4 Hz) or alpha (6 Hz) …",
               "The dependent variable is the SSVEP signal at posterior recording sites (focussing on electrodes O1, O2, Oz).<br><br>The SSVEP Signal will be preprocessed as follows:<br>- Artifact removal by ICA decomposition and visual inspection (Chaumon et al., 2015).<br>- Wavelet Analysis at the 2 SSVEP Frequencies (4 Hz, …",
@@ -182,6 +139,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

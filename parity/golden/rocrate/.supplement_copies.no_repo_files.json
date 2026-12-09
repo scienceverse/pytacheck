@@ -1,0 +1,44 @@
+{
+  "id": ".supplement_copies.no_repo_files",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 1,
+    "names": [
+      "paper_id",
+      "file_name",
+      "file_size",
+      "copy_of"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "a"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Data.csv"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          100
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

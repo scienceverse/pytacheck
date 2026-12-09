@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -153,9 +170,9 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
+              "continuous",
               "nominal",
-              "ratio"
+              "continuous"
             ]
           },
           {
@@ -382,6 +399,150 @@
               null,
               -1.74133333333333
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "numbers with decimals or many values",
+              "identifier",
+              "numbers with decimals or many values"
+            ]
           }
         ]
       },
@@ -396,7 +557,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:5, score = c(1.5, 2.5, 3.5, 4.5, 5.5)), row.names = c(NA, \n5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n## study.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:5, x = c(0.1, 0.4, 0.2, 0.8, 0.5)), row.names = c(NA, \n5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"score\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"ratio\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(5L, \n5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, 5L), Mean = c(NA, \n3.5), SD = c(NA, 1.581), Min = c(NA, 1.5), Max = c(NA, 5.5)), row.names = c(\"id...1\", \n\"score\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## study.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"x\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"ratio\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(5L, \n5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, 5L), Mean = c(NA, \n0.4), SD = c(NA, 0.274), Min = c(NA, 0.1), Max = c(NA, 0.8)), row.names = c(\"id...2\", \n\"x\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## clean_data.RData\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"score\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"continuous\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(5L, \n5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, 5L), Mean = c(NA, \n3.5), SD = c(NA, 1.581), Min = c(NA, 1.5), Max = c(NA, 5.5)), row.names = c(\"id...1\", \n\"score\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## study.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"x\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"continuous\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"), Rows = c(5L, \n5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, 5L), Mean = c(NA, \n0.4), SD = c(NA, 0.274), Min = c(NA, 0.1), Max = c(NA, 0.8)), row.names = c(\"id...2\", \n\"x\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 4 columns across 2 data files.",
           "#### Careless Responding",
@@ -859,6 +1020,34 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -997,6 +1186,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

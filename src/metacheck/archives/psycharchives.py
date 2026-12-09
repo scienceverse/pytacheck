@@ -22,7 +22,7 @@ from __future__ import annotations
 import functools
 import re
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
 import pandas as pd
@@ -259,16 +259,26 @@ def _info_loop(
     cache_ns: str | None,
     one: Callable[[Any], pd.DataFrame],
     suffix: str,
+    after: Callable[[pd.DataFrame], pd.DataFrame] | None = None,
+    cols: Mapping[str, str] | None = None,
+    none_ok: bool = True,
+    check: Callable[[list[Any]], None] | None = None,
 ) -> pd.DataFrame:
     """The body shared by ``psycharchives_info()``, ``rbox_info()`` and ``fsd_info()``.
 
-    Looks each distinct non-missing URL up with *one* (stopping after the
-    first result with an ``error`` column), then joins the results back onto
-    the input rows (a table's *id_col*, or ``data.frame(<url_col> = x)``).
+    Looks each distinct non-missing URL up with *one* (every link: one that
+    fails does not leave the links after it without information), applies
+    *after* to the records and gives them the columns *cols* of a read record
+    when none was read (R/repo-info-cache.R::.info_same_columns()), then joins
+    them back onto the input rows (a table's *id_col*, or
+    ``data.frame(<url_col> = x)``). Without links (``None``), the result is an
+    empty table, or with *none_ok* false an error (R's ``.repo_info_table()``
+    cannot make a table of no links).
     """
     from metacheck._r import as_character, bind_rows
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import _as_values
+    from metacheck.archives.info_cache import _info_same_columns
     from metacheck.utils import left_join
 
     with _spinner(pb, f"{label} Retrieve") as bar:
@@ -277,6 +287,8 @@ def _info_loop(
             id_col_name = _column(table, id_col)
             raw = table[id_col_name].tolist()
         elif x is None:
+            if not none_ok:
+                raise TypeError(f"no {label} links given (NULL)")
             # R: data.frame(<url_col> = NULL) has no columns, and is returned as is
             _tick(bar, f"No valid {label} links")
             return pd.DataFrame(index=pd.RangeIndex(0))
@@ -298,17 +310,20 @@ def _info_loop(
             _tick(bar, f"No valid {label} links")
             return table
 
+        if check is not None:
+            check(valid)
         nv = len(valid)
         _tick(bar, f"Starting {label} retrieval for {nv} {noun}{'' if nv == 1 else 's'}...")
         id_info = []
         for v in valid:
             key = v if isinstance(v, str) else as_character(v)
-            info = _cached(cache_ns, key, cache, lambda v=v: one(v))
-            id_info.append(info)
-            if "error" in info.columns:
-                break
+            id_info.append(_cached(cache_ns, key, cache, lambda v=v: one(v)))
 
-        info = left_join(bind_rows(id_info), ids, by=url_col)
+        info = bind_rows(id_info)
+        if after is not None:
+            info = after(info)
+        info = _info_same_columns(info, cols)
+        info = left_join(info, ids, by=url_col)
         data = left_join(table, info, by={id_col_name: url_col}, suffix=("", suffix))
         _tick(bar, f"...{label} retrieval complete!")
         return data
@@ -362,6 +377,20 @@ def _cached(
     return got
 
 
+#: R: ``.psycharchives_info_cols`` (given, empty, when no item of a call could be read)
+PSYCHARCHIVES_INFO_COLS: dict[str, str] = {
+    "PA_title": "character",
+    "PA_authors": "character",
+    "PA_doi": "character",
+    "PA_type": "character",
+    "PA_rights": "character",
+    "PA_license": "character",
+    "PA_date": "character",
+    "PA_abstract": "character",
+    "files": "list",
+}
+
+
 def psycharchives_info(
     pa_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -371,14 +400,22 @@ def psycharchives_info(
     them, or a table whose *id_col* (1-based position or name) holds them
     (e.g. from :func:`psycharchives_links`). Each distinct URL is looked up
     in turn (with *cache*, from the on-disk listing cache when possible),
-    stopping at the first that fails; the input rows are returned with
+    also after one that fails (metacheck 0.5, A2-3); the input rows are returned with
     ``PA_title``, ``PA_authors``, ``PA_doi``, ``PA_rights``, ``PA_license``,
     ``PA_date``, ``PA_abstract`` and ``files`` (or ``error``) added.
     """
-    from metacheck.utils import online
+    from metacheck.archives.download import _any_host_online
 
-    if not online("psycharchives.org"):
-        raise ConnectionError("PsychArchives.org seems to be offline")
+    def check(valid: list[Any]) -> None:
+        # the hosts of the links are checked (this function serves every DSpace 6 host),
+        # not psycharchives.org alone; a link without a known host is asked at PsychArchives
+        hosts = [
+            "www.psycharchives.org" if is_missing(h) else str(h)
+            for h in _dspace_legacy_parse(valid)["host"].tolist()
+        ]
+        if not _any_host_online(hosts):
+            raise ConnectionError(f"{', '.join(dict.fromkeys(hosts))} seems to be offline")
+
     return _info_loop(
         pa_url,
         id_col,
@@ -390,6 +427,8 @@ def psycharchives_info(
         cache_ns="psycharchives",
         one=_psycharchives_info,
         suffix=".pa",
+        cols=PSYCHARCHIVES_INFO_COLS,
+        check=check,
     )
 
 
@@ -455,17 +494,7 @@ def _psycharchives_info(pa_url: Any, pb: Any = None) -> pd.DataFrame:
             md = []
 
         def md_val(key: str) -> str | None:
-            from metacheck.archives.dataverse import _elements
-
-            vals = []
-            for m in _elements(md):
-                k = field(m, "key")
-                if isinstance(k, str) and k == key:
-                    vals.append(_chr1(_empty_or(field(m, "value"), None)))
-                else:
-                    vals.append(None)
-            vals = [v for v in vals if v is not None]
-            return "; ".join(cast("list[str]", vals)) if vals else None
+            return _dspace_md_val(md, (key,))
 
         title = _empty_or(field(item, "name"), None)
         obj["PA_title"] = _field_cell(title if title is not None else md_val("dc.title"))
@@ -477,7 +506,7 @@ def _psycharchives_info(pa_url: Any, pb: Any = None) -> pd.DataFrame:
         license_ = md_val("dc.rights.license")
         if license_ is None:
             license_ = md_val("dc.rights.uri")
-        if license_ is None and rights is not None and not _ACCESS_TERMS.match(rights):
+        if license_ is None and rights is not None and not _dspace_access_word(rights):
             license_ = rights
         obj["PA_rights"] = _cell(rights)
         obj["PA_license"] = _cell(license_)
@@ -532,6 +561,39 @@ def _bitstream_table(bitstreams: Any, host: str) -> pd.DataFrame:
             "retrieve": pd.Series(retrieve, dtype="string"),
         }
     )
+
+
+def _dspace_access_word(rights: str) -> bool:
+    """Port of R/archive-psycharchives.R::.dspace_access_word().
+
+    ``True`` for a ``dc.rights`` value that is one of the standard words for the
+    level of access (``"openAccess"``, ``"restrictedAccess"``, ...): a statement
+    about who may open the item, not a licence. Used for DSpace 6 and DSpace 7.
+    """
+    return _ACCESS_TERMS.match(rights) is not None
+
+
+def _dspace_md_val(md: Any, keys: Sequence[str]) -> str | None:
+    """Port of R/archive-psycharchives.R::.dspace_md_val(): one metadata value of an item.
+
+    The values a DSpace item's metadata has for the first of *keys* that it has a
+    value for, joined by ``"; "``; ``None`` when it has none. *md* is the item's
+    metadata as either version gives it: DSpace 6 a list of entries that each name
+    their ``key`` and ``value``, DSpace 7 an object by key of the entries with their
+    ``value`` (so an object is always read by key, also from a DSpace 6 host).
+    """
+    from metacheck.archives.dataverse import _elements, _empty_or
+
+    for key in keys:
+        if isinstance(md, dict):
+            entries = _elements(md.get(key))
+        else:
+            entries = [m for m in _elements(md) if field(m, "key") == key]
+        vals = [_chr1(_empty_or(field(m, "value"), None)) for m in entries]
+        vals = [v for v in vals if v is not None]
+        if vals:
+            return "; ".join(cast("list[str]", vals))
+    return None
 
 
 def _chr1(x: Any) -> str | None:
@@ -723,6 +785,9 @@ def _psycharchives_file_lists(
     from metacheck.utils import left_join
 
     urls = _url_values(pa_url)
+    # no link: nothing to list (metacheck stopped with "subscript out of bounds")
+    if not urls:
+        return None, []
     with _spinner(pb) as bar:
         if len(urls) > 1:
             unique_pa = [u for u in dict.fromkeys(urls) if u is not None]

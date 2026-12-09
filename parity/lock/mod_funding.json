@@ -1,0 +1,6 @@
+{
+"funding_check.bibr_statement_list": {"r": "6c011f2546907990", "py": "43e7d21b1885275f", "diff": ["summary_table.funding_found[]", "summary_table.funding_source[]", "table"]},
+"funding_check.bibr_statement_only": {"r": "b63e2788616fbe76", "py": "3099ac82d85e6721", "diff": ["report[]", "summary_table.funding_found[]", "summary_table.funding_source[]", "summary_text[]", "table", "traffic_light[]"]},
+"funding_check_oi.bibr_statement_list": {"r": "6c011f2546907990", "py": "43e7d21b1885275f", "diff": ["summary_table.funding_found[]", "summary_table.funding_source[]", "table"]},
+"funding_check_oi.bibr_statement_only": {"r": "b63e2788616fbe76", "py": "3099ac82d85e6721", "diff": ["report[]", "summary_table.funding_found[]", "summary_table.funding_source[]", "summary_text[]", "table", "traffic_light[]"]}
+}

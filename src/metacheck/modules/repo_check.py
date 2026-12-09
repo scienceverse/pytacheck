@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -31,7 +33,7 @@ _NO_REPOS = (
     "ResearchBox, DSpace, EPrints (ReShare and others), Invenio (Zenodo and others), "
     "Dataverse, Figshare, Dryad, 4TU.ResearchData, Mendeley Data, DataONE, LDbase, CKAN data "
     "portals, GEO, SRA, ENA, DDBJ, ArrayExpress, CRAN, or ICPSR (openICPSR, AEA Data and Code "
-    "Repository)."
+    "Repository), and no link to or name of another repository registered at re3data.org."
 )
 
 _README_REPORT = (
@@ -129,6 +131,45 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
     details="""
         The Repository Check module lists files on the OSF, GitHub, ResearchBox, DSpace (PsychArchives and other legacy- and DSpace 7-based installations), Zenodo, Dataverse, Figshare, Dryad, ReShare, 4TU.ResearchData, Mendeley Data, DataONE (Arctic Data Center, KNB, and other member nodes), and LDbase based on links in the manuscript.
 
+        A link to a file-sharing service (Google Drive, Dropbox, OneDrive, Box,
+        WeTransfer, MEGA, iCloud Drive, Baidu Netdisk, SURFdrive; see
+        [file_share_links()]) gets a warning and makes the light yellow: such
+        services are not repositories, as files can be changed or deleted at any
+        time, get no DOI, and the link stops working when the account is closed.
+        The report advises a stable repository such as Zenodo instead. Their files are not
+        read, and `summary_table$file_share_n` counts the links. A link that stands
+        only in the reference list is a source the paper cites and gets no warning,
+        unless a sentence citing that reference says data or code are available
+        there.
+
+        The supplementary files a publisher hosts with the article, which a paper
+        read from the publisher's XML lists ([supplement_links()],
+        [supplement_files()]), are listed in a section of their own, and counted
+        in `summary_table$supplement_n`. A publisher's page is not a repository:
+        the files are not counted among the repositories' files, get no advice
+        about READMEs, zip files or file names, and do not change the traffic
+        light. A supplementary file that is also in a repository the paper links
+        to (the same name and size) is marked as a copy. The others that can be
+        downloaded (a file with its own DOI, or Europe PMC's zip of the
+        supplementary files of an article in PubMed Central) are added to `table`,
+        so that data_check and code_check read them; all are in
+        `supplement_files`. Wiley and SAGE refuse automatic downloads: their
+        files are listed with the page a reader can get them from.
+
+        Deposits in archives for sequence and expression data (GEO, the INSDC
+        archives BioProject, SRA, ENA and DDBJ, and ArrayExpress; see
+        [seq_archive_links()]), mostly named by accession number, are read for
+        whose deposit they are. The authors' own are listed with what they hold
+        ([seq_archive_size()]) and are not downloaded or checked as data and code;
+        `summary_table$archive_own_n` counts them.
+
+        R packages on CRAN ([cran_links()], [cran_info()]) are the paper's own when
+        a paper author is a package author and the paper presents the package;
+        the paper's own are listed with their version and not checked
+        (`summary_table$cran_own_n`). A Handle link (`hdl.handle.net/...`) that
+        leads to a repository read here is checked as a link to that repository
+        ([handle_links()]).
+
         Listing a repository's files never requires an API key, but some hosts
         answer faster or more completely with one: OSF allows 100 requests/hour
         unauthenticated versus 10,000/day with a token (see [osf_pat()]), and
@@ -147,6 +188,50 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         under its own URL, and if it is closed or otherwise inaccessible the report
         flags it explicitly, since some registrations only describe their content
         rather than mirroring it.
+
+        Whose deposit is each link? The `ownership` table gives, for every
+        repository linked in the text and (with `references = TRUE`) every deposit
+        cited in the reference list, one of seven labels: `own_this` (made by the
+        authors for this paper), `own_earlier_data` or `own_earlier_code` (the
+        authors' own, from earlier work), `others_data` or `others_code` (made by
+        other people, reused here), `not_data` (a publication such as a
+        preprint, not a deposit), or `preregistration` (an OSF page of the paper's
+        own that is its preregistration or protocol, see below), with
+        `ownership_group` ("own", "others", "not_data"; a preregistration is
+        "not_data") and the reason. It is decided without a language model, from
+        the sentence or reference that cites the link, the paper's authors (names,
+        ORCID iDs, affiliations), and what the deposit's own record and files say
+        (who made it, what it names, when, whether it is a software package; for
+        an OSF project cited only in the reference list, its record alone). On a
+        round of labelled links the rules had not been written from, the three
+        groups were right for 98% of links in the main text (93 of 95) and 90% in
+        reference lists (74 of 82); the labels were made by Claude agents from
+        each link's evidence, and disputed ones checked against the deposits.
+        Telling this paper's own deposit from the authors' earlier one is less
+        certain.
+
+        Only the deposits that are this paper's own are checked. A deposit linked
+        in the text that holds other people's work (`others_data`, `others_code`)
+        or the authors' earlier work (`own_earlier_data`, `own_earlier_code`) is
+        listed in the report, with the reason, but its files are left out of
+        `table` and kept in `table_not_checked`: they count toward nothing here
+        (files that do not belong in a repository, naming, READMEs, studies, the
+        traffic light), and code_check, data_check and reproducibility_check, which
+        read `table`, do not check them either. reproducibility_check still puts the
+        files of theirs that the paper's code names in the folder the code runs in,
+        as a re-analysis needs the data it re-analyses. An OSF link of the paper's
+        own through which no data or code file was reached is a preregistration
+        or protocol (`preregistration`), not a deposit, when it is a registration
+        under a preregistration template, or when the sentence that links it calls
+        it a preregistration, registration or protocol and names no data, code or
+        materials; it is listed in the report and set aside in the same way, and
+        prereg_check reads it. A registration through which data or code were
+        reached stays a deposit, whatever its template, and so does an
+        Open-Ended Registration, which is also used to keep a fixed copy of files,
+        unless the sentence calls it a preregistration. When every linked deposit
+        is set aside, the traffic light is "na". A deposit that is the paper's own
+        is counted as such when its README, title or description names the paper
+        (its title or DOI).
 
         If you want to extend the package to be able to download files from additional data repositories reach out to the Metacheck development team.
 
@@ -189,12 +274,6 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "(Dryad, confirmed live 2026-09-08) has its quota re-spent on every restart "
         "re-listing repositories nothing new needs fetching for, rather than on the actual "
         "(usually much smaller) download workload.",
-        "osf_max_requests": "the largest number of requests to the OSF for listing the components and "
-        "folders of one OSF project (default 50; `Inf` for no limit). The OSF needs one request per "
-        "folder, and a project with many components or folders, or one the OSF answers slowly for, can "
-        "take an hour to list in full. A project that reaches the limit is listed in part: it is named "
-        "in `partial_repos` and in the report. With `cache = TRUE`, the next run goes on where the "
-        "listing stopped (see [osf_info()]).",
         "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`), used only when `llm_use(TRUE)` "
         "for study grouping the deterministic passes cannot place",
         "params": "a named list passed to `llm()`, used only when `llm_use(TRUE)`",
@@ -203,6 +282,24 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "out the host's own reset. Default FALSE (always wait for a confirmed reset) -- see "
         "[download_repo_files()]'s parameter of the same name, which this matches for the "
         "listing-only requests `zip_peek()` makes here.",
+        "references": "if TRUE (default), also look up the data and code deposits cited only in the "
+        "reference list (one lookup each, as for a link in the text; a preprint server's "
+        "record needs none), to tell whose deposit each one is. A deposit that is the authors' "
+        "own for this paper (`own_this`) is then checked like a link in the text: its files "
+        "are added to `table`, so data_check, code_check and reproducibility_check check them "
+        "too, and `summary_table$ref_own` counts them. The files of the other deposits cited "
+        "there are never added. FALSE leaves them out.",
+        "osf_max_requests": "the largest number of requests to the OSF for listing the components and folders of "
+        "one OSF project (default 50; `Inf` for no limit). The OSF needs one request per "
+        "folder, and a project with many components or folders, or one the OSF answers slowly "
+        "for, can take an hour to list in full. A project that reaches the limit is listed in "
+        "part: it is named in `partial_repos` and in the report, and its row in `ownership` "
+        "has `listing_cut` TRUE. With `cache = TRUE`, the next run goes on where the listing "
+        "stopped (see [osf_info()]). A project part of whose listing the OSF refused, also "
+        'when asked again, is named there too (`reason` "refused by the OSF" in '
+        "`partial_repos`, `listing_short` TRUE in `ownership`). A Dryad dataset or LDbase "
+        "project whose host could not list every file is named in `partial_repos` with the "
+        '`reason` "listing incomplete".',
         "max_file_size,max_download_size": "the download limits, in MB, for ResearchBox boxes, which "
         "are listed by downloading them (defaults 100 and 500, as in data_check and code_check). "
         "With a ResearchBox API key only the smallest files up to `max_download_size` are "
@@ -221,6 +318,7 @@ def repo_check(
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
     skip_on_api_limit: bool = False,
+    references: bool = True,
     max_file_size: float = 100,
     max_download_size: float = 500,
 ) -> dict[str, Any]:
@@ -240,6 +338,10 @@ def repo_check(
     slowly for, can take an hour to list in full. A project that reaches the limit is listed in
     part: it is named in ``partial_repos`` and in the report. With *cache*, the next run goes on
     where the listing stopped (see :func:`~metacheck.osf_info`).
+
+    With *references* (the default), the data and code deposits cited only in the reference list
+    are looked up too, to tell whose deposit each one is (``ownership``); one that is the
+    authors' own for this paper is checked like a link in the text (``summary_table$ref_own``).
 
     *max_file_size* and *max_download_size* are the download limits, in MB, for ResearchBox
     boxes, which are listed by downloading them (defaults 100 and 500, as in data_check and
@@ -275,6 +377,7 @@ def repo_check(
             osf_max_requests,
             max_file_size,
             max_download_size,
+            references=references,
         )
     finally:
         _tick(bar, "Repo Check Complete")
@@ -296,8 +399,16 @@ def _repo_check(
     osf_max_requests: float = 50,
     max_file_size: float = 100,
     max_download_size: float = 500,
+    references: bool = True,
+    records_only: bool = False,
 ) -> dict[str, Any]:
-    """The body of :func:`repo_check` (*bar* is the module's progress spinner)."""
+    """The body of :func:`repo_check` (*bar* is the module's progress spinner).
+
+    *records_only* is set only by the lookup of the deposits cited in the reference list
+    (:func:`_own_references`): an OSF project is read as its record alone, not its components,
+    file lists and folders, and no README is read. Whose deposit a reference is did not depend on
+    either (metacheck #634), and they were more than half of that lookup's requests.
+    """
     from metacheck.papers.tables import as_paper_list
     from metacheck.papers.tables import paper_id as paper_ids
 
@@ -323,10 +434,11 @@ def _repo_check(
 
     # get repository links ----
     # an empty paper list has no links (R's link tables for it lack `href`, U79)
+    found: dict[str, pd.DataFrame] = {}
     if local_only is True or paper is None or len(as_paper_list(paper)) == 0:
         repos = rc.Repos(rc.empty_links())
     else:
-        links, fs_links = rc.collect_links(paper)
+        links, fs_links, found = rc.collect_links(paper)
         # Damage from reading the PDF: a link in a security wrapper, two links run together, a
         # home page alone, a link cut inside a name beside its longer form; then a link that a
         # space split, with the rest after it in the text, is replaced by the joined form when
@@ -334,22 +446,119 @@ def _repo_check(
         from metacheck.archives import _tick
         from metacheck.archives.link_versions import _repo_links_joined, _repo_links_tidy
 
-        links = _repo_links_tidy(links, paper)
+        # A repository named in a sentence without a link (the registry finder, metacheck #755)
+        # stands under its home page, which the tidying would take for no repository.
+        is_reg = links["repo_type"].isin(["registry"]).to_numpy(dtype=bool)
+        links = bind_rows(
+            [_repo_links_tidy(links[~is_reg].reset_index(drop=True), paper), links[is_reg]]
+        ).reset_index(drop=True)
         if len(links) > 0:
             _tick(bar, "Checking links that may be split")
             links = _repo_links_joined(links, paper)
         repos = rc.Repos(links)
         rc.flag_figshare_share_links(repos, fs_links)
+    # the links as the paper gives them, for telling whose deposit each is (metacheck #634)
+    # after the lookups below have changed `repos`
+    own_links = (
+        repos.df.loc[:, ["paper_id", "repo_url", "repo_type"]]
+        .drop_duplicates()
+        .reset_index(drop=True)
+    )
 
     # links to file-sharing services (metacheck #660) ----
     # Google Drive, Dropbox, OneDrive and the like are not repositories: every such link gets a
     # warning and makes the light yellow. Their files are not read (see file_share_links()).
     file_share = _file_share_table(paper, local_only, pids)
 
+    # deposits cited in the reference list (metacheck #634, #644) ----
+    # A deposit the paper cites only in its reference list ("Data are available from Dryad
+    # [75]", with the address in reference 75) and that is the authors' own for this paper
+    # (`ownership` "own_this") is checked like a link in the text: its files are listed, and
+    # code_check, data_check and reproducibility_check, which read `table`, check them. Deposits
+    # of others, the authors' earlier deposits and publications are listed in Whose Deposits only.
+    ref_rows: pd.DataFrame | None = None
+    ref_checked = _str_frame(paper_id=[], repo_url=[])
+    if references is True and local_only is not True and paper is not None:
+        try:
+            ref_rows = _own_references(paper, own_links, cache, skip_on_api_limit, bar)
+        except Exception:
+            ref_rows = None
+        if isinstance(ref_rows, pd.DataFrame) and len(ref_rows):
+            from metacheck.archives.ownership import _own_key
+
+            mine = ref_rows[
+                (ref_rows["ownership"] == "own_this").fillna(False).to_numpy(dtype=bool)
+            ]
+            have = set(
+                zip(
+                    rc.vals(repos.df["paper_id"]),
+                    _own_key(rc.vals(repos.df["repo_url"])),
+                    strict=True,
+                )
+            )
+            add: dict[tuple[Any, Any], tuple[Any, Any, Any]] = {}
+            for p, u, t, k in zip(
+                rc.vals(mine["paper_id"]),
+                rc.vals(mine["repo_url"]),
+                rc.vals(mine["repo_type"]),
+                _own_key(rc.vals(mine["repo_url"])),
+                strict=True,
+            ):
+                if (p, k) not in have:
+                    add.setdefault((p, k), (p, u, t))
+            if add:
+                rows = list(add.values())
+                repos.add(
+                    rc.r_frame(
+                        [
+                            ("paper_id", [r[0] for r in rows], "string"),
+                            ("repo_url", [r[1] for r in rows], "string"),
+                            ("repo_type", [r[2] for r in rows], "string"),
+                            ("repo_error", rc.NA_SCALAR, "string"),
+                        ]
+                    )
+                )
+                ref_checked = _str_frame(
+                    paper_id=[r[0] for r in rows], repo_url=[r[1] for r in rows]
+                )
+
+    # the publisher's supplementary files ----
+    # A publisher's XML lists the files the publisher hosts with the article (the paper's
+    # `supplement` table; metacheck.archives.supplements). They go through the listing as one
+    # more place with files (repo_type "supplement", its address the article's DOI link), so
+    # that they are classified like other files, and are taken out again before anything is
+    # counted or judged: a publisher's page is not a repository. Added after the ownership
+    # step, which is about deposits. A paper read from a PDF has no such table.
+    supp_files_tbl = _supplement_table(paper, local_only, cache)
+    if supp_files_tbl is not None:
+        have_s = set(zip(rc.vals(repos.df["paper_id"]), rc.vals(repos.df["repo_url"]), strict=True))
+        add_s = [
+            (p, u)
+            for p, u in dict.fromkeys(
+                zip(
+                    rc.vals(supp_files_tbl["paper_id"]),
+                    rc.vals(supp_files_tbl["repo_url"]),
+                    strict=True,
+                )
+            )
+            if (p, u) not in have_s
+        ]
+        if add_s:
+            repos.add(
+                rc.repo_rows(
+                    [p for p, _ in add_s], [u for _, u in add_s], "supplement", rc.NA_SCALAR
+                )
+            )
+
     # OSF projects whose listing stopped at `osf_max_requests`, and those part of whose listing
     # the OSF refused, also when asked again (`listing_short`, metacheck #681)
     osf_cut_urls: list[str] = []
     osf_short_urls: list[str] = []
+    # the OSF's answer for the links and each registration's source project
+    osf_out: dict[str, Any] = {}
+    # the info tables of the deposits listed, not checked (sequence archives, CRAN, ICPSR)
+    info_out: dict[str, Any] = {}
+    osf_urls = repos.urls("osf")
 
     # get files ----
     if len(repos.df) > 0:
@@ -364,9 +573,22 @@ def _repo_check(
             osf_short_urls,
             max_file_size,
             max_download_size,
+            osf_out=osf_out,
+            info_out=info_out,
+            records_only=records_only,
         )
     else:  # local_only, or no repository links: every platform's listing is empty
         file_named, meta_named = [("osf", rc.placeholder())], [("osf", rc.meta_frame())]
+    reg_parent: dict[Any, str] = osf_out.get("reg_parent") or {}
+
+    # Each OSF project's own title, description, category, dates and contributors, from the
+    # listing osf_info() already made (no extra request; metacheck #634): for every OSF link the
+    # paper gives, registrations included, for telling whose deposit each link is.
+    osf_repo_urls = repos.urls("osf")
+    osf_desc_all = _osf_desc_all(osf_urls, osf_repo_urls, osf_out.get("info"))
+    meta_named = [
+        (k, _osf_meta(m, osf_desc_all, osf_repo_urls) if k == "osf" else m) for k, m in meta_named
+    ]
 
     local_files_df = rc.placeholder()
     if local_path is not None:
@@ -380,50 +602,26 @@ def _repo_check(
     # A paper, book or thesis in a repository that also holds them (DSpace, EPrints, Zenodo and
     # the other Invenio installations) is not a deposit, and is ignored with its files
     # (metacheck #636, #637). Before the check below, so a paper whose only links are
-    # publications has no repositories.
-    file_parts, meta_parts = rc.drop_publications(repos, file_named, meta_named)
+    # publications has no repositories. Their records and files are kept for the ownership step
+    # only, so `ownership` still says what each one is.
+    pub: dict[str, Any] = {}
+    file_parts, meta_parts = rc.drop_publications(
+        repos, file_named, meta_named, pub, cache, skip_on_api_limit
+    )
+    pub_urls: list[Any] = pub.get("urls") or []
+    pub_meta, pub_files = pub.get("meta"), pub.get("files")
+
+    def own_ownership(meta: Any, files: Any) -> pd.DataFrame:
+        return _own_ownership(paper, own_links, meta, files, osf_desc_all, pub_urls, ref_rows)
 
     # no repos found ----
     if len(repos.df) == 0:
-        ids = pids()
-        n = len(ids)
-        n_fs = len(file_share)
-        summary_table = pd.DataFrame(
-            {
-                "paper_id": pd.Series(ids, dtype="string"),
-                "repo_n": pd.Series([0.0] * n, dtype="float64"),
-                **{
-                    c: pd.Series([pd.NA] * n, dtype="boolean")
-                    for c in ("files_n", "files_data", "files_code", "files_readme", "files_zip")
-                },
-            }
-        )
-        summary_table["file_share_n"] = pd.Series(_file_share_n_of(file_share, ids), dtype="Int64")
-        info: dict[str, Any] = {
-            # a link to a file-sharing service is something to fix (metacheck #660)
-            "traffic_light": "yellow" if n_fs > 0 else "na",
-            "summary_text": (
-                "".join(f"\n-  {x}" for x in (_NO_REPOS, _file_share_text(file_share)[1]))
-                if n_fs > 0
-                else _NO_REPOS
-            ),
-            "summary_table": summary_table,
-        }
-        if n_fs > 0:
-            info["report"] = [_NO_REPOS, *_file_share_text(file_share)[0]]
-        return info
-
-    # set aside: listed, not checked (metacheck #660) ----
-    # GEO, the INSDC archives (SRA, ENA, DDBJ) and ArrayExpress keep raw data such as sequencing
-    # reads, often hundreds of GB, in their own formats and without READMEs; R packages on CRAN
-    # are checked by CRAN, and a package is not the paper's analysis; the files of ICPSR and
-    # openICPSR cannot be read (their site answers automatic requests with a browser check).
-    # metacheck lists the authors' own of these, which needs the ownership engine pytacheck
-    # does not have (D141): here none is listed and every link of these types is set aside.
-    n_aside = int(repos.df["repo_type"].isin(rc.SET_ASIDE_TYPES).sum())
+        return _no_repo_info(pids(), file_share, ownership=own_ownership(pub_meta, pub_files))
 
     # file numbers and types ----
-    all_files = bind_rows([*file_parts, local_files_df]).reset_index(drop=True)
+    all_files = bind_rows(
+        [*file_parts, _supplement_listing(supp_files_tbl), local_files_df]
+    ).reset_index(drop=True)
     repo_metadata = bind_rows(meta_parts).reset_index(drop=True)
 
     all_files, is_readme = _prepare_files(all_files, repos)
@@ -434,24 +632,212 @@ def _repo_check(
     # files that do not belong in a repository ----
     all_files, useless_files = _split_useless(all_files)
 
-    # preliminary classification + study grouping ----
-    all_files, roster_check, group_no_evidence = _classify(all_files, model, params, paper)
+    # preliminary classification ----
+    all_files = _classify_files(all_files)
+
+    # whose deposit is it (metacheck #634) ----
+    # with the records and files of the publications set aside above, so their rows say what
+    # they are
+    own_files = all_files
+    if isinstance(pub_files, pd.DataFrame) and len(pub_files):
+        pub_cols = [
+            c
+            for c in ("repo_url", "file_name", "file_path", "file_url", "file_type")
+            if c in pub_files.columns
+        ]
+        own_files = bind_rows([all_files, pub_files.loc[:, pub_cols]]).reset_index(drop=True)
+    ownership = own_ownership(
+        bind_rows([repo_metadata, *([pub_meta] if pub_meta is not None else [])]).reset_index(
+            drop=True
+        ),
+        own_files,
+    )
+    # OSF projects listed only in part (`osf_max_requests`, `listing_cut`; or part of the
+    # listing refused by the OSF, `listing_short`): what their row says about files describes
+    # only the folders that were listed.
+    if len(ownership):
+        ownership["listing_cut"] = (
+            ownership["repo_url"].isin(osf_cut_urls).fillna(False).astype("boolean")
+        )
+        ownership["listing_short"] = (
+            ownership["repo_url"].isin(osf_short_urls).fillna(False).astype("boolean")
+        )
+    # a preregistration or protocol is not the paper's deposit (metacheck #747): it is set aside
+    # below like a deposit that is not this paper's, unless data or code were reached through it
+    from metacheck.archives.ownership import _own_not_this, _own_preregistrations
+
+    ownership = _own_preregistrations(ownership, all_files, reg_parent)
+    # the links that were checked: those in the text, and the authors' own deposits cited in the
+    # reference list (see above)
+    ref_key = set(
+        zip(rc.vals(ref_checked["paper_id"]), rc.vals(ref_checked["repo_url"]), strict=True)
+    )
+    own_cols = ["paper_id", "repo_url", "ownership", "ownership_group", "ownership_reason"]
+    if len(ownership):
+        is_text = [
+            s == "text" or (s == "reference" and (p, u) in ref_key)
+            for s, p, u in zip(
+                rc.vals(ownership["source"]),
+                rc.vals(ownership["paper_id"]),
+                rc.vals(ownership["repo_url"]),
+                strict=True,
+            )
+        ]
+        own_text = ownership.loc[is_text, own_cols]
+        own_text = own_text[~own_text.duplicated(subset=["paper_id", "repo_url"])].reset_index(
+            drop=True
+        )
+    else:
+        own_text = _str_frame(**{c: [] for c in own_cols})
+
+    # deposits that are not this paper's (metacheck #648) ----
+    # A deposit linked in the text that holds other people's work, or the authors' earlier work,
+    # is listed (Whose Deposits) but not checked: its files leave `table`, which code_check,
+    # data_check and, through code_check, reproducibility_check read, and they count toward
+    # nothing here (files that do not belong, naming, READMEs, studies, the light). Its files
+    # are kept in `table_not_checked`. A repository two papers link leaves the file list here
+    # only when no paper counts it as its own; each paper's own rows are settled once paper_id
+    # is attached below.
+    not_this = _own_not_this(ownership, reg_parent)
+    not_this_key = set(
+        zip(rc.vals(not_this["paper_id"]), rc.vals(not_this["repo_url"]), strict=True)
+    )
+    linked_pids = rc.vals(repos.df["paper_id"])
+    linked_urls = rc.vals(repos.df["repo_url"])
+    set_aside_urls = {
+        u
+        for u in rc.unique(rc.vals(not_this["repo_url"]))
+        if all(
+            (p, u) in not_this_key
+            for p, lu in zip(linked_pids, linked_urls, strict=True)
+            if lu == u
+        )
+    }
+    aside_files = rc.r_in(rc.vals(all_files["repo_url"]), set_aside_urls)
+    files_not_checked = rc.take(all_files, aside_files).reset_index(drop=True)
+    all_files = rc.take(all_files, [not a for a in aside_files]).reset_index(drop=True)
+    if len(useless_files):
+        useless_files = rc.take(
+            useless_files,
+            [not a for a in rc.r_in(rc.vals(useless_files["repo_url"]), set_aside_urls)],
+        ).reset_index(drop=True)
+
+    # preliminary study grouping ----
+    all_files, roster_check, group_no_evidence = _group_studies(all_files, model, params, paper)
 
     # attach paper_id (a repository shared by several papers repeats its files)
     from metacheck.utils import left_join
 
     repo_keys = repos.df.loc[:, ["paper_id", "repo_url"]]
     all_files = left_join(all_files, repo_keys, by="repo_url")
+    # the same for the files left out as useless, as their documentation says
+    if len(useless_files) and "paper_id" not in useless_files.columns:
+        useless_files = left_join(useless_files, repo_keys.drop_duplicates(), by="repo_url")
+        useless_files = useless_files.loc[
+            :, ["paper_id", *[c for c in useless_files.columns if c != "paper_id"]]
+        ].reset_index(drop=True)
     if len(repo_metadata) > 0:
         repo_metadata = left_join(repo_metadata, repo_keys, by="repo_url")
+        # whose deposit each link is (see "whose deposit is it" above)
+        repo_metadata = left_join(repo_metadata, own_text, by=["paper_id", "repo_url"])
     else:
         repo_metadata = repo_metadata.copy()
         repo_metadata["paper_id"] = pd.Series([], dtype="string")
 
-    # (after the metadata above has its paper_id, as in R)
+    # the deposits that are not this paper's, per paper (see "deposits that are not this
+    # paper's" above): a repository another paper of a paper list counts as its own stayed in
+    # the file list until here
+    aside = [
+        (p, u) in not_this_key
+        for p, u in zip(rc.vals(all_files["paper_id"]), rc.vals(all_files["repo_url"]), strict=True)
+    ]
+    if any(aside):
+        files_not_checked = bind_rows([files_not_checked, rc.take(all_files, aside)]).reset_index(
+            drop=True
+        )
+        all_files = rc.take(all_files, [not a for a in aside]).reset_index(drop=True)
+    repos.keep(
+        [
+            (p, u) not in not_this_key
+            for p, u in zip(
+                rc.vals(repos.df["paper_id"]), rc.vals(repos.df["repo_url"]), strict=True
+            )
+        ]
+    )
+
+    # the publisher's supplementary files: listed apart ----
+    # Classified above like other files; from here on they are not among the repositories or
+    # their files, so nothing below counts or judges them. A supplementary file that is also in
+    # a repository of the paper is a copy: it is listed, and not checked a second time. The
+    # others that can be downloaded are added to `table` at the end, for data_check and
+    # code_check.
+    is_supp_repo = repos.df["repo_type"].isin(["supplement"]).to_numpy(dtype=bool)
+    supp_key = {
+        (p, u)
+        for p, u, s in zip(
+            rc.vals(repos.df["paper_id"]), rc.vals(repos.df["repo_url"]), is_supp_repo, strict=True
+        )
+        if s
+    }
+    is_supp_file = [
+        (p, u) in supp_key
+        for p, u in zip(rc.vals(all_files["paper_id"]), rc.vals(all_files["repo_url"]), strict=True)
+    ]
+    supp_listed = rc.take(all_files, is_supp_file).reset_index(drop=True)
+    all_files = rc.take(all_files, [not s for s in is_supp_file]).reset_index(drop=True)
+    repos.keep(list(~is_supp_repo))
+    supp = _supplement_split(supp_listed, all_files, supp_files_tbl)
+    # supplementary files and nothing else (no repository, no archive, CRAN or ICPSR deposit --
+    # these are still in `repos` here --, no local folder, no deposit set aside): as for a paper
+    # without links to repositories
+    if (
+        is_supp_repo.any()
+        and len(repos.df) == 0
+        and len(all_files) == 0
+        and len(files_not_checked) == 0
+    ):
+        return _no_repo_info(pids(), file_share, supp, ownership=own_ownership(pub_meta, pub_files))
+
+    # listed, not checked: sequence and expression archives, CRAN, ICPSR, re3data ----
+    # (metacheck #660, #478, #755) GEO, the INSDC archives (SRA, ENA, DDBJ) and ArrayExpress keep
+    # raw data such as sequencing reads, often hundreds of GB, in their own formats and without
+    # READMEs; R packages on CRAN are checked by CRAN, and a package is not the paper's
+    # analysis; the files of ICPSR and openICPSR cannot be read (their site answers automatic
+    # requests with a browser check); the other repositories registered at re3data.org are not
+    # read. The authors' own are listed with what their records say; others' are in Whose
+    # Deposits. None is downloaded, and none changes the light.
+    own_dep = _own_deposits(ownership, info_out, found.get("registry"))
     repos.keep(list(~repos.df["repo_type"].isin(rc.SET_ASIDE_TYPES).to_numpy(dtype=bool)))
 
     repo_sum = _summarise_repos(repos.df, all_files)
+
+    # the deposits checked although the paper cites them only in its reference list (see
+    # "deposits cited in the reference list")
+    in_repos = set(zip(rc.vals(repo_sum["paper_id"]), rc.vals(repo_sum["repo_url"]), strict=True))
+    ref_checked = rc.take(
+        ref_checked,
+        [
+            (p, u) in in_repos
+            for p, u in zip(
+                rc.vals(ref_checked["paper_id"]), rc.vals(ref_checked["repo_url"]), strict=True
+            )
+        ],
+    ).reset_index(drop=True)
+    ref_text_line = None
+    if len(ref_checked):
+        n_rc = len(ref_checked)
+        them = plural(n_rc, "it", "them")
+        ref_text_line = (
+            f"The paper cites {', '.join(_na_str(u) for u in rc.vals(ref_checked['repo_url']))} "
+            f"only in its reference list; we checked {them} as the authors' deposit for this "
+            f"paper. Linking {them} in the data availability statement as well makes {them} "
+            "easier to find."
+        )
+
+    # deposits we did not check ----
+    # one line per deposit with whose it is, and what an author can do when it is this paper's
+    # after all; preregistrations and protocols are named apart (metacheck #747)
+    nc = _not_checked_text(own_text, not_this_key)
 
     view_only = bind_rows([repos.osf_view_only, repos.rb_view_only]).reset_index(drop=True)
     report, summary, flags = _report(
@@ -466,9 +852,16 @@ def _repo_check(
         repos.rb_not_public,
         osf_cut_urls,
         file_share,
-        n_aside,
         osf_short_urls,
         repos.symlinks,
+        supp["text"],
+        repos.host_short_urls,
+        own={
+            "ref_checked": ref_text_line,
+            "deposits": own_dep,
+            "not_checked": nc,
+            "whose": _whose_deposits(ownership),
+        },
     )
 
     # traffic_light ----
@@ -486,9 +879,10 @@ def _repo_check(
         and flags["n_view_only"] == 0
     )
     # Every linked deposit holds other people's or the authors' earlier work, or is one that is
-    # listed and not checked (a sequence archive, a CRAN package, ICPSR): there is nothing of this
-    # paper's to judge, as when no repository is linked.
-    if len(repo_sum) == 0 and n_aside > 0:
+    # listed and not checked (a sequence archive, a CRAN package, ICPSR, a re3data repository):
+    # there is nothing of this paper's to judge, as when no repository is linked. The same when
+    # the only links are preregistrations or protocols (metacheck #747).
+    if len(repo_sum) == 0 and (nc["n_not_checked"] or nc["n_prereg"] or own_dep["n_own"]):
         tl = "na"
     else:
         tl = "red" if flags["n_useless_problem"] > 0 else "green" if green else "yellow"
@@ -496,8 +890,46 @@ def _repo_check(
     if len(file_share) > 0 and tl in ("green", "na"):
         tl = "yellow"
 
+    def own_counts(ids: Sequence[Any]) -> dict[str, list[int]]:
+        def n_of(src: str, grp: str) -> list[int]:
+            rows = (
+                list(
+                    zip(
+                        rc.vals(ownership["paper_id"]),
+                        rc.vals(ownership["source"]),
+                        rc.vals(ownership["ownership_group"]),
+                        strict=True,
+                    )
+                )
+                if len(ownership)
+                else []
+            )
+            return [sum(p == i and s == src and g == grp for p, s, g in rows) for i in ids]
+
+        def per(df: pd.DataFrame) -> list[int]:
+            got = rc.vals(df["paper_id"])
+            return [sum(p == i for p in got) for i in ids]
+
+        return {
+            "repo_own": n_of("text", "own"),
+            "repo_others": n_of("text", "others"),
+            "ref_others": n_of("reference", "others"),
+            "icpsr_own_n": per(own_dep["icpsr_own"]),
+            "cran_own_n": per(own_dep["cran_own"]),
+            "archive_own_n": per(own_dep["arch_own"]),
+            "ref_own": per(ref_checked),
+        }
+
     summary_table = _summary_table(
-        repo_sum, all_files, flags, roster_check, view_only, file_share, pids()
+        repo_sum,
+        all_files,
+        flags,
+        roster_check,
+        view_only,
+        file_share,
+        pids(),
+        supp["n_of"],
+        own_counts,
     )
     summary_text = "".join(f"\n-  {s}" for s in summary)
 
@@ -510,9 +942,20 @@ def _repo_check(
     gated_repos = repo_sum.loc[error_rows, gated_cols].reset_index(drop=True)
 
     return {
-        "table": all_files,
+        # with the publisher's supplementary files that can be downloaded and are not copies of a
+        # repository's files, for data_check and code_check
+        "table": bind_rows([all_files, supp["to_check"]]).reset_index(drop=True)
+        if len(supp["to_check"])
+        else all_files,
+        # every supplementary file the publisher's XML lists: the columns of `table`, with
+        # `copy_of` (the repository that holds the same file) and `page_url` (the page a reader
+        # can get it from)
+        "supplement_files": supp["files"],
         "summary_table": summary_table,
         "gated_repos": gated_repos,
+        # the authors' own deposits in sequence and expression archives (GEO, SRA/ENA/DDBJ,
+        # ArrayExpress): paper_id, accession, archive, repo_url. Listed, not in `table`.
+        "archive_deposits": own_dep["arch_out"],
         # OSF projects listed only in part, because their listing stopped at `osf_max_requests`
         # or the OSF refused part of it: paper_id, repo_url, files_listed and reason ("request
         # limit", "refused by the OSF"). data_check and code_check warn that their files may be
@@ -520,6 +963,15 @@ def _repo_check(
         "partial_repos": flags["partial_repos"],
         "naming_issues": flags["naming_issues_by_paper"],
         "repo_metadata": repo_metadata,
+        # Whose deposit each link is (metacheck #634): one row per repository linked in the text
+        # (source "text") and per deposit cited only in the reference list (source "reference"),
+        # with `ownership`, `ownership_group` and `ownership_reason`, and what the deposit's
+        # record and files showed.
+        "ownership": ownership,
+        # The files of the deposits linked in the text that hold other people's or the authors'
+        # earlier work (metacheck #648), left out of `table` and so not checked by any module;
+        # the same columns as `table`.
+        "table_not_checked": files_not_checked,
         "roster_check": roster_check,
         "group_no_evidence": group_no_evidence,
         # Files that do not belong in a repository, left out of `table`: repo_url,
@@ -540,8 +992,878 @@ def _repo_check(
 
 
 # ---------------------------------------------------------------------------
+# whose deposit is each link (metacheck #634; archives/ownership.py)
+# ---------------------------------------------------------------------------
+
+
+def _str_frame(**cols: Sequence[Any]) -> pd.DataFrame:
+    """A table of text columns (R ``data.frame()`` of character vectors)."""
+    return pd.DataFrame({k: pd.Series(list(v), dtype="string") for k, v in cols.items()})
+
+
+def _osf_desc_all(
+    osf_urls: Sequence[str], osf_repo_urls: Sequence[str], info: Any
+) -> pd.DataFrame | None:
+    """Each OSF link's own title, description, category, dates and contributors.
+
+    From the listing ``osf_info()`` already made (no extra request; metacheck #634), for every
+    OSF link the paper gives, registrations included: *osf_urls* are the links before the
+    registrations were replaced by their projects, *osf_repo_urls* those after. ``None`` when
+    the OSF gave nothing.
+    """
+    from metacheck.archives.osf import osf_check_id
+    from metacheck.utils import _col_chr, _meta_text
+
+    if not (
+        len(osf_urls) and isinstance(info, pd.DataFrame) and len(info) and "osf_id" in info.columns
+    ):
+        return None
+    otype = _col_chr(info, "osf_type")
+    own = rc.take(info, [t in ("nodes", "registrations", "preprints") for t in otype])
+    own = own[~own["osf_id"].duplicated()].reset_index(drop=True)
+    desc_urls = rc.unique([*osf_urls, *osf_repo_urls])
+
+    def bare(u: str) -> str | None:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                got = osf_check_id([u])
+        except Exception:
+            return None
+        i = got[0] if isinstance(got, list | tuple) else got
+        return None if rc._na(i) else re.sub(r"[?/].*$", "", str(i), flags=re.S).lower()
+
+    at: dict[str, int] = {}
+    for j, i in enumerate(_col_chr(own, "osf_id")):
+        if i is not None:
+            at.setdefault(i.lower(), j)
+    k = [None if (b := bare(u)) is None else at.get(b) for u in desc_urls]
+
+    def col(name: str) -> list[str | None]:
+        values = _col_chr(own, name)
+        return [None if j is None else values[j] for j in k]
+
+    def cut(values: list[str | None]) -> list[str | None]:
+        return [None if v is None else v[:10] for v in values]
+
+    registered, created = col("date_registered"), col("date_created")
+    return _str_frame(
+        repo_url=desc_urls,
+        title=col("name"),
+        description=[None if v is None else _meta_text(v) for v in col("description")],
+        category=col("category"),
+        osf_type=col("osf_type"),
+        # a registration's template, for telling a preregistration from a deposit (#747)
+        template=col("template"),
+        creators=col("contributors"),
+        creator_orcids=col("contributor_orcids"),
+        published=cut(
+            [a if a is not None else b for a, b in zip(registered, created, strict=True)]
+        ),
+        updated=cut(col("date_modified")),
+        # the contributors' own family names, and how many there are: the OSF names only the
+        # first 10 (#682). For the ownership step only, not for repo_metadata.
+        creator_families=col("contributor_families"),
+        n_creators=col("n_contributors"),
+    )
+
+
+def _osf_meta(
+    osf_meta: pd.DataFrame, osf_desc_all: pd.DataFrame | None, osf_repo_urls: Sequence[str]
+) -> pd.DataFrame:
+    """The OSF rows of ``repo_metadata``: the licence rows with each project's description."""
+    from metacheck.utils import left_join
+
+    if not len(osf_repo_urls) or osf_desc_all is None:
+        return osf_meta
+    at: dict[Any, int] = {}
+    for j, u in enumerate(rc.vals(osf_desc_all["repo_url"])):
+        at.setdefault(u, j)
+    keep = [
+        c for c in osf_desc_all.columns if c not in ("creator_families", "n_creators", "template")
+    ]
+    rows = [at.get(u) for u in osf_repo_urls]
+    desc = pd.DataFrame(
+        {
+            c: pd.Series(
+                [None if j is None else rc.vals(osf_desc_all[c])[j] for j in rows], dtype="string"
+            )
+            for c in keep
+        }
+    )
+    desc["repo_url"] = pd.Series(list(osf_repo_urls), dtype="string")
+    if len(osf_meta) > 0:
+        return left_join(osf_meta, desc, by="repo_url")
+    return pd.concat([_str_frame(doi=[None] * len(desc), license=[None] * len(desc)), desc], axis=1)
+
+
+def _own_ownership(
+    paper: Any,
+    own_links: pd.DataFrame,
+    meta: Any,
+    files: Any,
+    osf_desc: Any,
+    publications: Sequence[Any],
+    ref_rows: pd.DataFrame | None,
+) -> pd.DataFrame:
+    """R's ``own_ownership()``: whose deposit each link in the text is, with the reference rows.
+
+    The links in the text (*own_links*), with what this check learnt about each (*meta*, the
+    deposits' records; *files*, their files; *osf_desc*, the OSF descriptions), and the citing
+    sentences; a link ignored as a publication (*publications*) is not a deposit. The deposits
+    cited in the reference list (*ref_rows*) follow.
+    """
+    from metacheck._r import bind_rows
+    from metacheck.archives.ownership import (
+        _own_classify,
+        _own_facts,
+        _own_mark_publications,
+        _own_text_context,
+        _paper_of,
+    )
+    from metacheck.utils import left_join
+
+    x = _own_facts(paper, own_links, meta, files, osf_desc)
+    x["source"] = pd.Series(["text"] * len(x), dtype="string")
+    if len(x):
+        pids = rc.vals(own_links["paper_id"])
+        urls = rc.vals(own_links["repo_url"])
+        parts = []
+        for pid in rc.unique(pids):
+            ctx = _own_text_context(
+                _paper_of(paper, pid),
+                rc.unique(u for p, u in zip(pids, urls, strict=True) if p == pid),
+            )
+            ctx.insert(0, "paper_id", pd.Series([pid] * len(ctx), dtype="string"))
+            parts.append(ctx)
+        ctx = bind_rows(parts).reset_index(drop=True)
+        ctx = ctx[~ctx.duplicated(subset=["paper_id", "repo_url"])].reset_index(drop=True)
+        x = left_join(x, ctx, by=["paper_id", "repo_url"])
+    out: pd.DataFrame = _own_mark_publications(_own_classify(paper, x), list(publications))
+    if isinstance(ref_rows, pd.DataFrame) and len(ref_rows):
+        out = bind_rows([out, ref_rows]).reset_index(drop=True) if len(out) else ref_rows
+    first = [
+        "paper_id",
+        "source",
+        "repo_url",
+        "repo_type",
+        "ownership",
+        "ownership_group",
+        "ownership_reason",
+    ]
+    cols = [c for c in first if c in out.columns] + [
+        c for c in out.columns if c not in first and c != "readme"
+    ]
+    return out.loc[:, cols].reset_index(drop=True)
+
+
+_OWN_INNER_DROP = (
+    "paper_id",
+    "repo_url",
+    "repo_type",
+    "source",
+    "context",
+    "sections",
+    "cites_others",
+    "cites_own",
+    "ownership",
+    "ownership_group",
+    "ownership_reason",
+)
+
+
+def _own_references(
+    paper: Any, own_links: pd.DataFrame, cache: bool, skip_on_api_limit: bool, bar: Any
+) -> pd.DataFrame | None:
+    """R's ``own_references()``: the deposits cited only in the reference list (#634, #644).
+
+    Each is looked up with this same check, its records only (no OSF file listings or READMEs,
+    no zip peeks), and classified like a link in the text, with the reference's text in place of
+    the citing sentence.
+    """
+    from metacheck._r import bind_rows
+    from metacheck.archives import _tick
+    from metacheck.archives.ownership import (
+        _own_classify,
+        _own_key,
+        _own_mark_publications,
+        _own_preprint_link,
+        _own_pub_reason,
+        _own_reference_links,
+        _own_reference_paper,
+        _paper_of,
+    )
+    from metacheck.papers.tables import paper_id as paper_ids
+
+    parts = []
+    link_pids, link_urls = rc.vals(own_links["paper_id"]), rc.vals(own_links["repo_url"])
+    for pid in rc.unique(paper_ids(paper)):
+        p = _paper_of(paper, pid)
+        try:
+            refl = _own_reference_links(
+                p, exclude=[u for q, u in zip(link_pids, link_urls, strict=True) if q == pid]
+            )
+        except Exception:
+            refl = None
+        if refl is None or not len(refl):
+            continue
+        ref_urls = rc.vals(refl["repo_url"])
+        pre = _own_preprint_link(ref_urls, rc.vals(refl["ref_text"]))
+        inner: dict[str, Any] | None = None
+        x = _str_frame(
+            paper_id=[pid] * len(refl), repo_url=ref_urls, repo_type=rc.vals(refl["repo_type"])
+        )
+        if not all(pre):
+            todo = [u for u, q in zip(ref_urls, pre, strict=True) if not q]
+            n = len(todo)
+            _tick(bar, f"Looking up {n} deposit{plural(n)} cited in the reference list")
+            try:
+                inner = _repo_check(
+                    _own_reference_paper(pid, todo),
+                    None,
+                    False,
+                    False,
+                    False,
+                    cache,
+                    None,
+                    {},
+                    bar,
+                    skip_on_api_limit,
+                    references=False,
+                    records_only=True,
+                )
+            except Exception:
+                inner = None
+            facts = (inner or {}).get("ownership")
+            if isinstance(facts, pd.DataFrame) and len(facts):
+                at: dict[Any, int] = {}
+                for j, key in enumerate(_own_key(rc.vals(facts["repo_url"]))):
+                    if key is not None:
+                        at.setdefault(key, j)
+                k = [
+                    None if (q or key is None) else at.get(key)
+                    for key, q in zip(_own_key(ref_urls), pre, strict=True)
+                ]
+                for cc in facts.columns:
+                    if cc in _OWN_INNER_DROP:
+                        continue
+                    values = facts[cc].tolist()
+                    x[cc] = pd.Series(
+                        [None if j is None or rc._na(values[j]) else values[j] for j in k],
+                        dtype=facts[cc].dtype,
+                    )
+                # an OSF project read as its record alone: its files are unknown, not absent
+                is_osf = [t == "osf" for t in rc.vals(x["repo_type"])]
+                for cc in (
+                    "n_files",
+                    "listed",
+                    "has_data",
+                    "has_code",
+                    "pkg_layout",
+                    "file_paper_words",
+                ):
+                    if cc in x.columns and any(is_osf):
+                        x[cc] = x[cc].mask(pd.Series(is_osf, index=x.index))
+                im = (inner or {}).get("repo_metadata")
+                if isinstance(im, pd.DataFrame) and len(im) and "readme" in im.columns:
+                    at_m: dict[Any, int] = {}
+                    for j, key in enumerate(_own_key(rc.vals(im["repo_url"]))):
+                        if key is not None:
+                            at_m.setdefault(key, j)
+                    readme = rc.vals(im["readme"])
+                    x["readme"] = pd.Series(
+                        [
+                            None if key is None or at_m.get(key) is None else readme[at_m[key]]
+                            for key in _own_key(ref_urls)
+                        ],
+                        dtype="string",
+                    )
+        x["source"] = pd.Series(["reference"] * len(x), dtype="string")
+        for cc in (
+            "bib_id",
+            "ref_text",
+            "ref_authors",
+            "ref_year",
+            "ref_title",
+            "citing",
+            "citing_sections",
+        ):
+            if cc in refl.columns:
+                x[cc] = refl[cc].reset_index(drop=True)
+        # a deposit the inner check ignored as a publication is not a deposit
+        own_inner = (inner or {}).get("ownership")
+        inner_pub = (
+            [
+                u
+                for u, r in zip(
+                    rc.vals(own_inner["repo_url"]),
+                    rc.vals(own_inner["ownership_reason"]),
+                    strict=True,
+                )
+                if r == _own_pub_reason
+            ]
+            if isinstance(own_inner, pd.DataFrame) and len(own_inner)
+            else []
+        )
+        parts.append(_own_mark_publications(_own_classify(paper, x), inner_pub))
+    return bind_rows(parts).reset_index(drop=True) if parts else None
+
+
+_ARCH_TYPES = ("geo", "ena", "arrayexpress")
+
+
+def _own_rows(
+    ownership: pd.DataFrame | None, types: Sequence[str], cols: Sequence[str]
+) -> pd.DataFrame:
+    """``unique(ownership[repo_type %in% types & ownership %in% "own_this", cols])``."""
+    if (
+        not isinstance(ownership, pd.DataFrame)
+        or not len(ownership)
+        or "repo_type" not in ownership.columns
+    ):
+        return _str_frame(**{c: [] for c in cols})
+    hit = ownership["repo_type"].isin(list(types)).fillna(False) & (
+        ownership["ownership"] == "own_this"
+    ).fillna(False)
+    return (
+        ownership.loc[hit.to_numpy(dtype=bool), list(cols)].drop_duplicates().reset_index(drop=True)
+    )
+
+
+def _a_tag(urls: Sequence[Any], texts: Sequence[Any]) -> list[str]:
+    """R ``sprintf("<a href='%s' target='_blank'>%s</a>", url, text)``."""
+    return [
+        f"<a href='{_na_str(u)}' target='_blank'>{_na_str(t)}</a>"
+        for u, t in zip(urls, texts, strict=True)
+    ]
+
+
+def _own_deposits(
+    ownership: pd.DataFrame | None,
+    info: Mapping[str, Any],
+    registry_found: Any,
+) -> dict[str, Any]:
+    """The authors' own deposits that are listed, not checked (metacheck #660, #478, #755).
+
+    Sequence and expression archives (GEO, SRA/ENA/DDBJ, ArrayExpress), R packages on CRAN,
+    replication packages at ICPSR and other repositories registered at re3data.org: the paper's
+    own (``own_this``) are listed with what their records say, each in a report section and a
+    summary line. *info* holds the platforms' info tables (``seq_url``, ``cran_url``,
+    ``icpsr_url``); *registry_found* is the registry finder's table.
+    """
+    from metacheck.archives.cran import _cran_pkg_of
+    from metacheck.archives.icpsr import _icpsr_doi_of
+    from metacheck.archives.seq import _seq_acc_of, seq_archive_size
+    from metacheck.report.blocks import scroll_table
+
+    out: dict[str, Any] = {"report": [], "summary": []}
+    arch_own = _own_rows(ownership, _ARCH_TYPES, ("paper_id", "repo_url", "repo_type"))
+    cran_own = _own_rows(ownership, ("cran",), ("paper_id", "repo_url"))
+    icpsr_own = _own_rows(ownership, ("icpsr",), ("paper_id", "repo_url"))
+    registry_own = _own_rows(ownership, ("registry",), ("paper_id", "repo_url"))
+    out.update(arch_own=arch_own, cran_own=cran_own, icpsr_own=icpsr_own, registry_own=registry_own)
+
+    def lookup(tbl: Any, key_col: str, keys: Sequence[Any], col: str) -> list[Any]:
+        if not isinstance(tbl, pd.DataFrame) or key_col not in tbl.columns:
+            return [None] * len(keys)
+        at: dict[Any, int] = {}
+        for j, k in enumerate(rc.vals(tbl[key_col])):
+            at.setdefault(k, j)
+        values = rc.vals(tbl[col]) if col in tbl.columns else [None] * len(tbl)
+        return [None if at.get(k) is None else values[at[k]] for k in keys]
+
+    def cut120(values: list[Any]) -> list[Any]:
+        return [None if rc._na(v) else str(v)[:120] for v in values]
+
+    report_icpsr: list[Any] = []
+    if len(icpsr_own):
+        urls = rc.vals(icpsr_own["repo_url"])
+        tbl = info.get("icpsr_url")
+        doi = [_icpsr_doi_of(u) for u in urls]
+        n_i = len(urls)
+        icpsr_tbl = pd.DataFrame(
+            {
+                "Deposit": pd.Series(_a_tag(urls, doi), dtype="string"),
+                "Title": pd.Series(cut120(lookup(tbl, "icpsr_url", urls, "title")), dtype="string"),
+                "Published": pd.Series(
+                    lookup(tbl, "icpsr_url", urls, "publication_date"), dtype="string"
+                ),
+            }
+        )
+        report_icpsr = [
+            "#### Replication packages at ICPSR",
+            f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
+            "(openICPSR, which holds the AEA Data and Code Repository). "
+            f"We list {plural(n_i, 'it', 'them')}, but cannot check {plural(n_i, 'its', 'their')} "
+            "files: ICPSR's site does not allow automatic downloads.",
+            scroll_table(icpsr_tbl, maxrows=10),
+        ]
+        out["summary_icpsr"] = (
+            f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
+            f"({', '.join(_na_str(d) for d in doi)}); we list {plural(n_i, 'it', 'them')} but "
+            f"cannot check {plural(n_i, 'its', 'their')} files."
+        )
+
+    report_registry: list[Any] = []
+    if len(registry_own):
+        pids, urls = rc.vals(registry_own["paper_id"]), rc.vals(registry_own["repo_url"])
+        found = registry_found if isinstance(registry_found, pd.DataFrame) else None
+        keys = [(p, u) for p, u in zip(pids, urls, strict=True)]
+        if found is not None and len(found):
+            fkeys = [
+                (p, sub("[.,;:]+$", "", h) if not rc._na(h) else h)
+                for p, h in zip(rc.vals(found["paper_id"]), rc.vals(found["href"]), strict=True)
+            ]
+            at: dict[Any, int] = {}
+            for j, k in enumerate(fkeys):
+                at.setdefault(k, j)
+            idx = [at.get(k) for k in keys]
+        else:
+            idx = [None] * len(keys)
+
+        def col(name: str) -> list[Any]:
+            if found is None or name not in found.columns:
+                return [None] * len(keys)
+            values = rc.vals(found[name])
+            return [None if j is None else values[j] for j in idx]
+
+        reg_name = [u if rc._na(n) else n for n, u in zip(col("registry_name"), urls, strict=True)]
+        access = col("access")
+        controlled = [
+            (not rc._na(a)) and not grepl("open", str(a), ignore_case=True) for a in access
+        ]
+        named = [v is True for v in col("named")]
+        n_r = len(urls)
+        registry_tbl = pd.DataFrame(
+            {
+                "Repository": pd.Series(_a_tag(urls, reg_name), dtype="string"),
+                "Found": pd.Series(
+                    ["named in the text" if n else "linked" for n in named], dtype="string"
+                ),
+                "Access": pd.Series(
+                    ["controlled access" if c else "open" for c in controlled], dtype="string"
+                ),
+            }
+        )
+        lead = plural(n_r, "links to or names a repository", "links to or names repositories")
+        text = (
+            f"The paper {lead} registered at re3data.org that metacheck does not read. "
+            f"We list {plural(n_r, 'it', 'them')}, but cannot check {plural(n_r, 'its', 'their')} "
+            f"files or whose deposit {plural(n_r, 'it is', 'each is')}."
+        )
+        if any(controlled):
+            text += (
+                " Data under controlled access cannot be opened; the paper should say how readers"
+                " apply for them."
+            )
+        report_registry = [
+            "#### Repositories we recognise but cannot read",
+            text,
+            scroll_table(registry_tbl, maxrows=10),
+        ]
+        out["summary_registry"] = (
+            f"The paper {lead} registered at re3data.org ({', '.join(rc.unique(reg_name))}), "
+            "which we list but cannot read."
+        )
+
+    report_cran: list[Any] = []
+    if len(cran_own):
+        urls = rc.vals(cran_own["repo_url"])
+        tbl = info.get("cran_url")
+        pk = [_cran_pkg_of(u) for u in urls]
+        n_c = len(urls)
+        cran_tbl = pd.DataFrame(
+            {
+                "Package": pd.Series(_a_tag(urls, pk), dtype="string"),
+                "Title": pd.Series(cut120(lookup(tbl, "cran_url", urls, "title")), dtype="string"),
+                "Version": pd.Series(lookup(tbl, "cran_url", urls, "version"), dtype="string"),
+                "Published": pd.Series(
+                    lookup(tbl, "cran_url", urls, "publication_date"), dtype="string"
+                ),
+            }
+        )
+        report_cran = [
+            "#### R packages on CRAN",
+            f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN. "
+            f"We list {plural(n_c, 'it', 'them')}, but do not download or check "
+            f"{plural(n_c, 'it', 'them')}: CRAN checks its packages, and a package is not the "
+            "paper's analysis.",
+            scroll_table(cran_tbl, maxrows=10),
+        ]
+        out["summary_cran"] = (
+            f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN "
+            f"({', '.join(_na_str(p) for p in pk)}), which we list but do not check."
+        )
+
+    report_archives: list[Any] = []
+    arch_out = _str_frame(paper_id=[], accession=[], archive=[], repo_url=[])
+    if len(arch_own):
+        urls = rc.vals(arch_own["repo_url"])
+        seq_all = info.get("seq_url")
+        info_k = (
+            seq_all[seq_all["seq_url"].isin(urls).fillna(False)].reset_index(drop=True)
+            if isinstance(seq_all, pd.DataFrame) and "seq_url" in seq_all.columns
+            else None
+        )
+        try:
+            size = seq_archive_size(info_k) if info_k is not None else None
+        except Exception:
+            size = None
+        acc = [_seq_acc_of(u) for u in urls]
+        types = rc.vals(arch_own["repo_type"])
+
+        def archive_name(t: Any, a: Any) -> str:
+            if t == "geo":
+                return "GEO"
+            if t == "arrayexpress":
+                return "ArrayExpress"
+            s = "" if rc._na(a) else str(a)
+            if re.match(r"^(PRJEB|ERP|ER|SAMEA)", s):
+                return "ENA"
+            if re.match(r"^(PRJDB|DRP|DR)", s):
+                return "DDBJ"
+            return "SRA / BioProject"
+
+        names = [archive_name(t, a) for t, a in zip(types, acc, strict=True)]
+        if isinstance(size, pd.DataFrame) and len(size):
+            units = lookup(size, "seq_url", urls, "units")
+            unit = lookup(size, "seq_url", urls, "unit")
+            nbytes = lookup(size, "seq_url", urls, "bytes")
+            held = [
+                ""
+                if rc._na(us)
+                else f"{_na_str(us)} {_na_str(un)}"
+                + ("" if rc._na(b) else f", {rc.format_object_size(float(b))}")
+                for us, un, b in zip(units, unit, nbytes, strict=True)
+            ]
+        else:
+            held = [""] * len(urls)
+        arch_tbl = pd.DataFrame(
+            {
+                "Deposit": pd.Series(_a_tag(urls, acc), dtype="string"),
+                "Archive": pd.Series(names, dtype="string"),
+                "Title": pd.Series(
+                    cut120(lookup(info_k, "seq_url", urls, "title"))
+                    if info_k is not None
+                    else [None] * len(urls),
+                    dtype="string",
+                ),
+                "Holds": pd.Series(held, dtype="string"),
+            }
+        )
+        n_a = len(urls)
+        sets = plural(n_a, "a data set", f"{n_a} data sets")
+        report_archives = [
+            "#### Sequence and expression archives",
+            f"The paper deposited {sets} in {plural(n_a, 'an archive', 'archives')} for sequence and "
+            "expression data. We list them, but do not download them or check them as data and "
+            "code: these archives keep raw data, such as sequencing reads, in their own formats.",
+            scroll_table(arch_tbl, maxrows=10),
+        ]
+        arch_out = _str_frame(
+            paper_id=rc.vals(arch_own["paper_id"]), accession=acc, archive=names, repo_url=urls
+        )
+        out["summary_archives"] = (
+            f"The paper deposited {sets} in archives for sequence and expression data ("
+            + "; ".join(f"{n}: {_na_str(a)}" for n, a in zip(names, acc, strict=True))
+            + "), which we list but do not check."
+        )
+    out["arch_out"] = arch_out
+    out["report"] = [*report_archives, *report_cran, *report_icpsr, *report_registry]
+    out["n_own"] = len(arch_own) + len(cran_own) + len(icpsr_own) + len(registry_own)
+    return out
+
+
+_WHOSE_OF = {
+    "own_earlier_data": "the authors' earlier data",
+    "own_earlier_code": "the authors' earlier code",
+    "others_data": "others' data",
+    "others_code": "others' code",
+}
+
+_WHOSE = {
+    "own_this": "the authors', for this paper",
+    **_WHOSE_OF,
+    "not_data": "a publication, not a deposit",
+    "preregistration": "a preregistration or protocol, not a deposit",
+}
+
+
+def _not_checked_text(own_text: pd.DataFrame, not_this_key: set[tuple[Any, Any]]) -> dict[str, Any]:
+    """The deposits linked in the text that we did not check, and the preregistrations (#648, #747)."""
+    from metacheck.report.blocks import link, scroll_table
+
+    keys = list(zip(rc.vals(own_text["paper_id"]), rc.vals(own_text["repo_url"]), strict=True))
+    hit = [k in not_this_key for k in keys]
+    nc = rc.take(own_text, hit).reset_index(drop=True)
+    nc = nc[~nc["repo_url"].duplicated()].reset_index(drop=True)
+    is_pre = (nc["ownership"] == "preregistration").fillna(False).to_numpy(dtype=bool)
+    prereg = nc[is_pre].reset_index(drop=True)
+    nc = nc[~is_pre].reset_index(drop=True)
+    out: dict[str, Any] = {"n_not_checked": len(nc), "n_prereg": len(prereg)}
+    out["summary_prereg"] = out["summary_not_checked"] = None
+    out["report_prereg"] = out["report_not_checked"] = []
+    if len(prereg):
+        n = len(prereg)
+        urls = rc.vals(prereg["repo_url"])
+        out["summary_prereg"] = (
+            f"We did not check {n} linked preregistration{plural(n)} or protocol{plural(n)} as a "
+            f"deposit of data and code: {'; '.join(_na_str(u) for u in urls)}."
+        )
+        out["report_prereg"] = [
+            "#### Preregistrations and protocols",
+            "The paper links these pages as a preregistration or a study protocol, and no data or "
+            "code file was reached through them, so we did not check them as the paper's "
+            "repository (the table Whose Deposits gives the reason for each). The preregistration "
+            "check reads preregistrations.",
+            scroll_table(
+                pd.DataFrame(
+                    {
+                        "Link": pd.Series(link(urls), dtype="string"),
+                        "Why": pd.Series(rc.vals(prereg["ownership_reason"]), dtype="string"),
+                    }
+                ),
+                maxrows=10,
+            ),
+        ]
+    if len(nc):
+        n = len(nc)
+        urls = rc.vals(nc["repo_url"])
+        whose = [_WHOSE_OF.get(o) for o in rc.vals(nc["ownership"])]
+        out["summary_not_checked"] = (
+            f"We did not check {n} linked deposit{plural(n)} that {'is' if n == 1 else 'are'} not "
+            "this paper's own: "
+            + "; ".join(f"{_na_str(u)} ({_na_str(w)})" for u, w in zip(urls, whose, strict=True))
+            + "."
+        )
+        out["report_not_checked"] = [
+            "#### Deposits we did not check",
+            "The paper links these deposits, but the paper or the deposit itself shows that they "
+            "hold other people's work or the authors' earlier work, so we did not check them as "
+            "the data and code of this paper (the table Whose Deposits gives the reason for each). "
+            "If one of them is where you shared the data or code of this paper, name this paper in "
+            "it: its title or DOI in the deposit's description or README. Metacheck then checks it.",
+            scroll_table(
+                pd.DataFrame(
+                    {
+                        "Repository": pd.Series(link(urls), dtype="string"),
+                        "Whose": pd.Series(whose, dtype="string"),
+                        "Why": pd.Series(rc.vals(nc["ownership_reason"]), dtype="string"),
+                    }
+                ),
+                maxrows=10,
+            ),
+        ]
+    return out
+
+
+def _whose_deposits(ownership: pd.DataFrame | None) -> list[Any]:
+    """The report's Whose Deposits table (#634)."""
+    from metacheck.report.blocks import link, scroll_table
+
+    if not isinstance(ownership, pd.DataFrame) or not len(ownership):
+        return []
+    tbl = pd.DataFrame(
+        {
+            "Repository": pd.Series(link(rc.vals(ownership["repo_url"])), dtype="string"),
+            "Cited in": pd.Series(
+                ["text" if s == "text" else "reference list" for s in rc.vals(ownership["source"])],
+                dtype="string",
+            ),
+            "Whose": pd.Series(
+                [_WHOSE.get(o) for o in rc.vals(ownership["ownership"])], dtype="string"
+            ),
+            "Why": pd.Series(rc.vals(ownership["ownership_reason"]), dtype="string"),
+        }
+    )
+    return ["#### Whose Deposits", scroll_table(tbl, maxrows=10)]
+
+
+# ---------------------------------------------------------------------------
 # listing
 # ---------------------------------------------------------------------------
+
+
+def _no_repo_info(
+    ids: Sequence[Any],
+    file_share: pd.DataFrame,
+    supp: Mapping[str, Any] | None = None,
+    ownership: pd.DataFrame | None = None,
+) -> dict[str, Any]:
+    """The result for a paper without links to repositories (R: ``no_repo_info()``).
+
+    *supp*: the publisher's supplementary files of such a paper (see :func:`_supplement_split`).
+    *ownership*: whose deposit each link is (the publications ignored, the deposits cited in the
+    reference list). The summary table has the columns a paper with repositories has (metacheck
+    K-15); the deposits cited in the reference list are counted, as they are in ``ownership``.
+    """
+    n = len(ids)
+    if ownership is None:
+        ownership = _str_frame(
+            paper_id=[], source=[], repo_url=[], repo_type=[], ownership=[], ownership_group=[]
+        )
+    own_rows = (
+        list(
+            zip(
+                rc.vals(ownership["paper_id"]),
+                rc.vals(ownership["source"]),
+                rc.vals(ownership["ownership_group"]),
+                strict=True,
+            )
+        )
+        if len(ownership)
+        else []
+    )
+
+    def n_own(src: str, grp: str) -> pd.Series:
+        return pd.Series(
+            [sum(p == i and s == src and g == grp for p, s, g in own_rows) for i in ids],
+            dtype="Int64",
+        )
+
+    n_fs = len(file_share)
+    zero = pd.Series([0] * n, dtype="Int64")
+    summary_table = pd.DataFrame(
+        {
+            "paper_id": pd.Series(ids, dtype="string"),
+            "repo_n": pd.Series([0.0] * n, dtype="float64"),
+            **{
+                c: pd.Series([pd.NA] * n, dtype="boolean")
+                for c in ("files_n", "files_data", "files_code", "files_readme", "files_zip")
+            },
+            "file_share_n": pd.Series(_file_share_n_of(file_share, ids), dtype="Int64"),
+            "supplement_n": pd.Series(
+                supp["n_of"](ids) if supp is not None else [0] * n, dtype="Int64"
+            ),
+            # the other columns a paper with repositories has, so that every paper's row has the
+            # same columns
+            "repo_unchecked": zero,
+            "files_unknown": zero.copy(),
+            "naming_issues": zero.copy(),
+            "repo_own": n_own("text", "own"),
+            "repo_others": n_own("text", "others"),
+            "ref_others": n_own("reference", "others"),
+            "icpsr_own_n": zero.copy(),
+            "cran_own_n": zero.copy(),
+            "archive_own_n": zero.copy(),
+            "ref_own": zero.copy(),
+            "repo_view_only": zero.copy(),
+            "roster_mismatch": pd.Series([False] * n, dtype="boolean"),
+        }
+    )
+    fs_report, fs_summary = _file_share_text(file_share) if n_fs > 0 else ([], None)
+    info: dict[str, Any] = {
+        # a link to a file-sharing service is something to fix (metacheck #660)
+        "traffic_light": "yellow" if n_fs > 0 else "na",
+        "summary_text": (
+            "".join(f"\n-  {x}" for x in (_NO_REPOS, fs_summary)) if n_fs > 0 else _NO_REPOS
+        ),
+        "summary_table": summary_table,
+        "ownership": ownership,
+    }
+    if n_fs > 0:
+        info["report"] = [_NO_REPOS, *fs_report]
+    if supp is not None:
+        text = supp["text"]
+        parts = [_NO_REPOS, *([fs_summary] if n_fs > 0 else []), text["summary"]]
+        info["summary_text"] = "".join(f"\n-  {x}" for x in parts if x is not None)
+        info["report"] = [_NO_REPOS, *(fs_report if n_fs > 0 else []), *(text["report"] or [])]
+        info["supplement_files"] = supp["files"]
+        # the files that can be downloaded, for data_check and code_check
+        if len(supp["to_check"]):
+            info["table"] = supp["to_check"]
+    return info
+
+
+def _supplement_table(paper: Any, local_only: bool, cache: bool) -> pd.DataFrame | None:
+    """The paper's supplementary files (:func:`~metacheck.archives.supplements.supplement_files`),
+    ``None`` for none, for ``local_only``, or where the lookup fails (R: ``tryCatch(..., error =
+    NULL)``)."""
+    from metacheck.archives.supplements import supplement_files
+
+    if local_only is True or paper is None:
+        return None
+    try:
+        tbl = supplement_files(paper, cache=cache)
+    except Exception:
+        return None
+    return tbl if isinstance(tbl, pd.DataFrame) and len(tbl) else None
+
+
+def _supplement_listing(tbl: pd.DataFrame | None) -> pd.DataFrame:
+    """The files a publisher's XML lists with the article, as rows of the file table: each with
+    its name, and with a download address when there is one (Wiley and SAGE refuse automatic
+    downloads: such a file is listed and not downloaded)."""
+    if tbl is None or not len(tbl):
+        return rc.placeholder()
+    files = pd.DataFrame(
+        {
+            "repo_url": pd.Series(rc.vals(tbl["repo_url"]), dtype="string"),
+            "file_name": pd.Series(rc.vals(tbl["file_name"]), dtype="string"),
+            "file_path": pd.Series(rc.vals(tbl["file_path"]), dtype="string"),
+            "file_url": pd.Series(rc.vals(tbl["file_url"]), dtype="string"),
+            "file_location": pd.Series([None] * len(tbl), dtype="string"),
+            "file_size": pd.Series(
+                [None if rc._na(v) else float(v) for v in rc.vals(tbl["file_size"])],
+                dtype="float64",
+            ),
+        }
+    )
+    return rc.join_file_types(files)
+
+
+def _supplement_split(
+    supp_listed: pd.DataFrame, all_files: pd.DataFrame, tbl: pd.DataFrame | None
+) -> dict[str, Any]:
+    """The supplementary files taken out of the file table: ``files`` (each marked as a copy of
+    a repository's file or not, with the page a reader can get it from), ``to_check`` (those
+    with a download address of their own, or inside a zip that has one, that are not copies),
+    ``text`` (the report section and summary sentence) and ``n_of`` (their number per paper)."""
+    from metacheck.archives.supplements import _supplement_copies, _supplement_report
+
+    files = _supplement_copies(supp_listed, all_files, tbl)
+    files["repo_type"] = pd.Series(["supplement"] * len(files), dtype="string")
+    if not len(files):
+        files["page_url"] = pd.Series([], dtype="string")
+        return {
+            "files": files,
+            "to_check": files,
+            "text": {"summary": None, "report": None},
+            "n_of": lambda ids: [0] * len(ids),
+        }
+    page: list[Any] = [None] * len(files)
+    if len(files) and tbl is not None and "page_url" in tbl.columns:
+        by_key: dict[tuple[Any, Any], Any] = {}
+        for u, p, pg in zip(
+            rc.vals(tbl["repo_url"]),
+            rc.vals(tbl["file_path"]),
+            rc.vals(tbl["page_url"]),
+            strict=True,
+        ):
+            by_key.setdefault((u, p), pg)
+        page = [
+            by_key.get((u, None if rc._na(p) else str(sub(r"/.*$", "", p))))
+            for u, p in zip(rc.vals(files["repo_url"]), rc.vals(files["file_path"]), strict=True)
+        ]
+    files["page_url"] = pd.Series(page, dtype="string")
+    member = (
+        [not rc._na(v) for v in rc.vals(files["archive_member"])]
+        if "archive_member" in files.columns
+        else [False] * len(files)
+    )
+    keep = [
+        rc._na(c) and (not rc._na(u) or m)
+        for c, u, m in zip(
+            rc.vals(files["copy_of"]), rc.vals(files["file_url"]), member, strict=True
+        )
+    ]
+    to_check = rc.take(files, keep).reset_index(drop=True)
+    pids = [None if rc._na(v) else v for v in rc.vals(files["paper_id"])] if len(files) else []
+
+    def n_of(ids: Sequence[Any]) -> list[int]:
+        return [sum(1 for p in pids if p == (None if rc._na(i) else i)) for i in ids]
+
+    return {"files": files, "to_check": to_check, "text": _supplement_report(files), "n_of": n_of}
 
 
 def _file_share_table(paper: Any, local_only: bool, pids: Callable[[], list[Any]]) -> pd.DataFrame:
@@ -549,7 +1871,7 @@ def _file_share_table(paper: Any, local_only: bool, pids: Callable[[], list[Any]
 
     None for ``local_only``, and none where the lookup fails (R: ``tryCatch(..., error = NULL)``).
     """
-    from metacheck.archives.file_share import file_share_links
+    from metacheck.archives.file_share import _file_share_cited_only, file_share_links
 
     empty = pd.DataFrame(
         {
@@ -572,7 +1894,11 @@ def _file_share_table(paper: Any, local_only: bool, pids: Callable[[], list[Any]
         fs["paper_id"] = pd.Series(
             [ids[0] if ids else None] * len(fs), index=fs.index, dtype="string"
         )
-    return fs.reset_index(drop=True)
+    fs = fs.reset_index(drop=True)
+    # a link that stands only in the reference list, as a source the paper cites, is not where
+    # the paper shares its data or code (metacheck #747)
+    cited_only = _file_share_cited_only(paper, fs)
+    return rc.take(fs, [not c for c in cited_only])
 
 
 def _file_share_none() -> pd.DataFrame:
@@ -622,9 +1948,17 @@ def _online_listings(
     osf_short_urls: list[str] | None = None,
     max_file_size: float = 100,
     max_download_size: float = 500,
+    osf_out: dict[str, Any] | None = None,
+    info_out: dict[str, Any] | None = None,
+    records_only: bool = False,
 ) -> tuple[list[tuple[str, pd.DataFrame]], list[tuple[str, pd.DataFrame]]]:
     """Every platform's ``(platform, file listing)`` and ``(platform, metadata)``, in R's order
-    (for ``bind_rows()``)."""
+    (for ``bind_rows()``).
+
+    *osf_out* receives the OSF's answer and the registrations' source projects (see
+    :func:`~metacheck.modules._repo_check.list_osf`), *info_out* the info tables of the sequence
+    archives, CRAN and ICPSR; *records_only* reads OSF projects as their records alone and no
+    README."""
     osf_urls = repos.urls("osf")
     osf_ids = rc.vals(repos.df["paper_id"][(repos.df["repo_type"] == "osf").fillna(False)])
     osf_paper_id = osf_ids[0] if osf_ids else first_pid()
@@ -639,10 +1973,16 @@ def _online_listings(
         osf_max_requests,
         osf_cut_urls,
         osf_short_urls,
+        osf_out,
+        records_only,
     )
 
-    github_files, github_meta = rc.list_git(repos, repos.urls("github"), "github", cache, bar)
-    gitlab_files, gitlab_meta = rc.list_git(repos, repos.urls("gitlab"), "gitlab", cache, bar)
+    github_files, github_meta = rc.list_git(
+        repos, repos.urls("github"), "github", cache, bar, records_only
+    )
+    gitlab_files, gitlab_meta = rc.list_git(
+        repos, repos.urls("gitlab"), "gitlab", cache, bar, records_only
+    )
     rb_files, rb_meta = rc.list_researchbox(
         repos,
         repos.urls("researchbox"),
@@ -658,7 +1998,7 @@ def _online_listings(
     ckan_files, ckan_meta = rc.list_ckan(repos, repos.urls("ckan"), bar, cache)
     # sequence and expression archives, CRAN, ICPSR (metacheck #660): one record each, read for
     # the metadata and the link's own reason; their files are not listed
-    info_only = _info_only_listings(repos, cache, bar)
+    info_only = _info_only_listings(repos, cache, bar, info_out)
     files = [
         ("osf", osf_files),
         ("github", github_files),
@@ -690,7 +2030,7 @@ def _online_listings(
 
 
 def _info_only_listings(
-    repos: rc.Repos, cache: bool, bar: Any
+    repos: rc.Repos, cache: bool, bar: Any, info_out: dict[str, Any] | None = None
 ) -> dict[str, tuple[pd.DataFrame, pd.DataFrame]]:
     """The "Sequence and expression archives", "CRAN" and "ICPSR" blocks of R: records, no files."""
     from metacheck.archives import cran, icpsr, seq
@@ -704,6 +2044,7 @@ def _info_only_listings(
         lambda: rc._quiet(lambda: seq.seq_archive_info(seq_urls, pb=bar, cache=cache)),
         "seq_url",
         rc.zenodo_row,
+        info_out=info_out,
     )
     cran_urls = repos.urls("cran")
     out["cran"] = rc._api_listing(
@@ -712,6 +2053,7 @@ def _info_only_listings(
         lambda: rc._quiet(lambda: cran.cran_info(cran_urls, pb=bar, cache=cache)),
         "cran_url",
         rc.zenodo_row,
+        info_out=info_out,
     )
     icpsr_urls = repos.urls("icpsr")
     out["icpsr"] = rc._api_listing(
@@ -720,6 +2062,7 @@ def _info_only_listings(
         lambda: rc._quiet(lambda: icpsr.icpsr_info(icpsr_urls, pb=bar, cache=cache)),
         "icpsr_url",
         rc.zenodo_row,
+        info_out=info_out,
     )
     return out
 
@@ -822,12 +2165,17 @@ def _prepare_files(all_files: pd.DataFrame, repos: rc.Repos) -> tuple[pd.DataFra
 
         dupes = rc.duplicated([ident(i) for i in range(n)])
         all_files = rc.take(all_files, [not d for d in dupes])
-        # keep repos with explicit errors (e.g. gated/private) in summary/reporting
+        # keep repos with explicit errors (e.g. gated/private) in summary/reporting, and the
+        # deposits whose files are not listed by design (sequence and expression archives, CRAN,
+        # ICPSR, re3data registry links): set aside further on, they would otherwise be dropped
+        # here beside the publisher's supplementary files, and the paper counted as one with
+        # supplementary files and nothing else (metacheck E-11)
         in_files = [
-            a or not rc._na(e)
-            for a, e in zip(
+            a or not rc._na(e) or t in rc.SET_ASIDE_TYPES
+            for a, e, t in zip(
                 rc.r_in(rc.vals(repos.df["repo_url"]), rc.vals(all_files["repo_url"])),
                 rc.vals(repos.df["repo_error"]),
+                rc.vals(repos.df["repo_type"]),
                 strict=True,
             )
         ]
@@ -1044,16 +2392,14 @@ def _zip_rows(
     return rows
 
 
-def _classify(
-    all_files: pd.DataFrame, model: str | None, params: dict[str, Any], paper: Any
-) -> tuple[pd.DataFrame, Any, bool]:
-    """Name/path-only classification and study grouping (``data_group_llm()``)."""
-    from metacheck.datacheck.files import (
-        _data_doc_role,
-        _data_group_from_path,
-        data_classify_files,
-        data_group_llm,
-    )
+def _classify_files(all_files: pd.DataFrame) -> pd.DataFrame:
+    """Name/path-only classification: ``data_type``, ``doc_role`` and ``file_kind``.
+
+    A preliminary pass from names and extensions (repo_check does not download files), which
+    powers repo_check's own report and the ownership step; data_check's later classification
+    is authoritative for placement.
+    """
+    from metacheck.datacheck.files import _data_doc_role, data_classify_files
     from metacheck.fileinfo.category import _repo_file_kind
 
     all_files = all_files.copy()
@@ -1066,14 +2412,32 @@ def _classify(
         data_classify_files(names_l, paths_l, group=[None if rc._na(u) else u for u in repo_urls]),
         dtype="string",
     )
-    all_files["doc_role"] = pd.Series(_data_doc_role(names_l), dtype="string")
+    # the role agrees with the type the folder path gave ("Materials/task.txt" is materials, so
+    # it has no documentation role)
+    all_files["doc_role"] = pd.Series(
+        _data_doc_role(
+            names_l, [None if rc._na(t) else t for t in rc.vals(all_files["data_type"])]
+        ),
+        dtype="string",
+    )
     # what each file is for the counts per repository and the archive advice: the same
     # classification, so the two parts of the report agree (metacheck #648, K8d)
     all_files["file_kind"] = pd.Series(
         _repo_file_kind(names_l, rc.vals(all_files["data_type"]), rc.vals(all_files["file_size"])),
         dtype="string",
     )
+    return all_files
 
+
+def _group_studies(
+    all_files: pd.DataFrame, model: str | None, params: dict[str, Any], paper: Any
+) -> tuple[pd.DataFrame, Any, bool]:
+    """The preliminary study grouping (``data_group_llm()``) of the classified files."""
+    from metacheck.datacheck.files import _data_group_from_path, data_group_llm
+
+    all_files = all_files.copy()
+    names_l = [None if rc._na(n) else n for n in rc.vals(all_files["file_name"])]
+    paths_l = [None if rc._na(p) else p for p in rc.vals(all_files["file_path"])]
     path_for_group = [
         n if (p is None or p == "") else p for p, n in zip(paths_l, names_l, strict=True)
     ]
@@ -1215,7 +2579,7 @@ def _split_levels(values: Sequence[Any]) -> list[str]:
 def _report(
     all_files: pd.DataFrame,
     repos: pd.DataFrame,
-    is_readme: list[bool],
+    _is_readme: list[bool],
     roster_check: Any,
     useless_files: pd.DataFrame,
     listed_tars: Sequence[str] = (),
@@ -1224,11 +2588,23 @@ def _report(
     not_public: Sequence[str] = (),
     osf_cut_urls: Sequence[str] = (),
     file_share: pd.DataFrame | None = None,
-    n_aside: int = 0,
     osf_short_urls: Sequence[str] = (),
     symlinks: pd.DataFrame | None = None,
+    supp_text: Mapping[str, Any] | None = None,
+    host_short_urls: Sequence[str] = (),
+    own: Mapping[str, Any] | None = None,
 ) -> tuple[list[Any], list[str], dict[str, Any]]:
-    """The report blocks, the summary lines and the traffic-light inputs."""
+    """The report blocks, the summary lines and the traffic-light inputs.
+
+    *own* holds the ownership parts (metacheck #634): ``ref_checked`` (the sentence on the
+    deposits checked although cited only in the reference list), ``deposits`` (the authors'
+    own deposits listed, not checked: :func:`_own_deposits`), ``not_checked`` (the deposits
+    and preregistrations we did not check: :func:`_not_checked_text`) and ``whose`` (the Whose
+    Deposits table).
+    """
+    own = dict(own or {})
+    dep = own.get("deposits") or {"report": [], "n_own": 0}
+    nc = own.get("not_checked") or {}
     from metacheck.report.blocks import collapse_section, link, scroll_table
 
     files_n = int(repos["files_n"].sum())
@@ -1237,6 +2613,8 @@ def _report(
         f"We found {files_n} file{plural(files_n)} in {n_repos} "
         f"{plural(n_repos, 'repository', 'repositories')}."
     )
+    if own.get("ref_checked"):
+        summary_files = f"{summary_files} {own['ref_checked']}"
 
     # repositories that could not be checked: a repository with a recorded
     # failure and no files (the OSF API down, a record that was not found, a
@@ -1301,35 +2679,70 @@ def _report(
     # `listing_cut` and `listing_short` in a listing. A project with both is named for the refusal:
     # the part listed is then not kept for a next run to go on with, so running the check again is
     # what helps.
+    # A Dryad dataset or LDbase project whose host could not list every file is named here too
+    # (reason "listing incomplete"): only a warning said so.
+    host_set = set(host_short_urls)
     in_tables = set(rc.vals(repos["repo_url"])) | (
         set(rc.vals(all_files["repo_url"])) if "repo_url" in all_files else set()
     )
-    part_urls = [u for u in dict.fromkeys([*osf_short_urls, *osf_cut_urls]) if u in in_tables]
-    first_paper: dict[Any, Any] = {}
-    for u, pid in zip(rc.vals(repos["repo_url"]), rc.vals(repos["paper_id"]), strict=True):
-        first_paper.setdefault(u, pid)
+    part_urls = [
+        u
+        for u in dict.fromkeys([*osf_short_urls, *osf_cut_urls, *host_short_urls])
+        if u in in_tables
+    ]
+    # one row for every paper that links the project, with that paper's files
+    part: list[tuple[Any, Any]] = list(
+        dict.fromkeys(
+            (None if rc._na(p) else p, u)
+            for p, u in zip(rc.vals(repos["paper_id"]), rc.vals(repos["repo_url"]), strict=True)
+            if u in part_urls
+        )
+    )
+    # a project with files but without a row in `repos` keeps its row, without a paper
+    have_row = {u for _, u in part}
+    part += [(None, u) for u in part_urls if u not in have_row]
+    part.sort(key=lambda r: part_urls.index(r[1]))
     file_urls = rc.vals(all_files["repo_url"]) if "repo_url" in all_files else []
-    listed = [sum(1 for f in file_urls if f == u) for u in part_urls]
+    file_pids = (
+        [None if rc._na(p) else p for p in rc.vals(all_files["paper_id"])]
+        if "paper_id" in all_files
+        else [None] * len(file_urls)
+    )
+    listed = [
+        sum(
+            1
+            for f, fp in zip(file_urls, file_pids, strict=True)
+            if f == u and (p is None or fp == p)
+        )
+        for p, u in part
+    ]
     short_set = set(osf_short_urls)
+    reasons = [
+        "listing incomplete"
+        if u in host_set
+        else ("refused by the OSF" if u in short_set else "request limit")
+        for _, u in part
+    ]
     partial_repos = pd.DataFrame(
         {
-            "paper_id": pd.Series([first_paper.get(u) for u in part_urls], dtype="string"),
-            "repo_url": pd.Series(part_urls, dtype="string"),
+            "paper_id": pd.Series([p for p, _ in part], dtype="string"),
+            "repo_url": pd.Series([u for _, u in part], dtype="string"),
             "files_listed": pd.Series(listed, dtype="Int64"),
-            "reason": pd.Series(
-                ["refused by the OSF" if u in short_set else "request limit" for u in part_urls],
-                dtype="string",
-            ),
+            "reason": pd.Series(reasons, dtype="string"),
         }
     )
     summary_partial: list[str] = []
     report_partial: list[str] = []
     if len(partial_repos) > 0:
-        is_short = [u in short_set for u in part_urls]
-        cut_urls = [u for u, k in zip(part_urls, is_short, strict=True) if not k]
-        cut_listed = [n for n, k in zip(listed, is_short, strict=True) if not k]
-        short_urls = [u for u, k in zip(part_urls, is_short, strict=True) if k]
-        short_listed = [n for n, k in zip(listed, is_short, strict=True) if k]
+        urls_p = [u for _, u in part]
+        cut_urls = [u for u, r in zip(urls_p, reasons, strict=True) if r == "request limit"]
+        cut_listed = [n for n, r in zip(listed, reasons, strict=True) if r == "request limit"]
+        short_urls = [u for u, r in zip(urls_p, reasons, strict=True) if r == "refused by the OSF"]
+        short_listed = [
+            n for n, r in zip(listed, reasons, strict=True) if r == "refused by the OSF"
+        ]
+        host_urls = [u for u, r in zip(urls_p, reasons, strict=True) if r == "listing incomplete"]
+        host_listed = [n for n, r in zip(listed, reasons, strict=True) if r == "listing incomplete"]
         paragraphs = ["#### Partly Listed Repositories"]
         if cut_urls:
             n_cut = len(cut_urls)
@@ -1363,6 +2776,22 @@ def _report(
             summary_partial.append(
                 f"We listed only part of {n_short} OSF {plural(n_short, 'project', 'projects')}, "
                 "because the OSF refused part of the listing; run the check again."
+            )
+        if host_urls:
+            n_host = len(host_urls)
+            named = ", ".join(
+                f"{u} ({n} {plural(n, 'file', 'files')} listed)"
+                for u, n in zip(host_urls, host_listed, strict=True)
+            )
+            paragraphs.append(
+                f"The host could not list every file of {named}, so what this report says about "
+                f"{'its' if n_host == 1 else 'their'} files describes only the part that was "
+                "listed. Run the check again later."
+            )
+            summary_partial.append(
+                f"We listed only part of {n_host} "
+                f"{plural(n_host, 'repository', 'repositories')}, because the host could not "
+                "list every file; run the check again."
             )
         report_partial = ["\n\n".join(paragraphs)]
 
@@ -1404,7 +2833,9 @@ def _report(
         report_repo = "Double-check permissions on repositories with no detectable files."
 
     # missing READMEs
-    readme_n = sum(is_readme)
+    # the files classified as READMEs (`file_kind`), as `files_readme` counts them: a file
+    # named README that is documentation of a folder, or a readme inside a zip, counted alike
+    readme_n = int(repos["files_readme"].sum())
     # only repositories that were listed (see `unchecked` above)
     repo_no_readme = int(((repos["files_readme"] == 0).to_numpy(dtype=bool) & ~unchecked).sum())
     summary_readme: str | None = (
@@ -1664,7 +3095,11 @@ def _report(
             "Size": pd.Series(
                 [rc.size_label(s) for s in rc.vals(all_files["file_size"])], dtype="string"
             ),
-            "Type": pd.Series(rc.vals(all_files["file_type"]), dtype="string"),
+            # a file without a known extension has no type; the table says "other"
+            "Type": pd.Series(
+                ["other" if rc._na(t) else t for t in rc.vals(all_files["file_type"])],
+                dtype="string",
+            ),
         }
     )
     repo_tbl = repos.drop(columns="paper_id").copy()
@@ -1690,7 +3125,13 @@ def _report(
         *report_not_public,
         *report_view_only,
         report_repo,
+        own.get("ref_checked"),
+        *dep["report"],
         *report_file_share,
+        *((supp_text or {}).get("report") or []),
+        *(nc.get("report_not_checked") or []),
+        *(nc.get("report_prereg") or []),
+        *(own.get("whose") or []),
         "#### Repositories" if len(repo_tbl) else None,
         scroll_table(repo_tbl, maxrows=10),
         "#### Files" if len(report_tbl) else None,
@@ -1717,9 +3158,16 @@ def _report(
             summary_not_public,
             summary_view_only,
             summary_repo,
-            # nothing to count where every deposit was set aside
-            summary_files if (n_repos > 0 or n_aside == 0) else None,
+            # nothing to count where every deposit is listed, not checked
+            summary_files if (n_repos > 0 or not dep["n_own"]) else None,
+            dep.get("summary_archives"),
+            dep.get("summary_cran"),
+            dep.get("summary_icpsr"),
+            dep.get("summary_registry"),
             summary_file_share,
+            (supp_text or {}).get("summary"),
+            nc.get("summary_not_checked"),
+            nc.get("summary_prereg"),
             summary_readme,
             summary_zip,
             summary_edat,
@@ -1975,8 +3423,16 @@ def _summary_table(
     view_only: pd.DataFrame | None = None,
     file_share: pd.DataFrame | None = None,
     paper_ids: Sequence[Any] = (),
+    supplement_n_of: Callable[[Sequence[Any]], list[int]] | None = None,
+    own_counts: Callable[[Sequence[Any]], dict[str, list[int]]] | None = None,
 ) -> pd.DataFrame:
-    """One row per paper: repository and file counts, unknown files, naming problems."""
+    """One row per paper: repository and file counts, unknown files, naming problems.
+
+    *own_counts* gives, per paper, the counts of whose deposits (metacheck #634): the links in
+    the text that are the authors' own or others', the deposits cited in the reference list that
+    are others', the authors' own deposits listed and not checked, and those cited only in the
+    reference list and checked.
+    """
     counts = ["files_n", "files_data", "files_code", "files_readme", "files_zip"]
     rows: dict[Any, dict[str, int]] = {}
     unchecked = flags["unchecked"]
@@ -2023,6 +3479,11 @@ def _summary_table(
     pids = list(rows)
     mismatch = _roster_mismatch(roster_check)
     fs_counts = _file_share_n_of(file_share if file_share is not None else _file_share_none(), pids)
+    oc = own_counts(pids) if own_counts is not None else {}
+
+    def own_col(name: str) -> pd.Series:
+        return pd.Series(oc.get(name, [0] * len(pids)), dtype="Int64")
+
     return pd.DataFrame(
         {
             "paper_id": pd.Series(pids, dtype="string"),
@@ -2031,8 +3492,22 @@ def _summary_table(
             **{c: pd.Series([rows[p][c] for p in pids], dtype="Int64") for c in counts},
             "files_unknown": pd.Series([unknown.get(p, 0) for p in pids], dtype="Int64"),
             "naming_issues": pd.Series([bad.get(p, 0) for p in pids], dtype="Int64"),
+            # whose deposits (metacheck #634): linked in the text and the authors' own, or
+            # others'; cited in the reference list and others'
+            "repo_own": own_col("repo_own"),
+            "repo_others": own_col("repo_others"),
+            "ref_others": own_col("ref_others"),
             # links to file-sharing services (metacheck #660)
             "file_share_n": pd.Series(fs_counts, dtype="Int64"),
+            # the publisher's supplementary files (not among the repositories' files)
+            "supplement_n": pd.Series(
+                supplement_n_of(pids) if supplement_n_of else [0] * len(pids), dtype="Int64"
+            ),
+            "icpsr_own_n": own_col("icpsr_own_n"),
+            "cran_own_n": own_col("cran_own_n"),
+            "archive_own_n": own_col("archive_own_n"),
+            # cited only in the reference list, and checked as the paper's own
+            "ref_own": own_col("ref_own"),
             "repo_view_only": pd.Series([len(by_paper.get(p, ())) for p in pids], dtype="Int64"),
             "roster_mismatch": pd.Series([mismatch] * len(pids), dtype="boolean"),
         }

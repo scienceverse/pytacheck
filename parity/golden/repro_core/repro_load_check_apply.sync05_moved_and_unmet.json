@@ -1,0 +1,185 @@
+{
+  "id": "repro_load_check_apply.sync05_moved_and_unmet",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "out",
+      "requirements"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "package",
+          "source",
+          "installed",
+          "message",
+          "category",
+          "version_recorded",
+          "version_installed",
+          "version_note"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "xfun",
+              "knitr",
+              "sf"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "cran",
+              "cran",
+              "cran"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "",
+              "the package does not load: unable to load shared object 'sf.so': libgdal.so.34: cannot open shared object file: No such file or directory"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "system_library"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.52",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.52",
+              "1.46",
+              "1.0-1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              "moved from 1.50 to 1.46, the newest version that accepts the recorded xfun 0.52",
+              ""
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "replaced",
+          "unmet"
+        ],
+        "v": [
+          {
+            "t": "df",
+            "nrow": 1,
+            "names": [
+              "package",
+              "from",
+              "to",
+              "needs",
+              "has"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "knitr"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1.50"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "1.46"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "xfun"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.52"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "df",
+            "nrow": 1,
+            "names": [
+              "package",
+              "needs",
+              "required",
+              "has"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "rmarkdown"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "xfun"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.53"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "0.52"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

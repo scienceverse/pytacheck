@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from importlib import resources
 from os import PathLike
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import orjson
 import pandas as pd
@@ -47,9 +47,28 @@ def _field(x: Any, name: str) -> Any:
     return x.get(name) if isinstance(x, Mapping) else None
 
 
+def _empty_paper(paper_id: str | None = None) -> Paper:
+    """Port of ``R/paper.R::paper()``: an empty paper in the form every reader gives.
+
+    The paper is in bibr export schema 12.x form, with the same tables and columns as a
+    paper read from a file: an info table of one row (all missing but ``schema_version``
+    "12.0") and empty tables. Its extraction block names the software that made it
+    (pytacheck, as the converter of every 12.x file it writes; D4).
+    """
+    from metacheck.io.bibr12 import _bibr12_info, _bibr12_paper, _converter
+
+    producer = {k: v for k, v in _converter().items() if k != "build_sha"}
+    info = _bibr12_info({}, {}, "12.0", {"producer": producer})
+    return _bibr12_paper(paper_id, info, {}, {"producer": producer, "warnings": []})
+
+
 def paper(paper_id: str | None = None) -> Paper:
-    """``metacheck::paper()``: an empty paper with every required table."""
-    return Paper(paper_id)
+    """``metacheck::paper()``: an empty paper in bibr export schema 12.x form.
+
+    Every table a paper read from a file has, with no rows; the info table has one row
+    (there is a paper), with ``schema_version`` "12.0".
+    """
+    return _empty_paper(paper_id)
 
 
 def _info_frame(info: Any) -> pd.DataFrame:
@@ -161,8 +180,21 @@ def from_bibr(data: Mapping[str, Any] | Any, include_images: bool = False) -> Pa
     return _from_bibr_legacy(data, include_images)
 
 
-def _from_bibr_legacy(data: Mapping[str, Any], include_images: bool) -> Paper:
-    """``.read_bibr()`` of a file without a root ``schema_version`` (bibr v10.x and older)."""
+def _from_bibr_legacy(
+    data: Mapping[str, Any], include_images: bool, file_name: str | None = None
+) -> Paper:
+    """``.read_bibr()`` of a file without a root ``schema_version`` (bibr v10.x and older).
+
+    The older form is brought to the 12.x form every paper has
+    (:func:`metacheck.io.bibr10._bibr10_to_bibr12`), which also repairs the text and sets
+    the columns' types. *file_name* names the file in the message for a layout that cannot
+    be converted.
+    """
+    from metacheck.io.bibr12 import _bibr12_from_paper_object, _written_paper_version
+
+    if _written_paper_version(data) is not None:
+        # a 12.x paper saved as a paper object reads back as it was (U259)
+        return _bibr12_from_paper_object(data, include_images)
     p = Paper(_field(data, "paper_id"))
     # R: paper$paper_id <- data$paper_id (NULL when missing)
     p.paper_id = _field(data, "paper_id")
@@ -205,12 +237,9 @@ def _from_bibr_legacy(data: Mapping[str, Any], include_images: bool) -> Paper:
         p._tables["bib_match"] = None
         p._set_raw("bib_match", records, columns)
 
-    known = {"paper_id", "info", "bib_match", *_BIBR_TABLES}
-    p.extra.update({k: v for k, v in data.items() if k not in known})
-    # links split by a space when the PDF was read (see metacheck.io.read._repair_links())
-    from metacheck.io.read import _paper_repair_text
+    from metacheck.io.bibr10 import _bibr10_to_bibr12
 
-    return cast(Paper, _paper_repair_text(p))
+    return _bibr10_to_bibr12(p, file_name)
 
 
 def read_bibr(file_path: str | PathLike[str], include_images: bool = False) -> Paper:
@@ -237,54 +266,41 @@ def read_bibr(file_path: str | PathLike[str], include_images: bool = False) -> P
         from metacheck.io.bibr12 import _bibr12_from_json
 
         return _bibr12_from_json(data, include_images, os.path.basename(file_path))
-    return _from_bibr_legacy(data, include_images)
+    return _from_bibr_legacy(data, include_images, os.path.basename(file_path))
 
 
 def test_paper(text: Sequence[str] | None = None, url: Sequence[str] = ()) -> Paper:
-    """``test_paper()``: a paper with the given sentences (default A-Z)."""
+    """``test_paper()``: a paper with the given sentences (default A-Z).
+
+    A paper in bibr export schema 12.x form, as :func:`paper` makes: one section ("Test")
+    holds every sentence, and ids count from 1, as in a paper read from a file. Each URL of
+    *url* is a link in the sentence of the same position.
+    """
+    from metacheck.io.bibr12 import _bibr12_paper
+
     if text is None:
         text = [chr(c) for c in range(ord("A"), ord("Z") + 1)]
     if isinstance(text, str):
         text = [text]
     if isinstance(url, str):
         url = [url]
-    p = Paper()
-    n = len(text)
+    empty = paper()
     # as.character(): NA stays NA, numbers use R's formatting
     chars = [None if is_missing(t) else t if isinstance(t, str) else as_character(t) for t in text]
-    p.text = pd.DataFrame(
-        {
-            "text_id": pd.Series(range(1, n + 1), dtype="Int64"),
-            "section_id": pd.Series([0.0] * n, dtype="float64"),
-            "paragraph_id": pd.Series([0.0] * n, dtype="float64"),
-            "text": pd.Series(chars, dtype="string"),
-            "formatted": pd.Series(chars, dtype="string"),
-        }
-    )
-    p.section = pd.DataFrame(
-        {
-            "section_id": pd.Series([0.0], dtype="float64"),
-            "header": pd.Series(["Test"], dtype="string"),
-            "parent_section_id": pd.Series([pd.NA], dtype="Int64"),
-            "section_type": pd.Series(["unknown"], dtype="string"),
-            "classification_score": pd.Series([0.0], dtype="float64"),
-        }
-    )
-    # R: p$info[1, ] <- NA on the empty schema table, then fill three cells
-    info = records_to_frame("info", [dict.fromkeys(p.info.columns)], list(p.info.columns))
+    hrefs = [None if is_missing(u) else u if isinstance(u, str) else as_character(u) for u in url]
+    tables: dict[str, list[dict[str, Any]]] = {
+        "text": [
+            {"text": t, "text_id": i, "paragraph_id": 1, "section_id": 1, "formatted": t}
+            for i, t in enumerate(chars, 1)
+        ],
+        "section": [{"section_id": 1, "header": "Test", "section_type": "unknown"}],
+        "url": [{"url_id": i, "href": h, "text_id": i} for i, h in enumerate(hrefs, 1)],
+    }
+    info = empty.info.copy()
     info["title"] = pd.Series(["Test Paper"], dtype="string")
-    info["file_hash"] = pd.Series([p.paper_id], dtype="string")
+    info["file_hash"] = pd.Series([empty.paper_id], dtype="string")
     info["input_format"] = pd.Series(["test"], dtype="string")
-    info["keywords"] = pd.Series([None], dtype=object)
-    p.info = info
-    p.url = pd.DataFrame(
-        {
-            "href": pd.Series(list(url), dtype="string"),
-            "link_text": pd.Series([pd.NA] * len(url), dtype="string"),
-            "text_id": pd.Series(range(1, len(url) + 1), dtype="Int64"),
-        }
-    )
-    return p
+    return _bibr12_paper(empty.paper_id, info, tables, empty["extraction"])
 
 
 def demofile(ext: str = "json") -> Path:

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xml><records><record>
+<database name="My Library.enl">My Library.enl</database>
+<ref-type name="Journal Article">17</ref-type>
+<contributors><authors><author>Byron, Ada</author><author>Berg, Ben C.</author><author>The Test Consortium</author></authors></contributors>
+<titles><title>An EndNote record</title><secondary-title>Test Journal</secondary-title></titles>
+<periodical><full-title>Test Journal of Records</full-title></periodical>
+<pages>101–115</pages>
+<volume>9</volume>
+<number>1</number>
+<keywords><keyword>tests</keyword><keyword>EndNote</keyword></keywords>
+<dates><year>2021</year></dates>
+<isbn>4444-4444</isbn>
+<electronic-resource-num>https://doi.org/10.1234/en.2021.1</electronic-resource-num>
+<abstract>The participants completed the task, t(38) = 2.50, p = .017. Libraries are exported as records.</abstract>
+<language>English</language>
+</record></records></xml>

@@ -1,0 +1,18 @@
+{
+  "id": ".repo_metadata_id.paths",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "data/a%20b.csv",
+      "x//y.csv",
+      "caf%C3%A9/#1.csv",
+      "already%20encoded.csv",
+      "plain.csv"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

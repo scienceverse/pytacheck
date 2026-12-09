@@ -59,8 +59,8 @@
           "By contrast, the tendency to reduce, or self-correct, harvests immediately following larger harvests was attenuated in the T-participants, β = 0.07 (SE = 0.03), p = .02.",
           "However, the T-participants did report thinking less about the best outcome for the group when completing the game (M = 2.75, SE = 0.34) than the T+ participants did (M = 4.00, SE = 0.41), β = -1.11 (SE = 0.50), p <.05.",
           "Asterisks indicate a significant difference between conditions ( * * * p < .005).",
-          "On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d =0.59.",
-          "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p =0.152.",
+          "On average researchers in the experimental (app) condition made fewer mistakes (M = 9.12) than researchers in the control (checklist) condition (M = 10.9), t(97.7) = 2.9, p = 0.005, d = 0.59.",
+          "On average researchers in the experimental condition found the app marginally significantly more useful (M = 5.06) than researchers in the control condition found the checklist (M = 4.5), t(97.2) = -1.96, p = 0.152.",
           "There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2)."
         ]
       },
@@ -159,15 +159,10 @@
       {
         "t": "int",
         "v": [
-          8,
-          8,
-          8,
-          8,
-          8,
-          8,
-          8,
-          8,
-          8,
+          9,
+          9,
+          9,
+          9,
           9,
           9,
           9,
@@ -176,30 +171,35 @@
           10,
           10,
           10,
-          12,
-          12,
+          10,
+          10,
+          11,
+          11,
+          11,
           13,
           13,
-          13,
-          13,
-          13,
-          13,
-          13,
-          13,
-          5,
-          5,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
           6,
           6,
-          6,
           7,
           7,
           7,
-          7,
-          9,
-          16,
-          3,
-          3,
-          3
+          8,
+          8,
+          8,
+          8,
+          10,
+          null,
+          4,
+          4,
+          4
         ]
       },
       {
@@ -291,7 +291,7 @@
           "Asterisks indicate a significant difference between conditions ( * * * p &lt; .005).",
           null,
           null,
-          "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>)."
+          null
         ]
       },
       {
@@ -380,7 +380,7 @@
           "Tryptophan depletion and sensitivity to social norms",
           "Tryptophan depletion and sensitivity to social norms",
           "Postgame self-report of motivations and objectives",
-          "Fig 2",
+          null,
           "Procedure",
           "Procedure",
           "Procedure"
@@ -426,7 +426,7 @@
           "results",
           "results",
           "results",
-          "figure",
+          null,
           "method",
           "method",
           "method"
@@ -434,6 +434,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -45,7 +45,6 @@ _NA_REPLACE_EMPTY = {
     "repro_missing_inputs": 0.0,
     "repro_deps": 0.0,
 }
-_NA_REPLACE = {**_NA_REPLACE_EMPTY, "repro_ran_ok": 0.0}
 
 _FN_MISSING_PAT = "could not find function ['\"]([^'\"]+)['\"]"
 _MAX_LINES = 5000
@@ -75,14 +74,20 @@ def _sprintf_d(x: Any) -> str:
 
 
 def _summary_empty(pid: str | None, em: Mapping[str, Any] | None) -> pd.DataFrame:
+    """The summary row of a paper without code: the same columns as for a paper with code, so
+    the results of several papers can be stacked (metacheck P2-14); nothing was run, so the
+    counts of the run are NA."""
+    from metacheck.repro.outcomes import _repro_run_counts
+
     ms = em["summary"] if em is not None else None
-    return pd.DataFrame(
+    out = pd.DataFrame(
         {
             "paper_id": pd.array([pid], dtype="string"),
             "repro_code_n": pd.array([0], dtype="Int64"),
             "repro_runnable": pd.array([0], dtype="Int64"),
             "repro_missing_inputs": pd.array([0], dtype="Int64"),
             "repro_deps": pd.array([0], dtype="Int64"),
+            "repro_ran_ok": pd.array([None], dtype="Int64"),
             "repro_tests_reported": pd.array(
                 [None if ms is None else int(ms["n_tests"])], dtype="Int64"
             ),
@@ -91,6 +96,7 @@ def _summary_empty(pid: str | None, em: Mapping[str, Any] | None) -> pd.DataFram
             ),
         }
     )
+    return pd.concat([out, _repro_run_counts(None)], axis=1)
 
 
 def _tail_cap(txt: Any, state: dict[str, bool]) -> list[str]:
@@ -540,6 +546,44 @@ def reproducibility_check(
             tables_dir=tables_dir,
         )
 
+    # paper = None checks a local folder only (local_path): an empty paper of unknown id, as
+    # metacheck's module_run() gives every module (U78); paper_id(None) stopped this module
+    if paper is None:
+        import metacheck as pc
+
+        paper = pc.Paper()
+        paper.paper_id = None
+    if _is_several(paper):
+        # A list of several papers without concurrent workers: each paper gets its own check,
+        # one after the other, and the results are combined as for workers > 1 (metacheck
+        # P2-3). Checked as one, the scripts of all papers were pooled and given to the first.
+        return _check_each_paper(
+            paper,
+            local_path=local_path,
+            local_only=local_only,
+            model=model,
+            params=params,
+            execute=execute,
+            sandbox=sandbox,
+            docker_use_declared_version=docker_use_declared_version,
+            install_missing=install_missing,
+            recorded_versions=recorded_versions,
+            install_timeout=install_timeout,
+            cran_install_main=cran_install_main,
+            timeout=timeout,
+            total_timeout=total_timeout,
+            internet=internet,
+            keep_sandbox=keep_sandbox,
+            cache=cache,
+            download=download,
+            skip_types=skip_types,
+            peek_zips=peek_zips,
+            max_file_size=max_file_size,
+            max_download_size=max_download_size,
+            skip_on_api_limit=skip_on_api_limit,
+            tables_dir=tables_dir,
+        )
+
     from metacheck.http import skip_on_api_limit as _skip_limit
     from metacheck.utils import local_options
 
@@ -582,8 +626,14 @@ def reproducibility_check(
                 tables_dir=tables_dir,
             )
     finally:
+        from metacheck.repro.docker import _IMAGE_CLEANUP, _repro_docker_remove_image
+
         for d in cleanup:
-            shutil.rmtree(d, ignore_errors=True)
+            if d.startswith(_IMAGE_CLEANUP):
+                # a derived image with system libraries (#652, point 2)
+                _repro_docker_remove_image(d[len(_IMAGE_CLEANUP) :])
+            else:
+                shutil.rmtree(d, ignore_errors=True)
 
 
 _PROCESS_WARNING = (
@@ -860,7 +910,7 @@ def _check(paper: Any, cleanup: list[str], **a: Any) -> dict[str, Any]:
         stat_output_write(stat_output, sandbox_root)
 
     # Non-R code with no way to check its results ------------------------------
-    nonr_lang, nonr_report = h.nonr_code(
+    _nonr_lang, nonr_report = h.nonr_code(
         code_tbl, fnames_all, ss["has_sav"], ss["has_dta"], len(stat_output) > 0
     )
 
@@ -899,14 +949,22 @@ def _check(paper: Any, cleanup: list[str], **a: Any) -> dict[str, Any]:
             "traffic_light": tl,
             "summary_text": h._paste_bullets(lines),
             "report": report or None,
+            "brief": False,
+            "run_results": None,
+            "install_results": None,
+            "recorded_versions": None,
             "stat_output": stat_output or None,
             "match_table": em["table_raw"] if em is not None else None,
+            "modifications": _empty_modifications(),
+            "artifacts": None,
+            "environment": None,
+            "checklist_section": None,
         }
         if keep_sandbox and sandbox_root is not None:
             resp["sandbox"] = sandbox_root
         return resp
 
-    note = h.non_r_note(structure_df, nonr_lang)
+    note = h.non_r_note(structure_df, nonr_report is not None)
     if spss_red or stata_red:
         empty_tl = "red"
     elif ss["has_sav"] or ss["has_dta"] or stat_output:
@@ -1247,7 +1305,9 @@ def _finish(
     out: dict[str, Any] = {
         "table": table,
         "summary_table": summary_table,
-        "na_replace": {**_NA_REPLACE, **dict.fromkeys(run_counts.columns, 0.0)},
+        # the counts of the run are not in this list: "not run" stays NA in the table of several
+        # papers, and is never shown as 0 scripts (metacheck P2-14b)
+        "na_replace": dict(_NA_REPLACE_EMPTY),
         "traffic_light": tl,
         "report": report,
         "summary_text": summary_text,
@@ -1933,6 +1993,12 @@ def _assess_r(
         # order's "no ordering signal" or cycle beside the corrected table (#648, K8f)
         cycle = [str(x) for x in h._as_list(order_tbl.attrs.get("cycle"))]
         ambiguous_order = ambiguous_order and h._is_true(order_tbl.attrs.get("ambiguous"))
+        # the light as well: it kept the first order's cycle or missing ordering signal,
+        # beside a text that named neither (metacheck P2-15). The corrected order is reported
+        # as a repair ("Order of the scripts").
+        tl_clean = (
+            parse_errs == 0 and len(cycle) == 0 and not ambiguous_order and sum(ambiguous_n) == 0
+        )
         stat_output = ex["stat_output"]
         structure_df = ex["structure_df"]
         plan = ex["plan"]
@@ -2183,6 +2249,19 @@ def _assess_r(
             f"{n_ran_ok:d} of {n_run_own:d} script{plural(n_run_own)} ran without error when "
             f"executed{more}."
         )
+    # the light can be green after a corrected order: say that it was needed (metacheck P2-15)
+    run_after_now = ex.get("run_after") or {}
+    if (
+        execute
+        and run_results is not None
+        and h._is_true(run_results.attrs.get("reran_for_reorder"))
+        and run_after_now
+    ):
+        k = len(run_after_now)
+        lines.append(
+            f"{k:d} script{plural(k)} ran only after we corrected the order of the scripts, "
+            "which the deposit does not state."
+        )
     # did not reproduce, lacked a package or program, out of time, or could not be checked
     # automatically (#580)
     if execute and n_run_own > 0:
@@ -2273,14 +2352,18 @@ def _r_modifications(
         d = rewrite_list[fn]
         if d is None or not len(d):
             continue
-        for ref, tgt, m, am in zip(
+        # a reference that works as written (`as_written`) is not changed, and is not counted in
+        # paths_rewritten: it has no row (metacheck E-14)
+        kept = h._col(d, "as_written") if "as_written" in d.columns else [False] * len(d)
+        for ref, tgt, m, am, kp in zip(
             h._chr_col(d, "ref"),
             h._chr_col(d, "target"),
             h._col(d, "matched"),
             h._col(d, "ambiguous"),
+            kept,
             strict=True,
         ):
-            if h._is_true(m) and not h._is_true(am) and tgt:
+            if h._is_true(m) and not h._is_true(am) and not h._is_true(kp) and tgt:
                 rows.append((fn, "path_rewrite", f'"{_na_str(ref)}" -> "{tgt}"'))
     # a name in the code spelled otherwise than in the deposit, for the authors
     for fn, in_code, in_dep in zip(
@@ -2430,6 +2513,71 @@ def _mod_frame(rows: Sequence[tuple[Any, str, Any]]) -> pd.DataFrame | None:
             "detail": pd.array([r[2] for r in rows], dtype="string"),
         }
     )
+
+
+def _paper_chain(chain: Mapping[str, Any], pid: str) -> dict[str, Any]:
+    """The outputs of the earlier modules in the chain, cut to the rows of one paper.
+
+    Every table of an earlier output with a ``paper_id`` column keeps only that paper's rows.
+    """
+    from dataclasses import replace
+
+    from metacheck.module import ModuleOutput
+
+    def keep(x: Any) -> Any:
+        if isinstance(x, pd.DataFrame) and "paper_id" in x.columns:
+            mask = [not is_missing(v) and str(v) == pid for v in x["paper_id"].tolist()]
+            return x.loc[mask].reset_index(drop=True)
+        return x
+
+    out: dict[str, Any] = {}
+    for name, mo in chain.items():
+        if isinstance(mo, ModuleOutput):
+            out[name] = replace(
+                mo, table=keep(mo.table), extras={k: keep(v) for k, v in mo.extras.items()}
+            )
+        else:
+            items = {k: keep(v) for k, v in dict(mo).items()}
+            out[name] = ModuleOutput(
+                module=name,
+                title=name,
+                section="",
+                table=items.pop("table", None),
+                extras=items,
+            )
+    return out
+
+
+def _check_each_paper(paper: Any, **args: Any) -> dict[str, Any]:
+    """Each paper of a list checked on its own, one after the other, then combined.
+
+    Port of the ``.is_paper_list(paper) && length(paper) > 1`` branch of the R module (metacheck
+    P2-3). Each paper's check is given the chain of earlier outputs this check was given, cut to
+    that paper's rows: R's per-paper ``module_run()`` loses the chain, so it runs data_check and
+    code_check again for each paper (U265).
+    """
+    from dataclasses import replace
+
+    from metacheck.module import _PREV_OUTPUTS, module_run
+
+    chain = _PREV_OUTPUTS.get()
+    pids = [str(p) for p in paper.names]
+    results: dict[str, Any] = {}
+    for i, pid in enumerate(pids):
+        own = _paper_chain(chain, pid)
+        if own:
+            # the last output heads the chain, as module_run() takes it
+            last = list(own)[-1]
+            head = replace(
+                own[last],
+                paper=paper[i],
+                summary_table=pd.DataFrame({"paper_id": pd.array([pid], dtype="string")}),
+                prev_outputs={k: v for k, v in own.items() if k != last},
+            )
+            results[pid] = module_run(head, "reproducibility_check", **args)
+        else:
+            results[pid] = module_run(paper[i], "reproducibility_check", **args)
+    return h._repro_combine_papers(results, pids, workers=1)
 
 
 def _is_several(paper: Any) -> bool:

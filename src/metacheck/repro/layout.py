@@ -446,6 +446,8 @@ def _repro_named_files(
     the files of deposits that are not the paper's own (#648), where a pattern such as
     ``"\\.csv$"`` fetched all 1,327 files of another team's repository.
     """
+    from metacheck.repro.software import _sw_escape
+
     want = _repro_fetchable(structure_df)
     code = _chr_list(code_text)
     if not any(want) or not code or structure_df is None:
@@ -474,7 +476,9 @@ def _repro_named_files(
     ext_named = {
         e
         for e in exts
-        if grepl(r"""(\\{1,2}\.|\*\.|['"]\.)""" + cast(str, e) + r"\b", txt, perl=True)
+        # the extension is escaped: what follows the last dot of a name such as
+        # "README (v1.2)" ("2)") made the pattern invalid (0.4.4.41)
+        if grepl(r"""(\\{1,2}\.|\*\.|['"]\.)""" + _sw_escape(cast(str, e)) + r"\b", txt, perl=True)
     }
     return [w and (b in found or e in ext_named) for b, e, w in zip(base, ext, want, strict=True)]
 
@@ -703,6 +707,7 @@ def _repro_place_files(
     pool: Sequence[str],
     wanted: Mapping[str, Sequence[str | None]] | None = None,
     same_content: bool = False,
+    folder_cap: float | None = None,
 ) -> pd.DataFrame:
     """Port of ``R/reproducibility_check.R::.repro_place_files()``.
 
@@ -712,7 +717,9 @@ def _repro_place_files(
     is copied to the path the error gives, counted from the folder the script runs in.
     Several files of that name count as one when *same_content* and they are identical.
     A path on the authors' computer, or one outside the sandbox, gets no copy. Returns
-    ``script``, ``file``, ``from`` and ``to`` (from the top).
+    ``script``, ``file``, ``from`` and ``to`` (from the top). *folder_cap* (bytes, ``None``
+    for never) allows the whole top folder of the path to be copied too, when the deposit
+    holds the whole path under one folder (see :func:`_repro_place_from_deposit`).
     """
     if results is None or len(results) == 0 or len(pool) == 0 or run_tbl is None:
         return _none_placed()
@@ -793,9 +800,55 @@ def _repro_place_files(
             if len(cand) != 1:
                 continue
             _dir_create(os.path.dirname(dest))
-            if _copy_file(f"{root_s}/{cand[0]}", dest):
-                rows.append((s, cast(str, _basename(p)), cand[0], to))
+            if not _copy_file(f"{root_s}/{cand[0]}", dest):
+                continue
+            rows.append((s, cast(str, _basename(p)), cand[0], to))
+            # The deposit holds the whole path under one folder: the script's paths start
+            # there, so the top folder of the path is copied beside the script too (#590).
+            # Only a path of two parts or more, held whole, that `to` ends with as well,
+            # and a folder under the cap.
+            folder = _repro_place_top_folder(p, cand[0], to, pool, root_s, folder_cap)
+            if folder is not None:
+                rows.append((s, *folder))
     return _placed_frame(rows)
+
+
+def _repro_place_top_folder(
+    p: str, cand: str, to: str, pool: Sequence[str], root_s: str, folder_cap: float | None
+) -> tuple[str, str, str] | None:
+    """The top folder of *p* copied beside the script (part of ``.repro_place_files()``, #590).
+
+    Returns ``(file, from, to)`` of the folder, each ending in "/", or ``None`` when nothing
+    was copied.
+    """
+    p_norm = _repro_norm_rel(p)
+    if folder_cap is None or p_norm is None:
+        return None
+    p_parts = p_norm.split("/")
+    if (
+        len(p_parts) < 2
+        or _repro_path_tail_match(p_norm, [cand])[0] < len(p_parts)
+        or not to.lower().endswith(p_norm.lower())
+    ):
+        return None
+    from_top = cand[: len(cand) - len(p_norm)] + p_parts[0] + "/"
+    to_top = to[: len(to) - len(p_norm)] + p_parts[0] + "/"
+    in_top = [
+        q
+        for q in pool
+        if q.lower().startswith(from_top.lower()) and os.path.exists(f"{root_s}/{q}")
+    ]
+    if not in_top or sum(os.path.getsize(f"{root_s}/{q}") for q in in_top) > folder_cap:
+        return None
+    pairs = [(q, to_top + q[len(from_top) :]) for q in in_top]
+    new = [(q, t) for q, t in pairs if not os.path.exists(f"{root_s}/{t}")]
+    if not new:
+        return None
+    copied = False
+    for q, t in new:
+        _dir_create(os.path.dirname(f"{root_s}/{t}"))
+        copied = _copy_file(f"{root_s}/{q}", f"{root_s}/{t}") or copied
+    return (p_parts[0] + "/", from_top, to_top) if copied else None
 
 
 def _repro_path_tail_match(want: str, cand: Sequence[str]) -> list[int]:
@@ -847,6 +900,7 @@ def _repro_place_from_deposit(
     run_tbl: pd.DataFrame | None,
     root: str | os.PathLike[str],
     before: Sequence[str],
+    folder_cap: float | None = 500 * 1024**2,
 ) -> pd.DataFrame:
     """Port of ``R/reproducibility_check.R::.repro_place_from_deposit()``.
 
@@ -856,12 +910,18 @@ def _repro_place_from_deposit(
     ``./data/HMSC_YXdata.csv``, while Dryad, which keeps no folders, has the file at
     the top (#575, item 2). Only when one file of the deposit has that name, or all that
     do have the same content. *before* holds the sandbox's files before the run
-    (:func:`_repro_sandbox_names`). Returns the copies: ``script``, ``file``, ``from``,
-    ``to`` (from the top).
+    (:func:`_repro_sandbox_names`). When the deposit holds the whole path the script asked
+    for under some folder (the script was run from the wrong folder), the top folder of
+    that path is copied beside the script as well, up to *folder_cap* bytes: a loop over
+    seven per-site folders stopped on one file a pass, and five passes did not reach the
+    end (#590). Returns the copies: ``script``, ``file``, ``from``, ``to`` (from the top); a
+    folder's ``file``, ``from`` and ``to`` end in "/".
     """
     if results is None or len(results) == 0 or len(before) == 0:
         return _none_placed()
-    return _repro_place_files(results, run_tbl, root, before, None, same_content=True)
+    return _repro_place_files(
+        results, run_tbl, root, before, None, same_content=True, folder_cap=folder_cap
+    )
 
 
 _QUOTE = "['\"`\u2018\u2019]"
@@ -1034,10 +1094,19 @@ def _repro_placed_text(placed: pd.DataFrame | None) -> str:
     """
     if placed is None or len(placed) == 0:
         return ""
-    n = len(placed)
+    # a whole folder, copied because the script's paths start in it (#590)
+    folder = [(t or "").endswith("/") for t in _chr_list(placed["to"])]
+    n = sum(not x for x in folder)
+    nf = sum(folder)
+    what = plural(n, "a file", f"{n} files") if n else plural(nf, "a folder", f"{nf} folders")
+    them = plural(max(n, 1), "it", "them")
     ns = len(_unique(_chr_list(placed["script"])))
     copies = "; ".join(
-        f"`{f}` to `{t}` for `{s}`"
+        (
+            f"the folder `{f}` to `{t}` for `{s}`"
+            if (t or "").endswith("/")
+            else f"`{f}` to `{t}` for `{s}`"
+        )
         for f, t, s in zip(
             _chr_list(placed["from"]),
             _chr_list(placed["to"]),
@@ -1046,9 +1115,9 @@ def _repro_placed_text(placed: pd.DataFrame | None) -> str:
         )
     )
     return (
-        f" **{plural(ns, 'A script', f'{ns} scripts')} looked for {plural(n, 'a file', f'{n} files')} "
-        f"in another folder than the deposit has {plural(n, 'it', 'them')}**, so before running "
-        f"{plural(ns, 'it', 'them')} once more we copied {plural(n, 'it', 'them')} there: {copies}. "
+        f" **{plural(ns, 'A script', f'{ns} scripts')} looked for {what} "
+        f"in another folder than the deposit has {them}**, so before running "
+        f"{plural(ns, 'it', 'them')} once more we copied {them} there: {copies}. "
         "Building paths from the top of the project (as with `here::here()`), or keeping the "
         "folders the code expects, solves this."
     )
@@ -1147,11 +1216,8 @@ def _repro_lfs_stopped(
     if results is None or len(results) == 0:
         return {}
     top = os.fspath(root)
-    files = [
-        f"{top}/{rel}"
-        for rel in _list_files(top)
-        if not grepl(r"/(_rlib|_pylib2?)/", _bs2fs(f"{top}/{rel}"))
-    ]
+    # without the installed packages (in _lib outside Docker), which were all read (P-10)
+    files = [f"{top}/{rel}" for rel in _repro_sandbox_names(top)]
     # a pointer that states no size (-1) is still a pointer
     pointers = [
         cast(str, _basename(f))
@@ -2231,6 +2297,8 @@ def _repro_slash_rows(run_tbl: pd.DataFrame | None) -> pd.DataFrame | None:
         lambda p: f"{p} (under the folder of a removed setwd())",
     )
     rows_of("slashes_fixed", "windows_path", lambda p: f"{p} -> {p.replace(_TWO_BACKSLASHES, '/')}")
+    # a write sent to output/ was not listed (#759)
+    rows_of("writes_redirected", "write_redirected", lambda p: p)
     if not scripts:
         return None
     return _frame(
@@ -2653,7 +2721,12 @@ def _repro_plan_rewrites(
     ``order_tbl``, ``script_places``, ``run_dirs``, and for R ``here_roots`` and
     ``here_dirs`` (``None`` for Python).
     """
-    from metacheck.repro.core import repro_file_io, repro_rewrite_paths, repro_run_order
+    from metacheck.repro.core import (
+        _repro_plan_sources,
+        repro_file_io,
+        repro_rewrite_paths,
+        repro_run_order,
+    )
 
     texts = list(code_text_list.values())
     n = len(texts)
@@ -2663,9 +2736,26 @@ def _repro_plan_rewrites(
     if is_r:
         io["file_path"] = pd.array(_repro_order_path(files), dtype="string")
     script_paths = _repro_script_path(files)
+    # each plan file's place on disk, looked up once for all scripts (P-6)
+    plan_sources = (
+        _repro_plan_sources(plan, structure_df)
+        if n > 0
+        and plan is not None
+        and len(plan) > 0
+        and structure_df is not None
+        and all(c in plan.columns for c in ("file_name", "target_path"))
+        and all(c in structure_df.columns for c in ("file_name", "file_location"))
+        else None
+    )
     rewrites = [
         repro_rewrite_paths(
-            texts[i], names[i], plan, lang, structure_df=structure_df, script_path=script_paths[i]
+            texts[i],
+            names[i],
+            plan,
+            lang,
+            structure_df=structure_df,
+            script_path=script_paths[i],
+            plan_sources=plan_sources,
         )
         for i in range(n)
     ]

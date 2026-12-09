@@ -62,6 +62,8 @@ def rval(x: Any) -> str:
 def r_paper(spec: dict[str, Any]) -> str:
     if spec.get("nopaper"):
         return "NULL"
+    if spec.get("build"):
+        return BUILD_R[spec["build"]["name"]](spec["build"])
     parts = []
     if spec.get("read"):
         parts.append(f"read({rvec(spec['read'])})")
@@ -99,6 +101,7 @@ def r_expr(spec: dict[str, Any]) -> str:
         )
     dirs = rvec([r_mock_dir(m) for m in (spec.get("mocks") or ["local", "apis"])])
     rbox = RBOX_R[spec["rbox"]](spec) if spec.get("rbox") else ""
+    rbox += SCENARIO_R[spec["scenario"]] if spec.get("scenario") else ""
     return (
         "(function() { .r <- httptest2::get_current_redactor(); "
         "httptest2::set_redactor(function(req) { req$url <- "
@@ -107,6 +110,7 @@ def r_expr(spec: dict[str, Any]) -> str:
         '"\\\\1", req$url, perl = TRUE); req }); '
         'Sys.setenv(TESTTHAT = "true"); '
         'on.exit({ httptest2::set_redactor(.r); Sys.unsetenv("TESTTHAT") }); '
+        f"{SCENARIO_SETUP_R.get(spec.get('scenario') or '', '')}"
         "tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); "
         "p$paper_id <- id; p }; "
         f"httptest2:::with_mock_path({dirs}, httptest2::with_mock_api("
@@ -167,6 +171,148 @@ def r_rbox(spec: dict[str, Any]) -> str:
 
 
 RBOX_R = dict.fromkeys(RBOX, r_rbox)
+
+
+# --- stand-ins for metacheck 0.5.2's paths (as metacheck's own tests mock them) -----------
+# The publisher's supplementary files (supplement_files(): one S1 data file), the records of
+# a GEO series and an R package on CRAN (seq_archive_info(), seq_archive_size(), cran_info():
+# found, so a deposit without files and without a listing error, E-11), an LDbase project
+# one item of which LDbase could not read (ldbase_info(), files_incomplete: A2-6), and a GitHub
+# and a GitLab repository with a symbolic link each (github_tree_files(), gitlab_tree_files():
+# #700). Python: tests/mod_repo_check/parity_support.py (_scenario).
+SUPP_DOI_URL = "https://doi.org/10.1371/journal.pbio.0000001"
+GEO_URL = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523"
+LDBASE_URL = "https://ldbase.org/projects/55d2face-9550-48e2-990f-c04bfe6dded5"
+# scenario -> supplementary file (name, size) or None
+SUPP_FILES: dict[str, tuple[str, float] | None] = {
+    "supp": ("S1_Data.csv", 1000.0),
+    "supp_copy": ("scores.csv", 19.0),
+}
+
+
+def _r_supp(name: str, size: float) -> str:
+    return (
+        ", supplement_files = function(paper, lookup = TRUE, cache = FALSE) { "
+        f"s <- data.frame(paper_id = NA_character_, repo_url = {rstr(SUPP_DOI_URL)}, "
+        f"file_name = {rstr(name)}, file_path = {rstr(name)}, "
+        f"file_url = {rstr(SUPP_DOI_URL + '.s001')}, file_size = {size!r}, "
+        'label = "S1 Data", caption = "Raw counts", source = "address in the XML", '
+        f"page_url = {rstr(SUPP_DOI_URL)}, holds = NA_character_); "
+        "s$paper_id <- paper_id(paper); s }"
+    )
+
+
+R_SEQ_CRAN = (
+    ", seq_archive_info = function(seq_url, ...) data.frame(seq_url = seq_url, "
+    'accession = "GSE149523", repo_type = "geo", title = "Leaf fungal microbiome", '
+    'creators = "Acer Vanwallendael; David Lowry", organisation = "Michigan State University", '
+    'publication_date = "2021-05-10", description = "Sequencing of leaf samples", '
+    'resource_type = "Dataset", related = NA_character_, error = NA_character_), '
+    "seq_archive_size = function(info) data.frame(seq_url = info$seq_url, units = 12L, "
+    'unit = "samples", bytes = 5e6), '
+    "cran_info = function(cran_url, ...) data.frame(cran_url = cran_url, "
+    'package = "leafmicro", title = "Leaf Microbiome Tools", '
+    'creators = "Acer Vanwallendael; David Lowry", version = "1.0.0", '
+    'publication_date = "2021-05-10", error = NA_character_)'
+)
+
+R_LDBASE = (
+    ", ldbase_info = function(ldbase_url, ...) { d <- data.frame(ldbase_url = ldbase_url, "
+    "doi = NA_character_, license = NA_character_, files_incomplete = TRUE); "
+    'd$files <- rep(list(data.frame(file_name = c("data.csv", "analysis.R"), '
+    'file_path = c("Study/data.csv", "Study/analysis.R"), '
+    'file_url = paste0("https://ldbase.org/f/", 1:2))), nrow(d)); d }'
+)
+
+
+def _r_tree(host: str) -> str:
+    raw = "raw/main" if host == "github" else "-/raw/main"
+    return (
+        f", {host}_tree_files = function(repo) list(gated = FALSE, reason = NA_character_, "
+        'default_branch = "main", license = NA_character_, '
+        'files = data.frame(repo = repo, clean_repo = "a/b", name = "analysis.R", '
+        f'path = "analysis.R", download_url = paste0(repo, "/{raw}/analysis.R"), size = 10, '
+        'type = "code"), links = data.frame(path = "data.csv", target = "../big/data.csv", '
+        "broken = TRUE))"
+    )
+
+
+# metacheck's local_registry() (tests/testthat/helper-registry.R): four registered repositories
+# in place of the re3data table, restored on exit
+REGISTRY_ROWS = {
+    "id": ["r3d1", "r3d2", "r3d3", "r3d4"],
+    "name": [
+        "RCSB Protein Data Bank",
+        "Cambridge Structural Database",
+        "UK Data Service",
+        "Example Service",
+    ],
+    "url": [
+        "https://www.rcsb.org/",
+        "https://www.ccdc.cam.ac.uk/solutions/software/csd/",
+        "https://ukdataservice.ac.uk/",
+        "https://www.example.edu/data",
+    ],
+    "host": ["rcsb.org", "ccdc.cam.ac.uk", "ukdataservice.ac.uk", "example.edu"],
+    "path": [None, "/solutions/software/csd", None, "/data"],
+    "names": [
+        "RCSB Protein Data Bank|Protein Data Bank|RCSB PDB",
+        "Cambridge Structural Database|CCDC",
+        "UK Data Service|UKDS",
+        "",
+    ],
+    "access": ["open", "open|restricted", "restricted", "open"],
+    "type": ["disciplinary"] * 4,
+}
+
+
+def _r_col(xs: list[str | None]) -> str:
+    return "c(" + ", ".join("NA" if x is None else rstr(x) for x in xs) + ")"
+
+
+R_REGISTRY_SETUP = (
+    "tbl <- data.frame("
+    + ", ".join(f"{k} = {_r_col(v)}" for k, v in REGISTRY_ROWS.items())
+    + "); cache <- metacheck:::.repo_registry_cache; old_tbl <- cache$table; "
+    'old_rx <- cache$names_rx; assign("table", tbl, envir = cache); '
+    'if (exists("names_rx", envir = cache, inherits = FALSE)) rm("names_rx", envir = cache); '
+    'on.exit({ if (is.null(old_tbl)) rm("table", envir = cache) else '
+    'assign("table", old_tbl, envir = cache); '
+    'if (exists("names_rx", envir = cache, inherits = FALSE)) rm("names_rx", envir = cache); '
+    'if (!is.null(old_rx)) assign("names_rx", old_rx, envir = cache) }, add = TRUE); '
+)
+
+#: R code run before the module (after the redactor's on.exit), per scenario
+SCENARIO_SETUP_R = {"registry": R_REGISTRY_SETUP}
+
+SCENARIO_R = {
+    "registry": "",
+    "supp": _r_supp(*SUPP_FILES["supp"]) + R_SEQ_CRAN,  # type: ignore[misc]
+    "supp_copy": _r_supp(*SUPP_FILES["supp_copy"]),  # type: ignore[misc]
+    "ldbase_incomplete": R_LDBASE,
+    "symlinks": _r_tree("github") + _r_tree("gitlab"),
+}
+
+# --- a paper with a reference list (file-sharing links cited as sources, #747) ---------------
+REF_LINK = "Lee, T. (2020). Coding manual. https://docs.google.com/document/d/1AbC/edit"
+
+
+def _r_ref_paper(build: dict[str, Any]) -> str:
+    return (
+        '(function(citing) { p <- paper("p1"); '
+        f"p$text <- data.frame(text = c(citing, {rstr(REF_LINK)}), text_id = 1:2, "
+        'paragraph_id = 1:2, section_id = 1:2, paper_id = "p1"); '
+        'p$section <- data.frame(section_id = 1:2, header = c("Methods", "References"), '
+        'section_type = c("method", "references")); '
+        'p$bib <- data.frame(bib_id = "b1", authors = "Lee, T", year = "2020", '
+        'title = "Coding manual", doi = NA_character_, text_id = 2L); '
+        'p$xref <- data.frame(xref_id = "b1", xref_type = "bibr", contents = "Lee, 2020", '
+        "text_id = 1L); p })"
+        f"({rstr(build['citing'])})"
+    )
+
+
+BUILD_R = {"ref_paper": _r_ref_paper}
 
 
 def one(url: list[str] | str, pid: str, text: list[str] | None = None, **kw: Any) -> dict[str, Any]:
@@ -860,8 +1006,8 @@ CASES += [
 
 # --- file-sharing services, archives listed and not checked, file kinds (#660, #648) ------------
 # GEO, CRAN and ICPSR records are not recorded either: every request fails on both sides, so the
-# deposit is "unfound" and set aside (metacheck lists the authors' own, which needs the ownership
-# engine, D141).
+# deposit is "unfound" and set aside the same way (the ownership engine decides which are the
+# authors' own, on both sides).
 DROPBOX = "https://www.dropbox.com/s/abc123/project.zip?dl=0"
 CASES += [
     (
@@ -929,6 +1075,110 @@ CASES += [
         local(FIX + "kinds", "p_kinds"),
         {},
     ),
+    # --- metacheck 0.5.2: supplementary files, registry, cited-only shares, listings -------
+    (
+        "supplement.geo",
+        "a GEO deposit beside the publisher's supplementary file: both kept (E-11)",
+        one(
+            [],
+            "p_supp_geo",
+            [
+                "Data availability. Our sequencing data have been deposited in GEO under accession GSE149523."
+            ],
+            scenario="supp",
+        ),
+        {},
+    ),
+    (
+        "supplement.cran",
+        "an R package on CRAN beside the publisher's supplementary file (E-11)",
+        one(
+            [],
+            "p_supp_cran",
+            [
+                "We developed the R package leafmicro, available at "
+                "https://CRAN.R-project.org/package=leafmicro."
+            ],
+            scenario="supp",
+        ),
+        {},
+    ),
+    (
+        "supplement.only",
+        "the publisher's supplementary file and nothing else: the no-repository result",
+        one([], "p_supp_only", ["No data were shared."], scenario="supp"),
+        {},
+    ),
+    (
+        "supplement.copy",
+        "a supplementary file that is also in the linked folder (same name and size): a copy",
+        {**local(FIX + "tidy", "p_supp_copy"), "scenario": "supp_copy"},
+        {},
+    ),
+    (
+        "registry.named",
+        "a repository registered at re3data, named only (#755; metacheck's test registry)",
+        one(
+            [],
+            "p_reg_named",
+            [
+                "Atomic coordinates have been deposited in the Protein Data Bank under "
+                "accession 6JNX."
+            ],
+            scenario="registry",
+        ),
+        {},
+    ),
+    (
+        "registry.linked",
+        "a repository registered at re3data, linked (#755)",
+        one(
+            ["https://ukdataservice.ac.uk/study/8000"],
+            "p_reg_linked",
+            ["The data are held by the UK Data Service at https://ukdataservice.ac.uk/study/8000."],
+        ),
+        {},
+    ),
+    (
+        "file_share.cited_only",
+        "a file-sharing link in the reference list, cited as a source: no warning (#747)",
+        {"build": {"name": "ref_paper", "citing": "We coded the answers following Lee (2020)."}},
+        {},
+    ),
+    (
+        "file_share.cited_shared",
+        "a file-sharing link in the reference list where the citing sentence shares data (#747)",
+        {
+            "build": {
+                "name": "ref_paper",
+                "citing": "All data are available on Google Drive (Lee, 2020).",
+            }
+        },
+        {},
+    ),
+    (
+        "ldbase.listing_incomplete",
+        "an LDbase project the host could not list in full: partial_repos (A2-6)",
+        one(
+            [],
+            "p_ld_inc",
+            [f"Data and code: {LDBASE_URL}"],
+            scenario="ldbase_incomplete",
+            args={"peek_zips": False},
+        ),
+        {},
+    ),
+    (
+        "git.symlinks",
+        "a GitHub and a GitLab repository with a symbolic link each: both listed (#700)",
+        one(
+            [],
+            "p_symlinks",
+            ["Code: https://github.com/a/b and https://gitlab.com/a/b"],
+            scenario="symlinks",
+        ),
+        {},
+    ),
 ]
 
 
@@ -944,7 +1194,19 @@ def case(cid: str, note: str, spec: dict[str, Any], ignore: Any) -> dict[str, An
         k: v
         for k, v in spec.items()
         if k
-        in ("papers", "read", "paperlist", "args", "mocks", "report", "tables", "rbox", "nopaper")
+        in (
+            "papers",
+            "read",
+            "paperlist",
+            "args",
+            "mocks",
+            "report",
+            "tables",
+            "rbox",
+            "nopaper",
+            "scenario",
+            "build",
+        )
     }
     out: dict[str, Any] = {
         "id": f"repo_check.{cid}",

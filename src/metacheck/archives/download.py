@@ -729,12 +729,175 @@ def _remote_size(url: str) -> float:
     (Dryad, Figshare, Harvard Dataverse) refuse HEAD with 403. Both are
     authenticated per host; ``nan`` (R ``NA``) when neither gives a size.
     """
-    from metacheck.archives.zip_peek import _head_size, _range_size
+    from metacheck.archives.zip_peek import _head_size, _range_size, _url_encoded
 
+    # a space or other character an address may not hold, encoded (#667)
+    url = _url_encoded(url)
     size = _head_size(url)
     if is_missing(size):
         size = _range_size(url)
     return size
+
+
+def _any_host_online(hosts: Iterable[Any]) -> bool:
+    """Port of R/repo-download.R::.any_host_online(): can one of *hosts* be found?
+
+    The ``*_info()`` functions that ask several hosts stop only when none of them
+    can be found, which is what a computer without a connection gives; one host
+    that does not answer gives its own records an error row and leaves the other
+    hosts' records to be read.
+    """
+    from metacheck.utils import online
+
+    return any(online(str(h)) for h in dict.fromkeys(hosts))
+
+
+def _archive_zip_members(
+    url: str,
+    dest: str,
+    keep_types: Any = ("data", "documentation"),
+    max_file_size: float | None = 100,
+    size: Any = None,
+) -> pd.DataFrame | None:
+    """Port of R/repo-download.R::.archive_zip_members(): fetch chosen members of a remote zip.
+
+    Shared by the ``*_file_download()`` functions of Zenodo, Dataverse,
+    Figshare, Dryad and ReShare/EPrints. Reads the zip's central directory with
+    byte-range requests (:func:`~metacheck.archives.zip_peek.zip_peek`), keeps
+    the members whose category (as
+    :func:`~metacheck.datacheck.files.data_classify_files` names it) is in
+    *keep_types* and whose size is known and at most *max_file_size* MB, and
+    fetches only those into *dest*. Returns one row per member (``name``,
+    ``path``, ``size``, ``ok``), a zero-row ``name``/``size`` table when
+    nothing is wanted, or ``None`` when the archive cannot be listed (the
+    caller then downloads it whole). *size*, the zip's size as the platform
+    lists it, saves the peek a ``HEAD`` request.
+    """
+    from metacheck.archives.zip_peek import _zip_fetch_members, zip_peek
+    from metacheck.datacheck.files import data_classify_files
+
+    try:
+        listing = zip_peek(url, size=size)
+    except Exception:  # R: tryCatch(zip_peek(url, size = size), error = \(e) NULL)
+        listing = None
+    if listing is None or len(listing) == 0:
+        return None
+    names = [None if is_missing(v) else str(v) for v in listing["name"].tolist()]
+    types = data_classify_files(
+        [None if v is None else v.rstrip("/").rpartition("/")[2] for v in names]
+    )
+    wanted = {keep_types} if isinstance(keep_types, str) else set(keep_types or [])
+    keep = [t in wanted for t in types]
+    cap = as_float(max_file_size) if not isinstance(max_file_size, bool) else None
+    if cap is not None and math.isfinite(cap) and cap > 0:
+        # a member whose size is unknown (Zip64) is not extracted: the cap cannot apply
+        keep = [
+            k and not is_missing(s) and s <= cap * _MB
+            for k, s in zip(keep, listing["size"].tolist(), strict=True)
+        ]
+    if not any(keep):
+        return listing.iloc[0:0].loc[:, ["name", "size"]]
+    return _zip_fetch_members(  # type: ignore[no-any-return]
+        url, names=[n for n, k in zip(names, keep, strict=True) if k], dest=dest
+    )
+
+
+def _file_digest(path: str, algorithm: str) -> str | None:
+    """The hex digest (``md5`` or ``sha256``) of one file; ``None`` when it cannot be read."""
+    import hashlib
+
+    try:
+        h = hashlib.new(algorithm, usedforsecurity=False)
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except OSError:
+        return None
+
+
+def _archive_verify_downloads(files: pd.DataFrame | None, download_to: str) -> Any:
+    """Port of R/repo-download.R::.archive_verify_downloads(): check downloaded files on disk.
+
+    Shared by Zenodo, Dataverse, Figshare, Dryad and ReShare/EPrints.
+    ``downloaded`` becomes whether each file is present under *download_to*
+    at ``path``, has the size the platform listed and matches its published
+    checksum. The checksum's kind is named in ``checksum_type`` ("md5",
+    "sha-256"); without that column it is MD5 (an "md5:" prefix, as Zenodo
+    writes it, is dropped). MD5 and SHA-256 are checked; for any other kind,
+    and for a file without a checksum, the size check stands on its own. Adds
+    ``size_on_disk`` and ``checksum_ok``. A row whose ``extracted`` count is
+    set (members of a zip were fetched instead of the zip) counts as downloaded.
+    """
+    import pandas as pd
+
+    if files is None or len(files) == 0:
+        return files
+    files = files.copy()
+    n = len(files)
+    unzipped = (
+        [not is_missing(v) for v in files["extracted"].tolist()]
+        if "extracted" in files.columns
+        else [False] * n
+    )
+    files["size_on_disk"] = pd.Series([math.nan] * n, dtype="float64", index=files.index)
+    files["checksum_ok"] = pd.Series([None] * n, dtype="boolean", index=files.index)
+    if "path" not in files.columns:
+        files["downloaded"] = pd.Series([False] * n, dtype="boolean", index=files.index)
+        return files
+
+    paths = [None if is_missing(p) else str(p) for p in files["path"].tolist()]
+    full = [None if p is None else os.path.join(download_to, p) for p in paths]
+    on_disk = [f is not None and os.path.isfile(f) for f in full]
+    size_on_disk = [
+        float(os.path.getsize(f)) if d and f is not None else math.nan
+        for f, d in zip(full, on_disk, strict=True)
+    ]
+    ok = [d and not math.isnan(s) for d, s in zip(on_disk, size_on_disk, strict=True)]
+    # size: a file present at the wrong length looks complete to everything downstream
+    expected = (
+        [_num(v) for v in files["size"].tolist()] if "size" in files.columns else [math.nan] * n
+    )
+    ok = [
+        o and (math.isnan(e) or s == e) for o, e, s in zip(ok, expected, size_on_disk, strict=True)
+    ]
+
+    # checksum: only for the files that passed so far
+    sums = (
+        [None if is_missing(v) else sub("^md5:", "", str(v)) for v in files["checksum"].tolist()]
+        if "checksum" in files.columns
+        else [None] * n
+    )
+    if "checksum_type" in files.columns:
+        kinds = [
+            None if is_missing(t) else re.sub("[^A-Za-z0-9]", "", str(t)).lower()
+            for t in files["checksum_type"].tolist()
+        ]
+    else:
+        kinds = ["md5"] * n
+    digest_len = {"md5": 32, "sha256": 64}
+    checksum_ok: list[bool | None] = [None] * n
+    for i in range(n):
+        want, kind = sums[i], kinds[i]
+        if not ok[i] or want is None or kind not in digest_len:
+            continue
+        if re.fullmatch(f"[0-9a-fA-F]{{{digest_len[kind]}}}", want) is None:
+            continue
+        got = _file_digest(full[i], kind)  # type: ignore[arg-type]
+        checksum_ok[i] = got is not None and got.lower() == want.lower()
+    ok = [o and c is not False for o, c in zip(ok, checksum_ok, strict=True)]
+    if "downloaded" not in files.columns:
+        # R: `files$downloaded <- ok & files$downloaded %in% TRUE` is a length-0 value
+        raise ValueError(f"`files` has no `downloaded` column for its {n} rows")
+    from metacheck.archives.dataverse import _is_true  # R: `downloaded %in% TRUE`
+
+    prev = files["downloaded"].tolist()
+    downloaded = [o and _is_true(p) for o, p in zip(ok, prev, strict=True)]
+    downloaded = [True if u else d for d, u in zip(downloaded, unzipped, strict=True)]
+    files["size_on_disk"] = pd.Series(size_on_disk, dtype="float64", index=files.index)
+    files["checksum_ok"] = pd.Series(checksum_ok, dtype="boolean", index=files.index)
+    files["downloaded"] = pd.Series(downloaded, dtype="boolean", index=files.index)
+    return files
 
 
 def _archive_size_estimate(files: pd.DataFrame, repo: Any) -> float:
@@ -1317,6 +1480,10 @@ def _download_one(
     error description; a failure given up on because of ``skip_on_api_limit``
     starts with ``"API rate limit exhausted: "``.
     """
+    from metacheck.archives.zip_peek import _url_encoded
+
+    # a space or other character an address may not hold, encoded (#667)
+    url = _url_encoded(url)
     _dir_create(os.path.dirname(dest))
     try:
         _storage_request(
@@ -1431,13 +1598,29 @@ def _run_download_want(files: pd.DataFrame | None) -> list[bool]:
 
     names, urls, paths = column("file_name"), column("repo_url"), column("file_path")
     file_urls = column("file_url")
+    # A Dryad dataset by any address download_repo_files() takes it by (_dryad_doi()): papers
+    # link Dryad as "doi.org/10.5061/dryad...", which the text "datadryad.org" does not match, so
+    # images and documents of such a dataset were left out although its archive brings them
+    # anyway (metacheck 0.5)
+    from metacheck.archives.dryad import _dryad_doi
+
+    dryad: set[str] = set()
+    for url in dict.fromkeys(u for u in urls if not is_missing(u)):
+        try:
+            doi = _dryad_doi(str(url))
+        except Exception:
+            doi = None
+        if isinstance(doi, str) and doi != "":
+            dryad.add(str(url))
     out: list[bool] = []
     for name, url, path, file_url in zip(names, urls, paths, file_urls, strict=True):
         media = bool(_MEDIA_RX.search("" if is_missing(name) else str(name)))
         # a GitHub repository linked to an OSF project is fetched as one archive too,
         # known by its files' addresses (metacheck #675)
-        whole = bool(_WHOLE_ARCHIVE_RX.search("" if is_missing(url) else str(url))) or bool(
-            _GITHUB_RAW_HOST_RX.search("" if is_missing(file_url) else str(file_url))
+        whole = (
+            bool(_WHOLE_ARCHIVE_RX.search("" if is_missing(url) else str(url)))
+            or (not is_missing(url) and str(url) in dryad)
+            or bool(_GITHUB_RAW_HOST_RX.search("" if is_missing(file_url) else str(file_url)))
         )
         where = str(name) if is_missing(path) or str(path) == "" else str(path)
         if is_missing(path) and is_missing(name):
@@ -1834,7 +2017,11 @@ def _download_capped(
     ``bytes`` how many had arrived. A refusal is not retried.
     """
     from metacheck import http
+    from metacheck.archives.zip_peek import _url_encoded
 
+    if isinstance(url, str):
+        # a space or other character an address may not hold, encoded (#667)
+        url = _url_encoded(url)
     _dir_create(os.path.dirname(dest))
     part = f"{dest}.part"
     timeout = _zip_timeout_for_size(timeout_s, max_bytes if math.isfinite(max_bytes) else math.nan)
@@ -1945,7 +2132,10 @@ def _download_many_parallel(
     from concurrent.futures import ThreadPoolExecutor
     from contextvars import copy_context
 
-    urls = list(urls)
+    from metacheck.archives.zip_peek import _url_encoded
+
+    # a space or other character an address may not hold, encoded (#667)
+    urls = [_url_encoded(u) if isinstance(u, str) else u for u in urls]
     dests = [str(d) for d in dests]
     n = len(urls)
     if n == 0:
@@ -2069,6 +2259,7 @@ def _download_zip_to_cache(
     from metacheck._r import r_round
     from metacheck.archives.zip_peek import (
         _unzip_failed_note,
+        _url_encoded,
         _zip_unpack_reason,
         _zip_unsafe_path,
     )
@@ -2076,6 +2267,7 @@ def _download_zip_to_cache(
 
     if "file_path" not in files.columns and "file_name" not in files.columns:
         return files  # nothing to match the archive's members on: no download
+    zip_url = _url_encoded(zip_url)
     timeout_s = _zip_timeout_for_size(timeout_s, expected_bytes, expected_files=expected_files)
     fd, zip_tmp = tempfile.mkstemp(suffix=".zip")
     os.close(fd)
@@ -2763,6 +2955,18 @@ def download_repo_files(
                 for k in idx:
                     j = first.get(members[k])  # type: ignore[assignment]
                     if j is None:
+                        # the archive no longer holds it: recorded, as every other member that
+                        # could not be fetched is (metacheck 0.5)
+                        failed_rows.append(
+                            (
+                                repo_urls[k],
+                                file_names[k],
+                                arc,
+                                paper_id(k),
+                                "not found in the archive (its contents may have changed since "
+                                "they were listed)",
+                            )
+                        )
                         continue
                     if f_ok[j] is not True or is_missing(f_path[j]):
                         why = "unknown failure" if f_error is None else as_str(f_error[j])
@@ -2943,10 +3147,45 @@ def download_repo_files(
                 return False
             return bool(grepl("/providers/osfstorage/", str(url), ignore_case=True))
 
+        # the rows of each repository in its whole listing (repo_listing, else `files`): `files`
+        # is often only the part still wanted, and counted there, "dataset holds N files for M
+        # wanted" could never be true (metacheck 0.5). metacheck's
+        # ``sum(listing$repo_url == repo)`` without na.rm was NA when any repo_url was NA (U74).
+        listing_n: dict[Any, int] = {}
+        if "repo_url" in listing.columns:
+            for v in listing["repo_url"].tolist():
+                if not is_missing(v):
+                    listing_n[v] = listing_n.get(v, 0) + 1
+
         def record_count(repo: Any) -> float:
-            """The rows of *repo* (metacheck's ``sum(files$repo_url == repo)`` is NA
-            when any repo_url is NA, which skips the zip: U74)."""
-            return float(len(rows_for(repo)))
+            """The rows of *repo* in the repository's whole listing."""
+            return float(0 if is_missing(repo) else listing_n.get(repo, 0))
+
+        def few_wanted(repo: Any, ridx: list[int]) -> str | None:
+            """Why the archive of a whole GitHub or GitLab repository is not taken for the files
+            wanted, or ``None`` (metacheck 0.5): the rule the storages of an OSF project follow
+            (:func:`_archive_worth_it`: enough of its files wanted, and not much more data than
+            they hold), or a small archive (5 MB at most) for two files or more, which costs less
+            than a request per file. One script of 2,000 bytes wanted from a repository of 5,000
+            files (900 MB) fetched the whole archive."""
+            from metacheck._r import format_num, r_round
+
+            n_wanted = len(ridx)
+            record_n = record_count(repo)
+            wanted_bytes = expected_of(ridx)
+            archive_bytes = _archive_size_estimate(listing, repo)
+            if _archive_worth_it(n_wanted, record_n, wanted_bytes, archive_bytes):
+                return None
+            if n_wanted > 1 and archive_bytes <= 5 * _MB:
+                return None
+
+            def mb_text(x: float) -> str:
+                return format_num(float(r_round(x / _MB, 1))) if math.isfinite(x) else "NA"
+
+            return (
+                f"the archive holds {_fmt_big(record_n)} files ({mb_text(archive_bytes)} MB) "
+                f"for {n_wanted} wanted ({mb_text(wanted_bytes)} MB)"
+            )
 
         def in_repo(repo: Any) -> list[int]:
             """``intersect(remaining, which(files$repo_url == repo))``."""
@@ -2959,9 +3198,9 @@ def download_repo_files(
             return float(sum(v for v in vals if not is_missing(v)))
 
         def filled(rows: list[int]) -> set[int]:
-            # rows the zip wrote to their cache path (metacheck counts any
-            # file_location, so a row that arrived with a stale one is never
-            # fetched: U74)
+            # rows the zip wrote to their cache path: a row that arrived with a
+            # stale file_location is not counted as done (metacheck clears
+            # file_location before each archive attempt since 0.5: U74)
             return {i for i in rows if location(i) == cache_paths[i]}
 
         def run_zip(rows: list[int], zip_url: str, **kw: Any) -> None:
@@ -2992,7 +3231,9 @@ def download_repo_files(
                 continue
             encoded = _url_encode_reserved(f"doi:{doi}")
             zip_url = f"https://datadryad.org/api/v2/datasets/{encoded}/download"
-            zip_bytes = _archive_size_estimate(df, repo)
+            # the archive's size from the repository's whole listing: the archive holds every
+            # file, not only the rows of `files` still wanted
+            zip_bytes = _archive_size_estimate(listing, repo)
             expected = expected_of(ridx)
             n_wanted = len(ridx)
             record_n = record_count(repo)
@@ -3059,8 +3300,10 @@ def download_repo_files(
                     zip_url = f"https://gitlab.com/api/v4/projects/{proj_id}/repository/archive.zip"
                     req_func = _headers_fn(_gitlab_config)
                 size_why = _archive_size_refusal(
-                    _archive_size_estimate(df, repo), max_download_size, _MB
+                    _archive_size_estimate(listing, repo), max_download_size, _MB
                 )
+                if size_why is None:
+                    size_why = few_wanted(repo, ridx)
                 if size_why is not None:
                     _message(
                         f"Skipping zip for {repo} ({size_why}); downloading its files individually."
@@ -3350,7 +3593,8 @@ def _repos_not_listed_text(partial: Any, gated: Any, repo_urls: Any) -> dict[str
     repo_check could not list in full (metacheck #681), for code_check and data_check.
 
     OSF projects listed only in part (repo_check's ``partial_repos``, with ``reason`` "request
-    limit" or "refused by the OSF"), and repositories that could not be listed at all (its
+    limit" or "refused by the OSF"; another host that could not list every file, Dryad or LDbase,
+    with "listing incomplete"), and repositories that could not be listed at all (its
     ``gated_repos``, with ``repo_error``) and have no files in *repo_urls*, the repositories of the
     files the check has; repo_check's own report names the same ones as "could not be checked".
     Until metacheck 0.4.4.22 these checks said nothing of either, so a check on part of the files
@@ -3388,8 +3632,16 @@ def _repos_not_listed_text(partial: Any, gated: Any, repo_urls: Any) -> dict[str
         )
         for url, why, n in zip(partial["repo_url"], reasons, counts, strict=True):
             refused = why == "refused by the OSF"
+            # a host other than the OSF that could not list every file (Dryad, LDbase;
+            # metacheck 0.5)
+            incomplete = why == "listing incomplete"
             listed = "" if is_missing(n) else f" ({int(n)} file{'' if int(n) == 1 else 's'} listed)"
-            if refused:
+            if incomplete:
+                part_line.append(
+                    f"- {url}: the host could not list every file{listed}. Run the check again later."
+                )
+                part_why.append(f"{url} (the host could not list every file)")
+            elif refused:
                 part_line.append(
                     f"- {url}: the OSF refused part of the listing, also when asked again{listed}. "
                     "Run the check again later."

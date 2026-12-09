@@ -308,12 +308,12 @@ def test_match_column_labels_na_group() -> None:
     assert res["label"].tolist() == ["Age", "Sex"]
 
 
-def test_parse_codebook_scopes_to_group_but_json_in_csv_returns_early() -> None:
+def test_parse_codebook_scopes_to_group_also_for_json_in_csv() -> None:
     res = parse_codebook(FIX / "structured.csv", group="ex1")
     assert set(res["group"]) == {"ex1"}
-    # R's return() inside the csv branch skips the group stamping.
+    # a JSON codebook saved as .csv gets its group too (metacheck 0.5.2)
     res = parse_codebook(FIX / "json_in.csv", group="ex1")
-    assert res["group"].isna().all()
+    assert set(res["group"]) == {"ex1"}
     assert set(res["parse_method"]) == {"structured"}
 
 

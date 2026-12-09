@@ -36,12 +36,106 @@
         ]
       },
       {
-        "t": "null"
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "template_name",
+          "title",
+          "id",
+          "link",
+          "date_created",
+          "date_modified",
+          "date_registered",
+          "embargo_end_date",
+          "ia_url",
+          "via_project",
+          "paper_id",
+          "counted"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Open-Ended Registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Understanding mixed effects models through data simulation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "8c3kb"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/8c3kb"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020-12-28T16:08:52.594082"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020-12-28T16:05:48.885466"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2020-12-28T16:08:52.562226"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://archive.org/details/osf-registrations-8c3kb-v1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p_inacc_all"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
       },
       {
         "t": "chr",
         "v": [
-          "The OSF did not answer for the following links (no connection, a server error, or too many requests), so they could not be checked; it may be a registration. Run the check again later, or open the links: https://osf.io/3cz2e, https://osf.io/8c3kb."
+          "We found 0 preregistrations. 1 Open-Ended Registration was not counted.",
+          "<a href='https://osf.io/8c3kb' target='_blank'>osf.io/8c3kb<\/a> is an Open-Ended Registration. This template is also used to store a fixed copy of files, and the article does not say the study was preregistered, so it is not counted as a preregistration."
+        ],
+        "names": [
+          "",
+          "https://osf.io/8c3kb"
         ]
       },
       {
@@ -53,7 +147,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 2 OSF links, but no accessible registrations. 2 OSF links could not be checked, because the OSF did not answer."
+          "We found 0 preregistrations. 1 Open-Ended Registration was not counted."
         ]
       },
       {
@@ -61,7 +155,12 @@
         "nrow": 1,
         "names": [
           "paper_id",
-          "preregistration"
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report"
         ],
         "v": [
           {
@@ -75,6 +174,36 @@
             "v": [
               0
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
           }
         ]
       },
@@ -86,6 +215,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

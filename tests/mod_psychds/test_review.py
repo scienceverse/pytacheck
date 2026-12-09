@@ -62,23 +62,31 @@ def test_tree_move_with_na_note_prints_na() -> None:
     assert '└── b.R <span style="color:#b9770e">(n)</span>' in html
 
 
-@pytest.mark.parametrize("paths", [["a/x.R", None], [None, "a/x.R"], ["a.txt", ""], ["/"]])
-def test_tree_na_or_empty_path_fails_like_r(paths: list[str | None]) -> None:
+@pytest.mark.parametrize("paths", [["a/x.R", None], [None, "a/x.R"], ["a.txt", ""]])
+def test_tree_leaves_out_na_or_empty_paths(paths: list[str | None]) -> None:
+    # metacheck 0.5.2 drops a node without a path
     nodes = _nodes(path=paths, status=["present"] * len(paths), note=[""] * len(paths))
+    kept = [p for p in paths if p]
+    one = _nodes(path=kept, status=["present"] * len(kept), note=[""] * len(kept))
+    assert psychds_tree_html(nodes) == psychds_tree_html(one)
+
+
+def test_tree_path_of_only_a_slash_fails_like_r() -> None:
+    nodes = _nodes(path=["/"], status=["present"], note=[""])
     with pytest.raises(IndexError, match="subscript out of bounds"):
         psychds_tree_html(nodes)
 
 
 def test_na_file_name_falls_back_to_the_file_path() -> None:
-    # U113 (fixed in metacheck ebfbb278): the plan names a file without a name from its path;
-    # the module's table lists the structure's own names, a missing one stays missing
+    # U113 (fixed in metacheck ebfbb278): the plan names a file without a name from its path,
+    # and the module's table is the plan's (metacheck 0.5.2), so it has those names
     out = ps.run_chain("na_name_code_path", file="review_chains.json")
     assert out.table["target_path"].tolist() == [
         "analysis/x/y.R",
         "analysis/b.R",
         "documentation/notes.txt",
     ]
-    assert out.table["file_name"].isna().tolist() == [True, False, True]
+    assert out.table["file_name"].isna().tolist() == [False, False, False]
     assert out.table["status"].tolist() == ["move", "present", "move"]
 
 

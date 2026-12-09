@@ -153,8 +153,8 @@ def test_flags_a_reordered_text_search_result() -> None:
 # -- must hide (FIDELITY.md §4.3, guard 3) ---------------------------------------------
 
 
-def test_hides_funding_check_oi_in_document_order() -> None:
-    r, prof = _golden("bibr12", "module.funding_check_oi.mixed")
+def test_hides_funding_check_overinclusive_in_document_order() -> None:
+    r, prof = _golden("bibr12", "module.funding_check.overinclusive.mixed")
     p = copy.deepcopy(r)
     table = _element(p, "table")
     assert table["nrow"] > 1
@@ -549,7 +549,7 @@ def test_facades(r_function: str | None, ordered: bool) -> None:
 
 
 def test_a_module_case_is_no_facade() -> None:
-    prof = canon.profile({"r": "text_search", "module": "funding_check_oi"})
+    prof = canon.profile({"r": "text_search", "module": "funding_check"})
     assert not prof.ordered
 
 
@@ -559,7 +559,7 @@ def test_a_module_case_is_no_facade() -> None:
 def test_committed_config() -> None:
     config = canon.load_config()
     # FIDELITY.md §4.2
-    assert config.row_keys["funding_check_oi"] == ("paper_id", "text")
+    assert config.row_keys["funding_check"] == ("paper_id", "text")
     assert config.row_keys["stat_check"] == ("paper_id", "raw")
     for name in ("text_search", "paper_table", "json_expand", "extract_*", "bind_rows", "count"):
         assert config.facades[name] == canon.Facade(ordered=True, na_strict=True), name

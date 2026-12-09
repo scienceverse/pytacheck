@@ -1,7 +1,7 @@
 "area": "mod_urls_open_review"
 "cases":
 - "id": "open_practices.review.read_reversed"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper":
@@ -11,7 +11,7 @@
       - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"
       - "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"
 - "id": "open_practices.review.list_order"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper":
@@ -40,7 +40,6 @@
         "r": "local({p <- test_paper(c(NA, \"Data are available at https://osf.io/x.\", NA, \"Code: https://github.com/a/b is available.\")); p$paper_id <- \"napaper\"; p})"
         "py": "(lambda p: (p.__setitem__(\"paper_id\", \"napaper\"), p)[1])(pc.test_paper([None, \"Data are available at https://osf.io/x.\", None, \"Code: https://github.com/a/b is available.\"]))"
 - "id": "open_practices.review.unicode_space"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "One on-request paragraph quotes both on-request sentences (metacheck: a paragraph per sentence)."}
   "module": "open_practices"
   "args":
     "paper":
@@ -60,7 +59,6 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "open_practices.review.word_boundaries"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "Only a capital R is a code word: 'osf.io/r' no longer makes 'The R2 values ...' and 'Our reanalysis ...' code statements."}
   "module": "open_practices"
   "args":
     "paper":
@@ -94,7 +92,6 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "open_practices.review.on_request_variants"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "'On request', 'on Request', 'upon Reasonable request' are flagged on_request (case-insensitive), quoted in one paragraph."}
   "module": "open_practices"
   "args":
     "paper":
@@ -175,7 +172,6 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "open_practices.review.duplicate_sentences"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "The on-request sentence is quoted once in one paragraph (metacheck: one paragraph per matching row)."}
   "module": "open_practices"
   "args":
     "paper":
@@ -249,7 +245,7 @@
         "r": "local({p <- test_paper(c(\"Data are available at https://osf.io/abc.\", \"Code is available at https://github.com/x/y.\", \"The study was preregistered at https://osf.io/p.\")); p$paper_id <- \"secpaper\"; p$text$section_id <- c(0.0, 0.0, 1.0); p$section <- dplyr::tibble(section_id = c(0.0, 0.0, 1.0, 1.0), header = c(\"Test A\", \"Test B\", \"Refs\", \"Method\"), parent_section_id = NA_integer_, section_type = c(\"unknown\", \"intro\", \"references\", \"method\"), classification_score = 0); p})"
         "py": "(lambda p: (p.__setitem__(\"paper_id\", \"secpaper\"), p.__setitem__(\"text\", p.text.assign(section_id=pd.Series([0.0, 0.0, 1.0], dtype=\"float64\"))), p.__setitem__(\"section\", pd.DataFrame({\"section_id\": pd.Series([0.0, 0.0, 1.0, 1.0], dtype=\"float64\"), \"header\": pd.Series([\"Test A\", \"Test B\", \"Refs\", \"Method\"], dtype=\"string\"), \"parent_section_id\": pd.Series([None] * 4, dtype=\"Int64\"), \"section_type\": pd.Series([\"unknown\", \"intro\", \"references\", \"method\"], dtype=\"string\"), \"classification_score\": pd.Series([0.0] * 4, dtype=\"float64\")})), p)[-1])(pc.test_paper([\"Data are available at https://osf.io/abc.\", \"Code is available at https://github.com/x/y.\", \"The study was preregistered at https://osf.io/p.\"]))"
 - "id": "open_practices.review.formats"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U106", "reason": "Papers without a flagged sentence count as 'neither' (3; metacheck 0), and 'r(76) = .10 ... (see Fig https://...)' sentences are no longer code statements (U107)."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the TEI text of 0956797617737129 keeps its link words (U28): 'Supplemental Material' before the supplement URL, and sentences whose 'Fig.' link Grobid drew to the supplement ('r(68) = .58 ... (see Fig https://...') are kept with the URL, so open_practices matches more sentences (table rows; code, materials and prereg statements; data_statement)"}
   "module": "open_practices"
   "args":
     "paper":
@@ -262,7 +258,7 @@
       - "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
       - "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"
 - "id": "all_urls.review.formats"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The text read from the TEI differs (io fix): 'Study 1' headers (metacheck 'Study1'); each supplement URL is found at its own link only (metacheck repeats it 11 more times where it replaced 'Fig' link texts)."}
+  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "all_urls reads each paper's link table (D82): the version numbers 1.9.12.31 (five papers) and 1.3.5.1 and the glued names publishers.This and OSF.INFERRING are not listed; text glued after a closing bracket is cut off (https://aspredicted.org/i9vw6.pdf for '...pdf).2' and '...pdf).foot_2'); the link printed 'osf .io/6b4ag' (to a local file) is listed as https://osf.io/6b4ag; the reader's two links of a URL cut at a line break before a hyphen are joined (https://CRAN.R-project.org/package=emmeans, where R lists project.org/package=emmeans); in 0956797617737129 the sentences differ (U28: a link text Grobid printed with spaces is its href), so https://osf.io/a5bmw and http://www.osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be are listed where R lists osf.io/a5bmw and osf.io/zmf4c/register/564d31db8c5e4a7c9694b2be; the table has D82's url columns"}
   "module": "all_urls"
   "args":
     "paper":
@@ -280,13 +276,11 @@
     "paper":
       "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/apa.xml"
 - "id": "open_practices.review.single_preprint_pdf_tei"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The text read from the TEI differs (io fix): 'Study 1' headers (metacheck 'Study1'); each supplement URL is found at its own link only (metacheck repeats it 11 more times where it replaced 'Fig' link texts)."}
   "module": "open_practices"
   "args":
     "paper":
       "$paper": "upstream/metacheck/tests/testthat/fixtures/formats/preprint.pdf.tei.xml"
 - "id": "open_practices.review.single_published_pdf_tei"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "The text read from the TEI differs (io fix): 'Study 1' headers (metacheck 'Study1'); each supplement URL is found at its own link only (metacheck repeats it 11 more times where it replaced 'Fig' link texts)."}
   "module": "open_practices"
   "args":
     "paper":
@@ -307,13 +301,13 @@
     "paper":
       "$paper": "upstream/metacheck/tests/testthat/fixtures/problems/0956797615569889.xml"
 - "id": "open_practices.review.single_0956797617737129"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "Correlation sentences ('r(68) = .58', 'r(76) = .10') are no longer code statements: only a capital R is a code word. The sentences read from the TEI also differ (io fix U16: URL link texts are not replaced in other sentences), which changes the flagged rows."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U28", "reason": "the TEI text of 0956797617737129 keeps its link words (U28): 'Supplemental Material' before the supplement URL, and sentences whose 'Fig.' link Grobid drew to the supplement ('r(68) = .58 ... (see Fig https://...') are kept with the URL, so open_practices matches more sentences (table rows; code, materials and prereg statements; data_statement)"}
   "module": "open_practices"
   "args":
     "paper":
       "$paper": "upstream/metacheck/tests/testthat/fixtures/problems/0956797617737129.xml"
 - "id": "open_practices.review.chain_twice"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper":
@@ -340,7 +334,7 @@
               "py": "pc.PaperList([(lambda p: (p.__setitem__(\"paper_id\", \"p1\"), p)[1])(pc.test_paper([\"The data and code are available at https://osf.io/abcde.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"p2\"), p)[1])(pc.test_paper([\"Nothing to see here.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"p3\"), p)[1])(pc.test_paper([\"Materials are available on request.\", \"See www.example.com.\"]))])"
           "module": "open_practices"
 - "id": "open_practices.review.chain_after_all_urls"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper":
@@ -380,7 +374,7 @@
               "py": "pc.PaperList([(lambda p: (p.__setitem__(\"paper_id\", \"n1\"), p)[1])(pc.test_paper([\"Nothing to see here.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"n2\"), p)[1])(pc.test_paper([\"Or here, see www.example.com.\"]))])"
           "module": "open_practices"
 - "id": "open_practices.review.chain_after_marginal"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper":
@@ -433,7 +427,6 @@
         "r": "paperlist(local({p <- test_paper(c(\"Data and code are available at https://osf.io/a.\")); p$paper_id <- \"a\"; p}), local({p <- test_paper(c(\"Data are available at https://osf.io/b.\")); p$paper_id <- \"b\"; p}), local({p <- test_paper(c(\"Code is available at https://github.com/c.\")); p$paper_id <- \"c\"; p}), local({p <- test_paper(c(\"Data are available on request.\")); p$paper_id <- \"d\"; p}), local({p <- test_paper(c(\"Materials are available at https://osf.io/e.\")); p$paper_id <- \"e\"; p}), local({p <- test_paper(c(\"Data and code are available at https://osf.io/f; more on request.\")); p$paper_id <- \"f\"; p}))"
         "py": "pc.PaperList([(lambda p: (p.__setitem__(\"paper_id\", \"a\"), p)[1])(pc.test_paper([\"Data and code are available at https://osf.io/a.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"b\"), p)[1])(pc.test_paper([\"Data are available at https://osf.io/b.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"c\"), p)[1])(pc.test_paper([\"Code is available at https://github.com/c.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"d\"), p)[1])(pc.test_paper([\"Data are available on request.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"e\"), p)[1])(pc.test_paper([\"Materials are available at https://osf.io/e.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"f\"), p)[1])(pc.test_paper([\"Data and code are available at https://osf.io/f; more on request.\"]))])"
 - "id": "open_practices.review.list_single_on_request"
-  "known_divergence": {"kind": "deliberate", "ref": "D83", "reason": "The summary table also has D83's no_data column (metacheck 0.4.x counts the papers without a flagged sentence as neither and gives a paper-list summary, as pytacheck does)."}
   "module": "open_practices"
   "args":
     "paper":
@@ -441,7 +434,6 @@
         "r": "paperlist(local({p <- test_paper(c(\"Nothing.\")); p$paper_id <- \"a\"; p}), local({p <- test_paper(c(\"Data are available on request.\")); p$paper_id <- \"b\"; p}), local({p <- test_paper(c(\"Nope.\")); p$paper_id <- \"c\"; p}))"
         "py": "pc.PaperList([(lambda p: (p.__setitem__(\"paper_id\", \"a\"), p)[1])(pc.test_paper([\"Nothing.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"b\"), p)[1])(pc.test_paper([\"Data are available on request.\"])), (lambda p: (p.__setitem__(\"paper_id\", \"c\"), p)[1])(pc.test_paper([\"Nope.\"]))])"
 - "id": "open_practices.review.list_with_empty"
-  "known_divergence": {"kind": "deliberate", "ref": "D83", "reason": "The summary table also has D83's no_data column (metacheck 0.4.x counts the papers without a flagged sentence as neither and gives a paper-list summary, as pytacheck does)."}
   "module": "open_practices"
   "args":
     "paper":
@@ -501,7 +493,7 @@
         "r": "local({q <- demopaper(); q$paper_id <- \"copy\"; paperlist(q, demopaper())})"
         "py": "(lambda q: (q.__setitem__(\"paper_id\", \"copy\"), pc.PaperList([q, pc.demopaper()]))[1])(pc.demopaper())"
 - "id": "all_urls.review.tricky"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U206", "reason": "'someone@example.com' is an e-mail address, not the host name 'example.com' (metacheck lists it)"}
+  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "IPv4-shaped numbers (1.2.3.4, 999.999.999.999), the end of a DOI (xyz.abc), file names (data.csv, fig.png) and hosts cut at a letter or scheme the pattern does not read (ve.org/x, ber.de, files.example.net/pub) are not listed; naïve.org/x, über.de and ftp://files.example.net/pub are; the table has D82's url columns (metacheck 0.5.2 no longer lists the e-mail host, U206). Both list HTTPS://osf.io/ABC_def-1: text_search reads the text with .known_host_unbroken() (#695) applied"}
   "module": "all_urls"
   "args":
     "paper":

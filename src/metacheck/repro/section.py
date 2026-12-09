@@ -13,9 +13,11 @@ limit is set.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from metacheck._r import (
@@ -35,6 +37,7 @@ from metacheck.repro.core import _basename
 from metacheck.repro.outcomes import (
     _REPRO_CHECK_GROUPS,
     _REPRO_NOT_OWN_OUTCOMES,
+    _REPRO_STARTED_OUTCOMES,
     _repro_check_group,
     _repro_error_line,
     _repro_failure_reason,
@@ -73,11 +76,48 @@ _PKG_PAT = (
 )
 
 
+def _repro_pkg_named(m: str | None) -> str | None:
+    """Port of R/reproducibility_check_section.R::.repro_pkg_named() (P2-17).
+
+    The package an error says is missing, ``None`` when it names none: R's and Python's own
+    messages, the requests of packages ("Please install the 'x' package"), and the forms of
+    :func:`~metacheck.repro.runsupport._repro_missing_pkg_names`, which the module uses to
+    decide that a package was not available. The advice and the table of scripts both use
+    it, so they name the same package.
+    """
+    from metacheck.repro.runsupport import _repro_missing_pkg_names
+
+    if m is None:
+        return None
+    hit: list[str] = [g for g in regexec(_PKG_PAT, m, perl=True)[1:] if g]
+    if hit:
+        return hit[0]
+    return _repro_missing_pkg_names(m)[0]
+
+
 def _strs(df: pd.DataFrame | None, name: str, n: int) -> list[str | None]:
     """A text column as a list, ``None`` for a missing value; all ``None`` when absent."""
     if df is None or name not in df.columns:
         return [None] * n
     return [None if is_missing(v) else str(v) for v in df[name].tolist()]
+
+
+def _writes_of(tbl: pd.DataFrame | None, n: int) -> list[list[str]]:
+    """The files each script writes, lower case, from a list column or a text column."""
+    if tbl is None or "writes" not in tbl.columns:
+        return [[] for _ in range(n)]
+    out: list[list[str]] = []
+    for v in tbl["writes"].tolist():
+        items = list(v) if isinstance(v, (list, tuple, np.ndarray, pd.Series)) else [v]
+        parts = [
+            p.lower()
+            for x in items
+            if not is_missing(x)
+            for p in re.split(r",\s*", str(x))
+            if p != ""
+        ]
+        out.append(parts)
+    return out
 
 
 def _repro_cell(x: Any) -> str:
@@ -140,9 +180,9 @@ def _repro_advice(
         _repro_error_line(m, python=py, max_chars=5000) for m, py in zip(msg, is_py, strict=True)
     ]
     err = [oc == "errored" for oc in outcome]
-    writes = [
-        strsplit(w.lower(), r",\s*") if w is not None else [] for w in _strs(tbl, "writes", n)
-    ]
+    # the module's table holds the files each script writes as a list column; a text column
+    # with names separated by commas is read as well (P2-9)
+    writes = _writes_of(tbl, n)
     mi_base = [(b or "").lower() for b in _strs(mi, "basename", len(mi))]
     status = _strs(mi, "status", len(mi_base))
     detail = _strs(mi, "detail", len(mi_base))
@@ -367,9 +407,7 @@ def _repro_advice(
         )
 
     # A package the code loads that was not there, which the install did not know of
-    def pkg_of(m: str) -> str | None:
-        hit = [g for g in regexec(_PKG_PAT, m, perl=True)[1:] if g]
-        return hit[0] if hit else None
+    pkg_of = _repro_pkg_named
 
     missing_pkg = not_covered(rows_where(lambda i: err[i] and reason[i] == "package"))
     mp = [pkg_of(msg[i]) for i in missing_pkg]
@@ -432,7 +470,7 @@ def _repro_advice(
                     "there differs from the name the code imports, say in the README how to "
                     "install it."
                 )
-            elif cat_p == "compile_failure":
+            elif cat_p in ("compile_failure", "system_library"):
                 explain.append(
                     f"{_code(p)} could not be built, because it needs software outside R that "
                     "our computer does not have. Name that software in the README; a Docker "
@@ -998,8 +1036,7 @@ def _repro_checklist_section(
         err = _repro_error_line(stderr[i], python=is_py[i]) or _repro_error_line(
             error[i], python=is_py[i]
         )
-        hit = regextract(_PKG_PAT, stderr[i] or "", perl=True)
-        pkg = str(sub(r".*['\"‘]([^'\"’]+)['\"’].*", r"\1", hit)) if hit else ""
+        pkg = _repro_pkg_named(f"{error[i] or ''} {stderr[i] or ''}") or ""
         inputs = (
             [f for f in strsplit(unresolved[i], ", ", fixed=True) if f] if unresolved[i] else []
         )
@@ -1027,6 +1064,9 @@ def _repro_checklist_section(
     counted = [o not in _REPRO_NOT_OWN_OUTCOMES for o in oc]
     n_r = sum(c and not py for c, py in zip(counted, is_py, strict=True))
     n_py = sum(c and py for c, py in zip(counted, is_py, strict=True))
+    # a script whose package could not be installed was started too
+    started = {*_REPRO_STARTED_OUTCOMES, "dependency_unavailable"}
+    n_started = sum(c and o in started for c, o in zip(counted, oc, strict=True))
     scripts = " and ".join(
         [
             *([f"{n_r:d} R script{plural(n_r)}"] if n_r else []),
@@ -1045,6 +1085,11 @@ def _repro_checklist_section(
         intro = (
             "We ran none of the paper's code files: none of them is a script with a result of "
             "its own."
+        )
+    elif n_started == 0:
+        # as the module's summary, which says "ran none of them" (#648; P2-17)
+        intro = (
+            f"We started none of the paper's {scripts}: the table below gives the reason for each."
         )
     else:
         intro = (

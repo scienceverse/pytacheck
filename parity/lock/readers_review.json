@@ -1,0 +1,7 @@
+{
+"read.docbook": {"r": "f294cb2484c2041e", "py": "b353262d7adbde0d", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.docx_synthetic": {"r": "e7c8e45b58b2febd", "py": "0510001d79d714f6", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.odf": {"r": "854758d364caf51a", "py": "d92364752d08c5a4", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.scielo": {"r": "cdce8fe1e75821d9", "py": "684f62088a5b9c2e", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.word_pkg": {"r": "6b8d31e191fe2da9", "py": "bcc3aa856a752a89", "diff": ["text.text[]", "url.end[]", "url.start[]"]}
+}

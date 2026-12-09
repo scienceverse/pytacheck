@@ -39,14 +39,16 @@
         "t": "df",
         "nrow": 9,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type",
+          "place",
           "p_comp",
           "p_value",
           "p_name",
@@ -57,6 +59,20 @@
           "impossible"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "P = 3.091",
+              "p = 7.15",
+              "p = 3.23",
+              "p = 8.06 × 10 -06",
+              "p = 6.57",
+              "p < .05",
+              "p = -.13",
+              "p < -0.6",
+              "P = À0.23"
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -72,45 +88,45 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "P = 3.091",
-              "p = 7.15",
-              "p = 3.23",
-              "p = 8.06 × 10 -06",
-              "p = 6.57",
-              "p < .05",
-              "p = -.13",
-              "p < -0.6",
-              "P = À0.23"
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -167,6 +183,20 @@
               "unknown",
               "unknown",
               "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
             ]
           },
           {
@@ -350,6 +380,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

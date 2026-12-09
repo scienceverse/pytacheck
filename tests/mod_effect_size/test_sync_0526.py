@@ -1,0 +1,86 @@
+"""Changes of metacheck 0.4.4.40 to 0.5.2.26 in stat_effect_size.
+
+Ports the new blocks of ``test-module-stat_effect_size.R`` (#748).
+"""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+import metacheck as pc
+from metacheck.module import module_run
+
+pytestmark = pytest.mark.filterwarnings("ignore::UserWarning")
+
+
+def _table(text: list[str]) -> pd.DataFrame:
+    return module_run(pc.test_paper(text), "stat_effect_size")["table"]
+
+
+def test_eta_lookalikes_r_squared_of_an_f_test_and_t_as_a_count() -> None:
+    """#748."""
+    txt = [
+        "F(2, 37) = 0.63, \u019ep2 = .03, p = .95.",
+        "F(1, 65) = 4.22, p = .04, \u0220p2 = .06.",
+        "F(21, 41) = 2.20, p < 0.05, partial \u02732 = 0.53.",
+        "F(1,10) = 200.56, p < .001, np2 = .95.",
+        "F(1,10) = 69.510, p < 0.001, n2p = 0.874.",
+        "The model was significant, R\u00b2 = 0.64, F(3,95) = 55.22, p < .001.",
+        "F (3, 40) = 9.83, p < 0.001), accounting for 42% of the variance.",
+        "At baseline (t = 0) values were stable.",
+        "The groups differed, t = 3, p = .01.",
+        "In groups of n1 = 20 and n2 = 22, t(40) = 2.1, p = .04, d = 0.65.",
+        "The prediction error differed from zero, t(30) = 2.5, p = .02, R\u00b2 = .40.",
+        "R\u00b2 = .30, \u0394R\u00b2 = .05, F(1, 95) = 6.8, p = .01.",
+        "R\u00b2 = .90, F(2, 50) = 3.1, p = .05.",
+    ]
+    t = _table(txt)
+    ids = t["text_id"]
+
+    def col(name: str, i: int) -> list[object]:
+        return t.loc[ids == i, name].tolist()
+
+    # look-alike letters and n read as eta, and checked
+    assert t.loc[ids.isin([1, 2]), "es"].tolist() == ["\u03b7p2 = .03", "\u03b7p2 = .06"]
+    assert col("es", 3) == ["partial \u03b72 = 0.53"]
+    assert t.loc[ids.isin([4, 5]), "es"].tolist() == ["\u03b7p2 = .95", "\u03b7p2 = 0.874"]
+    for i in range(1, 6):
+        assert col("eta_coherence", i) == ["match_under_assumptions"], i
+    # R-squared, and the share of variance in words, for an F test
+    assert col("eta_coherence", 6) == ["match_under_assumptions"]
+    assert col("eta_coherence_assumption", 6) == ["r_squared"]
+    assert col("es", 7) == ["variance explained = 0.42"]
+    assert col("eta_coherence", 7) == ["match_under_assumptions"]
+    # a count is no test; a t with a p value is, here without an effect size
+    assert 8 not in ids.tolist()
+    assert pd.isna(col("es", 9)[0])
+    # n2, the size of a group, is no effect size
+    assert col("es", 10) == ["d = 0.65"]
+    # R-squared next to a t test belongs to another result
+    assert pd.isna(col("es", 11)[0])
+    # next to a change in R-squared the F test may test the change
+    assert col("eta_coherence", 12) == ["indeterminate"]
+    assert col("eta_coherence", 13) == ["no_match"]
+
+
+def test_r_squared_goes_with_the_f_test_only() -> None:
+    b = _table(["F(1, 30) = 5.2, p = .03, R\u00b2 = .15, and t(28) = 2.2, p = .04."])
+    assert b["es"].iloc[0] == "R\u00b2 = .15"
+    assert pd.isna(b["es"].iloc[1])
+
+
+def test_adjusted_r_squared_thousands_separator_and_t_below_1() -> None:
+    """An adjusted R-squared keeps its word and is not checked as R-squared; an F value with a
+    thousands separator is read whole; "t < 1" is a test."""
+    b = _table(
+        [
+            "sitting, F(11, 67) = 9.31, p < 0.001, adjusted R\u00b2 = 0.54.",
+            "The model explained 87.1% of the variance, F(1, 473) = 3,193, p < .001, R\u00b2 = .87.",
+            "There was no difference, t < 1.",
+        ]
+    )
+    assert b["es"].iloc[0] == "adjusted R\u00b2 = 0.54"
+    assert b["eta_coherence"].iloc[:2].tolist() == ["indeterminate", "match_under_assumptions"]
+    assert b["test_text"].iloc[1] == "F(1, 473) = 3193"
+    assert b["test_text"].iloc[2] == "t < 1"

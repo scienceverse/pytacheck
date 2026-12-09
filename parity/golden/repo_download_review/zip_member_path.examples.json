@@ -1,0 +1,18 @@
+{
+  "id": "zip_member_path.examples",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "a/b.csv",
+      "x.csv",
+      "c.csv",
+      "d/e.csv",
+      "f//g.R"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -311,6 +311,10 @@
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 3 scripts: 3 ran without error, 0 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions. **1 script uses an object or function that only another script defines**, so in the second run that script was loaded first, in the same session: `undef_user.R` after `undef_definer.R`. Such a script should `source()` the other itself, since it does not run on its own. \n\n*a script hit an `object '...' not found` error, indicating it expected a variable another script defines. We inferred which script supplies it and re-ordered so that script runs first; a script hit a `could not find function \"...\"` error; we added the `library()` calls it needs (see below), and re-ran once. The outcomes above are from that corrected run.*",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"needs_stringr.R\", \"undef_definer.R\", \n\"undef_user.R\"), Outcome = c(\"ran_ok\", \"ran_ok\", \"ran_ok\"), Detail = c(\"\", \n\"\", \"\"), \"Time (s)\" = 0), row.names = c(NA, -3L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "**Order of the scripts**",
+          "**1 script uses objects that another script makes.** The deposit does not state the order in which its scripts must be run. To run it we worked out from the error which script makes the object, and ran that script first. Any such script that then ran is **reproducible only after running the scripts in an order the deposit does not state, and this needs to be fixed**: let the script `source()` the script it needs, state the order in a README, or add a main script that runs the others in order.",
+          "Reproducible after correcting the order: undef_user.R.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Script = \"undef_user.R\", \"Run first\" = \"undef_definer.R\"), row.names = \"undef_user.R\", class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "**`library()` calls added**",
           "**1 script uses functions from packages it does not load itself.** The packages are usually loaded in another script of the project, which only helps when the scripts run in one R session in the right order. To run it we added the `library()` calls below at the top. Any such script that then ran is **reproducible only after adding `library()` calls it should make itself**.",
           "Reproducible after adding `library()` calls: needs_stringr.R.",
@@ -324,13 +328,13 @@
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "green"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "\n-  We assessed 3 R code files for reproducibility and ran them (each in an isolated subprocess).\n-  3 of 3 scripts ran without error when executed.\n-  0 installable dependencies detected."
+          "\n-  We assessed 3 R code files for reproducibility and ran them (each in an isolated subprocess).\n-  3 of 3 scripts ran without error when executed.\n-  1 script ran only after we corrected the order of the scripts, which the deposit does not state.\n-  0 installable dependencies detected."
         ]
       },
       {
@@ -564,61 +568,13 @@
           0,
           0,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         "names": [
           "repro_code_n",
           "repro_runnable",
           "repro_missing_inputs",
-          "repro_deps",
-          "repro_ran_ok",
-          "repro_scripts_n",
-          "repro_not_analysis_n",
-          "repro_not_downloaded_n",
-          "repro_ran_n",
-          "repro_code_error_n",
-          "repro_dependency_n",
-          "repro_time_n",
-          "repro_not_checkable_n",
-          "repro_fail_file",
-          "repro_fail_package",
-          "repro_fail_undefined",
-          "repro_fail_syntax",
-          "repro_fail_environment",
-          "repro_fail_settings",
-          "repro_fail_platform",
-          "repro_fail_how_to_run",
-          "repro_fail_from_report",
-          "repro_fail_internet",
-          "repro_fail_download",
-          "repro_fail_interactive",
-          "repro_fail_time",
-          "repro_fail_no_message",
-          "repro_fail_other"
+          "repro_deps"
         ]
       },
       {
@@ -981,7 +937,7 @@
           {
             "t": "chr",
             "v": [
-              "0.4.4.40"
+              "0.5.2.26"
             ]
           },
           {
@@ -1076,6 +1032,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

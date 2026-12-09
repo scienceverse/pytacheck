@@ -19,13 +19,15 @@
       "RB_public",
       "RB_authors",
       "RB_abstract",
+      "title",
       "RB_title",
       "RB_status",
       "RB_paper_doi",
       "RB_zenodo_doi",
       "RB_paper_authors",
       "RB_license_url",
-      "RB_last_modified"
+      "RB_last_modified",
+      "error"
     ],
     "v": [
       {
@@ -235,9 +237,23 @@
           null,
           null
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null
+        ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

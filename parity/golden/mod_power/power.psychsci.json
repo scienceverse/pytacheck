@@ -101,16 +101,16 @@
           {
             "t": "int",
             "v": [
-              3,
-              3,
-              0,
-              7,
-              3,
-              5,
+              4,
+              4,
+              1,
               8,
-              8,
-              11,
-              5
+              4,
+              6,
+              9,
+              9,
+              12,
+              6
             ]
           },
           {
@@ -179,11 +179,11 @@
               "method",
               "method",
               "abstract",
-              "annex",
+              "appendix",
               "method",
               "results",
               "method",
-              "annex",
+              "appendix",
               "method",
               "results"
             ]
@@ -314,6 +314,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -279,6 +279,10 @@ class FilePlan:
         return len(self.study_groups) > 1
 
 
+#: files that stay at the top of a dataset, by name in small letters
+_PLAN_TOP_FILES = ("dataset_description.json", "renv.lock")
+
+
 def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     """Each file's current and target path (the lists behind :func:`psychds_file_plan`)."""
     from metacheck.datacheck.files import data_format
@@ -346,8 +350,6 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
         prefix = f"study-{grp}/" if multi_study and grp is not None else ""
         low = _tolower(name) or ""
         ext = name_ext[i] or ""
-        if low == "dataset_description.json":
-            return f"{prefix}dataset_description.json"
         if low == "ro-crate-metadata.json":
             return name  # collection-level metadata: the root, under its own name
         if dt == "data":
@@ -369,8 +371,10 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
             if role == "readme" or role == "license":
                 base = "README" if role == "readme" else "LICENSE"
                 return prefix + (f"{base}.{ext}" if ext else base)
-            if re.match(r"^changes(\.|$)", low):
-                return prefix + name  # a CHANGES log sits at the root, under its own name
+            if re.match(r"^changes(\.|$)", low) and _plan_readme_folder(rel[i]) is None:
+                # the dataset's CHANGES log sits at the root, under its own name; a copy in
+                # a subfolder is not the dataset's own and goes to documentation/<folder>/
+                return prefix + name
         return f"{prefix}{_TYPE_TO_SUBDIR.get(dt, 'documentation')}/{sub_dir[i]}{name}"
 
     target_path: list[str | None] = [target_of(i) for i in range(n_files)]
@@ -399,6 +403,21 @@ def file_plan(structure_df: pd.DataFrame) -> FilePlan:
     for i in range(n_files):
         if is_raw_data[i]:
             target_path[i] = same_dir_real_name(i)
+    # A file that programs look for at the top of a dataset stays there (the Psych-DS
+    # description of the dataset, and renv's list of package versions), when it is at the
+    # top of the repository.
+    for i in range(n_files):
+        nm = names[i]
+        if (
+            nm is not None
+            and nm.lower() in _PLAN_TOP_FILES
+            and (rel_i := rel[i]) is not None
+            and "/" not in rel_i
+        ):
+            prefix = f"study-{groups[i]}/" if multi_study and groups[i] is not None else ""
+            target_path[i] = prefix + nm
+            needs_convert[i] = False
+            original_target[i] = None
     # misplaced against the final target (R compares before a raw file's target
     # is set, so raw data already in place was "moved" onto itself)
     is_excluded = [t is None for t in target_path]

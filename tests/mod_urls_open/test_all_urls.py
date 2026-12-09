@@ -135,7 +135,7 @@ def _with_links(sentences: list[str], links: list[dict[str, object]]) -> pc.Pape
             "link_text": pd.array([x.get("link_text") for x in links], dtype="string"),
             "text_id": pd.array([x["text_id"] for x in links], dtype="Int64"),
             "start": pd.array([x.get("start") for x in links], dtype="Int64"),
-            "end": pd.array([None] * len(links), dtype="Int64"),
+            "end": pd.array([x.get("end") for x in links], dtype="Int64"),
         }
     )
     return paper
@@ -239,3 +239,68 @@ def test_all_urls_local_file_link_stands_for_its_text() -> None:
     table = pc.module_run(paper, MODULE).table
     assert table["url"].tolist() == ["https://osf.io/6b4ag"]
     assert table["source"].tolist() == ["link"]
+
+
+def test_all_urls_joins_a_link_cut_before_a_hyphen() -> None:
+    # a PDF reader's url table cuts "https://CRAN.R -project.org/package=emmeans" in two
+    s = "Emmeans [Computer software]. https://CRAN.R -project.org/package=emmeans Meade, A. W."
+    a = s.index("https://CRAN.R")
+    b = s.index("-project")
+    paper = _with_links(
+        [s],
+        [
+            {"href": "https://CRAN.R", "text_id": 1, "start": a, "end": a + 14},
+            {
+                "href": "https://-project.org/package=emmeans",
+                "text_id": 1,
+                "start": b,
+                "end": b + 28,
+            },
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist() == ["https://CRAN.R-project.org/package=emmeans"]
+    assert table["source"].tolist() == ["link"]
+
+
+def test_all_urls_hyphen_link_far_from_the_link_before_stays() -> None:
+    s = "See https://osf.io/abc and later -x.org/y here."
+    paper = _with_links(
+        [s],
+        [
+            {"href": "https://osf.io/abc", "text_id": 1, "start": 4, "end": 22},
+            {
+                "href": "https://-x.org/y",
+                "text_id": 1,
+                "start": s.index("-x"),
+                "end": s.index(" here"),
+            },
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["url"].tolist()[0] == "https://osf.io/abc"
+    assert len(table) == 2
+
+
+def test_all_urls_link_with_text_glued_after_a_bracket_is_one_link() -> None:
+    s = "We preregistered on AsPredicted.org (https://aspredicted.org/i9vw6.pdf).2"
+    at = s.index("https://")
+    paper = _with_links(
+        [s],
+        [
+            {
+                "href": "https://aspredicted.org/i9vw6.pdf",
+                "text_id": 1,
+                "start": at,
+                "end": at + 33,
+            },
+            {
+                "href": "https://aspredicted.org/i9vw6.pdf).2",
+                "text_id": 1,
+                "start": at,
+                "end": at + 36,
+            },
+        ],
+    )
+    table = pc.module_run(paper, MODULE).table
+    assert table["text"].tolist() == ["AsPredicted.org", "https://aspredicted.org/i9vw6.pdf"]

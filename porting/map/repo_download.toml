@@ -27,6 +27,9 @@
 "data-raw/file_types.R" = ["scripts/convert_data.R"]
 
 [functions]
+".archive_zip_members" = "metacheck.archives.download:_archive_zip_members"
+".archive_verify_downloads" = "metacheck.archives.download:_archive_verify_downloads"
+".any_host_online" = "metacheck.archives.download:_any_host_online"
 # R/repo-download.R
 ".repo_cache_dir" = "metacheck.archives.download:_repo_cache_dir"
 ".repo_cache_subdir" = "metacheck.archives.download:_repo_cache_subdir"
@@ -101,6 +104,10 @@ zip_peek_cache_clear = "metacheck.archives.zip_peek_cache:zip_peek_cache_clear"
 ".zip_peek_cache_get" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_get"
 ".zip_peek_cache_put" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_put"
 ".zip_peek_cache_has" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_has"
+".zip_peek_cache_entry" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_lookup"
+".archive_disk_path" = "metacheck.archives.zip_peek:_archive_disk_path"
+".url_encoded" = "metacheck.archives.zip_peek:_url_encoded"
+".zip_member_path" = "metacheck.archives.zip_peek:_zip_member_path"
 
 # R/file_category.R, R/file_types.R
 file_category = "metacheck.fileinfo.category:file_category"
@@ -110,7 +117,7 @@ file_types = "metacheck.fileinfo.types:file_types"
 
 # R/file-naming.R
 ".file_naming_severity" = "metacheck.fileinfo.naming:FILE_NAMING_SEVERITY"
-".file_naming_check_one" = "metacheck.fileinfo.naming:_file_naming_check_one"
+".file_naming_check_names" = "metacheck.fileinfo.naming:_file_naming_check_names"
 ".file_naming_check_padding" = "metacheck.fileinfo.naming:_file_naming_check_padding"
 ".file_naming_check_length" = "metacheck.fileinfo.naming:_file_naming_check_length"
 check_file_naming = "metacheck.fileinfo.naming:check_file_naming"

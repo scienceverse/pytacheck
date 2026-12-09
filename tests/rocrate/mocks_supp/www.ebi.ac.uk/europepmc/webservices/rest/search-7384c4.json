@@ -1,0 +1,28 @@
+{
+  "version": "6.9",
+  "hitCount": 2,
+  "request": {
+    "queryString": "DOI:\"10.1234/jtc.2026.001\"",
+    "resultType": "core"
+  },
+  "resultList": {
+    "result": [
+      {
+        "id": "39000002",
+        "source": "MED",
+        "pmid": "39000002",
+        "pmcid": "PMC9000003",
+        "doi": "10.1234/jtc.2026.002",
+        "hasSuppl": "Y"
+      },
+      {
+        "id": "39000003",
+        "source": "MED",
+        "pmid": "39000003",
+        "pmcid": "PMC9000002",
+        "doi": "10.1234/jtc.2026.001",
+        "hasSuppl": "Y"
+      }
+    ]
+  }
+}

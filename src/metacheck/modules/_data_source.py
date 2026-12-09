@@ -363,7 +363,7 @@ _DS_COL_SIM = (
     r"power|type_?1|alpha)(_|\d|$)"
 )
 _DS_FILE_MATERIAL = (
-    r"\.(qsf|psyexp|psydat|osexp|iqx|jasp|ebs\d?|es\d?)$|jspsych|consent|debrief|"
+    r"\.(qsf|lss|psyexp|psydat|osexp|iqx|jasp|ebs\d?|es\d?)$|jspsych|consent|debrief|"
     r"questionnaire|survey|stimul|instruction|ethic|irb|information[ _-]?sheet|recruit"
 )
 _DS_FILE_SIM = r"simulat|\bsim[_-]|_sim\b|monte"
@@ -518,8 +518,14 @@ def _ds_module_signs(
         out["id_cols"] = _ds_count(_ds_has(_DS_COL_ID, cname), cols["paper_id"], ids)
         out["sim_cols"] = _ds_count(_ds_has(_DS_COL_SIM, cname), cols["paper_id"], ids)
     pre = _ds_module_table(prev, "prereg_check", "table", ids)
+    # only what prereg_check counts as a preregistration: not an Open-Ended Registration the
+    # article does not call one (#324)
+    if pre is not None and "counted" in pre.columns:
+        counted = [isinstance(v, bool | np.bool_) and bool(v) for v in pre["counted"].tolist()]
+        pre = pre[counted].reset_index(drop=True)
     if pre is not None:
-        keep = [c for c in pre.columns if c not in ("link", "id", "ia_url", "paper_id")]
+        drop = ("link", "id", "ia_url", "paper_id", "via_project", "counted")
+        keep = [c for c in pre.columns if c not in drop]
         txt = []
         for r in range(len(pre)):
             vals: list[str] = []

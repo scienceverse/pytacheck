@@ -1,0 +1,147 @@
+{
+  "id": "repro_write_scripts.sync05_writes_in_place",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "table",
+      "written",
+      "files"
+    ],
+    "v": [
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "file_name",
+          "script_path",
+          "run_dir",
+          "setwd_removed",
+          "env_calls_replaced",
+          "screen_calls_replaced",
+          "slashes_fixed",
+          "setwd_folder_removed",
+          "setwd_paths",
+          "lib_loc_removed",
+          "writes_redirected",
+          "family_replaced",
+          "family_detail",
+          "library_injected"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "clean.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<root>/code/clean.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<root>/code"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "../../out.rds -> ../output/out.rds; /Users/a/x.csv -> ../output/x.csv"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "d <- read.csv(\"../data/raw.csv\")",
+              "write.csv(d, \"../data/clean.csv\")",
+              "saveRDS(d, \"../output/out.rds\")",
+              "write.csv(d, \"../output/x.csv\")"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "code",
+          "code/clean.R",
+          "data"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

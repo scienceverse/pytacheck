@@ -445,12 +445,22 @@ def _pb_varint(raw: Any, pos: int) -> dict[str, Any]:
     b_all = raw if isinstance(raw, list | bytes) else _pb_bytes(raw)
     res = 0.0
     shift = 0
+    low = 0.0
     while True:
         if pos > len(b_all):
             return {"value": res, "pos": pos}
         b = b_all[pos - 1]
         pos += 1
-        res = res + (b & 127) * (2.0**shift)
+        g = b & 127
+        res = res + g * (2.0**shift)
+        # A negative whole number is stored as 2^64 minus its size, in ten bytes of
+        # which the tenth is 1; it was read as 18446744073709551616. `low` collects
+        # the first nine bytes with every bit turned over, which is the size of the
+        # negative number less one (metacheck S-11).
+        if shift < 63:
+            low = low + (127 - g) * (2.0**shift)
+        elif g == 1:
+            res = -(low + 1)
         if (b & 128) == 0:
             break
         shift += 7

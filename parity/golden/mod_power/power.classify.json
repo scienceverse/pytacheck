@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 9,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -52,6 +53,20 @@
           "power_id"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "An a-priori power analysis showed that 50 participants give 80% power.",
+              "A sensitivity power analysis showed that 50 participants give 80% power for d = 0.4.",
+              "A compromise power analysis balanced alpha and beta for 50 participants.",
+              "A post-hoc power analysis showed 45% power.",
+              "An A Posteriori power analysis gave 20% power.",
+              "The retrospective power was 30% for the observed effect size.",
+              "We had 95% power to detect our effect.",
+              "We had 95% power to detect our effect.",
+              "The observed power of the test was 0.25 (small effect)."
+            ]
+          },
           {
             "t": "lgl",
             "v": [
@@ -64,20 +79,6 @@
               null,
               null,
               null
-            ]
-          },
-          {
-            "t": "dbl",
-            "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
             ]
           },
           {
@@ -95,17 +96,31 @@
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "An a-priori power analysis showed that 50 participants give 80% power.",
-              "A sensitivity power analysis showed that 50 participants give 80% power for d = 0.4.",
-              "A compromise power analysis balanced alpha and beta for 50 participants.",
-              "A post-hoc power analysis showed 45% power.",
-              "An A Posteriori power analysis gave 20% power.",
-              "The retrospective power was 30% for the observed effect size.",
-              "We had 95% power to detect our effect.",
-              "We had 95% power to detect our effect.",
-              "The observed power of the test was 0.25 (small effect)."
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -272,6 +287,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

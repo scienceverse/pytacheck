@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 42,
+    "nrow": 51,
     "names": [
       "author_id",
       "given",
@@ -30,6 +30,15 @@
           1,
           1,
           1,
+          1,
+          2,
+          3,
+          1,
+          2,
+          3,
+          1,
+          2,
+          3,
           1,
           2,
           3,
@@ -78,8 +87,17 @@
           "Lisa",
           "Lisa",
           "Jens",
+          "Agneta H.",
+          "Gerben A.",
+          null,
+          null,
+          null,
+          "Jens",
           "Agneta",
           "Gerben",
+          null,
+          null,
+          null,
           "Jens",
           "Agneta",
           "Gerben",
@@ -126,7 +144,16 @@
           "Debruine",
           "Lange",
           "Fischer",
+          "van Kleef",
+          "Jens Lange",
+          "Agneta H. Fischer",
+          "Gerben A. van Kleef",
+          "Lange",
+          "Fischer",
           "Van Kleef",
+          "Jens Lange",
+          "Agneta H. Fischer",
+          "Gerben A. van Kleef",
           "Lange",
           "Fischer",
           "Van Kleef",
@@ -205,12 +232,30 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           null,
@@ -263,9 +308,18 @@
           null,
           "debruilm@mcmaster.ca",
           "debruilm@mcmaster.ca",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null,
           "lange.jens@outlook.com.",
+          null,
+          null,
+          null,
           null,
           null,
           "lange.jens@outlook.com",
@@ -305,6 +359,15 @@
       {
         "t": "lgl",
         "v": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false,
           false,
           false,
           false,
@@ -353,6 +416,15 @@
         "t": "chr",
         "v": [
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "https://orcid.org/0000-0002-5375-3247",
+          "https://orcid.org/0000-0001-6939-8174",
+          "https://orcid.org/0000-0003-0823-7654",
           null,
           null,
           null,
@@ -567,6 +639,42 @@
           {
             "t": "chr",
             "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -574,6 +682,42 @@
         "t": "list",
         "names": null,
         "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
           {
             "t": "chr",
             "v": []
@@ -754,9 +898,18 @@
           "debruine-fret",
           "debruine-sex",
           "debruine-tnl",
+          "apa",
+          "apa",
+          "apa",
+          "preprint.cermine",
+          "preprint.cermine",
+          "preprint.cermine",
           "preprint",
           "preprint",
           "preprint",
+          "published.cermine",
+          "published.cermine",
+          "published.cermine",
           "published",
           "published",
           "published",
@@ -793,6 +946,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

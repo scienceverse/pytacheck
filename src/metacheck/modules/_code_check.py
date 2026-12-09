@@ -365,7 +365,10 @@ def analyse_files(
             row["code_install_packages"] = len(install_calls)
             row["install_packages_calls"] = paste(install_calls, collapse=" | ")
 
-            library_lines = [int(v) for v in code_library_lines(file_nc, lang)["line"].tolist()]
+            library_lines = [
+                int(v)
+                for v in code_library_lines(file_nc, lang, comments_removed=True)["line"].tolist()
+            ]
             row["library_lines"] = len(library_lines)
             if len(library_lines) > 1:
                 row["library_max_between"] = max(b - a for a, b in pairwise(library_lines))
@@ -374,7 +377,7 @@ def analyse_files(
 
             from metacheck._r.base import r_sorted
 
-            found = code_library_names(file_nc, lang)["package"].tolist()
+            found = code_library_names(file_nc, lang, comments_removed=True)["package"].tolist()
             pkgs = r_sorted([p for p in dict.fromkeys(found) if not is_missing(p)])
             row["packages_n"] = len(pkgs)
             row["packages"] = ", ".join(pkgs)
@@ -389,11 +392,15 @@ def analyse_files(
             # reads are missing is decided after every script is read (_code_missing_files()), as
             # another script may make them (#648)
             row["loaded_refs"] = "\u001f".join(
-                str(r) for r in code_file_refs(file_nc, lang) if r is not None
+                str(r)
+                for r in code_file_refs(file_nc, lang, comments_removed=True)
+                if r is not None
             )
             row["files_written"] = ", ".join(
                 dict.fromkeys(
-                    str(r) for r in code_file_refs(file_nc, lang, writes_only=True) if r is not None
+                    str(r)
+                    for r in code_file_refs(file_nc, lang, writes_only=True, comments_removed=True)
+                    if r is not None
                 )
             )
             # downloads or unpacks files it does not name (#648)

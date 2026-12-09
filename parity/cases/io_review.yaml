@@ -3,35 +3,37 @@
 # .grobid_to_bibr(): branches found by the differential review --------------------
 # `contents[[i]] <- NULL` drops element i; a length-1 list is recycled by the tibble
 - "id": ".grobid_to_bibr.tables_empty_second"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the second table has no contents (R's contents[[2]] <- NULL recycles the first table's contents into both)"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/tables_empty_second.tei.xml"}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 - "id": ".grobid_to_bibr.tables_empty_first"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/tables_empty_first.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".grobid_to_bibr.tables_three_one_empty"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "a table without rows has no contents (R fails the paper: 'Can't recycle input of size 2 to size 3')"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/tables_three_one_empty.tei.xml"}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 # no text rows + references: sapply() over zero headers gives list(), bind_rows() fails
 - "id": ".grobid_to_bibr.refs_no_text"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "references without text rows convert (R: 'Can't combine ..1$header <list> and ..2$header <character>')"}
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/refs_no_text.tei.xml"}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 # prefixes declared on ancestors are not repeated by xmlNodeDump (formatted, html, header)
 - "id": ".grobid_to_bibr.xlink_ns"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/xlink_ns.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": ".tei_text.xlink_ns"
   "r": ".tei_text"
   "py": "metacheck.io.grobid._tei_text"
@@ -43,30 +45,33 @@
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/ref_token_literal.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 # duplicated xml:id / undeclared prefixes are non-fatal libxml2 errors (warnings in xml2)
 - "id": ".grobid_to_bibr.nonfatal_errors"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/nonfatal_errors.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 # stringi drops one leading byte order mark per call inside tokenize_sentences()
 - "id": ".grobid_to_bibr.bom_paragraphs"
   "r": ".grobid_to_bibr"
   "py": "metacheck.io.grobid._grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/bom_paragraphs.tei.xml"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 # grobid_to_bibr() on a directory (successes and failures) ------------------------
 # They read tests/io/fixtures/dir_case, a copy of the XML fixtures kept apart so
 # that adding a fixture to tests/io/fixtures does not change these goldens.
 - "id": "grobid_to_bibr.dir.null_save"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the directory's TEI files metacheck fails on (no text but references, tables without rows) are converted too; numbers before a tag keep their space (U16)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro)"}
   "r": "grobid_to_bibr"
   "py": "metacheck.io.grobid.grobid_to_bibr"
   "args":
     "xml_path": {"$file": "tests/io/fixtures/dir_case"}
     "save_path": {"$null": true}
+  "compare": {"ignore": ["bib_page_from.tei.extraction.completed_at", "bib_page_from.tei.extraction.converter", "bom_paragraphs.tei.extraction.completed_at", "bom_paragraphs.tei.extraction.converter", "crlf_nonamespace.tei.extraction.completed_at", "crlf_nonamespace.tei.extraction.converter", "edge_body.tei.extraction.converter", "empty_body.tei.extraction.completed_at", "empty_body.tei.extraction.converter", "figure_first.tei.extraction.completed_at", "figure_first.tei.extraction.converter", "figure_twice.tei.extraction.completed_at", "figure_twice.tei.extraction.converter", "nonfatal_errors.tei.extraction.completed_at", "nonfatal_errors.tei.extraction.converter", "ref_token_literal.tei.extraction.completed_at", "ref_token_literal.tei.extraction.converter", "refs_no_text.tei.extraction.completed_at", "refs_no_text.tei.extraction.converter", "table_norows.tei.extraction.completed_at", "table_norows.tei.extraction.converter", "tables_empty_first.tei.extraction.completed_at", "tables_empty_first.tei.extraction.converter", "tables_empty_second.tei.extraction.completed_at", "tables_empty_second.tei.extraction.converter", "tables_three_one_empty.tei.extraction.completed_at", "tables_three_one_empty.tei.extraction.converter", "url_empty.tei.extraction.completed_at", "url_empty.tei.extraction.converter", "xlink_ns.tei.extraction.completed_at", "xlink_ns.tei.extraction.converter"]}
 - "id": "grobid_to_bibr.dir.save_path"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the directory's TEI files metacheck fails on (no text but references, tables without rows) are converted and saved too"}
   "r": "basename"
   "py": "tests.io._parity_helpers.basename"
   "args":
@@ -276,13 +281,14 @@
     "file_path": {"$file": "tests/io/fixtures/dotonly"}
     "api_url": "unused"
 - "id": "convert.xml_dir"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the directory's TEI files metacheck fails on (no text but references, tables without rows) are converted too; numbers before a tag keep their space (U16)"}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U17", "reason": "the folder's TEI files convert as in metacheck except edge_body, whose nested-div paragraphs are not repeated (later text_ids, xref/eq rows and the unmapped-xref count follow) and whose link words 'the GitHub repo' are kept with the href after them (U28), and figure_twice, whose headless first div with two 'Figure N' sentences is a figure section (metacheck: intro)"}
   "r": "convert"
   "py": "metacheck.io.convert.convert"
   "args":
     "file_path": {"$file": "tests/io/fixtures/dir_case"}
     "save_path": {"$null": true}
     "api_url": "unused"
+  "compare": {"ignore": ["bib_page_from.tei.extraction.completed_at", "bib_page_from.tei.extraction.converter", "bom_paragraphs.tei.extraction.completed_at", "bom_paragraphs.tei.extraction.converter", "crlf_nonamespace.tei.extraction.completed_at", "crlf_nonamespace.tei.extraction.converter", "edge_body.tei.extraction.converter", "empty_body.tei.extraction.completed_at", "empty_body.tei.extraction.converter", "figure_first.tei.extraction.completed_at", "figure_first.tei.extraction.converter", "figure_twice.tei.extraction.completed_at", "figure_twice.tei.extraction.converter", "nonfatal_errors.tei.extraction.completed_at", "nonfatal_errors.tei.extraction.converter", "ref_token_literal.tei.extraction.completed_at", "ref_token_literal.tei.extraction.converter", "refs_no_text.tei.extraction.completed_at", "refs_no_text.tei.extraction.converter", "table_norows.tei.extraction.completed_at", "table_norows.tei.extraction.converter", "tables_empty_first.tei.extraction.completed_at", "tables_empty_first.tei.extraction.converter", "tables_empty_second.tei.extraction.completed_at", "tables_empty_second.tei.extraction.converter", "tables_three_one_empty.tei.extraction.completed_at", "tables_three_one_empty.tei.extraction.converter", "url_empty.tei.extraction.completed_at", "url_empty.tei.extraction.converter", "xlink_ns.tei.extraction.completed_at", "xlink_ns.tei.extraction.converter"]}
 # convert_grobid(): a directory of PDFs ---------------------------------------------
 - "id": "convert_grobid.dir"
   "r": "basename"
@@ -352,16 +358,19 @@
   "py": "tests.io._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "local({d <- tempfile('pc_io_read_'); dir.create(d); dir.create(file.path(d, 'sub')); dir.create(file.path(d, '.hid')); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, c('good.xml', '.hidden.xml', 'UP.XML', 'Z.xml', 'sub/c.xml', '.hid/h.xml', 'sub.xml'))); p <- read(d); for (i in seq_along(p)) p[[i]]$info$file_name <- basename(p[[i]]$info$file_name); p})", "py": "__import__('tests.io._parity_helpers', fromlist=['x']).read_basenames(__import__('tests.io._parity_helpers', fromlist=['x']).read_dir())"}}
+  "compare": {"ignore": ["good.extraction.converter", "good.extraction.completed_at", "sub.extraction.converter", "sub.extraction.completed_at", "UP.extraction.converter", "UP.extraction.completed_at", "Z.extraction.converter", "Z.extraction.completed_at"]}
 - "id": "read.dir.recursive"
   "r": "identity"
   "py": "tests.io._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "local({d <- tempfile('pc_io_read_'); dir.create(d); dir.create(file.path(d, 'sub')); dir.create(file.path(d, '.hid')); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, c('good.xml', '.hidden.xml', 'UP.XML', 'Z.xml', 'sub/c.xml', '.hid/h.xml', 'sub.xml'))); p <- read(d, recursive = TRUE); for (i in seq_along(p)) p[[i]]$info$file_name <- basename(p[[i]]$info$file_name); p})", "py": "__import__('tests.io._parity_helpers', fromlist=['x']).read_basenames(__import__('tests.io._parity_helpers', fromlist=['x']).read_dir(), recursive=True)"}}
+  "compare": {"ignore": ["good.extraction.converter", "good.extraction.completed_at", "sub.extraction.converter", "sub.extraction.completed_at", "c.extraction.converter", "c.extraction.completed_at", "UP.extraction.converter", "UP.extraction.completed_at", "Z.extraction.converter", "Z.extraction.completed_at"]}
 - "id": "read.list.twins_and_repeats"
   "r": "identity"
   "py": "tests.io._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "local({d <- tempfile('pc_io_read_'); dir.create(d); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, c('Z.xml', 'p.xml', 'q.xml'))); file.copy('upstream/metacheck/tests/testthat/fixtures/bibr12/probe_docx.json', file.path(d, c('p.JSON', 'q.json'))); p <- read(file.path(d, c('Z.xml', 'p.JSON', 'p.xml', 'q.json', 'q.xml', 'Z.xml'))); for (i in seq_along(p)) p[[i]]$info$file_name <- basename(p[[i]]$info$file_name); p})", "py": "__import__('tests.io._parity_helpers', fromlist=['x']).read_basenames(__import__('tests.io._parity_helpers', fromlist=['x']).read_list())"}}
+  "compare": {"ignore": ["Z.extraction.converter", "Z.extraction.completed_at"]}
 # read() keeps each path as given: an XML paper's info$file_name is "dir//p.xml" for
 # read("dir/") and "dir/./p.xml" for read("dir/./p.xml") (the temp dir is written D)
 - "id": "read.file_name_verbatim"
@@ -369,3 +378,48 @@
   "py": "tests.io._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "local({d <- tempfile('pc_io_read_'); dir.create(d); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, c('p.xml', 'q.xml'))); fn <- function(x) vapply(if (inherits(x, 'scivrs_paper')) list(x) else x, function(p) sub(d, 'D', p$info$file_name, fixed = TRUE), ''); list(dir_slash = fn(read(paste0(d, '/'))), dot = fn(read(file.path(d, '.', 'p.xml'))), double = fn(read(c(paste0(d, '//q.xml'), file.path(d, 'p.xml')))))})", "py": "__import__('tests.io._parity_helpers', fromlist=['x']).read_file_names()"}}
+- "id": ".xml_find_text.ns_given"
+  "r": ".xml_find_text"
+  "py": "metacheck.io.xml._xml_find_text"
+  "args":
+    "xml": {"$expr": {"r":"xml2::read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')","py":"__import__('metacheck.io.xml', fromlist=['x']).read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')"}}
+    "xpath": "//common:path"
+    "ns": {"$expr": {"r":"xml2::xml_ns(xml2::read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>'))","py":"__import__('metacheck.io.xml', fromlist=['x']).xml_ns(__import__('metacheck.io.xml', fromlist=['x']).read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>'))"}}
+- "id": ".xml_find_text.ns_given_none"
+  "r": ".xml_find_text"
+  "py": "metacheck.io.xml._xml_find_text"
+  "args":
+    "xml": {"$expr": {"r":"xml2::read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')","py":"__import__('metacheck.io.xml', fromlist=['x']).read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')"}}
+    "xpath": "//common:nothing"
+    "ns": {"$expr": {"r":"xml2::xml_ns(xml2::read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>'))","py":"__import__('metacheck.io.xml', fromlist=['x']).xml_ns(__import__('metacheck.io.xml', fromlist=['x']).read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>'))"}}
+- "id": ".xml_find_text.ns_default_none"
+  "r": ".xml_find_text"
+  "py": "metacheck.io.xml._xml_find_text"
+  "args":
+    "xml": {"$expr": {"r":"xml2::read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')","py":"__import__('metacheck.io.xml', fromlist=['x']).read_xml('<search:search xmlns:search=\"http://www.orcid.org/ns/search\" xmlns:common=\"http://www.orcid.org/ns/common\"><search:result><common:orcid-identifier><common:path>0000-0002-7523-5539</common:path></common:orcid-identifier></search:result></search:search>')"}}
+    "xpath": "//common:path"
+- "id": ".xml_read_grobid.url_repairs"
+  "r": "as.character"
+  "py": "metacheck.io.xml.as_character"
+  "args":
+    "x": {"$call": {"r": ".xml_read_grobid", "py": "metacheck.io.xml._xml_read_grobid", "args": {"path": {"$file": "tests/io/fixtures/url_repairs.tei.xml"}}}}
+- "id": ".xml_read_grobid.url_repairs.no_pdf_repairs"
+  "r": "as.character"
+  "py": "metacheck.io.xml.as_character"
+  "args":
+    "x": {"$call": {"r": ".xml_read_grobid", "py": "metacheck.io.xml._xml_read_grobid", "args": {"path": {"$file": "tests/io/fixtures/url_repairs.tei.xml"}, "pdf_repairs": false}}}
+- "id": "read.dir.not_read"
+  "r": "identity"
+  "py": "tests.io._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r":"local({d <- tempfile('pc_io_read_'); dir.create(d); dir.create(file.path(d, 'sub')); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, 'a.xml')); writeLines('%PDF-1.5', file.path(d, 'b.pdf')); writeLines('<html><body><p>x</p></body></html>', file.path(d, 'c.html')); writeLines('x,y', file.path(d, 'd.csv')); writeLines('%PDF-1.5', file.path(d, 'sub', 'e.PDF')); w <- character(0); p <- withCallingHandlers(suppressMessages(read(d, recursive = FALSE)), warning = function(x) {w <<- c(w, conditionMessage(x)); invokeRestart('muffleWarning')}); list(warnings = w, n = length(paper_id(p)))})","py":"__import__('tests.io._parity_helpers', fromlist=['x']).read_not_read(recursive=False, n_pdf=0)"}}
+- "id": "read.dir.not_read.recursive"
+  "r": "identity"
+  "py": "tests.io._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r":"local({d <- tempfile('pc_io_read_'); dir.create(d); dir.create(file.path(d, 'sub')); file.copy('tests/io/fixtures/empty_body.tei.xml', file.path(d, 'a.xml')); writeLines('%PDF-1.5', file.path(d, 'b.pdf')); writeLines('<html><body><p>x</p></body></html>', file.path(d, 'c.html')); writeLines('x,y', file.path(d, 'd.csv')); writeLines('%PDF-1.5', file.path(d, 'sub', 'e.PDF')); w <- character(0); p <- withCallingHandlers(suppressMessages(read(d, recursive = TRUE)), warning = function(x) {w <<- c(w, conditionMessage(x)); invokeRestart('muffleWarning')}); list(warnings = w, n = length(paper_id(p)))})","py":"__import__('tests.io._parity_helpers', fromlist=['x']).read_not_read(recursive=True, n_pdf=0)"}}
+- "id": "read.dir.not_read.many"
+  "r": "identity"
+  "py": "tests.io._parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r":"local({d <- tempfile('pc_io_read_'); dir.create(d); for (i in 1:12) writeLines('%PDF-1.5', file.path(d, sprintf('p%02d.pdf', i))); w <- character(0); p <- withCallingHandlers(suppressMessages(read(d, recursive = FALSE)), warning = function(x) {w <<- c(w, conditionMessage(x)); invokeRestart('muffleWarning')}); list(warnings = w, n = length(paper_id(p)))})","py":"__import__('tests.io._parity_helpers', fromlist=['x']).read_not_read(recursive=False, n_pdf=12)"}}

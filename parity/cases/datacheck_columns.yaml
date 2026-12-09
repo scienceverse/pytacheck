@@ -2760,6 +2760,60 @@
       "$expr":
         "r": "local({ d <- tempfile(fileext = \".qsf\"); writeLines(\"5\", d); d })"
         "py": "(lambda d: (open(d, 'w').write('5\\n'), d)[1])(__import__('tempfile').mkstemp(suffix='.qsf')[1])"
+- "id": "parse_lss.limesurvey.lss"
+  "r": "parse_lss"
+  "py": "metacheck.datacheck.columns.parse_lss"
+  "args":
+    "path":
+      "$file": "tests/datacheck_columns/fixtures/limesurvey.lss"
+- "id": "parse_lss.limesurvey_l10n.lss"
+  "r": "parse_lss"
+  "py": "metacheck.datacheck.columns.parse_lss"
+  "args":
+    "path":
+      "$file": "tests/datacheck_columns/fixtures/limesurvey_l10n.lss"
+- "id": "parse_lss.survey.qsf"
+  "r": "parse_lss"
+  "py": "metacheck.datacheck.columns.parse_lss"
+  "args":
+    "path":
+      "$file": "tests/datacheck_columns/fixtures/survey.qsf"
+- "id": "parse_lss.does_not_exist.lss"
+  "r": "parse_lss"
+  "py": "metacheck.datacheck.columns.parse_lss"
+  "args":
+    "path":
+      "$file": "tests/datacheck_columns/fixtures/does_not_exist.lss"
+- "id": "parse_lss.label_set"
+  "r": "parse_lss"
+  "py": "metacheck.datacheck.columns.parse_lss"
+  "args":
+    "path":
+      "$expr":
+        "r": "local({ d <- tempfile(fileext = \".lss\"); writeLines(\"<document><LimeSurveyDocType>Label\
+          \ set</LimeSurveyDocType></document>\", d); d })"
+        "py": "(lambda d: (open(d, 'w').write('<document><LimeSurveyDocType>Label set</LimeSurveyDocType></document>\\\
+          n'), d)[1])(__import__('tempfile').mkstemp(suffix='.lss')[1])"
+- "id": "parse_codebook.limesurvey.lss"
+  "r": "parse_codebook"
+  "py": "metacheck.datacheck.columns.parse_codebook"
+  "args":
+    "path":
+      "$file": "tests/datacheck_columns/fixtures/limesurvey.lss"
+- "id": "match_column_labels.lss"
+  "r": "match_column_labels"
+  "py": "metacheck.datacheck.columns.match_column_labels"
+  "args":
+    "columns_df":
+      "$expr":
+        "r": "data.frame(paper_id = 'paperA', source_file = 'data.csv', column_name = c('country', 'calm_SQ001',\
+          \ 'tools_python', 'age'))"
+        "py": "__import__('pandas').DataFrame({'paper_id': ['paperA'] * 4, 'source_file': ['data.csv']\
+          \ * 4, 'column_name': ['country', 'calm_SQ001', 'tools_python', 'age']})"
+    "codebook_vars_df":
+      "$expr":
+        "r": "parse_lss('tests/datacheck_columns/fixtures/limesurvey.lss')"
+        "py": "__import__('metacheck.datacheck.columns', fromlist=['_']).parse_lss('tests/datacheck_columns/fixtures/limesurvey.lss')"
 - "id": ".infer_group.mixed"
   "r": "metacheck:::.infer_group"
   "py": "metacheck.datacheck.columns._infer_group"

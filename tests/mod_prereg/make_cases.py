@@ -37,7 +37,11 @@ def r_paper(spec):
         parts.append(f"read({rvec(spec['read'])})")
     for p in spec.get("papers", []):
         text = f", {rvec(p['text'])}" if p.get("text") else ""
-        parts.append(f"tp({rvec(p.get('url', []))}, {rstr(p['id'])}{text})")
+        made = f"tp({rvec(p.get('url', []))}, {rstr(p['id'])}{text})"
+        if p.get("info"):
+            sets = "; ".join(f"p$info${k} <- {rstr(v)}" for k, v in p["info"].items())
+            made = f"(function(p) {{ {sets}; p }})({made})"
+        parts.append(made)
     if spec.get("paperlist") or len(parts) > 1:
         return "paperlist(" + ", ".join(parts) + ")"
     return parts[0]
@@ -79,6 +83,11 @@ CASES = [
     # --- metacheck's recordings: every template in the testthat tests
     ("demo", "OSF Preregistration and AsPredicted links in the demo paper", {"demo": True}),
     ("oer", "Open-Ended Registration", one(osf("5xysn"), "p_oer")),
+    (
+        "oer.claimed",
+        "Open-Ended Registration in an article that says it was preregistered (counted, #324)",
+        one(osf("5xysn"), "p_oer", ["All studies were preregistered."]),
+    ),
     ("prc", "Prereg Challenge (pages format)", one(osf("jez3g"), "p_prc")),
     (
         "osf_pr_28",
@@ -119,6 +128,27 @@ CASES = [
                 "yab8q",
             ),
             "p_many",
+        ),
+    ),
+    (
+        "many.claimed",
+        "more than 10 registrations, the article says they were preregistered (11 counted, #324)",
+        one(
+            osf(
+                "bdvxs",
+                "wrh4x",
+                "trwb4",
+                "z2bsa",
+                "jez3g",
+                "9bg3z",
+                "7qcxa",
+                "a6y7r",
+                "4v3sg",
+                "hwu9x",
+                "yab8q",
+            ),
+            "p_many",
+            ["All studies were preregistered."],
         ),
     ),
     (
@@ -266,6 +296,267 @@ CASES = [
         "report.no_links",
         "module_report() without links",
         {**one([], "p_none", ["No links here."]), "report": True},
+    ),
+]
+
+
+def said(pid, *sentences, report=False):
+    """A test paper of these sentences (OSF links in the text), on the synthetic recordings."""
+    spec = {"papers": [{"url": [], "id": pid, "text": list(sentences)}], "mock": "local"}
+    if report:
+        spec["report"] = True
+    return spec
+
+
+# metacheck 0.5 (#749, #324): a linked project's registrations, a project the
+# article calls registered, an Open-Ended Registration counted only when the
+# article says the study was preregistered, and what the article itself says
+# (tests/testthat/test-module-prereg.R)
+CASES += [
+    (
+        "project.registration",
+        "the article links the project; the registration made from it is read",
+        said(
+            "p_proj",
+            "The review was registered with the Open Science Framework (https://osf.io/projr/).",
+        ),
+    ),
+    (
+        "project.and_registration",
+        "the project and its registration both linked: counted once, as linked",
+        said(
+            "p_both",
+            "We preregistered the study (https://osf.io/prjrg).",
+            "Files are at https://osf.io/projr.",
+        ),
+    ),
+    (
+        "project.without_registration",
+        "the article calls a project without a registration registered: yellow",
+        said(
+            "p_noreg",
+            "The protocol was prospectively registered online on OSF (https://osf.io/projn/).",
+        ),
+    ),
+    (
+        "project.data_only",
+        "a project linked for data is not flagged",
+        said("p_data", "All data are available at https://osf.io/projn/."),
+    ),
+    (
+        "project.denied",
+        "a project the article says was not registered is not flagged",
+        said("p_denied", "The review was not registered (see https://osf.io/projn/ for the data)."),
+    ),
+    (
+        "statements.not_preregistered",
+        "the article says the study was not preregistered (no links)",
+        said("p_notpre", "This study was not preregistered."),
+    ),
+    (
+        "statements.sentences",
+        "sentences that do and do not deny the preregistration, a paper each",
+        {
+            "papers": [
+                {"url": [], "id": f"p_s{k}", "text": [s] if isinstance(s, str) else list(s)}
+                for k, s in enumerate(
+                    [
+                        "A review protocol was not pre-registered for this review.",
+                        "The review protocol was not registered.",
+                        "None of the experiments was preregistered.",
+                        "The study wasn\u2019t preregistered.",
+                        "There was no preregistration for this study.",
+                        "This was a non-preregistered study.",
+                        "We preregistered the hypotheses.",
+                        "Participants were not registered at the clinic.",
+                        "We ran a study.",
+                        "The plan was preregistered, and there were no deviations from the preregistration.",
+                        "From our sample of 60 participants, none met the pre-registered exclusion criteria.",
+                        "These results were not confirmed by our preregistered analyses.",
+                        ("The study was preregistered.", "These analyses were not preregistered."),
+                    ]
+                )
+            ],
+            "mock": "local",
+        },
+    ),
+    (
+        "open_ended.not_counted",
+        "an Open-Ended Registration in an article that denies preregistration is not counted",
+        said(
+            "p_oe_no",
+            "The design and analysis plans for the experiments were not preregistered.",
+            "Data are at https://osf.io/opend.",
+        ),
+    ),
+    (
+        "open_ended.data",
+        "an Open-Ended Registration linked for data is not counted",
+        said("p_oe_data", "The data are stored at https://osf.io/opend."),
+    ),
+    (
+        "open_ended.claimed_link",
+        "the sentence with the Open-Ended Registration says it was preregistered: counted",
+        said("p_oe_link", "The hypotheses were preregistered at https://osf.io/opend."),
+    ),
+    (
+        "open_ended.claimed_elsewhere",
+        "the article says the study was preregistered: the Open-Ended Registration counts",
+        said("p_oe_else", "We preregistered the hypotheses.", "Materials: https://osf.io/opend."),
+    ),
+    (
+        "statements.paperlist",
+        "a list of papers: what each says, one row each",
+        {
+            "papers": [
+                {"url": [], "id": "p_l1", "text": ["This study was not preregistered."]},
+                {
+                    "url": [],
+                    "id": "p_l2",
+                    "text": ["The protocol was registered on OSF (https://osf.io/projr)."],
+                },
+                {
+                    "url": [],
+                    "id": "p_l3",
+                    "text": [
+                        "The protocol was prospectively registered on OSF (https://osf.io/projn)."
+                    ],
+                },
+            ],
+            "mock": "local",
+        },
+    ),
+    (
+        "report.project",
+        "module_report(): a registration read from the linked project",
+        said(
+            "p_proj",
+            "The review was registered with the Open Science Framework (https://osf.io/projr/).",
+            report=True,
+        ),
+    ),
+    (
+        "report.without_registration",
+        "module_report(): a project called registered, without a registration",
+        said(
+            "p_noreg",
+            "The protocol was prospectively registered online on OSF (https://osf.io/projn/).",
+            report=True,
+        ),
+    ),
+    (
+        "report.not_preregistered",
+        "module_report(): the article says the study was not preregistered",
+        said("p_notpre", "This study was not preregistered.", report=True),
+    ),
+    (
+        "statements.registered_report.article_type",
+        "the article type a publisher's XML declares is Registered Report",
+        {
+            "papers": [
+                {
+                    "url": [],
+                    "id": "p_rr_type",
+                    "text": ["We ran a study."],
+                    "info": {"article_type": "Registered Report"},
+                }
+            ],
+            "mock": "local",
+        },
+    ),
+    (
+        "statements.registered_report.title",
+        "the title names a Registered Report",
+        {
+            "papers": [
+                {
+                    "url": [],
+                    "id": "p_rr_title",
+                    "text": ["We ran a study."],
+                    "info": {"title": "Registered report: Ego depletion and the Stroop task"},
+                }
+            ],
+            "mock": "local",
+        },
+    ),
+    (
+        "statements.registered_report.paperlist",
+        "a list: a Registered Report by article type, one by title, and an ordinary article",
+        {
+            "papers": [
+                {
+                    "url": [],
+                    "id": "p_rr_type",
+                    "text": ["We ran a study."],
+                    "info": {"article_type": "Registered Report"},
+                },
+                {
+                    "url": [],
+                    "id": "p_rr_title",
+                    "text": ["This study was not preregistered."],
+                    "info": {"title": "Registered report: Ego depletion and the Stroop task"},
+                },
+                {
+                    "url": [],
+                    "id": "p_rr_none",
+                    "text": ["We ran a study."],
+                    "info": {"article_type": "research-article", "title": "A study"},
+                },
+            ],
+            "mock": "local",
+        },
+    ),
+    (
+        "report.registered_report",
+        "module_report(): the article is a Registered Report",
+        {
+            "papers": [
+                {
+                    "url": [],
+                    "id": "p_rr_type",
+                    "text": ["We ran a study."],
+                    "info": {"article_type": "Registered Report"},
+                }
+            ],
+            "mock": "local",
+            "report": True,
+        },
+    ),
+    (
+        "report.registered_report_paperlist",
+        "module_report() of a list: the articles that are Registered Reports",
+        {
+            "papers": [
+                {
+                    "url": [],
+                    "id": "p_rr_type",
+                    "text": ["We ran a study."],
+                    "info": {"article_type": "Registered Report"},
+                },
+                {
+                    "url": [],
+                    "id": "p_rr_title",
+                    "text": ["We ran a study."],
+                    "info": {"title": "Registered report: Ego depletion and the Stroop task"},
+                },
+                {"url": [], "id": "p_rr_none", "text": ["We ran a study."]},
+            ],
+            "mock": "local",
+            "report": True,
+        },
+    ),
+    (
+        "report.paperlist_statements",
+        "module_report() of a list: the articles that say they were not preregistered",
+        {
+            "papers": [
+                {"url": [], "id": "p_l1", "text": ["This study was not preregistered."]},
+                {"url": [], "id": "p_l2", "text": ["The study was not pre-registered."]},
+                {"url": [], "id": "p_l3", "text": ["We ran a study."]},
+            ],
+            "mock": "local",
+            "report": True,
+        },
     ),
 ]
 

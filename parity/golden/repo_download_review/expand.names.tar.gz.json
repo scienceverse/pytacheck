@@ -1,0 +1,148 @@
+{
+  "id": "expand.names.tar.gz",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 6,
+    "names": [
+      "repo_url",
+      "file_name",
+      "file_path",
+      "file_url",
+      "file_location",
+      "file_size",
+      "data_type",
+      "doc_role",
+      "data_format",
+      "archive_file_path",
+      "archive_file_location"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "r",
+          "r",
+          "r",
+          "r",
+          "r",
+          "r"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "paper.Rmd",
+          "a.R",
+          "V|V updated.R",
+          "V_V updated.R",
+          "what?.csv",
+          "nul.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "names.tar.gz/Box/ /paper.Rmd",
+          "names.tar.gz/Code/a.R",
+          "names.tar.gz/Code/V|V updated.R",
+          "names.tar.gz/Code/V_V updated.R",
+          "names.tar.gz/Code/what?.csv",
+          "names.tar.gz/Data/nul.csv"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Box/_/paper.Rmd",
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Code/a.R",
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Code/V_V updated_2.R",
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Code/V_V updated.R",
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Code/what_.csv",
+          "<tempdir>/metacheck-archives/bdfedb4677c0ba5bdd04de082b5aebfc/Data/_nul.csv"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          4,
+          7,
+          7,
+          7,
+          817,
+          817
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "code",
+          "code",
+          "code",
+          "code",
+          "data",
+          "data"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "raw",
+          "raw",
+          "raw",
+          "raw",
+          "tabular",
+          "tabular"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "names.tar.gz",
+          "names.tar.gz",
+          "names.tar.gz",
+          "names.tar.gz",
+          "names.tar.gz",
+          "names.tar.gz"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "<TMP>/names.tar.gz",
+          "<TMP>/names.tar.gz",
+          "<TMP>/names.tar.gz",
+          "<TMP>/names.tar.gz",
+          "<TMP>/names.tar.gz",
+          "<TMP>/names.tar.gz"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

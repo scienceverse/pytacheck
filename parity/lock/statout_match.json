@@ -1,0 +1,4 @@
+{
+"norm_value.decimal_comma": {"r": "c9cd82ea2c044b8b", "py": "560bd63e3fec83a1", "diff": ["dec[]", "num[]"]},
+"norm_value.minus_sign_decimal_comma": {"r": "0920faee896d517d", "py": "49f5825e18f10822", "diff": ["dec[]", "num[]"]}
+}

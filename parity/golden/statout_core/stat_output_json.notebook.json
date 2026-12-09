@@ -52,6 +52,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -59,6 +60,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 2 [7]"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "stdout (cell 2)"
                 ]
               },
               {
@@ -105,15 +112,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t1_r1_slope"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "slope"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   11.4743290809519
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "11.474329080951929"
                                 ]
                               },
                               {
@@ -133,15 +161,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t1_r1_intercept"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "intercept"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   46.43
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "46.43"
                                 ]
                               },
                               {
@@ -161,15 +210,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t1_r1_rvalue"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "rvalue"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.405
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.405"
                                 ]
                               },
                               {
@@ -189,15 +259,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t1_r1_pvalue"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "pvalue"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.00427
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.00427"
                                 ]
                               },
                               {
@@ -217,15 +308,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t1_r1_stderr"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "stderr"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.8162
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.8162"
                                 ]
                               },
                               {
@@ -254,6 +366,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -261,6 +374,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 2 [7]"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "stdout (cell 2)"
                 ]
               },
               {
@@ -306,15 +425,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t2_r1_statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.0"
                                 ]
                               },
                               {
@@ -334,15 +474,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t2_r1_pvalue"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "pvalue"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.0"
                                 ]
                               },
                               {
@@ -362,13 +523,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t2_r1_statistic_location"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic_location"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   1683.95
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1683.95"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic_location"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -376,13 +572,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t2_r1_statistic_sign"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic_sign"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "statistic_sign"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -399,6 +630,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -406,6 +638,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 3"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Output (cell 3)"
                 ]
               },
               {
@@ -453,15 +691,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_coef"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "coef"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -46200
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-4.62e+04"
                                 ]
                               },
                               {
@@ -481,15 +740,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_std_err"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "std err"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   4449.507
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4449.507"
                                 ]
                               },
                               {
@@ -509,15 +789,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -10.384
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-10.384"
                                 ]
                               },
                               {
@@ -537,15 +838,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_p_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "P>|t|"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.000"
                                 ]
                               },
                               {
@@ -565,13 +887,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_0_025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -55000
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-5.5e+04"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -579,13 +936,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r1_0_975"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -37400
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-3.74e+04"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -635,15 +1027,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_coef"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "coef"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -188.2184
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-188.2184"
                                 ]
                               },
                               {
@@ -663,15 +1076,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_std_err"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "std err"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   20.093
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "20.093"
                                 ]
                               },
                               {
@@ -691,15 +1125,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -9.367
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-9.367"
                                 ]
                               },
                               {
@@ -719,15 +1174,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_p_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "P>|t|"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.000"
                                 ]
                               },
                               {
@@ -747,13 +1223,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_0_025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -228.118
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-228.118"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "[0.025"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -761,13 +1272,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t4_r2_0_975"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   -148.318
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-148.318"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.975]"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -784,6 +1330,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -791,6 +1338,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 3"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Output (cell 3)"
                 ]
               },
               {
@@ -842,15 +1395,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_r_squared"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "R-squared"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.844
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.844"
                                 ]
                               },
                               {
@@ -870,15 +1444,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_adj_r_squared"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Adj. R-squared"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.834
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.834"
                                 ]
                               },
                               {
@@ -898,15 +1493,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_f_statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F-statistic"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   84.18
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "84.18"
                                 ]
                               },
                               {
@@ -926,15 +1542,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_prob_f_statistic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Prob (F-statistic)"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2.16e-35
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2.16e-35"
                                 ]
                               },
                               {
@@ -954,15 +1591,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_log_likelihood"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Log-Likelihood"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   -1000.9
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "-1000.9"
                                 ]
                               },
                               {
@@ -982,15 +1640,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_no_observations"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "No. Observations"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   100
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "100"
                                 ]
                               },
                               {
@@ -1010,15 +1689,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_aic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "AIC"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2016
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2016."
                                 ]
                               },
                               {
@@ -1038,15 +1738,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_df_residuals"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Df Residuals"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   93
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "93"
                                 ]
                               },
                               {
@@ -1066,15 +1787,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_bic"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "BIC"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2034
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2034."
                                 ]
                               },
                               {
@@ -1094,13 +1836,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t5_r1_df_model"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Df Model"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   6
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "6"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Df Model"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -1117,6 +1894,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -1124,6 +1902,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 3"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -1160,22 +1944,43 @@
                       {
                         "t": "list",
                         "names": [
-                          "v1",
+                          "v",
                           "f"
                         ],
                         "v": [
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t7_r1"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "η²"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.13
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.13"
                                 ]
                               },
                               {
@@ -1195,15 +2000,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t7_r1_f"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "F"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   4.5
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "4.5"
                                 ]
                               },
                               {
@@ -1232,6 +2058,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -1239,6 +2066,12 @@
                 "t": "chr",
                 "v": [
                   "Cell 3"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Output (cell 3)"
                 ]
               },
               {
@@ -1282,15 +2115,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t8_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.5
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.5"
                                 ]
                               },
                               {
@@ -1310,15 +2164,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "notebook_mixed_ipynb_t8_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.2
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.2"
                                 ]
                               },
                               {
@@ -1347,6 +2222,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

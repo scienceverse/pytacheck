@@ -16,7 +16,6 @@ from metacheck.io.grobid import (
     _process_full_text,
     _tei_bib,
     _tei_text,
-    _tei_xrefs,
     convert_grobid,
     grobid_to_bibr,
 )
@@ -57,30 +56,34 @@ def test_multiple_papers_one_fails(fixtures_dir: Path) -> None:
         papers = grobid_to_bibr(xml_file, None, schema_version=None)
     assert isinstance(papers, pc.PaperList)
     assert len(papers) == 1
-    assert papers[0].info["file_name"].iloc[0] == xml_file[0]
+    # the source is the PDF Grobid read
+    assert papers[0].info["file_name"].iloc[0] == "preprint.pdf"
 
 
 def test_one_paper_null_save_path(demo_xml: Path) -> None:
-    # metacheck's default conversion (pytacheck's default is bibr export schema 12.0)
+    # schema_version=None and "12.0" mean the same: a 12.x paper
     paper = grobid_to_bibr(demo_xml, None, schema_version=None)
 
     assert isinstance(paper, pc.Paper)
-    assert "10.0000/0123456789" in list(paper.bib["doi"])
-    assert "bib_match" not in paper
+    assert "10.0000/0123456789" in paper.bib["doi"].dropna().tolist()
+    assert len(paper.bib_match) == 0
     assert paper_validate(paper)
-    assert "grobid" in paper.info["input_format"].iloc[0].lower()
-    assert pc._r.grepl(r"0\.\d\.\d", paper.info["input_format"].iloc[0])
-    assert paper.info["keywords"].iloc[0] is None
-    assert "Smith, F" in list(paper.bib["authors"])
+    # the source is the PDF; Grobid and its version are the producer
+    assert paper.info["input_format"].iloc[0] == "pdf"
+    assert paper.extraction["producer"]["name"] == "grobid"
+    assert pc._r.grepl(r"0\.\d\.\d", paper.extraction["producer"]["version"])
+    assert len(paper.info["keywords"].iloc[0]) == 0
+    assert "Smith, F" in paper.bib["authors"].dropna().tolist()
 
     assert list(paper.table["table_id"]) == [1]
-    sec = paper.section
-    tab_sec = sec.loc[sec["section_id"] == paper.table["section_id"].iloc[0], "section_type"]
-    assert list(tab_sec) == ["table"]
+    # a caption is a text row without a section, which the table points at
+    text = paper.text
+    cap = text[text["text_id"] == paper.table["text_id"].iloc[0]]
+    assert len(cap) == 1
+    assert cap["section_id"].isna().all()
 
     assert list(paper.figure["figure_id"]) == [1, 2]
-    fig_sec = sec.loc[sec["section_id"].isin(paper.figure["section_id"]), "section_type"]
-    assert set(fig_sec) == {"figure"}
+    assert text.loc[text["text_id"].isin(paper.figure["text_id"]), "section_id"].isna().all()
 
 
 def test_one_paper_save_path(demo_xml: Path, tmp_path: Path) -> None:
@@ -166,21 +169,18 @@ def test_read_grobid_xml_and_bibr(fixtures_dir: Path) -> None:
     assert len(obs) == 2
 
 
-def test_tei_xrefs_url_with_query_string() -> None:
-    text_table = pd.DataFrame(
-        {
-            "text_id": [1],
-            "text": ["The gridded soil data are available at ORNL DAAC for download."],
-            "formatted": [
-                'The gridded soil data are available at <ref type="url" '
-                'target="https://daac.ornl.gov/cgi-bin/dsviewer.pl?ds_id=2358">ORNL DAAC</ref> '
-                "for download."
-            ],
-        }
+def test_link_with_query_string_is_read(tmp_path: Path) -> None:
+    f = tmp_path / "query.xml"
+    f.write_text(
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader/><text><body><div><head>Data</head>'
+        '<p>The gridded soil data are available at <ref type="url" '
+        'target="https://daac.ornl.gov/cgi-bin/dsviewer.pl?ds_id=2358">ORNL DAAC</ref> '
+        "for download.</p></div></body></text></TEI>\n",
+        encoding="utf-8",
     )
-    xrefs = _tei_xrefs(text_table)
-    assert isinstance(xrefs, pd.DataFrame)
-    assert len(xrefs) == 0  # URL refs are not cross-references
+    p = _grobid_to_bibr(f)
+    assert p.url["href"].tolist() == ["https://daac.ornl.gov/cgi-bin/dsviewer.pl?ds_id=2358"]
+    assert p.url["link_text"].tolist() == ["ORNL DAAC"]
 
 
 # convert_grobid -------------------------------------------------------------------------
@@ -191,6 +191,60 @@ def test_convert_grobid_missing_files() -> None:
         convert_grobid("wrongfile.pdf")
     with pytest.raises(FileNotFoundError, match="Files do not exist"):
         convert_grobid(["wrongfile.pdf", "wrongfile.pdf"])
+
+
+def test_convert_grobid_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # an empty folder gives a warning, and the page and consolidate arguments reach each file
+    from metacheck import http
+    from metacheck.io import grobid
+
+    monkeypatch.setattr(grobid, "_grobid_isalive", lambda api_url, error=True: True)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    with pytest.warns(UserWarning, match="There are no PDF files in the directory"):
+        xmls = convert_grobid(empty, empty, api_url="https://grobid.example.org")
+    assert list(xmls) == []
+
+    # two PDFs, and a file whose name only contains ".pdf"
+    folder = tmp_path / "pdfs"
+    folder.mkdir()
+    for name in ("a.pdf", "b.PDF", "notes.pdf.txt"):
+        (folder / name).write_text("%PDF-1.5\n")
+    out = tmp_path / "out"
+    out.mkdir()
+    sent: list[dict[str, str]] = []
+
+    class _Reply:
+        status_code = 200
+        content = b"<TEI/>"
+
+    def fake_request(method: str, url: str, **kwargs: object) -> _Reply:
+        files = kwargs["files"]
+        assert isinstance(files, list)
+        sent.append({k: v[1] for k, v in files if v[0] is None})
+        return _Reply()
+
+    monkeypatch.setattr(http, "request", fake_request)
+    xmls = convert_grobid(
+        folder,
+        out,
+        api_url="https://grobid.example.org",
+        start_page=2,
+        end_page=5,
+        consolidate_citations=1,
+        consolidate_header=1,
+        consolidate_funders=1,
+    )
+    assert sorted(Path(x).name for x in xmls) == ["a.xml", "b.xml"]
+    assert len(sent) == 2
+    for field, value in (
+        ("start", "2"),
+        ("end", "5"),
+        ("consolidateCitations", "1"),
+        ("consolidateHeader", "1"),
+        ("consolidateFunders", "1"),
+    ):
+        assert [d[field] for d in sent] == [value, value]
 
 
 def test_invalid_url(demo_pdf: Path) -> None:
@@ -559,15 +613,15 @@ in Organizational Behavior, 41, Article 100150. https://doi.org/10.1016/j .riob.
 def test_table_without_rows_has_no_contents(io_fixtures: Path) -> None:
     # metacheck: "Assigned data `*vtmp*` must be compatible with existing data"
     p = _grobid_to_bibr(io_fixtures / "table_norows.tei.xml")
-    assert p.table["contents"].tolist() == [None]
-    assert p.table["html"].tolist() == ["<table/>"]
+    assert p.table["contents"].tolist() == [[]]  # a table of no rows
+    assert p.table["html"].isna().all()  # the 12.x form keeps no markup
 
 
 def test_url_without_link_text_is_kept(io_fixtures: Path) -> None:
     # metacheck: gsub("", ...) fails with "zero-length pattern"
     p = _grobid_to_bibr(io_fixtures / "url_empty.tei.xml")
     assert p.url["href"].tolist() == ["https://osf.io/xyz"]
-    assert p.text["text"].tolist() == ["Materials are at  online."]
+    assert p.text["text"].tolist() == ["Materials are at online."]  # squished (U27)
 
 
 def test_page_range_with_one_end(io_fixtures: Path) -> None:

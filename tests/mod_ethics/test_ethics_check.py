@@ -360,6 +360,7 @@ def test_output_elements_and_types() -> None:
         "needs_ethics",
         "data_source_signs",
         "data_source_statements",
+        "ethics_source",
     ]
     assert list(mo.table.columns)[-3:] == ["ethics", "sign", "live_data"]
     # a statement row, then the sentence the data source rests on

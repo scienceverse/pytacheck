@@ -321,7 +321,8 @@ def test_all_reported_but_inconsistent() -> None:
     )
     assert prose[1] == "For t-tests with a reported d, coherence checks yielded 1 no match."
     assert prose[2] == (
-        "For F-tests with a reported eta-squared effect size, coherence checks yielded 1 no match."
+        "For F-tests with a reported eta-squared or R-squared effect size, coherence checks "
+        "yielded 1 no match."
     )
 
 
@@ -348,8 +349,15 @@ def test_paperlist_without_tests() -> None:
     papers = pc.PaperList([pc.test_paper("No stats."), pc.test_paper("d = 0.5")])
     out = module_run(papers, MODULE)
     assert out.traffic_light == "na"
-    assert out.summary_table.columns.tolist() == ["paper_id"]
-    assert len(out.summary_table) == 2
+    # every paper has its counts as 0 (metacheck M-12)
+    assert out.summary_table.columns.tolist() == [
+        "paper_id",
+        "ttests_with_es",
+        "ttests_without_es",
+        "Ftests_with_es",
+        "Ftests_without_es",
+    ]
+    assert out.summary_table["ttests_with_es"].tolist() == [0, 0]
 
 
 def test_paper_order_follows_paper_list(fixtures_dir) -> None:
@@ -455,11 +463,11 @@ def test_d_bounds(text: str, coherence: str) -> None:
 
 
 def test_stat_check_paper_list_summary_has_ids() -> None:
-    # U124: metacheck's data.frame(paper_id = paperlist$paper_id) has no columns
-    from metacheck.modules.stat_check import _paper_ids
-
+    # U124, fixed upstream by M-12: one row per paper, its counts as 0
     papers = pc.PaperList([pc.test_paper(["No stats."]), pc.test_paper(["None either."])])
-    assert _paper_ids(papers)["paper_id"].tolist() == [p.paper_id for p in papers]
+    st = module_run(papers, "stat_check").summary_table
+    assert st["paper_id"].tolist() == [p.paper_id for p in papers]
+    assert st["statcheck_found"].tolist() == [0, 0]
 
 
 def test_does_not_mutate_input() -> None:
@@ -485,7 +493,7 @@ def test_label_lhs() -> None:
         None,
         None,
         None,
-        None,
+        "es_r2",  # R-squared, the effect size of an F test only (metacheck #748)
         None,
     ]
 
@@ -663,14 +671,43 @@ def test_unequal_n_grid_matches_direct_formula() -> None:
 
 
 def test_text_table_input() -> None:
-    # module_run() also accepts a text table; R's early return then builds
-    # data.frame(paper_id = paper$paper_id) from the table's column
+    # module_run() also accepts a text table; without tests every paper of the table gets its
+    # counts as 0 (M-12), where metacheck 0.5.2's .per_paper_table() stops for a table (U269)
     tt = pc.text_search(pc.demopaper(), "Introduction|design")
     out = ses.stat_effect_size(tt)
     assert out["traffic_light"] == "na"
-    assert out["summary_table"]["paper_id"].tolist() == tt["paper_id"].tolist()
-    assert ses._paper_id_frame(tt.drop(columns="paper_id"), pc.Paper).shape == (0, 0)
-    assert ses._paper_id_frame(pc.PaperList([]), pc.Paper).shape == (0, 0)
+    s = out["summary_table"]
+    assert s["paper_id"].tolist() == list(dict.fromkeys(tt["paper_id"]))
+    assert s.columns.tolist() == [
+        "paper_id",
+        "ttests_with_es",
+        "ttests_without_es",
+        "Ftests_with_es",
+        "Ftests_without_es",
+    ]
+    assert s.iloc[:, 1:].to_numpy().tolist() == [[0, 0, 0, 0]]
+
+    # several papers, several rows each: the module gives one row per paper, and module_run()
+    # joins it to the table's paper ids, one per row (R: data.frame(paper_id = paper$paper_id))
+    from metacheck.modules.stat_check import stat_check
+
+    a, b = pc.test_paper(["One.", "Two."]), pc.test_paper(["Three."])
+    a.paper_id, b.paper_id = "a", "b"
+    tt2 = pc.text_search(pc.PaperList([a, b]), "[A-Za-z]")
+    assert len(tt2) == 3
+    for name, fun, cols in [
+        ("stat_effect_size", ses.stat_effect_size, ["ttests_with_es", "Ftests_without_es"]),
+        ("stat_check", stat_check, ["statcheck_found", "statcheck_decision_errors"]),
+    ]:
+        direct = fun(tt2)
+        assert direct["traffic_light"] == "na"
+        assert direct["summary_table"]["paper_id"].tolist() == ["a", "b"]
+        res = module_run(tt2, name)
+        assert res.traffic_light == "na"
+        assert res.summary_table["paper_id"].tolist() == ["a", "a", "b"]
+        for col in cols:
+            assert direct["summary_table"][col].tolist() == [0, 0]
+            assert res.summary_table[col].tolist() == [0, 0, 0]
 
     tt = pc.text_search(pc.demopaper(), "significant")
     out = ses.stat_effect_size(tt)

@@ -421,6 +421,16 @@ def _repo_links_cut_short(repos: pd.DataFrame) -> list[bool]:
     pids = repos["paper_id"].tolist()
     urls = repos["repo_url"].tolist()
     types = repos["repo_type"].tolist()
+    # each link is asked about once: a link that several shorter forms begin
+    # was asked about for each of them
+    known: dict[tuple[Any, Any], bool | None] = {}
+
+    def exists(j: int) -> bool | None:
+        k = (types[j], urls[j])
+        if k not in known:
+            known[k] = _repo_link_exists(urls[j], types[j])
+        return known[k]
+
     out: list[bool] = []
     for i, k in enumerate(key):
         others = [
@@ -428,10 +438,10 @@ def _repo_links_cut_short(repos: pd.DataFrame) -> list[bool]:
             for j, o in enumerate(key)
             if k is not None and o is not None and pids[j] == pids[i] and o != k and o.startswith(k)
         ]
-        if not others or _repo_link_exists(urls[i], types[i]) is not False:
+        if not others or exists(i) is not False:
             out.append(False)
             continue
-        out.append(any(_repo_link_exists(urls[j], types[j]) is True for j in others))
+        out.append(any(exists(j) is True for j in others))
     return out
 
 

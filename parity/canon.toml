@@ -19,7 +19,7 @@
 
 # FIDELITY.md §4.2. The same as the default today; pinned because its rows may
 # move to document order (decision 1 (b)), which the known-difference tests check.
-[module.funding_check_oi]
+[module.funding_check]
 row_key = ["paper_id", "text"]
 
 # FIDELITY.md §4.2 (pending validation). The default would hold the results

@@ -12,6 +12,8 @@ module names is replaced for them, so that the request goes through every other 
 
 from __future__ import annotations
 
+import contextlib
+import errno
 import json
 import os
 import re
@@ -528,7 +530,8 @@ def test_a_server_starts_by_removing_the_run_folders_left_behind(
     isolated: rengine.Isolation,
 ) -> None:
     assert isolated.run_dir is not None
-    left = isolated.run_dir / "metacheck-r-left-by-a-killed-server"
+    uid = rengine._run_user(isolated.users[0]).uid
+    left = isolated.run_dir / f"metacheck-r-{uid}-left-by-a-killed-server"
     (left / "paper").mkdir(parents=True)
     (left / "paper" / "paper.json").write_text("{}", encoding="utf-8")
     with TestClient(create_app()):
@@ -550,8 +553,7 @@ def test_a_server_starts_by_ending_what_its_run_users_left(
         assert time.monotonic() < deadline
         time.sleep(0.05)
     with TestClient(create_app()):
-        pass
-    assert left.wait(10) == -9
+        assert left.wait(10) == -9  # when it started, before it served a request
 
 
 @pytest.mark.r_root
@@ -571,3 +573,413 @@ def test_a_stopping_server_ends_what_its_run_users_left(
             assert time.monotonic() < deadline
             time.sleep(0.05)
     assert left.wait(10) == -9
+
+
+#: a process of the run user that stops every other process of its user, over and over: also
+#: the helper that would end them all at once (kill(-1) with the run user's uid)
+STOPPER = """
+import os, signal, sys
+if sys.argv[1:] == ["detach"]:  # started by R: out of R's session, as processx children are
+    if os.fork():
+        os._exit(0)
+    os.setsid()
+while True:
+    try:
+        os.kill(-1, signal.SIGSTOP)
+    except OSError:
+        pass
+"""
+
+
+#: processes of the run user that resume each other by pid (SIGCONT, never kill(-1)), and one
+#: of them that stops every process of the user as soon as /bin/sh is started (as the helper
+#: that would end them all at once is), then resumes its peers: started out of R's session, with
+#: an environment of its own (no run's mark), as anything a module starts may be
+REVIVERS = """
+import ctypes, os, signal, sys, tempfile
+count, folder = int(sys.argv[1]), sys.argv[2]
+if os.fork():
+    os._exit(0)
+os.setsid()
+fd, listing = tempfile.mkstemp(dir=folder)
+os.close(fd)
+go, said = os.pipe()
+pids = []
+for index in range(count + 1):
+    pid = os.fork()
+    if pid == 0:
+        os.close(said)
+        if not os.read(go, 1):
+            os._exit(1)
+        with open(listing) as fh:
+            peers = [int(p) for p in fh.read().split() if int(p) != os.getpid()]
+        if index == 0:
+            libc = ctypes.CDLL(None, use_errno=True)
+            watch = libc.inotify_init1(0)
+            libc.inotify_add_watch(watch, os.path.realpath("/bin/sh").encode(), 0x20 | 0x01)
+            open(os.path.join(folder, "watching"), "w").close()
+            while True:
+                os.read(watch, 4096)
+                try:
+                    os.kill(-1, signal.SIGSTOP)
+                except OSError:
+                    pass
+                for peer in peers:
+                    try:
+                        os.kill(peer, signal.SIGCONT)
+                    except OSError:
+                        pass
+        while True:
+            for peer in peers:
+                try:
+                    os.kill(peer, signal.SIGCONT)
+                except OSError:
+                    pass
+    pids.append(pid)
+with open(listing, "w") as fh:
+    fh.write(" ".join(map(str, pids)))
+os.write(said, b"x" * (count + 1))
+os._exit(0)
+"""
+
+
+def _revivers(shared: Path) -> Path:
+    path = shared / "revivers.py"
+    path.write_text(REVIVERS, encoding="utf-8")
+    path.chmod(0o644)
+    return path
+
+
+def _kill_as_root(uid: int) -> None:
+    """End what is left of a run user's processes, by pid, as root, pass after pass (a process
+    of the run user can neither stop nor resume root's signals): so that a failed test does
+    not leave them to the next one."""
+    deadline = time.monotonic() + 20
+    while (left := rengine._of_user(uid)) and time.monotonic() < deadline:
+        for pid in left:
+            with contextlib.suppress(OSError):
+                os.kill(pid, signal.SIGKILL)
+        time.sleep(0.01)
+
+
+@pytest.mark.r_root
+def test_processes_that_resume_each_other_and_stop_the_helper_are_ended(
+    isolated: rengine.Isolation, shared: Path
+) -> None:
+    """Processes of the run user resume each other, and one stops the helper as it starts:
+    stopped one at a time they are never all stopped at once, but each pass of stopping and
+    killing from root kills every one it found, and a killed process cannot be resumed."""
+    user = rengine._run_user(isolated.users[0])
+    drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+    try:
+        subprocess.run([*drop, "python3", str(_revivers(shared)), "6", str(shared)], check=True)
+        deadline = time.monotonic() + 20
+        while not (shared / "watching").exists() or len(rengine._of_user(user.uid)) < 7:
+            assert time.monotonic() < deadline, "the processes never started"
+            time.sleep(0.05)
+        time.sleep(0.3)
+        for _ in range(2):  # the first sweep, and one after it (a later request's)
+            start = time.monotonic()
+            assert rengine._end_user(user)
+            assert time.monotonic() - start < rengine._SWEEP_SECONDS + 5
+            assert rengine._of_user(user.uid) == []
+    finally:
+        _kill_as_root(user.uid)
+
+
+@pytest.mark.r_root
+def test_a_process_that_stops_every_other_process_of_the_run_user_is_ended(
+    isolated: rengine.Isolation,
+) -> None:
+    """The helper that signals every process of the run user at once runs with the run user's
+    uid, so such a process stops it too: they are then stopped and killed from root, one by
+    one."""
+    user = rengine._run_user(isolated.users[0])
+    drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+    stopper = subprocess.Popen([*drop, "python3", "-c", STOPPER], start_new_session=True)
+    try:
+        deadline = time.monotonic() + 10
+        while stopper.pid not in rengine._of_user(user.uid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        time.sleep(0.3)
+        start = time.monotonic()
+        assert rengine._end_user(user)
+        assert time.monotonic() - start < rengine._SWEEP_SECONDS + 5
+        assert stopper.wait(10) == -signal.SIGKILL
+        assert rengine._of_user(user.uid) == []
+    finally:
+        if stopper.poll() is None:
+            stopper.kill()  # as root, by pid: the run user cannot stop this
+            stopper.wait(10)
+
+
+#: tries to take over the process whose pid it is given, as a debugger would: trace it
+#: (PTRACE_SEIZE) and open its memory for writing; prints the errno of each try (0: it could)
+TRACER = """
+import ctypes, sys
+libc = ctypes.CDLL(None, use_errno=True)
+libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]
+pid = int(sys.argv[1])
+seized = 0 if libc.ptrace(0x4206, pid, None, None) == 0 else ctypes.get_errno()
+try:
+    with open(f"/proc/{pid}/mem", "r+b"):
+        opened = 0
+except OSError as exc:
+    opened = exc.errno
+print(seized, opened)
+"""
+
+
+def _ptrace_scope() -> int:
+    """Yama's ptrace_scope (0 without Yama): at 0 a process may trace any process whose user and
+    group ids are all its own, at 1 or more only its own descendants."""
+    try:
+        return int(Path("/proc/sys/kernel/yama/ptrace_scope").read_text(encoding="ascii"))
+    except (OSError, ValueError):
+        return 0
+
+
+def _stopped(uid: int, mark: bytes, seconds: float = 20) -> int:
+    """The pid of a stopped process of *uid* whose command line holds *mark*."""
+    deadline = time.monotonic() + seconds
+    while True:
+        for pid in rengine._of_user(uid):
+            fields = rengine._stat_fields(pid)
+            with contextlib.suppress(OSError):
+                command = Path(f"/proc/{pid}/cmdline").read_bytes()
+                if fields is not None and fields[0] == "T" and mark in command:
+                    return pid
+        assert time.monotonic() < deadline, f"no stopped process of uid {uid} runs {mark!r}"
+        time.sleep(0.02)
+
+
+def _ids(pid: int) -> dict[str, list[str]]:
+    """The user ids, group ids and groups of *pid*, as /proc/<pid>/status gives them."""
+    status = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
+    return {
+        line.split(":")[0]: line.split()[1:]
+        for line in status.splitlines()
+        if line.startswith(("Uid:", "Gid:", "Groups:"))
+    }
+
+
+@pytest.mark.r_root
+@pytest.mark.parametrize("drop", ["setpriv", "python"])
+def test_no_process_of_the_run_user_can_trace_the_helper(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch, drop: str
+) -> None:
+    """The helper that ends every process of the run user at once (kill(-1)) runs with the run
+    user's uid, so a process of the run user can stop it (the user then does not count as
+    free), but in a group of its own: no process of the run user can trace it or open its
+    memory, which would let it make the helper skip its kill and still exit with the status
+    that says kill ran. Here the helper, started through setpriv or through Python's own drop,
+    stops itself before its kill, and a process of the run user tries both. Where this kernel
+    lets a process trace another one whose ids are all its own (Yama's ptrace_scope 0), the
+    same tries on such a process of the run user show that they would work there."""
+    user = rengine._run_user(isolated.users[0])
+    if drop == "python":
+        which = shutil.which
+        monkeypatch.setattr(
+            shutil,
+            "which",
+            lambda name, *a, **kw: None if name == "setpriv" else which(name, *a, **kw),
+        )
+    kill_all = rengine._KILL_ALL
+    monkeypatch.setattr(rengine, "_KILL_ALL", (*kill_all[:2], f"kill -s STOP $$; {kill_all[2]}"))
+    tracer = shared / "tracer.py"
+    tracer.write_text(TRACER, encoding="utf-8")
+    tracer.chmod(0o644)
+    as_user = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+
+    def tries(pid: int) -> tuple[int, int]:
+        out = subprocess.run(
+            [*as_user, "python3", str(tracer), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        seized, opened = out.stdout.split()
+        return int(seized), int(opened)
+
+    said: list[bool] = []
+    sweep = threading.Thread(target=lambda: said.append(rengine._kill_all_of(user, timeout=60)))
+    sweep.start()
+    try:
+        helper = _stopped(user.uid, b"kill -s KILL -- -1")
+        ids = _ids(helper)
+        assert ids["Uid"] == [str(user.uid)] * 4
+        assert ids["Gid"] == [str(rengine._HELPER_GID)] * 4 and ids["Groups"] == []
+        assert rengine._HELPER_GID not in (user.gid, 0)
+        seized, opened = tries(helper)
+        assert seized == errno.EPERM and opened in (errno.EACCES, errno.EPERM), (seized, opened)
+        if _ptrace_scope() == 0:
+            peer = subprocess.Popen(
+                [*as_user, "/bin/sh", "-c", "kill -s STOP $$; echo peer"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+            )
+            try:
+                assert tries(_stopped(user.uid, b"echo peer")) == (0, 0)
+            finally:
+                peer.kill()  # as root, by pid
+                peer.wait(10)
+        os.kill(helper, signal.SIGCONT)
+        sweep.join(30)
+        assert said == [True]  # it went on, sent its kill and said so
+    finally:
+        _kill_as_root(user.uid)
+        sweep.join(70)
+
+
+@pytest.mark.r_root
+@pytest.mark.parametrize("left", ["stopper", "revivers"])
+def test_a_run_that_leaves_a_process_stopping_every_other_one_does_not_block_the_next(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch, left: str
+) -> None:
+    """A module starts a process that stops every process of the run user (R too, and the
+    helper that would end them), or processes that resume each other and stop the helper: the
+    run ends at its time limit, nothing of it is left, and the next R run on the same server
+    answers."""
+    if left == "stopper":
+        stopper = shared / "stopper.py"
+        stopper.write_text(STOPPER, encoding="utf-8")
+        stopper.chmod(0o644)
+        launch = f'  system2("python3", c("{stopper}", "detach"), wait = FALSE)\n'
+    else:
+        command = f'"-i", "/usr/bin/python3", "{_revivers(shared)}", "6", "{shared}"'
+        launch = f"  system2('/usr/bin/env', c({command}), wait = TRUE)\n"
+    hostile = module(
+        shared, "hostile", launch + "  Sys.sleep(30)\n  list(summary_text = 'nothing to see')"
+    )
+    monkeypatch.setenv("METACHECK_R_TIMEOUT", "5")
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "5")
+    real_selection = api_app._r_selection
+    try:
+        with TestClient(create_app()) as client:
+            monkeypatch.setattr(api_app, "_r_selection", lambda _mp: [(str(hostile), {})])
+            start = time.monotonic()
+            r = client.post("/paper/check", files=upload(), data={"engine": "r"})
+            assert r.status_code == 504, r.text
+            assert time.monotonic() - start < 60
+            assert _survivors() == []
+            monkeypatch.setattr(api_app, "_r_selection", real_selection)
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 200, r.text
+        assert _survivors() == []
+    finally:
+        _kill_as_root(rengine._run_user(isolated.users[0]).uid)
+
+
+@pytest.mark.r_root
+@pytest.mark.parametrize("wrapper", ["stays root", "keeps root's group"])
+def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
+    isolated: rengine.Isolation,
+    shared: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    wrapper: str,
+) -> None:
+    """R started by a wrapper that stays root (here Rscript itself), or that drops to the run
+    user but keeps root's group (it could read what only root's group may), refuses to run
+    before it reads the paper: the run fails, and the API says R is unavailable."""
+    probe = module(shared, "probe", f'  writeLines("ran", "{shared}/ran.txt")\n  list()')
+    if wrapper == "stays root":
+        rscript = "/usr/bin/Rscript"
+    else:
+        own = Path(os.environ["METACHECK_R_ENGINE_RSCRIPT"])
+        text = own.read_text(encoding="utf-8")
+        assert '--regid="$user" --clear-groups' in text
+        # The copy sits in a bin/ folder of its own, beside a link to the library beside the
+        # wrapper (a wrapper may take its R library from ../lib, next to itself), in a folder
+        # the run user can reach: so that R starts and gets as far as the check of its group.
+        home = shared / "wrapper"
+        (home / "bin").mkdir(parents=True)
+        for folder in (home, home / "bin"):
+            folder.chmod(0o755)
+        lib = own.resolve().parent.parent / "lib"
+        if lib.is_dir():
+            (home / "lib").symlink_to(lib)
+        keeps = home / "bin" / "Rscript-keeps-roots-group"
+        keeps.write_text(
+            text.replace('--regid="$user" --clear-groups', "--keep-groups"), encoding="utf-8"
+        )
+        keeps.chmod(0o755)
+        rscript = str(keeps)
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", rscript)
+    monkeypatch.setattr(rengine, "_INFO", {})
+    with pytest.raises(rengine.REngineError, match="the Rscript wrapper must drop to it"):
+        rengine.run(pc.demofile("json"), [str(probe)], chain=False, timeout=120)
+    assert not (shared / "ran.txt").exists()
+    with TestClient(create_app()) as client:
+        r = client.post("/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"})
+    assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
+    assert "must drop to it" in r.json()["error"]
+    assert _survivors() == []
+
+
+@pytest.mark.r_root
+def test_a_second_server_neither_sweeps_nor_runs_as_the_first_servers_run_user(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two servers, two processes, one run folder and one run user: the first holds it. The
+    second's start and stop leave the first's processes and run folders alone, and it answers
+    engine=r with 503 engine_unavailable and Python's checks as ever. Once the first has
+    stopped, a server that started meanwhile takes the run user, removes what the first left
+    and runs R."""
+    assert isolated.run_dir is not None
+    user = rengine._run_user(isolated.users[0])
+    plain = module(shared, "plain", "  list(summary_text = 'ran')")
+    first, url = _serve_with(plain)
+    drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+    left = isolated.run_dir / f"metacheck-r-{user.uid}-a-run-of-the-first-server"
+    sleeper = None
+    try:
+        left.mkdir()
+        sleeper = subprocess.Popen([*drop, "sleep", "120"], start_new_session=True)
+        deadline = time.monotonic() + 10
+        while sleeper.pid not in rengine._of_user(user.uid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        with TestClient(create_app()) as client:
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
+            assert "holds none of its run users" in r.json()["error"]
+            python = client.post(
+                "/paper/check", files=upload(), data={"engine": "python", "modules": "marginal"}
+            )
+            assert python.status_code == 200, python.text
+        # neither the second server's start nor its stop touched the first's
+        assert sleeper.poll() is None and left.exists()
+        with TestClient(create_app()) as client:  # a third server, while the first runs
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
+            # the first server runs R as its run user (its sweep before the run ends the sleeper)
+            r = httpx.post(f"{url}/paper/check", files=upload(), data={"engine": "r"}, timeout=180)
+            assert r.status_code == 200, r.text
+            assert sleeper.wait(10) == -signal.SIGKILL
+            first.send_signal(signal.SIGTERM)
+            first.wait(60)
+            # the first has stopped: the third server takes the run user (it tries again at
+            # most every few seconds), removes what the first left and runs R
+            monkeypatch.setattr(rengine, "_RECLAIM_SECONDS", 0.0)
+            r = client.post(
+                "/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"}
+            )
+            assert r.status_code == 200, r.text
+            assert not left.exists()
+    finally:
+        if first.poll() is None:
+            first.kill()
+            first.wait(10)
+        if sleeper is not None and sleeper.poll() is None:
+            sleeper.kill()
+            sleeper.wait(10)
+        shutil.rmtree(left, ignore_errors=True)
+    assert _survivors() == []

@@ -1010,10 +1010,10 @@ expr_case(
         'checksum = c("0BEE89B07A248E27C83FC3D5951213C1", NA, NA, NA, NA, "00000000000000000000000000000000"), '
         'checksum_type = c("md5", "md5", "md5", NA, "md5", "md5"), '
         "downloaded = c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE), extracted = c(NA, NA, NA, 2L, NA, NA)); "
-        "metacheck:::.reshare_verify_downloads(files, d)"
+        "metacheck:::.archive_verify_downloads(files, d)"
     ),
     "lambda m: m.tmp(lambda d: (open(d + '/a.txt', 'w').write('abc\\n'), __import__('os').mkdir(d + '/sub'), "
-    "m.reshare._reshare_verify_downloads(m.pd.DataFrame({"
+    "m.download._archive_verify_downloads(m.pd.DataFrame({"
     "'path': m.pd.Series(['a.txt', 'a.txt', 'missing.txt', None, 'sub', 'a.txt'], dtype='string'), "
     "'size': [4.0, 5.0, 5.0, None, 1.0, None], "
     "'checksum': m.pd.Series(['0BEE89B07A248E27C83FC3D5951213C1', None, None, None, None, '00000000000000000000000000000000'], dtype='string'), "
@@ -1024,14 +1024,14 @@ expr_case(
 )
 expr_case(
     ".reshare_verify_downloads.empty",
-    "metacheck:::.reshare_verify_downloads(data.frame(path = character(0)), tempdir())",
-    "lambda m: m.reshare._reshare_verify_downloads(m.pd.DataFrame({'path': m.pd.Series([], dtype='string')}), '/tmp')",
+    "metacheck:::.archive_verify_downloads(data.frame(path = character(0)), tempdir())",
+    "lambda m: m.download._archive_verify_downloads(m.pd.DataFrame({'path': m.pd.Series([], dtype='string')}), '/tmp')",
     mock=None,
 )
 expr_case(
     ".reshare_verify_downloads.no_path",
-    "metacheck:::.reshare_verify_downloads(data.frame(size = 1, downloaded = TRUE), tempdir())",
-    "lambda m: m.reshare._reshare_verify_downloads(m.pd.DataFrame({'size': [1.0], 'downloaded': [True]}), '/tmp')",
+    "metacheck:::.archive_verify_downloads(data.frame(size = 1, downloaded = TRUE), tempdir())",
+    "lambda m: m.download._archive_verify_downloads(m.pd.DataFrame({'size': [1.0], 'downloaded': [True]}), '/tmp')",
     mock=None,
 )
 

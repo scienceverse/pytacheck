@@ -21,12 +21,17 @@ TOKEN = "s3cret-token"
 
 @pytest.fixture(scope="module")
 def client() -> Iterator[TestClient]:
-    with TestClient(
-        create_app(PORT, TOKEN), base_url=f"http://127.0.0.1:{PORT}", follow_redirects=False
-    ) as tc:
-        assert tc.get(f"/?token={TOKEN}").status_code == 303
-        assert cookie_name(PORT) in tc.cookies
-        yield tc
+    # the page these tests drive is the Python engine's. The app is made once for the
+    # module, before conftest's function-scoped _python_engine runs, so it is pinned here:
+    # where R metacheck can run (PYTACHECK_RSCRIPT set) the page would offer R first
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("METACHECK_APP_R_ENGINE", "off")
+        with TestClient(
+            create_app(PORT, TOKEN), base_url=f"http://127.0.0.1:{PORT}", follow_redirects=False
+        ) as tc:
+            assert tc.get(f"/?token={TOKEN}").status_code == 303
+            assert cookie_name(PORT) in tc.cookies
+            yield tc
 
 
 def _join(client: TestClient, fn_index: int, path: str) -> str:

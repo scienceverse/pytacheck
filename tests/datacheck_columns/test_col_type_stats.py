@@ -84,6 +84,9 @@ def test_data_col_stats_matches_r_estimators() -> None:
     assert list(data_col_stats(x, x).columns) == [
         "n", "n_missing", "n_unique", "mean", "sd", "se", "median", "min", "max",
         "range", "p25", "p75", "iqr", "skewness", "kurtosis",
+        # the facts of the values (metacheck 0.5.2)
+        "whole", "all_different", "equal_counts", "mode", "mode_n", "value_counts",
+        "ordered_text",
     ]  # fmt: skip
 
 

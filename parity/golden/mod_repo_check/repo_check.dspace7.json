@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "supplement_files",
       "gated_repos",
       "archive_deposits",
       "partial_repos",
@@ -193,7 +194,7 @@
           "#### Repositories",
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5' target='_blank'>repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5<\/a>\", \n    Platform = \"dspace7\", \"All Files\" = 4L, \"Data Files\" = 2L, \n    \"Code Files\" = 1L, READMEs = 0L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\"\n), File = c(\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b1/content' target='_blank'>data.CSV<\/a>\", \n\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b2/content' target='_blank'>analysis.R<\/a>\", \n\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b3/content' target='_blank'>model.rds<\/a>\", \n\"noext\"), Size = c(\"1.2 kB\", \"99 B\", \"5 GB\", \"—\"), Type = c(\"data\", \n\"code\", \"data\", NA)), row.names = c(NA, -4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\", \n\"https://repository.gatech.edu/entities/publication/bac086e5-c606-474b-af1e-4a6122694af5\"\n), File = c(\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b1/content' target='_blank'>data.CSV<\/a>\", \n\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b2/content' target='_blank'>analysis.R<\/a>\", \n\"<a href='https://repository.gatech.edu/server/api/core/bitstreams/b3/content' target='_blank'>model.rds<\/a>\", \n\"noext\"), Size = c(\"1.2 kB\", \"99 B\", \"5 GB\", \"—\"), Type = c(\"data\", \n\"code\", \"data\", \"other\")), row.names = c(NA, 4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### Unclassified Files\n\n1 file is of a kind metacheck does not know, so it is not counted as data, code or documentation: noext. This is no problem in itself.",
           "#### File Classification",
@@ -230,6 +231,7 @@
           "repo_others",
           "ref_others",
           "file_share_n",
+          "supplement_n",
           "icpsr_own_n",
           "cran_own_n",
           "archive_own_n",
@@ -353,10 +355,104 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_name",
+          "repo_url",
+          "file_name",
+          "file_path",
+          "file_url",
+          "file_location",
+          "file_size",
+          "file_type",
+          "data_type",
+          "doc_role",
+          "file_kind",
+          "group",
+          "paper_id",
+          "copy_of",
+          "repo_type",
+          "page_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -554,6 +650,7 @@
           "dep_year",
           "osf_type",
           "osf_category",
+          "osf_template",
           "osf_contributors",
           "gh_owner_name",
           "gh_stars",
@@ -619,6 +716,12 @@
             "t": "chr",
             "v": [
               "a link in the main text, not shown to be anyone else's"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -1014,6 +1117,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

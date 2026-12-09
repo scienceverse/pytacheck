@@ -21,10 +21,6 @@
   "r": "metacheck:::.invenio_hosts"
   "py": "metacheck.archives.zenodo._invenio_hosts"
   "args": {}
-- "id": ".invenio_host_regex"
-  "r": "metacheck:::.invenio_host_regex"
-  "py": "metacheck.archives.zenodo._invenio_host_regex"
-  "args": {}
 - "id": ".ckan_hosts"
   "r": "metacheck:::.ckan_hosts"
   "py": "metacheck.archives.ckan._ckan_hosts"

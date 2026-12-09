@@ -20,3 +20,6 @@ prsp = "metacheck.modules._prereg:prsp"
 prereg_schema = "metacheck.modules._prereg:prereg_schema"
 vandenAkker2024 = "metacheck.modules.prereg_check:_VAN_DEN_AKKER_2024"
 Lakens2024 = "metacheck.modules.prereg_check:_LAKENS_2024"
+# metacheck 0.5 (#749, #324): what the article says, and the wrapper every result leaves through
+".prereg_statements" = "metacheck.modules.prereg_check:_prereg_statements"
+"prereg_check.R::finish" = "metacheck.modules.prereg_check:_finish"

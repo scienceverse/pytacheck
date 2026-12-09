@@ -56,13 +56,13 @@ def test_second_table_without_rows_has_no_contents() -> None:
     assert len(p.table) == 2
     first, second = p.table["contents"]
     assert first[0] == ["Condition", "M"]
-    assert second is None
+    assert second == []
 
 
 def test_first_table_without_rows_keeps_second_contents() -> None:
     p = _quiet_grobid(IO_FIXTURES / "tables_empty_first.tei.xml")
     first, second = p.table["contents"]
-    assert first is None
+    assert first == []
     assert second[0] == ["Group", "SD"]
 
 
@@ -71,7 +71,7 @@ def test_one_of_three_tables_without_rows() -> None:
     p = _quiet_grobid(IO_FIXTURES / "tables_three_one_empty.tei.xml")
     contents = p.table["contents"].tolist()
     assert contents[0][0] == ["Condition", "M"]
-    assert contents[1] is None
+    assert contents[1] == []
     assert contents[2] == [["x"]]
 
 
@@ -88,16 +88,14 @@ def test_references_without_any_text() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_formatted_text_has_no_inherited_namespace_declarations() -> None:
+def test_namespaced_markup_reads_as_plain_text() -> None:
+    # the 12.x form keeps no markup (formatted, html); the TEI markup of each row is
+    # read for its links, whatever namespaces its elements declare
     p = _quiet_grobid(IO_FIXTURES / "xlink_ns.tei.xml")
-    formatted = list(p.text["formatted"].dropna())
-    assert not any('xmlns:xlink="' in f for f in formatted)
-    assert any('<ptr xlink:href="https://github.com/x"/>' in f for f in formatted)
-    # a declaration on the paragraph itself is kept
-    assert any(f.startswith('<p xmlns:b="urn:b">') for f in formatted) or any(
-        "<b:q>kept</b:q>" in f for f in formatted
-    )
-    assert 'xmlns:xlink="' not in p.table["html"].iloc[0]
+    assert p.text["formatted"].isna().all()
+    assert p.table["html"].isna().all()
+    assert "Own prefix kept and inherited." in p.text["text"].tolist()
+    assert p.url["href"].tolist() == ["https://osf.io/48ncu"]
 
 
 def test_as_character_keeps_own_declarations_only() -> None:
@@ -158,11 +156,27 @@ def test_xpath_uses_document_namespaces() -> None:
         '<r xmlns="urn:d" xmlns:a="urn:a"><a:p>one</a:p><q xmlns:a="urn:a2"><a:p>two</a:p></q>'
         '<s xmlns="urn:e">three</s></r>'
     )
-    assert _xml_find_text(doc, "//a:p") == ["one"]
-    assert _xml_find_text(doc, "//a1:p") == ["two"]
-    assert _xml_find_text(doc, "//d1:q | //d2:s", join="; ") == "two; three"
+    # .xml_find_text() reads names without namespaces by default (ns = .xml_no_ns);
+    # the document's own prefixes are used when asked for (xml2::xml_ns())
+    ns = xml_ns(doc)
+    assert _xml_find_text(doc, "//a:p", ns=ns) == ["one"]
+    assert _xml_find_text(doc, "//a1:p", ns=ns) == ["two"]
+    assert _xml_find_text(doc, "//d1:q | //d2:s", join="; ", ns=ns) == "two; three"
     # a colon inside a string literal is not a prefix
-    assert _xml_find_text(doc, "//*[@k='a:b']") == [""]
+    assert _xml_find_text(doc, "//*[@k='a:b']", ns=ns) == [""]
+
+
+def test_xml_find_text_finds_a_prefixed_path_given_the_namespaces() -> None:
+    """Port of test-svutils-xml.R ".xml_find_text finds a path with a prefix ... (C-1)"."""
+    doc = read_xml(
+        '<search:search xmlns:search="http://www.orcid.org/ns/search" '
+        'xmlns:common="http://www.orcid.org/ns/common"><search:result>'
+        "<common:orcid-identifier><common:path>0000-0002-7523-5539</common:path>"
+        "</common:orcid-identifier></search:result></search:search>"
+    )
+    ns = xml_ns(doc)
+    assert _xml_find_text(doc, "//common:path", ns=ns) == ["0000-0002-7523-5539"]
+    assert _xml_find_text(doc, "//common:nothing", ns=ns) == [""]
 
 
 def test_bad_xpath_warns_and_finds_nothing() -> None:
@@ -408,10 +422,36 @@ def test_read_dir_lists_like_list_files(tmp_path: Path) -> None:
 
     _tei_copies(tmp_path, ["good.xml", ".hidden.xml", "UP.XML", "Z.xml", "sub/c.xml"])
     _tei_copies(tmp_path, [".hid/h.xml", "sub.xml"])
-    # R: lower-case extensions only, no hidden files, ICU order ("Z" after "sub")
-    assert read(tmp_path, schema_version=None).names == ["good", "sub", "Z"]
+    # R: extensions in any case, no hidden files, ICU order ("Z" after "sub" and "UP")
+    assert read(tmp_path, schema_version=None).names == ["good", "sub", "UP", "Z"]
     # "sub.xml" sorts before "sub/c.xml" ("." < "/"); hidden directories are not searched
-    assert read(tmp_path, recursive=True, schema_version=None).names == ["good", "sub", "c", "Z"]
+    assert read(tmp_path, recursive=True, schema_version=None).names == [
+        "good",
+        "sub",
+        "c",
+        "UP",
+        "Z",
+    ]
+
+
+def test_read_dir_names_documents_it_does_not_read(tmp_path: Path) -> None:
+    from metacheck.io.read import read
+
+    _tei_copies(tmp_path, ["a.xml"])
+    for name in ["paper.pdf", "notes.TXT", "page.html", "data.csv", "plot.png", "README"]:
+        (tmp_path / name).write_text("x")
+    # documents (file_types of type text, web or book) are named; data, images and
+    # files without an extension are passed over
+    with pytest.warns(UserWarning) as caught:
+        p = read(tmp_path)
+    msgs = [str(w.message) for w in caught if str(w.message).startswith("Not read")]
+    assert msgs == ["Not read, as not a JSON, XML or DOCX file: notes.TXT, page.html, paper.pdf"]
+    assert p.paper_id == "a"
+    # at most 10 names, then how many more
+    for i in range(12):
+        (tmp_path / f"d{i:02d}.pdf").write_text("x")
+    with pytest.warns(UserWarning, match=r": d00\.pdf, .*, d09\.pdf and 5 more$"):
+        read(tmp_path)
 
 
 def test_list_files_sorts_full_paths_as_r(tmp_path: Path) -> None:
@@ -446,11 +486,11 @@ def test_read_list_drops_exact_twins_and_repeats(tmp_path: Path) -> None:
         (tmp_path / name).write_bytes((probe / "probe_docx.json").read_bytes())
     d = str(tmp_path)
     names = [f"{d}/{n}" for n in ["Z.xml", "p.JSON", "p.xml", "q.json", "q.xml", "Z.xml"]]
-    # setdiff(): only the exact twin of a lower-case ".json" goes, and each path is
-    # read once; "p.JSON" is still read as JSON (grepl(ignore.case = TRUE))
+    # the XML twin of a JSON file goes, its name compared in any case ("p.xml" of
+    # "p.JSON"), and each path is read once
     # (the second paper that has an ID gets "~2", as paperlist() renames it; U208)
     with pytest.warns(UserWarning, match="probe~2"):
-        assert read(names, schema_version=None).names == ["Z", "probe", "p", "probe~2"]
+        assert read(names, schema_version=None).names == ["Z", "probe", "probe~2"]
 
 
 def test_read_dir_skips_any_unreadable_file(tmp_path: Path) -> None:
@@ -510,7 +550,7 @@ def test_read_empty_dir_messages_on_stderr(
         assert len(read(tmp_path)) == 0
         out = capsys.readouterr()
         # metacheck's message(): stderr, silenced by verbose(FALSE)
-        assert (out.out, out.err.strip()) == ("", "No JSON or XML files found.")
+        assert (out.out, out.err.strip()) == ("", "No JSON, XML or DOCX files found.")
         verbose(False)
         assert len(read(tmp_path)) == 0
         assert capsys.readouterr().err == ""

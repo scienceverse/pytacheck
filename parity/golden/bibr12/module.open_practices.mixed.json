@@ -52,7 +52,8 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
           {
@@ -106,10 +107,10 @@
           {
             "t": "int",
             "v": [
-              0,
-              2,
-              5,
-              5,
+              1,
+              3,
+              6,
+              6,
               6,
               6,
               10,
@@ -139,9 +140,9 @@
             "t": "chr",
             "v": [
               null,
-              "This study was preregistered at <ref type=\"url\" target=\"https://osf.io/48ncu\">https://osf.io/48ncu<\/ref> and on AsPredicted at <ref type=\"url\" target=\"https://aspredicted.org/by8i8v.pdf\">https://aspredicted.org/by8i8v.pdf<\/ref>.",
-              "Data and analysis code is available on GitHub from <ref type=\"url\" target=\"https://github.com/Lak-\">https://github.com/Lak-<\/ref>ens/to_err_is_human and from <ref type=\"url\" target=\"https://researchbox.org/4377\">https://researchbox.org/4377<\/ref>.",
-              "Data is also available from <ref type=\"url\" target=\"https://osf.io/5tbm9\">https://osf.io/5tbm9<\/ref> and code is also available from <ref type=\"url\" target=\"https://osf.io/629bx\">https://osf.io/629bx<\/ref>.",
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -188,8 +189,8 @@
             "v": [
               "abstract",
               "method",
-              "availability",
-              "availability",
+              "data_availability",
+              "data_availability",
               "abstract",
               "abstract",
               "intro",
@@ -278,13 +279,29 @@
               false,
               false
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "not_shared",
+              null,
+              "repository",
+              "repository",
+              "repository",
+              null,
+              "repository",
+              null,
+              null,
+              null,
+              "repository"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "2 papers shared both data and code, 0 only data, 0 only code, and 1 neither."
+          "2 papers shared both data and code, 1 only data, 0 only code, and 0 neither."
         ]
       },
       {
@@ -296,7 +313,7 @@
       {
         "t": "chr",
         "v": [
-          "2 papers shared both data and code, 0 only data, 0 only code, and 1 neither."
+          "2 papers shared both data and code, 1 only data, 0 only code, and 0 neither."
         ]
       },
       {
@@ -309,10 +326,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -327,7 +365,7 @@
             "t": "lgl",
             "v": [
               true,
-              false,
+              true,
               true
             ]
           },
@@ -361,6 +399,30 @@
               false,
               false,
               false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "repository"
             ]
           },
           {
@@ -467,6 +529,150 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Data and analysis code is available on GitHub from https://github.com/Lak-ens/to_err_is_human and from https://researchbox.org/4377. Data is also available from https://osf.io/5tbm9 and code is also available from https://osf.io/629bx.",
+              "Data are available on OSF.",
+              "The anonymized data, analysis scripts, \r\nand materials are available on the Open Science Framework (https://osf.io/n9uvj/). All studies \r\nwere preregistered (see https://aspredicted.org/3tq2y.pdf, https://aspredicted.org/i9vw6.pdf, \r\nhttps://aspredicted.org/ej26f.pdf)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              "repository",
+              "repository"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              null,
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "CC BY 4.0",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "https://creativecommons.org/licenses/by/4.0/",
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              true,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "metadata",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -493,6 +699,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

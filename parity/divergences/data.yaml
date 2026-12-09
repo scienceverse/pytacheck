@@ -25,10 +25,7 @@
   kind: r_bug_fixed
   ref: U58
   reason: the .qsf question-tag fallback skips columns with an absent or NA name and compares numeric names as text; R stops the whole labelling on them
-"datacheck_columns/match_column_labels.na_colname_qsf": *u58_qsfname
 "datacheck_columns_review/match_column_labels.qsf_numeric_colname": *u58_qsfname
-"datacheck_columns_review/match_column_labels.qsf_chr_na_colname": *u58_qsfname
-"datacheck_columns_review/match_column_labels.qsf_na_after_match": *u58_qsfname
 
 # U154: readxl's isDateFormat() "General" shortcut
 "datacheck_files_review/review.read_head_typed.era_date.xlsx":
@@ -65,48 +62,33 @@
 "mod_psychds/psychds_check.compliant": &u112
   kind: r_bug_fixed
   ref: U112
-  reason: files already where Psych-DS wants them are not moved - dataset_description.json, CHANGES, LICENSE and ro-crate-metadata.json belong at the root (R moves them to analysis/, documentation/ or unknown/), and a valid .tsv data file name is not converted to CSV (U246, R plans a conversion that writes the same name; metacheck keeps valid data names and judges misplacement against the final target since a24f1af0)
+  reason: files already where Psych-DS wants them are not moved - a CHANGES file at the top of the repository, LICENSE and ro-crate-metadata.json belong at the root (R moves them to analysis/, documentation/ or unknown/; metacheck 0.5.2 keeps only dataset_description.json and renv.lock at the top), and a valid .tsv data file name is not converted to CSV (U246, R plans a conversion that writes the same name; metacheck keeps valid data names and judges misplacement against the final target since a24f1af0); in psychds_check.classified dataset_description.json is also typed documentation where R types it data (D90)
 "mod_psychds/psychds_check.compliant_raw": *u112
 "mod_psychds/psychds_check.multi": *u112
 "mod_psychds/psychds_check.test_paper": *u112
 "mod_psychds/psychds_check.bibr12": *u112
-"mod_psychds/psychds_check.green_partial": *u112
 "mod_psychds/psychds_check.red_nodata": *u112
-"mod_psychds/psychds_check.red_nocols": *u112
-"mod_psychds/psychds_check.single_named": *u112
 "mod_psychds/psychds_check.minimal_cols": *u112
 "mod_psychds/psychds_check.classified": *u112
-"mod_psychds/psychds_check.psychsci": *u112
-"mod_psychds_review/psychds_check.review.ext_edge": *u112
-"mod_psychds_review/psychds_check.review.ext_edge.llm_use_true": *u112
-"mod_psychds_review/psychds_check.review.ext_edge.llm_use_false": *u112
-"mod_psychds_review/psychds_check.review.exactly_five": *u112
-"mod_psychds_review/psychds_check.review.exactly_five.via_marginal": *u112
-"mod_psychds_review/psychds_check.review.slug_edge": *u112
 
 # U113: psychds_check inputs
 "mod_psychds/psychds_check.psychsci_two_papers":
   kind: r_bug_fixed
   ref: U113
   reason: the files that belong at the dataset root stay there (U112); the per-paper summary rows of a paper list are the same as R's since metacheck 203b6616
-"mod_psychds/psychds_check.psychsci_last_paper":
+# U263: psychds_check tree with a file that has neither name nor path (replaces the interim U113 marks)
+"mod_psychds_review/psychds_check.review.na_name_code_nopath": &u263
   kind: r_bug_fixed
-  ref: U113
-  reason: the files that belong at the dataset root stay there (U112); the summary row of the paper that owns the files is the same as R's since metacheck 203b6616
-"mod_psychds/psychds_check.no_type_col": &u113
+  ref: U263
+  reason: "a file with neither name nor path leaves a missing dataset_description.json shown as missing in the tree; R's any() over the NA path is NA, so the tree drops it while the checklist says missing"
+"mod_psychds_review/psychds_check.review.na_name_readme_na_path": *u263
+"mod_psychds_review/psychds_check.review.no_name_no_path": *u263
+"mod_psychds_review/psychds_check.review.no_name_no_path_no_type": *u263
+# U264: the name fallback of current_path keeps backslashes (replaces the interim U113 mark)
+"mod_psychds/psychds_check.path_na":
   kind: r_bug_fixed
-  ref: U247
-  reason: a structure without a file name column, or with a file that has neither name nor path, is still planned (the file is listed as excluded); R stops the module (differing number of rows, subscript out of bounds) although psychds_file_plan() itself handles them since metacheck ebfbb278 (U113, U247)
-"mod_psychds/psychds_check.no_name_col": *u113
-"mod_psychds/psychds_check.no_name_col_data": *u113
-"mod_psychds/psychds_check.path_na": *u113
-"mod_psychds_review/psychds_check.review.na_name_code_nopath": *u113
-"mod_psychds_review/psychds_check.review.na_name_readme_na_path": *u113
-"mod_psychds_review/psychds_check.review.no_name_readme": *u113
-"mod_psychds_review/psychds_check.review.no_name_license_second": *u113
-"mod_psychds_review/psychds_check.review.no_name_na_type_first": *u113
-"mod_psychds_review/psychds_check.review.no_name_no_path": *u113
-"mod_psychds_review/psychds_check.review.no_name_no_path_no_type": *u113
+  ref: U264
+  reason: "a file without a path keeps its name, with backslashes made slashes, as its current path (a/b.R); R normalises only file paths and keeps a\\b.R"
 
 # U78: psychds_check with paper = NULL
 "mod_psychds/psychds_check.paper_none": &u78
@@ -191,3 +173,9 @@
 
 # U241: with LLM use off, R's study-group step sends files to llm(), which refuses,
 # and counts every one as unanswered; pytacheck sends nothing
+
+# U262: .numeric_col_fraction() on as.matrix() reads an integer64 column as raw double bits
+"datacheck_checks/fixture_profile.files.big_int.csv":
+  kind: r_bug_fixed
+  ref: U262
+  reason: "the column of whole numbers beyond R's integers counts as numbers (numeric_col_fraction 1); R's as.matrix() reads the integer64 values as raw double bits, so its -5 becomes NaN (and NA becomes 0) and the column counts as not numeric, 0.5"

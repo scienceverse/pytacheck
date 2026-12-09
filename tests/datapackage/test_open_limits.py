@@ -6,6 +6,7 @@ import gzip
 import io
 import tarfile
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -339,3 +340,82 @@ def test_a_folder_is_never_scanned_or_limited(tmp_path: Path, small_floor: None)
     (root / "big.xlsx").write_bytes(_office(tmp_path, 20 * MB))
     with open_package(root, max_bytes=10, max_files=1) as pkg:  # the person's own files
         assert pkg.files()["rel"].tolist() == ["big.xlsx"]
+
+
+class _Stop(Exception):
+    pass
+
+
+@pytest.mark.parametrize("kind", ["zip", "tar"])
+def test_unpacking_stops_when_its_check_raises(tmp_path: Path, kind: str) -> None:
+    members = {f"pkg/f{i}.csv": b"x" for i in range(50)}
+    archive = (
+        _zip(tmp_path / "a.zip", dict(members))
+        if kind == "zip"
+        else _tar(tmp_path / "a.tar.gz", members)
+    )
+    calls = 0
+
+    def check() -> None:
+        nonlocal calls
+        calls += 1
+        if calls > 10:
+            raise _Stop
+
+    with pytest.raises(_Stop):
+        opening.unpack_package(archive, tmp_path / "out", check=check)
+    assert len(list((tmp_path / "out").rglob("*.csv"))) < 50
+    # without one, all of it is unpacked
+    opening.unpack_package(archive, tmp_path / "all")
+    assert len(list((tmp_path / "all").rglob("*.csv"))) == 50
+
+
+def _stopping_after(calls: int) -> Callable[[], None]:
+    """A check that stops the unpacking the time after it was called *calls* times."""
+    seen = 0
+
+    def check() -> None:
+        nonlocal seen
+        seen += 1
+        if seen > calls:
+            raise _Stop
+
+    return check
+
+
+def _archive(tmp_path: Path, kind: str, members: dict[str, bytes]) -> Path:
+    if kind == "zip":
+        return _zip(tmp_path / "a.zip", dict(members))
+    return _tar(tmp_path / "a.tar.gz", members)
+
+
+@pytest.mark.parametrize("kind", ["zip", "tar"])
+def test_unpacking_is_checked_before_each_member(tmp_path: Path, kind: str) -> None:
+    # empty files write nothing: only the check before each member can stop 20,000 of them
+    archive = _archive(tmp_path, kind, {f"pkg/f{i:03}.csv": b"" for i in range(100)})
+    out = tmp_path / "out"
+    with pytest.raises(_Stop):
+        opening.unpack_package(archive, out, check=_stopping_after(10))
+    assert len(list(out.rglob("*.csv"))) < 100  # while it unpacked, not in the look after it
+
+
+@pytest.mark.parametrize("kind", ["zip", "tar"])
+def test_unpacking_is_checked_as_a_large_member_is_written(tmp_path: Path, kind: str) -> None:
+    # one member of 8 MiB: only the check after each MiB written can stop it part way
+    archive = _archive(tmp_path, kind, {"pkg/big.bin": bytes(8 * MB)})
+    out = tmp_path / "out"
+    with pytest.raises(_Stop):
+        opening.unpack_package(archive, out, check=_stopping_after(3))
+    assert (out / "pkg" / "big.bin").stat().st_size < 8 * MB
+
+
+def test_the_look_inside_what_was_unpacked_is_checked_before_each_file(tmp_path: Path) -> None:
+    archive = _zip(tmp_path / "a.zip", {f"pkg/f{i}.csv": b"" for i in range(5)})
+    last = tmp_path / "out" / "pkg" / "f4.csv"
+
+    def check() -> None:  # stops once all is unpacked: only the look for nested bombs is left
+        if last.exists():
+            raise _Stop
+
+    with pytest.raises(_Stop):
+        opening.unpack_package(archive, tmp_path / "out", check=check)

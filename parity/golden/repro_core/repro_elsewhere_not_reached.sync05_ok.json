@@ -1,0 +1,60 @@
+{
+  "id": "repro_elsewhere_not_reached.sync05_ok",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 5,
+    "names": [
+      "package",
+      "source",
+      "installed",
+      "message"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "cran",
+          "cran",
+          "cran",
+          "github",
+          "cran"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "package a is not available",
+          "package b is not available",
+          "package c is not available; found nowhere else: x",
+          "there is no package called d",
+          ""
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

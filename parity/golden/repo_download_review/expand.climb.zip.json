@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 6,
+    "nrow": 8,
     "names": [
       "repo_url",
       "file_name",
@@ -28,6 +28,8 @@
           "r",
           "r",
           "r",
+          "r",
+          "r",
           "r"
         ]
       },
@@ -35,9 +37,11 @@
         "t": "chr",
         "v": [
           "z.csv",
+          "abs.csv",
           "dot.csv",
           "k..csv",
           "data.csv",
+          "win.csv",
           "y2.csv",
           "y.csv"
         ]
@@ -45,10 +49,12 @@
       {
         "t": "chr",
         "v": [
-          "climb.zip/..../z.csv",
+          "climb.zip/_/z.csv",
+          "climb.zip//abs.csv",
           "climb.zip/dot.csv",
           "climb.zip/k..csv",
           "climb.zip/ok/data.csv",
+          "climb.zip/sub/win.csv",
           "climb.zip/x/..../y2.csv",
           "climb.zip/x/y.csv"
         ]
@@ -61,23 +67,29 @@
           null,
           null,
           null,
+          null,
+          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/..../z.csv",
+          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/_/z.csv",
+          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/abs.csv",
           "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/dot.csv",
           "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/k..csv",
           "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/ok/data.csv",
-          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/x/..../y2.csv",
+          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/sub/win.csv",
+          "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/x/_/y2.csv",
           "<tempdir>/metacheck-archives/d2fd512cf9a41eae3c0e67882a9b7c83/x/y.csv"
         ]
       },
       {
         "t": "dbl",
         "v": [
+          817,
+          817,
           817,
           817,
           817,
@@ -94,12 +106,16 @@
           "data",
           "data",
           "data",
+          "data",
+          "data",
           "data"
         ]
       },
       {
         "t": "chr",
         "v": [
+          null,
+          null,
           null,
           null,
           null,
@@ -116,12 +132,16 @@
           "tabular",
           "tabular",
           "tabular",
+          "tabular",
+          "tabular",
           "tabular"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "climb.zip",
+          "climb.zip",
           "climb.zip",
           "climb.zip",
           "climb.zip",
@@ -138,11 +158,13 @@
           "<TMP>/climb.zip",
           "<TMP>/climb.zip",
           "<TMP>/climb.zip",
+          "<TMP>/climb.zip",
+          "<TMP>/climb.zip",
           "<TMP>/climb.zip"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

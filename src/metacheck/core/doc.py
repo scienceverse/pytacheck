@@ -43,6 +43,7 @@ import pandas as pd
 
 from metacheck._r.regex import _as_str, _compile, fold
 from metacheck._values import is_missing
+from metacheck.core.known_hosts import known_host_unbroken, unbreak_known_hosts
 from metacheck.core.patterns import Pat, PatternSet, as_patterns
 from metacheck.core.scope import count, trusted_token, watch_paper
 from metacheck.papers.ids import resolve
@@ -63,6 +64,7 @@ __all__ = [
     "empty_text_frame",
     "merge_sections",
     "sentence_frame",
+    "sentence_subset",
     "table_frame",
 ]
 
@@ -192,6 +194,38 @@ def table_frame(paper: Paper, name: str) -> pd.DataFrame | None:
     at = own.index("paper_id") if "paper_id" in own else len(wanted)
     table = _Table(name, wanted, at, records, None, _typed_columns(paper, name))
     return table.frame(paper.paper_id)
+
+
+def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
+    """*paper* with only the sentences whose ``text_id`` is one of *text_ids*, its other
+    tables shared (R: ``p$text <- p$text[p$text$text_id %in% keep, , drop = FALSE]``);
+    ``None`` when the paper has no text table with a ``text_id`` column.
+
+    The paper's text table is not built from its JSON records (the paper would lose
+    the Doc it keeps for them). Inside a trusted scope, when the paper's Doc is held,
+    the subset's Doc is those rows of it, so searching the subset indexes nothing
+    again; else the subset is indexed as any DataFrame-backed paper is.
+    """
+    text = table_frame(paper, "text")
+    if text is None:
+        text = paper.get("text")
+    if not isinstance(text, pd.DataFrame) or "text_id" not in text.columns:
+        return None
+    wanted = list(text_ids)
+    keep = text["text_id"].isin(wanted).fillna(False).to_numpy(dtype=bool)
+    sub = paper.copy(deep=False)
+    sub["text"] = text[keep]
+    token = trusted_token()
+    doc = Doc.held(paper) if token is not None else None
+    if doc is not None and doc.n == len(text) and "text_id" in doc.columns:
+        # one Doc row per sentence (a merge that repeats rows is left to the build)
+        tids = pd.Series(doc.values("text_id"), dtype=object)
+        rows = [i for i, k in enumerate(tids.isin(wanted).to_numpy(dtype=bool)) if k]
+        if rows == [i for i, k in enumerate(keep) if k]:
+            view = Doc.from_frame(doc.base_frame().take(rows).reset_index(drop=True), sub.paper_id)
+            _derived(sub)["doc"] = (_deps(sub), token, view)
+            watch_paper(sub, True)
+    return sub
 
 
 def _typed_columns(paper: Paper, name: str) -> dict[str, pd.Series]:
@@ -421,15 +455,11 @@ class Doc:
         """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept)."""
         derived = _derived(paper)
         token = trusted_token()
-        hit = derived.get("doc")
-        if hit is not None:
-            deps, built_in, doc = hit
-            if _same_deps(deps, _deps(paper)) and (
-                _all_raw(deps) or (built_in is not None and built_in == token)
-            ):
-                if token is not None:
-                    watch_paper(paper, False)  # the mutation check (CI), else nothing
-                return doc  # type: ignore[no-any-return]
+        held = cls.held(paper)
+        if held is not None:
+            if token is not None:
+                watch_paper(paper, False)  # the mutation check (CI), else nothing
+            return held
         doc = cls._build(paper)
         count("doc_builds")
         # what it was built from, read after the build (which may build a table).
@@ -445,6 +475,20 @@ class Doc:
         return doc
 
     @classmethod
+    def held(cls, paper: Paper) -> Doc | None:
+        """*paper*'s cached Doc when it may be trusted (as :meth:`of` serves it), else
+        ``None``; builds nothing."""
+        hit = _derived(paper).get("doc")
+        if hit is None:
+            return None
+        deps, built_in, doc = hit
+        if _same_deps(deps, _deps(paper)) and (
+            _all_raw(deps) or (built_in is not None and built_in == trusted_token())
+        ):
+            return doc  # type: ignore[no-any-return]
+        return None
+
+    @classmethod
     def _build(cls, paper: Paper) -> Doc:
         pid = paper.paper_id
         if isinstance(pid, str):  # checked first: the tables are read only then
@@ -454,8 +498,10 @@ class Doc:
                 _Table.of(paper, "section", ["section_id", "header", "section_type"]),
             )
             if joined is not None:
-                return cls._from_joined(joined)
+                return cls._from_joined(joined)._known_hosts_joined()
         frame = merge_sections(_paper_table(paper, "text"), lambda: _paper_table(paper, "section"))
+        if (frame.columns == "text").sum() == 1:  # a repeated text column gives no Doc
+            frame = unbreak_known_hosts(frame)
         return cls.from_frame(frame, paper.paper_id)
 
     @classmethod
@@ -480,7 +526,16 @@ class Doc:
         if joined is None:
             return None
         count("doc_builds")
-        return cls._from_joined(joined)
+        # a Doc whose text needed a repair has no records backing: attach() refuses it
+        return cls._from_joined(joined)._known_hosts_joined()
+
+    def _known_hosts_joined(self) -> Doc:
+        """This Doc with the names of known sites broken by a line-end hyphen joined
+        (``.known_host_unbroken()``, metacheck #695, point 4), as R's ``text_search()``
+        searches ``paper_table(paper, "text")``; itself when no sentence holds one."""
+        if "text" not in self.columns or known_host_unbroken(self.text) == self.text:
+            return self
+        return Doc.from_frame(unbreak_known_hosts(self.frame()), self.paper_id)
 
     @classmethod
     def _from_joined(cls, joined: _Joined) -> Doc:

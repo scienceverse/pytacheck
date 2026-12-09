@@ -5319,6 +5319,27 @@
   "args":
     "path":
       "$file": "tests/datacheck_checks/data/nope.txt"
+- "id": ".text_holds_json.mixed"
+  "r": ".text_holds_json"
+  "py": "metacheck.datacheck.checks._text_holds_json"
+  "args":
+    "paths":
+      "$chr":
+      - "tests/datacheck_files/data/json_records.csv"
+      - "tests/datacheck_files/data/json_object.txt"
+      - "tests/datacheck_checks/data/plain.csv"
+      - "tests/datacheck_checks/data/jspsych.csv"
+      - "tests/datacheck_files/data/utf16le_nobom.txt"
+      - "tests/datacheck_files/data/nope.json.csv"
+      - "tests/datacheck_checks/data/eprime_utf16.txt"
+- "id": ".text_holds_json.empty"
+  "r": ".text_holds_json"
+  "py": "metacheck.datacheck.checks._text_holds_json"
+  "args":
+    "paths":
+      "$expr":
+        "r": "character(0)"
+        "py": "[]"
 - "id": "data_read_head.qualtrics.csv"
   "r": "data_read_head"
   "py": "metacheck.datacheck.files.data_read_head"

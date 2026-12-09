@@ -52,6 +52,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -59,6 +60,12 @@
                 "t": "chr",
                 "v": [
                   "ttestOneS"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "One Sample T-Test"
                 ]
               },
               {
@@ -107,15 +114,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_stat_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "stat[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   3.74627189026507
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "3.74627189026507"
                                 ]
                               },
                               {
@@ -135,15 +163,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_df_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "df[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   67
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "67"
                                 ]
                               },
                               {
@@ -163,15 +212,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_p_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.000187879807141863
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.000187879807141863"
                                 ]
                               },
                               {
@@ -191,15 +261,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_md_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "md[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.632352941176471
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.632352941176471"
                                 ]
                               },
                               {
@@ -219,15 +310,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_cil_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "cil[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.350816605511086
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.350816605511086"
                                 ]
                               },
                               {
@@ -247,11 +359,32 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_ciu_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "ciu[stud]"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "Inf"
+                                ]
+                              },
                               {
                                 "t": "chr",
                                 "v": [
@@ -275,15 +408,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t1_r1_es_stud"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "es[stud]"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.454302197230741
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.454302197230741"
                                 ]
                               },
                               {
@@ -312,6 +466,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -319,6 +474,12 @@
                 "t": "chr",
                 "v": [
                   "ttestOneS"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Test of Normality (Shapiro-Wilk)"
                 ]
               },
               {
@@ -362,13 +523,48 @@
                           {
                             "t": "list",
                             "names": [
-                              "value"
+                              "result_id",
+                              "statistic",
+                              "value",
+                              "value_text",
+                              "stato_label",
+                              "stato_iri"
                             ],
                             "v": [
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t2_r1_w"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "w"
+                                ]
+                              },
                               {
                                 "t": "dbl",
                                 "v": [
                                   0.938269121128085
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.938269121128085"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "w"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  ""
                                 ]
                               }
                             ]
@@ -376,15 +572,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t2_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.00220590179992331
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.00220590179992331"
                                 ]
                               },
                               {
@@ -413,6 +630,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -420,6 +638,12 @@
                 "t": "chr",
                 "v": [
                   "ttestOneS"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "Descriptives"
                 ]
               },
               {
@@ -466,15 +690,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t3_r1_num"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "num"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   68
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "68"
                                 ]
                               },
                               {
@@ -494,15 +739,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t3_r1_mean"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "mean"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.632352941176471
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.632352941176471"
                                 ]
                               },
                               {
@@ -522,15 +788,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t3_r1_median"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "median"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1"
                                 ]
                               },
                               {
@@ -550,15 +837,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t3_r1_sd"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "sd"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.3919213797139
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.3919213797139"
                                 ]
                               },
                               {
@@ -578,15 +886,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "sample_omv_t3_r1_se"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "se"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.168795260915173
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.168795260915173"
                                 ]
                               },
                               {
@@ -615,6 +944,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

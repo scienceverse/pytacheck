@@ -37,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 15,
+        "nrow": 14,
         "names": [
           "text",
           "text_id",
@@ -69,28 +69,26 @@
               "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
               "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
               "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
-              "During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame.",
-              "Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
+              "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
             ]
           },
           {
             "t": "int",
             "v": [
+              39,
+              27,
+              36,
               40,
-              28,
-              37,
-              41,
+              42,
               43,
-              44,
-              65,
+              64,
+              72,
               73,
-              74,
-              76,
-              78,
-              81,
-              83,
-              231,
-              232
+              75,
+              77,
+              80,
+              82,
+              276
             ]
           },
           {
@@ -109,34 +107,31 @@
               18,
               18,
               18,
-              53,
-              53
+              105
             ]
           },
           {
             "t": "int",
             "v": [
-              3,
-              3,
-              3,
-              3,
               4,
               4,
-              6,
+              4,
+              4,
+              5,
+              5,
               7,
-              7,
-              7,
-              7,
-              7,
-              7,
-              29,
-              29
+              8,
+              8,
+              8,
+              8,
+              8,
+              8,
+              null
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
               null,
               null,
               null,
@@ -169,14 +164,12 @@
               null,
               null,
               null,
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "0956797615569889",
               "0956797615569889",
               "0956797615569889",
               "0956797615569889",
@@ -209,8 +202,7 @@
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
               "Study Phase TNT Phase Final Test Phase",
-              "Fig 2.",
-              "Fig 2."
+              null
             ]
           },
           {
@@ -229,15 +221,13 @@
               "method",
               "method",
               "method",
-              "figure",
-              "figure"
+              null
             ]
           },
           {
             "t": "lgl",
             "v": [
               true,
-              null,
               null,
               null,
               null,
@@ -269,7 +259,6 @@
               "own",
               "own",
               "own",
-              "own",
               "own"
             ]
           },
@@ -277,7 +266,6 @@
             "t": "lgl",
             "v": [
               null,
-              true,
               true,
               true,
               true,
@@ -323,7 +311,8 @@
           "data_source",
           "needs_ethics",
           "data_source_signs",
-          "data_source_statements"
+          "data_source_statements",
+          "ethics_source"
         ],
         "v": [
           {
@@ -386,9 +375,16 @@
                   "In this phase, participants were shown the cue objects alone.",
                   "Participants were asked to suppress the associated scene when an object was surrounded by a red frame (no-think trial) and to recall the associated scene when an object was surrounded by a green frame (think trial).",
                   "For recall trials, participants were instructed to recall the scene in as much detail as possible.",
-                  "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition."
+                  "Following practice, participants were presented with 32 critical experimental cue objects: 16 in the recall condition and 16 in the suppress condition.",
+                  "Fig.2. Schematic representation of the experimental procedure. In the study phase, participants encoded cue-target pairs. During the think/ no-think (TNT) phase, participants were instructed to directly suppress memories associated with cue objects presented inside a red frame and to recall memories associated with cue objects presented inside a green frame. Finally, in the test phase, participants were asked to remember and verbally describe all the scenes that they had previously recalled (recall items) or suppressed (suppress items), as well as all the scenes that they had initially learned but had not seen during the TNT phase (baseline items)."
                 ]
               }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
             ]
           }
         ]
@@ -409,6 +405,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

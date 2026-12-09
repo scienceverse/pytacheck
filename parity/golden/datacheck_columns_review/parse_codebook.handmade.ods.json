@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 5,
+    "nrow": 3,
     "names": [
       "codebook_variable",
       "label",
@@ -23,8 +23,6 @@
         "v": [
           "q1",
           "q2",
-          null,
-          null,
           "q3"
         ]
       },
@@ -33,16 +31,12 @@
         "v": [
           "First line\nsecond line",
           "0.5",
-          null,
-          null,
           "Third"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "handmade.ods [Codebook]",
-          "handmade.ods [Codebook]",
           "handmade.ods [Codebook]",
           "handmade.ods [Codebook]",
           "handmade.ods [Codebook]"
@@ -53,8 +47,6 @@
         "v": [
           null,
           null,
-          null,
-          null,
           null
         ]
       },
@@ -63,6 +55,12 @@
         "v": [
           "{\"1\":\"no\",\"2\":\"yes\"}",
           null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           null,
           null,
           null
@@ -73,8 +71,6 @@
         "v": [
           null,
           null,
-          null,
-          null,
           null
         ]
       },
@@ -83,26 +79,12 @@
         "v": [
           null,
           null,
-          null,
-          null,
           null
         ]
       },
       {
         "t": "chr",
         "v": [
-          null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "structured",
-          "structured",
           "structured",
           "structured",
           "structured"
@@ -110,6 +92,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

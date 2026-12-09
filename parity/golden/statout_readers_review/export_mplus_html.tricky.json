@@ -33,7 +33,7 @@
       "<tbody>",
       "<tr><td><\/td><td><\/td><td>Latent<\/td><td>Class<\/td><td>1<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr>",
       "<tr><td><\/td><td><\/td><td>F1<\/td><td>BY<\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr>",
-      "<tr><td><\/td><td><\/td><td>Y1<\/td><td><\/td><td><\/td><td>1<\/td><td>0<\/td><td>999<\/td><td>999<\/td><\/tr>",
+      "<tr><td><\/td><td><\/td><td>Y1<\/td><td><\/td><td><\/td><td>1<\/td><td>0<\/td><td><\/td><td><\/td><\/tr>",
       "<tr><td><\/td><td><\/td><td>Y2<\/td><td><\/td><td><\/td><td>0.900<\/td><td>0.050<\/td><td>18<\/td><td>0<\/td><\/tr>",
       "<tr><td><\/td><td><\/td><td>Group<\/td><td>G1<\/td><td><\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr>",
       "<tr><td><\/td><td><\/td><td>Y3<\/td><td><\/td><td><\/td><td>0.500<\/td><td>0.010<\/td><td>50<\/td><td>0<\/td><\/tr>",
@@ -70,6 +70,6 @@
       ""
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

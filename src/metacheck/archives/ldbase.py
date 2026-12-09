@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import posixpath
 import re
+import warnings
 from typing import Any
 
 import pandas as pd
@@ -190,7 +191,12 @@ def ldbase_info(
                 res = _ldbase_info(u, pb=bar)
             except Exception as e:
                 res = _info_row(u, ldbase_type=(_ldbase_type(u) or [None])[0], error=str(e))
-            if cache is True and _repo_info_ok(res):
+            # an incomplete listing is not stored: a stored copy would be given again on every
+            # later run (as dryad_info(); metacheck 0.5, A2-6)
+            incomplete = "files_incomplete" in res.columns and bool(
+                res["files_incomplete"].fillna(False).iloc[0]
+            )
+            if cache is True and _repo_info_ok(res) and not incomplete:
                 _repo_info_cache_put("ldbase", u, res)
             rows.append(res)
 
@@ -261,9 +267,11 @@ def _ldbase_info(url: str, pb: Any = None) -> pd.DataFrame:
     items = _ldbase_project_items(html) if kind == "projects" else [page]
     parts: list[pd.DataFrame] = []
     licenses: list[str] = []
+    unread = 0
     for item in items:
         item_html = html if item == page else _ldbase_get(item)
         if item_html is None:
+            unread += 1
             continue
         f = _ldbase_item_files(item_html, item)
         if len(f) == 0:
@@ -282,6 +290,15 @@ def _ldbase_info(url: str, pb: Any = None) -> pd.DataFrame:
                 [f"{folder}/{n}" for n in f["file_name"].tolist()], index=f.index, dtype="string"
             )
         parts.append(f)
+    # An item page that could not be read leaves its files out of the listing: the row says so,
+    # and ldbase_info() does not store it for later runs (metacheck 0.5, A2-6)
+    obj["files_incomplete"] = pd.Series([unread > 0], dtype="boolean")
+    if unread > 0:
+        warnings.warn(
+            f"LDbase: {unread} of {len(items)} items of {page} could not be read, so this "
+            "listing is incomplete.",
+            stacklevel=2,
+        )
     if parts:
         files = pd.concat(parts, ignore_index=True)
         lic = list(dict.fromkeys(licenses))

@@ -31,7 +31,7 @@
         "v": [
           2,
           6,
-          32
+          38
         ]
       },
       {
@@ -39,15 +39,15 @@
         "v": [
           1,
           2,
-          18
+          23
         ]
       },
       {
         "t": "int",
         "v": [
-          0,
           1,
-          12
+          2,
+          null
         ]
       },
       {
@@ -63,7 +63,7 @@
         "v": [
           null,
           null,
-          "<note place=\"foot\" n=\"1\" xml:id=\"foot_0\">   <p>Remember, this is a demo and none of this is real.<\/p> <\/note>"
+          null
         ]
       },
       {
@@ -78,8 +78,8 @@
         "t": "chr",
         "v": [
           "Abstract",
-          "[div-01]",
-          ""
+          null,
+          null
         ]
       },
       {
@@ -87,11 +87,11 @@
         "v": [
           "abstract",
           "intro",
-          "foot"
+          null
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

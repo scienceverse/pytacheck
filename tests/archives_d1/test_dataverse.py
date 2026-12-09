@@ -17,19 +17,20 @@ import pytest
 
 import metacheck as pc
 from metacheck.archives import dataverse
+from metacheck.archives import download as _download
 from metacheck.archives.dataverse import (
     DATAVERSE_HOSTS,
     _dataverse_headers,
     _dataverse_host_from_doi,
     _dataverse_info,
     _dataverse_parse,
-    _dataverse_verify_downloads,
     _url_decode,
     dataverse_file_download,
     dataverse_info,
     dataverse_links,
     dataverse_pat,
 )
+from metacheck.archives.download import _archive_verify_downloads
 
 API = "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:"
 
@@ -325,7 +326,7 @@ def test_dataverse_file_download_extracts_wanted_members(
         )
 
     monkeypatch.setattr(dataverse, "_dataverse_info", _zip_dataset())
-    monkeypatch.setattr(dataverse, "_dataverse_zip_members", fake_members)
+    monkeypatch.setattr(_download, "_archive_zip_members", fake_members)
     dl = dataverse_file_download(
         "dataverse.harvard.edu",
         "10.7910/DVN/ZIP001",
@@ -346,7 +347,7 @@ def test_dataverse_file_download_falls_back_to_whole_zip(
     monkeypatch: pytest.MonkeyPatch, serve: Any, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(dataverse, "_dataverse_info", _zip_dataset())
-    monkeypatch.setattr(dataverse, "_dataverse_zip_members", lambda *a, **k: None)
+    monkeypatch.setattr(_download, "_archive_zip_members", lambda *a, **k: None)
     serve(
         {
             "https://dataverse.harvard.edu/api/access/datafile/4": httpx.Response(
@@ -515,7 +516,7 @@ def test_dataverse_verify_downloads_only_hashes_md5(tmp_path: Path) -> None:
             "downloaded": [True, True, True],
         }
     )
-    out = _dataverse_verify_downloads(files, str(tmp_path))
+    out = _archive_verify_downloads(files, str(tmp_path))
     assert out["downloaded"].tolist() == [True, False, False]
     assert out["checksum_ok"].isna().tolist() == [True, False, True]
 
@@ -784,3 +785,49 @@ def test_survey_hosts_and_prefixes_are_added_to_the_hand_written_lists() -> None
     }
     # a DOI under a survey prefix finds its host
     assert dataverse._dataverse_host_from_doi("10.48579/PRO/3LQH1M") == "data.indores.fr"
+
+
+def test_two_files_with_one_name_in_different_folders_are_both_saved(
+    monkeypatch: pytest.MonkeyPatch, serve: Any, tmp_path: Path
+) -> None:
+    """metacheck A2-4: the folder Dataverse lists (directoryLabel) is part of a file's path."""
+    import hashlib
+
+    from metacheck.archives.dataverse import _dataverse_file_entry
+
+    def entry(file_id: int, folder: str, txt: str) -> dict[str, Any]:
+        return {
+            "label": "data.csv",
+            "directoryLabel": folder,
+            "dataFile": {
+                "id": file_id,
+                "filesize": len(txt),
+                "checksum": {"type": "MD5", "value": hashlib.md5(txt.encode()).hexdigest()},
+            },
+        }
+
+    e = _dataverse_file_entry(entry(1, "study1", "one"), "dv.example.org")
+    assert e["name"] == "data.csv"
+    assert e["path"] == "study1/data.csv"
+    # a file without a folder: the path is the name
+    e = _dataverse_file_entry({"label": "a.csv", "dataFile": {"id": 3, "filesize": 1}}, "x")
+    assert e["path"] == "a.csv"
+
+    monkeypatch.setattr(
+        dataverse,
+        "_dataverse_info",
+        _mock_info([entry(1, "study1", "one"), entry(2, "study2", "second")]),
+    )
+    serve(
+        {
+            "https://dataverse.nl/api/access/datafile/1": httpx.Response(200, content=b"one"),
+            "https://dataverse.nl/api/access/datafile/2": httpx.Response(200, content=b"second"),
+        }
+    )
+    dl = dataverse_file_download("dataverse.nl", "10.1/X", download_to=str(tmp_path))
+    assert dl is not None
+    assert dl["key"].tolist() == ["study1/data.csv", "study2/data.csv"]
+    assert dl["downloaded"].tolist() == [True, True]
+    saved = [p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()]
+    assert sum(s.endswith("study1/data.csv") for s in saved) == 1
+    assert sum(s.endswith("study2/data.csv") for s in saved) == 1

@@ -45,8 +45,16 @@ for m in "${mounts[@]}"; do
   volumes+=(-v "$m:$m")
 done
 
+# R's own temporary folder is the image's /var/tmp, not the host's /tmp (which
+# stays mounted for Python's files): on a tmpfs a folder's size is a few bytes,
+# in the image and on the runners' ext4 4096, and metacheck reads a "file"
+# under 1024 bytes as a possible Git LFS pointer (.lfs_pointer_size()), so a
+# folder gave warnings only where /tmp is a tmpfs
+rtmp=/var/tmp
+
 envs=()
 for v in $(compgen -e); do
+  [ -n "$rtmp" ] && [ "$v" = TMPDIR ] && continue
   case "$v" in
     PATH|HOME|USER|LOGNAME|SHELL|PWD|OLDPWD|SHLVL|_|HOSTNAME|TERM|TERM_*|COLORTERM|DISPLAY|WAYLAND_*|XDG_*|DBUS_*|SSH_*|GPG_*|LS_COLORS|MAIL|R_HOME|R_LIBS_USER|R_LIBS_SITE|CONDA_*|MAMBA_*|LD_*|VIRTUAL_ENV|PYTHON*) continue ;;
   esac
@@ -71,4 +79,4 @@ uid=$(id -u) gid=$(id -g)
 # other user can plant it, as they could in /tmp
 exec docker run --rm -i --init --pull never --network host --user "$uid:$gid" \
   --tmpfs "/home/r:uid=$uid,gid=$gid,mode=0700" \
-  "${volumes[@]}" -w "$PWD" "${envs[@]}" -e HOME=/home/r "$image" Rscript "$@"
+  "${volumes[@]}" -w "$PWD" "${envs[@]}" ${rtmp:+-e "TMPDIR=$rtmp"} -e HOME=/home/r "$image" Rscript "$@"

@@ -277,13 +277,18 @@ def _records(checks: pd.DataFrame) -> list[dict[str, str]]:
     return [{str(k): str(v) for k, v in row.items()} for row in checks.to_dict(orient="records")]
 
 
-def _fold(details: str, title: str = "") -> str:
-    """A check's folded details: ``<details>`` with its summary line (``""`` for none)."""
+def _fold(details: str, title: str = "", id: str = "") -> str:
+    """A check's folded details: ``<details>`` with its summary line (``""`` for none).
+    ``id``, when given, is the id a link goes to."""
     if details == "":
         return ""
     if title == "":
         title = "Show details"
-    return f"<details><summary>{_escape(title)}</summary>\n\n::: {{.fold}}\n\n{details}\n\n:::\n\n</details>"
+    attr = f' id="{id}"' if id else ""
+    return (
+        f"<details{attr}><summary>{_escape(title)}</summary>\n\n::: {{.fold}}\n\n"
+        f"{details}\n\n:::\n\n</details>"
+    )
 
 
 def _module_sections(outputs: list[Any], table: TableRenderer) -> list[str]:
@@ -344,14 +349,16 @@ def _block(check: Mapping[str, str]) -> str:
     )
 
 
-def _row(check: Mapping[str, str]) -> str:
+def _row(check: Mapping[str, str], id: str = "") -> str:
     """One line for a check that is fine, not applicable or for information: its tag,
-    title, what was found, what to do and a note (if any)."""
+    title, what was found, what to do and a note (if any). ``id``, when given, is the id
+    of its folded details under "More detail", and the title is a link there."""
     tag = _RESULT[check["status"]][2]
     text = "\n\n".join(t for t in (check["found"], check["todo"], check["note"]) if t)
+    title = f"[{check['title']}](#{id})" if id else check["title"]
     return (
         f"::: {{.done-row}}\n::: {{.tagcell}}\n[{tag}]{{.tag .{check['status']}}}\n:::\n\n"
-        f"::: {{.t}}\n{check['title']}\n:::\n\n::: {{.d}}\n{text}\n:::\n:::"
+        f"::: {{.t}}\n{title}\n:::\n\n::: {{.d}}\n{text}\n:::\n:::"
     )
 
 
@@ -513,24 +520,32 @@ def checklist_qmd(
 
     # the checks, by result
     checks = checklist_checks(outputs, table)
+    records = _records(checks)
+    # a check shown as one line with folded details under "More detail": the id of
+    # those details, which the line's title links to
+    detail_id = [
+        f"detail-{j + 1}" if c["status"] in ("info", "fine", "na") and c["details"] != "" else ""
+        for j, c in enumerate(records)
+    ]
     intro = [p for mo in outputs for p in _plain(_field(mo, "intro"), table)]
     sections = []
     for status, heading, _, _ in CHECKLIST_RESULTS:
-        these = checks[checks["status"] == status]
-        if len(these) == 0:
+        rows = [j for j, c in enumerate(records) if c["status"] == status]
+        if not rows:
             continue
-        items = [_block(c) if status in _WORK else _row(c) for c in _records(these)]
+        items = [
+            _block(records[j]) if status in _WORK else _row(records[j], detail_id[j]) for j in rows
+        ]
         if status not in _WORK:
             items = ["::: {.done}\n" + "\n\n".join(items) + "\n:::"]
-        sections.append("\n\n".join([f"## {heading} [({len(these)})]{{.n}} {{#{status}}}", *items]))
+        sections.append("\n\n".join([f"## {heading} [({len(rows)})]{{.n}} {{#{status}}}", *items]))
 
     # more detail: the folded details of the checks shown as one line, and how each
     # module works
     more = [
-        _fold(c["details"], c["details_title"] or c["title"])
-        for c in _records(
-            checks[checks["status"].isin(["info", "fine", "na"]) & (checks["details"] != "")]
-        )
+        _fold(c["details"], c["details_title"] or c["title"], detail_id[j])
+        for j, c in enumerate(records)
+        if detail_id[j]
     ]
     for mo in outputs:
         text, validation = _how_it_works_parts(_field(mo, "module"))

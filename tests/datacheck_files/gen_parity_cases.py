@@ -213,6 +213,10 @@ for name in [
     "blank_lines.csv",
     "latin1_notes.txt",
     "does_not_exist.txt",
+    # metacheck 0.5.2: UTF-16 without a BOM, a UTF-8 character cut by the 64 KB read
+    "utf16le_nobom.txt",
+    "utf16be_nobom.txt",
+    "utf8_cut.txt",
 ]:
     add(f"text_peek.{name}", fn("text_peek", f"{PY}.text_peek", path=f(name)))
 add("text_peek.n2", fn("text_peek", f"{PY}.text_peek", path=f("hundred.csv"), n=2))
@@ -247,6 +251,7 @@ for name in [
     "prose.txt",
     "latin1_header.csv",
     "whitespace.csv",
+    "sniff_second_line.csv",  # metacheck 0.5.2: the count repeated in the second line
 ]:
     add(f"sniff_delimiter.{name}", fn(".sniff_delimiter", f"{PY}._sniff_delimiter", path=f(name)))
 for name, sep in [

@@ -1,0 +1,24 @@
+{
+  "id": "url_encoded.examples",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "https://x.org/files/my%20data/100%25%20done.csv",
+      "https://osf.io/download/abc12/",
+      "https://x.org/my%20data.csv",
+      "https://x.org/a%20b.csv",
+      "https://x.org/50%25%20done.csv",
+      "https://zenodo.org/api/records/1/files/t%C3%A4st%20(1).csv/content",
+      "https://api.osf.io/v2/nodes/abcde/files/?page[size]=100&filter[name]=a#f",
+      "https://x.org/a%22b%3Cc%3Ed%7Be%7D%7Cf%5Eg%60h.csv",
+      "http://[::1]/a%20b",
+      "C:/local dir/my file.zip",
+      "HTTPS://x.org/a b"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

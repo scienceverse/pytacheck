@@ -771,41 +771,60 @@
       "$df":
         "id": [1, 2]
         "answer": ['{".temp_id.": 99, "a": 1}', '[{".temp_id.": 5, "a": 2}, {"a": 3}]']
-# ------------------------------------------------------------ causal_relations
-- "id": "causal_relations.empty"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+# ------------------------------------------------------------ randomization_sentences
+# causal_relations() was removed in metacheck 0.5.2 (eb81b07c); its cases are retargeted to
+# randomization_sentences(), the search for random assignment that causal_claims did.
+- "id": "randomization_sentences.upstream_u85"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": {"$chr": []}
-- "id": "causal_relations.blank"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+    "paper": {"$test_paper": {"text": ["Participants were randomised to two groups.", "The study was not randomized.", "Participants were randomly assigned to conditions, and the model had random intercepts.", "We used random effects for items."]}}
+- "id": "randomization_sentences.sampling_order"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": {"$chr": ["", "   "]}
-- "id": "causal_relations.bad_rel_mode"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+    "paper": {"$test_paper": {"text": ["We drew a random sample of 200 students.", "The order of the trials was randomized.", "Each participant was allocated at random.", "Participants were randomly allocated to one of two arms."]}}
+- "id": "randomization_sentences.none"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": "Smoking causes cancer."
-    "rel_mode": "fast"
-- "id": "causal_relations.bad_threshold"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+    "paper": {"$test_paper": {"text": ["We studied mood."]}}
+- "id": "randomization_sentences.no_random_word"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": "Smoking causes cancer."
-    "rel_threshold": 2
-- "id": "causal_relations.bad_decision"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+    "paper": {"$test_paper": {"text": ["No matching words.", "Just plain text."]}}
+- "id": "randomization_sentences.several"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": "Smoking causes cancer."
-    "cause_decision": "both"
-- "id": "causal_relations.bad_timeout"
-  "r": "causal_relations"
-  "py": "metacheck.text.causal.causal_relations"
+    "paper": {"$test_paper": {"text": ["Participants were randomly assigned to one of three conditions.", "Randomization was performed with a computer script.", "Subjects were assigned at random to the two groups.", "Trials were presented in random order after participants were randomized.", "Participants were RANDOMLY ALLOCATED to groups.", "Pseudorandomized sequences were used.", "The sample was randomly split into halves."]}}
+- "id": "randomization_sentences.exclusions"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
   "args":
-    "sentence": "Smoking causes cancer."
-    "timeout": 0
+    "paper": {"$test_paper": {"text": ["We included random effects for participants and items.", "Stimuli were presented in a random order.", "A random sample of 200 adults was drawn from the panel.", "Nothing else to report here.", "Participants were randomly assigned to the experimental or control condition.", "We fitted random intercepts for each participant."]}}
+- "id": "randomization_sentences.negated_british"
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U85", "reason": "the part of U85 metacheck 0.5.2 did not take over: a randomised order ('The order of the trials was randomised.') is left out as a randomized one is, and the words of negations metacheck does not know ('not randomly assigned', 'not assigned at random', 'no randomization', 'a lack of random assignment') are removed with the exclusions, so those sentences are left out"}
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$test_paper": {"text": ["The order of the trials was randomised.", "Participants were not randomly assigned.", "Children were not assigned at random.", "There was no randomization.", "Results may reflect a lack of random assignment.", "The study was never randomized.", "Participants were randomised to two groups."]}}
+- "id": "randomization_sentences.negated_and_assigned"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$test_paper": {"text": ["In Study 1 participants were not randomly assigned; in Study 2 they were randomly assigned to conditions.", "Participants were not randomized; the order of trials was randomized."]}}
+- "id": "randomization_sentences.demo"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$paper": "demo"}
+- "id": "randomization_sentences.psychsci"
+  "r": "randomization_sentences"
+  "py": "metacheck.text.randomization.randomization_sentences"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json"]}
 # ---- 0.4.3.28: partial eta squared is not a p-value (#336)
 - "id": "extract_p_values.eta_squared_p"
   "r": "extract_p_values"

@@ -52,9 +52,9 @@
 "listing.parse.nodes.ezcuj.logs": {"r": "03de9d6d7f970693", "py": "f77705b05bba6cf2", "diff": ["osf_id[]"]},
 "listing.parse.nodes.ezcuj.wikis": {"r": "9aa6a7528e32ee8a", "py": "d9b00e06c850d508", "diff": ["osf_id[]"]},
 "osf_check_id.fuzz": {"r": "bfafbaac7f0dc4ae", "py": "13d751083683e82d", "diff": ["[]"]},
-"osf_file_download.files_mode.6nt4v": {"r": "d580ed7f3b4d663c", "py": "cbdc7fe9ac341b4d", "diff": ["files", "value", "value.downloaded[]", "value.size_on_disk[]"]},
 "path_sanitize.fuzz.dash": {"r": "1c09f01c04532f9a", "py": "57db537c4c78a32e", "diff": ["[]"]},
 "path_sanitize.fuzz.default": {"r": "5459b8941c80a5cc", "py": "2f3f97c7e9ee2ec0", "diff": ["[]"]},
+"path_sanitize.fuzz.dot": {"r": "3ea65d6d803a558d", "py": "2772585d8d4e972b", "diff": ["[]"]},
 "path_sanitize.fuzz.keep_ws": {"r": "0e042c8d453f5b53", "py": "6e03da359fb56360", "diff": ["[]"]},
 "path_sanitize.fuzz.no_sep": {"r": "96904c8e2790aefa", "py": "68ca36bc1cc06370", "diff": ["[]"]}
 }

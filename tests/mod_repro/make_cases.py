@@ -548,10 +548,27 @@ def add(case_id: str, scenario: str, r_args: str = "", py_args: str = "", **extr
     CASES.append((case_id, scenario, r_args, py_args, extra))
 
 
+# A paper list is checked one paper at a time in metacheck, and each paper alone
+# loses the chain's code table, so R runs code_check and data_check again on it
+# (UPSTREAM_ISSUES U265) and lists the repositories its links name (OSF, GitHub,
+# ResearchBox, ...). The recorded responses keep that off the live network,
+# whose answers change from run to run (an OSF listing refused in part).
+PAPER_LIST_MOCK = {"mock_dir": "apis"}
+
+
+def paper_list(spec: dict[str, Any]) -> bool:
+    """Whether a scenario's paper is a list of several papers."""
+    return spec.get("paper") == "psychsci"
+
+
 for name in SCENARIOS:
     if name.startswith("exec_") or name == "project":
         continue
-    add(f"reproducibility_check.{name}", name)
+    add(
+        f"reproducibility_check.{name}",
+        name,
+        **(PAPER_LIST_MOCK if paper_list(SCENARIOS[name]) else {}),
+    )
 
 # keep_sandbox on a paper with extracted output: the sandbox is surfaced (scrubbed)
 add(

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pandas as pd
+import regex
 
 from metacheck._r.base import plural, trimws
 from metacheck._r.regex import grepl, gsub, sub
@@ -12,7 +13,10 @@ from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.report import link, scroll_table
 
-_NO_REFS = {"traffic_light": "na", "summary_text": "We found no references with DOIs"}
+_NO_REFS = {
+    "traffic_light": "na",
+    "summary_text": "We found no references with DOIs, so none could be checked against FLoRA.",
+}
 
 # FLoRA column -> the name the module gives it (R: dplyr::select(doi = doi_o, ...))
 _FLORA_COLS = {
@@ -20,6 +24,8 @@ _FLORA_COLS = {
     "apa_ref_r": "replication_ref",
     "doi_r": "replication_doi",
     "url_r": "replication_url",
+    "title_r": "replication_title",
+    "alt_identifier_r": "replication_alt",
     "outcome": "replication_outcome",
     "type": "replication_type",
 }
@@ -30,14 +36,54 @@ def _chr(x: Any) -> str:
     return "NA" if is_missing(x) else str(x)
 
 
-def _refs_with_doi(paper: Any) -> pd.DataFrame:
-    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")``."""
-    from metacheck.papers.tables import ref_table
-
-    bib = ref_table(paper)
-    doi = bib["doi"]
+def _with_doi(refs: pd.DataFrame) -> pd.DataFrame:
+    """``dplyr::filter(refs, !is.na(doi), doi != "")``."""
+    doi = refs["doi"]
     keep = (doi.notna() & (doi != "")).fillna(False).to_numpy(dtype=bool)
-    return bib.loc[keep].reset_index(drop=True)
+    return refs.loc[keep].reset_index(drop=True)
+
+
+_RESOLVER = r"^(https?://(dx\.)?doi\.org/|doi:\s*)"
+_NON_WORD = regex.compile(r"[^\p{L}\p{N}]+")
+_FIRST_PART = regex.compile(r"^\s*([^,(]+).*$", regex.DOTALL)
+_REPORT_AT = r"available at:?\s+https?://"
+_REPORT_AT_RE = regex.compile(_REPORT_AT, regex.IGNORECASE)
+
+
+def _no_prefix(x: Any) -> str | None:
+    """A DOI without a resolver address or ``doi:`` before it."""
+    if is_missing(x):
+        return None
+    return str(sub(_RESOLVER, "", str(x).strip(), ignore_case=True))
+
+
+def _doi_key(x: Any) -> str | None:
+    """A DOI as it is compared: without a resolver prefix, with percent-encoding undone
+    (``%3c`` for ``<``), in lower case."""
+    from urllib.parse import unquote
+
+    d = _no_prefix(x)
+    return None if d is None else unquote(d).lower()
+
+
+def _words(x: Any) -> str:
+    """Words in lower case without punctuation, with a space at each end, so that a title
+    or a name is found only as whole words."""
+    s = "" if is_missing(x) else str(x)
+    return " " + _NON_WORD.sub(" ", s.lower()).strip() + " "
+
+
+def _first_author(ref: Any) -> str:
+    """The surname of a reference's first author: the last word before the first comma or
+    ``(`` ("Nauts, S., ...", "Open Science Collaboration (2015)")."""
+    part = None if is_missing(ref) else _FIRST_PART.sub(r"\1", str(ref))
+    w = _words(part).strip()
+    return w.rsplit(" ", 1)[-1] if w else ""
+
+
+def _split_ids(x: Any) -> list[str]:
+    """FLoRA separates a replication's other identifiers by commas."""
+    return [] if is_missing(x) else regex.split(r",\s*", str(x))
 
 
 # -- tools::toTitleCase() -----------------------------------------------------------
@@ -127,13 +173,6 @@ def _summarise_n(table: pd.DataFrame, name: str) -> pd.DataFrame:
     )
 
 
-def _bare_doi(x: Any) -> str | None:
-    """A DOI without its resolver address, in lower case (R's ``bare_doi()``)."""
-    if is_missing(x):
-        return None
-    return str(sub(r"^https?://(dx\.)?doi\.org/", "", str(x).strip().lower()))
-
-
 @module(
     title="Replication Check",
     description=(
@@ -141,13 +180,15 @@ def _bare_doi(x: Any) -> str | None:
         "replication or reproduction studies exist in the FLoRA database."
     ),
     details="""
-        The Replication Check module compares the reference list against studies in the FLoRA (FORRT Library of Replication Attempts) database based on the DOI. If a study in the database is found, a reminder is provided that a replication or reproduction of the original study exists, and should be cited. No reminder is given when the paper already cites that replication or reproduction (matched by its DOI).
+        The Replication Check module compares the reference list against original studies in the FLoRA (FORRT Library of Reproduction and Replication Attempts) database based on the DOI. If a study in the database is found, a reminder is provided that a replication or reproduction of the original study exists, and should be cited.
 
-        The module requires that the reference has a DOI: the DOI in the paper's reference list, or one looked up with `add_bib_match()` before the module runs (see `ref_table()`). References without a DOI are not checked.
+        No reminder is given when the paper already cites that replication or reproduction, or is that replication. A reference matches when it has the replication's DOI or another DOI FLoRA gives for it (a preprint, the individual report of a study in a project paper, or that project paper), or when its text contains both the replication's title (of at least 20 characters, compared as words in lower case) and the surname of its first author. The title and surname also find a replication cited without a DOI or as another version, and keep apart replications with the same title by different authors. The paper itself counts as the replication when it has the replication's DOI or its title.
+
+        Original studies are found only by DOI: the DOI in the paper's reference list, or one looked up with `add_bib_match()` before the module runs (see `ref_table()`). A cited original without a DOI is not checked.
 
         It is possible the original study was cited for other reasons than the empirical claim tested, or that the replication/reproduction in the FLoRA database is for only one of the studies in the paper, and not the study the authors discuss.
 
-        The database can be manually updated with the `FLoRA_update()` function. For more information, see <https://forrt.org/FLoRA/>.
+        The database can be manually updated with the `FLoRA_update()` function. For more information, see <https://forrt.org/replication-hub/flora/>.
     """,
     keywords=["reference"],
     author=[
@@ -158,8 +199,8 @@ def _bare_doi(x: Any) -> str | None:
     params={
         "paper": "a paper object or paperlist object",
         "show_outcomes": (
-            "logical. If TRUE, include replication outcome\n"
-            "and type in the report table. Default is FALSE."
+            "logical. If TRUE, include the replication or\n"
+            "reproduction outcome in the report table. Default is FALSE."
         ),
     },
 )
@@ -168,82 +209,162 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
 
     Joins the paper's references (with their ``bib_match``-fixed DOIs, via
     ``ref_table()``) to the FLoRA database of replications on the original
-    study's DOI, dropping replications whose DOI is already cited.
+    study's DOI, and leaves out replications the paper already cites (by any of
+    their DOIs, or by title and first author) or is itself.
     """
     from metacheck.db.replications import FLoRA
-    from metacheck.modules.ref_summary import _join_doi
+    from metacheck.papers.tables import paper_table, ref_table
 
     # create table ----
-    bib = _refs_with_doi(paper)
+    refs = ref_table(paper)
+    bib = _with_doi(refs)
 
     # If there are no rows, return immediately
     if len(bib) == 0:
         return dict(_NO_REFS)
 
-    ## join to flora table, ignoring the case of DOIs (U157)
     flora = FLoRA().loc[:, list(_FLORA_COLS)].rename(columns=_FLORA_COLS)
-    table = _join_doi(bib, flora)
 
-    ## remove rows that are already cited (by DOI) by the same paper: metacheck
-    ## compares with the DOIs of every paper of a list (bib$doi), so one paper
-    ## citing a replication hid it for the others (U116)
-    rep_doi = table["replication_doi"]
-    has_rep_doi = (rep_doi.notna() & (rep_doi != "")).fillna(False)
-    cited = set(
-        zip(bib["paper_id"].tolist(), bib["doi"].astype("string").str.lower().tolist(), strict=True)
+    # DOIs compared without a resolver prefix, with percent-encoding undone and in lower
+    # case, as DOIs are (U157); the reference keeps its own DOI. A paper can cite an
+    # original twice, and FLoRA lists several replications (many-to-many)
+    bib_keys = [_doi_key(d) for d in bib["doi"].tolist()]
+    flora_keys = [_doi_key(d) for d in flora["doi"].tolist()]
+    wanted = {k for k in bib_keys if k is not None}
+    keep = [k in wanted for k in flora_keys]
+    flora = (
+        flora.loc[keep]
+        .drop(columns="doi")
+        .assign(
+            _key=pd.array([k for k, w in zip(flora_keys, keep, strict=True) if w], dtype="string")
+        )
     )
-    in_paper = [
-        (pid, d) in cited
-        for pid, d in zip(
-            table["paper_id"].tolist(), rep_doi.astype("string").str.lower().tolist(), strict=True
+    table = (
+        bib.assign(_key=pd.array(bib_keys, dtype="string"))
+        .merge(flora, on="_key", how="inner", sort=False)
+        .drop(columns="_key")
+        .reset_index(drop=True)
+    )
+    n_matched = len(table)
+
+    ## each replication's DOIs: its DOI, the DOIs among its other identifiers (a preprint,
+    ## a project paper's individual report, or the project paper itself), and its URL when
+    ## that is a DOI link
+    def rep_dois(doi: Any, alt: Any, url: Any) -> list[str]:
+        keys = [_doi_key(v) for v in [doi, *_split_ids(alt), url]]
+        return list(dict.fromkeys(k for k in keys if k is not None and k.startswith("10.")))
+
+    rep_ids = [
+        rep_dois(d, a, u)
+        for d, a, u in zip(
+            table["replication_doi"].tolist(),
+            table["replication_alt"].tolist(),
+            table["replication_url"].tolist(),
+            strict=True,
         )
     ]
-    already_cited = has_rep_doi & pd.Series(in_paper, index=table.index, dtype=bool)
-    table = table.loc[~already_cited.to_numpy(dtype=bool)].reset_index(drop=True)
 
-    ## remove rows whose replication is the citing paper itself: a replication report cites the
-    ## original it replicates, and was told to cite itself (metacheck 0.4.4.26, #695)
-    from metacheck.papers.tables import paper_table
-
-    own = paper_table(paper, "info", ["doi"])
-    own_by_paper = dict(
-        zip(own["paper_id"].tolist(), [_bare_doi(v) for v in own["doi"].tolist()], strict=True)
-    )
-    is_self = [
-        (own_doi := own_by_paper.get(pid)) is not None
-        and own_doi != ""
-        and _bare_doi(rd) == own_doi
-        for pid, rd in zip(
-            table["paper_id"].tolist(), table["replication_doi"].tolist(), strict=True
+    ## remove rows that are already cited by the same paper (metacheck compared with every
+    ## paper's references before 0.4.4.26, U116): by any of the replication's DOIs, or by a
+    ## reference whose text holds both the replication's title and its first author's
+    ## surname (a replication cited without a DOI, as another version, or with a title the
+    ## PDF reader ran into the journal name)
+    cited: dict[Any, set[str]] = {}
+    for pid, k in zip(bib["paper_id"].tolist(), bib_keys, strict=True):
+        if k is not None:
+            cited.setdefault(pid, set()).add(k)
+    ref_words: dict[Any, list[str]] = {}
+    for pid, txt in zip(refs["paper_id"].tolist(), refs["text"].tolist(), strict=True):
+        ref_words.setdefault(pid, []).append(_words(txt))
+    rep_title = [_words(t) for t in table["replication_title"].tolist()]
+    rep_author = [f" {_first_author(r)} " for r in table["replication_ref"].tolist()]
+    # a title of 20+ characters and a surname
+    by_title = [len(t) >= 22 and len(a) >= 4 for t, a in zip(rep_title, rep_author, strict=True)]
+    pids = table["paper_id"].tolist()
+    already_cited = []
+    for i, pid in enumerate(pids):
+        txt = ref_words.get(pid, [])
+        hit = any(k in cited.get(pid, ()) for k in rep_ids[i]) or (
+            by_title[i] and any(rep_title[i] in w and rep_author[i] in w for w in txt)
         )
-    ]
+        already_cited.append(hit)
+    kept = [not c for c in already_cited]
+    table = table.loc[kept].reset_index(drop=True)
+    rep_ids = [x for x, k in zip(rep_ids, kept, strict=True) if k]
+    rep_title = [x for x, k in zip(rep_title, kept, strict=True) if k]
+    by_title = [x for x, k in zip(by_title, kept, strict=True) if k]
+
+    ## remove rows whose replication is the citing paper itself: a replication report cites
+    ## the original it replicates, and was told to cite itself (#695). FLoRA can list only
+    ## the preprint or thesis of a published paper, so the paper's own title counts as well
+    own = paper_table(paper, "info", ["doi", "title"])
+    own_doi = dict(zip(own["paper_id"].tolist(), own["doi"].tolist(), strict=True))
+    titles = own["title"].tolist() if "title" in own.columns else [None] * len(own)
+    own_title = dict(zip(own["paper_id"].tolist(), titles, strict=True))
+    is_self = []
+    for i, pid in enumerate(table["paper_id"].tolist()):
+        od = _doi_key(own_doi.get(pid))
+        is_self.append(
+            (od is not None and od != "" and od in rep_ids[i])
+            or (by_title[i] and _words(own_title.get(pid)) == rep_title[i])
+        )
     table = table.loc[[not x for x in is_self]].reset_index(drop=True)
 
-    # Remove trailing URLs from reference text to avoid duplication with link
-    refs = trimws(gsub(r"https?://[^[:space:]]+$", "", table["replication_ref"], ignore_case=True))
+    # Remove trailing URLs from reference text to avoid duplication with link, except in a
+    # project paper's reference that names the individual report ("... Individual report
+    # available at https://osf.io/yt5q8/"): that URL is the report itself
+    ref_col = table["replication_ref"]
+    names_report = [bool(v) for v in grepl(_REPORT_AT, ref_col, ignore_case=True)]
+    stripped = trimws(gsub(r"https?://[^[:space:]]+$", "", ref_col, ignore_case=True))
     table["replication_ref"] = pd.array(
-        [None if is_missing(v) else v for v in refs], dtype="string"
+        [
+            v if keep_url or is_missing(v) else s
+            for v, s, keep_url in zip(ref_col.tolist(), stripped, names_report, strict=True)
+        ],
+        dtype="string",
     )
 
     # traffic_light ----
     tl = "info" if len(table) else "na"
 
+    # each pair of an original and a replication counts once per paper, also when the paper
+    # cites the original twice (e.g. its DOI in two spellings)
+    pair = [
+        tuple(_chr(v) for v in row)
+        for row in zip(
+            table["paper_id"].tolist(),
+            [_doi_key(d) for d in table["doi"].tolist()],
+            table["replication_doi"].tolist(),
+            table["replication_url"].tolist(),
+            table["replication_ref"].tolist(),
+            table["replication_type"].tolist(),
+            strict=True,
+        )
+    ]
+    first = (~pd.Series(pair, dtype=object).duplicated()).tolist()
+
     # summary_table ----
-    summary_table = _summarise_n(table, "replications")
+    summary_table = _summarise_n(table.loc[first], "replications")
 
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
     report: Any
     if len(table) == 0:
-        summary_text = "No citations to articles in the FLoRA database were found."
+        if n_matched > 0:
+            summary_text = (
+                "We found no replications or reproductions in the FLoRA database to add for "
+                "the originals you cited."
+            )
+        else:
+            summary_text = "No citations to articles in the FLoRA database were found."
         # plural() as in the other branch (metacheck: "1 references", U82)
         report = f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}"
     else:
         ## summary_text ----
-        types = table["replication_type"]
+        types = table["replication_type"].loc[first]
         n_replications = int((types == "replication").fillna(False).sum())
         n_reproductions = int((types == "reproduction").fillna(False).sum())
-        n_originals = int(table["doi"].astype("string").str.lower().nunique(dropna=False))
+        n_originals = len({_chr(_doi_key(d)) for d in table["doi"].tolist()})
 
         if n_reproductions == 0:
             summary_text = (
@@ -281,31 +402,45 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
         )
 
         ## report_table ----
+        # the individual report's URL (after "available at") becomes a link
+        ref_html: list[Any] = []
+        for r, named in zip(table["replication_ref"].tolist(), names_report, strict=True):
+            if named:
+                m = _REPORT_AT_RE.search(r)
+                at = m.start() if m else 0
+                linked = gsub(
+                    r"(https?://)([^[:space:]]+)",
+                    r"<a href='\1\2' target='_blank'>\2</a>",
+                    r[at:],
+                )
+                ref_html.append(r[:at] + str(linked))
+            else:
+                ref_html.append(r)
+
         # Create links using DOI if available, otherwise use URL
         rep_doi = table["replication_doi"]
         has_doi = (rep_doi.notna() & (rep_doi != "")).fillna(False).tolist()
         # Format DOI links with doi: prefix to match format_ref() output
-        bare_doi = [_chr(v) for v in gsub(r"^https?://doi.org/", "", rep_doi)]
+        bare = [_chr(_no_prefix(v)) for v in rep_doi.tolist()]
         doi_links = link(
-            url=[f"https://doi.org/{d}" for d in bare_doi],
-            text=[f"doi:{d}" for d in bare_doi],
+            url=[f"https://doi.org/{d}" for d in bare],
+            text=[f"doi:{d}" for d in bare],
         )
         url_links = link(table["replication_url"].tolist())
         replication_links = [
             d if h else u for h, d, u in zip(has_doi, doi_links, url_links, strict=True)
         ]
-        ref_text = table["replication_ref"].tolist()
 
         # Only label entries with type if both replications and reproductions are present
         if has_both_types:
             type_label = _to_title_case(table["replication_type"].tolist())
             rep_col = [
                 f"<b>[{_chr(t)}]</b> {_chr(r)} {_chr(lk)}"
-                for t, r, lk in zip(type_label, ref_text, replication_links, strict=True)
+                for t, r, lk in zip(type_label, ref_html, replication_links, strict=True)
             ]
         else:
             rep_col = [
-                f"{_chr(r)} {_chr(lk)}" for r, lk in zip(ref_text, replication_links, strict=True)
+                f"{_chr(r)} {_chr(lk)}" for r, lk in zip(ref_html, replication_links, strict=True)
             ]
         report_table = pd.DataFrame(
             {
@@ -314,12 +449,12 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
             }
         )
 
+        # the type is in the column header, or in each row's label
         if show_outcomes:
             report_table["Outcome"] = table["replication_outcome"].to_numpy()
-            report_table["Type"] = table["replication_type"].to_numpy()
 
         ## report ----
-        colwidths = [0.3, 0.4, 0.15, 0.15] if show_outcomes else [0.5, 0.5]
+        colwidths = [0.35, 0.45, 0.2] if show_outcomes else [0.5, 0.5]
         report = [report_text, scroll_table(report_table, colwidths=colwidths)]
 
     # return a list ----

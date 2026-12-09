@@ -339,6 +339,7 @@
       "$expr":
         "r": "local({source('tests/mod_repro/rv_helpers.R', local = TRUE); rv_run('psychsci')})"
         "py": "__import__('tests.mod_repro.rv_helpers', fromlist=['_']).rv_run('psychsci')"
+  "mock_dir": "apis"
 - "id": "tables.bibr12"
   "r": "identity"
   "py": "tests.mod_repro.helpers.identity"
@@ -507,6 +508,7 @@
       "$expr":
         "r": "local({source('tests/mod_repro/rc_helpers.R', local = TRUE); rc_run('rv_psychsci_omv')})"
         "py": "__import__('tests.mod_repro.helpers', fromlist=['_']).rc_run('rv_psychsci_omv')"
+  "mock_dir": "apis"
 - "id": "tables.rv_psychsci_omv"
   "r": "identity"
   "py": "tests.mod_repro.helpers.identity"
@@ -515,6 +517,7 @@
       "$expr":
         "r": "local({source('tests/mod_repro/rv_helpers.R', local = TRUE); rv_run('rv_psychsci_omv')})"
         "py": "__import__('tests.mod_repro.rv_helpers', fromlist=['_']).rv_run('rv_psychsci_omv')"
+  "mock_dir": "apis"
 - "id": "review.rv_py_only_structure"
   "r": "identity"
   "py": "tests.mod_repro.helpers.identity"

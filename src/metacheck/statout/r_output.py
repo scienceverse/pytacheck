@@ -296,11 +296,15 @@ def _r_echo_chunks(
 
     code_list = _as_lines(code_lines)
     code_stripped = gsub("[[:space:]]+", "", [trimws(c) for c in code_list])
-    # which(code_stripped == x)[1], as one lookup table
-    first_line: dict[str, int] = {}
+    # which(code_stripped == x), as one lookup table
+    code_at: dict[str, list[int]] = {}
     for i, c in enumerate(code_stripped):
-        if c is not None and c not in first_line:
-            first_line[c] = i + 1
+        if c is not None:
+            code_at.setdefault(c, []).append(i + 1)
+    # The line of the statement before: the same statement on a later line (t.test(a)
+    # on lines 2, 4 and 6) is looked up after it. Each of them got the first line, so
+    # their results were mixed under one test_id (metacheck S-6).
+    last_line = 0
     chunks: list[dict[str, Any]] = []
     for start, end in zip(starts, ends, strict=True):
         seg = lines[start : end + 1]
@@ -319,7 +323,11 @@ def _r_echo_chunks(
         first_stmt_line = nonempty[0] if nonempty else None
         line: int | None = None
         if first_stmt_line is not None:
-            line = first_line.get(str(gsub("[[:space:]]+", "", first_stmt_line)))
+            at = code_at.get(str(gsub("[[:space:]]+", "", first_stmt_line)), [])
+            later = [k for k in at if k > last_line]
+            line = later[0] if later else (at[0] if at else None)
+        if line is not None:
+            last_line = max(last_line, line)
         call = " ".join("NA" if s is None else s for s in stmt)
         if output:
             chunks.append({"line": line, "call": call, "output": output})

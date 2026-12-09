@@ -412,6 +412,6 @@ def test_partial_eta_squared_is_not_a_p_value() -> None:
     assert pv["p_value"].tolist() == [0.001, 0.04, 0.001, 0.03]
     eq = extract_eq(txt)
     assert eq["lhs"].tolist() == [
-        "F", "p", "ƞ²p", "η² p", "t", "η² P", "p",
+        "F", "p", "η²p", "η² p", "t", "η² P", "p",
         "η 2 p", "p", "η²", "p",
     ]  # fmt: skip

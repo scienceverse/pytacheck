@@ -16,7 +16,15 @@ def fresh_listings():
 
 
 def _tree(public=True):
-    return pd.DataFrame({"osf_type": ["nodes"], "public": [public], "name": ["Project"]})
+    # a listing as osf_info() makes it: `error` is always a column (metacheck 0.5)
+    return pd.DataFrame(
+        {
+            "osf_type": ["nodes"],
+            "public": [public],
+            "name": ["Project"],
+            "error": pd.Series([None], dtype="string"),
+        }
+    )
 
 
 def test_recursive_cache_survives_restart_and_expires(monkeypatch):

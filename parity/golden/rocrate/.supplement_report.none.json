@@ -1,0 +1,23 @@
+{
+  "id": ".supplement_report.none",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "summary",
+      "report"
+    ],
+    "v": [
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

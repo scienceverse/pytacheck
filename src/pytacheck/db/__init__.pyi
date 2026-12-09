@@ -19,6 +19,7 @@ from metacheck.db.orcid import check_orcid as check_orcid
 from metacheck.db.orcid import credit_roles as credit_roles
 from metacheck.db.orcid import get_orcid as get_orcid
 from metacheck.db.orcid import orcid_person as orcid_person
+from metacheck.db.peer_review import crossref_peer_reviews as crossref_peer_reviews
 from metacheck.db.pubpeer import pubpeer_comments as pubpeer_comments
 from metacheck.db.regcheck import RegCheckError as RegCheckError
 from metacheck.db.regcheck import regcheck_base_url as regcheck_base_url

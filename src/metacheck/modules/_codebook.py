@@ -533,15 +533,17 @@ def _task_dictionary() -> pd.DataFrame:
 def _scale_text_pattern(name: str, acronym: str | None) -> str:
     """Regex matching an instrument in running text: its full name or its acronym.
 
-    Port of ``.scale_text_pattern()``: the name's alphanumeric tokens joined
-    by a separator class that includes both apostrophes, OR the acronym as a
-    whole word (NA acronym: name only).
+    Port of ``.scale_text_pattern()``: the name as whole words, its words joined by
+    the class the name was split on (so every name matches itself: colons, brackets,
+    dashes), OR the acronym as a whole word in the capitals the dictionary gives it
+    (BRIEF, TOLD, FAST and BIAS are ordinary words too; NA acronym: name only).
     """
+    from metacheck.utils import _regex_escape
+
     toks = [t for t in strsplit([name], "[^A-Za-z0-9]+")[0] if t != ""]
-    name_pat = "[\\s._/'’-]*".join(_esc(t) for t in toks)
-    parts = [name_pat]
+    parts = ["\\b" + "[^A-Za-z0-9]*".join(_regex_escape(t) for t in toks) + "\\b"] if toks else []
     if acronym is not None and acronym != "":
-        parts.append("\\b" + _esc(acronym) + "\\b")
+        parts.append("(?-i:\\b" + _regex_escape(acronym) + "\\b)")
     return "|".join(parts)
 
 
@@ -2913,7 +2915,13 @@ def codebook_match_llm(
                     if pnc not in norm_unlab or pnv not in norm_unmatched:
                         continue
                     var_row = norm_unmatched.index(pnv)
-                    rows = [i for i in unlabelled_idx if norm_col[i] == pnc]
+                    # only the columns still without a label: a column matched in an
+                    # earlier batch was matched again, and counted twice
+                    rows = [
+                        i
+                        for i in unlabelled_idx
+                        if norm_col[i] == pnc and status[i] == "unlabelled"
+                    ]
                     if not rows:
                         continue
                     j = unmatched[var_row]

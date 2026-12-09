@@ -590,3 +590,21 @@
           "return": "match"
     "paper": *id002
     "plus": 2
+- "id": "text_search.known_host_unbroken.single"
+  "r": "text_search"
+  "py": "metacheck.text_search"
+  "args":
+    "paper": &kh_paper
+      "$test_paper":
+        "text":
+        - "Prereg at aspre-dicted.org/BUC_HUQ and x."
+        - "Code at git-hub.com/a/b and o-sf.io/abc12, see namecensus.com/baby-names."
+        - "No site here."
+    "pattern": "aspredicted|github|osf"
+- "id": "text_search.known_host_unbroken.match"
+  "r": "text_search"
+  "py": "metacheck.text_search"
+  "args":
+    "paper": *kh_paper
+    "pattern": "[a-z]+\\.(org|com|io)/[A-Za-z0-9_]+"
+    "return": "match"

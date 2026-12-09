@@ -466,16 +466,8 @@ def text_search(
     ]
     if table.is_vector:
         return _combine_vectors(parts, exclude)
-    if exclude and len(parts) > 2:
-        # dplyr::intersect(x, y, ...) on data frames: the dots must be empty
-        extra = "\n".join(
-            f"• ..{i} = <tibble[,{part.shape[1]}]>" for i, part in enumerate(parts[2:], start=1)
-        )
-        raise ValueError(
-            f"`...` must be empty.\n✖ Problematic argument{'s' if len(parts) > 3 else ''}:"
-            f"\n{extra}\nℹ Did you forget to name an argument?"
-        )
     if exclude:
+        # Reduce(dplyr::intersect, ...) (metacheck 0.5): any number of patterns
         result = parts[0]
         for part in parts[1:]:
             result = result.merge(part, how="inner")
@@ -496,10 +488,8 @@ def _combine_vectors(parts: list[list[str | None]], exclude: bool) -> list[str |
     """
     if not exclude:
         raise ValueError("Argument 1 must be a data frame or a named atomic vector.")
-    if len(parts) > 2:
-        from metacheck._r.base import r_literal
-
-        extra = ", ".join(r_literal(part) if part else "character(0)" for part in parts[2:])
-        raise TypeError(f"unused argument{'s' if len(parts) > 3 else ''} ({extra})")
-    second = set(parts[1])
-    return [t for t in dict.fromkeys(parts[0]) if t in second]
+    out = list(dict.fromkeys(parts[0]))
+    for part in parts[1:]:
+        keep = set(part)
+        out = [t for t in out if t in keep]
+    return out

@@ -108,9 +108,15 @@ def test_of_several_different_files_of_one_name_the_one_in_the_named_folders_is_
     )
     run_tbl = pd.DataFrame({"file_name": ["plot.R"], "run_dir": [str(root / "code")]})
     placed = _repro_place_from_deposit(res, run_tbl, root, before)
-    assert placed["from"].tolist() == ["zip/output/ADMIXTURE/popmap/popmap_Cm.txt"]
+    # the deposit holds the whole path under zip/, so its top folder, output/, is copied
+    # beside the script as well (metacheck #590)
+    assert placed["from"].tolist() == ["zip/output/ADMIXTURE/popmap/popmap_Cm.txt", "zip/output/"]
+    assert placed["to"].tolist()[1] == "code/output/"
     copy = root / "code" / "output" / "ADMIXTURE" / "popmap" / "popmap_Cm.txt"
     assert copy.read_text(encoding="utf-8").strip() == "A"
+    assert (root / "code" / "output" / "RAxML" / "popmap_Cm.txt").read_text(
+        encoding="utf-8"
+    ).strip() == "B"
     # only the file name in common with both: no choice
     res["error"] = "cannot open file 'other/popmap_Cm.txt': No such file or directory"
     assert len(_repro_place_from_deposit(res, run_tbl, root, before)) == 0

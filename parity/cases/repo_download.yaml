@@ -303,25 +303,26 @@
         "py": "['d' * 101 + '/' + 'f' * 160, None, 'b c.R']"
 
 # -- internals ------------------------------------------------------------------
+# (metacheck 0.5 checks every name at once, .file_naming_check_names(); the cases of the removed
+# .file_naming_check_one() keep their ids and names; its unused data_type argument is gone)
 - "id": "file_naming_check_one.clean"
-  "r": ".file_naming_check_one"
-  "py": "metacheck.fileinfo.naming._file_naming_check_one"
+  "r": ".file_naming_check_names"
+  "py": "metacheck.fileinfo.naming._file_naming_check_names"
   "args":
     "file_name": "analysis.R"
 - "id": "file_naming_check_one.dir_and_dates"
-  "r": ".file_naming_check_one"
-  "py": "metacheck.fileinfo.naming._file_naming_check_one"
+  "r": ".file_naming_check_names"
+  "py": "metacheck.fileinfo.naming._file_naming_check_names"
   "args":
     "file_name": "sub dir/20230230_1234567890123456.tar.gz"
 - "id": "file_naming_check_one.everything"
-  "r": ".file_naming_check_one"
-  "py": "metacheck.fileinfo.naming._file_naming_check_one"
+  "r": ".file_naming_check_names"
+  "py": "metacheck.fileinfo.naming._file_naming_check_names"
   "args":
     "file_name": "résumé 20231399.csv"
-    "data_type": "unknown"
 - "id": "file_naming_check_one.na"
-  "r": ".file_naming_check_one"
-  "py": "metacheck.fileinfo.naming._file_naming_check_one"
+  "r": ".file_naming_check_names"
+  "py": "metacheck.fileinfo.naming._file_naming_check_names"
   "args":
     "file_name": {"$chr": [null]}
 - "id": "file_naming_check_padding.examples"
@@ -1374,6 +1375,22 @@
         "r": "metacheck:::.run_download_want(data.frame(file_name = character(0), repo_url = character(0)))"
         "py": "__import__('metacheck.archives.download', fromlist=['x'])._run_download_want(__import__('pandas').DataFrame({'file_name':\
           \ [], 'repo_url': []}))"
+- "id": "run_download_want.dryad_doi"
+  "r": "identity"
+  "py": "tests.repo_download._parity_helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.run_download_want(data.frame(file_name = c(\"fig.png\", \"a.R\", \"fig.png\", \"doc.pdf\"), repo_url = c(\"https://doi.org/10.5061/dryad.abc123\", \"https://doi.org/10.5061/dryad.abc123\", \"https://osf.io/abcde\", \"10.25338/B8XS6Q\")))"
+        "py": "__import__('metacheck.archives.download', fromlist=['x'])._run_download_want(__import__('pandas').DataFrame({'file_name': ['fig.png', 'a.R', 'fig.png', 'doc.pdf'], 'repo_url': ['https://doi.org/10.5061/dryad.abc123', 'https://doi.org/10.5061/dryad.abc123', 'https://osf.io/abcde', '10.25338/B8XS6Q']}))"
+- "id": "repos_not_listed_text.listing_incomplete"
+  "r": "identity"
+  "py": "tests.repo_download._parity_helpers.identity"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.repos_not_listed_text(data.frame(repo_url = c(\"https://doi.org/10.5061/dryad.x1\", \"https://osf.io/abcde\"), reason = c(\"listing incomplete\", \"request limit\"), files_listed = c(12L, 1L)), NULL, character(0))"
+        "py": "__import__('metacheck.archives.download', fromlist=['x'])._repos_not_listed_text(__import__('pandas').DataFrame({'repo_url': ['https://doi.org/10.5061/dryad.x1', 'https://osf.io/abcde'], 'reason': ['listing incomplete', 'request limit'], 'files_listed': [12, 1]}), None, [])"
 - "id": "rate_limit_wait.no_headers"
   "r": ".rate_limit_wait"
   "py": "metacheck.archives.download._rate_limit_wait"

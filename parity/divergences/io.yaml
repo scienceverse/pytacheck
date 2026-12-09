@@ -17,6 +17,7 @@
 "bibr12/paper_write.text.inspect": *d64
 "bibr12/paper_write.text.add_bib_match": *d64
 "bibr12/paper_write.text.match_variants": *d64
+"bibr12/paper_write.text.publisher_xml_full_12_6": *d64
 "bibr12_review/paper_write.text.add_bib_match.replay": *d64
 "bibr12_review/malformed.write.contents_object": *d64
 "bibr12_review/malformed.write.int_array_na": *d64
@@ -45,7 +46,6 @@
   kind: r_bug_fixed
   ref: U24
   reason: "an empty df is no df (R: '()' for '' and '(NULL)' for [null]), and a df array holds the degrees of freedom ([1, 27] is '(1, 27)'; R stops for an empty or longer one)"
-"bibr12_review/paper_write.legacy_roundtrip.edge_types": *df
 "bibr12_review/paper_write.roundtrip.edge_types": *df
 "bibr12_review/paper_write.roundtrip.images": *df
 "bibr12_review/paper_write.roundtrip.modified": *df
@@ -56,68 +56,100 @@
 "bibr12_review/read.version.v12_0_1": *df
 "bibr12_review/read.version.v12_5_number": *df
 "bibr12_review/read.version.v12_array": *df
-"grobid12/.grobid_to_bibr.0956797615569889": &tei
+"grobid12/.grobid_to_bibr.0956797615569889": &u28_15569889
   kind: r_bug_fixed
-  ref: U16
-  reason: "the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.'), with Grobid's sentence tags unwrapped, body text squished (U27), reference DOIs broken by line breaks joined and URL hrefs printed only where their link is (U28)"
-"grobid12/.grobid_to_bibr.0956797617737129": *tei
-"grobid12/.grobid_to_bibr.edges": *tei
-"grobid12/grobid_to_bibr.null_save.multiple_with_failure": *tei
-"grobid12/paper_table.upstream.eq": *tei
-"grobid12/paper_table.upstream.text": *tei
-"grobid12/paper_table.upstream.url": *tei
-"grobid12/paper_table.upstream.xref": *tei
-"grobid12/write_read.0956797617737129": *tei
-"grobid12/write_read.edges": *tei
-"grobid12/written.0956797615569889": &d64_tei
-  kind: deliberate
-  ref: D64
-  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the TEI clean-up no longer treats the '<' of a tag as an operator, so numbers before a tag keep their space (R: 'Hamilton1964', 'p =.27.'), with Grobid's sentence tags unwrapped, body text squished (U27), reference DOIs broken by line breaks joined and URL hrefs printed only where their link is (U28) (U16)"
-"grobid12/written.0956797617737129": *d64_tei
-"grobid12/written.203020": *d64_tei
-"grobid12/written.apis.tue.06d588": *d64_tei
-"grobid12/written.apis.tue.1181af": *d64_tei
-"grobid12/written.apis.tue.479883": *d64_tei
-"grobid12/written.apis.tue.4b4691": *d64_tei
-"grobid12/written.apis.tue.619fd9": *d64_tei
-"grobid12/written.apis.tue.9c61e4": *d64_tei
-"grobid12/written.apis.tue.d2308a": *d64_tei
-"grobid12/written.apis.tue.d67d70": *d64_tei
-"grobid12/written.debruine-child": *d64_tei
-"grobid12/written.debruine-fret": *d64_tei
-"grobid12/written.debruine-sex": *d64_tei
-"grobid12/written.debruine-tnl": *d64_tei
-"grobid12/written.demo": *d64_tei
-"grobid12/written.edges": *d64_tei
-"grobid12/written.preprint": *d64_tei
-"grobid12/written.published": *d64_tei
-"grobid12_review/written.review_inline": *d64_tei
-"grobid12_review/written.review_noapp": *d64_tei
-"grobid12/.grobid_to_bibr.io.edge_body": &tei_io
+  ref: U28
+  reason: "the words Grobid drew the crossmark link around in a body paragraph ('569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder') are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row is longer and the url and xref offsets after it shift"
+"grobid12/.grobid_to_bibr.0956797617737129": &u28_17737129
+  kind: r_bug_fixed
+  ref: U28
+  reason: "link words Grobid drew the Supplemental Material URL around ('Supplemental Material', 'Fig', and whole clauses such as 'both indices, r(68) = .58, p < .001') are kept with the href printed after them, where metacheck replaces them with the href; link texts Grobid printed with spaces ('osf.io/  a5bmw/', 'osf  .io/zmf4c/...') are replaced by the href as in the other rows (metacheck's sub() looks for the unrepaired link text and leaves them as printed), and a ';' Grobid put inside a link is kept (U28); so 8 text rows, the url and xref offsets and the eq rows of the statistics in the kept words (4 more) differ"
+"grobid12/write_read.0956797617737129": *u28_17737129
+"grobid12/.grobid_to_bibr.edges": &u28_edges
+  kind: r_bug_fixed
+  ref: U28
+  reason: "the link words 'the OSF page' are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row and its url offsets differ"
+"grobid12/write_read.edges": *u28_edges
+"grobid12/paper_table.upstream.eq": &u28_upstream
+  kind: r_bug_fixed
+  ref: U28
+  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ"
+"grobid12/paper_table.upstream.text": *u28_upstream
+"grobid12/paper_table.upstream.url": *u28_upstream
+"grobid12/paper_table.upstream.xref": *u28_upstream
+"grobid12/.grobid_to_bibr.io.edge_body":
   kind: r_bug_fixed
   ref: U17
-  reason: "TEI metacheck fails on or mis-reads: tables without rows, references without text, a page range with one end, an empty URL link text, nested divs repeating paragraphs and figure sections (U17), plus the U16 clean-up of numbers before a tag"
-"grobid12/.grobid_to_bibr.io.figure_twice": *tei_io
-"grobid12/paper_table.io.bib": *tei_io
-"grobid12/paper_table.io.eq": *tei_io
-"grobid12/paper_table.io.figure": *tei_io
-"grobid12/paper_table.io.footnote": *tei_io
-"grobid12/paper_table.io.section": *tei_io
-"grobid12/paper_table.io.table": *tei_io
-"grobid12/paper_table.io.text": *tei_io
-"grobid12/paper_table.io.url": *tei_io
-"grobid12/paper_table.io.xref": *tei_io
-"grobid12/module.all_urls.demo": &module
+  reason: "a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"
+"grobid12/grobid_to_bibr.null_save.multiple_with_failure":
   kind: r_bug_fixed
-  ref: U16
-  reason: "the module runs on the fixed 12.0 conversion (U16/U28: 'p = .152' where R prints 'p =0.152', link words and the statistics in them kept, sentences split), so its table text, ids or counts differ"
-"grobid12/module.all_urls.preprint": *module
-"grobid12/module.all_urls.published": *module
-"grobid12/module.open_practices.preprint": *module
-"grobid12/module.open_practices.published": *module
-"grobid12_review/module.all_p_values.review": *module
-"grobid12_review/module.all_urls.review": *module
-"grobid12_review/module.stat_check.review": *module
+  ref: U17
+  reason: "the preprint and the corrupt file convert as in metacheck; in edge_body a nested div's paragraphs are not repeated in the outer div (metacheck's text rows 11-15 repeat rows 6-10), so later text_ids and the bib, figure, table, footnote, url, xref and eq rows pointing at them shift, and the METACHECK_XREF_TYPE_UNMAPPED warning counts 1 reference where metacheck counts the repeated one twice (U17); also the link words 'the GitHub repo' are kept with the href printed after them (metacheck replaces them with the href; U28)"
+"grobid12/.grobid_to_bibr.io.figure_twice": &u17_figure_twice
+  kind: r_bug_fixed
+  ref: U17
+  reason: "a headless first div whose two sentences start with 'Figure N' is a figure section (metacheck: intro; it fires only when exactly one sentence qualifies; U17)"
+"grobid12/paper_table.io.section": &u17_pt_section
+  kind: r_bug_fixed
+  ref: U17
+  reason: "figure_twice's headless first div with two 'Figure N' sentences is a figure section (metacheck: intro; it fires only when exactly one sentence qualifies; U17)"
+"grobid12/paper_table.io.bib": &u17_pt_io
+  kind: r_bug_fixed
+  ref: U17
+  reason: "of the bound io fixtures, edge_body's nested-div paragraphs are not repeated (metacheck repeats 5 text rows, which shifts every later text_id and the bib, table, figure, footnote, url and xref rows pointing at them and adds the eq rows found in them; U17), and the link words 'the GitHub repo' (edge_body) and 'the OSF page' (v12_edges) are kept with the href printed after them, where metacheck replaces them with the href (U28)"
+"grobid12/paper_table.io.eq": *u17_pt_io
+"grobid12/paper_table.io.figure": *u17_pt_io
+"grobid12/paper_table.io.footnote": *u17_pt_io
+"grobid12/paper_table.io.table": *u17_pt_io
+"grobid12/paper_table.io.text": *u17_pt_io
+"grobid12/paper_table.io.url": *u17_pt_io
+"grobid12/paper_table.io.xref": *u17_pt_io
+# written files whose values all read back as metacheck's: only the layout differs (D64)
+"grobid12/written.demo": *d64
+"grobid12/written.203020": *d64
+"grobid12/written.apis.tue.06d588": *d64
+"grobid12/written.apis.tue.1181af": *d64
+"grobid12/written.apis.tue.479883": *d64
+"grobid12/written.apis.tue.4b4691": *d64
+"grobid12/written.apis.tue.619fd9": *d64
+"grobid12/written.apis.tue.9c61e4": *d64
+"grobid12/written.apis.tue.d2308a": *d64
+"grobid12/written.apis.tue.d67d70": *d64
+"grobid12/written.debruine-child": *d64
+"grobid12/written.debruine-fret": *d64
+"grobid12/written.debruine-sex": *d64
+"grobid12/written.debruine-tnl": *d64
+"grobid12/written.preprint": *d64
+"grobid12/written.published": *d64
+"grobid12_review/written.review_inline": *d64
+"grobid12_review/written.review_noapp": *d64
+"grobid12/written.0956797615569889":
+  kind: deliberate
+  ref: D64
+  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the words Grobid drew the crossmark link around in a body paragraph ('569889P SSXXX10.1177/0956797615569889Catarino et al.Inhibitory Control and Posttraumatic Stress Disorder') are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row is longer and the url and xref offsets after it shift"
+"grobid12/written.0956797617737129":
+  kind: deliberate
+  ref: D64
+  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also link words Grobid drew the Supplemental Material URL around ('Supplemental Material', 'Fig', and whole clauses such as 'both indices, r(68) = .58, p < .001') are kept with the href printed after them, where metacheck replaces them with the href; link texts Grobid printed with spaces ('osf.io/  a5bmw/', 'osf  .io/zmf4c/...') are replaced by the href as in the other rows (metacheck's sub() looks for the unrepaired link text and leaves them as printed), and a ';' Grobid put inside a link is kept (U28); so 8 text rows, the url and xref offsets and the eq rows of the statistics in the kept words (4 more) differ"
+"grobid12/written.edges":
+  kind: deliberate
+  ref: D64
+  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the link words 'the OSF page' are kept with the href printed after them, where metacheck replaces them with the href (U28), so that text row and its url offsets differ"
+"grobid12/module.all_urls.demo": &module_d82
+  kind: deliberate
+  ref: D82
+  reason: "the conversion matches metacheck's; all_urls reads the paper's url table and adds plain-text URLs that are not one of its links, and adds the link_text, url, domain and source columns (D82), so its rows and counts differ"
+"grobid12/module.all_urls.preprint": *module_d82
+"grobid12/module.all_urls.published": *module_d82
+"grobid12_review/module.all_p_values.review": &module_u28
+  kind: r_bug_fixed
+  ref: U28
+  reason: "the module runs on the conversion of the review fixtures, where Grobid's <s> sentence tags are unwrapped, so segmented paragraphs are split into sentences (U28) and the text and text_id of its rows differ"
+"grobid12_review/module.stat_check.review": *module_u28
+"grobid12_review/module.all_urls.review":
+  kind: deliberate
+  ref: D82
+  reason: "all_urls reads the paper's url table and adds plain-text URLs that are not one of its links (D82): it does not list 'note.With' (a dotted name, not a URL) and lists v12_edges' https://osf.io/abc at its link once where metacheck's text matches find it twice, with D82's link_text, url, domain and source columns; the review_sentences row's text_id differs because segmented paragraphs are split into sentences (U28)"
 "grobid12_review/written.review_header": &d64_orcid
   kind: deliberate
   ref: D64
@@ -145,12 +177,13 @@
 
 # 'ps' p-values (U204) ---------------------------------------------------------
 
-# e-mail addresses are not URLs (U206) -------------------------------------------
-"bibr12/module.all_urls.preprint": &u206_email
-  kind: r_bug_fixed
-  ref: U206
-  reason: "e-mail addresses are not URLs: 'gmail.com' and the parts of 'name@university.edu' are not listed (metacheck lists each as a host name); the table also has D82's url columns"
-"bibr12/module.all_urls.mixed": *u206_email
+# all_urls reads the paper's link table (D82); these were U206 (e-mail addresses) until metacheck
+# fixed that itself (4a61888) ---------------------------------------------------
+"bibr12/module.all_urls.preprint": &d82_bibr12_urls
+  kind: deliberate
+  ref: D82
+  reason: "the version number 1.9.12.31 is not a URL (metacheck lists it), full.json's link with the text 'data' is listed as https://example.org/data and the dotted name pwr.t.test is not (mixed); the table has D82's link_text, url, domain and source columns"
+"bibr12/module.all_urls.mixed": *d82_bibr12_urls
 "bibr12_review/read.edge_numeric_id": &u281
   kind: r_bug_fixed
   ref: U249
@@ -159,3 +192,39 @@
 "bibr12_review/paper_validate.edge_numeric_id": *u281
 "bibr12_review/paper_write.text.edge_numeric_id": *u281
 "bibr12_review/paper_write.roundtrip.edge_numeric_id": *u281
+"grobid12/written.apa": &d64_arrays
+  kind: deliberate
+  ref: D64
+  reason: "orjson writes the file with one array value per line (jsonlite writes short arrays inline: keywords, author_ids, role); the paper read from the publisher's XML and every other line are the same"
+"grobid12/written.preprint.cermine": *d64_arrays
+"grobid12/written.published.cermine": *d64_arrays
+
+# metacheck 0.5.2.26 sync (lane L1-papers): a 12.x paper saved as a paper object (U259),
+# convert_grobid()'s source (U260), older-form floats without a section (U261)
+"grobid12/legacy_roundtrip.demo": &u259_legacy
+  kind: r_bug_fixed
+  ref: U259
+  reason: "a 12.x paper saved as a paper object reads back as it was; metacheck converts it again as its older form: xref targets become their own row, footnote, abstract and sha256 lost, every float without a section gets all captions joined"
+"grobid12/legacy_roundtrip.apa":
+  kind: r_bug_fixed
+  ref: U259
+  reason: "a 12.6 paper from a publisher's XML saved as a paper object reads back as it was; metacheck converts it again as its older form: abstract, journal, pages, copyright, affiliations, footnotes, subject/contributor/supplement rows and sha256 lost, xref targets and captions wrong, 12.0"
+"bibr12_review/paper_write.legacy_roundtrip.probe_html":
+  kind: r_bug_fixed
+  ref: U259
+  reason: "a bibr 12.0 export saved as a paper object reads back as it was; metacheck converts it again as its older form: language, published date, sha256 and input_format lost, xrefs point at their own row, figure and table labels, text_id and captions rebuilt from sections, url offsets and the extraction block dropped"
+"bibr12_review/paper_write.legacy_roundtrip.edge_types":
+  kind: r_bug_fixed
+  ref: U259
+  reason: "the 12.0 paper object reads back as it was (metacheck converts it again as its older form: info fields, affiliations, footnotes and xrefs lost, the tables without a section get all caption rows joined); also an empty df stays no df (U24)"
+"io/convert_grobid.demo.null_save": &u260_tei_source
+  kind: r_bug_fixed
+  ref: U260
+  reason: "the paper's source is the PDF that was converted (input_format pdf, its SHA-256, no METACHECK_SOURCE_IS_TEI warning); metacheck records the temporary TEI file it wrote and deleted"
+"io/convert_grobid.demo.consolidate_citations": *u260_tei_source
+"io/convert_grobid.demo.pages": *u260_tei_source
+"io/convert_grobid.hf.debruine": *u260_tei_source
+"core/read.bibr10.na_section_floats":
+  kind: r_bug_fixed
+  ref: U261
+  reason: "a figure and a table without a section get no text_id and no caption; metacheck's rows_of() matches NA to NA, so both get the first sectionless text row and every sectionless body text joined as their caption"

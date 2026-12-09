@@ -41,6 +41,7 @@
       "get_common_3",
       "get_common_4",
       "get_common_5",
+      "get_common_6",
       "get_acknow_1",
       "get_acknow_2",
       ".where_refs_txt",
@@ -210,6 +211,10 @@
       },
       {
         "t": "int",
+        "v": []
+      },
+      {
+        "t": "int",
         "v": [
           1
         ]
@@ -224,6 +229,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

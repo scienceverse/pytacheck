@@ -206,10 +206,16 @@ def test_validate_na_is_not_null() -> None:
 # -- echo chunks ------------------------------------------------------------------
 
 
-def test_echo_chunks_first_matching_line() -> None:
+def test_echo_chunks_next_matching_line() -> None:
+    # the same statement on two lines: each echo gets its own line (metacheck S-6)
     lines = ["> x <- 1", "> x", "[1] 1", "> x", "[1] 1"]
     chunks = _r_echo_chunks(lines, ["x<-1", "x", "x"])
-    assert [c["line"] for c in chunks] == [2, 2]
+    assert [c["line"] for c in chunks] == [2, 3]
+    # a statement written once and echoed again keeps its line
+    chunks = _r_echo_chunks(
+        ["> f(1)", "[1] 1", "> g(2)", "[1] 2", "> f(1)", "[1] 1"], ["f(1)", "g(2)"]
+    )
+    assert [c["line"] for c in chunks] == [1, 2, 1]
 
 
 # -- capture runner == metacheck's callr runner ------------------------------------
@@ -251,6 +257,17 @@ def test_capture_runner_matches_metacheck(script: str, reference_rscript: str, s
     got = json.loads(json.dumps(canonical({"tabs": tabs, "merged": merged})))
     # the afex table's combined df cells keep their width, so its df/F/ges
     # columns split apart (R: one "df     F  ges" column, U140)
+    if script == "review_shadow":
+        # metacheck's helpers run in the script's global environment, so they call the
+        # script's own sapply() and vapply() and lose those captures; here they see
+        # base's (UPSTREAM_ISSUES U267)
+        assert len(expected["tables"]["v"][0]["v"]) == 1
+        assert [t["analysis"] for t in tabs] == [
+            "mean by group",
+            "mean by group",
+            "median by group",
+        ]
+        return
     diffs = compare(expected["tables"], got, Options())
     assert [d for d in diffs if "'df     F  ges'" not in d] == []
     assert isinstance(merged[0]["data"], pd.DataFrame)

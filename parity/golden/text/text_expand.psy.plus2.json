@@ -116,7 +116,7 @@
           3,
           17,
           24,
-          29
+          35
         ]
       },
       {
@@ -166,27 +166,13 @@
           1,
           6,
           11,
-          15
+          20
         ]
       },
       {
         "t": "int",
         "v": [
-          1,
-          7,
-          7,
-          8,
-          8,
-          8,
-          8,
-          8,
-          9,
-          9,
-          9,
-          9,
-          1,
-          8,
-          8,
+          2,
           8,
           8,
           9,
@@ -196,27 +182,41 @@
           9,
           10,
           10,
-          12,
-          12,
-          12,
-          12,
+          10,
+          10,
+          2,
+          9,
+          9,
+          9,
+          9,
+          10,
+          10,
+          10,
+          10,
+          10,
+          11,
+          11,
           13,
           13,
           13,
           13,
-          13,
-          13,
-          13,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          2,
+          5,
+          5,
+          8,
+          11,
+          11,
           1,
           4,
-          4,
-          7,
-          10,
-          10,
-          0,
-          3,
-          7,
-          9
+          8,
+          null
         ]
       },
       {
@@ -314,7 +314,7 @@
           null,
           "Overharvesting in the T-participants, irrespective of social norms, may also be linked to the broader aggressive behaviors sometimes observed following tryptophan depletion, although such effects are strongest in samples specifically selected for high-trait aggression <ref type=\"bibr\" target=\"#b9\">(Dougherty, Bjork, Marsh, &amp; Moeller, 1999)<\/ref>.",
           null,
-          "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>).",
+          null,
           null,
           null
         ]
@@ -372,7 +372,7 @@
       {
         "t": "chr",
         "v": [
-          "[div-01]",
+          null,
           "Localization",
           "Localization",
           "Results",
@@ -416,7 +416,7 @@
           "Abstract",
           "Procedure",
           "Power Analysis",
-          "Figure 2 :"
+          null
         ]
       },
       {
@@ -465,8 +465,8 @@
           "discussion",
           "abstract",
           "method",
-          "annex",
-          "figure"
+          "appendix",
+          null
         ]
       },
       {
@@ -521,6 +521,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

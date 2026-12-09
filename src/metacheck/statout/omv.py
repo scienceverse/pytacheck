@@ -29,12 +29,11 @@ from metacheck.statout.jasp import (
     _export_archive_html,
     _field_list,
     _frame_from_columns,
-    _labels_from_list,
+    _jasp_binary_labels,
     _r_chr,
     _read_doubles,
     _read_int32s,
     _read_json,
-    _xdat_entry,
 )
 from metacheck.statout.spv import _unzip
 
@@ -126,7 +125,9 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
                         )
                     else:
                         cols.append(pd.array(idx, dtype="Int64"))
-                        labs = _omv_labels(f, xdat)
+                        # the labels have the same form as JASP's, [code, "label", ...],
+                        # so JASP's reader is used
+                        labs = _jasp_binary_labels(f, xdat)
                 ttl = field(f, "description")
                 if ttl is None:
                     ttl = field(f, "title")
@@ -153,14 +154,6 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
         "format": "jamovi",
         "data_file_path": None,
     }
-
-
-def _omv_labels(spec: Any, xdat: Any) -> list[tuple[str | None, float]]:
-    """Port of R/omv.R::.omv_labels(): ``(label, code)`` pairs for one field."""
-    lst = field(spec, "labels")
-    if not lst:
-        lst = field(_xdat_entry(xdat, field(spec, "name")), "labels")
-    return _labels_from_list(lst)
 
 
 def _omv_analyses_summary(files: list[str]) -> list[str]:

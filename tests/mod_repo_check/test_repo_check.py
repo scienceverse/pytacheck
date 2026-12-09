@@ -27,7 +27,7 @@ NO_REPOS = (
     "ResearchBox, DSpace, EPrints (ReShare and others), Invenio (Zenodo and others), "
     "Dataverse, Figshare, Dryad, 4TU.ResearchData, Mendeley Data, DataONE, LDbase, CKAN "
     "data portals, GEO, SRA, ENA, DDBJ, ArrayExpress, CRAN, or ICPSR (openICPSR, AEA Data and "
-    "Code Repository)."
+    "Code Repository), and no link to or name of another repository registered at re3data.org."
 )
 SUMMARY_COLS = [
     "paper_id",
@@ -40,10 +40,30 @@ SUMMARY_COLS = [
     "files_zip",
     "files_unknown",
     "naming_issues",
+    # whose deposits (metacheck #634)
+    "repo_own",
+    "repo_others",
+    "ref_others",
     "file_share_n",
+    "supplement_n",
+    "icpsr_own_n",
+    "cran_own_n",
+    "archive_own_n",
+    "ref_own",
     "repo_view_only",
     "roster_mismatch",
 ]
+
+# the counts of whose deposits of a paper with one link of its own in the text
+OWN_COUNTS = {
+    "repo_own": 1,
+    "repo_others": 0,
+    "ref_others": 0,
+    "icpsr_own_n": 0,
+    "cran_own_n": 0,
+    "archive_own_n": 0,
+    "ref_own": 0,
+}
 
 
 def run(paper: object, **kwargs: object) -> pc.ModuleOutput:
@@ -80,6 +100,21 @@ def test_repo_check_offline() -> None:
         "files_readme",
         "files_zip",
         "file_share_n",
+        # the columns a paper with repositories has (metacheck K-15)
+        "supplement_n",
+        "repo_unchecked",
+        "files_unknown",
+        "naming_issues",
+        # whose deposits (metacheck #634)
+        "repo_own",
+        "repo_others",
+        "ref_others",
+        "icpsr_own_n",
+        "cran_own_n",
+        "archive_own_n",
+        "ref_own",
+        "repo_view_only",
+        "roster_mismatch",
     ]
     assert st["paper_id"].tolist() == [paper.paper_id]
     assert st["repo_n"].tolist() == [0]
@@ -139,10 +174,15 @@ def test_a_plain_link_to_a_registration_a_view_only_key_opens_is_not_private() -
 def test_osf_view_only_link() -> None:
     osf_url = "https://osf.io/t9j8e/? view_only=f171281f212f4435917b16a9e581a73b"
     mo = run(pc.test_paper(url=osf_url))
-    # the view-only listing is not recorded: an empty table, the URL gated
-    assert mo.table is not None and len(mo.table) == 0
-    gated = mo["gated_repos"]
-    assert gated["repo_url"].tolist() == [osf_url.replace(" ", "")]
+    # the view-only listing is recorded (mocks/api.osf.io/v2/guids/t9j8e-1cf327.json): the private
+    # project's 119 files are read through the link, which is named once as a view-only link
+    link = osf_url.replace(" ", "")
+    assert mo.table is not None and len(mo.table) == 119
+    assert mo.table["repo_url"].unique().tolist() == [link]
+    assert len(mo["gated_repos"]) == 0
+    assert mo["view_only"]["repo_url"].tolist() == [link]
+    assert mo["view_only"]["project"].tolist() == ["https://osf.io/t9j8e"]
+    assert "is private. Metacheck examined the files through the view_only link" in mo.summary_text
 
 
 def test_osf_no_files() -> None:
@@ -162,6 +202,9 @@ def test_osf_no_files() -> None:
         "files_unknown": 0,
         "naming_issues": 0,
         "file_share_n": 0,
+        "supplement_n": 0,
+        # whose deposits: the one linked in the text is the authors' own (metacheck #634)
+        **OWN_COUNTS,
         "repo_view_only": 0,
         "roster_mismatch": False,
     }
@@ -187,6 +230,9 @@ def test_no_code_files() -> None:
         "files_unknown": 0,
         "naming_issues": 0,
         "file_share_n": 0,
+        "supplement_n": 0,
+        # whose deposits: the one linked in the text is the authors' own (metacheck #634)
+        **OWN_COUNTS,
         "repo_view_only": 0,
         "roster_mismatch": False,
     }
@@ -209,6 +255,9 @@ def test_osf() -> None:
         "files_unknown": 0,  # an archive is neither unclassified nor a naming problem (#648)
         "naming_issues": 0,
         "file_share_n": 0,
+        "supplement_n": 0,
+        # whose deposits: the one linked in the text is the authors' own (metacheck #634)
+        **OWN_COUNTS,
         "repo_view_only": 0,
         "roster_mismatch": False,
     }
@@ -668,7 +717,35 @@ def test_platform_listing_and_metadata() -> None:
         )
     )
     meta = mo["repo_metadata"]
-    assert list(meta.columns) == ["repo_url", "doi", "license", "paper_id"]
+    # GitHub's description columns, then those of the record repositories, then whose deposit
+    # each link is (metacheck #634; the order of R's golden mod_repo_check repo_check.cache)
+    assert list(meta.columns) == [
+        "repo_url",
+        "doi",
+        "license",
+        "readme",
+        "title",
+        "creators",
+        "published",
+        "updated",
+        "description",
+        "keywords",
+        "homepage",
+        "owner_type",
+        "owner_name",
+        "stars",
+        "forks",
+        "is_fork",
+        "creator_orcids",
+        "resource_type",
+        "resource_subtype",
+        "related",
+        "organisation",
+        "paper_id",
+        "ownership",
+        "ownership_group",
+        "ownership_reason",
+    ]
     lic = dict(zip(meta["repo_url"], meta["license"], strict=True))
     assert lic["https://github.com/gzorg/treerepo"] == "MIT"
     assert set(meta["paper_id"]) == {"p_meta"}
@@ -845,7 +922,11 @@ def test_failed_registration_source_restores_only_registrations(
     )
 
     def fake_listing(
-        urls: list[str], pb: object, cache: bool, max_requests: float = 50
+        urls: list[str],
+        pb: object,
+        cache: bool,
+        max_requests: float = 50,
+        records_only: bool = False,
     ) -> pd.DataFrame:
         if urls == [reg, user]:
             return listing
@@ -898,7 +979,11 @@ def test_private_project_read_through_a_view_only_link_is_named_once(
         )
 
     def fake_listing(
-        urls: list[str], pb: object, cache: bool, max_requests: float = 50
+        urls: list[str],
+        pb: object,
+        cache: bool,
+        max_requests: float = 50,
+        records_only: bool = False,
     ) -> pd.DataFrame:
         parts = []
         for u in urls:

@@ -1,0 +1,32 @@
+{
+  "id": "supplement_links.both",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "paper_id",
+      "href"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "jats_cases",
+          "wiley_cases"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.1234/jtc.2026.001",
+          "https://doi.org/10.1111/tst.10101"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
