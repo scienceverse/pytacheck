@@ -255,6 +255,35 @@ def test_a_killed_process_is_waited_for_until_it_has_ended(monkeypatch: pytest.M
 
 
 @pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
+def test_a_descendant_killed_at_the_end_of_a_run_is_waited_for(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """R's descendants are killed before the sweep, which may no longer find them by their mark
+    (their environment goes before they have ended): the run waits for them all the same."""
+    states = iter(["S", "R", "R", "Z"])  # killed, still exiting, then a zombie
+    reads: list[int] = []
+
+    def stat(pid: int) -> list[str]:
+        reads.append(pid)
+        return [next(states, "Z"), *["0"] * 18, "777"]
+
+    class Proc:
+        pid = 1
+
+        def poll(self) -> None:
+            return None
+
+    monkeypatch.setattr(rengine, "_descendants", lambda _root: [(4242, "777")])
+    monkeypatch.setattr(rengine, "_end", lambda _proc: None)
+    monkeypatch.setattr(rengine, "_kill", lambda _pid, _start=None: None)
+    monkeypatch.setattr(rengine, "_marked", lambda _mark: [])  # its environment is gone
+    monkeypatch.setattr(rengine, "_stat_fields", stat)
+    monkeypatch.setattr(rengine.time, "sleep", lambda _s: None)
+    assert rengine._end_run(Proc(), b"METACHECK_R_RUN_ID=x", None)  # type: ignore[arg-type]
+    assert reads == [4242] * 4  # looked at until it showed as a zombie
+
+
+@pytest.mark.skipif(not LINUX, reason="a run's processes are found in /proc")
 def test_a_child_in_a_session_of_its_own_ends_with_the_run(
     fake_r: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
