@@ -838,9 +838,10 @@ def _package_r_download_timeout(
 ) -> float:
     """Seconds a package R run's link download may take.
 
-    The hosted limit (*download_seconds*), and never the time R needs: no more than the
+    The hosted limit (*download_seconds*), and not the time R needs: no more than the
     deadline leaves once :data:`PACKAGE_R_MIN_REMAINING` seconds are held back for R, but at
-    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. Raises :class:`ApiError` (503 ``engine_busy``)
+    least :data:`PACKAGE_R_DOWNLOAD_FLOOR`. (The download checks it as its data arrives: a
+    host slow to connect or to answer can still take some of R's time.) Raises :class:`ApiError` (503 ``engine_busy``)
     when *deadline_at* leaves less than :data:`PACKAGE_R_MIN_REMAINING` seconds.
     """
     if deadline_at is None:
