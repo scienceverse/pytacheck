@@ -727,6 +727,98 @@ def test_bad_archive_and_disallowed_link_are_400_without_starting_r(
     assert list(scratch.iterdir()) == []
 
 
+# -- the hosted unpacking limits ---------------------------------------------------------
+
+
+def _unpacked(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """The files each package R run's folder held once unpacked (paths under its package folder)."""
+    listings: list[list[str]] = []
+    real = rengine.run_repository
+
+    def spy(repository: Any, modules: Any = rengine.REPOSITORY_MODULES, **kwargs: Any) -> Any:
+        def prepare(pkg_dir: Path) -> Any:
+            prepared = repository(pkg_dir)
+            listings.append(
+                sorted(p.relative_to(pkg_dir).as_posix() for p in pkg_dir.rglob("*") if p.is_file())
+            )
+            return prepared
+
+        return real(prepare if callable(repository) else repository, modules, **kwargs)
+
+    monkeypatch.setattr(rengine, "run_repository", spy)
+    return listings
+
+
+def test_hosted_limits_are_tighter_than_the_librarys_own() -> None:
+    # what the tests below tell apart: each hosted limit refuses what the default allows
+    from metacheck.app.package import HOSTED
+    from metacheck.datapackage import _open
+
+    assert HOSTED.files == 20_000 < _open.MAX_FILES
+    assert HOSTED.ratio == 100.0 < _open.MAX_RATIO
+    assert HOSTED.depth == 20 < _open.MAX_DEPTH
+    assert HOSTED.unpacked == 1024**3 < _open.MAX_BYTES
+
+
+def test_engine_r_refuses_an_archive_with_more_files_than_the_hosted_limit(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("study/README.md", "# Study\n")
+        for i in range(20_000):  # 20,001 files with the README
+            zf.writestr(f"study/data/f{i}.csv", "")
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(buf.getvalue()), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert r.json()["error"] == "The archive holds more than 20,000 files"
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
+def test_engine_r_refuses_an_archive_over_the_hosted_compression_ratio(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.datapackage import _open
+
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    # the ratio counts from 1 MiB here (256 MiB on a server), so a small archive can test it
+    monkeypatch.setattr(_open, "RATIO_FLOOR", 1024**2)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("study/README.md", "# Study\n")
+        zf.writestr("study/data/zeros.bin", bytes(4 * 1024**2))
+        zf.writestr("study/data/noise.bin", os.urandom(24 * 1024), zipfile.ZIP_STORED)
+    archive = buf.getvalue()
+    ratio = (4 * 1024**2 + 24 * 1024 + 8) / len(archive)
+    assert 100 < ratio < _open.MAX_RATIO  # refused under the hosted limit only
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(archive), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert "more than 100 times its own size" in r.json()["error"]
+    assert not seen.exists()
+
+
+def test_engine_r_leaves_out_members_deeper_than_the_hosted_limit(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listings = _unpacked(monkeypatch)
+    deep = "study/" + "/".join(f"d{i}" for i in range(24)) + "/deep.csv"  # 26 parts
+    members: dict[str, str | bytes] = {**PACKAGE, deep: "id\n1\n"}
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(members)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    # a member deeper than 20 folders is skipped, as unsafe ones are; the rest is checked
+    assert listings == [["study/README.md", "study/data/raw/results.csv"]]
+
+
 def test_broken_r_install_is_503_engine_unavailable(
     r_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
