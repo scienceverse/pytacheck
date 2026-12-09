@@ -47,7 +47,8 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
     },
     "all_urls": {"module": "all_urls", …, "summary_text": null, "report": "", "traffic_light": "info"}
   },
-  "report_html": ""
+  "report_html": "",
+  "report_style_used": null
 }
 ```
 
@@ -73,13 +74,46 @@ and `cross_references` come from pytacheck's reading of the paper with either en
 is rendered when `report=true`. `report_style=checklist` is valid only with `engine=r` and
 `report=true` (otherwise 400): `run.R` runs the selected modules once under
 `metacheck::report_type("checklist")` (keeping `chain` as requested, `false` by default) and
-renders R metacheck's static, JS-free checklist report via `metacheck::report_qmd()` and
-`rmarkdown::render()` using Pandoc on `PATH`. The HTML is capped at
-`METACHECK_R_CHECKLIST_MAX_BYTES` (default 8 MiB). If checklist rendering fails (for example,
-Pandoc is missing, `rmarkdown` errors, or the HTML exceeds the cap), the check run still
-succeeds and falls back to pytacheck's layout. When `report=true`, every `/paper/check`
-response carries `report_style_used` (`"checklist"` when R rendered the checklist page cleanly,
-`"pytacheck"` otherwise or on fallback).
+builds R metacheck's static checklist page from those outputs. The paper's text is never
+rendered as R Markdown: `metacheck::report_qmd()` only assembles the page's Markdown, its
+tables are made into static HTML tables directly (`metacheck::report_table()`), and Pandoc
+on `PATH` (2.15 or later) converts the Markdown to HTML in `--sandbox` mode, with no
+template and no image or other file embedded or fetched.
+Pandoc gets at most 30 seconds (less when the run's time limit leaves less) and a 512 MiB
+heap, and takes no YAML metadata, LaTeX macro definitions or footnotes from the text.
+The paper's title and DOI are put into the page's header HTML-escaped. pytacheck then
+sanitizes that HTML with a strict allowlist ([nh3](https://pypi.org/project/nh3/), part of the
+`api` and `r` extras) before the page is reported: no script, style element, frame, form,
+object, SVG, MathML, comment or event-handler attribute; links only to `http`, `https`,
+`mailto` and `doi` addresses, the page's own sections and relative addresses; images only as
+embedded PNG, JPEG, GIF or WebP data; inline styles only from the few properties metacheck's
+tables use. The text the modules write (what a check found and its details, which quote the
+paper) is sanitized on its own as well: the template's class names and section ids are taken
+out of it, and the sanitized text cannot close the elements of the template around it or add
+a check, tag or count of its own. That holds for the sanitized HTML, not for how Pandoc reads
+the page before it: Pandoc reads the paper's text and the template's own layout as one
+document, so some paper text can still upset that layout (a check can lose its frame, the
+template's own Markdown can show as text, and text can end up outside the check it belongs
+to) while the answer says `checklist`. Such text still gets none of the template's class
+names or ids, runs no script and fetches nothing. Sanitizing gets at most 20 seconds. The page also carries a `Content-Security-Policy` that allows no
+script and no request. The HTML is capped at `METACHECK_R_CHECKLIST_MAX_BYTES` (default
+8 MiB). If the page cannot be built (for example, Pandoc is missing, too old or fails, Pandoc
+or sanitizing takes too long, the template's style sheet is not plain CSS, or the page
+exceeds the cap), the check run still succeeds and falls back to pytacheck's layout. A very
+large page can fall back for lack of time. Every `/paper/check` response carries
+`report_style_used`: `"checklist"` when the checklist page was built, `"pytacheck"`
+otherwise or on fallback, and `null` when `report=false` (no page was made).
+
+A client that shows `report_html` decides how to show it (its own Content-Security-Policy, a
+sandboxed frame) from `report_style_used`, never from the `report_style` it asked for: a
+request for the checklist can come back in pytacheck's layout, also because of what the
+paper's text holds.
+
+With `report_style=checklist` the modules run under `metacheck::report_type("checklist")`,
+which changes what some modules write in their report, so `results[*].report` can differ
+from a run with `report_style=pytacheck`: for example, a module's "Learn More" block is a
+`<details>` element instead of a callout. Traffic lights, summary texts and tables are the
+same. A client that compares `results` across report styles should leave `report` out.
 
 With `r`, `modules`, `preset` and the default (every module) are R metacheck's
 modules: a module R does not have (a pack's, or `author_check`, `figure_table_refs`,

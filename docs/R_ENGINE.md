@@ -60,10 +60,15 @@ the same environment), except the server's own keys: R never gets the API's bear
   Platform keep Python's results when R is installed. `pytacheck serve --engine r` makes R
   the server's default for `/paper/check` (`/package/check` always defaults to `python`).
   On `/paper/check`, `report_style=checklist` (valid with `engine=r` and `report=true`)
-  renders R metacheck's own static, JS-free checklist report via `rmarkdown::render()` and
-  Pandoc on `PATH` from the same single module run, capped at `METACHECK_R_CHECKLIST_MAX_BYTES`
-  (8 MiB), falling back to pytacheck's layout (`report_style_used: "pytacheck"`) if rendering
-  fails. See [API.md](API.md#the-r-engine).
+  builds R metacheck's own static checklist page from the same single module run, without
+  rendering the paper's text as R Markdown: Pandoc on `PATH` (2.15 or later, run with
+  `--sandbox`, for at most 30 seconds and with a 512 MiB heap) converts the page's Markdown,
+  and pytacheck sanitizes the result with an allowlist (nh3) before it reports it, the
+  modules' text on its own, without the template's class names and ids. The page is capped
+  at `METACHECK_R_CHECKLIST_MAX_BYTES` (8 MiB) and falls back to pytacheck's layout
+  (`report_style_used: "pytacheck"`) if it cannot be built; a client chooses how to show
+  `report_html` from `report_style_used`. `results[*].report` then holds
+  the modules' reports as written for the checklist. See [API.md](API.md#the-r-engine).
 * **The app:** "Run checks with: R metacheck 0.3.3.2 / Python 0.4.0a2 (experimental)"
   under "Read PDFs with", with R chosen; each choice names the version it runs, and so
   does the page's title ("R metacheck 0.3.3.2 · Python 0.4.0a2 (experimental)"). It is
