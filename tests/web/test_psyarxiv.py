@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import socket
-import time
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -210,17 +210,22 @@ def test_a_file_host_whose_name_cannot_be_looked_up_is_not_used(
 ) -> None:
     from metacheck.datapackage import _remote
 
+    let_go = threading.Event()
+
     def lookup(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
         if answer == "no answer":
             raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
-        time.sleep(0.6)  # past the lookup's time limit, then an address of this computer
+        let_go.wait(20)  # past the lookup's time limit, then an address of this computer
         return _answer("127.0.0.1")
 
     monkeypatch.setattr(socket, "getaddrinfo", lookup)
     monkeypatch.setattr(_remote, "LOOKUP_SECONDS", 0.2)
     respx.get(RECORD).respond(200, json=record())
     stored = respx.get(f"{SITE}/files/abcde.pdf").respond(200, content=PDF)
-    with pytest.raises(PsyArxivError, match="did not send the file"):
-        fetch_preprint("abcde", tmp_path, PSYARXIV_API)
+    try:
+        with pytest.raises(PsyArxivError, match="did not send the file"):
+            fetch_preprint("abcde", tmp_path, PSYARXIV_API)
+    finally:
+        let_go.set()
     assert not stored.called  # not fetched by its name unchecked
     assert not (tmp_path / "input.pdf").exists()
