@@ -2653,6 +2653,7 @@ llm = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "html5lib" },
     { name = "hypothesis" },
     { name = "lxml-stubs" },
     { name = "mypy" },
@@ -2708,6 +2709,7 @@ provides-extras = ["bibr", "data", "api", "app", "charset", "r", "concepts", "ll
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "html5lib", specifier = ">=1.1" },
     { name = "hypothesis", specifier = ">=6.168.5" },
     { name = "lxml-stubs", specifier = ">=0.5" },
     { name = "mypy", specifier = ">=2.4.0" },

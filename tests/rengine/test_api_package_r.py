@@ -31,6 +31,7 @@ from metacheck import http, rengine
 from metacheck._version import UPSTREAM, __version__
 from metacheck.api.app import (
     ApiError,
+    _package_r_download_timeout,
     _package_r_slot_wait,
     _package_r_timeout,
     create_app,
@@ -166,11 +167,13 @@ def hermetic_link(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     http.close_client()
 
 
-def _asgi_package_check(**fields: str) -> tuple[dict[str, Any], bytes]:
+def _asgi_package_check(
+    files: dict[str, Any] | None = None, **fields: str
+) -> tuple[dict[str, Any], bytes]:
     request = httpx.Request(
         "POST",
         "http://test/package/check",
-        files=upload(),
+        files=upload() if files is None else files,
         data={"engine": "r", **fields},
     )
     body = request.read()
@@ -473,6 +476,63 @@ def test_deadline_eaten_by_link_download_returns_503_before_starting_r(
     assert not seen.exists()
 
 
+def test_download_timeout_leaves_the_deadlines_last_minute_to_r() -> None:
+    now = 1000.0
+    assert _package_r_download_timeout(None, 300.0, now=now) == 300.0
+    # the hosted limit while the deadline leaves more than it and R's minute
+    assert _package_r_download_timeout(now + 690.0, 300.0, now=now) == 300.0
+    assert _package_r_download_timeout(now + 360.0, 300.0, now=now) == 300.0
+    # else what is left once R's minute is held back
+    assert _package_r_download_timeout(now + 150.0, 300.0, now=now) == 90.0
+    assert _package_r_download_timeout(now + 80.0, 300.0, now=now) == 20.0
+    # never less than the floor (R then refuses if the download took that long) ...
+    assert _package_r_download_timeout(now + 65.0, 300.0, now=now) == 10.0
+    assert _package_r_download_timeout(now + 60.0, 300.0, now=now) == 10.0
+    # ... nor more than the hosted limit
+    assert _package_r_download_timeout(now + 65.0, 5.0, now=now) == 5.0
+    with pytest.raises(ApiError) as exc:
+        _package_r_download_timeout(now + 59.9, 300.0, now=now)
+    assert exc.value.status == 503 and exc.value.code == "engine_busy"
+
+
+@pytest.mark.parametrize(
+    ("deadline", "low", "high"),
+    [(None, 300.0, 300.0), ("690", 300.0, 300.0), ("150", 85.0, 90.0), ("62", 10.0, 10.0)],
+    ids=["none", "690", "150", "62"],
+)
+def test_link_download_is_given_the_deadline_less_rs_minute(
+    r_env: Path,
+    hermetic_link: None,
+    monkeypatch: pytest.MonkeyPatch,
+    deadline: str | None,
+    low: float,
+    high: float,
+) -> None:
+    import metacheck.datapackage._remote as remote
+
+    timeouts: list[float] = []
+    real_fetch = remote.fetch_archive
+
+    def spy(*args: Any, **kwargs: Any) -> Path:
+        timeouts.append(kwargs["timeout"])
+        return real_fetch(*args, **kwargs)
+
+    monkeypatch.setattr(remote, "fetch_archive", spy)
+    data = {"link": "https://github.com/o/repo", "engine": "r"}
+    if deadline is not None:
+        data["deadline_seconds"] = deadline
+    client = TestClient(create_app())
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+        _pinned(router, CODELOAD).respond(
+            200, content=zip_bytes(), headers={"content-type": "application/zip"}
+        )
+        r = client.post("/package/check", data=data)
+    assert r.status_code == 200, r.text
+    assert len(timeouts) == 1
+    assert low <= timeouts[0] <= high
+
+
 def test_deadline_bounds_r_timeout_to_remaining_minus_15(
     r_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -572,6 +632,115 @@ def test_client_disconnect_stops_package_r_run(
     assert _statuses(sent) == [503]
     answer = json.loads(b"".join(m.get("body", b"") for m in sent if "body" in m))
     assert answer["code"] == "engine_stopped"
+
+
+def _slow_unpacking(monkeypatch: pytest.MonkeyPatch, seconds: float) -> list[str]:
+    """Each member of an archive takes *seconds* to unpack; the members unpacked so far."""
+    from metacheck.datapackage import _open
+
+    done: list[str] = []
+    real = _open._unpackable
+
+    def slow(rel: str, limits: Any) -> bool:
+        done.append(rel)
+        time.sleep(seconds)
+        return real(rel, limits)
+
+    monkeypatch.setattr(_open, "_unpackable", slow)
+    return done
+
+
+def _many_files(n: int = 400) -> bytes:
+    return zip_bytes(
+        {"study/README.md": "# Study\n", **{f"study/d/f{i}.csv": "x" for i in range(n)}}
+    )
+
+
+def test_client_disconnect_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    app = create_app()
+    assert TestClient(app).get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.01)
+    scope, body = _asgi_package_check(files=upload(_many_files()))
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    receive = _leaving_client(body, lambda: len(done) >= 5)
+    asyncio.run(asyncio.wait_for(app(scope, receive, send), 60))
+    assert _statuses(sent) == [503]
+    answer = json.loads(b"".join(m.get("body", b"") for m in sent if "body" in m))
+    assert answer["code"] == "engine_stopped"
+    assert 5 <= len(done) < 200  # stopped while it unpacked (401 members)
+    assert not seen.exists()
+    # what was unpacked so far, and the upload, are removed
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
+def test_a_stopping_server_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.datapackage import _open
+
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.0)
+    slow = _open._unpackable
+
+    def told_to_stop(rel: str, limits: Any) -> bool:
+        if len(done) == 5:
+            rengine.stop_runs()  # as a signal handler does
+        return bool(slow(rel, limits))
+
+    monkeypatch.setattr(_open, "_unpackable", told_to_stop)
+    try:
+        r = client.post("/package/check", files=upload(_many_files()), data={"engine": "r"})
+    finally:
+        rengine.allow_runs()
+    assert r.status_code == 503, r.text
+    assert r.json()["code"] == "engine_stopped"
+    assert "the server is stopping" in r.json()["error"]
+    assert 5 <= len(done) < 200  # stopped while it unpacked (401 members)
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
+def test_deadline_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.02)  # 401 members: 8 seconds
+    r = client.post(
+        "/package/check",
+        files=upload(_many_files()),
+        data={"engine": "r", "deadline_seconds": "61.5"},
+    )
+    assert r.status_code == 503, r.text
+    assert r.json()["code"] == "engine_busy"
+    assert 0 < len(done) < 300  # stopped once less than 60 seconds were left
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
 
 
 def test_client_disconnect_while_waiting_for_slot_leaves_slot_free(
@@ -735,6 +904,218 @@ def test_bad_archive_and_disallowed_link_are_400_without_starting_r(
     assert list(scratch.iterdir()) == []
 
 
+# -- the hosted unpacking limits ---------------------------------------------------------
+
+
+def _unpacked(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """The files each package R run's folder held once unpacked (paths under its package folder)."""
+    listings: list[list[str]] = []
+    real = rengine.run_repository
+
+    def spy(repository: Any, modules: Any = rengine.REPOSITORY_MODULES, **kwargs: Any) -> Any:
+        def prepare(pkg_dir: Path) -> Any:
+            prepared = repository(pkg_dir)
+            listings.append(
+                sorted(p.relative_to(pkg_dir).as_posix() for p in pkg_dir.rglob("*") if p.is_file())
+            )
+            return prepared
+
+        return real(prepare if callable(repository) else repository, modules, **kwargs)
+
+    monkeypatch.setattr(rengine, "run_repository", spy)
+    return listings
+
+
+def test_hosted_limits_are_tighter_than_the_librarys_own() -> None:
+    # what the tests below tell apart: each hosted limit refuses what the default allows
+    from metacheck.app.package import HOSTED
+    from metacheck.datapackage import _open
+
+    assert HOSTED.files == 20_000 < _open.MAX_FILES
+    assert HOSTED.ratio == 100.0 < _open.MAX_RATIO
+    assert HOSTED.depth == 20 < _open.MAX_DEPTH
+    assert HOSTED.unpacked == 1024**3 < _open.MAX_BYTES
+
+
+def test_engine_r_refuses_an_archive_with_more_files_than_the_hosted_limit(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("study/README.md", "# Study\n")
+        for i in range(20_000):  # 20,001 files with the README
+            zf.writestr(f"study/data/f{i}.csv", "")
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(buf.getvalue()), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert r.json()["error"] == "The archive holds more than 20,000 files"
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
+def test_engine_r_refuses_an_archive_over_the_hosted_compression_ratio(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.datapackage import _open
+
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    # the ratio counts from 1 MiB here (256 MiB on a server), so a small archive can test it
+    monkeypatch.setattr(_open, "RATIO_FLOOR", 1024**2)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("study/README.md", "# Study\n")
+        zf.writestr("study/data/zeros.bin", bytes(4 * 1024**2))
+        zf.writestr("study/data/noise.bin", os.urandom(24 * 1024), zipfile.ZIP_STORED)
+    archive = buf.getvalue()
+    ratio = (4 * 1024**2 + 24 * 1024 + 8) / len(archive)
+    assert 100 < ratio < _open.MAX_RATIO  # refused under the hosted limit only
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(archive), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert "more than 100 times its own size" in r.json()["error"]
+    assert not seen.exists()
+
+
+def test_engine_r_refuses_an_archive_that_unpacks_past_the_hosted_size(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import dataclasses
+
+    from metacheck.app import package as hosted
+
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    # 1 MiB here (1 GiB on a server) so that a small archive can test it; the library's own
+    # limit is 20 GiB
+    monkeypatch.setattr(hosted, "HOSTED", dataclasses.replace(hosted.HOSTED, unpacked=1024**2))
+    members: dict[str, str | bytes] = {**PACKAGE, "study/data/zeros.bin": bytes(2 * 1024**2)}
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(members)), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert "bigger than 1 MB when extracted" in r.json()["error"]
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
+def test_engine_r_leaves_out_members_deeper_than_the_hosted_limit(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listings = _unpacked(monkeypatch)
+    deep = "study/" + "/".join(f"d{i}" for i in range(24)) + "/deep.csv"  # 26 parts
+    members: dict[str, str | bytes] = {**PACKAGE, deep: "id\n1\n"}
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(members)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    # a member deeper than 20 folders is skipped, as unsafe ones are; the rest is checked
+    assert listings == [["study/README.md", "study/data/raw/results.csv"]]
+
+
+# -- what a package's names and contents may do in the report ------------------------------
+
+#: a package whose file names and codebook hold markup (zip members can be named so on any
+#: system; only the check's own unpacking needs a file system that takes the names)
+HOSTILE: dict[str, str | bytes] = {
+    "study/README.md": "# Study\n",
+    "study/data/<img src=x onerror=alert(1)>.csv": "id\n1\n",
+    "study/data/[x]{onclick=alert(2)}.csv": "id\n1\n",
+    # harmless tags, left open: they must not take in the rest of the page
+    "study/data/<b style=color:white>hidden.csv": "id\n1\n",
+    "study/data/<a href=http:evil.example>LOGIN HERE.csv": "id\n1\n",
+    "study/data/<i>x.csv": "id\n1\n",
+    # a markdown image would load its address
+    "study/data/![i](http:evil.example).csv": "id\n1\n",
+    "study/data/codebook.csv": (
+        "variable,description\n"
+        "id,<b onmouseover=alert(3)>id</b>\n"
+        'x,<a href="javascript:alert(4)">x</a>\n'
+        'y,<a href="https://example.org/" target="_blank">a link</a>\n'
+    ),
+}
+
+
+def _whole(html: str) -> None:
+    """Each tab of the page can be opened, and no tab or table is inside an element that a
+    name or a text opened (as a browser builds the page's tree)."""
+    from tests.report.page_safety import tabsets, wrapped
+
+    found = tabsets(html)
+    assert found and all(buttons == panes > 0 for buttons, panes in found), found
+    assert wrapped(html) == 0
+
+
+def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.report.page_safety import look
+
+    monkeypatch.setenv("FAKE_R_MODE", "echo")
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    _whole(body["report_html"])
+    page = look(body["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1  # the page's own
+    for name in ("<b style=color:white>hidden.csv", "![i](http:evil.example).csv"):
+        assert page.text.count(name) >= 3
+    # shown under their names, as text: in the table, the text and the tab headings
+    name = "data/<img src=x onerror=alert(1)>.csv"
+    assert page.text.count(name) >= 3
+    assert "<b onmouseover=alert(3)>id" in page.text
+    assert '<a href="javascript:alert(4)">x' in page.text
+    # harmless markup stays: a link to a web address is a link
+    assert "https://example.org/" in page.links
+    # the JSON results are plain text, as R wrote them
+    assert name in body["checks"][0]["result"]
+
+
+@pytest.mark.parametrize("mode", ["error_path", "crash_path"])
+def test_r_error_text_names_no_folder_of_the_server(
+    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_MODE", mode)
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(), data={"engine": "r"})
+    assert r.status_code == 500, r.text
+    body = r.json()
+    assert body["code"] == "engine_failed"
+    assert body["error"].startswith("The R engine failed: ")
+    # the file R could not read is named within the package, not where the server keeps it
+    assert "package/" in body["error"] and "missing.csv" in body["error"]
+    for hidden in (str(tmp_path), str(run_dir), "metacheck-r-"):
+        assert hidden not in body["error"]
+    assert list(run_dir.iterdir()) == []
+
+
+def test_without_folders_takes_out_an_r_runs_folder_it_was_not_told_of(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.api.app import _without_folders
+
+    run_dir = tmp_path / "r-runs"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    for base in (run_dir, Path(tempfile.gettempdir())):
+        text = f"cannot open '{base}/metacheck-r-ab12_x/package/study/data/x.csv'"
+        assert _without_folders(text) == "cannot open 'package/study/data/x.csv'"
+        text = f"no result in {base}/metacheck-r-ab12_x/result.json"
+        assert _without_folders(text) == "no result in package/result.json"
+
+
 def test_broken_r_install_is_503_engine_unavailable(
     r_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -771,8 +1152,35 @@ def isolated(real_r: rengine.REngineInfo) -> rengine.Isolation:
     return iso
 
 
+@pytest.fixture
+def r_runs(monkeypatch: pytest.MonkeyPatch) -> list[rengine.RRun]:
+    """The R runs of the package checks of a test, as R answered them."""
+    runs: list[rengine.RRun] = []
+    real = rengine.run_repository
+
+    def spy(*args: Any, **kwargs: Any) -> rengine.RRun:
+        run = real(*args, **kwargs)
+        runs.append(run)
+        return run
+
+    monkeypatch.setattr(rengine, "run_repository", spy)
+    return runs
+
+
+def _report_unchanged_by_inert_outputs(run: rengine.RRun) -> None:
+    """The checks' own markup in R's answer for a package is kept as it is."""
+    from metacheck.report.inert import inert_report_html
+    from metacheck.report.report import render_module_outputs
+
+    outputs = list(run.outputs.values())
+    page = render_module_outputs(outputs, None)
+    assert inert_report_html(outputs, None) == page
+
+
 @pytest.mark.r
-def test_real_r_package_check_demofile_repo(real_r: rengine.REngineInfo) -> None:
+def test_real_r_package_check_demofile_repo(
+    real_r: rengine.REngineInfo, r_runs: list[rengine.RRun]
+) -> None:
     repo = pc.demofile("repo")
     archive = zip_folder(repo)
     client = TestClient(create_app())
@@ -800,10 +1208,14 @@ def test_real_r_package_check_demofile_repo(real_r: rengine.REngineInfo) -> None
     for row in body["checks"]:
         assert "metacheck-r-" not in (row["result"] or "")
     assert _survivors() == []
+    (run,) = r_runs
+    _report_unchanged_by_inert_outputs(run)
 
 
 @pytest.mark.r
-def test_real_r_package_check_multiformat_fixtures(real_r: rengine.REngineInfo) -> None:
+def test_real_r_package_check_multiformat_fixtures(
+    real_r: rengine.REngineInfo, r_runs: list[rengine.RRun]
+) -> None:
     nested_zip = zip_bytes({"inner.csv": "id,val\n1,10\n2,20\n"})
     members: dict[str, str | bytes] = {
         "formats/README.md": "# Multi-format study\n\nData files in several formats.\n",
@@ -836,6 +1248,27 @@ def test_real_r_package_check_multiformat_fixtures(real_r: rengine.REngineInfo) 
     assert "from 10 of them" in (by_check["data_check"]["result"] or ""), by_check["data_check"]
     assert "<html" in body["report_html"]
     assert "```{r" not in body["report_html"]
+    assert _survivors() == []
+    (run,) = r_runs
+    _report_unchanged_by_inert_outputs(run)
+
+
+@pytest.mark.r
+def test_real_r_package_check_shows_package_text_as_text(real_r: rengine.REngineInfo) -> None:
+    from tests.report.page_safety import look
+
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
+    _whole(body["report_html"])
+    page = look(body["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1  # the page's own
+    assert "<img src=x onerror=alert(1)>.csv" in page.text
+    assert "<b onmouseover=alert(3)>id" in page.text
+    assert "<b style=color:white>hidden.csv" in page.text
     assert _survivors() == []
 
 

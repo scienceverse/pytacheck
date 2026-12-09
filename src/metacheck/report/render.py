@@ -24,7 +24,10 @@ from __future__ import annotations
 import html as _html
 import math
 import re
-from collections.abc import Callable, Iterable
+from collections import Counter
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import cache
 from importlib import resources
@@ -594,7 +597,7 @@ def _emit_html(nodes: list[Any], inline: Callable[[str], str], static: bool = Fa
             title_html = inline(title)
             collapse = attrs.kv.get("collapse")
             extra = " ".join(c for c in attrs.classes if not c.startswith("callout-"))
-            cls = f"callout callout-{callout}" + (f" {extra}" if extra else "")
+            cls = _html.escape(f"callout callout-{callout}" + (f" {extra}" if extra else ""))
             id_attr = f' id="{_html.escape(attrs.id)}"' if attrs.id else ""
             if collapse is not None:
                 is_open = " open" if collapse.lower() == "false" else ""
@@ -853,6 +856,16 @@ def _inline_attrs(children: list[Any]) -> None:
 
 
 _SPAN_ATTRS = re.compile(r"\{([^{}\n]*)\}")
+#: the attributes a bracketed span keeps under their own name (and ``data-*``, ``aria-*``); any
+#: other is written as a ``data-`` attribute, so text cannot give a span an event handler
+_SPAN_KEPT = frozenset({"title", "lang", "dir", "role"})
+
+
+def _span_attr(key: str) -> str:
+    low = key.lower()
+    if low in _SPAN_KEPT or low.startswith(("data-", "aria-")):
+        return key
+    return f"data-{key}"
 
 
 def _span_rule(state: Any, silent: bool) -> bool:
@@ -880,12 +893,74 @@ def _span_rule(state: Any, silent: bool) -> bool:
             token.attrSet("class", " ".join(attrs.classes))
         for key, value in attrs.kv.items():
             if re.fullmatch(r"[\w-]+", key):
-                token.attrSet(key, value)
+                token.attrSet(_span_attr(key), value)
         state.md.inline.tokenize(state)
         state.push("span_close", "span", -1)
         state.posMax = maximum
     state.pos = found.end()
     return True
+
+
+#: on while a report that shows someone else's files is rendered (:func:`untrusted_markup`)
+_UNTRUSTED: ContextVar[bool] = ContextVar("pytacheck_untrusted_markup", default=False)
+_INLINE_TAG = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9-]*)")
+_VOID_TAGS = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "wbr"}
+)
+
+
+@contextmanager
+def untrusted_markup() -> Iterator[None]:
+    """Render the reports of this block as text whose raw HTML is someone else's.
+
+    Inside it, a tag of the raw HTML within a paragraph, heading or table cell is kept only
+    when its partner closes (or opens) it in the same one, properly nested; any other is shown
+    as text. So a tag left open in a name (``<b>x.csv``) cannot take in the rest of the page,
+    also where markdown made its partner text (in a code span, or after a backslash).
+    :func:`metacheck.report.inert.inert_report_html` renders in it.
+    """
+    token = _UNTRUSTED.set(True)
+    try:
+        yield
+    finally:
+        _UNTRUSTED.reset(token)
+
+
+def _paired_html_rule(state: Any) -> None:
+    """Under :func:`untrusted_markup`: inline HTML tags without their partner become text.
+
+    The work is linear in the tags: a closing tag looks for its partner only when a tag of its
+    name is open, so it passes over no tag that it does not close."""
+    if not _UNTRUSTED.get():
+        return
+    for token in state.tokens:
+        if token.type != "inline" or not token.children:
+            continue
+        open_tags: list[tuple[str, Any]] = []
+        open_names: Counter[str] = Counter()  # how many tags of each name open_tags holds
+        unpaired: list[Any] = []
+        for child in token.children:
+            found = _INLINE_TAG.match(child.content) if child.type == "html_inline" else None
+            if found is None:
+                continue
+            name = found.group(2).lower()
+            if not found.group(1):
+                if name not in _VOID_TAGS:
+                    open_tags.append((name, child))
+                    open_names[name] += 1
+                continue
+            if not open_names[name]:  # it closes nothing
+                unpaired.append(child)
+                continue
+            k = len(open_tags) - 1
+            while open_tags[k][0] != name:
+                k -= 1
+            unpaired += [t for _, t in open_tags[k + 1 :]]
+            open_names.subtract(n for n, _ in open_tags[k:])
+            del open_tags[k:]
+        unpaired += [t for _, t in open_tags]
+        for child in unpaired:
+            child.type = "text"  # shown as written
 
 
 @cache
@@ -896,6 +971,7 @@ def _markdown() -> Any:
     md.enable(["table", "strikethrough", "smartquotes"])
     md.inline.ruler.before("link", "pytacheck_span", _span_rule)
     md.core.ruler.push("pytacheck_attrs", _attrs_rule)
+    md.core.ruler.push("pytacheck_paired_html", _paired_html_rule)
     return md
 
 
@@ -987,8 +1063,14 @@ class TableSlots:
         """Replace the placeholders in *html* with the tables (one pass)."""
         if not self.tables:
             return html
+        # a mark with no table of this report (text that looks like one) stays a comment
         return _TABLE_MARK_RE.sub(
-            lambda m: _table_html(self.tables[int(m.group(1))], self.static), html
+            lambda m: (
+                _table_html(self.tables[int(m.group(1))], self.static)
+                if int(m.group(1)) < len(self.tables)
+                else m.group(0)
+            ),
+            html,
         )
 
 

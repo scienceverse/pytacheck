@@ -38,7 +38,7 @@ import tarfile
 import tempfile
 import zipfile
 import zlib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import IO, Any
@@ -209,6 +209,12 @@ class _Limits:
     max_files: int = MAX_FILES
     max_ratio: float = MAX_RATIO
     max_depth: int = MAX_DEPTH
+    #: called as the extraction goes (see :func:`unpack_package`); what it raises stops it
+    check: Callable[[], None] | None = field(default=None, compare=False, repr=False)
+
+    def tick(self) -> None:
+        if self.check is not None:
+            self.check()
 
     def too_many(self) -> PackageError:
         return PackageError(
@@ -256,12 +262,14 @@ def _archive_limits(
     max_files: int | None = None,
     max_ratio: float | None = None,
     max_depth: int | None = None,
+    check: Callable[[], None] | None = None,
 ) -> _Limits:
     return _Limits(
         setting("PACKAGE_MAX_UNPACKED", MAX_BYTES, "size") if max_bytes is None else max_bytes,
         setting("PACKAGE_MAX_FILES", MAX_FILES) if max_files is None else max_files,
         setting("PACKAGE_MAX_RATIO", MAX_RATIO, "float") if max_ratio is None else max_ratio,
         setting("PACKAGE_MAX_DEPTH", MAX_DEPTH) if max_depth is None else max_depth,
+        check,
     )
 
 
@@ -273,12 +281,17 @@ def unpack_package(
     max_files: int | None = None,
     max_ratio: float | None = None,
     max_depth: int | None = None,
+    check: Callable[[], None] | None = None,
 ) -> OpenedPackage:
     """Unpack the archive at *path* directly into the existing or new folder *dest*.
 
     Applies the same safety guards and limits as :func:`open_package` (path traversal, links,
     device files, bytes, files, ratio, depth and nested bombs), without creating a temporary
-    folder of its own: the caller owns *dest* and removes it when done.
+    folder of its own: the caller owns *dest* and removes it when done. *check* is called
+    before each member is unpacked, after each MiB written and before each file the nested
+    check reads; what it raises stops the unpacking (a time limit, a client that went away).
+    It should raise something other than an :class:`OSError`, which reads as a failure to
+    unpack and becomes a :class:`PackageError`.
     """
     p = Path(path).expanduser()
     if not p.exists():
@@ -289,7 +302,7 @@ def unpack_package(
             f"({', '.join(ARCHIVE_SUFFIXES)}). Give the package's folder, or a zip of it.",
             code="not_archive",
         )
-    limits = _archive_limits(max_bytes, max_files, max_ratio, max_depth)
+    limits = _archive_limits(max_bytes, max_files, max_ratio, max_depth, check)
     target = Path(dest)
     target.mkdir(parents=True, exist_ok=True)
     skipped = _extract(p, target, limits)
@@ -449,6 +462,7 @@ def _extract_zip(archive: Path, dest: Path, limits: _Limits) -> list[str]:
         written = 0
         seen: set[str] = set()
         for info in infos:
+            limits.tick()
             name = _zip_name(info)
             rel = _safe_relpath(name)
             mode = info.external_attr >> 16
@@ -468,6 +482,7 @@ def _extract_zip(archive: Path, dest: Path, limits: _Limits) -> list[str]:
                     if written > limits.max_bytes:
                         raise limits.too_big()
                     dst.write(chunk)
+                    limits.tick()
     return skipped
 
 
@@ -499,6 +514,7 @@ def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
         counting = _Counting(raw)
         with tarfile.open(fileobj=counting, mode="r|*") as tf:  # type: ignore[call-overload]
             for m in tf:
+                limits.tick()
                 members += 1
                 if members > limits.max_files:
                     raise limits.too_many()
@@ -532,6 +548,7 @@ def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
                         if limits.over_ratio(written, counting.count):
                             raise limits.bomb("The archive", written, counting.count)
                         dst.write(chunk)
+                        limits.tick()
         _check_space(dest, 0)
     return skipped
 
@@ -553,6 +570,7 @@ def _scan_nested(root: Path, limits: _Limits) -> None:
     budget = PROBE_BUDGET
     for dirpath, _dirs, files in os.walk(root):
         for name in files:
+            limits.tick()
             path = Path(dirpath) / name
             try:
                 packed = path.stat().st_size

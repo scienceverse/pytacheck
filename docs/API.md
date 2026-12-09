@@ -110,7 +110,7 @@ An R run has its own limits (each a setting, [ENVIRONMENT.md](ENVIRONMENT.md#the
 * An R run may take `METACHECK_R_TIMEOUT` seconds (default 240); then R and everything it
   started are ended.
 * A client that goes away (closes its connection) stops its R run, also while it waits for
-  a slot.
+  a slot or, for a package, while its archive is being unpacked.
 * A server told to stop (SIGTERM or SIGINT) stops its R runs at once, also a request that
   waits for a slot (503 `engine_stopped`), starts no R run after that, answers its other
   requests, then ends what is left of R ([R_ENGINE.md](R_ENGINE.md#limits)).
@@ -119,7 +119,7 @@ The R engine's errors have a `code`:
 
 | Status | `code` | When |
 |---|---|---|
-| 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, or R would run as root without a run user. Also on `GET /paper/modules?engine=r`. |
+| 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, R did not answer its version check within 60 seconds (kept for 60 seconds, or until `GET /engines?refresh=1`), R would run as root without a run user, or another process held every run user when this server started and has not let go of one yet ([R_ENGINE.md](R_ENGINE.md#isolation)). Also on `GET /paper/modules?engine=r`. |
 | 503 | `engine_busy` | No R slot came free within `METACHECK_R_SLOT_WAIT` seconds (10 seconds for `GET /engines?refresh=1` and a first look at R), or the run user still has a process that could not be ended. |
 | 503 | `engine_stopped` | The run was stopped: the server is stopping, or the client went away. |
 | 504 | `engine_timeout` | The run took longer than `METACHECK_R_TIMEOUT` seconds and was ended. |
@@ -177,10 +177,24 @@ in another process and uploads the archive it got. Every 200 response carries `n
   `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
   (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops.
   Wait for the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower); when
-  `deadline_seconds` is given, download and slot-wait time count against it, less than 60
-  seconds remaining is answered with 503 `engine_busy` before R starts, and R's time limit is
+  `deadline_seconds` is given, download and slot-wait time count against it, a link's download
+  may take what is left less the 60 seconds kept for R (at least 10 seconds, at most the hosted
+  download limit; the limit is checked as the data arrives, so a host that is slow to connect
+  or to answer can still take some of R's minute, and then the answer is 503 `engine_busy` or
+  a 400 for the slow download), less than 60 seconds remaining is answered with 503
+  `engine_busy` before R starts, and R's time limit is
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
+
+With either engine, `report_html` shows the package's file names and what its files say (a
+codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless
+kinds the checks write themselves are kept (links to web addresses, emphasis, line breaks,
+`<span title>`, charts as `data:` images), and only as a tag closed again on the same line
+(a table cell ends what is left open in it), so that a tag left open in a name cannot take in
+the rest of the page. A markdown image (`![...](...)`) is shown as text, so the page loads
+nothing from elsewhere. `checks[].result` is plain text, as the checks wrote it: a client
+that shows it as HTML escapes it first. An error names a file of the package as
+`package/...`, never a folder of the server.
 
 `POST /package/fetch` downloads from the server's own network, so it is off unless switched on:
 `METACHECK_PACKAGE_FETCH=on` adds it beside every other route, and `METACHECK_PACKAGE_FETCH=only`
