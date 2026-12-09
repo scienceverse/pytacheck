@@ -677,6 +677,40 @@ def test_client_disconnect_stops_unpacking_before_r_starts(
     assert list(scratch.iterdir()) == []
 
 
+def test_a_stopping_server_stops_unpacking_before_r_starts(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.datapackage import _open
+
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    client = TestClient(create_app())
+    assert client.get("/engines").json()["engines"]["r"]["available"] is True
+    done = _slow_unpacking(monkeypatch, 0.0)
+    slow = _open._unpackable
+
+    def told_to_stop(rel: str, limits: Any) -> bool:
+        if len(done) == 5:
+            rengine.stop_runs()  # as a signal handler does
+        return bool(slow(rel, limits))
+
+    monkeypatch.setattr(_open, "_unpackable", told_to_stop)
+    try:
+        r = client.post("/package/check", files=upload(_many_files()), data={"engine": "r"})
+    finally:
+        rengine.allow_runs()
+    assert r.status_code == 503, r.text
+    assert r.json()["code"] == "engine_stopped"
+    assert "the server is stopping" in r.json()["error"]
+    assert 5 <= len(done) < 200  # stopped while it unpacked (401 members)
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
+
+
 def test_deadline_stops_unpacking_before_r_starts(
     r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -939,6 +973,31 @@ def test_engine_r_refuses_an_archive_over_the_hosted_compression_ratio(
     assert r.status_code == 400, r.text
     assert "more than 100 times its own size" in r.json()["error"]
     assert not seen.exists()
+
+
+def test_engine_r_refuses_an_archive_that_unpacks_past_the_hosted_size(
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import dataclasses
+
+    from metacheck.app import package as hosted
+
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("FAKE_R_SEEN", str(seen))
+    # 1 MiB here (1 GiB on a server) so that a small archive can test it; the library's own
+    # limit is 20 GiB
+    monkeypatch.setattr(hosted, "HOSTED", dataclasses.replace(hosted.HOSTED, unpacked=1024**2))
+    members: dict[str, str | bytes] = {**PACKAGE, "study/data/zeros.bin": bytes(2 * 1024**2)}
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(members)), data={"engine": "r"})
+    assert r.status_code == 400, r.text
+    assert "bigger than 1 MB when extracted" in r.json()["error"]
+    assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
 
 
 def test_engine_r_leaves_out_members_deeper_than_the_hosted_limit(
