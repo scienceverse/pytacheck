@@ -16,7 +16,7 @@ def test_mcp_initialize_list_and_tool_calls(tmp_path: Path) -> None:
     # initialize
     init = server.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
     assert init is not None
-    assert init["result"]["serverInfo"]["name"] == "pytacheck"
+    assert init["result"]["serverInfo"]["name"] == "metacheck"
     assert "tools" in init["result"]["capabilities"]
 
     # notifications/initialized -> no reply

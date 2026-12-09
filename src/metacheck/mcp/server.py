@@ -335,7 +335,7 @@ def _run_tool(name: str, arguments: dict[str, Any]) -> Any:
 class MCPServer:
     """Minimal JSON-RPC 2.0 MCP server exposing metacheck / pytacheck tools."""
 
-    def __init__(self, *, name: str = "pytacheck", version: str | None = None) -> None:
+    def __init__(self, *, name: str = "metacheck", version: str | None = None) -> None:
         if version is None:
             from metacheck import __version__
 
