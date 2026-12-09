@@ -649,9 +649,12 @@ def _many_files(n: int = 400) -> bytes:
 
 
 def test_client_disconnect_stops_unpacking_before_r_starts(
-    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
     seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
     monkeypatch.setenv("FAKE_R_SEEN", str(seen))
     app = create_app()
     assert TestClient(app).get("/engines").json()["engines"]["r"]["available"] is True
@@ -669,12 +672,18 @@ def test_client_disconnect_stops_unpacking_before_r_starts(
     assert answer["code"] == "engine_stopped"
     assert 5 <= len(done) < 200  # stopped while it unpacked (401 members)
     assert not seen.exists()
+    # what was unpacked so far, and the upload, are removed
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
 
 
 def test_deadline_stops_unpacking_before_r_starts(
-    r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    r_env: Path, tmp_path: Path, scratch: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    run_dir = tmp_path / "r-runs"
+    run_dir.mkdir()
     seen = tmp_path / "seen.json"
+    monkeypatch.setenv("METACHECK_R_RUN_DIR", str(run_dir))
     monkeypatch.setenv("FAKE_R_SEEN", str(seen))
     client = TestClient(create_app())
     assert client.get("/engines").json()["engines"]["r"]["available"] is True
@@ -688,6 +697,8 @@ def test_deadline_stops_unpacking_before_r_starts(
     assert r.json()["code"] == "engine_busy"
     assert 0 < len(done) < 300  # stopped once less than 60 seconds were left
     assert not seen.exists()
+    assert list(run_dir.iterdir()) == []
+    assert list(scratch.iterdir()) == []
 
 
 def test_client_disconnect_while_waiting_for_slot_leaves_slot_free(

@@ -264,6 +264,8 @@ def unpack_package(
     folder of its own: the caller owns *dest* and removes it when done. *check* is called
     before each member is unpacked, after each MiB written and before each file the nested
     check reads; what it raises stops the unpacking (a time limit, a client that went away).
+    It should raise something other than an :class:`OSError`, which reads as a failure to
+    unpack and becomes a :class:`PackageError`.
     """
     p = Path(path).expanduser()
     if not p.exists():
