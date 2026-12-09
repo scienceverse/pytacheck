@@ -110,7 +110,7 @@ _RUN_PREFIX = "metacheck-r-"
 _SERVER_ONLY = ("API_KEY", "APP_TOKENS")
 #: seconds the processes of a run get to be gone once they are killed
 _SWEEP_SECONDS = 10.0
-#: seconds the helper that signals every process of a run user (as that user) may take
+#: seconds the helper that signals every process of a run user (with that user's uid) may take
 _HELPER_SECONDS = 5.0
 #: seconds it may take when it is tried again, once a process of the user has stopped it
 _HELPER_RETRY_SECONDS = 1.0
@@ -350,6 +350,12 @@ def _run_user(name: str) -> _RunUser:
         raise REngineUnavailable(
             f"The run user {name!r} ({var}) is the system's shared user: every process of a run "
             "user is ended before and after each run, so it must be a user of its own"
+        )
+    if _NOBODY in os.getgrouplist(name, entry.pw_gid):
+        raise REngineUnavailable(
+            f"The run user {name!r} ({var}) is in the group {_NOBODY} (nogroup), in which the "
+            "helper that ends a run user's processes runs so that none of them can trace it: "
+            "a run user must not be in that group"
         )
     return _RunUser(name, entry.pw_uid, entry.pw_gid)
 
@@ -1160,12 +1166,15 @@ def _end(proc: subprocess.Popen[bytes]) -> None:
 # loop has a new pid by the time /proc is read again. They are all sent SIGKILL at once, by
 # kill(-1) as the run user: the kernel signals every process of the user in one pass, and a
 # fork under way when the signal comes fails, so none of them can start another process.
-# Only then does /proc show whether they have ended. That helper runs as the run user, so a
-# process of the user can stop it: they are then stopped and killed from here, pass after
-# pass (_stop_then_kill), and the helper is tried again. A look at /proc that finds none of
-# them proves nothing by itself (a process that keeps changing its pid is missed by every
-# look), so the run user counts as having no process left only right after a helper that
-# signalled them all at once has ended.
+# Only then does /proc show whether they have ended. That helper runs with the run user's uid
+# (whom a process may signal goes by uid), so a process of the user can stop or kill it: they
+# are then stopped and killed from here, pass after pass (_stop_then_kill), and the helper is
+# tried again. It runs in a group of its own (_HELPER_GID), so that no process of the user can
+# trace it or reach into its memory, and so change what it does or the status it exits with:
+# without privileges, Linux lets a process trace another only when the other's user and group
+# ids are all its own. A look at /proc that finds none of them proves nothing by itself (a
+# process that keeps changing its pid is missed by every look), so the run user counts as
+# having no process left only right after a helper that signalled them all at once has ended.
 
 
 def _pids() -> list[int]:
@@ -1287,12 +1296,18 @@ def _ended(pid: int, start: str | None) -> bool:
     return _gone(fields) or (fields is not None and start is not None and fields[19] != start)
 
 
-#: what ends every process of a run user at once: POSIX sh's kill, as the run user; it exits
-#: with 10 once kill(-1) was sent, 11 when there was nothing to signal, so that any other
-#: status (setpriv or the shell failing before kill ran) is never read as kill's own
+#: what ends every process of a run user at once: POSIX sh's kill, with the run user's uid (in
+#: the group :data:`_HELPER_GID`); it exits with 10 once kill(-1) was sent, 11 when there was
+#: nothing to signal, so that any other status (setpriv or the shell failing before kill ran)
+#: is never read as kill's own
 _KILL_ALL = ("/bin/sh", "-c", "kill -s KILL -- -1; exit $((10 + $?))")
 #: the helper's exit statuses that mean kill(-1) ran: it signalled, or found nothing to signal
 _KILL_ALL_RAN = (10, 11)
+#: the group the helper runs in, with no other group: the shared unprivileged group (gid 65534,
+#: ``nogroup`` or ``nobody``), which is no run user's (:func:`_run_user` refuses a user in it)
+#: and not root's, so that no process of a run user can trace the helper (it keeps the run
+#: user's uid, by which its kill(-1) reaches every process of the user)
+_HELPER_GID = _NOBODY
 
 
 def _may_end(user: _RunUser) -> bool:
@@ -1304,15 +1319,15 @@ def _may_end(user: _RunUser) -> bool:
 
 
 def _kill_all_command(user: _RunUser) -> tuple[list[str], dict[str, Any]]:
-    """The helper's command and how it drops to *user*: ``setpriv`` (util-linux), started as
-    root, drops to the user only once it runs, so the helper never holds a descriptor of this
-    process (a run user's lock) while a process of the user could stop it; without
-    ``setpriv``, Python drops to the user in the child it forks."""
+    """The helper's command and how it drops to *user*'s uid, in the group :data:`_HELPER_GID`
+    and no other: ``setpriv`` (util-linux), started as root, drops only once it runs, so the
+    helper never holds a descriptor of this process (a run user's lock) while a process of the
+    user could stop it; without ``setpriv``, Python drops in the child it forks."""
     setpriv = shutil.which("setpriv", path="/usr/bin:/bin")
     if setpriv:
-        drop = [f"--reuid={user.uid}", f"--regid={user.gid}", "--clear-groups", "--"]
+        drop = [f"--reuid={user.uid}", f"--regid={_HELPER_GID}", "--clear-groups", "--"]
         return [setpriv, *drop, *_KILL_ALL], {}
-    return list(_KILL_ALL), {"user": user.uid, "group": user.gid, "extra_groups": []}
+    return list(_KILL_ALL), {"user": user.uid, "group": _HELPER_GID, "extra_groups": []}
 
 
 def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
@@ -1320,8 +1335,10 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
     when the helper that sends it ended and says that kill ran (:data:`_KILL_ALL_RAN`). False
     when it could not be sent (see :func:`_may_end`), the helper could not start, failed
     before kill ran (a ``setpriv`` that refused its options), or did not end within *timeout*
-    seconds: a process of the user can stop the helper (it runs as the user), and
-    :func:`_stop_then_kill` is then what ends them."""
+    seconds: a process of the user can stop or kill the helper (it runs with the user's uid),
+    and :func:`_stop_then_kill` is then what ends them. It cannot change what the helper does or
+    says: the helper runs in a group of its own (:data:`_HELPER_GID`), so no process of the user
+    may trace it."""
     if not _may_end(user):
         return False
     box: dict[str, Any] = {}
@@ -1329,7 +1346,7 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
 
     def send() -> None:
         try:
-            box["done"] = subprocess.run(  # noqa: S603 - a fixed command, as the run user
+            box["done"] = subprocess.run(  # noqa: S603 - a fixed command, with the run user's uid
                 command,
                 **drop,
                 env={"PATH": "/usr/bin:/bin"},
@@ -1346,8 +1363,8 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
     helper = threading.Thread(target=send, name="rengine-kill-all", daemon=True)
     helper.start()
     # the timeout of subprocess.run counts only once the helper has started its command, and a
-    # helper stopped before that (without setpriv it is the run user by then) would hold this
-    # thread: it is not waited for beyond the timeout (ending the user's processes ends it)
+    # helper stopped before that (without setpriv it has the run user's uid by then) would hold
+    # this thread: it is not waited for beyond the timeout (ending the user's processes ends it)
     helper.join(timeout + 1.0)
     if helper.is_alive() or "error" in box:
         why = box.get("error") or "it did not end in time"
