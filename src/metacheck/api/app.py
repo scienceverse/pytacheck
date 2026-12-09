@@ -20,7 +20,9 @@ Routes, parameters and status codes follow the plumber API:
                            unless ``METACHECK_PACKAGE_LINKS=off``), ``engine`` (``python`` | ``r``,
                            default ``python``), ``deadline_seconds``
 ``POST /package/fetch``    fetch a repository ``link`` under hosted limits without unpacking it,
-                           returning the raw archive bytes and ``X-Package-*`` source headers
+                           returning the raw archive bytes and ``X-Package-*`` source headers;
+                           only with ``METACHECK_PACKAGE_FETCH=on`` (or ``only``: this route
+                           and ``/health``, nothing else) and an API key
 ``GET  /engines``          the engines, their builds and the R engine's limits (``refresh``)
 ========================  ====================================================
 
@@ -143,6 +145,7 @@ __all__ = [
     "default_engine",
     "is_loopback",
     "max_r_runs",
+    "package_fetch_mode",
     "package_links_enabled",
 ]
 
@@ -317,6 +320,25 @@ def package_links_enabled() -> bool:
     return raw not in ("off", "0", "false", "no")
 
 
+def package_fetch_mode() -> str:
+    """How this server offers ``POST /package/fetch`` (``METACHECK_PACKAGE_FETCH``): ``"off"``
+    (the default: the route does not exist), ``"on"`` (beside every other route) or ``"only"``
+    (the route and ``GET /health``, nothing else, for a server that only downloads). ``on``,
+    ``1``, ``true`` and ``yes`` are on; any other value is off, with a warning."""
+    raw = (env_get("PACKAGE_FETCH") or "").strip().lower()
+    if raw in ("on", "1", "true", "yes"):
+        return "on"
+    if raw == "only":
+        return "only"
+    if raw not in ("", "off", "0", "false", "no"):
+        LOG.warning(
+            "%s=%r is not on, only or off: POST /package/fetch is off",
+            env_name("PACKAGE_FETCH"),
+            raw,
+        )
+    return "off"
+
+
 def _seconds(key: str, default: float, *, zero: bool = True) -> float:
     """A number of seconds from setting *key*; *default* when it is not set, or not a number
     of seconds (0 only where *zero* allows it)."""
@@ -438,6 +460,32 @@ def _error(status: int, message: str, code: str | None = None) -> Any:
     return _json(body, status=status)
 
 
+def _route_path(scope: Scope) -> str:
+    """The path of a request below the app's own prefix (``root_path``), as Starlette routes it."""
+    path = str(scope["path"])
+    root = scope.get("root_path", "")
+    if root and path.startswith(root):
+        path = path[len(root) :]
+    return path
+
+
+class _OnlyRoutes:
+    """ASGI middleware: answer 404 to every path but *paths* (``METACHECK_PACKAGE_FETCH=only``)."""
+
+    def __init__(self, app: ASGIApp, paths: tuple[str, ...]) -> None:
+        self.app = app
+        self.paths = paths
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        kind = scope["type"]
+        if kind == "lifespan" or (kind == "http" and _route_path(scope) in self.paths):
+            await self.app(scope, receive, send)
+        elif kind == "http":
+            await _error(404, "Not Found")(scope, receive, send)
+        else:  # a websocket: refuse the handshake
+            await send({"type": "websocket.close", "code": 1008})
+
+
 class _BearerAuth:
     """ASGI middleware: every route but ``/health`` needs ``Authorization: Bearer <key>``."""
 
@@ -455,11 +503,7 @@ class _BearerAuth:
 
     @staticmethod
     def is_open(scope: Scope) -> bool:
-        path = scope["path"]
-        root = scope.get("root_path", "")
-        if root and path.startswith(root):  # behind a path prefix, as Starlette's router
-            path = path[len(root) :]
-        return bool(path == _OPEN_PATH)
+        return _route_path(scope) == _OPEN_PATH  # behind a path prefix too
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         kind = scope["type"]
@@ -763,6 +807,10 @@ _PACKAGE_BOTH = "Give a file or a link, not both."
 _PACKAGE_MANY = "Give one file or one link at a time."
 _PACKAGE_NOT_LINK = "That is not the link of a repository this server can check."
 _PACKAGE_LINKS_OFF = "Repository links are disabled on this server; upload an archive instead."
+_PACKAGE_FETCH_NO_KEY = (
+    "This server has no API key, so it does not fetch links. Set METACHECK_API_KEY to use "
+    "POST /package/fetch."
+)
 _PACKAGE_UNREADABLE = "The archive could not be opened as a data package."
 _PACKAGE_FAILED = "The package could not be checked."
 _PACKAGE_FETCH_FORM = "Send form data with one 'link' (the link of a public repository)."
@@ -831,16 +879,25 @@ class _ScratchFileResponse(StreamingResponse):
     """
 
     def __init__(
-        self, path: Path, folder: str, *, media_type: str, headers: Mapping[str, str]
+        self,
+        path: Path,
+        folder: str,
+        *,
+        media_type: str,
+        headers: Mapping[str, str],
+        release: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(_stream_temp_file(path, folder), media_type=media_type, headers=headers)
         self.folder = folder
+        self.release = release  # the request's slot, held until the scratch copy is gone
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
             await super().__call__(scope, receive, send)
         finally:
             shutil.rmtree(self.folder, ignore_errors=True)
+            if self.release is not None:
+                self.release()
 
 
 def _megabytes(n: int) -> str:
@@ -1229,6 +1286,9 @@ def create_app() -> FastAPI:
     )
     app.state.max_checks = limit
     app.state.max_r_runs = r_limit
+    fetch_mode = package_fetch_mode()
+    if fetch_mode == "only":  # inside the key check: a caller without the key learns nothing
+        app.add_middleware(_OnlyRoutes, paths=(_OPEN_PATH, "/package/fetch"))
     if key is None:
         LOG.warning("%s is not set: the API accepts requests without a key", API_KEY_ENV)
     else:
@@ -1831,13 +1891,14 @@ def create_app() -> FastAPI:
             if folder:
                 shutil.rmtree(folder, ignore_errors=True)
 
-    @app.post("/package/fetch")
     async def package_fetch(request: Request) -> Any:
         from metacheck import http
         from metacheck.app import package as hosted
         from metacheck.datapackage import PackageError, is_link, parse_link
         from metacheck.datapackage._remote import _normalise, fetch_archive_info
 
+        if key is None:  # a download in this server's network for anyone who can reach it
+            return _error(503, _PACKAGE_FETCH_NO_KEY, "no_api_key")
         request_id = str(uuid.uuid4())
         LOG.info("Request started (package fetch): %s", request_id)
         limits = hosted.HOSTED
@@ -1871,11 +1932,20 @@ def create_app() -> FastAPI:
         watcher = asyncio.create_task(_watch_request(request, stop, gone))
         folder = ""
         handed_off = False
+        slot = semaphore()
+        held = False
+
+        def release() -> None:  # once: by this handler, or by the response it hands off
+            nonlocal held
+            if held:
+                held = False
+                slot.release()
+
         try:
-            slot = semaphore()
             if not await _acquire(slot, None, gone):
                 why = "the server is stopping" if rengine.stopping() else "the client went away"
                 return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+            held = True
             try:
                 if gone.is_set() or stop.is_set() or rengine.stopping():
                     why = "the server is stopping" if rengine.stopping() else "the client went away"
@@ -1933,15 +2003,20 @@ def create_app() -> FastAPI:
                     folder,
                     media_type=_archive_media_type(fetched.path),
                     headers=resp_headers,
+                    release=release,
                 )
                 handed_off = True
                 return response
             finally:
-                slot.release()
+                if not handed_off:
+                    release()
         finally:
             watcher.cancel()
             if folder and not handed_off:
                 shutil.rmtree(folder, ignore_errors=True)
+
+    if fetch_mode != "off":
+        app.post("/package/fetch")(package_fetch)
 
     return app
 

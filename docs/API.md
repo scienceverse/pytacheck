@@ -16,8 +16,9 @@ JSON (D79 in [UPSTREAM_ISSUES.md](UPSTREAM_ISSUES.md)):
 * Numbers are JSON numbers at full precision. `NaN` and infinities are `null`.
 * A missing value is `null`, for example a module's `summary_text` when it has none.
 * An error is `{"error": "<message>"}` with a 4xx or 5xx status. Errors of the R
-  engine (see [The R engine](#the-r-engine)) and 400 errors of `/package/check` and
-  `/package/fetch` also carry a machine-readable `code`.
+  engine (see [The R engine](#the-r-engine)), 400 errors of `/package/check` and
+  `/package/fetch`, and the 503 of `/package/fetch` on a server without a key also carry a
+  machine-readable `code`.
 
 `POST /paper/info` on the demo paper:
 
@@ -181,11 +182,20 @@ in another process and uploads the archive it got. Every 200 response carries `n
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
 
-`POST /package/fetch` takes a single form field `link` (same bearer authentication as every
+`POST /package/fetch` downloads from the server's own network, so it is off unless switched on:
+`METACHECK_PACKAGE_FETCH=on` adds it beside every other route, and `METACHECK_PACKAGE_FETCH=only`
+makes a server that answers `POST /package/fetch` and `GET /health` and nothing else (every
+other path is a 404), so the process that downloads can be kept apart from the one that checks
+(which can then run with `METACHECK_PACKAGE_LINKS=off`). Off (the default), the route does not
+exist (404). It also needs an API key: on a server without one (see [Access](#access)) it
+answers 503 with `"code": "no_api_key"` and downloads nothing.
+
+It takes a single form field `link` (same bearer authentication as every
 other route except `/health`, bounded by `METACHECK_API_MAX_CHECKS` / `PYTACHECK_API_MAX_CHECKS`,
 and stopping on client disconnect). It runs `parse_link` and `fetch_archive_info` under `HOSTED`
-limits with `credentials=False` and **never unpacks** the archive. Its scratch copy is removed
-when the answer ends, also when the client goes away before the answer is sent. On success (200) it streams
+limits with `credentials=False` and **never unpacks** the archive. Its scratch copy is removed,
+and its slot of `METACHECK_API_MAX_CHECKS` given back, when the answer ends, also when the
+client goes away before the answer is sent. On success (200) it streams
 the raw archive bytes with the detected archive media type (or `application/octet-stream`) and
 source metadata headers:
 
@@ -208,9 +218,9 @@ link in error text or logs:
 | `not_found` | The host returned 404/410, or the archive path does not exist |
 | `private` | The repository or Zenodo record is private or requires a login (401/403) |
 | `too_large` | The download exceeds the hosted download byte cap |
-| `not_archive` | The host returned HTML or non-archive bytes, the uploaded file is not a valid archive, or a Zenodo record has no files |
-| `host_limit` | The host's request rate limit is exhausted (429 or remaining quota 0) |
-| `unreachable` | Network/DNS error, redirect loop, download timeout, or upstream 5xx |
+| `not_archive` | The host returned HTML or non-archive bytes, or a body compressed in transit, the uploaded file is not a valid archive, or a Zenodo record has no files |
+| `host_limit` | The host's request rate limit is exhausted (429, remaining quota 0, or a 403 with `Retry-After`) |
+| `unreachable` | Network/DNS error, redirect loop, download timeout (name lookups, headers and body included), or upstream 5xx |
 | `refused_link` | Unsupported or malformed link, redirect outside the host kind's allowlist or to a non-public address, or `METACHECK_PACKAGE_LINKS=off` on `/package/check` |
 | `unpack_limit` | Unpacking exceeds hosted unpacked bytes, file count, compression ratio (zip bomb), or free-space limits |
 | `invalid_request` | Malformed form fields (on `/package/fetch`: no `link`, or more than one), an invalid `engine`, or an invalid `deadline_seconds` |
@@ -245,6 +255,8 @@ curl -H "Authorization: Bearer $PYTACHECK_API_KEY" -F file=@paper.json http://lo
 * Every route except `GET /health` needs the header `Authorization: Bearer <key>`.
   That includes `/docs` and `/openapi.json`. A missing or wrong key gets a 401 with
   a short message.
+* `POST /package/fetch`, when switched on (`METACHECK_PACKAGE_FETCH`), works only on a server
+  with a key: without one it answers 503 `no_api_key`.
 * A key shorter than 32 characters stops the server from starting. Spaces around the
   key in the variable are ignored.
 * The key is read from the environment only, so it does not show up in the process

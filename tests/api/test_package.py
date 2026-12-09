@@ -29,6 +29,7 @@ from metacheck.app import package as hosted_package
 from metacheck.datapackage import ZENODO_MAX_FILES, PackageError
 
 KEY = "k" * 32
+AUTH = {"Authorization": f"Bearer {KEY}"}
 PUBLIC = "140.82.112.3"
 GITHUB_API = "https://api.github.com/repos/o/repo/zipball"
 CODELOAD = "https://codeload.github.com/o/repo/legacy.zip/refs/heads/main"
@@ -74,6 +75,16 @@ def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
     monkeypatch.delenv("METACHECK_API_KEY", raising=False)
     return TestClient(create_app())
+
+
+@pytest.fixture
+def fetch_client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    """A server that fetches links (``METACHECK_PACKAGE_FETCH=on``), with the API key that
+    route needs, and a client that sends it."""
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
+    return TestClient(create_app(), headers=AUTH)
 
 
 @pytest.fixture
@@ -412,8 +423,9 @@ def test_package_links_off_refuses_links_on_check_but_allows_uploads(
 
 
 def test_package_fetch_returns_archive_bytes_and_source_headers(
-    client: TestClient, scratch: Path, hermetic_link: None
+    fetch_client: TestClient, scratch: Path, hermetic_link: None
 ) -> None:
+    client = fetch_client
     payload = zip_bytes()
     with respx.mock(assert_all_called=False) as router:
         api = _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
@@ -436,8 +448,9 @@ def test_package_fetch_returns_archive_bytes_and_source_headers(
 
 
 def test_package_fetch_reports_explicit_ref_and_omits_ref_when_unknown(
-    client: TestClient, hermetic_link: None
+    fetch_client: TestClient, hermetic_link: None
 ) -> None:
+    client = fetch_client
     payload = zip_bytes()
     with respx.mock(assert_all_called=False) as router:
         _pinned(router, "https://api.github.com/repos/o/repo/zipball/v2.0").respond(
@@ -459,8 +472,9 @@ def test_package_fetch_reports_explicit_ref_and_omits_ref_when_unknown(
 
 
 def test_package_fetch_zenodo_fallback_sets_truncated_header(
-    client: TestClient, scratch: Path, hermetic_link: None
+    fetch_client: TestClient, scratch: Path, hermetic_link: None
 ) -> None:
+    client = fetch_client
     archive_url = "https://zenodo.org/api/records/555/files-archive"
     files_url = "https://zenodo.org/api/records/555/files"
     entries = [
@@ -498,8 +512,13 @@ def test_package_fetch_scratch_is_removed_when_the_body_is_never_sent(tmp_path: 
     folder.mkdir()
     archive = folder / "repo.zip"
     archive.write_bytes(zip_bytes())
+    released: list[str] = []
     response = app_module._ScratchFileResponse(
-        archive, str(folder), media_type="application/zip", headers={}
+        archive,
+        str(folder),
+        media_type="application/zip",
+        headers={},
+        release=lambda: released.append("slot"),
     )
 
     async def receive() -> dict[str, Any]:
@@ -512,11 +531,13 @@ def test_package_fetch_scratch_is_removed_when_the_body_is_never_sent(tmp_path: 
     with pytest.raises((OSError, ClientDisconnect)):  # Starlette may say it in its own words
         asyncio.run(response(scope, receive, send))
     assert not folder.exists()
+    assert released == ["slot"]  # the request's slot is given back with the scratch copy
 
 
 def test_package_fetch_never_unpacks_the_archive(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+    fetch_client: TestClient, monkeypatch: pytest.MonkeyPatch, hermetic_link: None
 ) -> None:
+    client = fetch_client
     import metacheck.datapackage._open as open_mod
 
     def forbid_unpack(*_args: Any, **_kwargs: Any) -> None:
@@ -538,6 +559,7 @@ def test_package_fetch_requires_auth_and_works_when_package_links_off(
 ) -> None:
     monkeypatch.setenv("PYTACHECK_API_KEY", KEY)
     monkeypatch.setenv("METACHECK_PACKAGE_LINKS", "off")
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
     c = TestClient(create_app())
     assert c.post("/package/fetch", data={"link": "https://github.com/o/repo"}).status_code == 401
     with respx.mock(assert_all_called=False) as router:
@@ -553,8 +575,8 @@ def test_package_fetch_requires_auth_and_works_when_package_links_off(
 def test_package_fetch_honors_max_checks_semaphore(
     monkeypatch: pytest.MonkeyPatch, hermetic_link: None
 ) -> None:
-    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
-    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
     monkeypatch.setenv("PYTACHECK_API_MAX_CHECKS", "1")
     app = create_app()
     assert app.state.max_checks == 1
@@ -581,7 +603,7 @@ def test_package_fetch_honors_max_checks_semaphore(
     monkeypatch.setattr(remote, "fetch_archive_info", tracked)
     payload = zip_bytes()
     results: list[int] = []
-    with respx.mock(assert_all_called=False) as router, TestClient(app) as c:
+    with respx.mock(assert_all_called=False) as router, TestClient(app, headers=AUTH) as c:
         _pinned(router, GITHUB_API).respond(200, content=payload)
 
         def call() -> None:
@@ -600,8 +622,8 @@ def test_package_fetch_honors_max_checks_semaphore(
 def test_package_fetch_stops_on_client_disconnect(
     scratch: Path, monkeypatch: pytest.MonkeyPatch, hermetic_link: None
 ) -> None:
-    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
-    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
     app = create_app()
 
     started = threading.Event()
@@ -649,6 +671,7 @@ def test_package_fetch_stops_on_client_disconnect(
             "headers": [
                 (b"content-type", b"application/x-www-form-urlencoded"),
                 (b"content-length", str(len(body)).encode()),
+                (b"authorization", f"Bearer {KEY}".encode()),
             ],
             "client": ("127.0.0.1", 12345),
             "server": ("testserver", 80),
@@ -692,6 +715,7 @@ def test_package_fetch_stops_on_client_disconnect(
 )
 def test_classified_400_codes_and_no_link_leak_on_both_routes(
     client: TestClient,
+    fetch_client: TestClient,
     hermetic_link: None,
     caplog: pytest.LogCaptureFixture,
     route: str,
@@ -730,7 +754,7 @@ def test_classified_400_codes_and_no_link_leak_on_both_routes(
             _pinned(router, api_url).respond(
                 302, headers={"location": "https://evil.example/archive.zip"}
             )
-        r = client.post(route, data={"link": link})
+        r = (fetch_client if route == "/package/fetch" else client).post(route, data={"link": link})
 
     assert r.status_code == 400, r.text
     body = r.json()
@@ -763,9 +787,149 @@ def test_unpack_limit_code_on_package_check(
     ],
 )
 def test_package_fetch_invalid_form_inputs_return_invalid_request(
-    client: TestClient, data: dict[str, Any] | None
+    fetch_client: TestClient, data: dict[str, Any] | None
 ) -> None:
-    r = client.post("/package/fetch", data=data)
+    r = fetch_client.post("/package/fetch", data=data)
     assert r.status_code == 400
     assert r.json()["code"] == "invalid_request"
     assert r.json()["error"]
+
+
+# -- METACHECK_PACKAGE_FETCH and the API key -------------------------------------------------------
+
+
+@pytest.mark.parametrize("value", [None, "off", "0", "false", "no", "sometimes"])
+def test_package_fetch_does_not_exist_unless_switched_on(
+    monkeypatch: pytest.MonkeyPatch, value: str | None
+) -> None:
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    if value is None:
+        monkeypatch.delenv("METACHECK_PACKAGE_FETCH", raising=False)
+    else:
+        monkeypatch.setenv("METACHECK_PACKAGE_FETCH", value)
+    c = TestClient(create_app(), headers=AUTH)
+    with respx.mock(assert_all_called=False, assert_all_mocked=True) as router:
+        r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+    assert r.status_code == 404
+    assert router.calls.call_count == 0
+    assert c.post("/package/check", files=upload(zip_bytes())).status_code == 200
+
+
+def test_package_fetch_is_refused_on_a_server_without_an_api_key(
+    monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    monkeypatch.delenv("PYTACHECK_API_KEY", raising=False)
+    monkeypatch.delenv("METACHECK_API_KEY", raising=False)
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
+    c = TestClient(create_app())
+    with respx.mock(assert_all_called=False, assert_all_mocked=True) as router:
+        r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+    assert r.status_code == 503
+    assert r.json()["code"] == "no_api_key"
+    assert router.calls.call_count == 0  # nothing was downloaded
+
+
+def test_package_fetch_only_serves_the_fetch_and_health_routes(
+    monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "only")
+    c = TestClient(create_app())
+    assert c.get("/health").status_code == 200
+    # without the key every other path is refused as before, so it learns nothing
+    assert c.post("/package/check", files=upload(zip_bytes())).status_code == 401
+    for method, path in (("POST", "/package/check"), ("GET", "/paper/modules"), ("GET", "/docs")):
+        assert c.request(method, path, headers=AUTH).status_code == 404, path
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(200, content=zip_bytes())
+        r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"}, headers=AUTH)
+    assert r.status_code == 200
+    assert r.content == zip_bytes()
+
+
+def test_package_fetch_slot_is_given_back_by_the_response_once_it_has_ended(
+    monkeypatch: pytest.MonkeyPatch, hermetic_link: None
+) -> None:
+    from metacheck.api import app as app_module
+
+    monkeypatch.setenv("METACHECK_API_KEY", KEY)
+    monkeypatch.setenv("METACHECK_PACKAGE_FETCH", "on")
+    monkeypatch.setenv("PYTACHECK_API_MAX_CHECKS", "1")
+    held_while_sending: list[bool] = []
+    slots: list[asyncio.Semaphore] = []
+
+    class Watching(app_module._ScratchFileResponse):
+        def __init__(self, *args: Any, release: Any = None, **kwargs: Any) -> None:
+            super().__init__(*args, release=release, **kwargs)
+            # the request's slot: the semaphore the release callback gives back
+            cells = [cell.cell_contents for cell in release.__closure__ or ()]
+            slots.extend(c for c in cells if isinstance(c, asyncio.Semaphore))
+
+        async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+            held_while_sending.append(slots[-1].locked())
+            await super().__call__(scope, receive, send)
+
+    monkeypatch.setattr(app_module, "_ScratchFileResponse", Watching)
+    with respx.mock(assert_all_called=False) as router, TestClient(create_app(), headers=AUTH) as c:
+        _pinned(router, GITHUB_API).respond(200, content=zip_bytes())
+        for _ in range(2):  # a second request gets the one slot: it was given back
+            r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+            assert r.status_code == 200
+    assert held_while_sending == [True, True]  # held while the answer was sent
+    assert len(slots) == 2 and not slots[-1].locked()  # and given back after it
+
+
+def test_package_fetch_keeps_the_link_out_of_a_refusal(
+    fetch_client: TestClient, monkeypatch: pytest.MonkeyPatch, scratch: Path
+) -> None:
+    import metacheck.datapackage._remote as remote
+
+    link = "https://github.com/hidden-owner-77/hidden-repo-77"
+    archive_url = "https://api.github.com/repos/hidden-owner-77/hidden-repo-77/zipball"
+
+    def refuse(found: Any, *_args: Any, **_kwargs: Any) -> Any:
+        raise PackageError(f"Nothing at {found.archive_url} (from {link})", code="not_found")
+
+    monkeypatch.setattr(remote, "fetch_archive_info", refuse)
+    r = fetch_client.post("/package/fetch", data={"link": link})
+    assert r.status_code == 400
+    body = r.json()
+    assert body["code"] == "not_found"
+    assert "hidden-owner-77" not in body["error"] and "hidden-repo-77" not in body["error"]
+    assert archive_url not in body["error"]
+    assert list(scratch.iterdir()) == []
+
+
+def test_header_values_lose_line_breaks_and_control_characters() -> None:
+    from metacheck.api.app import _header_value
+
+    assert _header_value("repo\r\nX-Injected: 1") == "repoX-Injected: 1"
+    assert _header_value("a\x00b\tc\x1b[31md\x7fe\u00e9f") == "abc[31mdef"
+
+
+def test_package_fetch_headers_carry_no_line_breaks_from_the_repository(
+    fetch_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import metacheck.datapackage._remote as remote
+    from metacheck.datapackage import RepositoryLink
+
+    def fetched(found: Any, folder: Any, **_kwargs: Any) -> Any:
+        path = Path(folder) / "repo.zip"
+        path.write_bytes(zip_bytes())
+        named = RepositoryLink(
+            "github",
+            "https://github.com/o/repo\r\nX-Injected: link",
+            "repo\r\nX-Injected: name",
+            found.archive_url,
+        )
+        return remote.FetchedArchive(
+            path=path, link=named, size=path.stat().st_size, ref="main\nX-Injected: ref"
+        )
+
+    monkeypatch.setattr(remote, "fetch_archive_info", fetched)
+    r = fetch_client.post("/package/fetch", data={"link": "https://github.com/o/repo"})
+    assert r.status_code == 200
+    assert "x-injected" not in r.headers
+    assert r.headers["x-package-name"] == "repoX-Injected: name"
+    assert r.headers["x-package-ref"] == "mainX-Injected: ref"
+    assert r.headers["x-package-canonical-link"] == "https://github.com/o/repoX-Injected: link"
