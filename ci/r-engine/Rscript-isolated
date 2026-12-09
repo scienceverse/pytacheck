@@ -11,7 +11,7 @@
 set -eu
 user="${METACHECK_R_RUN_USER:?no run user}"
 tmp="${TMPDIR:?no run folder}"
-exec env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+exec /usr/bin/env -i PATH=/usr/bin:/bin HOME=/var/lib/svr-r TMPDIR="$tmp" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
   R_LIBS="${R_LIBS:?no R library}" R_LIBS_USER=/nonexistent R_LIBS_SITE=/nonexistent \
   R_ENVIRON_USER=/dev/null R_PROFILE_USER=/dev/null R_MAX_VSIZE="${R_MAX_VSIZE:-1536M}" \
   unshare --net -- \

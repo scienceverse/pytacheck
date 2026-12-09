@@ -571,3 +571,96 @@ def test_a_stopping_server_ends_what_its_run_users_left(
             assert time.monotonic() < deadline
             time.sleep(0.05)
     assert left.wait(10) == -9
+
+
+#: a process of the run user that stops every other process of its user, over and over: also
+#: the helper that would end them all at once as the run user (kill(-1) as that user)
+STOPPER = """
+import os, signal, sys
+if sys.argv[1:] == ["detach"]:  # started by R: out of R's session, as processx children are
+    if os.fork():
+        os._exit(0)
+    os.setsid()
+while True:
+    try:
+        os.kill(-1, signal.SIGSTOP)
+    except OSError:
+        pass
+"""
+
+
+@pytest.mark.r_root
+def test_a_process_that_stops_every_other_process_of_the_run_user_is_ended(
+    isolated: rengine.Isolation,
+) -> None:
+    """The helper that signals every process of the run user at once runs as the run user, so
+    such a process stops it too: they are then stopped and killed from root, one by one."""
+    user = rengine._run_user(isolated.users[0])
+    drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+    stopper = subprocess.Popen([*drop, "python3", "-c", STOPPER], start_new_session=True)
+    try:
+        deadline = time.monotonic() + 10
+        while stopper.pid not in rengine._of_user(user.uid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+        time.sleep(0.3)
+        start = time.monotonic()
+        assert rengine._end_user(user)
+        assert time.monotonic() - start < rengine._SWEEP_SECONDS + 5
+        assert stopper.wait(10) == -signal.SIGKILL
+        assert rengine._of_user(user.uid) == []
+    finally:
+        if stopper.poll() is None:
+            stopper.kill()  # as root, by pid: the run user cannot stop this
+            stopper.wait(10)
+
+
+@pytest.mark.r_root
+def test_a_run_that_leaves_a_process_stopping_every_other_one_does_not_block_the_next(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A module starts a process that stops every process of the run user (R too, and the
+    helper that would end them): the run ends at its time limit, nothing of it is left, and the
+    next R run on the same server answers."""
+    stopper = shared / "stopper.py"
+    stopper.write_text(STOPPER, encoding="utf-8")
+    stopper.chmod(0o644)
+    hostile = module(
+        shared,
+        "hostile",
+        f'  system2("python3", c("{stopper}", "detach"), wait = FALSE)\n'
+        "  Sys.sleep(30)\n  list(summary_text = 'nothing to see')",
+    )
+    monkeypatch.setenv("METACHECK_R_TIMEOUT", "5")
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "5")
+    real_selection = api_app._r_selection
+    with TestClient(create_app()) as client:
+        monkeypatch.setattr(api_app, "_r_selection", lambda _mp: [(str(hostile), {})])
+        start = time.monotonic()
+        r = client.post("/paper/check", files=upload(), data={"engine": "r"})
+        assert r.status_code == 504, r.text
+        assert time.monotonic() - start < 60
+        assert _survivors() == []
+        monkeypatch.setattr(api_app, "_r_selection", real_selection)
+        r = client.post("/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"})
+        assert r.status_code == 200, r.text
+    assert _survivors() == []
+
+
+@pytest.mark.r_root
+def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """R started by a wrapper that stays root (here Rscript itself) refuses to run before it
+    reads the paper: the run fails, and the API says R is unavailable."""
+    probe = module(shared, "probe", f'  writeLines("ran", "{shared}/ran.txt")\n  list()')
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", "/usr/bin/Rscript")
+    monkeypatch.setattr(rengine, "_INFO", {})
+    with pytest.raises(rengine.REngineError, match="the Rscript wrapper must drop to it"):
+        rengine.run(pc.demofile("json"), [str(probe)], chain=False, timeout=120)
+    assert not (shared / "ran.txt").exists()
+    with TestClient(create_app()) as client:
+        r = client.post("/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"})
+    assert r.status_code == 503 and r.json()["code"] == "engine_unavailable", r.text
+    assert "must drop to it" in r.json()["error"]
+    assert _survivors() == []
