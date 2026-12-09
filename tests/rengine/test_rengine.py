@@ -11,9 +11,11 @@ import json
 import math
 import os
 import re
+import stat
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
@@ -36,6 +38,8 @@ def _no_run_users_held(monkeypatch: pytest.MonkeyPatch) -> None:
     """No run user's lock is held by this process when a test starts, nor by a server of it."""
     monkeypatch.setattr(rengine, "_CLAIMED", {})
     monkeypatch.setattr(rengine, "_SERVERS", [])
+    monkeypatch.setattr(rengine, "_TRIED", {})
+    monkeypatch.setattr(rengine, "_FRESH", set())
 
 
 def chr_(*v: object) -> dict:
@@ -736,14 +740,16 @@ def test_a_helper_that_never_starts_its_command_is_not_waited_for(
     assert time.monotonic() - start < 5
 
 
-def _fake_processes(monkeypatch: pytest.MonkeyPatch) -> tuple[dict[int, str], list[str]]:
-    """A process table of one run user: pid -> state, and the signals sent, as ``"STOP 11"``;
-    a SIGKILL sent while another process of the user was not stopped is noted as
-    ``"KILL 11 while 12 ran"``. Process 11 starts process 12 as it is stopped (a fork that was
-    under way)."""
+def _fake_processes(
+    monkeypatch: pytest.MonkeyPatch,
+    table: dict[int, str],
+    after: Callable[[int, int], None] = lambda pid, sig: None,
+) -> list[str]:
+    """*table*, pid -> state, as the processes of one run user; the signals sent to them, as
+    ``"STOP 11"``. SIGSTOP stops a process, SIGKILL ends it, and then *after(pid, signal)*
+    lets the processes of the user answer (start one, resume one)."""
     import signal
 
-    table = {11: "R", 13: "S"}
     sent: list[str] = []
 
     def of_user(uid: int) -> list[int]:
@@ -754,39 +760,224 @@ def _fake_processes(monkeypatch: pytest.MonkeyPatch) -> tuple[dict[int, str], li
 
     def kill(pid: int, sig: int) -> None:
         sent.append(f"{signal.Signals(sig).name[3:]} {pid}")
-        if sig == signal.SIGSTOP:
-            if pid == 11 and 12 not in table and "KILL 12" not in sent:
-                table[12] = "R"
+        if sig == signal.SIGSTOP and pid in table:
             table[pid] = "T"
         elif sig == signal.SIGKILL:
-            running = [other for other, state in table.items() if other != pid and state != "T"]
-            if running:
-                sent[-1] += f" while {running[0]} ran"
             table.pop(pid, None)
+        after(pid, sig)
 
     monkeypatch.setattr(rengine, "_of_user", of_user)
     monkeypatch.setattr(rengine, "_stat_fields", stat_fields)
     monkeypatch.setattr(os, "kill", kill)
     monkeypatch.setattr(rengine, "_may_end", lambda user: True)
-    return table, sent
+    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    return sent
+
+
+def _stopped_before_killed(sent: list[str]) -> None:
+    for line in sent:
+        if line.startswith("KILL"):
+            pid = line.split()[1]
+            assert f"STOP {pid}" in sent[: sent.index(line)], sent
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
 def test_a_stopped_helper_hands_over_to_stopping_and_killing_from_here(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    table, sent = _fake_processes(monkeypatch)
+    """Process 11 starts process 12 as it is stopped (a fork that was under way): 12 is found,
+    stopped and killed too, and each process is stopped before it is killed."""
+    import signal
+
+    table = {11: "R", 13: "S"}
+
+    def fork_under_way(pid: int, sig: int) -> None:
+        if pid == 11 and sig == signal.SIGSTOP and 12 not in table and "KILL 12" not in sent:
+            table[12] = "R"
+
+    sent = _fake_processes(monkeypatch, table, fork_under_way)
     monkeypatch.setattr(rengine, "_kill_all_of", lambda user, timeout=0: False)
-    monkeypatch.setattr(time, "sleep", lambda _s: None)
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5)
     assert table == {}
-    killed = [s for s in sent if s.startswith("KILL")]
-    # no process was killed while another one still ran (12, which 11 started as it was
-    # stopped, ran until it was stopped too) ...
-    assert sorted(killed) == ["KILL 11", "KILL 12", "KILL 13"], sent
-    # ... and each one killed had been stopped first
-    for pid in (11, 12, 13):
-        assert sent.index(f"STOP {pid}") < sent.index(f"KILL {pid}"), sent
+    assert sorted(s for s in sent if s.startswith("KILL")) == ["KILL 11", "KILL 12", "KILL 13"]
+    _stopped_before_killed(sent)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+def test_processes_that_resume_each_other_are_ended_from_here(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Processes of the run user that resume each other by pid (SIGCONT), while one of them
+    keeps the helper stopped: they are stopped one at a time, so a look never finds them all
+    stopped; each pass kills every one it stopped, and a killed process cannot be resumed."""
+    table = {21: "R", 22: "R", 23: "R"}
+
+    def resume_each_other(_pid: int, _sig: int) -> None:
+        if any(state == "R" for state in table.values()):
+            for other, state in table.items():
+                if state == "T":
+                    table[other] = "R"
+
+    sent = _fake_processes(monkeypatch, table, resume_each_other)
+    monkeypatch.setattr(rengine, "_kill_all_of", lambda user, timeout=0: False)
+    start = time.monotonic()
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=3)
+    assert table == {} and time.monotonic() - start < 2
+    assert sorted(s for s in sent if s.startswith("KILL")) == ["KILL 21", "KILL 22", "KILL 23"]
+    _stopped_before_killed(sent)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+def test_the_helper_is_tried_again_after_stopping_and_killing_from_here(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A process that keeps changing its pid (each one killed has started the next) outruns
+    stopping and killing one pid at a time: the helper, which signals every process of the
+    user at once, is tried again after a moment, and ends it."""
+    import signal
+
+    table = {31: "R"}
+
+    def next_pid(pid: int, sig: int) -> None:
+        if sig == signal.SIGKILL and not table:
+            table[pid + 1] = "R"
+
+    sent = _fake_processes(monkeypatch, table, next_pid)
+    tries: list[float] = []
+
+    def helper(user: rengine._RunUser, timeout: float = 0) -> bool:
+        tries.append(timeout)
+        if len(tries) == 1:
+            return False  # stopped by a process of the user
+        table.clear()
+        return True
+
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.05)
+    start = time.monotonic()
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=8)
+    assert time.monotonic() - start < 4
+    assert tries == [rengine._HELPER_SECONDS, rengine._HELPER_RETRY_SECONDS]
+    assert any(s.startswith("KILL") for s in sent)  # the fallback ran in between
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+def test_stopping_and_killing_from_here_signals_only_a_process_whose_start_it_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A process listed as the run user's that is gone when its start is read may have left its
+    pid to a newer process, of anyone: it gets no signal."""
+    looks: list[int] = []
+    sent: list[str] = []
+
+    def of_user(uid: int) -> list[int]:
+        looks.append(uid)
+        return [41] if len(looks) == 1 else []  # it ended between two reads of /proc
+
+    monkeypatch.setattr(rengine, "_of_user", of_user)
+    monkeypatch.setattr(rengine, "_stat_fields", lambda pid: None)
+    monkeypatch.setattr(os, "kill", lambda pid, sig: sent.append(f"{sig} {pid}"))
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    assert rengine._stop_then_kill(rengine._RunUser("svr", 4242, 4242), time.monotonic() + 1)
+    assert sent == []
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+@pytest.mark.parametrize("setpriv", ["/usr/bin/setpriv", None])
+def test_the_helper_drops_to_the_run_user_only_once_it_runs(
+    monkeypatch: pytest.MonkeyPatch, setpriv: str | None
+) -> None:
+    """With setpriv the helper starts as root and drops to the run user only once it runs, so
+    it never holds this process's descriptors (a run user's lock) as a process the run user
+    could stop; without it, Python drops to the user in the child."""
+    import shutil
+    import subprocess
+
+    ran: list[tuple[list[str], dict]] = []
+
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        ran.append((command, kwargs))
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    monkeypatch.setattr(shutil, "which", lambda name, path=None: setpriv)
+    monkeypatch.setattr(subprocess, "run", run)
+    assert rengine._kill_all_of(rengine._RunUser("svr", 4242, 4243), timeout=1) is True
+    [(command, kwargs)] = ran
+    if setpriv:
+        assert command == [
+            "/usr/bin/setpriv",
+            "--reuid=4242",
+            "--regid=4243",
+            "--clear-groups",
+            "--",
+            "/bin/sh",
+            "-c",
+            "kill -s KILL -- -1",
+        ]
+        assert not {"user", "group", "extra_groups"} & set(kwargs)
+    else:
+        assert command == ["/bin/sh", "-c", "kill -s KILL -- -1"]
+        assert (kwargs["user"], kwargs["group"], kwargs["extra_groups"]) == (4242, 4243, [])
+
+
+def test_a_helper_that_cannot_be_started_hands_over_to_stopping_and_killing_from_here(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    import subprocess
+
+    def cannot(*_args: object, **_kwargs: object) -> None:
+        raise OSError("no /bin/sh")
+
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    monkeypatch.setattr(subprocess, "run", cannot)
+    with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+        assert rengine._kill_all_of(rengine._RunUser("svr", 4242, 4242), timeout=1) is False
+    assert "Cannot signal the processes of the run user svr at once: no /bin/sh" in caplog.text
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_result_that_names_another_user_than_the_run_user_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """R's result names the user R ran as, which run.R checks first: one that names another
+    user (a wrapper that did not drop, and an R that did not check) is not R's run."""
+    as_root_with(monkeypatch, tmp_path, "svr")
+    monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: True)
+    intruder = _AS_SVR.replace(b'"svr"', b'"root"')
+    monkeypatch.setattr(rengine, "_run_in", lambda folder, request, **kw: intruder)
+    with pytest.raises(rengine.REngineUnavailable, match="R did not run as the run user 'svr'"):
+        rengine._call({"info": True}, exe="/usr/bin/Rscript-of-the-test")
+    monkeypatch.setattr(rengine, "_run_in", lambda folder, request, **kw: _AS_SVR)
+    assert rengine._call({"info": True}, exe="/usr/bin/Rscript-of-the-test") == {
+        "effective_user": "svr"
+    }
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_r_is_told_the_run_users_uid_and_gid(
+    fake_r: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """run.R refuses to run unless its user and group ids are the run user's (and none of its
+    groups is root's): the request names them."""
+    monkeypatch.setattr(rengine._Folder, "hand_over", lambda self, user: None)
+    monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: True)
+    folder = rengine._Folder(tmp_path, rengine._RunUser("svr", 4242, 4243))
+    try:
+        with pytest.raises(rengine.REngineError):  # the stand-in is not the run user
+            rengine._run_in(
+                folder,
+                {"info": True},
+                exe=str(fake_r),
+                timeout=30,
+                stop=None,
+                paper=None,
+                user=rengine._RunUser("svr", 4242, 4243),
+            )
+        request = json.loads((folder.path / "request.json").read_text())
+    finally:
+        folder.remove()
+    assert request == {"info": True, "run_user": "svr", "run_uid": 4242, "run_gid": 4243}
 
 
 def test_the_sweep_counts_the_processes_it_ended(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -812,26 +1003,54 @@ def test_the_sweep_counts_the_processes_it_ended(monkeypatch: pytest.MonkeyPatch
 
 
 @pytest.mark.parametrize(
-    "failure",
+    ("failure", "said"),
     [
-        rengine.REngineTimeout("The R run took longer than 60 seconds"),
-        rengine._NotEnded("A process the R run started could not be ended"),
+        (
+            rengine.REngineTimeout("The R run took longer than 60 seconds"),
+            "R did not answer its version check within 60 seconds",
+        ),
+        (
+            rengine._NotEnded("A process the R run started could not be ended"),
+            "R left a process that could not be ended when its version was checked",
+        ),
     ],
 )
-def test_a_passing_failure_is_not_kept_as_r_unavailable(
-    monkeypatch: pytest.MonkeyPatch, failure: rengine.REngineError
+def test_a_version_check_r_did_not_answer_is_kept_only_for_a_moment(
+    monkeypatch: pytest.MonkeyPatch, failure: rengine.REngineError, said: str
 ) -> None:
-    monkeypatch.setattr(rengine, "rscript", lambda: "/usr/bin/Rscript-of-the-test")
+    """R unavailable, as a failure of R is, but kept only for a moment (R may only have been
+    slow), so that an R that hangs is not started again by every caller meanwhile."""
+    exe = "/usr/bin/Rscript-of-the-test"
+    monkeypatch.setattr(rengine, "rscript", lambda: exe)
     monkeypatch.setattr(rengine, "check_isolation", lambda iso=None: rengine.Isolation((), None))
     monkeypatch.setattr(rengine, "_INFO", {})
+    monkeypatch.setattr(rengine, "INFO_TIMEOUT", 60.0)
+    asked: list[dict] = []
 
-    def fail(*_args: object, **_kwargs: object) -> dict:
+    def fail(request: dict, **_kwargs: object) -> dict:
+        asked.append(request)
         raise failure
 
     monkeypatch.setattr(rengine, "_call", fail)
-    with pytest.raises(type(failure)):
+    for _ in range(2):  # the second is the kept answer: R is not started again
+        with pytest.raises(rengine.REngineUnavailable, match=said) as caught:
+            rengine.info()
+        assert "asked again after 60 seconds" in str(caught.value)
+        with pytest.raises(rengine.REngineUnavailable, match=said):
+            rengine.known_info()
+    assert len(asked) == 1
+    with pytest.raises(rengine.REngineUnavailable, match=said):
+        rengine.info(refresh=True)  # asks again at once
+    assert len(asked) == 2
+    rengine._INFO[exe].until = time.monotonic() - 1  # type: ignore[union-attr]  # a minute later
+    assert rengine.known_info() is None  # R has to be asked again
+    with pytest.raises(rengine.REngineUnavailable, match=said):
         rengine.info()
-    assert rengine._INFO == {}  # asked again next time
+    assert len(asked) == 3
+    # a good answer replaces it
+    monkeypatch.setattr(rengine, "_call", lambda request, **kw: {"r_version": "4.5.3"})
+    assert rengine.info(refresh=True).r_version == "4.5.3"
+    assert rengine.known_info() is not None
 
 
 def test_the_result_r_writes_is_read_up_to_16_mib() -> None:
@@ -910,7 +1129,7 @@ def test_a_second_server_neither_sweeps_nor_runs_as_the_first_servers_run_users(
         with caplog.at_level("ERROR", logger="pytacheck.rengine"):
             assert rengine.claim_run_users() == ("svr2",)
         assert (
-            f"The run user svr (METACHECK_R_RUN_USER) is held by another process (pid "
+            f"The run user svr (METACHECK_R_RUN_USER) is held by another process (taken by pid "
             f"{first.proc.pid}): this server does not run R as it, nor end its processes"
         ) in caplog.text
         rengine.sweep_run_users()
@@ -964,38 +1183,108 @@ def test_a_server_that_holds_no_run_user_cannot_run_r(
         first.end()
 
 
+#: R's result for a run as svr that names its user (as run.R writes it)
+_AS_SVR = b'{"t": "list", "names": ["effective_user"], "v": [{"t": "chr", "v": ["svr"]}]}'
+
+
+def _lock_taken(runs: Path, uid: int = 4242) -> bool:
+    """Whether another holder of the run user's lock (another open file, as another process
+    would have) is refused."""
+    import fcntl
+
+    fd = os.open(runs / f"run-user-{uid}.lock", os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
+    return False
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_takes_a_run_user_once_the_process_that_held_it_has_let_go(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A run user another process held when the server started (a server still stopping, a
+    run outside a server) is taken once that process has let go of it, at most every few
+    seconds: the server then runs R as it, removes the run folders the other process left of
+    it (only those) before its first run, and keeps it until it stops."""
+    first = Holder(tmp_path, "svr")
+    as_root_with(monkeypatch, tmp_path, "svr")
+    try:
+        assert rengine.claim_run_users() == ()
+        with pytest.raises(rengine.REngineUnavailable, match="holds none of its run users"):
+            rengine.check_isolation()
+    finally:
+        first.end()
+    # tried a moment ago: not again yet
+    with pytest.raises(rengine.REngineUnavailable, match="holds none of its run users"):
+        rengine.check_isolation()
+    left = tmp_path / "metacheck-r-4242-left"
+    left.mkdir()
+    other = tmp_path / "metacheck-r-4243-a-run-under-way"
+    other.mkdir()
+    monkeypatch.setattr(rengine, "_RECLAIM_SECONDS", 0.0)
+    with caplog.at_level("WARNING", logger="pytacheck.rengine"):
+        rengine.check_isolation()
+    assert "The run user svr (METACHECK_R_RUN_USER) is free now" in caplog.text
+    assert _lock_taken(tmp_path) and left.exists()
+    monkeypatch.setattr(rengine, "_end_user", lambda user, within=0: True)
+    seen: list[list[str]] = []
+
+    def run_in(folder: rengine._Folder, request: dict, **kw: object) -> bytes:
+        seen.append(sorted(p.name for p in tmp_path.iterdir() if p != folder.path))
+        return _AS_SVR
+
+    monkeypatch.setattr(rengine, "_run_in", run_in)
+    rengine._call({"info": True}, exe="/usr/bin/Rscript-of-the-test")
+    rengine._call({"info": True}, exe="/usr/bin/Rscript-of-the-test")
+    # what the other process left of svr went before the first run; another user's run stays
+    assert seen == [["metacheck-r-4243-a-run-under-way", "run-user-4242.lock"]] * 2
+    assert _lock_taken(tmp_path)  # the server's until it stops
+    rengine.release_run_users()
+    assert not _lock_taken(tmp_path) and rengine._CLAIMED == {} and rengine._SERVERS == []
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_runs_more_runs_at_a_time_once_a_run_user_is_free(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Two run users, one held by another process when the server started: once that process
+    has let go of it, a second run at a time takes it instead of waiting."""
+    first = Holder(tmp_path, "svr")
+    as_root_with(monkeypatch, tmp_path, "svr,svr2")
+    try:
+        assert rengine.claim_run_users() == ("svr2",)
+    finally:
+        first.end()
+    monkeypatch.setattr(rengine, "_RECLAIM_SECONDS", 0.0)
+    iso = rengine.check_isolation()
+    with rengine._run_user_slot(iso, None, None) as a, rengine._run_user_slot(iso, 0.3, None) as b:
+        assert {a.name, b.name} == {"svr", "svr2"}  # type: ignore[union-attr]
+    rengine.release_run_users()
+    assert rengine._CLAIMED == {}
+
+
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
 def test_a_run_outside_a_server_holds_its_run_user_while_it_runs(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    import fcntl
-
     as_root_with(monkeypatch, tmp_path, "svr")
     iso = rengine.check_isolation()
-
-    def taken() -> bool:
-        """Whether another holder (another open file, as another process) is refused."""
-        fd = os.open(tmp_path / "run-user-4242.lock", os.O_RDWR)
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-        finally:
-            os.close(fd)
-        return False
-
     with rengine._run_user_slot(iso, None, None) as user:
         assert user is not None and user.name == "svr"
-        assert taken()
+        assert _lock_taken(tmp_path)
         assert (tmp_path / "run-user-4242.lock").read_text() == f"{os.getpid()}\n"
-    assert not taken() and rengine._CLAIMED == {}
+    assert not _lock_taken(tmp_path) and rengine._CLAIMED == {}
     # a server's run users stay held after its runs, until it stops
     assert rengine.claim_run_users() == ("svr",)
     with rengine._run_user_slot(iso, None, None):
         pass
-    assert taken()
+    assert _lock_taken(tmp_path)
     rengine.release_run_users()
-    assert not taken() and rengine._CLAIMED == {}
+    assert not _lock_taken(tmp_path) and rengine._CLAIMED == {}
 
 
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
@@ -1015,6 +1304,45 @@ def test_a_child_forked_by_a_server_does_not_keep_its_run_users(
     finally:
         with contextlib.suppress(ProcessLookupError):
             os.kill(first.child, 9)
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_lock_others_could_open_is_made_private_and_taken_only_later(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A lock file others may read (made by hand, say): a process of the run user could have
+    opened it and hold the lock through it, so it is made private, and taken at a later try."""
+    as_root_with(monkeypatch, tmp_path, "svr")
+    lock = tmp_path / "run-user-4242.lock"
+    lock.write_text("")
+    lock.chmod(0o644)
+    with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+        assert rengine.claim_run_users() == ()
+    assert "could be opened by other users (mode 0644)" in caplog.text
+    assert stat.S_IMODE(lock.stat().st_mode) == 0o600
+    rengine.release_run_users()
+    assert rengine.claim_run_users() == ("svr",)
+    rengine.release_run_users()
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+@pytest.mark.parametrize("lock", ["another user's", "a pipe"])
+def test_a_lock_that_is_not_a_plain_file_of_this_servers_user_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture, lock: str
+) -> None:
+    as_root_with(monkeypatch, tmp_path, "svr")
+    path = tmp_path / "run-user-4242.lock"
+    if lock == "a pipe":
+        os.mkfifo(path, 0o600)
+    else:
+        path.write_text("")
+        path.chmod(0o600)
+        me = os.geteuid()
+        monkeypatch.setattr(os, "geteuid", lambda: me + 1)  # the file is not this user's
+    with caplog.at_level("ERROR", logger="pytacheck.rengine"):
+        assert rengine.claim_run_users() == ()
+    assert "is not a plain file of this server's user" in caplog.text
+    rengine.release_run_users()
 
 
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")

@@ -108,7 +108,7 @@ import weakref
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping
 from pathlib import Path
 from types import FrameType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import orjson
 from fastapi import FastAPI, Request
@@ -505,6 +505,14 @@ def _r_failure(exc: Exception, timeout: float) -> ApiError:
     return ApiError(500, f"The R engine failed: {exc}", "engine_failed")
 
 
+def _r_info_failure(exc: Exception) -> ApiError:
+    """The answer for an error of R's version check (:func:`metacheck.rengine.info`), whose
+    time limit is its own, not an R run's."""
+    from metacheck import rengine
+
+    return _r_failure(exc, rengine.INFO_TIMEOUT)
+
+
 def _bridge_build() -> dict[str, Any]:
     from metacheck._version import __version__
 
@@ -610,7 +618,7 @@ def _checked_build(r_run: RRun) -> REngineInfo:
         if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
             known = rengine.info(refresh=True)
     except rengine.REngineError as exc:
-        raise _r_failure(exc, 0) from exc
+        raise _r_info_failure(exc) from exc
     if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
         raise ApiError(
             500,
@@ -619,6 +627,27 @@ def _checked_build(r_run: RRun) -> REngineInfo:
             "engine_failed",
         )
     return known
+
+
+_T = TypeVar("_T")
+
+
+async def _until_ended(running: asyncio.Future[_T], stop: threading.Event | None = None) -> _T:
+    """What *running* (work in a worker thread, which cannot be cancelled) returns. When this
+    request is cancelled meanwhile, *stop* is set (an R run then stops) and the thread is waited
+    for before the cancellation goes on: what holds an R slot gives it back only once R has
+    ended, so that no other R run starts beside it."""
+    try:
+        return await asyncio.shield(running)
+    except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
+        while not running.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({running})
+        if not running.cancelled():
+            running.exception()  # seen: the request is gone, nothing answers it
+        raise
 
 
 async def _acquire(sem: asyncio.Semaphore, wait: float, gone: asyncio.Event) -> bool:
@@ -665,7 +694,7 @@ def _r_modules() -> list[str]:
     try:
         return list(info().modules)
     except REngineError as exc:
-        raise _r_failure(exc, 0) from exc
+        raise _r_info_failure(exc) from exc
 
 
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -1028,20 +1057,11 @@ def create_app() -> FastAPI:
                     f"The R engine is busy: no R run could start within {r_wait:g} seconds.",
                     "engine_busy",
                 )
-            running = asyncio.ensure_future(run_in_threadpool(context.run, work))
             try:
-                return await asyncio.shield(running)
-            except asyncio.CancelledError:
-                # this request was cancelled while R runs in a worker thread, which cannot be:
-                # stop R, and keep the R slot until the thread has ended, so that no other R
-                # run starts beside it
-                stop.set()
-                while not running.done():
-                    with contextlib.suppress(asyncio.CancelledError):
-                        await asyncio.wait({running})
-                if not running.cancelled():
-                    running.exception()  # seen: the request is gone, nothing answers it
-                raise
+                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                return await _until_ended(
+                    asyncio.ensure_future(run_in_threadpool(context.run, work)), stop
+                )
             finally:
                 r_slot.release()
         finally:
@@ -1063,7 +1083,10 @@ def create_app() -> FastAPI:
         if not await _acquire(slot, wait, asyncio.Event()):
             raise rengine.REngineBusy(f"no R slot came free within {wait:g} seconds")
         try:
-            return await run_in_threadpool(rengine.info, None, refresh=refresh)
+            # cancelled while R answers: the R slot is kept until it has answered
+            return await _until_ended(
+                asyncio.ensure_future(run_in_threadpool(rengine.info, None, refresh=refresh))
+            )
         finally:
             slot.release()
 
@@ -1074,7 +1097,7 @@ def create_app() -> FastAPI:
         try:
             found = await r_info(parse_bool(refresh, default=False))
         except rengine.REngineError as exc:
-            failure = _r_failure(exc, r_timeout)
+            failure = _r_info_failure(exc)
             r.update(error=failure.message, code=failure.code)
         else:
             r.update(available=True, modules=list(found.modules))
@@ -1099,7 +1122,7 @@ def create_app() -> FastAPI:
                 try:
                     mods = list((await r_info()).modules)
                 except rengine.REngineError as exc:
-                    raise _r_failure(exc, 0) from exc
+                    raise _r_info_failure(exc) from exc
                 return _json({"modules": mods, "count": len(mods)})
         except ApiError as exc:
             return _error(exc.status, exc.message, exc.code)

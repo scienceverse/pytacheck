@@ -78,15 +78,19 @@ Behind the REST API an R run has a time limit (`METACHECK_R_TIMEOUT`, 240 second
 its run. `GET /engines` reports the limits; the error codes are in
 [API.md](API.md#the-r-engine).
 
-`METACHECK_R_TIMEOUT` bounds R alone. Ending the run's processes before and after it (up to
-10 seconds each, and 10 more for what R started) and, when a run names another build of R
-metacheck than the server knows, asking R again (up to 60 seconds) come on top: a request can
-take up to about 90 seconds longer than the time limit. A client's own time limit should leave
-room for that.
+`METACHECK_R_TIMEOUT` bounds R alone. On top of it come: ending the run's processes before and
+after it (up to 10 seconds each, and 10 more for what R started); a first look at R, when the
+server does not know R's version yet (R's version check: up to 60 seconds, and up to 30 more to
+end its processes); and, when a run names another build of R metacheck than the server knows,
+asking R again (as long again). A request can so take up to about 210 seconds longer than the
+time limit. A client's own time limit should leave room for that.
 
 `GET /engines?refresh=1`, and the first look at R of a server whose default engine is Python,
 start R too: they do it in an R slot, which they wait for at most 10 seconds (then
-`engine_busy`), so R never runs beside more R runs than the limit.
+`engine_busy`) and keep until R has answered (also when the request is cancelled meanwhile),
+so R never runs beside more R runs than the limit. When R does not answer its version check
+within 60 seconds, R is unavailable (503 `engine_unavailable`) for 60 seconds, then asked
+again (`GET /engines?refresh=1` asks at once): an R that hangs is not started by every request.
 
 A server that is told to stop (SIGTERM or SIGINT, under `pytacheck serve` or uvicorn) stops
 its R runs at once: R and everything it started are ended within a second or so, the request
@@ -132,23 +136,32 @@ own user and `nobody`, but it cannot tell whether something else runs as a run u
 ends every process of the run user, whatever started it.
 
 The run user is enforced as well as asked for: R refuses to run unless it runs as the run user
-named in its request (`run.R` checks R's effective user before it reads the paper, and its
-result names that user, which must be the run user), and R's result must be a plain file of the
-run user's (one link, not a symbolic link, not a pipe) of at most 16 MiB (a paper's result is a
-few hundred kB, and pytacheck parses it as root), so a wrapper that did not drop to the run user
-fails every run. R's error output is never read from the run's folder: it is read from a pipe,
+named in its request, with that user's group and no group of root's (`run.R` checks R's user
+and group ids in `/proc/self/status` before it reads the paper: each user id must be the run
+user's, each group id its primary group's, and no other group root's; its result names the user
+R ran as, which must be the run user), and R's result must be a plain file of the run user's
+(one link, not a symbolic link, not a pipe) of at most 16 MiB (a paper's result is a few
+hundred kB, and pytacheck parses it as root), so a wrapper that did not drop to the run user and
+its group fails every run. R's error output is never read from the run's folder: it is read from a pipe,
 of which only the last 64 KiB are kept. `engine_build.isolated` is `true` for a server with run
 users.
 
 A run user's processes are ended all at once: pytacheck sends SIGKILL with `kill(-1)` as the
-run user (`/bin/sh -c 'kill -s KILL -- -1'`), which reaches every process of that user in one
-step, so a process that forks and exits in a loop cannot slip between a look at `/proc` and a
-kill. Only then does `/proc` show whether they have ended. That helper runs as the run user,
+run user (`/bin/sh -c 'kill -s KILL -- -1'`, started through `setpriv` as root, so that it
+holds none of the server's open files once it is the run user; without `setpriv`, Python
+drops to the run user in the child), which reaches every process of that user in one step, so
+a process that forks and exits in a loop cannot slip between a look at `/proc` and a kill. Only then does `/proc` show whether they have ended. That helper runs as the run user,
 so a process of the run user can stop it (one that stops every process of its user in a loop):
-when the helper has not ended within 5 seconds, pytacheck stops every process of the run user
-from root, looks again until none of them is still running (a stopped process cannot start,
-stop or resume another), then kills them all. A run starts only once its run user has no
-process left; a run user a process of which could not be ended (one stuck in the kernel) is
+when the helper has not ended within 5 seconds, pytacheck ends the run user's processes from
+root, pass after pass: each pass stops every process of the run user it finds (and those a
+second look finds, started meanwhile), then kills each of them. A stopped process cannot start
+another one until it is resumed, and a killed one cannot be resumed, so processes that resume
+each other are gone after one pass; one started meanwhile is found by the next pass. After a
+second of this the helper is tried again, as a process that keeps changing its pid is ended
+only by the helper. Ending a user's processes one pid at a time remains a race that the run
+user's own processes take part in; a cgroup or a PID namespace per run, which ends all of its
+processes at once, is the stronger bound, and a wrapper can add one. A run starts only once its
+run user has no process left; a run user a process of which could not be ended (one stuck in the kernel) is
 taken last, and a run on it is answered 503 `engine_busy` until it has none.
 
 A run user belongs to one process at a time, by its lock: an `flock` on
@@ -156,15 +169,19 @@ A run user belongs to one process at a time, by its lock: an `flock` on
 when it starts and keeps it until it stops (the kernel lets go of it when the server ends,
 however it ends, so the next server can take it), and it runs R as, ends the processes of and
 removes the run folders of only the run users it holds. A run user another process holds is
-skipped, with an error in the log that names that process; a server that holds none of its run
-users answers `engine=r` with 503 `engine_unavailable` (`GET /engines` says why) and runs
-Python's checks as before (a server started with `--engine r` does not start then, as when R
-is missing). Outside a server (`pytacheck r-engine`, the app, `metacheck.rengine.run()`), each
+skipped, with an error in the log that names that process, and taken once that process has let
+go of it: the server tries again when a run needs a run user and on `GET /engines`, at most
+every 5 seconds, and removes the run folders the other process left of it before its first run
+as it. Meanwhile a server that holds none of its run users answers `engine=r` with 503
+`engine_unavailable` (`GET /engines` says why) and runs Python's checks as before (a server
+started with `--engine r` does not start then, as when R is missing). Outside a server (`pytacheck r-engine`, the app, `metacheck.rengine.run()`), each
 run takes the lock of a free run user for its own length. So two servers, or a test run beside
 a server, no longer end each other's runs: the later one does without the run users the earlier
-one holds. A server takes every free run user it is given, so under uvicorn's `--workers` the
-first worker to start holds them all and the others answer `engine=r` with 503: run R in a
-server of one worker (as `pytacheck serve` starts). The lock is in the run folder, so it is seen
+one holds. Each lock file is root's and private (mode 0600): one that others could open (made by
+hand, say) could be held through it by a process of the run user, so it is made private and
+taken only at a later try. A server takes every free run user it is given, so under uvicorn's
+`--workers` the first worker to start holds them all and the others answer `engine=r` with
+503: run R in a server of one worker (as `pytacheck serve` starts). The lock is in the run folder, so it is seen
 only by servers that use the same `METACHECK_R_RUN_DIR`: servers that name the same run user
 must name the same run folder.
 
@@ -185,8 +202,9 @@ user: the bound on R when the server was killed and could not end it; above
 `METACHECK_R_TIMEOUT` and the version check's 60 seconds), a memory limit, at most 256
 processes and threads of the run user (`--nproc`), and makes R the first process the kernel
 ends when memory runs out. A deployment that needs online modules or other limits writes its
-own; the contract is: run `Rscript` with the arguments given, as `METACHECK_R_RUN_USER`, and
-end it by itself some time after `METACHECK_R_TIMEOUT` (and the extra time under Limits).
+own; the contract is: run `Rscript` with the arguments given, as `METACHECK_R_RUN_USER` with its
+primary group and no group of root's, and end it by itself some time after
+`METACHECK_R_TIMEOUT` (and the extra time under Limits).
 
 Points for whoever writes one:
 
@@ -224,10 +242,12 @@ marked `r_root` check the isolation as root, with a run user and a wrapper: R ca
 root's files, has no network and no server key, a link left in place of the result is
 refused, a process of the run user that changes its pid in a loop is ended with the run and
 never sees the next one, one that stops every process of its user (the helper too) is ended
-and does not keep the next run from starting, a wrapper that does not drop to the run user
-fails closed, a run does not start while its run user has a process, and a second server leaves
-the run user the first one holds alone (its processes and run folders) and answers `engine=r`
-with 503 `engine_unavailable`. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
+and does not keep the next run from starting, nor do processes that resume each other while one
+of them stops the helper, a wrapper that does not drop to the run user (or keeps root's group)
+fails closed, a run does not start while its run user has a process, a server ends what its run
+users left before it serves, and a second server leaves the run user the first one holds alone
+(its processes and run folders) and answers `engine=r` with 503 `engine_unavailable` until the
+first has stopped, then takes the run user and runs R. Both skip where they cannot run; with `METACHECK_REQUIRE_R=1` a skip fails (and
 `ci/r-engine/in-container.sh` fails on any skip pytest reports, also a whole file's).
 
 `ci/r-engine/` runs them in Docker, as the r-engine CI job does:

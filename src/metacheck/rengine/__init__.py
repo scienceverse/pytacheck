@@ -112,6 +112,11 @@ _SERVER_ONLY = ("API_KEY", "APP_TOKENS")
 _SWEEP_SECONDS = 10.0
 #: seconds the helper that signals every process of a run user (as that user) may take
 _HELPER_SECONDS = 5.0
+#: seconds it may take when it is tried again, once a process of the user has stopped it
+_HELPER_RETRY_SECONDS = 1.0
+#: seconds the processes of a run user are stopped and killed from here (:func:`_stop_then_kill`)
+#: before the helper is tried again
+_FALLBACK_SECONDS = 1.0
 #: the variables an isolated run's Rscript (a wrapper that clears them again) is given
 _PASSED = re.compile(r"(?:PATH|LANG|LANGUAGE|LC_[A-Z]+|TZ|R_[A-Za-z0-9_]+)\Z")
 _LINUX = sys.platform.startswith("linux")
@@ -147,7 +152,19 @@ class _NotEnded(REngineError):
 
 
 class _NotHeld(REngineUnavailable):
-    """Another process holds every run user this one could run R as (never kept: it may end)."""
+    """Another process holds every run user this one could run R as (never kept: it may end,
+    and a server takes a run user once it is free: :func:`_reclaim`)."""
+
+
+class _Unanswered(REngineUnavailable):
+    """R did not answer its version check: it took longer than :data:`INFO_TIMEOUT`, or left a
+    process that could not be ended. Kept until *until* (:func:`time.monotonic`), so that an R
+    that hangs is not started again by every request, and then asked again (it may only have
+    been slow)."""
+
+    def __init__(self, message: str, until: float) -> None:
+        super().__init__(message)
+        self.until = until
 
 
 @dataclass(frozen=True)
@@ -231,13 +248,16 @@ def check_isolation(iso: Isolation | None = None) -> Isolation:
     """
     iso = _check_settings(isolation() if iso is None else iso)
     if iso.on:
+        users = [_run_user(name) for name in iso.users]
         with _SLOTS:
-            serving, held = bool(_SERVERS), set(_CLAIMED)
-        if serving and not any(_run_user(name).uid in held for name in iso.users):
-            raise _NotHeld(
-                f"This server holds none of its run users ({env_name('R_RUN_USER')}): another "
-                "process holds each of them (docs/R_ENGINE.md, Isolation)"
-            )
+            if _SERVERS and not any(user.uid in _CLAIMED for user in users):
+                _reclaim(users, iso.run_dir)
+                if not any(user.uid in _CLAIMED for user in users):
+                    raise _NotHeld(
+                        f"This server holds none of its run users ({env_name('R_RUN_USER')}): "
+                        "another process holds each of them; it takes one once that process has "
+                        "let go of it (docs/R_ENGINE.md, Isolation)"
+                    )
     return iso
 
 
@@ -365,6 +385,13 @@ _CLAIMED: dict[int, list[int]] = {}
 _SERVERS: list[tuple[int, ...]] = []
 #: the name of a run user's lock file in the run folder (by uid: a run user is its uid)
 _LOCK_NAME = "run-user-{uid}.lock"
+#: seconds between two tries of a server to take a run user another process held (:func:`_reclaim`)
+_RECLAIM_SECONDS = 5.0
+#: when a server of this process last tried to take each run user it does not hold, by uid
+_TRIED: dict[int, float] = {}
+#: the run users a server of this process took while it ran, by uid, whose run folders left by
+#: the process that held them before are still to be removed (before their first run)
+_FRESH: set[int] = set()
 
 
 def _hold(name: str, held: bool = True) -> None:
@@ -408,6 +435,14 @@ def _claim(user: _RunUser, run_dir: Path | None) -> int | None:
         found = os.fstat(fd)
         if not stat.S_ISREG(found.st_mode) or found.st_uid != os.geteuid():
             raise OSError(f"{name} is not a plain file of this server's user")
+        if found.st_mode & 0o077:
+            # another user may have opened it, and may hold the lock through it: made private
+            # here, and taken only at a later try (and only if no one holds it then)
+            os.fchmod(fd, 0o600)
+            raise OSError(
+                f"{name} could be opened by other users (mode {stat.S_IMODE(found.st_mode):04o}): "
+                "it is made private (0600) and taken at a later try"
+            )
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         holder = os.pread(fd, 32, 0).decode("ascii", errors="replace").strip()
@@ -449,6 +484,8 @@ def _forget_claims() -> None:
             os.close(fd)
     _CLAIMED.clear()
     _SERVERS.clear()
+    _TRIED.clear()
+    _FRESH.clear()
 
 
 if hasattr(os, "register_at_fork"):
@@ -461,10 +498,12 @@ def claim_run_users() -> tuple[str, ...]:
 
     While a server of this process holds them, its runs run only as the run users it holds, and
     :func:`sweep_run_users` and :func:`remove_left_runs` touch only those: a run user another
-    server holds (one that shares the run folder) is skipped, with an error in the log. A
-    server that holds none cannot run R (:func:`check_isolation` says so; the API answers 503
-    ``engine_unavailable``) and runs Python's checks as before. Without isolation, not as root or
-    not on Linux it holds nothing (and needs nothing).
+    server holds (one that shares the run folder) is skipped, with an error in the log, and
+    taken once that process has let go of it (:func:`_reclaim`: tried again when a run needs a
+    run user, at most every few seconds). A server that holds none cannot run R meanwhile
+    (:func:`check_isolation` says so; the API answers 503 ``engine_unavailable``) and runs
+    Python's checks as before. Without isolation, not as root or not on Linux it holds nothing
+    (and needs nothing).
     """
     iso = isolation()
     taken: list[tuple[str, int]] = []
@@ -482,10 +521,10 @@ def claim_run_users() -> tuple[str, ...]:
                 else:
                     LOG.error(
                         "The run user %s (%s) is held by another process%s: this server does not "
-                        "run R as it, nor end its processes",
+                        "run R as it, nor end its processes, until that process lets go of it",
                         user.name,
                         env_name("R_RUN_USER"),
-                        f" (pid {holder})" if holder else "",
+                        f" (taken by pid {holder})" if holder else "",
                     )
         if users and not taken:
             LOG.error(
@@ -500,12 +539,51 @@ def claim_run_users() -> tuple[str, ...]:
 
 def release_run_users() -> None:
     """For a server that has stopped (after :func:`shutdown`): let go of the run users
-    :func:`claim_run_users` took."""
+    :func:`claim_run_users` took, and those it took later (:func:`_reclaim`)."""
     with _SLOTS:
         if _SERVERS:
             for uid in _SERVERS.pop():
                 _unclaim(uid)
+                _FRESH.discard(uid)
         _SLOTS.notify_all()
+
+
+def _reclaim(users: Sequence[_RunUser], run_dir: Path | None) -> None:
+    """For a server of this process: try again to take each run user of *users* it does not
+    hold, at most every :data:`_RECLAIM_SECONDS` seconds (another process held it when the
+    server started, and may have let go of it since: a server that was stopping, a run outside
+    a server). A run user taken here is the server's until it stops, as one it took when it
+    started; the run folders the other process left of it are removed before its first run
+    (:func:`_remove_runs_left_of`). Called under :data:`_SLOTS`; takes no lock that waits."""
+    if not _SERVERS:
+        return
+    now = time.monotonic()
+    for user in users:
+        tried = _TRIED.get(user.uid)
+        if user.uid in _CLAIMED or (tried is not None and now - tried < _RECLAIM_SECONDS):
+            continue
+        _TRIED[user.uid] = now
+        if _claim(user, run_dir) is None:
+            _SERVERS[-1] = (*_SERVERS[-1], user.uid)
+            _FRESH.add(user.uid)
+            LOG.warning(
+                "The run user %s (%s) is free now: this server holds it, and runs R as it",
+                user.name,
+                env_name("R_RUN_USER"),
+            )
+
+
+def _remove_runs_left_of(user: _RunUser, run_dir: Path | None) -> None:
+    """Once, for a run user a server took while it ran (:func:`_reclaim`), before the first run
+    as it (its processes have been ended): remove the run folders the process that held it
+    before left (copies of strangers' papers)."""
+    with _SLOTS:
+        if user.uid not in _FRESH:
+            return
+        _FRESH.discard(user.uid)
+    removed = _remove_runs(run_dir, (_run_prefix(user.uid),))
+    if removed:
+        LOG.warning("Removed %d run folder(s) of the run user %s left behind", removed, user.name)
 
 
 def _holds(uid: int) -> bool:
@@ -561,8 +639,10 @@ def _run_user_slot(
 def _take(users: list[_RunUser], run_dir: Path | None) -> tuple[_RunUser | None, bool]:
     """A free run user this process holds, marked busy, and whether this run took its lock for
     itself (no server of this process holds the run users); a held user (:data:`_HELD`) last.
-    Called under :data:`_SLOTS`."""
+    A server first tries again to take those another process held (:func:`_reclaim`). Called
+    under :data:`_SLOTS`."""
     free = [user for user in users if user.name not in _BUSY]
+    _reclaim(free, run_dir)  # a server: one another process held may be free now
     for user in sorted(free, key=lambda user: user.name in _HELD):
         if _SERVERS:
             if user.uid not in _CLAIMED:
@@ -580,6 +660,8 @@ def _take(users: list[_RunUser], run_dir: Path | None) -> tuple[_RunUser | None,
 #: what R answered, by ``Rscript``: its versions, or why it cannot run metacheck
 _INFO: dict[str, REngineInfo | REngineUnavailable] = {}
 _INFO_LOCK = threading.Lock()
+#: seconds a version check R did not answer is kept as "R unavailable" (:class:`_Unanswered`)
+_UNANSWERED_KEPT = 60.0
 
 
 def info(
@@ -589,8 +671,11 @@ def info(
     an answer that it cannot run: ``refresh`` asks again).
 
     Raises :class:`REngineUnavailable` when there is no ``Rscript``, R cannot load metacheck,
-    or R may not run here (:func:`check_isolation`, checked at each call and never kept), and
-    :class:`REngineBusy` when no run user was free within *wait* seconds.
+    R did not answer within :data:`INFO_TIMEOUT` seconds or left a process that could not be
+    ended (kept for :data:`_UNANSWERED_KEPT` seconds only), or R may not run here
+    (:func:`check_isolation`, checked at each call and never kept); :class:`REngineBusy` when no
+    run user was free within *wait* seconds, and :class:`REngineStopped` when the runs were
+    stopped (:func:`stop_runs`).
     """
     exe = exe or rscript()
     if not exe:
@@ -602,8 +687,21 @@ def info(
             return known
     try:
         answer = _call({"info": True}, exe=exe, timeout=INFO_TIMEOUT, wait=wait)
-    except (REngineBusy, REngineStopped, REngineTimeout, _NotEnded, _NotHeld):
-        raise  # says nothing about R (or not for good): asked again next time
+    except (REngineBusy, REngineStopped, _NotHeld):
+        raise  # says nothing about R: asked again next time
+    except (REngineTimeout, _NotEnded) as exc:
+        why = (
+            f"did not answer its version check within {INFO_TIMEOUT:g} seconds"
+            if isinstance(exc, REngineTimeout)
+            else "left a process that could not be ended when its version was checked"
+        )
+        unanswered = _Unanswered(
+            f"R {why} (it is asked again after {_UNANSWERED_KEPT:g} seconds)",
+            time.monotonic() + _UNANSWERED_KEPT,
+        )
+        with _INFO_LOCK:
+            _INFO[exe] = unanswered
+        raise unanswered from exc
     except REngineError as exc:
         failed = exc if isinstance(exc, REngineUnavailable) else None
         if failed is None:
@@ -638,6 +736,9 @@ def known_info(exe: str | None = None) -> REngineInfo | None:
 def _kept(exe: str) -> REngineInfo | None:
     with _INFO_LOCK:
         known = _INFO.get(exe)
+        if isinstance(known, _Unanswered) and time.monotonic() >= known.until:
+            del _INFO[exe]  # asked again
+            known = None
     if isinstance(known, REngineUnavailable):
         raise known
     return known
@@ -878,6 +979,7 @@ def _call(
                     "no R run starts as it until it has none"
                 )
             _hold(user.name, False)
+            _remove_runs_left_of(user, iso.run_dir)
         folder = _Folder(iso.run_dir, user)
         try:
             data = _run_in(
@@ -915,7 +1017,9 @@ def _run_in(
     """Fill *folder*, hand it over, run R in it, end everything R started; R's result."""
     ask = dict(request)
     if user is not None:
-        ask["run_user"] = user.name  # run.R runs as this user, or not at all
+        # run.R runs as this user (all its uids), with its group (all its gids) and no group of
+        # root's, or not at all
+        ask.update(run_user=user.name, run_uid=user.uid, run_gid=user.gid)
     if paper is not None:
         source = Path(paper).resolve()
         # in a folder of its own: the copy keeps the paper's name (R takes a paper's id from
@@ -1056,7 +1160,9 @@ def _end(proc: subprocess.Popen[bytes]) -> None:
 # loop has a new pid by the time /proc is read again. They are all sent SIGKILL at once, by
 # kill(-1) as the run user: the kernel signals every process of the user in one pass, and a
 # fork under way when the signal comes fails, so none of them can start another process.
-# Only then does /proc show whether they have ended.
+# Only then does /proc show whether they have ended. That helper runs as the run user, so a
+# process of the user can stop it: they are then stopped and killed from here, pass after
+# pass (_stop_then_kill), and the helper is tried again.
 
 
 def _pids() -> list[int]:
@@ -1190,6 +1296,18 @@ def _may_end(user: _RunUser) -> bool:
     return _LINUX and me[1] == 0 and user.uid != 0 and user.uid not in me
 
 
+def _kill_all_command(user: _RunUser) -> tuple[list[str], dict[str, Any]]:
+    """The helper's command and how it drops to *user*: ``setpriv`` (util-linux), started as
+    root, drops to the user only once it runs, so the helper never holds a descriptor of this
+    process (a run user's lock) while a process of the user could stop it; without
+    ``setpriv``, Python drops to the user in the child it forks."""
+    setpriv = shutil.which("setpriv", path="/usr/bin:/bin")
+    if setpriv:
+        drop = [f"--reuid={user.uid}", f"--regid={user.gid}", "--clear-groups", "--"]
+        return [setpriv, *drop, *_KILL_ALL], {}
+    return list(_KILL_ALL), {"user": user.uid, "group": user.gid, "extra_groups": []}
+
+
 def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
     """Send SIGKILL to every process of *user* at once (``kill(-1)`` as the user); False
     when it could not be sent (see :func:`_may_end`), or the helper that sends it did not end
@@ -1198,14 +1316,13 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
     if not _may_end(user):
         return False
     box: dict[str, Any] = {}
+    command, drop = _kill_all_command(user)
 
     def send() -> None:
         try:
             box["done"] = subprocess.run(  # noqa: S603 - a fixed command, as the run user
-                _KILL_ALL,
-                user=user.uid,
-                group=user.gid,
-                extra_groups=[],
+                command,
+                **drop,
                 env={"PATH": "/usr/bin:/bin"},
                 cwd="/",
                 stdin=subprocess.DEVNULL,
@@ -1220,8 +1337,8 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
     helper = threading.Thread(target=send, name="rengine-kill-all", daemon=True)
     helper.start()
     # the timeout of subprocess.run counts only once the helper has started its command, and a
-    # helper stopped before that (it is the run user by then) would hold this thread: it is not
-    # waited for beyond the timeout (ending the user's processes ends it, and the thread)
+    # helper stopped before that (without setpriv it is the run user by then) would hold this
+    # thread: it is not waited for beyond the timeout (ending the user's processes ends it)
     helper.join(timeout + 1.0)
     if helper.is_alive() or "error" in box:
         why = box.get("error") or "it did not end in time"
@@ -1231,23 +1348,32 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
 
 
 def _stop_then_kill(user: _RunUser, deadline: float) -> bool:
-    """End every process of *user* from here, as root: SIGSTOP each one found until a look
-    finds none of them still running (a stopped process cannot start, stop or resume another),
-    then SIGKILL them all; True once none is left, False if one is left at *deadline*. What ends
-    them when the helper of :func:`_kill_all_of` could not (a process of the user that stops
-    every other one stops the helper too)."""
+    """End every process of *user* from here, as root, pass after pass: each pass sends SIGSTOP
+    to every process of the user it finds (and to those a second look finds, started
+    meanwhile), then SIGKILL to each of them. True once none is left, False if one is left at
+    *deadline*. What ends them when the helper of :func:`_kill_all_of` could not (a process of
+    the user that stops every other one stops the helper too).
+
+    A stopped process cannot start another one until it is resumed, and a killed one cannot be
+    resumed: processes that resume each other are gone after one pass, whatever order they are
+    stopped in, and one started meanwhile is found by the next pass. Only a process whose start
+    time was read is signalled, so a pid that a newer process has taken is left alone.
+    """
     if not _may_end(user):
         return False
     while True:
-        found = [(pid, _stat_fields(pid)) for pid in _of_user(user.uid)]
-        if not found:
+        found: dict[int, str] = {}
+        for _look in range(2):  # the second look finds what started before the first was stopped
+            for pid in _of_user(user.uid):
+                fields = _stat_fields(pid)
+                if pid in found or fields is None:
+                    continue
+                found[pid] = fields[19]
+                _kill(pid, fields[19], signal.SIGSTOP)
+        if not found and not _of_user(user.uid):
             return True
-        for pid, fields in found:
-            _kill(pid, None if fields is None else fields[19], signal.SIGSTOP)
-        still = [(pid, _stat_fields(pid)) for pid in _of_user(user.uid)]
-        if all(fields is not None and fields[0] in ("T", "t") for _, fields in still):
-            for pid, fields in still:
-                _kill(pid, None if fields is None else fields[19])
+        for pid, start in found.items():
+            _kill(pid, start)
         if time.monotonic() >= deadline:
             return not _of_user(user.uid)
         time.sleep(0.01)
@@ -1256,15 +1382,19 @@ def _stop_then_kill(user: _RunUser, deadline: float) -> bool:
 def _end_user(user: _RunUser, within: float = _SWEEP_SECONDS) -> bool:
     """End every process of *user*; False if one outlived *within* seconds, or they could not
     be signalled. They are signalled all at once first, so none can start another process, and
-    /proc then only shows whether they have ended; when that cannot be done (the helper was
-    stopped), they are stopped and killed from here (:func:`_stop_then_kill`)."""
+    /proc then only shows whether they have ended. When that cannot be done (a process of the
+    user stopped the helper), they are stopped and killed from here (:func:`_stop_then_kill`)
+    for a moment, and then the helper is tried again (a process that keeps changing its pid
+    is ended only by the helper), until none is left or *within* has passed."""
     deadline = time.monotonic() + within
+    helper = _HELPER_SECONDS
     while True:
         left = deadline - time.monotonic()
-        if not _kill_all_of(user, max(0.5, min(_HELPER_SECONDS, left))):
+        if not _kill_all_of(user, max(0.5, min(helper, left))):
             if not _may_end(user):
                 return False
-            _stop_then_kill(user, deadline)
+            helper = _HELPER_RETRY_SECONDS
+            _stop_then_kill(user, min(deadline, time.monotonic() + _FALLBACK_SECONDS))
         if not _of_user(user.uid):
             return True
         if time.monotonic() >= deadline:
@@ -1368,10 +1498,16 @@ def remove_left_runs() -> int:
             user = _run_user(name)
             if _holds(user.uid):
                 prefixes.append(_run_prefix(user.uid))
-    if not prefixes:
+    return _remove_runs(iso.run_dir, prefixes)
+
+
+def _remove_runs(run_dir: Path | None, prefixes: Sequence[str]) -> int:
+    """Remove the run folders in *run_dir* whose names start with one of *prefixes*; the number
+    removed."""
+    if run_dir is None or not prefixes:
         return 0
     try:
-        entries = list(os.scandir(iso.run_dir))
+        entries = list(os.scandir(run_dir))
     except OSError:
         return 0
     removed = 0

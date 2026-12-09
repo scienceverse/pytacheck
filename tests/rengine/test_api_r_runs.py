@@ -407,6 +407,16 @@ os.execv(sys.executable, [sys.executable, REAL] + sys.argv[1:])
 """
 
 
+HANG_INFO = """
+import json, os, sys, time
+if json.load(open(sys.argv[-2])).get("info"):
+    with open(os.environ["REVIEW_LOG"], "a") as fh:
+        fh.write("start-info\\n")
+    time.sleep(60)
+os.execv(sys.executable, [sys.executable, REAL] + sys.argv[1:])
+"""
+
+
 def _wrap(fake: Path, body: str, name: str) -> Path:
     """A stand-in Rscript that runs *body* around the stand-in of conftest.py (``REAL``)."""
     script = fake.parent / name
@@ -437,6 +447,30 @@ def test_an_r_changed_under_the_server_names_its_new_build(
     body = r_check(client).json()
     assert body["engine_build"]["metacheck_version"] == body["metacheck_version"] == "9.9.10"
     assert client.get("/engines").json()["engines"]["r"]["metacheck_version"] == "9.9.10"
+
+
+def test_a_version_check_r_does_not_answer_is_a_503_kept_for_a_moment(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """R that hangs as it loads metacheck: R is unavailable (a 503 that names the version check's
+    own time limit, not a run's 504), and the answer is kept for a moment, so the next requests
+    do not start R again."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("REVIEW_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", str(_wrap(r_env, HANG_INFO, "Rscript-hangs")))
+    monkeypatch.setattr(rengine, "INFO_TIMEOUT", 1.0)
+    said = "R did not answer its version check within 1 seconds"
+    with TestClient(create_app()) as client:
+        r = r_check(client)
+        assert r.status_code == 503, r.text
+        assert r.json()["code"] == "engine_unavailable" and said in r.json()["error"]
+        modules = client.get("/paper/modules", params={"engine": "r"})
+        assert modules.status_code == 503, modules.text
+        assert modules.json()["code"] == "engine_unavailable" and said in modules.json()["error"]
+        engines = client.get("/engines").json()["engines"]["r"]
+        assert engines["available"] is False and engines["code"] == "engine_unavailable"
+        assert said in engines["error"]
+    assert log.read_text().split() == ["start-info"]  # R was started once
 
 
 def test_asking_r_takes_an_r_slot(
@@ -615,6 +649,52 @@ def test_a_cancelled_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
     assert log.read_text().split() == ["start"] + ["start", "end"] * 3
 
 
+def test_a_cancelled_look_at_r_keeps_its_r_slot_until_r_has_answered(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """GET /engines?refresh=1 cancelled while R answers its version check in a worker thread
+    (which cannot be cancelled): the R slot is kept until R has answered, so no R run starts
+    beside it."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("REVIEW_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", str(_wrap(r_env, SLOW_INFO, "Rscript-slow")))
+    app = create_app()
+
+    async def send(_message: dict[str, Any]) -> None:
+        pass
+
+    def engines(query: bytes) -> Any:
+        scope = {
+            **_asgi_check()[0],
+            "method": "GET",
+            "path": "/engines",
+            "raw_path": b"/engines",
+            "query_string": query,
+            "headers": [],
+        }
+        return app(scope, _leaving_client(b"", lambda: False), send)
+
+    def check() -> Any:
+        scope, body = _asgi_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        await engines(b"")  # R is known now
+        log.write_text("")
+        looking = asyncio.ensure_future(engines(b"refresh=1"))
+        while "start-info" not in log.read_text():
+            await asyncio.sleep(0.05)
+        looking.cancel()  # the request's task, while R answers in the worker thread
+        await asyncio.sleep(0.1)
+        checking = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await looking
+        await checking
+
+    asyncio.run(asyncio.wait_for(main(), 120))
+    assert log.read_text().split() == ["start-info", "end-info", "start-run", "end-run"]
+
+
 def test_a_request_cancelled_as_it_takes_a_slot_gives_the_slot_back() -> None:
     from metacheck.api import app as app_module
 
@@ -665,16 +745,59 @@ def test_a_request_cancelled_while_it_waits_leaves_no_claim_on_the_slot() -> Non
     asyncio.run(main())
 
 
+def test_a_run_waits_for_a_run_user_at_most_as_long_as_for_an_r_slot(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """METACHECK_R_SLOT_WAIT bounds a run's wait for a free run user, as for an R slot."""
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "7")
+    asked: dict[str, Any] = {}
+    real_run = rengine.run
+
+    def run(*args: Any, **kwargs: Any) -> Any:
+        asked.update(kwargs)
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(rengine, "run", run)
+    assert r_check(TestClient(create_app())).status_code == 200
+    assert asked["wait"] == 7.0
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_ends_and_removes_what_its_run_users_left_before_it_serves(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """When it starts, before its first request, a server takes its run users, ends their
+    processes and removes their run folders left behind (in that order: only the run users it
+    holds are touched); when it stops it ends their processes again."""
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    as_root_with(monkeypatch, runs, "svr")
+    left = runs / "metacheck-r-4242-left"
+    left.mkdir()
+    swept: list[tuple[str, bool]] = []  # (run user, whether its run folder was still there)
+    monkeypatch.setattr(
+        rengine, "_end_user", lambda user, within=0: not swept.append((user.name, left.exists()))
+    )
+    monkeypatch.setattr(rengine, "_of_user", lambda uid: [])
+    with TestClient(create_app()) as client:
+        assert swept == [("svr", True)] and not left.exists()
+        assert client.get("/health").status_code == 200
+    assert swept == [("svr", True), ("svr", False)]
+
+
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
 def test_a_server_whose_run_users_another_server_holds_runs_python_only(
     r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Two servers sharing a run folder: the second holds none of the run users, so the R
     engine is unavailable there (503 engine_unavailable, also on GET /engines) and Python's
-    checks run; once the first has ended, the next server holds the run user."""
+    checks run; once the first has ended, the second takes the run user (at most a few seconds
+    later) and says R is available."""
     runs = tmp_path / "runs"
     runs.mkdir()
     first = Holder(runs, "svr")
+    # what R said when asked (so that GET /engines starts no R as the stand-in run user)
+    rengine._INFO[str(r_env)] = rengine.REngineInfo(str(r_env), "4.5.3", "9.9.9", ("marginal",))
     try:
         assert first.held == ["svr"]
         as_root_with(monkeypatch, runs, "svr")
@@ -689,9 +812,14 @@ def test_a_server_whose_run_users_another_server_holds_runs_python_only(
                 "/paper/check", files=upload(), data={"engine": "python", "modules": "marginal"}
             )
             assert python.status_code == 200, python.text
+            first.end()
+            monkeypatch.setattr(rengine, "_RECLAIM_SECONDS", 0.0)  # (a few seconds later)
+            engines = client.get("/engines").json()["engines"]["r"]
+            assert engines["available"] is True and engines["error"] is None, engines
+            assert rengine._SERVERS == [(4242,)]
     finally:
         first.end()
-    assert rengine._CLAIMED == {} and rengine._SERVERS == []  # it held nothing, and has stopped
+    assert rengine._CLAIMED == {} and rengine._SERVERS == []  # it has stopped, and let go
     assert rengine.claim_run_users() == ("svr",)
     rengine.release_run_users()
 

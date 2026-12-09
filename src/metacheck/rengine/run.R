@@ -10,8 +10,10 @@
 #   chain = FALSE   module_run() for each module on its own, a failed module the "fail"
 #                   output of metacheck's plumber POST /check
 #   info = TRUE     no paper: only the versions and the modules this installation has
-#   run_user        the run user R must run as (on an isolated server): R refuses to run as
-#                   any other user, before it reads the paper
+#   run_user        the run user R must run as (on an isolated server), with run_uid and
+#                   run_gid: R refuses to run unless each of its user ids is run_uid, each of
+#                   its group ids is run_gid and none of its other groups is root's
+#                   (/proc/self/status), before it reads the paper
 #
 # The result is canonical.R's encoding (next to this file) of a list: metacheck_version,
 # metacheck_commit (the commit metacheck was installed from, its DESCRIPTION's RemoteSha, or
@@ -29,11 +31,30 @@ local({
   request <- jsonlite::fromJSON(args[[1]], simplifyVector = TRUE,
                                 simplifyDataFrame = FALSE, simplifyMatrix = FALSE)
   # an isolated run runs as its run user or not at all: an Rscript wrapper that does not drop
-  # to it would read the paper with the server's rights
+  # to it (its user and its group, with no group of root's) would read the paper with the
+  # server's rights
   running_as <- Sys.info()[["effective_user"]]
-  if (!is.null(request$run_user) && !identical(running_as, request$run_user)) {
-    message("R runs as ", running_as, ", not as the run user ", request$run_user,
-            ": the Rscript wrapper must drop to it")
+  as_run_user <- function() {
+    status <- tryCatch(readLines("/proc/self/status", warn = FALSE), error = function(e) character())
+    ids <- function(field) {
+      line <- grep(paste0("^", field, ":"), status, value = TRUE)
+      if (length(line) != 1) return(NULL)
+      values <- strsplit(trimws(sub("^[^:]*:", "", line)), "[[:space:]]+")[[1]]
+      suppressWarnings(as.numeric(values[nzchar(values)]))
+    }
+    uid <- ids("Uid")
+    gid <- ids("Gid")
+    groups <- ids("Groups")
+    identical(running_as, request$run_user) &&
+      length(request$run_uid) == 1 && length(request$run_gid) == 1 &&
+      length(uid) == 4 && isTRUE(all(uid == request$run_uid)) &&
+      length(gid) == 4 && isTRUE(all(gid == request$run_gid)) &&
+      !is.null(groups) && !anyNA(groups) && !(0 %in% groups)
+  }
+  if (!is.null(request$run_user) && !as_run_user()) {
+    message("R runs as ", running_as, ", not as the run user ", request$run_user, " (uid ",
+            request$run_uid, ", gid ", request$run_gid, ", no group of root's): the Rscript ",
+            "wrapper must drop to it")
     quit(save = "no", status = 3)
   }
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)[[1]])))
