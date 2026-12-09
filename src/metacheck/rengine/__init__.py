@@ -239,12 +239,13 @@ def check_isolation(iso: Isolation | None = None) -> Isolation:
     Fails closed: raises :class:`REngineUnavailable` when this process runs as root and no run
     user is set (R would read strangers' files as root), and when run users are set but cannot
     be used: not on Linux, not running as root (only root hands a folder to another user), a
-    run user that does not exist, is root, is in root's group, is this process's own user or is
+    run user that does not exist, is root, is in root's group, is this process's own user, is
     the system's shared ``nobody`` (every process of a run user is ended before and after each
-    run), two names of one user, a run folder that is missing, not root's own, writable by
-    others, inside a folder another user may change or out of the run users' reach; and, in a
-    server that holds its run users (:func:`claim_run_users`), when it holds none of them
-    (another process holds each one: checked at each call, as the rest).
+    run) or is in its group 65534 (the group of the helper that ends them), two names of one
+    user, a run folder that is missing, not root's own, writable by others, inside a folder
+    another user may change or out of the run users' reach; and, in a server that holds its run
+    users (:func:`claim_run_users`), when it holds none of them (another process holds each
+    one: checked at each call, as the rest).
     """
     iso = _check_settings(isolation() if iso is None else iso)
     if iso.on:
