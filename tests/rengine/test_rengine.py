@@ -813,6 +813,7 @@ def test_a_stopped_helper_hands_over_to_stopping_and_killing_from_here(
     sent = _fake_processes(monkeypatch, table, fork_under_way)
     helper, tries = _helper_stopped(1)
     monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.2)
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5)
     assert table == {}
     assert sorted(s for s in sent if s.startswith("KILL")) == ["KILL 11", "KILL 12", "KILL 13"]
@@ -838,6 +839,7 @@ def test_processes_that_resume_each_other_are_ended_from_here(
     sent = _fake_processes(monkeypatch, table, resume_each_other)
     helper, tries = _helper_stopped(1)
     monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.2)
     start = time.monotonic()
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=3)
     assert table == {} and time.monotonic() - start < 2
@@ -866,6 +868,21 @@ def test_a_user_whose_helper_is_always_stopped_never_counts_as_free(
     monkeypatch.setattr(rengine, "_kill_all_of", helper)
     assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5) is True
     assert len(tries) == 4  # free once the helper got through, and not before
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
+def test_a_helper_that_fails_at_once_is_tried_again_only_after_a_moment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A helper that fails at once (a setpriv that refuses its options) is not started again
+    and again (each try logs an error): stopping and killing from here takes its whole moment
+    between two tries, also when it finds nothing."""
+    _fake_processes(monkeypatch, {})
+    helper, tries = _helper_stopped(sys.maxsize)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    monkeypatch.setattr(rengine, "_FALLBACK_SECONDS", 0.1)
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=0.5) is False
+    assert 2 <= len(tries) <= 7, len(tries)
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
@@ -919,7 +936,7 @@ def test_stopping_and_killing_from_here_signals_only_a_process_whose_start_it_re
     monkeypatch.setattr(rengine, "_stat_fields", lambda pid: None)
     monkeypatch.setattr(os, "kill", lambda pid, sig: sent.append(f"{sig} {pid}"))
     monkeypatch.setattr(rengine, "_may_end", lambda user: True)
-    rengine._stop_then_kill(rengine._RunUser("svr", 4242, 4242), time.monotonic() + 1)
+    rengine._stop_then_kill(rengine._RunUser("svr", 4242, 4242), time.monotonic() + 0.2)
     assert sent == []
 
 

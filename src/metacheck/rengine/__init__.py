@@ -1367,11 +1367,12 @@ def _kill_all_of(user: _RunUser, timeout: float = _HELPER_SECONDS) -> bool:
 
 
 def _stop_then_kill(user: _RunUser, deadline: float) -> None:
-    """Stop and kill the processes of *user* from here, as root, pass after pass, until the
-    looks find none or *deadline* has passed: each pass sends SIGSTOP to every process of the
-    user it finds (and to those a second look finds, started meanwhile), then SIGKILL to each
-    of them. What ends them when the helper of :func:`_kill_all_of` could not (a process of
-    the user that stops every other one stops the helper too).
+    """Stop and kill the processes of *user* from here, as root, pass after pass, until
+    *deadline*: each pass sends SIGSTOP to every process of the user it finds (and to those a
+    second look finds, started meanwhile), then SIGKILL to each of them. What ends them when the
+    helper of :func:`_kill_all_of` could not (a process of the user that stops every other one
+    stops the helper too). It keeps looking until *deadline* also when a look finds none, so a
+    helper that fails at once is not started again and again in a tight loop.
 
     A stopped process cannot start another one until it is resumed, and a killed one cannot be
     resumed: processes that resume each other are gone after one pass, whatever order they are
@@ -1394,8 +1395,6 @@ def _stop_then_kill(user: _RunUser, deadline: float) -> None:
                     continue
                 found[pid] = fields[19]
                 _kill(pid, fields[19], signal.SIGSTOP)
-        if not found and not _of_user(user.uid):
-            return
         for pid, start in found.items():
             _kill(pid, start)
         if time.monotonic() >= deadline:
