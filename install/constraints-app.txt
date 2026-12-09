@@ -16,7 +16,7 @@ cryptography==50.0.2
 distro==1.9.0
 docstring-parser==0.18.0
 fastapi==0.143.0
-filelock==4.2.4
+filelock==4.4.1
 fsspec==2026.9.0
 google-auth==2.61.0
 google-genai==2.29.0

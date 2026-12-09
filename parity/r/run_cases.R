@@ -255,7 +255,8 @@ unwritten <- 0
 #   metacheck 0.5.2.26's convert_grobid() names the paper after the base name of
 #   its temporary TEI file, with no directory before it;
 # * a date-time stamp from while the case ran (a conversion's completed_at, a
-#   listing's retrieved) is "<now>".
+#   listing's retrieved) is "<now>". "While" starts with this R session: a
+#   case's paper can be read (and stamped) before the case itself starts.
 .pc_tempfile_name <- "^[A-Za-z_.-]*[0-9a-f]{8,}$"
 # tempfile() writes the process id and a random number in hex after the prefix
 # ("rv_" + "7" + "c0a16"). R in a container has a one-digit pid, so a small
@@ -269,6 +270,7 @@ invisible(suppressMessages(trace(
   "tempfile", where = baseenv(), print = FALSE,
   exit = quote(.pc_tempfiles$names <- c(.pc_tempfiles$names, returnValue()))
 )))
+.pc_session_started <- Sys.time()
 .pc_stamp <- "[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?"
 
 portable_json <- function(json, started, finished) {
@@ -305,7 +307,7 @@ portable_json <- function(json, started, finished) {
       z <- as.integer(gsub(":", "", zone))
       t <- t - sign(z) * ((abs(z) %/% 100) * 3600 + (abs(z) %% 100) * 60)
     }
-    if (!is.na(t) && t >= floor(as.numeric(started)) - 1 && t <= as.numeric(finished) + 1) {
+    if (!is.na(t) && t >= floor(as.numeric(.pc_session_started)) - 1 && t <= as.numeric(finished) + 1) {
       json <- gsub(stamp, "<now>", json, fixed = TRUE)
     }
   }

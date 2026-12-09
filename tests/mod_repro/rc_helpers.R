@@ -166,7 +166,37 @@ rc_scrub <- function(mo) {
   mo
 }
 
+# A Python that has the standard library only, first on PATH: an executing
+# case runs the paper's Python scripts with the first python on PATH, which is
+# the reference image's bare python3 but on GitHub's runners one with a google
+# package (from google.colab import drive then failed differently). Returns
+# what to restore, or NULL when no venv could be made. The Python twin is
+# _clean_python() in helpers.py.
+rc_clean_python <- function() {
+  py <- Sys.which(c("python3", "python"))
+  py <- unname(py[nzchar(py)])
+  if (!length(py)) return(NULL)
+  d <- tempfile("rc_python_")
+  made <- system2(py[[1]], c("-m", "venv", "--without-pip", shQuote(d)),
+                  stdout = FALSE, stderr = FALSE)
+  if (!identical(made, 0L)) return(NULL)
+  bin <- file.path(d, if (.Platform$OS.type == "windows") "Scripts" else "bin")
+  old <- Sys.getenv("PATH")
+  Sys.setenv(PATH = paste(bin, old, sep = .Platform$path.sep))
+  list(path = old, dir = d)
+}
+
 rc_run <- function(name, ..., tables = NULL) {
+  args <- list(...)
+  if (isTRUE(args$execute) && identical(args$sandbox %||% "process", "process")) {
+    clean <- rc_clean_python()
+    if (!is.null(clean)) {
+      on.exit({
+        Sys.setenv(PATH = clean$path)
+        unlink(clean$dir, recursive = TRUE)
+      }, add = TRUE)
+    }
+  }
   if (!is.null(tables)) {
     td <- tempfile("rc_tables_")
     dir.create(td)
