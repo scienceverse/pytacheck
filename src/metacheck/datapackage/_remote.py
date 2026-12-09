@@ -71,10 +71,11 @@ MAX_REDIRECTS = 5
 RETRY_STATUSES = (429, 500, 502, 503, 504)
 TRIES = 3
 
-SUPPORTED = "GitHub, GitLab, OSF or Zenodo"
+SUPPORTED = "GitHub, GitLab, OSF, Zenodo or 4TU.ResearchData"
 HELP = (
-    "Give the link of a public repository on GitHub, GitLab, OSF or Zenodo, for example "
-    "https://github.com/owner/repo or https://zenodo.org/records/1234567."
+    "Give the link of a public repository on GitHub, GitLab, OSF, Zenodo or 4TU.ResearchData, "
+    "for example https://github.com/owner/repo, https://zenodo.org/records/1234567 or "
+    "https://data.4tu.nl/datasets/<uuid>."
 )
 
 #: host -> repository kind
@@ -87,16 +88,25 @@ HOSTS = {
     "www.osf.io": "osf",
     "zenodo.org": "zenodo",
     "www.zenodo.org": "zenodo",
+    "data.4tu.nl": "4tu",
+    "www.data.4tu.nl": "4tu",
     "doi.org": "doi",
     "dx.doi.org": "doi",
 }
-NAMES = {"github": "GitHub", "gitlab": "GitLab", "osf": "OSF", "zenodo": "Zenodo"}
+NAMES = {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "osf": "OSF",
+    "zenodo": "Zenodo",
+    "4tu": "4TU.ResearchData",
+}
 #: the host of each kind's API, the only one a token is sent to
 API_HOSTS = {
     "github": "api.github.com",
     "gitlab": "gitlab.com",
     "osf": "files.osf.io",
     "zenodo": "zenodo.org",
+    "4tu": "data.4tu.nl",
 }
 
 _PART = re.compile(r"[A-Za-z0-9_.-]+")
@@ -119,6 +129,13 @@ _OSF_PAGES = {
     "my-projects",
 }
 _ZENODO_DOI = re.compile(r"10\.5281/zenodo\.(\d+)", re.IGNORECASE)
+_FOURTU_UUID = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
+)
+_FOURTU_DOI = re.compile(
+    r"10\.4121/(?:uuid:)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)(?:\.v\d+)?",
+    re.IGNORECASE,
+)
 _SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://")
 _DOI = re.compile(r"10\.\d{4,9}/\S+")
 _PAGE = {"text/html", "application/xhtml+xml"}
@@ -191,14 +208,24 @@ def parse_link(text: str) -> RepositoryLink:
     segments = [seg for seg in parts.path.split("/") if seg]
     page = f"https://{host}{parts.path}" + (f"?{parts.query}" if parts.query else "")
     if kind == "doi":
-        found = _ZENODO_DOI.fullmatch("/".join(segments))
-        if found is None:
-            raise PackageError(
-                "Only a Zenodo DOI (10.5281/zenodo.<number>) can be followed from here. "
-                f"For another DOI, give the link of the repository itself. {HELP}"
-            )
-        return _zenodo(found.group(1))
-    builders = {"github": _github, "gitlab": _gitlab, "osf": _osf, "zenodo": _zenodo_link}
+        doi_path = "/".join(segments)
+        found = _ZENODO_DOI.fullmatch(doi_path)
+        if found is not None:
+            return _zenodo(found.group(1))
+        found_4tu = _FOURTU_DOI.fullmatch(doi_path)
+        if found_4tu is not None:
+            return _fourtu(found_4tu.group(1))
+        raise PackageError(
+            "Only a Zenodo DOI (10.5281/zenodo.<number>) or 4TU.ResearchData DOI (10.4121/...) "
+            f"can be followed from here. For another DOI, give the link of the repository itself. {HELP}"
+        )
+    builders = {
+        "github": _github,
+        "gitlab": _gitlab,
+        "osf": _osf,
+        "zenodo": _zenodo_link,
+        "4tu": _fourtu_link,
+    }
     return builders[kind](segments, page)
 
 
@@ -215,6 +242,7 @@ def _direct(kind: str, segments: list[str], page: str) -> RepositoryLink | None:
         "gitlab": "-" in segments and "archive" in segments,
         "zenodo": "files" in segments or "record" in segments or "records" in segments,
         "osf": False,
+        "4tu": len(segments) >= 2 and segments[0] in ("file", "ndownloader"),
     }
     if not deeper[kind]:
         return None
@@ -312,6 +340,43 @@ def _zenodo_link(segments: list[str], page: str) -> RepositoryLink:
     raise PackageError(
         "A Zenodo link is the address of a published record, like https://zenodo.org/records/1234567. "
         "A draft or a community page cannot be checked."
+    )
+
+
+def _fourtu(article_id: str) -> RepositoryLink:
+    ident = article_id.lower()
+    api_url = f"https://data.4tu.nl/v2/articles/{ident}"
+    page = (
+        f"https://data.4tu.nl/datasets/{ident}"
+        if _FOURTU_UUID.fullmatch(ident)
+        else f"https://data.4tu.nl/articles/_/{ident}"
+    )
+    return RepositoryLink("4tu", page, _clean_name(f"4tu-{ident}"), api_url)
+
+
+def _fourtu_link(segments: list[str], page: str) -> RepositoryLink:
+    direct = _direct("4tu", segments, page)
+    if direct is not None:
+        return direct
+    if segments[:1] == ["datasets"] and len(segments) >= 2 and _FOURTU_UUID.fullmatch(segments[1]):
+        return _fourtu(segments[1])
+    if segments[:2] == ["v2", "articles"] and len(segments) >= 3:
+        cand = segments[2]
+        if cand.isdigit() or _FOURTU_UUID.fullmatch(cand):
+            return _fourtu(cand)
+    if segments[:1] == ["articles"] and len(segments) >= 3:
+        # /articles/_/<id>[/<ver>] or /articles/<kind>/<slug>/<id>[/<ver>]
+        for seg in reversed(segments[2:]):
+            if _FOURTU_UUID.fullmatch(seg):
+                return _fourtu(seg)
+        nums = [seg for seg in segments[2:] if seg.isdigit()]
+        if nums:
+            # drop trailing small version number if preceded by an article id
+            chosen = nums[-2] if len(nums) >= 2 and len(nums[-1]) <= 2 else nums[-1]
+            return _fourtu(chosen)
+    raise PackageError(
+        "A 4TU.ResearchData link is the address of a dataset, like "
+        "https://data.4tu.nl/datasets/<uuid> or https://data.4tu.nl/articles/_/<id>."
     )
 
 
@@ -455,6 +520,16 @@ def fetch_archive(
     folder.mkdir(parents=True, exist_ok=True)
     part = folder / "download.part"
     client = http.client()
+    if link.kind == "4tu" and urlsplit(link.archive_url).path.startswith("/v2/articles/"):
+        return _fetch_fourtu_archive(
+            client,
+            link,
+            folder,
+            max_bytes=max_bytes,
+            timeout=timeout,
+            credentials=credentials,
+            progress=tick,
+        )
     url = link.archive_url
     headers = {"Accept": "*/*"}
     if credentials and urlsplit(url).hostname == API_HOSTS.get(link.kind):
@@ -553,6 +628,190 @@ def _stream(
             out.write(chunk)
             # the share of the announced size; 0.0 when the host announced none
             tick(min(1.0, written / total) if total else 0.0, f"Downloading ({_size(written)})")
+
+
+def _fetch_fourtu_archive(
+    client: httpx.Client,
+    link: RepositoryLink,
+    folder: Path,
+    *,
+    max_bytes: int,
+    timeout: float,
+    credentials: bool,
+    progress: Callable[[float, str], None],
+) -> Path:
+    """Resolve a 4TU.ResearchData article via its v2 API and download its files as an archive."""
+    import zipfile
+
+    import httpx
+
+    from metacheck import http
+    from metacheck.datapackage._open import _safe_relpath
+
+    deadline = time.monotonic() + timeout
+    _check_hop(link.archive_url, link.kind)
+    meta: dict[str, Any] | None = None
+    attempt = 1
+    while True:
+        try:
+            resp = client.get(
+                link.archive_url, headers={"Accept": "application/json"}, follow_redirects=False
+            )
+            if resp.status_code in RETRY_STATUSES and attempt < TRIES:
+                attempt += 1
+                http.sleep(_retry_after(resp))
+                continue
+            if resp.status_code >= 400:
+                raise _failure(
+                    link, resp.status_code, resp.headers.get("x-ratelimit-remaining"), credentials
+                )
+            data = resp.json()
+            if not isinstance(data, dict):
+                raise PackageError(f"{link.url} did not return 4TU.ResearchData dataset metadata.")
+            meta = data
+            break
+        except (httpx.TransportError, httpx.TimeoutException):
+            if attempt >= TRIES:
+                raise PackageError(
+                    f"Could not reach {link.host_name}. Check the internet connection and try again."
+                ) from None
+            attempt += 1
+            http.sleep(2.0 * attempt)
+        except ValueError:
+            raise PackageError(
+                f"{link.url} did not return valid 4TU.ResearchData dataset metadata."
+            ) from None
+
+    files = [
+        f
+        for f in (meta.get("files") or [])
+        if isinstance(f, dict) and f.get("download_url") and not f.get("is_link_only")
+    ]
+    if not files:
+        raise PackageError(
+            f"{link.host_name} lists no downloadable files for {link.url}. "
+            "Check that the dataset is public and not embargoed or metadata-only."
+        )
+    total_size = sum(int(f.get("size") or 0) for f in files)
+    if total_size > max_bytes:
+        raise PackageError(
+            f"The download is {_size(total_size)}, more than the {_size(max_bytes)} "
+            "this takes from a link. Download it yourself and give the archive."
+        )
+
+    # Single archive file (common on 4TU): stream directly like any other archive URL.
+    if len(files) == 1:
+        fname = str(files[0].get("name") or "")
+        if any(fname.lower().endswith(s) for s in ARCHIVE_SUFFIXES):
+            direct = RepositoryLink("4tu", link.url, link.name, str(files[0]["download_url"]))
+            return fetch_archive(
+                direct,
+                folder,
+                max_bytes=max_bytes,
+                timeout=max(1.0, deadline - time.monotonic()),
+                credentials=credentials,
+                progress=progress,
+            )
+
+    # Multi-file or non-archive deposit: stream each file safely and pack into a local .zip.
+    staging = folder / "fourtu-staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{link.name}.zip"
+    downloaded = 0
+    try:
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+            seen: set[str] = set()
+            for idx, entry in enumerate(files):
+                dl_url = str(entry["download_url"])
+                raw_name = str(entry.get("name") or f"file_{idx + 1}")
+                rel = _safe_relpath(raw_name) or _clean_name(raw_name)
+                if rel in seen:
+                    rel = f"{idx + 1}_{rel}"
+                seen.add(rel)
+                part = staging / f"item_{idx}.part"
+                rem = max_bytes - downloaded
+                _download_one_file(
+                    client,
+                    link,
+                    dl_url,
+                    part,
+                    max_bytes=rem,
+                    deadline=deadline,
+                    credentials=credentials,
+                )
+                downloaded += part.stat().st_size
+                if total_size > 0:
+                    progress(
+                        min(1.0, downloaded / total_size), f"Downloading ({_size(downloaded)})"
+                    )
+                zf.write(part, arcname=rel)
+                part.unlink(missing_ok=True)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    return target
+
+
+def _download_one_file(
+    client: httpx.Client,
+    link: RepositoryLink,
+    url: str,
+    part: Path,
+    *,
+    max_bytes: int,
+    deadline: float,
+    credentials: bool,
+) -> None:
+    """Download one file from *url* into *part* under the same SSRF and size limits."""
+    import httpx
+
+    from metacheck import http
+
+    redirects = 0
+    attempt = 1
+    while True:
+        _check_hop(url, link.kind)
+        resp = None
+        try:
+            req = client.build_request("GET", url, headers={"Accept": "*/*"})
+            resp = client.send(req, stream=True, follow_redirects=False)
+            status = resp.status_code
+            if resp.is_redirect and resp.headers.get("location"):
+                redirects += 1
+                if redirects > MAX_REDIRECTS:
+                    raise PackageError(f"{link.host_name} sent this fetch round in circles")
+                url = urljoin(url, resp.headers["location"])
+                continue
+            if status in RETRY_STATUSES and attempt < TRIES:
+                attempt += 1
+                http.sleep(_retry_after(resp))
+                continue
+            if status >= 400:
+                raise _failure(link, status, resp.headers.get("x-ratelimit-remaining"), credentials)
+            announced = resp.headers.get("content-length", "")
+            if announced.isdigit() and int(announced) > max_bytes:
+                raise PackageError(
+                    f"The download is {_size(int(announced))}, more than the {_size(max_bytes)} "
+                    "this takes from a link. Download it yourself and give the archive."
+                )
+            _stream(resp, part, max_bytes, deadline, announced, lambda _f, _t: None)
+            return
+        except (httpx.TransportError, httpx.TimeoutException):
+            if attempt >= TRIES:
+                part.unlink(missing_ok=True)
+                raise PackageError(
+                    f"Could not reach {link.host_name}. Check the internet connection and try again."
+                ) from None
+            attempt += 1
+            http.sleep(2.0 * attempt)
+        except BaseException:
+            part.unlink(missing_ok=True)
+            raise
+        finally:
+            if resp is not None:
+                resp.close()
 
 
 @contextlib.contextmanager

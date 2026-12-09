@@ -97,6 +97,7 @@ CHECK_TITLES = {
 DEFAULT_SEVERITY = {
     "non-preferred": "suggestion",
     "unlisted": "info",
+    "nested-archive": "info",
     "special-characters": "problem",
     "spaces": "suggestion",
     "diacritics": "problem",
@@ -108,6 +109,24 @@ DEFAULT_SEVERITY = {
     "date-format": "suggestion",
     "zero-padding": "suggestion",
 }
+
+_NESTED_ARCHIVE_EXTS = frozenset(
+    {"zip", "tar", "tar.gz", "tgz", "tar.bz2", "tbz2", "tar.xz", "txz", "7z", "rar"}
+)
+
+
+def _nested_archive_count(path: Path, ext: str) -> int | None:
+    """How many file entries sit inside a nested ``.zip`` archive, or ``None``."""
+    if ext != "zip":
+        return None
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(path) as zf:
+            return sum(1 for info in zf.infolist() if not info.is_dir())
+    except (zipfile.BadZipFile, OSError, EOFError):
+        return None
+
 
 _OVERRIDE_VALUES = (*SEVERITIES, "ignore")
 _LEVELS = ("preferred", "non-preferred")
@@ -612,6 +631,7 @@ def format_findings(
         scan = scan_junk(pkg, junk, severity)
     sev_np = over.get("non-preferred", DEFAULT_SEVERITY["non-preferred"])
     sev_un = over.get("unlisted", DEFAULT_SEVERITY["unlisted"])
+    sev_arch = over.get("nested-archive", DEFAULT_SEVERITY["nested-archive"])
     rows: list[dict[str, str]] = []
     files = scan.files
     for rel, path, name, link in zip(
@@ -623,6 +643,21 @@ def format_findings(
     ):
         ext, entry = _format_entry(name, policy)
         shown = name[len(name) - len(ext) :]  # the extension as written
+        if ext in _NESTED_ARCHIVE_EXTS and sev_arch != "ignore":
+            n_inside = None if link else _nested_archive_count(pkg.root / path, ext)
+            inside = f" ({_n(n_inside, 'file')} inside)" if n_inside is not None else ""
+            rows.append(
+                _row(
+                    rel,
+                    "file",
+                    "file_formats",
+                    "nested-archive",
+                    sev_arch,
+                    f"This file is a compressed archive inside the package{inside}. Its contents "
+                    "are not unpacked or checked individually; unpack it if you want the files "
+                    "inside checked.",
+                )
+            )
         if entry is None:
             if ext and sev_un != "ignore":
                 rows.append(
@@ -1201,11 +1236,27 @@ def files_checklist(findings: Any, scan: JunkScan) -> Any:
         of = [_n(kinds.count(kind), kind) for kind in ("file", "folder") if kinds.count(kind)]
         add("junk_files", f"Found {_n(n_junk, 'junk or temporary item')} ({', '.join(of)}).")
 
-    n_np, n_un = by("file_formats", "suggestion"), by("file_formats", "info")
+    n_np, n_un = (
+        by("file_formats", "suggestion"),
+        int(
+            (
+                (findings["check"] == "file_formats")
+                & (findings["rule"] == "unlisted")
+                & (findings["severity"] == "info")
+            ).sum()
+        ),
+    )
+    n_arch = int(
+        (
+            (findings["check"] == "file_formats")
+            & (findings["rule"] == "nested-archive")
+            & (findings["severity"] == "info")
+        ).sum()
+    )
     n_np += by("file_formats", "problem")
     if no_files:
         add("file_formats", "No files to check.", na=True)
-    elif n_np == 0 and n_un == 0:
+    elif n_np == 0 and n_un == 0 and n_arch == 0:
         add("file_formats", f"All {_n(len(scan.files), 'file')} are in preferred formats.")
     else:
         bits = []
@@ -1213,6 +1264,8 @@ def files_checklist(findings: Any, scan: JunkScan) -> Any:
             bits.append(f"{_n(n_np, 'file')} not in a preferred format")
         if n_un:
             bits.append(f"{_n(n_un, 'file')} in a format that is not on the list")
+        if n_arch:
+            bits.append(f"{_n(n_arch, 'compressed archive')} inside the package (not unpacked)")
         add("file_formats", ", ".join(bits).capitalize() + ".")
 
     n_bad, n_any = _distinct(findings, "file_names", "problem"), _distinct(findings, "file_names")
@@ -1286,11 +1339,28 @@ def files_summary_text(findings: Any, checklist: Any, n_files: int) -> str:
     if by_check.get("naming_convention"):
         phrases.append(_n(by_check["naming_convention"], "name") + " to make consistent")
     if not phrases:
-        unlisted = sev.get(("file_formats", "info"), 0)
+        unlisted = int(
+            (
+                (findings["check"] == "file_formats")
+                & (findings["rule"] == "unlisted")
+                & (findings["severity"] == "info")
+            ).sum()
+        )
+        nested_arch = int(
+            (
+                (findings["check"] == "file_formats")
+                & (findings["rule"] == "nested-archive")
+                & (findings["severity"] == "info")
+            ).sum()
+        )
         text = f"No problems found in {_n(n_files, 'file')}."
         if unlisted:
             text += (
                 f" {_n(unlisted, 'file')} in a format that is not on the list of preferred formats."
+            )
+        if nested_arch:
+            text += (
+                f" {_n(nested_arch, 'compressed archive')} found inside the package (not unpacked)."
             )
         return text
     return f"Found {', '.join(phrases)} ({_n(n_files, 'file')} checked)."
@@ -1358,9 +1428,10 @@ def files_report(
 
     n_files = len(pkg.files())
     n_folders = int((pkg.dirs()["rel"] != "").sum())
+    packed_note = " (unpacked from an archive)" if getattr(pkg, "archive", False) else ""
     intro = (
         f"We checked {_n(n_files, 'file')} and {_n(n_folders, 'folder')} in the data package "
-        f"**{pkg.name}**."
+        f"**{pkg.name}**{packed_note}."
     )
     items = [
         f"- **{r['title']}**: {_STATUS_WORDS[r['status']]}. {r['detail']}"

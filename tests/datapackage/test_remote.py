@@ -575,3 +575,80 @@ def test_a_zip_bomb_behind_a_link_is_refused_like_one_that_was_uploaded(
         _github_ok(router, bomb)
         with pytest.raises(PackageError, match="zip bomb"), open_link("https://github.com/o/repo"):
             pass
+
+
+@pytest.mark.parametrize(
+    ("text", "name", "archive"),
+    [
+        (
+            "https://data.4tu.nl/datasets/decee3aa-f7e7-4cbe-b320-15c0d3fc8504",
+            "4tu-decee3aa-f7e7-4cbe-b320-15c0d3fc8504",
+            "https://data.4tu.nl/v2/articles/decee3aa-f7e7-4cbe-b320-15c0d3fc8504",
+        ),
+        (
+            "https://data.4tu.nl/articles/_/16766929/1",
+            "4tu-16766929",
+            "https://data.4tu.nl/v2/articles/16766929",
+        ),
+        (
+            "https://doi.org/10.4121/16766929.v1",
+            "4tu-16766929",
+            "https://data.4tu.nl/v2/articles/16766929",
+        ),
+        (
+            "10.4121/6ec9e536-afd3-468a-9ca3-8a5b5ad3c199",
+            "4tu-6ec9e536-afd3-468a-9ca3-8a5b5ad3c199",
+            "https://data.4tu.nl/v2/articles/6ec9e536-afd3-468a-9ca3-8a5b5ad3c199",
+        ),
+    ],
+)
+def test_4tu_links_are_parsed(text: str, name: str, archive: str) -> None:
+    link = parse_link(text)
+    assert (link.kind, link.name, link.archive_url) == ("4tu", name, archive)
+
+
+def test_4tu_single_archive_and_multifile_downloads(tmp_path: Path) -> None:
+    api = "https://data.4tu.nl/v2/articles/decee3aa-f7e7-4cbe-b320-15c0d3fc8504"
+    dl = "https://data.4tu.nl/file/decee3aa-f7e7-4cbe-b320-15c0d3fc8504/file-1"
+    with respx.mock(assert_all_called=False) as router:
+        router.get(api).respond(
+            200,
+            json={"files": [{"name": "pkg.zip", "size": 200, "download_url": dl}]},
+        )
+        router.get(dl).respond(200, content=_zip_bytes())
+        saved = fetch_archive(
+            parse_link("https://data.4tu.nl/datasets/decee3aa-f7e7-4cbe-b320-15c0d3fc8504"),
+            tmp_path / "single",
+        )
+        assert saved.suffix == ".zip"
+
+    # Oversized deposit refused before any file download
+    with respx.mock(assert_all_called=False) as router:
+        router.get(api).respond(
+            200,
+            json={"files": [{"name": "huge.zip", "size": 3 * 1024**3, "download_url": dl}]},
+        )
+        with pytest.raises(PackageError, match="more than the"):
+            fetch_archive(
+                parse_link("https://data.4tu.nl/datasets/decee3aa-f7e7-4cbe-b320-15c0d3fc8504"),
+                tmp_path / "big",
+                max_bytes=500 * 1024**2,
+            )
+
+    # Multi-file deposit packed into a zip
+    dl2 = "https://data.4tu.nl/file/decee3aa-f7e7-4cbe-b320-15c0d3fc8504/file-2"
+    with respx.mock(assert_all_called=False) as router:
+        router.get(api).respond(
+            200,
+            json={
+                "files": [
+                    {"name": "README.md", "size": 10, "download_url": dl},
+                    {"name": "data/a.csv", "size": 10, "download_url": dl2},
+                ]
+            },
+        )
+        router.get(dl).respond(200, content=b"# Study\n")
+        router.get(dl2).respond(200, content=b"a,b\n1,2\n")
+        with open_link("https://data.4tu.nl/datasets/decee3aa-f7e7-4cbe-b320-15c0d3fc8504") as pkg:
+            names = set(pkg.files()["rel"])
+            assert {"README.md", "data/a.csv"} <= names

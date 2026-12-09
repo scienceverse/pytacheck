@@ -1491,3 +1491,42 @@ def test_a_docx_keeps_line_breaks_tabs_and_list_items(tmp_path: Path) -> None:
     with zipfile.ZipFile(tmp_path / "empty.docx", "w") as zf:
         zf.writestr("other.xml", "x")
     assert read_readme_text(tmp_path / "empty.docx") is None
+
+
+def test_camelcase_component_names_and_folders_match(tmp_path: Path) -> None:
+    catalogue = {
+        "components": [
+            {
+                "id": "processed_data",
+                "title": "Processed data",
+                "required": "recommended",
+                "match": {
+                    "names": [r"(?<![a-z])processed(?![a-z])"],
+                    "folders": [r"(?<![a-z])raw[\s._-]+data(?![a-z])"],
+                },
+            }
+        ]
+    }
+    root = _tree(
+        tmp_path / "pkg",
+        {
+            "README.md": GOOD_README,
+            "Data and R Scripts/ProcessedData.csv": "a,b\n1,2\n",
+        },
+    )
+    with open_package(root) as pkg:
+        r = check_docs(pkg, components=catalogue)
+    assert _status(r)["component:processed_data"] == "pass"
+
+
+def test_readme_inside_nested_zip_is_noted(tmp_path: Path) -> None:
+    root = _tree(tmp_path / "pkg", {"notes.txt": "hello\n"})
+    nested = root / "SpecimIQ-1.0.0-code.zip"
+    with zipfile.ZipFile(nested, "w") as zf:
+        zf.writestr("SpecimIQ-1.0.0/README.md", "# Study\n")
+    with open_package(root) as pkg:
+        r = check_docs(pkg)
+    assert _status(r)["readme_present"] == "fail"
+    row = r.checklist.set_index("item").loc["readme_present"]
+    assert "SpecimIQ-1.0.0-code.zip" in row["detail"]
+    assert "README.md" in row["detail"]
