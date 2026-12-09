@@ -179,6 +179,12 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
 
+With either engine, `report_html` shows the package's file names and what its files say (a
+codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless
+kinds the checks write themselves are kept (links to web addresses, emphasis, line breaks,
+`<span title>`, charts as `data:` images). `checks[].result` is plain text, as the checks
+wrote it: a client that shows it as HTML escapes it first.
+
 ### Migrating from metacheck's plumber API
 
 metacheck's plumber API writes JSON with jsonlite's defaults. Clients written for

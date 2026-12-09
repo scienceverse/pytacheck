@@ -853,6 +853,16 @@ def _inline_attrs(children: list[Any]) -> None:
 
 
 _SPAN_ATTRS = re.compile(r"\{([^{}\n]*)\}")
+#: the attributes a bracketed span keeps under their own name (and ``data-*``, ``aria-*``); any
+#: other is written as a ``data-`` attribute, so text cannot give a span an event handler
+_SPAN_KEPT = frozenset({"title", "lang", "dir", "role"})
+
+
+def _span_attr(key: str) -> str:
+    low = key.lower()
+    if low in _SPAN_KEPT or low.startswith(("data-", "aria-")):
+        return key
+    return f"data-{key}"
 
 
 def _span_rule(state: Any, silent: bool) -> bool:
@@ -880,7 +890,7 @@ def _span_rule(state: Any, silent: bool) -> bool:
             token.attrSet("class", " ".join(attrs.classes))
         for key, value in attrs.kv.items():
             if re.fullmatch(r"[\w-]+", key):
-                token.attrSet(key, value)
+                token.attrSet(_span_attr(key), value)
         state.md.inline.tokenize(state)
         state.push("span_close", "span", -1)
         state.posMax = maximum
@@ -987,8 +997,14 @@ class TableSlots:
         """Replace the placeholders in *html* with the tables (one pass)."""
         if not self.tables:
             return html
+        # a mark with no table of this report (text that looks like one) stays a comment
         return _TABLE_MARK_RE.sub(
-            lambda m: _table_html(self.tables[int(m.group(1))], self.static), html
+            lambda m: (
+                _table_html(self.tables[int(m.group(1))], self.static)
+                if int(m.group(1)) < len(self.tables)
+                else m.group(0)
+            ),
+            html,
         )
 
 

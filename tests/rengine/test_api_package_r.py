@@ -877,6 +877,47 @@ def test_engine_r_leaves_out_members_deeper_than_the_hosted_limit(
     assert listings == [["study/README.md", "study/data/raw/results.csv"]]
 
 
+# -- what a package's names and contents may do in the report ------------------------------
+
+#: a package whose file names and codebook hold markup (zip members can be named so on any
+#: system; only the check's own unpacking needs a file system that takes the names)
+HOSTILE: dict[str, str | bytes] = {
+    "study/README.md": "# Study\n",
+    "study/data/<img src=x onerror=alert(1)>.csv": "id\n1\n",
+    "study/data/[x]{onclick=alert(2)}.csv": "id\n1\n",
+    "study/data/codebook.csv": (
+        "variable,description\n"
+        "id,<b onmouseover=alert(3)>id</b>\n"
+        'x,<a href="javascript:alert(4)">x</a>\n'
+        'y,<a href="https://example.org/" target="_blank">a link</a>\n'
+    ),
+}
+
+
+def test_package_names_and_contents_are_shown_not_run_in_the_r_report(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.report.page_safety import look
+
+    monkeypatch.setenv("FAKE_R_MODE", "echo")
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    page = look(body["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1  # the page's own
+    # shown under their names, as text: in the table, the text and the tab headings
+    name = "data/<img src=x onerror=alert(1)>.csv"
+    assert page.text.count(name) >= 3
+    assert "<b onmouseover=alert(3)>id" in page.text
+    assert '<a href="javascript:alert(4)">x' in page.text
+    # harmless markup stays: a link to a web address is a link
+    assert "https://example.org/" in page.links
+    # the JSON results are plain text, as R wrote them
+    assert name in body["checks"][0]["result"]
+
+
 def test_broken_r_install_is_503_engine_unavailable(
     r_env: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -913,8 +954,35 @@ def isolated(real_r: rengine.REngineInfo) -> rengine.Isolation:
     return iso
 
 
+@pytest.fixture
+def r_runs(monkeypatch: pytest.MonkeyPatch) -> list[rengine.RRun]:
+    """The R runs of the package checks of a test, as R answered them."""
+    runs: list[rengine.RRun] = []
+    real = rengine.run_repository
+
+    def spy(*args: Any, **kwargs: Any) -> rengine.RRun:
+        run = real(*args, **kwargs)
+        runs.append(run)
+        return run
+
+    monkeypatch.setattr(rengine, "run_repository", spy)
+    return runs
+
+
+def _report_unchanged_by_inert_outputs(run: rengine.RRun) -> None:
+    """The checks' own markup in R's answer for a package is kept as it is."""
+    from metacheck.report.inert import inert_outputs
+    from metacheck.report.report import render_module_outputs
+
+    outputs = list(run.outputs.values())
+    page = render_module_outputs(outputs, None)
+    assert render_module_outputs(inert_outputs(outputs), None) == page
+
+
 @pytest.mark.r
-def test_real_r_package_check_demofile_repo(real_r: rengine.REngineInfo) -> None:
+def test_real_r_package_check_demofile_repo(
+    real_r: rengine.REngineInfo, r_runs: list[rengine.RRun]
+) -> None:
     repo = pc.demofile("repo")
     archive = zip_folder(repo)
     client = TestClient(create_app())
@@ -942,10 +1010,14 @@ def test_real_r_package_check_demofile_repo(real_r: rengine.REngineInfo) -> None
     for row in body["checks"]:
         assert "metacheck-r-" not in (row["result"] or "")
     assert _survivors() == []
+    (run,) = r_runs
+    _report_unchanged_by_inert_outputs(run)
 
 
 @pytest.mark.r
-def test_real_r_package_check_multiformat_fixtures(real_r: rengine.REngineInfo) -> None:
+def test_real_r_package_check_multiformat_fixtures(
+    real_r: rengine.REngineInfo, r_runs: list[rengine.RRun]
+) -> None:
     nested_zip = zip_bytes({"inner.csv": "id,val\n1,10\n2,20\n"})
     members: dict[str, str | bytes] = {
         "formats/README.md": "# Multi-format study\n\nData files in several formats.\n",
@@ -978,6 +1050,25 @@ def test_real_r_package_check_multiformat_fixtures(real_r: rengine.REngineInfo) 
     assert "from 10 of them" in (by_check["data_check"]["result"] or ""), by_check["data_check"]
     assert "<html" in body["report_html"]
     assert "```{r" not in body["report_html"]
+    assert _survivors() == []
+    (run,) = r_runs
+    _report_unchanged_by_inert_outputs(run)
+
+
+@pytest.mark.r
+def test_real_r_package_check_shows_package_text_as_text(real_r: rengine.REngineInfo) -> None:
+    from tests.report.page_safety import look
+
+    client = TestClient(create_app())
+    r = client.post("/package/check", files=upload(zip_bytes(HOSTILE)), data={"engine": "r"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
+    page = look(body["report_html"])
+    assert page.problems == []
+    assert page.scripts == 1  # the page's own
+    assert "<img src=x onerror=alert(1)>.csv" in page.text
+    assert "<b onmouseover=alert(3)>id" in page.text
     assert _survivors() == []
 
 

@@ -913,7 +913,7 @@ def _run_package(target: str, fallback: str, folder: str, limits: Limits, reques
             chain = check_package(target, **_check_options(limits))
             name = _package_name(chain, fallback)
             report_html = _without_folders(
-                _render_report_html(list(chain), _stand_in_paper(name), request_id)
+                _render_report_html(list(chain), _stand_in_paper(name), request_id, untrusted=True)
             )
             checks = [
                 {
@@ -1006,7 +1006,7 @@ def _run_package_r(
         name = chosen_name[0] if chosen_name else (link_name or fallback or "package")
         label = rengine.report_version(known.metacheck_version, known.r_version)
         report_html = _without_folders(
-            _render_report_html(outputs, _stand_in_paper(name), request_id, label),
+            _render_report_html(outputs, _stand_in_paper(name), request_id, label, untrusted=True),
             extra=scrub,
         )
         checks = [
@@ -1743,15 +1743,28 @@ def _report_text(report: Any) -> Any:
 
 
 def _render_report_html(
-    outputs: list[Any], paper: Any, request_id: str, version: str | None = None
+    outputs: list[Any],
+    paper: Any,
+    request_id: str,
+    version: str | None = None,
+    *,
+    untrusted: bool = False,
 ) -> str:
-    """The HTML report for already-computed module outputs ("" if unavailable)."""
+    """The HTML report for already-computed module outputs ("" if unavailable).
+
+    *untrusted* outputs show someone else's files (a data package's names and contents): only
+    the checks' own harmless markup of them is kept (:func:`metacheck.report.inert.inert_outputs`).
+    """
     try:
         from metacheck.report.report import render_module_outputs
     except ImportError:
         LOG.warning("report rendering unavailable (%s)", request_id)
         return ""
     try:
+        if untrusted:
+            from metacheck.report.inert import inert_outputs
+
+            outputs = inert_outputs(outputs)
         return str(render_module_outputs(outputs, paper, output_format="html", version=version))
     except Exception as exc:
         LOG.warning("report render failed (%s): %s", request_id, exc)

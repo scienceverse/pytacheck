@@ -9,7 +9,9 @@ end in ``FAKE_R_LOG``; ``hang`` notes its start there too), or one of the hostil
 result is a link to ``FAKE_R_SECRET``), ``fifo`` (the result is a named pipe) and
 ``plant`` (an ``err.txt`` link to the secret, a message on stderr, no result), ``loud`` (64 MiB on
 stderr, then ``the end of R's errors``, no result) and ``scrubbed`` (``ok``, leaving ``sleep`` in
-R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``).
+R's own process group with an environment of its own, its pid in ``FAKE_R_CHILD``). ``echo`` is
+``ok`` for a package that shows it as R metacheck's checks do: its files' names in the summary,
+the report's text and its tab headings, and their names and contents in the report's table.
 
 With ``FAKE_R_CHILD`` set, ``hang`` and ``orphan`` start ``sleep`` in a session of its own
 (as processx does) and write its pid there. ``FAKE_R_SEEN`` gets what the run saw: its request,
@@ -110,6 +112,26 @@ FAKE = textwrap.dedent(
             if ask.get("mode") == "repository"
             else os.path.basename(ask["paper"])
         )
+        report = "Found 2.\\n<!-- pytacheck-r-table 1 -->\\nThe end."
+        table = {"t": "df", "nrow": 1, "names": ["x"], "v": [chr("cell")]}
+        if mode == "echo" and ask.get("mode") == "repository":
+            # what R metacheck's repository checks do with a package: its file names and
+            # what its files say, in the text, a heading and a table of the report
+            files, texts = [], []
+            for folder, dirs, found in os.walk(ask["repository"]):
+                dirs.sort()
+                for name in sorted(found):
+                    path = os.path.join(folder, name)
+                    files.append(os.path.relpath(path, ask["repository"]))
+                    with open(path, encoding="utf-8", errors="replace") as fh:
+                        texts.append(fh.read(2000))
+            label = ", ".join(files)
+            report = (
+                "Files: " + label + "\\n<!-- pytacheck-r-table 1 -->\\n::: {.panel-tabset}\\n"
+                + "".join("##### " + f + "\\n\\nA file.\\n\\n" for f in files) + ":::\\n"
+            )
+            table = {"t": "df", "nrow": len(files), "names": ["File", "Content"],
+                     "v": [chr(*files), chr(*texts)]}
         for module in modules:
             outputs.append({
                 "t": "module_output",
@@ -118,8 +140,7 @@ FAKE = textwrap.dedent(
                 "v": [chr(module), chr(module.title()), chr("results"),
                       {"t": "df", "nrow": 2, "names": ["text", "p"],
                        "v": [chr("a", None), {"t": "dbl", "v": [0.04, "NaN"]}]},
-                      chr("Found 2.\\n<!-- pytacheck-r-table 1 -->\\nThe end."),
-                      chr("yellow"), chr(f"{module} ran on " + label),
+                      chr(report), chr("yellow"), chr(f"{module} ran on " + label),
                       {"t": "lgl", "v": [None]}],
             })
         names += ["outputs", "tables"]
@@ -127,8 +148,8 @@ FAKE = textwrap.dedent(
             {"t": "list", "names": list(modules), "v": outputs},
             {"t": "list", "names": None, "v": [{
                 "t": "list", "names": ["table", "colwidths", "maxrows", "escape", "column"],
-                "v": [{"t": "df", "nrow": 1, "names": ["x"], "v": [chr("cell")]}, chr("auto"),
-                      {"t": "dbl", "v": [2]}, {"t": "lgl", "v": [False]}, chr("body")],
+                "v": [table, chr("auto"), {"t": "dbl", "v": [2]}, {"t": "lgl", "v": [False]},
+                      chr("body")],
             }]},
         ]
     with open(result, "w", encoding="utf-8") as fh:
