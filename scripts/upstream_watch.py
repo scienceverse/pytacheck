@@ -8,7 +8,8 @@ pytacheck is compared with the metacheck commit pinned in parity/UPSTREAM.toml.
 This script asks GitHub's API how far the pinned branch (``dev``) has moved past
 that commit and writes a Markdown report: the commits, the changed module files
 (``inst/modules/``) and R helpers (``R/``) with their Python homes from
-porting/map/*.toml (or the porting/skip.toml entry that leaves them out), and the
+porting/map/*.toml (or the porting/skip.toml entry that leaves them out, or else the
+Python modules porting/symbols.json assigns the file's functions to), and the
 other changed files. It only reports: it changes no file and ports nothing;
 porting stays a reviewed change (docs/PORTING.md). It needs only the standard
 library, so it runs without ``uv sync``.
@@ -17,10 +18,13 @@ It reads public data, so it also runs without a token (GitHub then allows 60
 requests an hour); ``GITHUB_TOKEN`` (or ``GH_TOKEN``) is used when set.
 
 ``--issue`` keeps one issue of ``GITHUB_REPOSITORY`` (or ``--repo``) up to date:
-opened, or reopened, while the branch has commits the pin lacks; its text
-refreshed when they change; closed once the pin has caught up. The issue is the
-one labelled ``upstream-watch`` whose text starts with MARKER; the token needs
-``issues: write``. .github/workflows/upstream-watch.yml runs this weekly.
+opened while the branch has commits the pin lacks; its text refreshed when they
+change; closed once the pin has caught up. A closed issue is reopened only when the
+branch has moved since the text it was closed with (the line after MARKER records
+the branch head), so an issue a person closes stays closed until upstream moves
+again. The issue is the one labelled ``upstream-watch`` whose text starts with
+MARKER; the token needs ``issues: write``. .github/workflows/upstream-watch.yml
+runs this weekly; it keeps the issue only when the repository says so.
 
 How the API is used:
 
@@ -31,13 +35,22 @@ How the API is used:
   taken from the two commits' trees instead, which list every file (the
   comparison's list is the fallback when GitHub cuts a tree short, and the
   report says so);
+* the comparison counts lines for its first files only (at most 300, fewer when
+  the changes are large) and gives 0 added and 0 removed for the rest: those
+  files are shown with no count, not as unchanged;
+* when the pin is not on the branch (``diverged``), the pin's tree is also
+  compared with the head's, file by file, so a rewritten branch is told apart
+  from new work;
 * commit subjects and file names are upstream text shown in a public issue:
   they are put in code spans, so ``#123``, ``owner/repo#123`` or ``@name`` link to
   nothing and notify nobody, and authors are left out.
 
 Exit status: 0 the report was written (whether or not the pin is behind), 2 an
 error (the API, the pin, the arguments). After an error before the report, no
-issue is touched.
+issue is touched, so an open issue keeps its last text. An error that repeats week
+after week usually means the pin cannot be compared with the branch any more: its
+commit is gone from GitHub, or the branch was rewritten and shares no history with
+it (GitHub answers 404); the error says so, and the pin needs a look.
 """
 
 from __future__ import annotations
@@ -66,6 +79,10 @@ LABEL_COLOR = "c5def5"
 LABEL_DESCRIPTION = "metacheck has commits the parity pin does not have (scripts/upstream_watch.py)"
 #: the first line of the tracking issue's text: with the label, how the issue is found
 MARKER = "<!-- upstream-watch: tracking issue, kept up to date by scripts/upstream_watch.py -->"
+#: the second line: the branch head the text describes (a closed issue is reopened
+#: only when the branch has moved past it)
+HEAD_LINE = "<!-- upstream-watch: head {head} -->"
+HEAD_SEEN = re.compile(r"^<!-- upstream-watch: head ([0-9a-f]{40}) -->$", re.MULTILINE)
 #: GitHub keeps at most 65,536 characters of an issue's text and 1 MiB of a job summary
 ISSUE_MAX_CHARS = 65_000
 SUMMARY_MAX_CHARS = 500_000
@@ -74,6 +91,7 @@ LIST_LIMITS = (100, 50, 20, 5)
 MAX_SUBJECT_CHARS = 120
 MAX_HOMES = 3
 SHA = re.compile(r"\A[0-9a-f]{40}\Z")
+MODULE = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?/?")
 
 
@@ -176,12 +194,15 @@ def read_pin(path: Path | None = None) -> Pin:
 
 @dataclass
 class PortingMap:
-    """Where each upstream file lives in Python (porting/map/*.toml [files]), and the
-    upstream files and folders that are not ported (porting/skip.toml [skip_files])."""
+    """Where each upstream file lives in Python (porting/map/*.toml [files]), the
+    upstream files and folders that are not ported (porting/skip.toml [skip_files]),
+    and, for files neither names, the Python files that porting/symbols.json assigns
+    the file's functions to."""
 
     root: Path
     files: dict[str, list[str]] = field(default_factory=dict)
     skipped: dict[str, str] = field(default_factory=dict)
+    symbols: dict[str, list[str]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, root: Path | None = None) -> PortingMap:
@@ -199,10 +220,11 @@ class PortingMap:
         if skip.is_file():
             data = tomllib.loads(skip.read_text(encoding="utf-8"))
             skipped = {str(k): str(v) for k, v in data.get("skip_files", {}).items()}
-        return cls(root, files, skipped)
+        return cls(root, files, skipped, _symbol_homes(root))
 
     def homes(self, path: str) -> list[str]:
-        """The Python files of an upstream file (by the file or its nearest mapped folder)."""
+        """The Python files of an upstream file: by the file or its nearest mapped folder,
+        a module file by its name, else (unless it is skipped) by its functions."""
         key = _nearest(self.files, path)
         if key is not None:
             return self.files[key]
@@ -210,10 +232,50 @@ class PortingMap:
             module = f"src/metacheck/modules/{Path(path).stem}.py"
             if (self.root / module).is_file():
                 return [module]
-        return []
+        if self.is_skipped(path):
+            return []
+        return self.symbols.get(path, [])
 
     def is_skipped(self, path: str) -> bool:
         return _nearest(self.skipped, path) is not None
+
+
+def _symbol_homes(root: Path) -> dict[str, list[str]]:
+    """porting/symbols.json as upstream file -> the Python files its functions are
+    assigned to, the file with the most functions first; a module with no file in
+    src/ yet is left out."""
+    path = root / "porting" / "symbols.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise WatchError(f"cannot read {path}: {e}") from None
+    if not isinstance(data, dict):
+        raise WatchError(f"{path}: not a table of functions")
+    counts: dict[str, Counter[str]] = {}
+    for entry in data.values():
+        if not isinstance(entry, dict):
+            continue
+        upstream, target = entry.get("file"), entry.get("python")
+        if not upstream or not isinstance(target, str):
+            continue
+        module = target.split(":", 1)[0]
+        if ":" in target and MODULE.fullmatch(module):
+            counts.setdefault(str(upstream), Counter())[module] += 1
+    homes: dict[str, list[str]] = {}
+    for upstream, modules in counts.items():
+        found = []
+        for module, _ in sorted(modules.items(), key=lambda m: (-m[1], m[0])):
+            base = "src/" + module.replace(".", "/")
+            for candidate in (base + ".py", base + "/__init__.py"):
+                if (root / candidate).is_file():
+                    if candidate not in found:
+                        found.append(candidate)
+                    break
+        if found:
+            homes[upstream] = found
+    return homes
 
 
 def _nearest(table: dict[str, Any], path: str) -> str | None:
@@ -260,6 +322,9 @@ class State:
     commits: list[Commit] = field(default_factory=list)  # newest first
     changed: list[Changed] = field(default_factory=list)
     files_from_compare: bool = False  # a tree was cut short: GitHub's capped file list
+    #: when the pin is not on the branch: how many files differ between the pin and the
+    #: head (None: not compared)
+    pin_differs: int | None = None
 
     @property
     def behind(self) -> bool:
@@ -274,7 +339,17 @@ def fetch_state(api: Api, pin: Pin) -> State:
     head_date = _day(branch["commit"]["commit"]["committer"]["date"])
     if head == pin.commit:
         return State(pin, head, pin.version, head_date, "identical", 0, 0, head)
-    cmp = api.request("GET", f"{repo}/compare/{pin.commit}...{head}")
+    try:
+        cmp = api.request("GET", f"{repo}/compare/{pin.commit}...{head}")
+    except ApiError as e:
+        if e.status != 404:
+            raise
+        raise WatchError(
+            f"{e}. The pin cannot be compared with {pin.branch}: its commit may be gone "
+            f"from GitHub, or {pin.branch} was rewritten and shares no history with it. "
+            "Check parity/UPSTREAM.toml; until then every run fails like this and the "
+            "tracking issue keeps its last text."
+        ) from None
     merge_base = str(cmp["merge_base_commit"]["sha"])
     state = State(
         pin=pin,
@@ -294,10 +369,7 @@ def fetch_state(api: Api, pin: Pin) -> State:
         ],
     )
     if state.behind:
-        listed = {
-            str(f["filename"]): (f.get("additions"), f.get("deletions"))
-            for f in cmp.get("files") or []
-        }
+        listed = {str(f["filename"]): _counts(f) for f in cmp.get("files") or []}
         # the changes the branch made since the two last met: the pin itself, unless
         # the pin is not on the branch (a pull request's head, a rewritten branch)
         before, cut_before = tree(api, repo, merge_base)
@@ -313,7 +385,25 @@ def fetch_state(api: Api, pin: Pin) -> State:
                 Changed(status, path, *listed.get(path, (None, None)))
                 for status, path in diff_trees(before, after)
             ]
+        if state.behind_by and not cut_after:
+            # the pin is not on the branch: is anything left to port, file by file?
+            # (a rewritten branch counts every commit again, but may hold the pin's files)
+            pinned, cut_pin = tree(api, repo, pin.commit)
+            if not cut_pin:
+                state.pin_differs = len(diff_trees(pinned, after))
     return state
+
+
+def _counts(f: dict[str, Any]) -> tuple[int | None, int | None]:
+    """A compared file's added and removed lines; (None, None) when GitHub gave no count.
+
+    The comparison counts lines for its first files only and gives 0 and 0 for the
+    rest, so 0 and 0 is read as "not counted" (it is also what a binary file, an
+    empty file or a rename without changes gets)."""
+    added, removed = f.get("additions"), f.get("deletions")
+    if not isinstance(added, int) or not isinstance(removed, int) or added == removed == 0:
+        return None, None
+    return added, removed
 
 
 def tree(api: Api, repo: str, commit: str) -> tuple[dict[str, str], bool]:
@@ -442,6 +532,19 @@ def _notes(state: State) -> list[str]:
             f"`{branch}` does not (GitHub: `{state.status}`). The changed files are "
             f"`{branch}`'s changes since `{state.merge_base[:10]}`, where the two last met."
         )
+    if state.pin_differs == 0:
+        notes.append(
+            f"File by file, the pin and the `{branch}` head are the same: no file differs. "
+            f"`{branch}` was probably rewritten, so nothing is left to port, and the pin "
+            f"can move to `{state.head[:10]}`."
+        )
+    elif state.pin_differs is not None:
+        s = "" if state.pin_differs == 1 else "s"
+        notes.append(
+            f"File by file, the pin and the `{branch}` head differ in {state.pin_differs} "
+            f"file{s} (the pin's own changes included). After a rewrite of `{branch}` the "
+            "commits and files below can be many more than what is left to port."
+        )
     if state.behind and len(state.commits) < state.ahead_by:
         notes.append(
             f"GitHub lists the {len(state.commits)} most recent of the {state.ahead_by} "
@@ -452,6 +555,14 @@ def _notes(state: State) -> list[str]:
             "GitHub cut a file tree short, so the changed files come from the comparison, "
             f"which lists at most 300 files ({len(state.changed)} listed): the lists may be "
             "incomplete."
+        )
+    uncounted = sum(1 for c in state.changed if c.additions is None or c.deletions is None)
+    if state.behind and uncounted:
+        notes.append(
+            f"{uncounted} of the {len(state.changed)} changed files have no line count: "
+            "GitHub's comparison counts lines for its first files only (at most 300, fewer "
+            "when the changes are large), and none for a binary or empty file. No count "
+            "does not mean a small change."
         )
     return notes
 
@@ -575,8 +686,17 @@ def _norm(text: Any) -> str:
     return str(text or "").replace("\r\n", "\n").strip()
 
 
+def issue_body(state: State, report: str) -> str:
+    """The tracking issue's text: MARKER, the head it describes, then the report."""
+    return MARKER + "\n" + HEAD_LINE.format(head=state.head) + "\n\n" + report
+
+
 def sync_issue(api: Api, repo: str, state: State, head: str, body: str) -> tuple[str, int | None]:
-    """Open, reopen, refresh or close the tracking issue: (what was done, its number)."""
+    """Open, reopen, refresh or close the tracking issue: (what was done, its number).
+
+    A closed issue whose text describes the current branch head stays closed: someone
+    closed it after reading it (the script itself closes it only at a level head), and
+    it is reopened once the branch moves."""
     issue = find_issue(api, repo)
     issues = f"/repos/{repo}/issues"
     if state.behind:
@@ -586,6 +706,9 @@ def sync_issue(api: Api, repo: str, state: State, head: str, body: str) -> tuple
             return "opened", int(new["number"])
         number = int(issue["number"])
         if issue.get("state") != "open":
+            seen = HEAD_SEEN.search(_norm(issue.get("body")))
+            if seen and seen.group(1) == state.head:
+                return "left closed (closed at this head)", number
             api.request(
                 "PATCH", f"{issues}/{number}", body={"state": "open", "title": head, "body": body}
             )
@@ -635,11 +758,9 @@ def main(argv: list[str] | None = None, api: Api | None = None) -> int:
         state = fetch_state(api, read_pin(ns.pin))
         ported = PortingMap.load()
     except (WatchError, OSError, tomllib.TOMLDecodeError) as e:
-        print(f"error: {e}", file=sys.stderr)
-        return 2
+        return _error(str(e))
     except (KeyError, TypeError, ValueError) as e:
-        print(f"error: an answer from GitHub lacks what it should have: {e!r}", file=sys.stderr)
-        return 2
+        return _error(f"an answer from GitHub lacks what it should have: {e!r}")
 
     head = title(state)
     report = fit(lambda n: render(state, ported, n), SUMMARY_MAX_CHARS)
@@ -651,17 +772,29 @@ def main(argv: list[str] | None = None, api: Api | None = None) -> int:
 
     done = ""
     if ns.issue:
-        body = fit(lambda n: MARKER + "\n\n" + render(state, ported, n), ISSUE_MAX_CHARS)
+        body = fit(lambda n: issue_body(state, render(state, ported, n)), ISSUE_MAX_CHARS)
         try:
             action, number = sync_issue(api, repo, state, head, body)
         except (WatchError, KeyError, TypeError, ValueError) as e:
-            print(f"error: the report is written, the tracking issue is not: {e}", file=sys.stderr)
-            return 2
+            return _error(f"the report is written, the tracking issue is not: {e}")
         done = f"; tracking issue: {action}" + (f" (#{number})" if number is not None else "")
     print(("behind: " if state.behind else "level: ") + head + done)
     if state.behind and os.environ.get("GITHUB_ACTIONS") == "true":
-        print(f"::notice title=metacheck upstream::{head}")
+        print(f"::notice title=metacheck upstream::{_escape(head)}")
     return 0
+
+
+def _error(message: str) -> int:
+    """Say what went wrong (on a run page also as an annotation): exit status 2."""
+    print(f"error: {message}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::error title=metacheck upstream::{_escape(message)}")
+    return 2
+
+
+def _escape(message: str) -> str:
+    """A workflow command's message: a line end or % would end or change it."""
+    return message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
 if __name__ == "__main__":

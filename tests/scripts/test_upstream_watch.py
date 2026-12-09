@@ -133,25 +133,28 @@ def upstream(
     after: dict[str, str] | None = None,
     files: list[dict[str, Any]] | None = None,
     truncated: bool = False,
+    pinned: dict[str, str] | None = None,
+    head: str = HEAD,
 ) -> FakeApi:
-    """metacheck dev at HEAD, *commits* (oldest first, as GitHub lists them) past the pin."""
+    """metacheck dev at *head*, *commits* (oldest first, as GitHub lists them) past the pin
+    (whose own tree, *pinned*, is only answered when given)."""
     api.on(
         "GET",
         f"{UP}/branches/dev",
         {
             "name": "dev",
-            "commit": {"sha": HEAD, "commit": {"committer": {"date": "2026-12-09T07:13:00Z"}}},
+            "commit": {"sha": head, "commit": {"committer": {"date": "2026-12-09T07:13:00Z"}}},
         },
     )
     api.on(
         "GET",
-        f"{UP}/compare/{PIN}...{HEAD}",
+        f"{UP}/compare/{PIN}...{head}",
         {
             "status": status,
             "ahead_by": len(commits) if ahead_by is None else ahead_by,
             "behind_by": behind_by,
             "total_commits": len(commits) if ahead_by is None else ahead_by,
-            "html_url": f"https://github.com/scienceverse/metacheck/compare/{PIN}...{HEAD}",
+            "html_url": f"https://github.com/scienceverse/metacheck/compare/{PIN}...{head}",
             "merge_base_commit": {"sha": merge_base},
             "commits": commits,
             "files": files
@@ -168,7 +171,9 @@ def upstream(
         },
     )
     api.on("GET", f"{UP}/git/trees/{merge_base}", gh_tree(before or BEFORE, truncated))
-    api.on("GET", f"{UP}/git/trees/{HEAD}", gh_tree(after or AFTER))
+    api.on("GET", f"{UP}/git/trees/{head}", gh_tree(after or AFTER))
+    if pinned is not None:
+        api.on("GET", f"{UP}/git/trees/{PIN}", gh_tree(pinned))
     api.on("GET", f"{UP}/contents/DESCRIPTION", gh_description("0.5.2.29"))
     return api
 
@@ -270,6 +275,8 @@ def test_level_closes_the_open_tracking_issue(us: ModuleType, tmp_path: Path) ->
     assert body is not None
     assert body["state"] == "closed" and body["state_reason"] == "completed"
     assert body["body"].startswith(us.MARKER) and "level with metacheck" in body["body"]
+    # the head it was closed at: the issue is reopened once dev moves past it
+    assert body["body"].splitlines()[1] == f"<!-- upstream-watch: head {PIN} -->"
 
 
 def test_a_closed_issue_stays_closed_while_level(us: ModuleType, tmp_path: Path) -> None:
@@ -368,16 +375,95 @@ def test_a_pin_off_the_branch_lists_the_branch_changes_since_they_met(
         TOML.format(commit=PIN, extra=f'pull_request = 7\nbase_commit = "{MET}"\n'),
         encoding="utf-8",
     )
-    api = upstream(FakeApi(), THREE, behind_by=2, status="diverged", merge_base=MET)
+    pinned = {**BEFORE, "R/pr.R": "x"}  # the pull request's own change
+    api = upstream(FakeApi(), THREE, behind_by=2, status="diverged", merge_base=MET, pinned=pinned)
     code, report = run(us, api, tmp_path)
     assert code == 0
-    assert f"{UP}/git/trees/{MET}" in api.paths() and f"{UP}/git/trees/{PIN}" not in api.paths()
+    # the changed files run from where the two met; the pin's tree is read only to
+    # compare it with the head file by file
+    trees = [p for p in api.paths() if "/git/trees/" in p]
+    assert trees == [f"{UP}/git/trees/{MET}", f"{UP}/git/trees/{HEAD}", f"{UP}/git/trees/{PIN}"]
+    assert "| added | `R/pr.R`" not in report and "| removed | `R/pr.R`" not in report
     assert (
         "The pin is not on `dev`: it has 2 commits that `dev` does not (GitHub: `diverged`)"
         in report
     )
     assert f"since `{MET[:10]}`" in report
     assert "has 3 commits that the parity pin does not have" in report
+    assert "the pin and the `dev` head differ in 9 files (the pin's own changes included)" in report
+
+
+@pytest.mark.parametrize("truncated", [False, True])
+def test_files_github_did_not_count_have_no_line_count(
+    us: ModuleType, tmp_path: Path, truncated: bool
+) -> None:
+    """Past its first files the comparison gives 0 added and 0 removed: not a count."""
+    files = [
+        {"filename": "R/text.R", "status": "modified", "additions": 7, "deletions": 2},
+        {"filename": "R/zzz.R", "status": "modified", "additions": 0, "deletions": 5},
+        {"filename": "DESCRIPTION", "status": "modified", "additions": 3, "deletions": 0},
+        # GitHub's own cut: counted as nothing, no patch
+        {"filename": "inst/modules/power.R", "status": "modified", "additions": 0, "deletions": 0},
+        {"filename": "R/new.R", "status": "added", "additions": 0, "deletions": 0, "changes": 0},
+    ]
+    api = upstream(FakeApi(), THREE, files=files, truncated=truncated)
+    code, report = run(us, api, tmp_path)
+    assert code == 0
+    assert "+0 -0" not in report
+    assert "| modified | `inst/modules/power.R` | `src/metacheck/modules/power.py` |  |" in report
+    assert "| added | `R/new.R` | (new) |  |" in report
+    # real counts, also one-sided ones, are kept
+    assert "`src/metacheck/text_more.py` | +7 -2 |" in report
+    assert "| modified | `R/zzz.R` | not ported (porting/skip.toml) | +0 -5 |" in report
+    assert "| modified | `DESCRIPTION` |  | +3 -0 |" in report
+    uncounted = 2 if truncated else 5  # the tree diff also finds files the comparison skips
+    changed = 5 if truncated else 8
+    assert f"{uncounted} of the {changed} changed files have no line count" in report
+    assert "No count does not mean a small change." in report
+
+
+def test_all_counted_files_need_no_note(us: ModuleType, tmp_path: Path) -> None:
+    files = [
+        {"filename": p, "status": "modified", "additions": 1, "deletions": 1}
+        for p in ("DESCRIPTION", "R/text.R")
+    ]
+    after = {**BEFORE, "DESCRIPTION": "d2", "R/text.R": "a2"}
+    code, report = run(us, upstream(FakeApi(), THREE, files=files, after=after), tmp_path)
+    assert code == 0
+    assert "+1 -1" in report and "no line count" not in report
+
+
+def test_a_rewritten_branch_with_the_pins_files_says_nothing_is_left(
+    us: ModuleType, tmp_path: Path
+) -> None:
+    """A force-push: every commit is new to GitHub, but the head holds the pin's files."""
+    many = [gh_commit(n, f"rewritten {n}") for n in range(1, 251)]
+    api = upstream(
+        FakeApi(),
+        many,
+        ahead_by=389,
+        behind_by=389,
+        status="diverged",
+        merge_base=MET,
+        pinned=AFTER,
+    )
+    code, report = run(us, api, tmp_path)
+    assert code == 0
+    assert "has 389 commits that the parity pin does not have" in report
+    assert (
+        "File by file, the pin and the `dev` head are the same: no file differs. `dev` was "
+        "probably rewritten, so nothing is left to port, and the pin can move to "
+        f"`{HEAD[:10]}`." in report
+    )
+
+
+def test_a_pin_tree_cut_short_is_not_compared_file_by_file(us: ModuleType, tmp_path: Path) -> None:
+    api = upstream(FakeApi(), THREE, behind_by=2, status="diverged", merge_base=MET)
+    api.on("GET", f"{UP}/git/trees/{PIN}", gh_tree(AFTER, truncated=True))
+    code, report = run(us, api, tmp_path)
+    assert code == 0
+    assert f"{UP}/git/trees/{PIN}" in api.paths()
+    assert "File by file" not in report
 
 
 def test_upstream_text_links_and_notifies_nobody(us: ModuleType, tmp_path: Path) -> None:
@@ -392,6 +478,65 @@ def test_upstream_text_links_and_notifies_nobody(us: ModuleType, tmp_path: Path)
     rest = outside_code_spans(report)
     for mention in ("@someone", "#805", "repo#9", "@x", "#1"):
         assert mention not in rest
+
+
+def _symbols(root: Path, entries: dict[str, tuple[str, str]]) -> None:
+    """porting/symbols.json: R function -> (its upstream file, its Python home)."""
+    data = {
+        name: {"file": upstream, "line": 1, "python": target}
+        for name, (upstream, target) in entries.items()
+    }
+    (root / "porting" / "symbols.json").write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_a_file_no_map_names_gets_its_functions_python_files(
+    us: ModuleType, tmp_path: Path
+) -> None:
+    """porting/symbols.json gives a home to an R helper porting/map does not list."""
+    root = us.ROOT
+    for py in ("metacheck/gone.py", "metacheck/most.py", "metacheck/pkg/__init__.py"):
+        (root / "src" / py).parent.mkdir(parents=True, exist_ok=True)
+        (root / "src" / py).write_text("", encoding="utf-8")
+    _symbols(
+        root,
+        {
+            "gone_a": ("R/gone.R", "metacheck.pkg:gone_a"),
+            "gone_b": ("R/gone.R", "metacheck.most:gone_b"),
+            "gone_c": ("R/gone.R", "metacheck.most:gone_c"),
+            "gone_d": ("R/gone.R", "metacheck.gone:gone_d"),
+            "gone_e": ("R/gone.R", "metacheck.not_yet:gone_e"),  # no Python file yet
+            "gone_f": ("R/gone.R", "(inline: `x`)"),
+            "hook": ("R/zzz.R", "metacheck.gone:hook"),  # skipped: skip.toml wins
+            "text": ("R/text.R", "metacheck.gone:text"),  # mapped: porting/map wins
+            "elsewhere": ("", "metacheck.gone:elsewhere"),
+        },
+    )
+    ported = us.PortingMap.load()
+    # most functions first, then by name; a package is its __init__.py
+    assert ported.homes("R/gone.R") == [
+        "src/metacheck/most.py",
+        "src/metacheck/gone.py",
+        "src/metacheck/pkg/__init__.py",
+    ]
+    assert ported.homes("R/zzz.R") == [] and ported.is_skipped("R/zzz.R")
+    assert ported.homes("R/text.R") == ["src/metacheck/text.py", "src/metacheck/text_more.py"]
+    code, report = run(us, upstream(FakeApi(), THREE), tmp_path)
+    assert code == 0
+    assert (
+        "| removed | `R/gone.R` | `src/metacheck/most.py`, `src/metacheck/gone.py`, "
+        "`src/metacheck/pkg/__init__.py` |" in report
+    )
+    assert "| modified | `R/zzz.R` | not ported (porting/skip.toml) |" in report
+    assert "(not mapped)" not in report
+
+
+def test_a_broken_symbols_file_exits_2(
+    us: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (us.ROOT / "porting" / "symbols.json").write_text("{not json", encoding="utf-8")
+    code, _ = run(us, upstream(FakeApi(), THREE), tmp_path)
+    assert code == 2
+    assert "cannot read" in capsys.readouterr().err
 
 
 def test_a_long_subject_is_shortened(us: ModuleType) -> None:
@@ -421,8 +566,9 @@ def test_behind_opens_the_issue_and_its_label(us: ModuleType, tmp_path: Path) ->
         created["title"]
         == "metacheck dev has 3 commits past the parity pin (0.5.2.26 at 1111111111; dev is at 0.5.2.29)"
     )
-    # the same report as the run's summary, after the marker
-    assert created["body"] == us.MARKER + "\n\n" + report.removesuffix("\n")
+    # the same report as the run's summary, after the marker and the head it describes
+    head_line = f"<!-- upstream-watch: head {HEAD} -->"
+    assert created["body"] == us.MARKER + "\n" + head_line + "\n\n" + report.removesuffix("\n")
     params = api.calls[[p for _, p, _, _ in api.calls].index(ISSUES)][2]
     assert params == {"labels": "upstream-watch", "state": "all", "per_page": "100"}
 
@@ -472,16 +618,44 @@ def test_an_open_issue_is_refreshed_when_upstream_moved(
 
 
 def test_a_closed_issue_is_reopened_when_behind_again(us: ModuleType, tmp_path: Path) -> None:
-    api = upstream(FakeApi(), THREE).on(
-        "GET",
-        ISSUES,
-        [issue(41, "closed", us.MARKER + "\n\nlevel"), issue(12, "closed", us.MARKER)],
-    )
-    api.on("PATCH", f"{ISSUES}/41", {"number": 41})
+    """Closed at a level head (the script's own close) or with no head recorded."""
+    level_text = us.MARKER + f"\n<!-- upstream-watch: head {PIN} -->\n\nlevel"
+    for closed in (level_text, us.MARKER + "\n\nlevel"):
+        api = upstream(FakeApi(), THREE).on(
+            "GET", ISSUES, [issue(41, "closed", closed), issue(12, "closed", us.MARKER)]
+        )
+        api.on("PATCH", f"{ISSUES}/41", {"number": 41})
+        assert run(us, api, tmp_path, "--issue")[0] == 0
+        [(method, path, body)] = api.writes()
+        assert (method, path) == ("PATCH", f"{ISSUES}/41")  # the newest one
+        assert body is not None and body["state"] == "open"
+        assert f"<!-- upstream-watch: head {HEAD} -->" in body["body"]
+
+
+def test_an_issue_closed_at_this_head_stays_closed(
+    us: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Someone closed it after reading it: no reopening, and no notification, until dev
+    moves again."""
+    created = _created_issue(us, tmp_path)
+    capsys.readouterr()
+    closed = issue(41, "closed", created["body"], created["title"], state_reason="not_planned")
+    api = upstream(FakeApi(), THREE).on("GET", ISSUES, [closed])
     assert run(us, api, tmp_path, "--issue")[0] == 0
-    [(method, path, body)] = api.writes()
-    assert (method, path) == ("PATCH", f"{ISSUES}/41")  # the newest one
+    assert api.writes() == []
+    assert (
+        capsys.readouterr()
+        .out.strip()
+        .endswith("tracking issue: left closed (closed at this head) (#41)")
+    )
+    # one more commit on dev: reopened with the new text
+    newer = "4" * 40
+    moved = upstream(FakeApi(), [*THREE, gh_commit(4, "one more")], head=newer)
+    moved.on("GET", ISSUES, [closed]).on("PATCH", f"{ISSUES}/41", {"number": 41})
+    assert run(us, moved, tmp_path, "--issue")[0] == 0
+    [(_, _, body)] = moved.writes()
     assert body is not None and body["state"] == "open"
+    assert f"<!-- upstream-watch: head {newer} -->" in body["body"]
 
 
 def test_only_the_marked_issue_counts(us: ModuleType, tmp_path: Path) -> None:
@@ -543,6 +717,39 @@ def test_an_api_error_exits_2_and_touches_no_issue(
     assert report == ""
     assert not any(p.startswith(f"/repos/{OWN}") for p in api.paths())
     assert "HTTP 404" in capsys.readouterr().err
+
+
+def test_a_pin_that_cannot_be_compared_says_why(
+    us: ModuleType,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """dev rewritten with no history in common (or the pin gone): GitHub answers 404."""
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    api = upstream(FakeApi(), THREE)
+    gone = us.ApiError("GET", "compare", 404, "No common ancestor between a and b.\n100%")
+    api.on("GET", f"{UP}/compare/{PIN}...{HEAD}", gone)
+    code, report = run(us, api, tmp_path, "--issue")
+    assert code == 2 and report == ""
+    assert not any(p.startswith(f"/repos/{OWN}") for p in api.paths())
+    out, err = capsys.readouterr()
+    assert "The pin cannot be compared with dev" in err
+    assert "the tracking issue keeps its last text" in err
+    # on the run page, as one annotation line
+    [line] = [x for x in out.splitlines() if x.startswith("::error")]
+    assert line.startswith("::error title=metacheck upstream::GitHub API GET compare: HTTP 404")
+    assert "%0A100%25" in line
+
+
+def test_other_api_errors_get_no_pin_advice(
+    us: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api = upstream(FakeApi(), THREE)
+    api.on("GET", f"{UP}/compare/{PIN}...{HEAD}", us.ApiError("GET", "compare", 502, "Bad"))
+    assert run(us, api, tmp_path)[0] == 2
+    err = capsys.readouterr().err
+    assert "HTTP 502" in err and "cannot be compared" not in err
 
 
 def test_an_unexpected_answer_exits_2(us: ModuleType, tmp_path: Path) -> None:
@@ -689,6 +896,8 @@ def test_the_real_pin_and_porting_maps_load(us: ModuleType) -> None:
         "src/metacheck/modules/stat_p_nonsig.py"
     ]
     assert ported.homes("R/app.R") == [] and ported.is_skipped("R/app.R")
+    # no porting/map entry: the home of its functions in porting/symbols.json
+    assert ported.homes("R/fair-repo-metadata.R") == ["src/metacheck/fair/metadata.py"]
 
 
 def test_the_workflow_only_detects() -> None:
@@ -708,3 +917,18 @@ def test_the_workflow_only_detects() -> None:
         if "run" in step:
             assert "${{" not in step["run"], "pass values through env:, not into the script"
     assert "scripts/upstream_watch.py" in text
+
+
+def test_the_workflow_keeps_the_issue_only_when_asked() -> None:
+    """Scheduled runs write the public issue only once the repository variable is set;
+    a run by hand only with its box ticked."""
+    wf = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    triggers = wf.get("on", wf.get(True))
+    assert triggers["workflow_dispatch"]["inputs"]["issue"]["default"] is False
+    [job] = wf["jobs"].values()
+    [step] = [s for s in job["steps"] if "run" in s]
+    assert step["env"]["ISSUE"] == (
+        "${{ (github.event_name == 'schedule' && vars.UPSTREAM_WATCH_ISSUE == 'true') "
+        "|| inputs.issue }}"
+    )
+    assert '[ "$ISSUE" != "true" ] || args+=(--issue)' in step["run"]
