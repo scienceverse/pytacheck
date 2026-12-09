@@ -1268,6 +1268,31 @@ def test_a_server_runs_more_runs_at_a_time_once_a_run_user_is_free(
 
 
 @pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
+def test_a_server_runs_r_only_as_the_run_users_it_holds(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A run user another process held when the server started, and has let go of since, is
+    not taken for a single run: the server takes it for itself at its next try (which also
+    removes what the other process left), and runs R only as the run users it holds."""
+    first = Holder(tmp_path, "svr")
+    as_root_with(monkeypatch, tmp_path, "svr,svr2")
+    try:
+        assert rengine.claim_run_users() == ("svr2",)
+    finally:
+        first.end()
+    monkeypatch.setattr(rengine, "_RECLAIM_SECONDS", 3600.0)
+    rengine._TRIED[4242] = time.monotonic()  # tried a moment ago, while it was still held
+    iso = rengine.check_isolation()
+    with rengine._run_user_slot(iso, None, None) as user:
+        assert user is not None and user.name == "svr2"
+        with pytest.raises(rengine.REngineBusy), rengine._run_user_slot(iso, 0.3, None):
+            pass
+        assert not _lock_taken(tmp_path) and 4242 not in rengine._CLAIMED
+    rengine.release_run_users()
+    assert rengine._CLAIMED == {}
+
+
+@pytest.mark.skipif(not LINUX, reason="isolation is Linux only")
 def test_a_run_outside_a_server_holds_its_run_user_while_it_runs(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
