@@ -605,16 +605,14 @@ def test_package_fetch_stops_on_client_disconnect(
     app = create_app()
 
     started = threading.Event()
-    interrupted = threading.Event()
+    sent: list[int] = []
 
-    def slow_stream() -> Iterator[bytes]:
+    def slow_stream() -> Iterator[bytes]:  # 4 seconds in all
         started.set()
-        try:
-            for _ in range(40):
-                yield b"PK\x03\x04" + b"\0" * 1024
-                time.sleep(0.1)
-        finally:
-            interrupted.set()
+        for i in range(40):
+            sent.append(i)
+            yield b"PK\x03\x04" + b"\0" * 1024
+            time.sleep(0.1)
 
     async def run_asgi() -> tuple[int | None, bytes]:
         body = b"link=https%3A%2F%2Fgithub.com%2Fo%2Frepo"
@@ -671,7 +669,7 @@ def test_package_fetch_stops_on_client_disconnect(
 
     status, _raw = asyncio.run(run_asgi())
     assert status == 503
-    assert interrupted.is_set()
+    assert len(sent) < 40  # stopped while the body was still arriving
     assert list(scratch.iterdir()) == []
 
 

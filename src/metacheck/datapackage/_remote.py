@@ -86,6 +86,8 @@ ZENODO_MAX_FILES = 50
 _ZENODO_LISTING_MAX_BYTES = 10 * 1024 * 1024
 #: The statuses that are tried again (with the server's ``Retry-After`` when it gives one), and how often.
 RETRY_STATUSES = (429, 500, 502, 503, 504)
+#: bytes between two progress reports of a download
+_TICK_BYTES = 1 << 20
 TRIES = 3
 
 SUPPORTED = "GitHub, GitLab, OSF or Zenodo"
@@ -710,7 +712,7 @@ def _read_json_capped(resp: httpx.Response, max_bytes: int, deadline: float, hos
     from metacheck import http
 
     buf = bytearray()
-    for chunk in resp.iter_bytes(1 << 16):
+    for chunk in resp.iter_bytes():
         http.check_interrupt()
         if time.monotonic() > deadline:
             raise PackageError(
@@ -904,7 +906,8 @@ def _fetch_zenodo_files(
                             code="too_large",
                         )
                     with zf.open(member, "w") as out:
-                        for chunk in resp.iter_bytes(1 << 20):
+                        reported = written
+                        for chunk in resp.iter_bytes():  # as it arrives (see _stream)
                             http.check_interrupt()
                             written += len(chunk)
                             if written > max_bytes:
@@ -919,10 +922,16 @@ def _fetch_zenodo_files(
                                     code="unreachable",
                                 )
                             out.write(chunk)
-                            tick(
-                                idx / len(selected),
-                                f"Downloading file {idx} of {len(selected)} ({_size(written)})",
-                            )
+                            if written - reported >= _TICK_BYTES:
+                                reported = written
+                                tick(
+                                    idx / len(selected),
+                                    f"Downloading file {idx} of {len(selected)} ({_size(written)})",
+                                )
+                        tick(
+                            idx / len(selected),
+                            f"Downloading file {idx} of {len(selected)} ({_size(written)})",
+                        )
                 finally:
                     resp.close()
     except BaseException:
@@ -1099,10 +1108,16 @@ def _stream(
     """Write the body to *part*, counting what arrives (the announced size may be a lie)."""
     from metacheck import http
 
-    written = 0
+    written = reported = 0
     total = int(announced) if announced.isdigit() else 0
+
+    def report() -> None:
+        # the share of the announced size; 0.0 when the host announced none
+        tick(min(1.0, written / total) if total else 0.0, f"Downloading ({_size(written)})")
+
     with open(part, "wb") as out:
-        for chunk in resp.iter_bytes(1 << 20):
+        # read as it arrives, not in pieces of a MiB: a stop or the deadline is seen at once
+        for chunk in resp.iter_bytes():
             http.check_interrupt()
             written += len(chunk)
             if written > max_bytes:
@@ -1117,8 +1132,11 @@ def _stream(
                     code="unreachable",
                 )
             out.write(chunk)
-            # the share of the announced size; 0.0 when the host announced none
-            tick(min(1.0, written / total) if total else 0.0, f"Downloading ({_size(written)})")
+            if written - reported >= _TICK_BYTES:
+                reported = written
+                report()
+    if written > reported:
+        report()
 
 
 @contextlib.contextmanager

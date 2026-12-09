@@ -557,6 +557,31 @@ def test_a_busy_host_is_asked_again(tmp_path: Path) -> None:
         assert route.call_count == 3 and saved.suffix == ".zip"
 
 
+def test_a_stop_is_seen_as_the_body_arrives_not_once_a_mib_has(tmp_path: Path) -> None:
+    sent: list[int] = []
+
+    def body() -> Iterator[bytes]:
+        for i in range(10):
+            sent.append(i)
+            yield b"PK\x03\x04" + b"\0" * 1024
+
+    class Stopped(Exception):
+        pass
+
+    def check() -> None:
+        if len(sent) >= 3:
+            raise Stopped
+
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, GITHUB_API).respond(
+            200, content=body(), headers={"content-type": "application/zip"}
+        )
+        with http.interruptible(check), pytest.raises(Stopped):
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert len(sent) == 3  # not the whole body first
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_a_host_that_cannot_be_reached_is_a_plain_message(tmp_path: Path) -> None:
     with respx.mock(assert_all_called=False) as router:
         route = _pinned(router, GITHUB_API).mock(side_effect=httpx.ConnectError("no route"))
