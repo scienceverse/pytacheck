@@ -1050,9 +1050,12 @@ def test_a_zip_bomb_behind_a_link_is_refused_like_one_that_was_uploaded(
         "https://gitlab.com/gitlab-org/security-products/tests/express-fork",  # a subgroup
         "https://gitlab.com/gitlab-org/gitlab-test/-/archive/master/gitlab-test-master.zip",
         "https://osf.io/629bx/",
-        # a file's own link: OSF sends it on to its storage (in Germany, in Australia)
+        # a file's own link: OSF sends it on to its storage (in Germany, Australia, the United
+        # States and Canada)
         "https://osf.io/download/6jys8/",
         "https://osf.io/download/xm5g7/",
+        "https://osf.io/download/u5ykw/",
+        "https://osf.io/download/48k7q/",
         "https://zenodo.org/records/17754445",
         "https://zenodo.org/record/17754445",
         "https://doi.org/10.5281/zenodo.17754445",
@@ -1095,14 +1098,33 @@ OSF_HOP = "https://files.de-1.osf.io/v1/resources/629bx/providers/osfstorage/abc
 OSF_STORAGE = "https://idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/n/osf/o/abc"
 
 
-def test_an_osf_file_link_is_followed_to_osf_s_storage(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("hop", "storage"),
+    [
+        # one storage host per OSF region, written out here so that a typo in the allowlist shows
+        (  # United States
+            "https://files.osf.io/v1/resources/abcde/providers/osfstorage/abc123",
+            "https://idvyorynw6xy.compat.objectstorage.us-ashburn-1.oraclecloud.com/n/osf/o/abc",
+        ),
+        (OSF_HOP, OSF_STORAGE),  # Germany
+        (  # Australia
+            "https://files.au-1.osf.io/v1/resources/abcde/providers/osfstorage/abc123",
+            "https://idvyorynw6xy.compat.objectstorage.ap-sydney-1.oraclecloud.com/n/osf/o/abc",
+        ),
+        (  # Canada
+            "https://files.ca-1.osf.io/v1/resources/abcde/providers/osfstorage/abc123",
+            "https://idvyorynw6xy.compat.objectstorage.ca-montreal-1.oraclecloud.com/n/osf/o/abc",
+        ),
+    ],
+)
+def test_an_osf_file_link_is_followed_to_osf_s_storage(
+    hop: str, storage: str, tmp_path: Path
+) -> None:
     link = parse_link("https://osf.io/download/6jys8/")
     with respx.mock(assert_all_called=False) as router:
-        _pinned(router, "https://osf.io/download/6jys8/").respond(
-            302, headers={"location": OSF_HOP}
-        )
-        _pinned(router, OSF_HOP).respond(302, headers={"location": OSF_STORAGE})
-        stored = _pinned(router, OSF_STORAGE).respond(200, content=_zip_bytes())
+        _pinned(router, "https://osf.io/download/6jys8/").respond(302, headers={"location": hop})
+        _pinned(router, hop).respond(302, headers={"location": storage})
+        stored = _pinned(router, storage).respond(200, content=_zip_bytes())
         fetched = fetch_archive_info(link, tmp_path)
     assert stored.called
     assert fetched.path.name == "osf-6jys8.zip"
@@ -1159,6 +1181,37 @@ def test_a_body_compressed_in_transit_is_refused(tmp_path: Path) -> None:
         )
         with pytest.raises(PackageError, match="compressed in transit") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    assert exc_info.value.code == "not_archive"
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("compressed", ["listing", "file"])
+def test_a_zenodo_listing_or_file_compressed_in_transit_is_refused(
+    compressed: str, tmp_path: Path
+) -> None:
+    # an open record comes file by file (files-archive answers 403), each answer held to it too
+    import gzip
+    import json
+
+    content = "https://zenodo.org/api/records/555/files/a.csv/content"
+    listing = json.dumps({"entries": [{"key": "a.csv", "links": {"content": content}}]}).encode()
+    body = b"a,b\n1,2\n"
+    gzipped = {"content-encoding": "gzip"}
+    with respx.mock(assert_all_called=False) as router:
+        _pinned(router, "https://zenodo.org/api/records/555/files-archive").respond(403)
+        _pinned(router, "https://zenodo.org/api/records/555/files").respond(
+            200,
+            content=gzip.compress(listing) if compressed == "listing" else listing,
+            headers={"content-type": "application/json"}
+            | (gzipped if compressed == "listing" else {}),
+        )
+        _pinned(router, content).respond(
+            200,
+            content=gzip.compress(body) if compressed == "file" else body,
+            headers=gzipped if compressed == "file" else {},
+        )
+        with pytest.raises(PackageError, match="compressed in transit") as exc_info:
+            fetch_archive(parse_link("https://zenodo.org/records/555"), tmp_path)
     assert exc_info.value.code == "not_archive"
     assert list(tmp_path.iterdir()) == []
 
@@ -1369,6 +1422,55 @@ def test_a_name_that_cannot_be_looked_up_is_not_let_through_unchecked(
     with pytest.raises(PackageError, match="Could not reach") as exc_info:
         remote._check_hop("https://files.example.org/x.pdf", "psyarxiv", allowlist=False)
     assert exc_info.value.code == "unreachable"
+
+
+def test_a_stop_is_seen_while_a_name_lookup_hangs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+    import time
+
+    asked, let_go = threading.Event(), threading.Event()
+
+    def hang(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        asked.set()
+        let_go.wait(60)
+        raise OSError("answered too late")
+
+    class Stopped(Exception):
+        pass
+
+    def check() -> None:
+        if asked.is_set():  # the client went away while the name was being looked up
+            raise Stopped
+
+    monkeypatch.setattr(socket, "getaddrinfo", hang)
+    started = time.monotonic()
+    try:
+        with http.interruptible(check), pytest.raises(Stopped):
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path)
+    finally:
+        let_go.set()
+    assert asked.is_set()
+    # at once, not when the lookup is given up on (LOOKUP_SECONDS, 20 seconds)
+    assert time.monotonic() - started < 8
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_connection_whose_handshake_starts_after_the_deadline_is_shut_down_at_once() -> None:
+    import time
+
+    watchdog = remote._Watchdog(time.monotonic() - 1.0)
+    ours, host = socket.socketpair()
+    with ours, host, watchdog:
+        for _ in range(1000):  # the watchdog fires on a thread of its own
+            if watchdog.fired:
+                break
+            time.sleep(0.01)
+        assert watchdog.fired
+        watchdog.watch(ours)  # as the handshake of a connection set up after the deadline does
+        host.settimeout(5.0)
+        assert host.recv(1) == b""  # shut down, not left to wait for what the host sends
 
 
 @pytest.mark.parametrize("proxy", [None, "http://proxy.example:3128"])
