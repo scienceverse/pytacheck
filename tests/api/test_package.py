@@ -840,11 +840,12 @@ def test_package_fetch_only_serves_the_fetch_and_health_routes(
     assert c.post("/package/check", files=upload(zip_bytes())).status_code == 401
     for method, path in (("POST", "/package/check"), ("GET", "/paper/modules"), ("GET", "/docs")):
         assert c.request(method, path, headers=AUTH).status_code == 404, path
+    payload = zip_bytes()  # once: a zip made in another second differs in its stamps
     with respx.mock(assert_all_called=False) as router:
-        _pinned(router, GITHUB_API).respond(200, content=zip_bytes())
+        _pinned(router, GITHUB_API).respond(200, content=payload)
         r = c.post("/package/fetch", data={"link": "https://github.com/o/repo"}, headers=AUTH)
     assert r.status_code == 200
-    assert r.content == zip_bytes()
+    assert r.content == payload
 
 
 def test_package_fetch_slot_is_given_back_by_the_response_once_it_has_ended(

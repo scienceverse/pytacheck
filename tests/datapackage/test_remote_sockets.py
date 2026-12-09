@@ -41,6 +41,10 @@ def _zip_bytes() -> bytes:
     return buffer.getvalue()
 
 
+#: the archive the server sends, made once: a zip made in another second differs in its stamps
+ZIP = _zip_bytes()
+
+
 # -- a local certificate authority ----------------------------------------------------------------
 
 
@@ -176,7 +180,7 @@ class _Server:
 
 def _serve_zip(server: _Server, conn: socket.socket) -> None:
     server.read_request(conn)
-    body = _zip_bytes()
+    body = ZIP
     conn.sendall(
         b"HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\nConnection: close\r\n"
         + f"Content-Length: {len(body)}\r\n\r\n".encode()
@@ -266,7 +270,7 @@ def test_a_pinned_connection_takes_a_certificate_for_the_name(
     monkeypatch.setenv("SSL_CERT_FILE", str(ca.pem))
     server = serve(_serve_zip, ca.issue(NAME))
     fetched = remote.fetch_archive_info(LINK, tmp_path / "out", credentials=False)
-    assert fetched.path.read_bytes() == _zip_bytes()
+    assert fetched.path.read_bytes() == ZIP
     assert server.names == [NAME]  # asked for by name over a connection to the address
     assert server.requests[0].lower().count(f"host: {NAME}\r\n".encode()) == 1
 
