@@ -44,6 +44,7 @@ def test_a_cleaning_script_in_code_writes_into_data_and_the_write_is_kept(tmp_pa
         "reproducibility_check",
         local_path=str(root),
         execute=True,
+        sandbox="process",
         keep_sandbox=True,
         timeout=60,
     )
@@ -79,7 +80,14 @@ def test_after_repo_check_and_code_check_on_a_local_folder_the_data_reach_the_ru
     # data_check is run by this module: given the paper alone, it listed no files, and the
     # copy held only the script, which stopped on its first read
     chain = module_run(module_run(None, "repo_check", local_path=str(root)), "code_check")
-    mo = module_run(chain, "reproducibility_check", execute=True, keep_sandbox=True, timeout=60)
+    mo = module_run(
+        chain,
+        "reproducibility_check",
+        execute=True,
+        sandbox="process",
+        keep_sandbox=True,
+        timeout=60,
+    )
     assert mo.get("run_results")["outcome"].tolist() == ["ran_ok"]
     sandbox = Path(mo.get("sandbox"))
     files = sorted(p.relative_to(sandbox).as_posix() for p in sandbox.rglob("*") if p.is_file())

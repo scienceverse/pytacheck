@@ -229,8 +229,14 @@ def test_names_that_differ_only_in_case(tmp_path: Path) -> None:
             tf.addfile(info, io.BytesIO(data))
     (repo / "deposit.tar").write_bytes(tb.getvalue())
     x, tmp = A._archive_select(str(repo), str(tmp_path))
+    (tmp_path / "Probe").touch()
+    folds_case = (tmp_path / "probe").exists()
     if os.name == "nt":
         assert x["reason"].tolist() == ["archive: stored whole, two names differ only in case"]
+    elif folds_case:
+        # R folds names only on Windows (.archive_check_written()); on another disk that
+        # does not tell case apart (macOS) the second name overwrote the first
+        assert x["reason"].tolist() == ["archive: stored whole, not every file could be unpacked"]
     else:
         assert set(x["path"]) == {
             "deposit.tar",
