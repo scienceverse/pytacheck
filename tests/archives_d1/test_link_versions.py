@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pandas as pd
 import pytest
 
@@ -338,3 +340,36 @@ def test_an_osf_project_is_one_repository_however_it_is_written() -> None:
         "osf.io/pcjnb",
         "https://osf.io/zzzzz/files/osfstorage/1",
     ]
+
+
+def test_repo_links_cut_short_asks_each_link_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    # test-repo-link-versions.R: ".repo_links_cut_short asks about each link once"
+    repos = pd.DataFrame(
+        {
+            "paper_id": "p",
+            "repo_type": "github",
+            "repo_url": [
+                "https://github.com/lab/proj",
+                "https://github.com/lab/proj-data",
+                "https://github.com/lab/proj-code",
+                "https://github.com/lab/proj-code-v2",
+                "https://github.com/lab/pro",
+            ],
+        }
+    )
+    asked: list[str] = []
+    rule = {"f": lambda u: re.search(r"pro(j)?$", u) is None}
+
+    def fake(url: str, repo_type: str) -> bool | None:
+        asked.append(url)
+        return rule["f"](url)
+
+    monkeypatch.setattr(lv, "_repo_link_exists", fake)
+    # the two shortest links do not exist, the longer forms do
+    assert lv._repo_links_cut_short(repos) == [True, False, False, False, True]
+    assert len(asked) == len(set(asked))
+    # no link can be checked: none is dropped
+    asked.clear()
+    rule["f"] = lambda u: None
+    assert lv._repo_links_cut_short(repos) == [False] * 5
+    assert len(asked) == len(set(asked))

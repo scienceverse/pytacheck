@@ -576,3 +576,44 @@
       "$expr":
         "r": "paperlist()"
         "py": "pc.PaperList([])"
+- "id": "ethics_check.declared.none"
+  "module": "ethics_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We recruited 120 participants through Prolific and paid each of them 2 pounds."
+        - "Participants gave informed consent and completed the questionnaire."
+  "compare": *id001
+- "id": "ethics_check.declared.metadata"
+  "module": "ethics_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(c(\"We recruited 120 participants through Prolific and paid each of them 2 pounds.\", \"Participants gave informed consent and completed the questionnaire.\")); p$info$ethics_statement <- \"The procedure was cleared by the faculty's review panel (no. 2021-17).\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(['We recruited 120 participants through Prolific and paid each of them 2 pounds.', 'Participants gave informed consent and completed the questionnaire.'], ethics_statement=\"The procedure was cleared by the faculty's review panel (no. 2021-17).\")"
+  "compare": *id001
+- "id": "ethics_check.declared.text"
+  "module": "ethics_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "We recruited 120 participants through Prolific and paid each of them 2 pounds."
+        - "Participants gave informed consent and completed the questionnaire."
+        - "The study was approved by the ethics committee of Test University."
+  "compare": *id001
+- "id": "ethics_check.declared.both"
+  "module": "ethics_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "{p <- test_paper(c(\"We recruited 120 participants through Prolific and paid each of them 2 pounds.\", \"Participants gave informed consent and completed the questionnaire.\", \"The study was approved by the ethics committee of Test University.\")); p$info$ethics_statement <- \"The study was approved by the ethics committee of Test University.\"; p}"
+        "py": "__import__('tests.mod_coi.parity_support', fromlist=['x']).statement_paper(['We recruited 120 participants through Prolific and paid each of them 2 pounds.', 'Participants gave informed consent and completed the questionnaire.', 'The study was approved by the ethics committee of Test University.'], ethics_statement=\"The study was approved by the ethics committee of Test University.\")"
+  "compare": *id001
+- "id": "ethics_check.jats_cases"
+  "module": "ethics_check"
+  "args":
+    "paper":
+      "$read":
+      - "upstream/metacheck/tests/testthat/fixtures/formats/jats_cases.xml"

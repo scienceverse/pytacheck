@@ -6,7 +6,9 @@ Parity cases check functions branch by branch; this report checks the end
 result users see. It runs every module of ``parity/accuracy/matrix.toml`` on
 every input there (21 real papers through the offline paper modules, 10 real
 repositories through the repository modules with ``local_only = TRUE``), each
-with its default arguments, in Python, and scores each output against R's:
+with its default arguments, and each variant (a module with other arguments, under a
+name of its own, e.g. coi_check_oi) with its arguments, in Python, and scores each
+output against R's:
 
 ========================  ===========================================================
 ``run``                   both succeed, or both fail
@@ -126,11 +128,22 @@ def short(path: str) -> str:
 
 @dataclass(frozen=True)
 class Output:
-    """One module run on one input."""
+    """One module run on one input.
+
+    *module* names the output in the report, the goldens and expected.yaml: the module's
+    own name, or a variant's (coi_check_oi), which runs the module *run* with *args*.
+    """
 
     module: str
     input: str  # repository-relative path
     kind: str  # "paper" or "repository"
+    run: str = ""  # the module a variant runs ("": *module* itself)
+    args: tuple[tuple[str, Any], ...] = ()  # a variant's arguments
+
+    @property
+    def function(self) -> str:
+        """The module that runs."""
+        return self.run or self.module
 
     @property
     def id(self) -> str:
@@ -143,7 +156,8 @@ class Output:
         else:
             args = {"paper": {"$paper": "demo"}, "local_path": {"$file": self.input}}
             args["local_only"] = True
-        return {"id": self.id, "module": self.module, "args": args}
+        args.update(self.args)
+        return {"id": self.id, "module": self.function, "args": args}
 
 
 def load_matrix(path: Path = MATRIX_FILE) -> list[Output]:
@@ -161,6 +175,14 @@ def load_matrix(path: Path = MATRIX_FILE) -> list[Output]:
         ]
         for module in part.get("modules", []):
             outputs += [Output(module, inp, kind) for inp in part.get("inputs", [])]
+        for v in part.get("variants", []):
+            if set(v) != {"name", "module", "args"}:
+                problems.append(f"variant {v}: needs a name, a module and args")
+                continue
+            args = tuple(sorted(v["args"].items()))
+            outputs += [
+                Output(v["name"], inp, kind, v["module"], args) for inp in part.get("inputs", [])
+            ]
     ids = Counter(o.id for o in outputs)
     problems += [f"two outputs are both called {i}" for i, n in ids.items() if n > 1]
     if problems:
@@ -426,7 +448,8 @@ def run_python(outputs: list[Output]) -> dict[Output, dict[str, Any]]:
                     args: dict[str, Any] = {}
                     if o.kind == "repository":
                         args = {"local_path": str(ROOT / o.input), "local_only": True}
-                    res = {"ok": True, "value": canonical(module_run(paper, o.module, **args))}
+                    args.update(o.args)
+                    res = {"ok": True, "value": canonical(module_run(paper, o.function, **args))}
             except RWithoutReference:
                 res = {"ok": False, "error": "started R"}
             except Exception as exc:

@@ -1,0 +1,133 @@
+{
+  "id": "match_reported_output.s4.lt_cell",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "text_id",
+      "grp_id",
+      "reported",
+      "n_components",
+      "n_matched",
+      "found",
+      "match_values",
+      "not_matched",
+      "source_file",
+      "analysis",
+      "confidence",
+      "plausible_split",
+      "n_sites"
+    ],
+    "v": [
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "t=4.51 df=38 p=<0.001",
+          "t=4.51 df=38 p=<0.01",
+          "t=4.51 df=38 p=<1e-04"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          3,
+          3,
+          2
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "t=4.51, df=38, p=<0.001",
+          "t=4.51, df=38, p=<0.01",
+          "t=4.51, df=38"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "",
+          "",
+          "p=<1e-04"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a.jasp",
+          "a.jasp",
+          "a.jasp"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "T",
+          "T",
+          "T"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "full",
+          "full",
+          "partial"
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

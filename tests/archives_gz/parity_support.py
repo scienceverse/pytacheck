@@ -47,7 +47,7 @@ def verify_case() -> Any:
 
     import pandas as pd
 
-    from metacheck.archives.zenodo import _zenodo_verify_downloads
+    from metacheck.archives.download import _archive_verify_downloads
 
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
@@ -69,7 +69,7 @@ def verify_case() -> Any:
                 "extracted": pd.Series([None, None, None, 2, None, None], dtype="Int64"),
             }
         )
-        return _zenodo_verify_downloads(files, d)
+        return _archive_verify_downloads(files, d)
 
 
 def with_option(name: str, fn: Callable[[], Any]) -> Any:

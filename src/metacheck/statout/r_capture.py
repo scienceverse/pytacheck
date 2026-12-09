@@ -247,7 +247,16 @@ _CHILD_FUNCTIONS: dict[str, str] = {
 
   if (inherits(v, "summary.lm") || inherits(v, "summary.glm")) {
     an <- if (inherits(v, "summary.glm")) "glm" else "lm"
-    return(.r_cap_coef_matrix(v$coefficients, an))
+    rec <- .r_cap_coef_matrix(v$coefficients, an)
+    f <- v$fstatistic
+    if (!is.null(rec) && inherits(v, "summary.lm") && !is.null(f)) {
+      # the line under the coefficients: F, its degrees of freedom, p and R squared
+      rec$rows[[length(rec$rows) + 1L]] <- list(label = "Model", stats = list(
+        `F` = f[["value"]], df1 = f[["numdf"]], df2 = f[["dendf"]],
+        p = stats::pf(f[["value"]], f[["numdf"]], f[["dendf"]], lower.tail = FALSE),
+        `R-squared` = v$r.squared, `Adj. R-squared` = v$adj.r.squared))
+    }
+    return(rec)
   }
 
   if (inherits(v, "anova") || inherits(v, "summary.aov"))

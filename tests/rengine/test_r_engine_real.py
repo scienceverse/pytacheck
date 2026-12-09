@@ -13,6 +13,7 @@ module names is replaced for them, so that the request goes through every other 
 from __future__ import annotations
 
 import contextlib
+import errno
 import json
 import os
 import re
@@ -575,7 +576,7 @@ def test_a_stopping_server_ends_what_its_run_users_left(
 
 
 #: a process of the run user that stops every other process of its user, over and over: also
-#: the helper that would end them all at once as the run user (kill(-1) as that user)
+#: the helper that would end them all at once (kill(-1) with the run user's uid)
 STOPPER = """
 import os, signal, sys
 if sys.argv[1:] == ["detach"]:  # started by R: out of R's session, as processx children are
@@ -690,8 +691,9 @@ def test_processes_that_resume_each_other_and_stop_the_helper_are_ended(
 def test_a_process_that_stops_every_other_process_of_the_run_user_is_ended(
     isolated: rengine.Isolation,
 ) -> None:
-    """The helper that signals every process of the run user at once runs as the run user, so
-    such a process stops it too: they are then stopped and killed from root, one by one."""
+    """The helper that signals every process of the run user at once runs with the run user's
+    uid, so such a process stops it too: they are then stopped and killed from root, one by
+    one."""
     user = rengine._run_user(isolated.users[0])
     drop = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
     stopper = subprocess.Popen([*drop, "python3", "-c", STOPPER], start_new_session=True)
@@ -710,6 +712,125 @@ def test_a_process_that_stops_every_other_process_of_the_run_user_is_ended(
         if stopper.poll() is None:
             stopper.kill()  # as root, by pid: the run user cannot stop this
             stopper.wait(10)
+
+
+#: tries to take over the process whose pid it is given, as a debugger would: trace it
+#: (PTRACE_SEIZE) and open its memory for writing; prints the errno of each try (0: it could)
+TRACER = """
+import ctypes, sys
+libc = ctypes.CDLL(None, use_errno=True)
+libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]
+pid = int(sys.argv[1])
+seized = 0 if libc.ptrace(0x4206, pid, None, None) == 0 else ctypes.get_errno()
+try:
+    with open(f"/proc/{pid}/mem", "r+b"):
+        opened = 0
+except OSError as exc:
+    opened = exc.errno
+print(seized, opened)
+"""
+
+
+def _ptrace_scope() -> int:
+    """Yama's ptrace_scope (0 without Yama): at 0 a process may trace any process whose user and
+    group ids are all its own, at 1 or more only its own descendants."""
+    try:
+        return int(Path("/proc/sys/kernel/yama/ptrace_scope").read_text(encoding="ascii"))
+    except (OSError, ValueError):
+        return 0
+
+
+def _stopped(uid: int, mark: bytes, seconds: float = 20) -> int:
+    """The pid of a stopped process of *uid* whose command line holds *mark*."""
+    deadline = time.monotonic() + seconds
+    while True:
+        for pid in rengine._of_user(uid):
+            fields = rengine._stat_fields(pid)
+            with contextlib.suppress(OSError):
+                command = Path(f"/proc/{pid}/cmdline").read_bytes()
+                if fields is not None and fields[0] == "T" and mark in command:
+                    return pid
+        assert time.monotonic() < deadline, f"no stopped process of uid {uid} runs {mark!r}"
+        time.sleep(0.02)
+
+
+def _ids(pid: int) -> dict[str, list[str]]:
+    """The user ids, group ids and groups of *pid*, as /proc/<pid>/status gives them."""
+    status = Path(f"/proc/{pid}/status").read_text(encoding="utf-8")
+    return {
+        line.split(":")[0]: line.split()[1:]
+        for line in status.splitlines()
+        if line.startswith(("Uid:", "Gid:", "Groups:"))
+    }
+
+
+@pytest.mark.r_root
+@pytest.mark.parametrize("drop", ["setpriv", "python"])
+def test_no_process_of_the_run_user_can_trace_the_helper(
+    isolated: rengine.Isolation, shared: Path, monkeypatch: pytest.MonkeyPatch, drop: str
+) -> None:
+    """The helper that ends every process of the run user at once (kill(-1)) runs with the run
+    user's uid, so a process of the run user can stop it (the user then does not count as
+    free), but in a group of its own: no process of the run user can trace it or open its
+    memory, which would let it make the helper skip its kill and still exit with the status
+    that says kill ran. Here the helper, started through setpriv or through Python's own drop,
+    stops itself before its kill, and a process of the run user tries both. Where this kernel
+    lets a process trace another one whose ids are all its own (Yama's ptrace_scope 0), the
+    same tries on such a process of the run user show that they would work there."""
+    user = rengine._run_user(isolated.users[0])
+    if drop == "python":
+        which = shutil.which
+        monkeypatch.setattr(
+            shutil,
+            "which",
+            lambda name, *a, **kw: None if name == "setpriv" else which(name, *a, **kw),
+        )
+    kill_all = rengine._KILL_ALL
+    monkeypatch.setattr(rengine, "_KILL_ALL", (*kill_all[:2], f"kill -s STOP $$; {kill_all[2]}"))
+    tracer = shared / "tracer.py"
+    tracer.write_text(TRACER, encoding="utf-8")
+    tracer.chmod(0o644)
+    as_user = ["setpriv", f"--reuid={user.name}", f"--regid={user.name}", "--clear-groups"]
+
+    def tries(pid: int) -> tuple[int, int]:
+        out = subprocess.run(
+            [*as_user, "python3", str(tracer), str(pid)],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        )
+        seized, opened = out.stdout.split()
+        return int(seized), int(opened)
+
+    said: list[bool] = []
+    sweep = threading.Thread(target=lambda: said.append(rengine._kill_all_of(user, timeout=60)))
+    sweep.start()
+    try:
+        helper = _stopped(user.uid, b"kill -s KILL -- -1")
+        ids = _ids(helper)
+        assert ids["Uid"] == [str(user.uid)] * 4
+        assert ids["Gid"] == [str(rengine._HELPER_GID)] * 4 and ids["Groups"] == []
+        assert rengine._HELPER_GID not in (user.gid, 0)
+        seized, opened = tries(helper)
+        assert seized == errno.EPERM and opened in (errno.EACCES, errno.EPERM), (seized, opened)
+        if _ptrace_scope() == 0:
+            peer = subprocess.Popen(
+                [*as_user, "/bin/sh", "-c", "kill -s STOP $$; echo peer"],
+                start_new_session=True,
+                stdout=subprocess.DEVNULL,
+            )
+            try:
+                assert tries(_stopped(user.uid, b"echo peer")) == (0, 0)
+            finally:
+                peer.kill()  # as root, by pid
+                peer.wait(10)
+        os.kill(helper, signal.SIGCONT)
+        sweep.join(30)
+        assert said == [True]  # it went on, sent its kill and said so
+    finally:
+        _kill_as_root(user.uid)
+        sweep.join(70)
 
 
 @pytest.mark.r_root
@@ -759,7 +880,6 @@ def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
     isolated: rengine.Isolation,
     shared: Path,
     monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
     wrapper: str,
 ) -> None:
     """R started by a wrapper that stays root (here Rscript itself), or that drops to the run
@@ -769,10 +889,23 @@ def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
     if wrapper == "stays root":
         rscript = "/usr/bin/Rscript"
     else:
-        own = Path(os.environ["METACHECK_R_ENGINE_RSCRIPT"]).read_text(encoding="utf-8")
-        assert '--regid="$user" --clear-groups' in own
-        keeps = tmp_path / "Rscript-keeps-roots-group"
-        keeps.write_text(own.replace('--regid="$user" --clear-groups', "--keep-groups"))
+        own = Path(os.environ["METACHECK_R_ENGINE_RSCRIPT"])
+        text = own.read_text(encoding="utf-8")
+        assert '--regid="$user" --clear-groups' in text
+        # The copy sits in a bin/ folder of its own, beside a link to the library beside the
+        # wrapper (a wrapper may take its R library from ../lib, next to itself), in a folder
+        # the run user can reach: so that R starts and gets as far as the check of its group.
+        home = shared / "wrapper"
+        (home / "bin").mkdir(parents=True)
+        for folder in (home, home / "bin"):
+            folder.chmod(0o755)
+        lib = own.resolve().parent.parent / "lib"
+        if lib.is_dir():
+            (home / "lib").symlink_to(lib)
+        keeps = home / "bin" / "Rscript-keeps-roots-group"
+        keeps.write_text(
+            text.replace('--regid="$user" --clear-groups', "--keep-groups"), encoding="utf-8"
+        )
         keeps.chmod(0o755)
         rscript = str(keeps)
     monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", rscript)

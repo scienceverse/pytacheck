@@ -139,29 +139,29 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
@@ -496,7 +496,7 @@
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
           "For t-tests with a reported d, coherence checks yielded 2 matches under assumptions, 2 indeterminate cases.",
-          "For F-tests with a reported eta-squared effect size, coherence checks yielded 2 matches under assumptions, 2 indeterminate cases.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 2 matches under assumptions, 2 indeterminate cases.",
           "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"t(23) = 2.73, d = 0.56.\", \"t(48) = 2.00, d = 0.57.\", \n\"t(97.7) = 2.9, d = 0.59.\", \"t(30) = 2.5, η2 = .17.\", \"F(1, 13) = 2.34, ηp² = 0.15.\", \n\"F(1, 20) = 4.10, η2p = .17.\", \"F(1, 48) = 5.23, f = 0.37.\", \n\"F(5, 120) = 91.32, η² = .79.\"), \"Effect Size\" = c(\"d = 0.56\", \n\"d = 0.57\", \"d = 0.59\", \"η2 = .17\", \"ηp² = 0.15\", \"η2p = .17\", \n\"f = 0.37\", \"η² = .79\"), \"Reported Test\" = c(\"t(23) = 2.73\", \n\"t(48) = 2.00\", \"t(97.7) = 2.9\", \"t(30) = 2.5\", \"F(1, 13) = 2.34\", \n\"F(1, 20) = 4.10\", \"F(1, 48) = 5.23\", \"F(5, 120) = 91.32\"), \"Test Type\" = c(\"t-test\", \n\"t-test\", \"t-test\", \"t-test\", \"F-test\", \"F-test\", \"F-test\", \"F-test\"\n), \"d Coherence\" = c(\"match_under_assumptions\", \"match_under_assumptions\", \n\"indeterminate\", \"indeterminate\", NA, NA, NA, NA), \"d Assumption\" = c(\"paired_dz\", \n\"independent_equal_n\", \"none\", \"none\", NA, NA, NA, NA), \"d Coherence Note\" = c(\"Match under paired-samples dz assumption.\", \n\"Match under independent-samples equal-n assumption (n1 = n2 = 25, N = 50).\", \n\"Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.\", \n\"No parseable d effect size found.\", NA, NA, NA, NA), \"eta Coherence\" = c(NA, \nNA, NA, NA, \"match_under_assumptions\", \"match_under_assumptions\", \n\"indeterminate\", \"indeterminate\"), \"eta Assumption\" = c(NA, NA, \nNA, NA, \"partial_eta_squared\", \"partial_eta_squared\", \"none\", \n\"eta_squared\"), \"eta Coherence Note\" = c(NA, NA, NA, NA, \"Match under partial eta-squared formula from F and dfs.\", \n\"Match under partial eta-squared formula from F and dfs.\", \"Cohen's f not checked: cannot determine whether based on eta squared or partial eta squared.\", \n\"Eta-squared reported; cannot be reconstructed from F and dfs in factorial or repeated-measures designs.\"\n)), row.names = c(NA, -8L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
         ]
       },
@@ -563,6 +563,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

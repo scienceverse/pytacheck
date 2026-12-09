@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 6,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -51,9 +52,21 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Data and code are available at https://osf.io/a.",
+              "Data are available at https://osf.io/b.",
+              "Code is available at https://github.com/c.",
+              "Data are available on request.",
+              "Materials are available at https://osf.io/e.",
+              "Data and code are available at https://osf.io/f; more on request."
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -66,36 +79,36 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "Data and code are available at https://osf.io/a.",
-              "Data are available at https://osf.io/b.",
-              "Code is available at https://github.com/c.",
-              "Data are available on request.",
-              "Materials are available at https://osf.io/e.",
-              "Data and code are available at https://osf.io/f; more on request."
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -196,6 +209,17 @@
               false,
               true
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              "repository",
+              "repository",
+              "on_request",
+              "repository",
+              "repository"
+            ]
           }
         ]
       },
@@ -227,10 +251,31 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
@@ -297,6 +342,39 @@
               true,
               false,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              "repository",
+              null,
+              "on_request",
+              null,
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              "repository",
+              null,
+              null,
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              "repository",
+              null
             ]
           },
           {
@@ -466,6 +544,204 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none",
+              "none",
+              "none",
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              null,
+              null,
+              null,
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              "text",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -492,6 +768,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

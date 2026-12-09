@@ -42,7 +42,9 @@
       "is_published",
       "primary_file",
       "orcid",
-      "date_registered"
+      "template",
+      "date_registered",
+      "error"
     ],
     "v": [
       {
@@ -516,13 +518,41 @@
           null,
           null,
           null,
+          "Open-Ended Registration",
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           "2020-12-28T16:08:52.562226",
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null,
           null
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

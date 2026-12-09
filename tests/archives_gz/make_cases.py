@@ -456,7 +456,7 @@ case(
             '"md5:00000000000000000000000000000000", NA, NA, NA, "sha1:x"), '
             "downloaded = c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE), "
             "extracted = c(NA, NA, NA, 2L, NA, NA)); "
-            "metacheck:::.zenodo_verify_downloads(files, d) })"
+            "metacheck:::.archive_verify_downloads(files, d) })"
         ),
         "py": f"lambda: {vd}()",
     }}},
@@ -466,9 +466,9 @@ case(
     "identity",
     PS,
     {"x": {"$expr": {
-        "r": "metacheck:::.zenodo_verify_downloads(data.frame(size = c(1, 2), downloaded = TRUE), tempdir())",
+        "r": "metacheck:::.archive_verify_downloads(data.frame(size = c(1, 2), downloaded = TRUE), tempdir())",
         "py": (
-            f'lambda: {imp(ZE)}._zenodo_verify_downloads(pd.DataFrame({{"size": [1.0, 2.0], '
+            f'lambda: {imp("metacheck.archives.download")}._archive_verify_downloads(pd.DataFrame({{"size": [1.0, 2.0], '
             '"downloaded": [True, True]}), "/tmp")'
         ),
     }}},
@@ -476,7 +476,7 @@ case(
 case(
     ".zenodo_verify_downloads.empty",
     ".zenodo_verify_downloads",
-    f"{ZE}._zenodo_verify_downloads",
+    "metacheck.archives.download._archive_verify_downloads",
     {"files": {"$expr": {"r": "data.frame(path = character(0))",
                          "py": 'pd.DataFrame({"path": pd.Series([], dtype="string")})'}},
      "download_to": "."},
@@ -511,7 +511,8 @@ case(".zenodo_license_id.zero_length", ".zenodo_license_id", f"{ZU}._zenodo_lice
 case(".zenodo_license_id.null", ".zenodo_license_id", f"{ZU}._zenodo_license_id",
      {"osf_license": {"$null": True}})  # fmt: skip
 
-case(".zenodo_regex_escape", ".zenodo_regex_escape", f"{ZU}._zenodo_regex_escape",
+# metacheck 0.5 replaced .zenodo_regex_escape() with the shared .regex_escape() (R/utils.R)
+case(".zenodo_regex_escape", ".regex_escape", "metacheck.utils._regex_escape",
      {"x": {"$chr": ["/a/proj (old)/v1.0+[x]{y}^$*?|z", "C:\\x\\y", "plain"]}})  # fmt: skip
 for cid, files, folder in [
     ("unique", ["/p/a.R", "/p/sub/b.csv", "/p//c.txt"], "/p"),

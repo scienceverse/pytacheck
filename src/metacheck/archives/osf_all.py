@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import warnings
 from typing import Any
 
 import pandas as pd
@@ -52,6 +53,7 @@ def _osf_walk_nodes(osf_id: str, pb: Any = None) -> pd.DataFrame:
     """
     from metacheck import http
     from metacheck.archives import _tick
+    from metacheck.archives.osf import _osf_err
     from metacheck.archives.osf_helpers import (
         _data_of,
         _get,
@@ -97,6 +99,15 @@ def _osf_walk_nodes(osf_id: str, pb: Any = None) -> pd.DataFrame:
         nxt: list[str] = []
         for node in todo:
             kids = _pages_or_none(f"{api}/nodes/{node}/children/")
+            # a listing that failed is not the same as "no components": say that this branch
+            # is not downloaded (metacheck 0.5)
+            if _osf_err(kids) is not None:
+                warnings.warn(
+                    f"The OSF did not list the components of {node} ({_osf_err(kids)}); "
+                    "anything below it is not downloaded. Run again.",
+                    stacklevel=2,
+                )
+                continue
             if not isinstance(kids, list) or len(kids) == 0:
                 continue
             ids.extend(k.get("id") for k in kids)

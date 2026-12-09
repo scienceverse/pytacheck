@@ -15,6 +15,7 @@ import contextlib
 import json
 import shutil
 import tempfile
+from collections.abc import Iterator
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -265,11 +266,35 @@ def rc_scrub(mo: Any) -> Any:
     return mo
 
 
+@contextlib.contextmanager
+def _clean_python() -> Iterator[None]:
+    """``PATH`` led by a Python that has the standard library only.
+
+    The R reference runs a paper's Python scripts with its image's bare ``python3``. Outside
+    pytacheck's own environment the first ``python`` on ``PATH`` is whatever the machine
+    has (on GitHub's runners one with a ``google`` package, so ``from google.colab import
+    drive`` failed differently), which would make an executing case depend on the host. A
+    virtual environment made without pip from the interpreter pytacheck's own environment
+    was made from sees no site packages.
+    """
+    import os
+    import venv
+    from unittest import mock
+
+    with tempfile.TemporaryDirectory(prefix="rc_python_") as td:
+        venv.EnvBuilder(with_pip=False, symlinks=os.name != "nt").create(td)
+        bindir = os.path.join(td, "Scripts" if os.name == "nt" else "bin")
+        path = bindir + os.pathsep + os.environ.get("PATH", "")
+        with mock.patch.dict(os.environ, {"PATH": path}):
+            yield
+
+
 def rc_run(name: str, tables: Any = None, paper: Any = None, **kwargs: Any) -> Any:
     """``module_run(rc_input(name), "reproducibility_check", ...)``, scrubbed (R: ``rc_run()``)."""
     from metacheck.module import module_run
 
-    with contextlib.chdir(ROOT):
+    run_here = bool(kwargs.get("execute")) and kwargs.get("sandbox") == "process"
+    with contextlib.chdir(ROOT), _clean_python() if run_here else contextlib.nullcontext():
         if tables is not None:
             with tempfile.TemporaryDirectory(prefix="rc_tables_") as td:
                 p = _tables_dir(name, td, tables)
@@ -336,6 +361,10 @@ def rc_run_mocked(name: str, **kwargs: Any) -> Any:
         mock.patch.object(core, "repro_install_deps", fake_install),
         mock.patch.object(docker, "repro_install_deps_docker", fake_install),
         mock.patch.object(docker, "repro_docker_available", lambda: {"ok": True, "msg": ""}),
+        # no image with the system libraries the packages need is built (#652, point 2)
+        mock.patch.object(
+            docker, "_repro_docker_image_with_sysreqs", lambda image, pkgs, timeout=900: image
+        ),
         mock.patch.object(docker, "repro_run_scripts_docker", run_docker),
         warnings.catch_warnings(),
     ):

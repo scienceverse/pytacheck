@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from metacheck._r import plural
+from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.report import collapse_section, format_ref, link, scroll_table
 
@@ -108,6 +109,10 @@ def _rows_frame(rows: Sequence[Mapping[str, str | None]]) -> pd.DataFrame:
 
         The module can’t extract information from non-structured preregistration templates (i.e., where the preregistration is uploaded in a single text field) and it can’t retrieve information in preregistrations that are stored as text documents on the OSF.
 
+        When the article links an OSF project and not the registration, the registrations made from that project are read, and the report says that the article links the project. When the sentence with the link says the study was registered, and no registration was made from the project, the report says so and the check is yellow: a project can be changed after the fact. An Open-Ended Registration, the OSF's free-text template that is also used to store a fixed copy of files, counts as a preregistration only when the article says, without denying it, that the study was preregistered, or the sentence with the link says it was registered; otherwise it is named in the report and not counted (`open_ended_not_counted`). The OSF is asked once per linked id, and the answers are kept for the session (`osf_cache_clear()`).
+
+        The summary table also says what the article itself states: `not_preregistered` (with the sentence in `not_preregistered_statement`) when it says the study was not preregistered, and `registered_report` when the article type or the title names a Registered Report.
+
         If you want to extend the package to be able to download information from other preregistration sites, reach out to the Metacheck development team.
     """,
     keywords=["method"],
@@ -135,7 +140,7 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     """
     from metacheck.archives.api_keys import KEY_SERVICES, rbox_token
     from metacheck.archives.aspredicted import aspredicted_info, aspredicted_links
-    from metacheck.archives.osf import osf_check_id, osf_get_all_pages, osf_links, osf_type
+    from metacheck.archives.osf import OSF_SCHEMA_CACHE, _osf_lookup, osf_check_id, osf_links
     from metacheck.modules import _prereg
     from metacheck.utils import get_option, suppress_messages
 
@@ -143,13 +148,22 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     links_ap = aspredicted_links(paper)
     links_osf = osf_links(paper)
 
+    # what the article itself says ----
+    # Whether it says the study was (not) preregistered, and whether it is a Registered Report
+    # (#749): without this, "no registration found" could not be told from "the authors say
+    # there is none". Read from the text, so it costs no request.
+    said = _prereg_statements(paper)
+
     ## no links ----
     if len(links_ap) == 0 and len(links_osf) == 0:
-        return {
-            "traffic_light": "na",
-            "summary_text": "No preregistration links were found.",
-            "summary_table": _no_prereg_summary(paper),
-        }
+        return _finish(
+            {
+                "traffic_light": "na",
+                "summary_text": "No preregistration links were found.",
+                "summary_table": _no_prereg_summary(paper),
+            },
+            said,
+        )
 
     ## AsPredicted preregs ----
     # only with AsPredicted links: metacheck always calls aspredicted_info(),
@@ -182,76 +196,130 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     ## OSF prereg ----
     osf_hrefs = links_osf["href"].tolist()
     checked = osf_check_id(osf_hrefs) if osf_hrefs else []
-    osf_ids = _unique(checked)
-    # no OSF ids, no lookups: metacheck's osf_type(character(0)) stops the module
-    # for an AsPredicted-only paper (U109)
-    link_types = _parallel_map(osf_type, osf_ids)
-    reg_ids = [i for i, t in zip(osf_ids, link_types, strict=True) if t == "registrations"]
-    inaccessible_ids = {i for i, t in zip(osf_ids, link_types, strict=True) if t == "inaccessible"}
-    # A link the OSF did not answer for (no connection, a server error, too many requests) could
-    # not be checked at all: it may be a registration, and it is not known to be private or
-    # withdrawn (metacheck #541)
-    unreachable_ids = {i for i, t in zip(osf_ids, link_types, strict=True) if t == "unreachable"}
+    osf_ids = [i for i in _unique(checked) if isinstance(i, str)]
+    # One request per linked id (_osf_lookup()): the answer says what the id is, holds the
+    # record of a registration, and for a project the registrations made from it (#749).
+    lookups = dict(zip(osf_ids, _parallel_map(_osf_lookup, osf_ids), strict=True))
+    link_types = {i: lookups[i].get("type") for i in osf_ids}
+    # A validly-formed OSF id that cannot be read (private, embargoed, withdrawn, or deleted)
+    # is a different finding from "not a registration at all" (#361); a link the OSF did not
+    # answer for (no connection, a server error, too many requests) could not be checked at
+    # all: it may be a registration, and it is not known to be private or withdrawn (#541)
+    inaccessible_ids = [i for i in osf_ids if link_types[i] == "inaccessible"]
+    unreachable_ids = [i for i in osf_ids if link_types[i] == "unreachable"]
+
+    # the registrations: those the article links, then those made from a project it links;
+    # each once
+    regs: dict[str, tuple[Any, str | None]] = {}
+    for i in osf_ids:
+        if link_types[i] != "registrations":
+            continue
+        info = lookups[i].get("info")
+        rid = info.get("id") if isinstance(info, dict) else None
+        if rid is None or rid in regs:
+            continue
+        regs[rid] = (info, None)
+    project_ids = [i for i in osf_ids if link_types[i] == "nodes"]
+    for i in project_ids:
+        for info in lookups[i].get("registrations") or []:
+            rid = info.get("id") if isinstance(info, dict) else None
+            if rid is None or rid in regs:
+                continue
+            regs[rid] = (info, _bare_id(i))
+
+    # whether the sentence that holds a link says the study was registered
+    link_pid = [_paste1(p) for p in links_osf["paper_id"].tolist()]
+    link_tid = (
+        [_paste1(t) for t in links_osf["text_id"].tolist()]
+        if "text_id" in links_osf.columns
+        else ["NA"] * len(links_osf)
+    )
+    link_id = [_bare_id(c) for c in checked]
+    claims = set(said["claim_sentences"])
+    link_claim = [f"{p} {t}" in claims for p, t in zip(link_pid, link_tid, strict=True)]
+
+    def href_of(ids: Iterable[Any]) -> list[str]:
+        want = {_bare_id(i) for i in ids}
+        return _unique(h for h, i in zip(osf_hrefs, link_id, strict=True) if i in want)
+
+    # A project the article calls registered, from which no registration was made: an OSF
+    # project can be changed at any time, so it does not do what the article says (#749)
+    no_reg = {_bare_id(i) for i in project_ids if not lookups[i].get("registrations")}
+    project_only: list[tuple[str, str | None, str]] = []  # (paper_id, id, href)
+    seen: set[tuple[str, str | None]] = set()
+    for p, lid, h, c in zip(link_pid, link_id, osf_hrefs, link_claim, strict=True):
+        if lid in no_reg and c and (p, lid) not in seen:
+            seen.add((p, lid))
+            project_only.append((p, lid, h))
+    n_project_only = len(project_only)
+    project_only_text = (
+        "The article says the study was registered, but the linked OSF page is a project, not "
+        "a registration; a project can be changed after the fact: "
+        + ", ".join(link(_unique(h for _, _, h in project_only)))
+        + "."
+        if project_only
+        else None
+    )
+    flagged: dict[str, dict[str, int]] = {
+        "project_without_registration": _table([p for p, _, _ in project_only]),
+        "open_ended_not_counted": {},
+    }
+    tl_none = "yellow" if project_only else "na"
 
     ## no registrations ----
     n_osf = len(links_osf)
-    if not reg_ids and not inaccessible_ids and not unreachable_ids and len(table_ap) == 0:
-        return {
-            "traffic_light": "na",
-            "summary_text": f"We found {n_osf} OSF link{plural(n_osf)}, but no registrations.",
+    if not regs and not inaccessible_ids and not unreachable_ids and len(table_ap) == 0:
+        summary_text = f"We found {n_osf} OSF link{plural(n_osf)}, but no registrations."
+        if project_only:
+            summary_text += (
+                f" The article calls {n_project_only} linked OSF project"
+                f"{plural(n_project_only)} registered."
+            )
+        resp: dict[str, Any] = {
+            "traffic_light": tl_none,
+            "summary_text": summary_text,
             "na_replace": 0,
             "summary_table": _no_prereg_summary(paper),
         }
+        if project_only:
+            resp["report"] = [summary_text, project_only_text]
+        return _finish(resp, said, flagged)
 
-    ## get reg info from OSF ----
-    urls = [_REG_API % rid for rid in reg_ids]
-    inaccessible_regs = [
-        href
-        for href, cid in zip(osf_hrefs, checked, strict=True)
-        if cid is not None and cid in inaccessible_ids
-    ]
-    unreachable_regs = [
-        href
-        for href, cid in zip(osf_hrefs, checked, strict=True)
-        if cid is not None and cid in unreachable_ids
-    ]
-    reg_infos = _parallel_map(osf_get_all_pages, urls)
+    inaccessible_regs = href_of(inaccessible_ids)
+    unreachable_regs = href_of(unreachable_ids)
 
-    # registration schemas, fetched once per schema (R fetches one per registration)
-    schema_urls = _unique(
-        u
-        for info in reg_infos
-        if len(info) != 0 and isinstance(info, dict)
-        for u in [_prereg.needs_schema(info)]
-        if u is not None
-    )
-    schema_bodies = dict(
-        zip(schema_urls, _parallel_map(_prereg.fetch_schema_json, schema_urls), strict=True)
-    )
+    ## read the registrations ----
+    # a template's labels do not change, so they are asked once per session
+    # (OSF_SCHEMA_CACHE, osf_cache_clear()) and once per run without the session cache
+    use_cache = get_option("metacheck.osf.cache", True) is True
+    schema_bodies: dict[str, Any] = {}
 
     def fetch_schema(url: str) -> Any:
+        if use_cache and url in OSF_SCHEMA_CACHE:
+            return OSF_SCHEMA_CACHE[url]
         if url not in schema_bodies:
             schema_bodies[url] = _prereg.fetch_schema_json(url)
+            if use_cache and schema_bodies[url] is not None:
+                OSF_SCHEMA_CACHE[url] = schema_bodies[url]
         return schema_bodies[url]
 
-    ps: list[dict[str, str]] = []
-    for rid, reg_info in zip(reg_ids, reg_infos, strict=True):
-        if len(reg_info) == 0:
-            err = getattr(reg_info, "osf_error", None)
-            if err is not None:
-                # the paper's own link, not the API URL metacheck reports (U110)
-                own = next(
-                    (h for h, cid in zip(osf_hrefs, checked, strict=True) if cid == rid), None
-                )
-                own = own if own is not None else _REG_API % rid
-                # a failed request is not a refusal (metacheck #541)
-                if err == "request_failed":
-                    unreachable_regs.append(own)
-                else:
-                    inaccessible_regs.append(own)
-            continue
-        extracted = _prereg.osf_prereg_extract(reg_info, fetch_schema)
-        ps.append(_prereg.flatten_schema(extracted))
+    schema_urls = _unique(
+        u for info, _ in regs.values() for u in [_prereg.needs_schema(info)] if u is not None
+    )
+    for u, b in zip(
+        schema_urls,
+        _parallel_map(fetch_schema, schema_urls),
+        strict=True,
+    ):
+        schema_bodies.setdefault(u, b)
+
+    ps: list[dict[str, str | None]] = []
+    for info, via in regs.values():
+        row: dict[str, str | None] = dict(
+            _prereg.flatten_schema(_prereg.osf_prereg_extract(info, fetch_schema))
+        )
+        row["via_project"] = via
+        ps.append(row)
 
     # one row per AsPredicted preregistration (U109)
     ap_rows = _prereg.schema_rows(ap_schema_table)
@@ -310,21 +378,32 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
 
     if len(prereg_info) == 0 and (n_inacc > 0 or n_unreach > 0 or n_inacc_ap > 0):
         n_links = n_osf + len(links_ap)
-        return {
-            "traffic_light": "na",
-            "summary_text": (
-                f"We found {n_links} {'OSF or AsPredicted' if len(links_ap) > 0 else 'OSF'} "
-                f"link{plural(n_links)}, but no accessible registrations. "
-                + " ".join(inaccessible_summary)
-            ),
-            "na_replace": 0,
-            "summary_table": _no_prereg_summary(paper),
-            "report": [*inaccessible_text, *([no_key_text] if no_key_text else [])],
-        }
+        return _finish(
+            {
+                "traffic_light": tl_none,
+                "summary_text": (
+                    f"We found {n_links} {'OSF or AsPredicted' if len(links_ap) > 0 else 'OSF'} "
+                    f"link{plural(n_links)}, but no accessible registrations. "
+                    + " ".join(inaccessible_summary)
+                ),
+                "na_replace": 0,
+                "summary_table": _no_prereg_summary(paper),
+                "report": [
+                    *inaccessible_text,
+                    *([no_key_text] if no_key_text else []),
+                    *([project_only_text] if project_only_text else []),
+                ],
+            },
+            said,
+            flagged,
+        )
 
+    if "via_project" not in prereg_info.columns:
+        prereg_info["via_project"] = pd.Series([None] * len(prereg_info), dtype="string")
     if len(prereg_info):
         # Joined by OSF id, or by the AsPredicted address without scheme, "www."
-        # and case (U110)
+        # and case (U110). A registration found through a project is joined by the
+        # project's id, which is what the paper links.
         pairs = _unique(
             zip(
                 [*links_ap["paper_id"].tolist(), *links_osf["paper_id"].tolist()],
@@ -336,60 +415,136 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
         for pid, key in pairs:
             by_key.setdefault(key, []).append(pid)
         row_keys = _link_key(prereg_info["link"].tolist())
+        row_keys = [
+            k if is_missing(v) else f"osf:{v}"
+            for k, v in zip(row_keys, prereg_info["via_project"].tolist(), strict=True)
+        ]
         rows = [(i, pid) for i, key in enumerate(row_keys) for pid in (by_key.get(key) or [None])]
         prereg_info = prereg_info.iloc[[i for i, _ in rows]].reset_index(drop=True)
         if "paper_id" in prereg_info.columns:
             # a registration field called "paper_id" keeps its value (dplyr's suffix)
             prereg_info = prereg_info.rename(columns={"paper_id": "paper_id.x"})
         prereg_info["paper_id"] = pd.Series([pid for _, pid in rows], dtype="string")
+    elif "paper_id" not in prereg_info.columns:
+        prereg_info["paper_id"] = pd.Series([], dtype="string")
+
+    # An Open-Ended Registration is the OSF's free-text template, which is also used to store a
+    # fixed copy of data or materials: it counts as a preregistration only when the article
+    # itself says, without denying it, that the study was preregistered, or the sentence with
+    # the link says it was registered (#324). The OSF record alone cannot tell the two apart.
+    claim_pids = {p for p, c in zip(said["paper_id"], said["prereg_claim"], strict=True) if c}
+    link_claims = {f"{p} {i}" for p, i, c in zip(link_pid, link_id, link_claim, strict=True) if c}
+    templates = _col(prereg_info, "template_name") or [None] * len(prereg_info)
+    reg_ids = _col(prereg_info, "id") or [None] * len(prereg_info)
+    vias = _col(prereg_info, "via_project") or [None] * len(prereg_info)
+    pids = _col(prereg_info, "paper_id") or [None] * len(prereg_info)
+    counted_mask = []
+    for t, rid, via, pid in zip(templates, reg_ids, vias, pids, strict=True):
+        linked = via if via is not None else (None if rid is None else str(rid).lower())
+        claimed = (pid is not None and pid in claim_pids) or (
+            f"{_paste1(pid)} {_paste1(linked)}" in link_claims
+        )
+        counted_mask.append(not (t == "Open-Ended Registration" and not claimed))
+    prereg_info["counted"] = pd.Series(counted_mask, dtype="boolean")
+    keep_rows = np.asarray(counted_mask, dtype=bool)
+    counted = prereg_info.loc[keep_rows].reset_index(drop=True)
+    not_counted = prereg_info.loc[~keep_rows].reset_index(drop=True)
+    flagged["open_ended_not_counted"] = _table(_col(not_counted, "paper_id") or [])
+    open_ended_text = [
+        f"{link(lk)} is an Open-Ended Registration. This template is also used to store a "
+        "fixed copy of files, and the article does not say the study was preregistered, so it "
+        "is not counted as a preregistration."
+        for lk in _unique(_col(not_counted, "link") or [])
+    ]
+    # a registration found through the project the article links
+    via_text = []
+    c_via = _col(counted, "via_project") or []
+    c_link = _col(counted, "link") or []
+    for p in _unique(v for v in c_via if v is not None):
+        found = _unique(lk for lk, v in zip(c_link, c_via, strict=True) if v == p)
+        via_text.append(
+            f"The article links the OSF project {', '.join(link(href_of([p])))}, not the "
+            f"registration. {plural(len(found), 'A registration', 'Registrations')} made from "
+            f"this project {plural(len(found), 'is', 'are')}: {', '.join(link(found))}."
+        )
 
     # traffic light ----
-    tl = "info"
+    # yellow when the article calls a project registered that has no registration; info when a
+    # preregistration was read
+    tl = "yellow" if project_only else "info"
 
     # summary_text ----
-    n = len(prereg_info)
+    n = len(counted)
     summary_text = f"We found {n} preregistration{plural(n)}."
     if inaccessible_summary:
         summary_text = " ".join([summary_text, *inaccessible_summary])
-
-    # report ----
-    has_sample_size = "sample_size" in prereg_info.columns
-    report_text = None
-    if n > 0:
-        report_text = (
-            "Meta-scientific research has shown that deviations from preregistrations are often "
-            "not reported or checked, and that the most common deviations concern the sample "
-            "size. We recommend manually checking the full preregistration at the "
-            f"link{plural(n)} above"
-            f"{', and have provided the preregistered sample size' if has_sample_size else ''}."
+    if len(not_counted) > 0:
+        k = len(not_counted)
+        summary_text += f" {k} Open-Ended Registration{plural(k, ' was', 's were')} not counted."
+    if project_only:
+        summary_text += (
+            f" The article calls {n_project_only} linked OSF project{plural(n_project_only)} "
+            "registered."
         )
-
-    link_cols: dict[str, Any] = {
-        "id": pd.Series(link(_col(prereg_info, "link"), _col(prereg_info, "id")), dtype="string")
-    }
-    if "title" in prereg_info.columns:
-        link_cols["title"] = prereg_info["title"].reset_index(drop=True)
-    if "template_name" in prereg_info.columns:
-        link_cols["template"] = prereg_info["template_name"].reset_index(drop=True)
-    prereg_link_table = pd.DataFrame(link_cols)
-
-    samplesize_table = prereg_info.loc[:, ["id", "sample_size"]] if has_sample_size else None
 
     ## summary output for paperlists ----
-    if "paper_id" not in prereg_info.columns:
-        # R: dplyr::count() on a table without paper_id
-        raise ValueError(
-            "Must group by variables found in `.data`.\n✖ Column `paper_id` is not found."
-        )
-    from metacheck._r import count
+    summary_table = _no_prereg_summary(paper)
+    n_counted = _table(_col(counted, "paper_id") or [])
+    summary_table["preregistration"] = pd.Series(
+        [float(n_counted.get(str(p), 0)) for p in summary_table["paper_id"].tolist()],
+        dtype="float64",
+    )
 
-    summary_table = count(prereg_info, "paper_id", name="preregistration")
+    # nothing counted: the links, what could not be read, and why
+    if n == 0:
+        return _finish(
+            {
+                "table": prereg_info,
+                "summary_table": summary_table,
+                "na_replace": 0,
+                "traffic_light": tl_none,
+                "report": [
+                    summary_text,
+                    *open_ended_text,
+                    *([project_only_text] if project_only_text else []),
+                    *inaccessible_text,
+                    *([no_key_text] if no_key_text else []),
+                ],
+                "summary_text": summary_text,
+            },
+            said,
+            flagged,
+        )
+
+    # report ----
+    has_sample_size = "sample_size" in counted.columns
+    report_text = (
+        "Meta-scientific research has shown that deviations from preregistrations are often "
+        "not reported or checked, and that the most common deviations concern the sample "
+        "size. We recommend manually checking the full preregistration at the "
+        f"link{plural(n)} above"
+        f"{', and have provided the preregistered sample size' if has_sample_size else ''}."
+    )
+
+    link_cols: dict[str, Any] = {
+        "id": pd.Series(link(_col(counted, "link"), _col(counted, "id")), dtype="string")
+    }
+    if "title" in counted.columns:
+        link_cols["title"] = counted["title"].reset_index(drop=True)
+    if "template_name" in counted.columns:
+        link_cols["template"] = counted["template_name"].reset_index(drop=True)
+    prereg_link_table = pd.DataFrame(link_cols)
+
+    samplesize_table = counted.loc[:, ["id", "sample_size"]] if has_sample_size else None
 
     ## prereg table ----
-    keep = [c for c in prereg_info.columns if prereg_info[c].notna().any()]
+    # Remove columns where all values are NA, and the two that say how the registration was
+    # found
+    shown = counted.drop(columns=["via_project", "counted"])
+    keep = [c for c in shown.columns if shown[c].notna().any()]
     # t(): one row per field, one column per registration (built in one go:
     # inserting a column per registration fragments the frame on large lists)
-    cells = prereg_info.loc[:, keep].to_numpy(dtype=object).T
+    cells = shown.loc[:, keep].to_numpy(dtype=object).T
     prereg_table = pd.DataFrame(
         {
             "Field": pd.Series(keep, dtype="string"),
@@ -412,7 +567,10 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     blocks: list[Any] = [
         summary_text,
         scroll_table(prereg_link_table),
+        *via_text,
         report_text,
+        *open_ended_text,
+        project_only_text,
         *inaccessible_text,
         no_key_text,
         scroll_table(samplesize_table),
@@ -423,13 +581,198 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     # then has an empty paragraph where the sample size table would be)
     report = [b for b in blocks if b is not None]
 
+    return _finish(
+        {
+            "table": prereg_info,
+            "summary_table": summary_table,
+            "na_replace": 0,
+            "traffic_light": tl,
+            "report": report,
+            "summary_text": summary_text,
+        },
+        said,
+        flagged,
+    )
+
+
+def _bare_id(x: Any) -> str | None:
+    """``tolower(sub("[?#/].*$", "", x))``: an OSF id without view-only key or path."""
+    import re
+
+    if not isinstance(x, str):
+        return None
+    return re.sub(r"[?#/].*$", "", x).lower()
+
+
+def _paste1(x: Any) -> str:
+    """One value as ``paste()`` writes it: ``NA`` for a missing value, whole numbers
+    without decimals."""
+    from metacheck._r import as_character
+
+    if is_missing(x):
+        return "NA"
+    return x if isinstance(x, str) else str(as_character(x))
+
+
+def _table(values: Iterable[Any]) -> dict[str, int]:
+    """``c(table(x))``: the count of each value, missing values left out."""
+    out: dict[str, int] = {}
+    for v in values:
+        if not is_missing(v):
+            out[str(v)] = out.get(str(v), 0) + 1
+    return out
+
+
+def _finish(
+    resp: dict[str, Any],
+    said: Mapping[str, Any],
+    flagged: Mapping[str, Mapping[str, int]] | None = None,
+) -> dict[str, Any]:
+    """Every result leaves through here: the summary table gets the columns for what the article
+    says (and the flagged counts), and the report the sentences about it."""
+    st = resp["summary_table"].copy()
+    ids = [str(p) for p in st["paper_id"].tolist()]
+    for col in ("project_without_registration", "open_ended_not_counted"):
+        counts = (flagged or {}).get(col) or {}
+        st[col] = pd.Series([int(counts.get(p, 0)) for p in ids], dtype="Int64")
+    pos = {p: i for i, p in enumerate(said["paper_id"])}
+    not_pre = [said["not_preregistered"][pos[p]] if p in pos else None for p in ids]
+    st["not_preregistered"] = pd.Series([s is not None for s in not_pre], dtype="boolean")
+    # "" and not NA, which the summary of a list replaces with 0
+    st["not_preregistered_statement"] = pd.Series(
+        [s if s is not None else "" for s in not_pre], dtype="string"
+    )
+    st["registered_report"] = pd.Series(
+        [bool(said["registered_report"][pos[p]]) if p in pos else False for p in ids],
+        dtype="boolean",
+    )
+    resp = {**resp, "summary_table": st}
+
+    said_text: list[str] = []
+    if len(st) == 1:
+        if not_pre[0] is not None:
+            said_text.append(
+                f"The article states that the study was not preregistered:\n\n> {not_pre[0]}"
+            )
+        if st["registered_report"].iloc[0]:
+            said_text.append("The article is a Registered Report.")
+    elif len(st) > 1:
+        n_not = int(st["not_preregistered"].sum())
+        n_rr = int(st["registered_report"].sum())
+        if n_not > 0:
+            said_text.append(
+                f"{n_not} article{plural(n_not)} state{plural(n_not, 's', '')} that the study "
+                "was not preregistered."
+            )
+        if n_rr > 0:
+            said_text.append(
+                f"{n_rr} article{plural(n_rr)} {plural(n_rr, 'is', 'are')} a Registered Report."
+            )
+    if said_text:
+        report = resp.get("report")
+        if report is None:
+            report = resp.get("summary_text")
+        report = list(report) if isinstance(report, list) else [report]
+        resp["report"] = [*report, *said_text]
+        if resp.get("traffic_light") == "na":
+            resp["traffic_light"] = "info"
+    return resp
+
+
+# A denial of the registering itself: the word of denial stands at the verb ("was not
+# preregistered", "did not want to preregister", "none of the experiments was
+# preregistered"), at the noun ("no preregistration"), or in the word ("non-preregistered").
+# A denial of something else in the sentence is none: "there were no deviations from the
+# preregistration", "none met the pre-registered exclusion criteria".
+_DENIED = (
+    r"\b(not|never)\s+(\w+\s+){0,2}?(pre-?)?regist(er|ered)\b"
+    # "wasn't", also with the typographic apostrophe (U+2019)
+    "|n['\u2019]t"
+    r"\s+(\w+\s+){0,2}?(pre-?)?regist(er|ered)\b"
+    r"|\b(none|neither)\s+of\b[^.;]{0,60}\b(was|were)\s+(pre-?)?registered\b"
+    r"|\b(no|without)\s+(prior\s+|formal\s+)?(pre-?)?registration\b"
+    r"|\bnon-?(pre-?)?regist|\bun(pre-?)?registered\b"
+)
+# "not registered" only of a study, review, protocol, trial, analysis or hypothesis
+_NOT_REGISTERED = (
+    r"\b(study|studies|review|protocol|trial|experiments?|analys[ei]s|hypothes[ei]s)\b"
+    r"[^.;]{0,60}\b(not|never)\s+(been\s+)?(prospectively\s+)?registered"
+)
+# a sentence about the registered study, not about people ("registered nurses")
+_CLAIM = (
+    r"\bregistered\s+(on|at|with|in|under|via|through|prospectively|online|prior|before|a\s+priori)\b"
+    r"|\b(was|were|been|is|are)\s+(prospectively\s+|pre-?)?registered\b|\bregistration\b"
+)
+
+
+def _prereg_statements(paper: Any) -> dict[str, Any]:
+    """Port of ``inst/modules/prereg_check.R::.prereg_statements()``: what the article says
+    about preregistration.
+
+    From the sentences that hold "regist": whether one says, without denying it, that the
+    study was preregistered (``prereg_claim``); the sentence that says it was not
+    (``not_preregistered``, or ``None``); which sentences say something was registered
+    (``claim_sentences``, "paper_id text_id"); and whether the article is a Registered Report
+    (by the article type a publisher's XML declares, or its title). One value per paper.
+    """
+    from metacheck._r.regex import grepl
+    from metacheck.papers.model import Paper, is_paper_list
+    from metacheck.papers.tables import paper_id
+    from metacheck.text import text_search
+
+    try:
+        ids = [str(i) for i in (paper_id(paper) or [])]
+    except (TypeError, ValueError):
+        ids = []
+    sent = text_search(paper, "regist")
+    text = (
+        [t if isinstance(t, str) else None for t in sent["text"].tolist()] if "text" in sent else []
+    )
+    spid = [_paste1(p) for p in sent["paper_id"].tolist()] if "paper_id" in sent else []
+    stid = (
+        [_paste1(t) for t in sent["text_id"].tolist()] if "text_id" in sent else ["NA"] * len(text)
+    )
+    denied = [bool(x) for x in grepl(_DENIED, text, ignore_case=True, perl=True)] if text else []
+    prereg = [bool(x) for x in grepl("pre-?regist", text, ignore_case=True)] if text else []
+    not_reg = [bool(x) for x in grepl(_NOT_REGISTERED, text, ignore_case=True)] if text else []
+    claim_rx = [bool(x) for x in grepl(_CLAIM, text, ignore_case=True)] if text else []
+    not_prereg = [d and (p or r) for d, p, r in zip(denied, prereg, not_reg, strict=True)]
+    claim = [not d and (p or c) for d, p, c in zip(denied, prereg, claim_rx, strict=True)]
+    prereg_claim = []
+    not_preregistered: list[str | None] = []
+    for i in ids:
+        rows = [k for k, p in enumerate(spid) if p == i]
+        has_claim = any(prereg[k] and not denied[k] for k in rows)
+        prereg_claim.append(has_claim)
+        first = next((text[k] for k in rows if not_prereg[k]), None)
+        # "These analyses were not preregistered" in an article that elsewhere says the study
+        # was preregistered denies a part, not the study
+        not_preregistered.append(None if has_claim else first)
+    if isinstance(paper, Paper):
+        papers: list[Any] = [paper]
+    elif is_paper_list(paper):
+        papers = list(paper.values()) if isinstance(paper, Mapping) else list(paper)
+    else:
+        papers = []
+    registered_report = []
+    for p in papers:
+        info = p.get("info") if isinstance(p, Paper) else None
+        vals = []
+        for col in ("article_type", "title"):
+            v = (
+                info[col].iloc[0]
+                if isinstance(info, pd.DataFrame) and col in info and len(info)
+                else None
+            )
+            vals.append(_paste1(v))
+        registered_report.append(bool(grepl("registered report", " ".join(vals), ignore_case=True)))
+    registered_report = (registered_report + [False] * len(ids))[: len(ids)]
     return {
-        "table": prereg_info,
-        "summary_table": summary_table,
-        "na_replace": 0,
-        "traffic_light": tl,
-        "report": report,
-        "summary_text": summary_text,
+        "paper_id": ids,
+        "prereg_claim": prereg_claim,
+        "not_preregistered": not_preregistered,
+        "registered_report": registered_report,
+        "claim_sentences": [f"{p} {t}" for p, t, c in zip(spid, stid, claim, strict=True) if c],
     }
 
 

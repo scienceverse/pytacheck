@@ -387,22 +387,22 @@
       "$list": []
     "cells":
       "$list": []
-- "id": "spv_display_value.vector"
+- "id": "stat_display_value.vector"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "c(vapply({v <- c(\"0.840583589880873\", \"397\", \"4.7e-108\", \"-0.0001\", \"1e20\", \"1e+05\", \"abc\", \"12.5\", \".5\", \"1.\", \"-3\", \"+2.25\", \"1.2.3\", \"\", \"NA\", \"123456789012.25\", \"-0\", \"0.0005\", \"0.0004999\", NA); v}, metacheck:::.spv_display_value, \"\", USE.NAMES = FALSE), metacheck:::.spv_display_value(0.5), metacheck:::.spv_display_value(3), metacheck:::.spv_display_value(NaN))"
-        "py": "[pc.statout.spv._spv_display_value(v) for v in [\"0.840583589880873\", \"397\", \"4.7e-108\", \"-0.0001\", \"1e20\", \"1e+05\", \"abc\", \"12.5\", \".5\", \"1.\", \"-3\", \"+2.25\", \"1.2.3\", \"\", \"NA\", \"123456789012.25\", \"-0\", \"0.0005\", \"0.0004999\", None, 0.5, 3.0, float(\"nan\")]]"
-- "id": "spv_html_escape.vector"
+        "r": "c(vapply({v <- c(\"0.840583589880873\", \"397\", \"4.7e-108\", \"-0.0001\", \"1e20\", \"1e+05\", \"abc\", \"12.5\", \".5\", \"1.\", \"-3\", \"+2.25\", \"1.2.3\", \"\", \"NA\", \"123456789012.25\", \"-0\", \"0.0005\", \"0.0004999\", NA); v}, metacheck:::.stat_display_value, \"\", USE.NAMES = FALSE), metacheck:::.stat_display_value(0.5), metacheck:::.stat_display_value(3), metacheck:::.stat_display_value(NaN))"
+        "py": "[pc.stats.helpers._stat_display_value(v) for v in [\"0.840583589880873\", \"397\", \"4.7e-108\", \"-0.0001\", \"1e20\", \"1e+05\", \"abc\", \"12.5\", \".5\", \"1.\", \"-3\", \"+2.25\", \"1.2.3\", \"\", \"NA\", \"123456789012.25\", \"-0\", \"0.0005\", \"0.0004999\", None, 0.5, 3.0, float(\"nan\")]]"
+- "id": "stat_html_escape.vector"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "c(metacheck:::.spv_html_escape(\"a < b & c > d\"), metacheck:::.spv_html_escape(NULL), metacheck:::.spv_html_escape(1.5))"
-        "py": "[pc.statout.spv._spv_html_escape(\"a < b & c > d\"), pc.statout.spv._spv_html_escape(None), pc.statout.spv._spv_html_escape(1.5)]"
+        "r": "c(metacheck:::.stat_html_escape(\"a < b & c > d\"), metacheck:::.stat_html_escape(NULL), metacheck:::.stat_html_escape(1.5))"
+        "py": "[pc.stats.helpers._stat_html_escape(\"a < b & c > d\"), pc.stats.helpers._stat_html_escape(None), pc.stats.helpers._stat_html_escape(1.5)]"
 - "id": "spv_table_html.pivot"
   "r": "identity"
   "py": "copy.copy"
@@ -1219,8 +1219,8 @@
   "args":
     "x":
       "$expr":
-        "r": "{x <- c(\"\", \"   Observed   Variable   Estimate\", \"   Y   0.5  0.1\", \"\", \"Within Level\", \"   X   1.5  0.2\", \"   Observed\", \"  Expected    Observed  Percentile\", \"  0.1   0.2   0.3\", \"  Estimate   S.E.\", \"  Two-Tailed P-Value\", \"Group G1\", \"  a  1  2\", \"\", \"\", \"  b  3  4\", NA); list(stat = vapply(x, metacheck:::.mplus_is_stat_header_line, TRUE, USE.NAMES = FALSE), looks = vapply(x, metacheck:::.mplus_looks_header, TRUE, USE.NAMES = FALSE), level = vapply(x, metacheck:::.mplus_is_level_label, TRUE, USE.NAMES = FALSE), group = vapply(x, metacheck:::.mplus_is_group_label, TRUE, USE.NAMES = FALSE), stats = vapply(x, metacheck:::.mplus_is_stats_header_line, TRUE, USE.NAMES = FALSE), section = vapply(x, metacheck:::.mplus_is_section_header, TRUE, USE.NAMES = FALSE), numlike = metacheck:::.mplus_is_numlike(x))}"
-        "py": "(lambda x: {\"stat\": [pc.statout.mplus._mplus_is_stat_header_line(v) for v in x], \"looks\": [pc.statout.mplus._mplus_looks_header(v) for v in x], \"level\": [pc.statout.mplus._mplus_is_level_label(v) for v in x], \"group\": [pc.statout.mplus._mplus_is_group_label(v) for v in x], \"stats\": [pc.statout.mplus._mplus_is_stats_header_line(v) for v in x], \"section\": [pc.statout.mplus._mplus_is_section_header(v) for v in x], \"numlike\": pc.statout.mplus._mplus_is_numlike(x)})([\"\", \"   Observed   Variable   Estimate\", \"   Y   0.5  0.1\", \"\", \"Within Level\", \"   X   1.5  0.2\", \"   Observed\", \"  Expected    Observed  Percentile\", \"  0.1   0.2   0.3\", \"  Estimate   S.E.\", \"  Two-Tailed P-Value\", \"Group G1\", \"  a  1  2\", \"\", \"\", \"  b  3  4\", None])"
+        "r": "{x <- c(\"\", \"   Observed   Variable   Estimate\", \"   Y   0.5  0.1\", \"\", \"Within Level\", \"   X   1.5  0.2\", \"   Observed\", \"  Expected    Observed  Percentile\", \"  0.1   0.2   0.3\", \"  Estimate   S.E.\", \"  Two-Tailed P-Value\", \"Group G1\", \"  a  1  2\", \"\", \"\", \"  b  3  4\", NA); list(stat = vapply(x, metacheck:::.mplus_is_stat_header_line, TRUE, USE.NAMES = FALSE), looks = vapply(x, metacheck:::.mplus_looks_header, TRUE, USE.NAMES = FALSE), level = vapply(x, metacheck:::.mplus_is_level_label, TRUE, USE.NAMES = FALSE), stats = vapply(x, metacheck:::.mplus_is_stats_header_line, TRUE, USE.NAMES = FALSE), section = vapply(x, metacheck:::.mplus_is_section_header, TRUE, USE.NAMES = FALSE), numlike = metacheck:::.mplus_is_numlike(x))}"
+        "py": "(lambda x: {\"stat\": [pc.statout.mplus._mplus_is_stat_header_line(v) for v in x], \"looks\": [pc.statout.mplus._mplus_looks_header(v) for v in x], \"level\": [pc.statout.mplus._mplus_is_level_label(v) for v in x], \"stats\": [pc.statout.mplus._mplus_is_stats_header_line(v) for v in x], \"section\": [pc.statout.mplus._mplus_is_section_header(v) for v in x], \"numlike\": pc.statout.mplus._mplus_is_numlike(x)})([\"\", \"   Observed   Variable   Estimate\", \"   Y   0.5  0.1\", \"\", \"Within Level\", \"   X   1.5  0.2\", \"   Observed\", \"  Expected    Observed  Percentile\", \"  0.1   0.2   0.3\", \"  Estimate   S.E.\", \"  Two-Tailed P-Value\", \"Group G1\", \"  a  1  2\", \"\", \"\", \"  b  3  4\", None])"
 - "id": "mplus_output_tables.synthetic"
   "r": "identity"
   "py": "copy.copy"

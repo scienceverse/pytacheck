@@ -16,8 +16,6 @@
       {
         "t": "chr",
         "v": [
-          "tidyr",
-          "purrr",
           "pacman",
           "lme4",
           "car",
@@ -26,14 +24,14 @@
           "devtools",
           "mypkg",
           "utils",
-          "tools"
+          "tools",
+          "tidyr",
+          "purrr"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "cran",
-          "cran",
           "cran",
           "cran",
           "cran",
@@ -42,7 +40,9 @@
           "cran",
           "github",
           "base",
-          "base"
+          "base",
+          "cran",
+          "cran"
         ]
       },
       {
@@ -54,9 +54,9 @@
           null,
           null,
           null,
-          null,
-          null,
           "user/mypkg@v0.1",
+          null,
+          null,
           null,
           null
         ]
@@ -67,18 +67,18 @@
           false,
           false,
           false,
-          false,
-          false,
           true,
           true,
           false,
           false,
           true,
-          true
+          true,
+          false,
+          false
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

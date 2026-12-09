@@ -18,6 +18,31 @@
     "src/metacheck/modules/_reproducibility_py.py",
     "src/metacheck/modules/_reproducibility_exec.py",
 ]
+# metacheck 0.5.x (P2-19): code the module's R part and Python part both had, moved out of
+# inst/modules/reproducibility_check.R into one file with the same results. The Python
+# port keeps it where it was (the R part and the Python part of the module):
+#   .repro_loc_lookup, .repro_row_path -> reproducibility_check._resolver (and its use in
+#     _reproducibility_py.assess_py);
+#   .repro_text_md5, .repro_row_hash, .repro_drop_identical_files -> the dedup of identical
+#     files in reproducibility_check._assess_r and _reproducibility_py.assess_py;
+#   .repro_file_table, .repro_missing_inputs_text -> the per-file table and missing-input
+#     text of reproducibility_check._assess_r and _reproducibility_py.assess_py;
+#   .repro_undefined_report, .repro_no_dependency_report, .repro_exec_table,
+#     .repro_output_blocks -> _reproducibility_exec._execution_report (R) and
+#     _reproducibility_py's _execution_report_py (Python);
+#   .repro_rewrite_rows, .repro_setwd_rows, .repro_later_rows ->
+#     reproducibility_check._r_modifications, _reproducibility_exec._mod_rows and
+#     _reproducibility_py's _modifications_py;
+#   .repro_relabel_outcomes -> the relabelling in _reproducibility_exec._execute (relabel())
+#     and its Python twin;
+#   .repro_merge_rerun -> _reproducibility_exec._replace_runs, _reproducibility_py._replace_rows;
+#   .repro_fetch_unopened, .repro_later_pass_prepare, .repro_later_pass_finish -> the later
+#     passes of _reproducibility_exec._execute and _execute_py (metacheck.repro.runsupport).
+"R/reproducibility_check_shared.R" = [
+    "src/metacheck/modules/reproducibility_check.py",
+    "src/metacheck/modules/_reproducibility_py.py",
+    "src/metacheck/modules/_reproducibility_exec.py",
+]
 
 [functions]
 "module:reproducibility_check" = "metacheck.modules.reproducibility_check:reproducibility_check"
@@ -25,6 +50,7 @@
 ".reproducibility_check_batch" = "metacheck.modules._reproducibility:_reproducibility_check_batch"
 ".repro_docker_resource_limits" = "metacheck.modules._reproducibility:_repro_docker_resource_limits"
 ".repro_docker_host_memory_bytes" = "metacheck.modules._reproducibility:_repro_docker_host_memory_bytes"
+".repro_combine_papers" = "metacheck.modules._reproducibility:_repro_combine_papers"
 # closures inside reproducibility_check(), ported alongside it:
 #   .pid -> _reproducibility._pid; get_saved_output -> _reproducibility.SavedTables;
 #   run_missing -> _reproducibility.run_missing; .empty_match / the main-path match ->
@@ -40,3 +66,24 @@
 #   its modifications -> _modifications_py);
 #   "Combine R + Python results" (na_sum, combine_tl) and the checklist section ->
 #   reproducibility_check._finish, _na_sum, _combine_tl and _checklist.
+# R/reproducibility_check_shared.R (P2-19): each helper -> the Python function that holds the
+# same code (see the comment under [files])
+".repro_loc_lookup" = "metacheck.modules.reproducibility_check:_resolver"
+".repro_row_path" = "metacheck.modules.reproducibility_check:_resolver"
+".repro_text_md5" = "metacheck.modules.reproducibility_check:_assess_r"  # the dedup of identical files
+".repro_row_hash" = "metacheck.modules.reproducibility_check:_assess_r"  # the dedup of identical files
+".repro_drop_identical_files" = "metacheck.modules.reproducibility_check:_assess_r"  # the dedup of identical files
+".repro_file_table" = "metacheck.modules.reproducibility_check:_assess_r"  # the per-file table
+".repro_missing_inputs_text" = "metacheck.modules.reproducibility_check:_assess_r"  # the missing-inputs text
+".repro_undefined_report" = "metacheck.modules._reproducibility_exec:_execution_report"
+".repro_no_dependency_report" = "metacheck.modules._reproducibility_exec:_execution_report"
+".repro_exec_table" = "metacheck.modules._reproducibility_exec:_execution_report"
+".repro_output_blocks" = "metacheck.modules._reproducibility_exec:_execution_report"
+".repro_rewrite_rows" = "metacheck.modules.reproducibility_check:_r_modifications"
+".repro_setwd_rows" = "metacheck.modules.reproducibility_check:_r_modifications"
+".repro_later_rows" = "metacheck.modules._reproducibility_exec:_mod_rows"
+".repro_relabel_outcomes" = "metacheck.modules._reproducibility_exec:_execute"  # its relabel()
+".repro_merge_rerun" = "metacheck.modules._reproducibility_exec:_replace_runs"
+".repro_fetch_unopened" = "metacheck.modules._reproducibility_exec:_execute"  # its later passes
+".repro_later_pass_prepare" = "metacheck.modules._reproducibility_exec:_execute"  # its later passes
+".repro_later_pass_finish" = "metacheck.modules._reproducibility_exec:_execute"  # its later passes

@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -153,8 +170,8 @@
             "t": "chr",
             "v": [
               "nominal",
-              "ratio",
-              "ratio",
+              "unknown",
+              "unknown",
               "nominal"
             ]
           },
@@ -172,7 +189,7 @@
             "v": [
               "identifier",
               "measure",
-              "measure",
+              "design",
               "measure"
             ]
           },
@@ -382,6 +399,150 @@
               -1.73958333333333,
               null
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "1",
+              "x1"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              4,
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "{\"1\":4,\"2\":4,\"3\":4}",
+              "{\"x1\":3,\"y2\":3,\"z3\":3,\"w4\":3}"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "few rows",
+              "few rows",
+              "few rows",
+              "few rows"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "too few values",
+              "too few values",
+              "too few values",
+              "too few values"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "none",
+              "none",
+              "text"
+            ]
           }
         ]
       },
@@ -396,7 +557,7 @@
           "#### Data Files",
           "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(pp = 1:12, q3 = c(512L, 498L, 610L, 577L, 530L, \n489L, 505L, 620L, 480L, 555L, 590L, 470L), v7 = c(1L, 2L, 3L, \n1L, 2L, 3L, 1L, 2L, 3L, 1L, 2L, 3L), label = c(\"x1\", \"y2\", \"z3\", \n\"w4\", \"x1\", \"y2\", \"z3\", \"w4\", \"x1\", \"y2\", \"z3\", \"w4\")), row.names = c(NA, \n12L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"label\", \"pp\", \"q3\", \"v7\"), Representation = c(\"text\", \n\"text\", \"numeric\", \"numeric\"), Level = c(\"nominal\", \"nominal\", \n\"ratio\", \"ratio\"), Concept = c(\"\", \"id\", \"reaction_time\", \"condition\"\n), Role = c(\"measure\", \"identifier\", \"measure\", \"measure\"), Unit = c(\"\", \n\"\", \"\", \"\"), Rows = c(12L, 12L, 12L, 12L), \"% Missing\" = c(0, \n0, 0, 0), \"N Unique\" = c(4L, 12L, 12L, 3L), Mean = c(NA, NA, \n536.333, 2), SD = c(NA, NA, 52.403, 0.853), Min = c(NA, NA, 470, \n1), Max = c(NA, NA, 620, 3)), row.names = c(\"label\", \"pp\", \"q3\", \n\"v7\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"label\", \"pp\", \"q3\", \"v7\"), Representation = c(\"text\", \n\"text\", \"numeric\", \"numeric\"), Level = c(\"nominal\", \"nominal\", \n\"unknown\", \"unknown\"), Concept = c(\"\", \"id\", \"reaction_time\", \n\"condition\"), Role = c(\"measure\", \"identifier\", \"measure\", \"design\"\n), Unit = c(\"\", \"\", \"\", \"\"), Rows = c(12L, 12L, 12L, 12L), \"% Missing\" = c(0, \n0, 0, 0), \"N Unique\" = c(4L, 12L, 12L, 3L), Mean = c(NA, NA, \n536.333, 2), SD = c(NA, NA, 52.403, 0.853), Min = c(NA, NA, 470, \n1), Max = c(NA, NA, 620, 3)), row.names = c(\"label\", \"pp\", \"q3\", \n\"v7\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
           "LLM model 'mock/dc' reviewed ambiguous cases (1 file, 2 columns) and assigned study groups (1 study group detected).",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 4 columns across 1 data file.",
@@ -879,6 +1040,34 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1017,6 +1206,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import contextlib
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -182,3 +182,121 @@ def _repo_info_list_ok(value: Any) -> bool:
             gated = gated[0] if len(gated) == 1 else None
         return gated is not True
     return isinstance(value, list | tuple)
+
+
+# ---------------------------------------------------------------------------
+# the shape of an *_info() result (R/repo-info-cache.R)
+# ---------------------------------------------------------------------------
+
+
+def _info_error_col(info: Any) -> Any:
+    """Port of R/repo-info-cache.R::.info_error_col(): ``error`` is always a column.
+
+    NA for a record that was read; the single-record functions add ``error``
+    only after a failure, so a call in which nothing failed had no such column.
+    """
+    import pandas as pd
+
+    if isinstance(info, pd.DataFrame) and "error" not in info.columns:
+        info = info.copy()
+        info["error"] = pd.Series([None] * len(info), dtype="string", index=info.index)
+    return info
+
+
+#: pandas dtypes of the kinds .info_same_columns() names
+_KIND_DTYPES = {
+    "character": "string",
+    "numeric": "float64",
+    "integer": "Int64",
+    "logical": "boolean",
+}
+
+
+def _info_same_columns(info: Any, cols: Mapping[str, str] | None) -> Any:
+    """Port of R/repo-info-cache.R::.info_same_columns(): a read record's columns, also empty.
+
+    *cols* names the columns a read record has and the kind of each
+    ("character", "numeric", "integer", "logical" or "list"). Only a table in
+    which no record was read (every ``error`` set) is changed: the missing
+    columns are added, empty, and ``error`` is moved last.
+    """
+    import pandas as pd
+
+    if cols is None or not isinstance(info, pd.DataFrame) or len(info) == 0:
+        return info
+    if "error" not in info.columns or bool(info["error"].isna().any()):
+        return info
+    missing = [c for c in cols if c not in info.columns]
+    if not missing:
+        return info
+    info = info.copy()
+    for col in missing:
+        kind = cols[col]
+        if kind == "list":
+            info[col] = pd.Series([None] * len(info), dtype=object, index=info.index)
+        else:
+            info[col] = pd.Series([None] * len(info), dtype=_KIND_DTYPES[kind], index=info.index)
+    order = [c for c in info.columns if c != "error"] + ["error"]
+    return info.loc[:, order]
+
+
+def _info_title_col(info: Any, old: str) -> Any:
+    """Port of R/repo-info-cache.R::.info_title_col(): the title also in ``title``.
+
+    rbox_info(), aspredicted_info() and fsd_info() give the title in ``title``,
+    as the other *_info() functions do, and keep it in the column it had
+    before (*old*: "RB_title", "AP_title", "FSD_title") for now. A record
+    stored before ``title`` existed has the old column only, so ``title`` is
+    filled from it; records without either column (failed lookups) get neither.
+    """
+    import pandas as pd
+
+    if not isinstance(info, pd.DataFrame) or not any(c in info.columns for c in ("title", old)):
+        return info
+    info = info.copy()
+    if "title" not in info.columns:
+        info["title"] = info[old]
+    if old not in info.columns:
+        info[old] = info["title"]
+    fill = info["title"].isna() & info[old].notna()
+    if bool(fill.any()):
+        info.loc[fill, "title"] = info.loc[fill, old]
+    return info
+
+
+def _info_links_input_text(x: Any, id_col: int | str, name: str) -> dict[str, Any]:
+    """Port of ``R/repo-info-cache.R::.info_links_input_text()`` (with ``.info_links_input()``).
+
+    What :func:`~metacheck.archives.ckan.ckan_info`, ``cran_info()`` and ``icpsr_info()`` are
+    given: a vector of links, or a table with the links in column *id_col*. Returns ``table``
+    (the table to join the records to: for a vector one column *name*, each link once, without
+    missing or empty links), ``id_col_name`` (its column of links) and ``valid`` (the distinct
+    links to look up, none empty). A table keeps every row; the rows without a link get no record.
+    """
+    import pandas as pd
+
+    from metacheck.archives.dataverse import _chr_values
+    from metacheck.archives.psycharchives import _column
+
+    if isinstance(x, pd.DataFrame):
+        table = x
+        id_col_name = _column(x, id_col)
+        raw = table[id_col_name].tolist()
+    else:
+        values, _ = _chr_values(x)
+        raw = [u for u in dict.fromkeys(v for v in values if not is_missing(v)) if u != ""]
+        id_col_name = name
+        table = pd.DataFrame({name: pd.Series(raw, dtype="string")})
+    valid = [
+        u for u in dict.fromkeys(str(as_character(v)) for v in raw if not is_missing(v)) if u != ""
+    ]
+    return {"table": table, "id_col_name": id_col_name, "valid": valid}
+
+
+def _info_links_join(input: Mapping[str, Any], info: Any, name: str, suffix: str) -> Any:
+    """Port of ``R/repo-info-cache.R::.info_links_join()``: the table of
+    :func:`_info_links_input_text` with the records *info* joined to it by the link (metacheck
+    0.5, A1-19c); a column both have gets *suffix* in the records."""
+    from metacheck.utils import left_join
+
+    return left_join(input["table"], info, by={input["id_col_name"]: name}, suffix=("", suffix))

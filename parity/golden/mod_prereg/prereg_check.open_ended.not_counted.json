@@ -1,0 +1,229 @@
+{
+  "id": "prereg_check.open_ended.not_counted",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "prereg_check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Preregistration Check"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "method"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "template_name",
+          "title",
+          "id",
+          "link",
+          "date_created",
+          "date_modified",
+          "date_registered",
+          "embargo_end_date",
+          "ia_url",
+          "research_questions",
+          "via_project",
+          "paper_id",
+          "counted"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Open-Ended Registration"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "A fixed copy of files"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "opend"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/opend"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2024-01-02T03:04:05.000001"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2024-01-03T03:04:05.000001"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2024-01-04T03:04:05.000001"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://archive.org/details/osf-registrations-opend-v1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Files stored here."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "p_oe_no"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 0 preregistrations. 1 Open-Ended Registration was not counted.",
+          "<a href='https://osf.io/opend' target='_blank'>osf.io/opend<\/a> is an Open-Ended Registration. This template is also used to store a fixed copy of files, and the article does not say the study was preregistered, so it is not counted as a preregistration.",
+          "The article states that the study was not preregistered:\n\n> The design and analysis plans for the experiments were not preregistered."
+        ],
+        "names": [
+          "",
+          "https://osf.io/opend",
+          ""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 0 preregistrations. 1 Open-Ended Registration was not counted."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p_oe_no"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The design and analysis plans for the experiments were not preregistered."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

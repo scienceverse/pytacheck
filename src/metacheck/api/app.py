@@ -112,6 +112,7 @@ import tempfile
 import threading
 import time
 import uuid
+import warnings
 import weakref
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
@@ -1441,8 +1442,6 @@ def create_app() -> FastAPI:
 
     @app.post("/paper/module")
     async def run_module(request: Request) -> Any:
-        from metacheck.module import module_find
-
         def pre(mp: dict[str, Any]) -> tuple[int, str] | None:
             name = mp.get("name")
             if not name:
@@ -1453,9 +1452,8 @@ def create_app() -> FastAPI:
             return None
 
         def handler(paper: Any, mp: dict[str, Any], _rid: str) -> Any:
-            spec = module_find(mp["name"])
             try:
-                return spec.func(paper)
+                return _run_module(paper, mp["name"])
             except Exception as exc:
                 raise ApiError(500, f"Error running module '{mp['name']}': {exc}") from exc
 
@@ -1463,7 +1461,7 @@ def create_app() -> FastAPI:
 
     @app.post("/paper/check")
     async def check(request: Request) -> Any:
-        from metacheck.module import ModuleError, ModuleOutput, module_run
+        from metacheck.module import ModuleError
         from metacheck.papers.tables import paper_table
 
         def pre(mp: dict[str, Any]) -> tuple[Any, ...] | None:
@@ -1520,20 +1518,7 @@ def create_app() -> FastAPI:
         def run_python(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any]:
             entries = _check_selection(mp)
             names = [str(ref) for ref, _ in entries]
-            full: dict[str, ModuleOutput] = {}
-            for name, args in zip(names, (a for _, a in entries), strict=True):
-                try:
-                    full[name] = module_run(paper, name, **args)
-                except Exception as exc:
-                    full[name] = ModuleOutput(
-                        module=name,
-                        title=name,
-                        section="general",
-                        summary_text="Error running module",
-                        report=f"Error running module '{name}': {exc}",
-                        traffic_light="fail",
-                    )
-            return names, full
+            return names, _run_modules(paper, entries)
 
         def handler(paper: Any, mp: dict[str, Any], request_id: str) -> Any:
             from metacheck._version import UPSTREAM
@@ -1795,6 +1780,73 @@ def create_app() -> FastAPI:
                 shutil.rmtree(folder, ignore_errors=True)
 
     return app
+
+
+#: the standard fields of a module's result, in the order /paper/check gives them
+_RESULT_FIELDS = (
+    "module",
+    "title",
+    "table",
+    "summary_table",
+    "summary_text",
+    "report",
+    "traffic_light",
+)
+
+
+def _run_module(paper: Any, name: str) -> dict[str, Any]:
+    """Port of plumber's ``run_module()``: one module for ``/paper/module``.
+
+    The module is run with :func:`~metacheck.module.module_run`, as ``/paper/check`` and
+    :func:`~metacheck.report.report.report` run it, and the result has the same fields as in
+    ``/paper/check`` (module, title, table, summary_table, summary_text, report,
+    traffic_light), followed by the module's own extra fields. The copy of the paper that
+    ``module_run()`` adds is left out.
+    """
+    from metacheck.module import module_run
+
+    out = module_run(paper, name)
+    result = {k: out.get(k) for k in _RESULT_FIELDS}
+    result["report"] = _report_text(result["report"])
+    for k, v in out.results().items():
+        result.setdefault(k, v)
+    return result
+
+
+def _run_modules(paper: Any, entries: Sequence[tuple[Any, Mapping[str, Any]]]) -> dict[str, Any]:
+    """Port of plumber's ``run_modules()``: the modules of ``/paper/check`` in one chain.
+
+    The modules are run with :func:`~metacheck.report.report.report_module_run`, as
+    :func:`~metacheck.report.report.report` runs them: each module receives the results of
+    the modules before it. ``repo_check`` goes first, so ``code_check``, ``data_check``
+    and ``codebook_check`` use its file listing and do not run it again, and
+    ``ethics_check`` goes last, as it reads the results of the others (R-12). A module that
+    stops with an error is kept as a result with the traffic light "fail" and the section
+    "general". Returns the module outputs by name, ordered by report section.
+    """
+    from dataclasses import replace
+
+    from metacheck.report.report import report_module_run
+
+    names = [str(ref) for ref, _ in entries]
+    args = {str(ref): dict(a) for ref, a in entries if a}
+    first = ("repo_check", "code_check", "data_check", "codebook_check")
+    last = "ethics_check"
+    ordered = (
+        [m for m in first if m in names]
+        + [m for m in names if m not in first and m != last]
+        + ([last] if last in names else [])
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        full = report_module_run(paper, ordered, args=args)
+    # a pack module's output is named by its bare name ("policy"); the results keep the
+    # name it was asked for ("inst::policy")
+    asked = {name.rsplit("::", 1)[-1]: name for name in ordered}
+    return {
+        asked.get(name, name): (out if out.section else replace(out, section="general"))
+        for name, out in full.items()
+    }
 
 
 def _report_text(report: Any) -> Any:

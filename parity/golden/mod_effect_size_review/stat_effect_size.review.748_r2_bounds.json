@@ -1,0 +1,408 @@
+{
+  "id": "stat_effect_size.review.748_r2_bounds",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "stat_effect_size"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Effect Sizes in t-tests and F-tests"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "results"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "text_id",
+          "test",
+          "test_text",
+          "es",
+          "section_id",
+          "paragraph_id",
+          "text",
+          "d_reported",
+          "d_reported_text",
+          "t_value",
+          "df",
+          "d_implied_paired_dz",
+          "d_implied_paired_drm_r05",
+          "d_implied_indep_equal_n",
+          "d_implied_indep_unequal_min",
+          "d_implied_indep_unequal_max",
+          "d_implied_paired_gz",
+          "d_implied_indep_equal_n_g",
+          "d_implied_n",
+          "d_coherence",
+          "d_coherence_assumption",
+          "d_coherence_note",
+          "f_reported",
+          "f_reported_text",
+          "df1",
+          "df2",
+          "eta_implied_partial",
+          "omega_implied_partial",
+          "eta_coherence",
+          "eta_coherence_assumption",
+          "eta_coherence_note"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F-test",
+              "F-test",
+              "F-test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "R² > .10",
+              "R² < .20",
+              "R² = .11"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 50) = 3.1, p = .05, R² > .10.",
+              "F(2, 50) = 3.1, p = .05, R² < .20.",
+              "F(2, 50) = 3.1, p = .05, R² = .11."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "3.1",
+              "3.1",
+              "3.1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1",
+              "F(2, 50) = 3.1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2",
+              "2",
+              "2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "50",
+              "50",
+              "50"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.110320284697509",
+              "0.110320284697509",
+              "0.110320284697509"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0.0734265734265734",
+              "0.0734265734265734",
+              "0.0734265734265734"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "no_match",
+              "no_match",
+              "match_under_assumptions"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "r_squared",
+              "r_squared",
+              "r_squared"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.",
+              "No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.",
+              "Match under R-squared of the whole model from F and dfs."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "All tests had effect sizes, but some effect sizes do not match the reported test statistic.",
+          "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 match under assumptions, 2 no matches.",
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"F(2, 50) = 3.1, p = .05, R² > .10.\", \n\"F(2, 50) = 3.1, p = .05, R² < .20.\", \"F(2, 50) = 3.1, p = .05, R² = .11.\"\n), \"Effect Size\" = c(\"R² > .10\", \"R² < .20\", \"R² = .11\"), \n    \"Reported Test\" = c(\"F(2, 50) = 3.1\", \"F(2, 50) = 3.1\", \"F(2, 50) = 3.1\"\n    ), \"Test Type\" = c(\"F-test\", \"F-test\", \"F-test\"), \"d Coherence\" = c(NA_character_, \n    NA_character_, NA_character_), \"d Assumption\" = c(NA_character_, \n    NA_character_, NA_character_), \"d Coherence Note\" = c(NA_character_, \n    NA_character_, NA_character_), \"eta Coherence\" = c(\"no_match\", \n    \"no_match\", \"match_under_assumptions\"), \"eta Assumption\" = c(\"r_squared\", \n    \"r_squared\", \"r_squared\"), \"eta Coherence Note\" = c(\"No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.\", \n    \"No match under R-squared of the whole model from F and dfs. Tolerance = 0.01. A no-match can occur when the R-squared belongs to another model, or when fewer than 2 decimal places are reported.\", \n    \"Match under R-squared of the whole model from F and dfs.\"\n    )), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "red"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "All effect sizes were reported, but some appear inconsistent with the test statistic. This can be because the effect size is not clearly labeled (e.g., d, instead of d_rm), because the effect sizes is not reported with enough precisions (e.g., 0.3 instead of 0.32), or because the effect size is incorrectly reported."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "ttests_with_es",
+          "ttests_without_es",
+          "Ftests_with_es",
+          "Ftests_without_es"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

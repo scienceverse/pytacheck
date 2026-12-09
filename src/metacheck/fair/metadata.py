@@ -35,11 +35,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from metacheck._json import loads as _json_loads
 from metacheck._r import grepl, gsub, strsplit, sub
 from metacheck._r.base import as_character, plural, r_sort_key, trimws
 from metacheck._values import as_int, is_missing, is_true
+from metacheck.archives.osf_metadata import _num_to_char
 from metacheck.datacheck._files_registry import EXT_REGISTRY
-from metacheck.text.causal import _json_number
 
 __all__: list[str] = []
 
@@ -49,6 +50,24 @@ _FAIR_repo_unknown = "unknown"
 
 # Representation that receives a numeric statistics block in variableMeasured.
 _FAIR_repo_numeric_reps = ["numeric"]
+# The counts and statistics of a column written into variableMeasured, by their name in
+# data_check's table of columns (see data_col_stats()).
+_FAIR_repo_stat_fields = [
+    "n",
+    "n_missing",
+    "n_unique",
+    "mode",
+    "mode_n",
+    "mean",
+    "sd",
+    "se",
+    "median",
+    "p25",
+    "p75",
+    "iqr",
+    "skewness",
+    "kurtosis",
+]
 # Measurement levels that receive a valuePattern (their distinct values matter).
 _FAIR_repo_categorical_levels = ["nominal", "ordinal"]
 
@@ -329,7 +348,9 @@ def _FAIR_repo_variable_measured(
     labels table (or ``None``). Every column is described, because Psych-DS requires
     each CSV column to appear in ``variableMeasured``; an empty (all-NA) column gets a
     short entry saying so, without statistics. *new_path* maps data_check's
-    ``source_file`` to the path written in the copy.
+    ``source_file`` to the path written in the copy. A level is always written
+    ("unknown" without evidence for one, with the evidence beside it); every column has
+    its counts, and a column with at most 20 distinct values how often each occurs.
     """
     from metacheck.datacheck._columns_labels import _decode_value_labels
 
@@ -363,6 +384,16 @@ def _FAIR_repo_variable_measured(
     def src_of(s: Any) -> Any:
         return paths.get(s, s)
 
+    def decode(vl_json: Any) -> tuple[list[str | None], list[Any]]:
+        vl = _decode_value_labels(vl_json if _has(vl_json) else None)
+        if isinstance(vl, pd.Series):
+            return [str(k) for k in vl.index], [_py(v) for v in vl.tolist()]
+        if isinstance(vl, Mapping):
+            return [str(k) for k in vl], [_py(v) for v in vl.values()]
+        if vl:
+            return [None] * len(vl), [_py(v) for v in vl]
+        return [], []
+
     out: list[dict[str, Any]] = []
     for record in cols.to_dict("records"):
         row: dict[str, Any] = {str(k): v for k, v in record.items()}
@@ -378,6 +409,8 @@ def _FAIR_repo_variable_measured(
                         "@type": "PropertyValue",
                         "name": field("column_name"),
                         "description": "Empty column (no observed values in the shared data).",
+                        "metacheck:measurementLevel": "empty",
+                        "metacheck:shape": "empty",
                         "metacheck:quality": "empty",
                         "metacheck:sourceFile": src_of(field("source_file"))
                         if _has(field("source_file"))
@@ -391,7 +424,6 @@ def _FAIR_repo_variable_measured(
         lvl = field("measurement_level")
         pv: dict[str, Any] = {"@type": "PropertyValue", "name": field("column_name")}
 
-        # Variable description from the codebook, when documented.
         if field("label_status") in ("labelled", "llm") and _has(field("label")):
             pv["description"] = field("label")
             if _has(field("label_source")):
@@ -399,8 +431,6 @@ def _FAIR_repo_variable_measured(
             if _has(field("codebook_variable")):
                 pv["metacheck:codebookVariable"] = field("codebook_variable")
 
-        # The instrument a variable was measured with goes in schema.org's own
-        # measurementTechnique; how it was identified in a metacheck extension.
         if _has(field("scale")):
             pv["measurementTechnique"] = field("scale")
             pv["metacheck:scale"] = _compact(
@@ -413,10 +443,23 @@ def _FAIR_repo_variable_measured(
                 }
             )
 
-        # Measurement level and concept have no schema.org property (DDI
-        # classificationLevel and Concept); unit is schema.org unitText.
-        if _has(lvl):
-            pv["metacheck:measurementLevel"] = lvl
+        # Value labels (DDI CodeList), each code with its label.
+        vl_json = field("value_labels")
+        codes, names = decode(vl_json)
+
+        # A level is always written: "unknown" where data_check found no evidence for one,
+        # with the evidence beside it. Values that a codebook labels are at least nominal.
+        evidence = field("level_source")
+        if not _has(lvl):
+            lvl = _FAIR_repo_unknown
+        if lvl == _FAIR_repo_unknown and codes:
+            lvl = "nominal"
+            evidence = "value labels"
+        pv["metacheck:measurementLevel"] = lvl
+        if _has(evidence) and evidence != "none":
+            pv["metacheck:levelEvidence"] = evidence
+        if _has(field("shape")):
+            pv["metacheck:shape"] = field("shape")
         if _has(field("concept")):
             pv["metacheck:concept"] = field("concept")
         if _has(field("unit")):
@@ -426,26 +469,23 @@ def _FAIR_repo_variable_measured(
         if _has(field("question")):
             pv["metacheck:question"] = field("question")
 
-        # Value labels (DDI CodeList), each code with its label.
-        vl_json = field("value_labels")
-        vl = _decode_value_labels(vl_json if _has(vl_json) else None)
-        codes: list[str | None]
-        names: list[Any]
-        if isinstance(vl, pd.Series):
-            codes, names = [str(k) for k in vl.index], [_py(v) for v in vl.tolist()]
-        elif isinstance(vl, Mapping):
-            codes, names = [str(k) for k in vl], [_py(v) for v in vl.values()]
-        elif vl:
-            codes, names = [None] * len(vl), [_py(v) for v in vl]
-        else:
-            codes, names = [], []
+        # Without labels from a codebook: the text column of the same table that pairs one to
+        # one with this column's codes gives them (data_check's labels_from, paired_labels).
+        if not codes and _has(field("paired_labels")):
+            vl_json = field("paired_labels")
+            codes, names = decode(vl_json)
+            if codes and not _has(pv.get("metacheck:labelSource")):
+                pv["metacheck:labelSource"] = f"column {field('labels_from')}"
+        if _has(field("labels_from")):
+            pv["metacheck:labelsFrom"] = field("labels_from")
+        if _has(field("score_of")):
+            pv["metacheck:scoreOf"] = field("score_of")
         if codes:
             pv["metacheck:valueLabels"] = vl_json
             pv["metacheck:codeList"] = [
                 {"@type": "PropertyValue", "value": c, "name": nm}
                 for c, nm in zip(codes, names, strict=True)
             ]
-        # Missing-value codes (DDI MissingValues).
         if _has(field("missing_values")):
             pv["metacheck:missingValues"] = field("missing_values")
 
@@ -454,41 +494,72 @@ def _FAIR_repo_variable_measured(
                 pv["minValue"] = field("min")
             if _has(field("max")):
                 pv["maxValue"] = field("max")
-            stat_fields = [
-                "n",
-                "n_missing",
-                "mean",
-                "sd",
-                "se",
-                "median",
-                "p25",
-                "p75",
-                "iqr",
-                "skewness",
-                "kurtosis",
-            ]
-            stats = _compact({f: field(f) if _has(field(f)) else None for f in stat_fields})
-            if stats:
-                pv["metacheck:statistics"] = stats
+        # Every column has its counts; a column of numbers also its numeric statistics.
+        stats = _compact({f: field(f) if _has(field(f)) else None for f in _FAIR_repo_stat_fields})
+        if stats:
+            pv["metacheck:statistics"] = stats
 
-        # The distinct values of a categorical text column.
+        # How often each value occurs (DDI CategoryStatistic): data_check's value_counts.
+        freq = None
+        if _has(field("value_counts")):
+            try:
+                freq = _json_loads(str(field("value_counts")))
+            except ValueError:
+                freq = None
+        if freq:
+            pv["metacheck:categoryStatistics"] = freq
+
+        # The distinct values of a categorical text column, where they were counted.
         if (
-            _has(lvl)
-            and lvl in _FAIR_repo_categorical_levels
+            lvl in _FAIR_repo_categorical_levels
             and rep != "numeric"
-            and _has(field("sample_values"))
+            and isinstance(freq, Mapping)
+            and freq
         ):
-            parts = strsplit(str(field("sample_values")), r"\|")
-            vals = _unique([trimws(p) for p in parts if p is not None])
-            vals = [v for v in vals if v != ""]
-            if vals:
-                pv["valuePattern"] = "|".join(vals)
+            pv["valuePattern"] = "|".join(str(k) for k in freq)
 
         if _has(rep):
             pv["metacheck:representation"] = rep
         if _has(field("source_file")):
             pv["metacheck:sourceFile"] = src_of(field("source_file"))
         out.append(_compact(pv))
+    return out
+
+
+def _FAIR_repo_merge_description(own: Mapping[str, Any], made: Mapping[str, Any]) -> dict[str, Any]:
+    """A repository's own ``dataset_description.json`` (*own*) completed with the one metacheck
+    makes (*made*) (``.FAIR_repo_merge_description()``).
+
+    Everything the authors wrote is kept as they wrote it; what they left out is added: a
+    top-level field, the fields metacheck found for each variable they list, and each variable
+    of the data they do not list. A variable given by its name alone becomes metacheck's.
+    """
+    out = dict(own)
+    out.update({k: v for k, v in made.items() if k not in own and k != "variableMeasured"})
+    theirs = own.get("variableMeasured") or []
+    if not isinstance(theirs, list):
+        theirs = [theirs]
+    mine = list(made.get("variableMeasured") or [])
+
+    def name_of(v: Any) -> str | None:
+        n = v.get("name") if isinstance(v, Mapping) else v
+        return n if isinstance(n, str) else None
+
+    mine_names = [name_of(v) for v in mine]
+    their_names = [name_of(v) for v in theirs]
+    merged = []
+    for v in theirs:
+        n = name_of(v)
+        j = mine_names.index(n) if n is not None and n in mine_names else None
+        if j is None:
+            merged.append(v)
+        elif not isinstance(v, Mapping):
+            merged.append(mine[j])
+        else:
+            merged.append({**v, **{k: x for k, x in mine[j].items() if k not in v}})
+    out["variableMeasured"] = merged + [
+        v for v, n in zip(mine, mine_names, strict=True) if n is None or n not in their_names
+    ]
     return out
 
 
@@ -788,7 +859,13 @@ def _FAIR_repo_prereg_field(ops: Any, pid: str, field: str) -> str | None:
     ):
         return None
     ids = _col(pr, "paper_id")
-    hit = [i for i, p in enumerate(ids) if p is not None and p == pid]
+    # only what prereg_check counts as a preregistration (#324)
+    counted = [is_true(v) for v in _col(pr, "counted")] if "counted" in pr.columns else None
+    hit = [
+        i
+        for i, p in enumerate(ids)
+        if p is not None and p == pid and (counted is None or counted[i])
+    ]
     if len(hit) != 1:
         return None
     v = _chr(pr[field].iloc[hit[0]])
@@ -1261,6 +1338,7 @@ def _FAIR_repo_collect(
     ``not_included``, ``provenance`` and ``design``.
     """
     from metacheck.codecheck.core import code_lang
+    from metacheck.fair.rocrate import _rocrate_references
 
     abstract = _FAIR_repo_abstract_text(paper)
     written = [w for w in _col(plan, "written") if w is not None]
@@ -1308,6 +1386,8 @@ def _FAIR_repo_collect(
         "abstract": abstract,
         "keywords": _FAIR_repo_keywords(_FAIR_repo_info(paper, "keywords")),
         "doi_url": _FAIR_repo_doi_url(paper),
+        # the works the paper cites (see _rocrate_references())
+        "references": _rocrate_references(paper, _FAIR_repo_doi_url(paper)),
         "authors": _FAIR_repo_authors(paper),
         "funding": _FAIR_repo_funding(paper, ops),
         "licence": licence[0] if licence else None,
@@ -1515,6 +1595,12 @@ def _FAIR_repo_file_entities(plan: pd.DataFrame, output_dir: str) -> list[dict[s
     rec_src = _col(plan, "recovered_source")
     sheets = _col(plan, "sheet_files")
     rows = [i for i, w in enumerate(written) if w is not None]
+    from metacheck.repro.provenance import _sha256_file
+
+    def sha(p: str) -> str | None:
+        # the SHA-256 hash of a file of the copy, as repo_file_metadata() gives it
+        return _sha256_file(os.path.join(output_dir, p))[0]
+
     out: list[dict[str, Any]] = []
     for i in rows:
         p = written[i]
@@ -1536,6 +1622,8 @@ def _FAIR_repo_file_entities(plan: pd.DataFrame, output_dir: str) -> list[dict[s
                     "name": _basename(p),
                     "encodingFormat": _FAIR_repo_encoding_format(p),
                     "contentSize": _size_text(size),
+                    "sha256": sha(p),
+                    "metacheck:dataType": dtype[i],
                     "programmingLanguage": {"@id": _FAIR_repo_lang_id(lang)}
                     if lang is not None
                     else None,
@@ -1557,6 +1645,8 @@ def _FAIR_repo_file_entities(plan: pd.DataFrame, output_dir: str) -> list[dict[s
                         "name": _basename(q),
                         "encodingFormat": _FAIR_repo_encoding_format(q),
                         "contentSize": _size_text(_file_size(os.path.join(output_dir, q))),
+                        "sha256": sha(q),
+                        "metacheck:dataType": "data",
                         "isBasedOn": {"@id": original[i]} if original[i] is not None else None,
                     }
                 )
@@ -1577,6 +1667,8 @@ def _FAIR_repo_file_entities(plan: pd.DataFrame, output_dir: str) -> list[dict[s
                     "name": _basename(p),
                     "encodingFormat": _FAIR_repo_encoding_format(p),
                     "contentSize": _size_text(_file_size(full)),
+                    "sha256": sha(p),
+                    "metacheck:dataType": dtype[i],
                     "metacheck:software": _FAIR_repo_software_for(p),
                 }
             )
@@ -1599,6 +1691,8 @@ def _FAIR_repo_rocrate_json(
     plan: pd.DataFrame,
     labels_df: Any = None,
     extra_files: Sequence[str] = (),
+    variables: Sequence[Mapping[str, Any]] = (),
+    rows: Mapping[str, float] | None = None,
 ) -> str:
     """Build and write ``ro-crate-metadata.json`` (RO-Crate 1.3) at the top of the copy.
 
@@ -1611,7 +1705,23 @@ def _FAIR_repo_rocrate_json(
     "unknown" is written only where the authors are asked for something: when and how the
     data were collected, how they were processed, each author's CRediT roles the paper
     does not state, and the licence. Returns the path written.
+
+    The paper, its authors, the funding, the works it cites, the variables (*variables*, as
+    ``_repo_metadata_variables()`` gives them by their path in the copy) and the number of
+    rows of each data table (*rows*) are written as ``repo_file_metadata()`` writes them
+    (:mod:`metacheck.fair.rocrate`).
     """
+    from metacheck.fair.rocrate import (
+        _repo_metadata_id,
+        _rocrate_context,
+        _rocrate_descriptor,
+        _rocrate_encode_ids,
+        _rocrate_paper,
+        _rocrate_table_fields,
+        _rocrate_variables,
+    )
+    from metacheck.repro.provenance import _sha256_file
+
     roots = list(info["roots"])
     multi = len(roots) > 1
     files = _FAIR_repo_file_entities(plan, output_dir)
@@ -1626,17 +1736,23 @@ def _FAIR_repo_rocrate_json(
 
     # a file metacheck added to (an author's CHANGES.md) is listed once
     extra_ids = [p for p in _unique([p for p in extra_files if p]) if p not in set(file_ids)]
-    extra = [
-        _compact(
-            {
-                "@id": p,
-                "@type": "File",
-                "name": _basename(p),
-                "encodingFormat": _FAIR_repo_encoding_format(p),
-            }
+    extra = []
+    for p in extra_ids:
+        full = os.path.join(output_dir, p)
+        size = _file_size(full)
+        sha = _sha256_file(full)[0] if os.path.exists(full) else None
+        extra.append(
+            _compact(
+                {
+                    "@id": p,
+                    "@type": "File",
+                    "name": _basename(p),
+                    "encodingFormat": _FAIR_repo_encoding_format(p),
+                    "contentSize": _size_text(size),
+                    "sha256": sha,
+                }
+            )
         )
-        for p in extra_ids
-    ]
 
     reused_by_group = _FAIR_repo_reused_by_group(plan)
 
@@ -1682,72 +1798,32 @@ def _FAIR_repo_rocrate_json(
                 )
             )
 
-    # Authors, with their email; a corresponding author is the contact.
-    au = info["authors"]
-    a_id = _col(au, "id")
-    a_name = _col(au, "name")
-    a_aff = _col(au, "affiliation")
-    a_email = _col(au, "email")
-    a_corr = [is_true(v) for v in _col(au, "corresponding")]
-    author_entities = [
-        _compact(
-            {
-                "@id": a_id[i],
-                "@type": "Person",
-                "name": a_name[i],
-                "affiliation": a_aff[i],
-                "email": a_email[i],
-                "contactPoint": {"@id": f"mailto:{a_email[i]}"}
-                if a_corr[i] and a_email[i] is not None
-                else None,
-            }
-        )
-        for i in range(len(au))
-    ]
-    contacts = [
-        {
-            "@id": f"mailto:{a_email[i]}",
-            "@type": "ContactPoint",
-            "contactType": "corresponding author",
-            "email": a_email[i],
-            "name": a_name[i],
-        }
-        for i in range(len(au))
-        if a_corr[i] and a_email[i] is not None
-    ]
-    credit = _FAIR_repo_credit_entities(au)
-
+    # The paper, its authors (with their email; a corresponding author is the contact) and
+    # CRediT roles, the funding, and the works the paper cites, as repo_file_metadata() gives
+    # them.
     doi_url = info.get("doi_url")
-    paper_entity: list[dict[str, Any]] = (
-        [{"@id": doi_url, "@type": "ScholarlyArticle", "name": info["title"]}]
-        if doi_url is not None
-        else []
+    pl = _rocrate_paper(
+        info["authors"],
+        doi_url,
+        info["title"],
+        info.get("funding"),
+        references=info.get("references"),
     )
+    author_entities = pl["author_entities"]
+    contacts = pl["contacts"]
+    credit = pl["credit"]
+    paper_entity = pl["paper_entity"]
+    funder_entities = pl["funders"]
+    grant = pl["grant"]
 
-    fu = info.get("funding")
-    funder_entities: list[dict[str, Any]] = []
-    grant: list[dict[str, Any]] = []
-    if fu is not None:
-        funders = _as_list(fu.get("funders"))
-        awards = _as_list(fu.get("awards"))
-        funder_entities = [
-            {"@id": f"#funder-{k + 1}", "@type": "Organization", "name": f}
-            for k, f in enumerate(funders)
-        ]
-        grant = [
-            _compact(
-                {
-                    "@id": "#funding",
-                    "@type": "Grant",
-                    "name": "Funding",
-                    "description": fu.get("statement"),
-                    "identifier": _RList(awards) if awards else None,
-                    "funder": _ref([f"#funder-{k + 1}" for k in range(len(funders))])
-                    if funder_entities
-                    else None,
-                }
-            )
-        ]
+    # The variables, linked to the data files of the copy, and the number of rows of each data
+    # table (both by the file's @id, see below).
+    file_enc = _repo_metadata_id(file_ids)
+    vars_ = _rocrate_variables(list(variables), file_enc)
+    rows_of = {_repo_metadata_id(k): v for k, v in (rows or {}).items()}
+    files = [
+        {**f, **_rocrate_table_fields(file_enc[i], vars_, rows_of)} for i, f in enumerate(files)
+    ]
 
     sw = info["software"]
     langs = sw["languages"]
@@ -1801,17 +1877,20 @@ def _FAIR_repo_rocrate_json(
             "name": info["title"],
             "description": info["description"],
             "keywords": info.get("keywords"),
-            "citation": {"@id": doi_url} if doi_url is not None else None,
+            "citation": pl["citation"],
             # "unknown" when no paper named them, for the authors to fill in
-            "author": _ref(a_id) if len(au) else _FAIR_repo_unknown,
+            "author": pl["author"],
             "license": {"@id": licence} if licence is not None else _FAIR_repo_unknown,
-            "funding": {"@id": "#funding"} if grant else None,
+            "funding": pl["funding"],
             "dateCreated": _today(),
+            # (RO-Crate requires it of the root)
+            "datePublished": _today(),
             "hasPart": [
                 *(_ref([r["dir"] + "/" for r in roots]) if multi else []),
                 *_ref(in_dir(file_ids, "")),
                 *_ref(in_dir(extra_ids, "")),
             ],
+            "variableMeasured": _ref(vars_["ids"]) if vars_["ids"] else None,
             "about": [
                 *(about_of(roots[0]) if not multi else []),
                 *(_ref(["#missingvalues"]) if missing_entity is not None else []),
@@ -1832,29 +1911,11 @@ def _FAIR_repo_rocrate_json(
 
     lifecycle = [e for root in roots for e in _FAIR_repo_lifecycle_entities(root["grp"])]
 
-    descriptor = {
-        "@id": "ro-crate-metadata.json",
-        "@type": "CreativeWork",
-        "conformsTo": {"@id": "https://w3id.org/ro/crate/1.3"},
-        "about": {"@id": "./"},
-    }
-
-    crate = {
-        "@context": [
-            "https://w3id.org/ro/crate/1.3/context",
-            {
-                "metacheck": "https://scienceverse.org/schema/metacheck/terms/",
-                "ddi": "https://ddialliance.org/Specification/DDI-Lifecycle/3.3/",
-                "populationOfConcern": "ddi:PopulationOfConcern",
-                "targetSampleSize": "ddi:OverallTargetSampleSize",
-                "obtainedDate": "ddi:DataCollectionDate",
-                "eventType": "ddi:EventType",
-                "dataCollectionMethodology": "ddi:DataCollectionMethodology",
-                "purpose": "ddi:Purpose",
-            },
-        ],
-        "@graph": [
-            descriptor,
+    # the files are named by their paths while the graph is built, and by their @ids
+    # (percent-encoded, as a URI must be) in the file
+    graph = _rocrate_encode_ids(
+        [
+            _rocrate_descriptor(),
             root_entity,
             *study_parts,
             *files,
@@ -1872,7 +1933,14 @@ def _FAIR_repo_rocrate_json(
             *lang_entities,
             *package_entities,
             *not_included,
+            *pl["reference_entities"],
         ],
+        [*file_ids, *extra_ids],
+    )
+    n_top = 2 + len(study_parts) + len(files) + len(extra)
+    crate = {
+        "@context": _rocrate_context(),
+        "@graph": [*graph[:n_top], *vars_["entities"], *graph[n_top:]],
     }
 
     path = os.path.join(output_dir, "ro-crate-metadata.json")
@@ -1930,11 +1998,13 @@ def _FAIR_repo_utf8(x: Any) -> Any:
 
 
 def _json_text(x: Any, level: int = 0) -> str:
-    """A value as pretty JSON, the way ``jsonlite::toJSON(auto_unbox, pretty, digits = 4)`` shows it.
+    """A value as pretty JSON, as ``.FAIR_repo_write_json()`` writes it.
 
-    Two spaces per level; an array of plain values on one line, any other array one element per
-    line (as jsonlite shows a vector and a list); a number as jsonlite writes it; a
-    missing value ``null``.
+    metacheck writes the compact text of ``.json_text()`` (``jsonlite::toJSON(auto_unbox,
+    digits = 4)``) and lays it out with ``jsonlite::prettify(indent = 2)``: two spaces per
+    level, every element of an array and of an object on its own line, an empty array or
+    object as its brackets with a blank line between; a number as jsonlite writes it; a missing
+    value ``null``.
     """
     if isinstance(x, np.generic):
         x = x.item()
@@ -1945,14 +2015,14 @@ def _json_text(x: Any, level: int = 0) -> str:
     if isinstance(x, int):
         return str(x)
     if isinstance(x, float):
-        return "null" if (x != x or x in (float("inf"), float("-inf"))) else _json_number(x)
+        return "null" if (x != x or x in (float("inf"), float("-inf"))) else _num_to_char(x)
     if isinstance(x, str):
         return json.dumps(x, ensure_ascii=False)
     pad = "  " * (level + 1)
     end = "  " * level
     if isinstance(x, Mapping):
         if not x:
-            return "{}"
+            return "{\n\n" + end + "}"
         body = ",\n".join(
             f"{pad}{json.dumps(str(k), ensure_ascii=False)}: {_json_text(v, level + 1)}"
             for k, v in x.items()
@@ -1963,12 +2033,7 @@ def _json_text(x: Any, level: int = 0) -> str:
     if isinstance(x, list | tuple | np.ndarray | pd.Series):
         items = list(x)
         if not items:
-            return "[]"
-        if not isinstance(x, _RList) and all(
-            v is None or isinstance(v, str | int | float | bool | np.generic) for v in items
-        ):
-            # an R vector of values: jsonlite keeps it on one line
-            return "[" + ", ".join(_json_text(v, level + 1) for v in items) + "]"
+            return "[\n\n" + end + "]"
         body = ",\n".join(pad + _json_text(v, level + 1) for v in items)
         return "[\n" + body + "\n" + end + "]"
     return json.dumps(str(x), ensure_ascii=False)
@@ -1998,7 +2063,13 @@ def _FAIR_repo_file_list(structure_df: pd.DataFrame, pid: str, path: str) -> str
 
     n = len(structure_df)
     loc = _col(structure_df, "file_location")
-    file_path = _col(structure_df, "file_path")
+    # the file's name where it has no path
+    file_path = [
+        p if p is not None else nm
+        for p, nm in zip(
+            _col(structure_df, "file_path"), _col(structure_df, "file_name"), strict=True
+        )
+    ]
     data_type = _col(structure_df, "data_type")
     files: list[dict[str, Any]] = []
     for i in range(n):
@@ -2266,6 +2337,14 @@ def _FAIR_repo_change_lines(plan: pd.DataFrame, copied: Mapping[str, Any]) -> li
             "READMEs whose links were changed to the files' new places (the text is unchanged):",
             *[f"- `{x}`" for x in links],
         ]
+    completed = list(copied.get("completed_descriptions") or [])
+    if completed:
+        lines += [
+            "",
+            "Psych-DS descriptions completed with what metacheck found: everything they said "
+            "is unchanged, and the fields and variables they did not give were added:",
+            *[f"- `{x}`" for x in completed],
+        ]
     return lines
 
 
@@ -2418,7 +2497,8 @@ def _FAIR_repo_variable_tables(
     if not isinstance(columns_df, pd.DataFrame) or not len(columns_df):
         return []
     out: list[str] = []
-    names = _col(plan, "file_name")
+    # data_check's name for each file (its path when a file name occurs twice)
+    names = _col(plan, "source_file" if "source_file" in plan.columns else "file_name")
     written = _col(plan, "written")
     group = _col(plan, "group")
     sheet_map = plan["sheet_map"].tolist() if "sheet_map" in plan.columns else [None] * len(plan)

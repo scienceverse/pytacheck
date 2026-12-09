@@ -53,6 +53,49 @@ from make_fixtures import (
 
 OUT = HERE / "fixtures" / "review"
 
+UPSTREAM_S9 = [
+    "{smcl}",
+    "{com}. list make price in 1/3",
+    "",
+    "{txt}     {c TLC}{hline 22}{c TRC}",
+    "     {c |} make           price {c |}",
+    "     {c LT}{hline 22}{c RT}",
+    "  1. {c |} {res}AMC Concord    4,099 {txt}{c |}",
+    "  2. {c |} {res}AMC Pacer      4,749 {txt}{c |}",
+    "  3. {c |} {res}AMC Spirit     3,799 {txt}{c |}",
+    "     {c BLC}{hline 22}{c BRC}",
+    "",
+    "{com}. foreach v in a b {",
+    '  2. display "`v\'"',
+    "  3. }",
+    "{res}a",
+    "b",
+    "{com}. regress price mpg",
+    "",
+    "{txt}      Source {c |}       SS           df       MS      Number of obs   ={res}     1,234",
+    "{txt}{hline 13}{c +}{hline 34}   F(1, 1232)      = {res}    20.26",
+    "{txt}       Model {c |} {res} 139449474         1   139449474   {txt}Prob > F        ={res}    0.0000",
+    "{txt}    Residual {c |} {res} 495615923        72  6883554.48   {txt}R-squared       ={res}    0.2196",
+    "",
+]
+UPSTREAM_S10 = [
+    "Mplus VERSION 8.8",
+    "",
+    "INPUT INSTRUCTIONS",
+    "",
+    "  MODEL: f BY y1 y2;",
+    "",
+    "MODEL RESULTS",
+    "",
+    "                                                    Two-Tailed",
+    "                    Estimate       S.E.  Est./S.E.    P-Value",
+    "",
+    " F        BY",
+    "    Y1                 1.000      0.000    999.000    999.000",
+    "    Y2                 0.832      0.093      8.946      0.000",
+    "",
+]
+
 
 # ---------------------------------------------------------------------------
 # .spv
@@ -680,6 +723,10 @@ SAMPLE STATISTICS
 
 def build_text() -> None:
     (OUT / "tricky.smcl").write_text(SMCL, encoding="utf-8")
+    # metacheck 0.5.x (test-stat-tables.R S-9, S-10): list rows, 1,234, Prob > F, and
+    # 999.000 for a fixed parameter
+    (OUT / "upstream_s9.smcl").write_text("\n".join(UPSTREAM_S9) + "\n", encoding="utf-8")
+    (OUT / "upstream_s10.out").write_text("\n".join(UPSTREAM_S10) + "\n", encoding="utf-8")
     (OUT / "tricky.out").write_text(MPLUS, encoding="utf-8")
     # nul_bytes, not nul: NUL is a reserved file name on Windows
     (OUT / "nul_bytes.smcl").write_bytes(

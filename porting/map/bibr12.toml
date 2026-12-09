@@ -3,6 +3,7 @@
 [files]
 "R/import-bibr12.R" = ["src/metacheck/io/bibr12.py", "src/metacheck/papers/schema.py"]
 "inst/schema/paper-bibr12.json" = ["src/metacheck/resources/schema/paper-bibr12.json"]
+"R/import-bibr10.R" = ["src/metacheck/io/bibr10.py"]
 # the 12.x parts of shared files
 "R/import-read.R" = ["src/metacheck/papers/io.py", "src/metacheck/io/read.py"]
 "R/paper.R" = ["src/metacheck/papers/io.py", "src/metacheck/papers/validate.py", "src/metacheck/papers/schema.py"]
@@ -27,3 +28,6 @@
 ".bibr12_doi" = "metacheck.io.bibr12:_bibr12_doi"
 ".bibr12_bib_type" = "metacheck.io.bibr12:_bibr12_bib_type"
 ".bibr12_sha256" = "metacheck.io.bibr12:_bibr12_sha256"
+# R/import-bibr10.R
+".bibr12_section_type" = "metacheck.io.bibr10:_bibr12_section_type"
+".bibr10_to_bibr12" = "metacheck.io.bibr10:_bibr10_to_bibr12"

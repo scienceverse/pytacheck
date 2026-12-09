@@ -3,11 +3,13 @@
 "R/text-extractors.R" = ["src/metacheck/text/extract.py"]
 "R/extract-tests.R" = ["src/metacheck/text/extract_tests.py"]
 "R/text-json_expand.R" = ["src/metacheck/text/json_expand.py"]
-"R/causal_sentences.R" = ["src/metacheck/text/causal.py"]
+"R/randomization.R" = ["src/metacheck/text/randomization.py"]
 
 [functions]
 extract_urls = "metacheck.text.extract:extract_urls"
 extract_p_values = "metacheck.text.extract:extract_p_values"
+".p_place" = "metacheck.text.extract:_p_place"
+".p_table_cells" = "metacheck.text.extract:_p_table_cells"
 extract_eq = "metacheck.text.extract:extract_eq"
 # .detect_live_data() and .detect_no_participants() were removed in metacheck 0.4.4.37; pytacheck keeps
 # metacheck.text.extract:_detect_live_data as a private helper of the data package (D162)
@@ -20,4 +22,6 @@ extract_tests = "metacheck.text.extract_tests:extract_tests"
 ".empty_tests" = "metacheck.text.extract_tests:_empty_tests"
 ".render_test" = "metacheck.text.extract_tests:_render_test"
 json_expand = "metacheck.text.json_expand:json_expand"
-causal_relations = "metacheck.text.causal:causal_relations"
+randomization_sentences = "metacheck.text.randomization:randomization_sentences"
+# causal_relations() (R/causal_sentences.R) and the module causal_claims were removed in metacheck 0.5.2,
+# and metacheck.text.causal with them (fair.metadata writes numbers with archives.osf_metadata._num_to_char)

@@ -54,6 +54,7 @@ __all__ = [
     "get_common_3",
     "get_common_4",
     "get_common_5",
+    "get_common_6",
     "get_developed_1",
     "get_disclosure_1",
     "get_disclosure_2",
@@ -1129,6 +1130,35 @@ def get_common_5(article: Any) -> list[int]:
     return _as_article(article).grep(_pattern_common_5())
 
 
+@cache
+def _pattern_common_6() -> str:
+    money = (
+        r"(grants?|funding|funds|financial (support|assistance)|sponsorship|external support"
+        r"|support from any \w+)"
+    )
+    patterns = [
+        r"\b(received?|obtained?|had|has|have|got)\s+no\s+(\w+\s+){0,2}" + money + r"\b",
+        r"\b(did|does|do)\s+not\s+(receive|obtain|get|have)\s+(any\s+)?(\w+\s+){0,2}"
+        + money
+        + r"\b",
+        r"\b(was|were|is|are)\s+not\s+(externally\s+)?(funded|financed|sponsored)\b",
+        r"\bwithout\s+(any\s+)?(\w+\s+)?(funding|financial support|grants?)\b",
+        r"\bno\s+(\w+\s+)?funding\s+to\s+(disclose|report|declare)\b",
+        r"\bopen access funding (provided|enabled|organi[sz]ed|paid) by\b",
+    ]
+    return "(" + "|".join(patterns) + ")"
+
+
+def get_common_6(article: Any) -> list[int]:
+    """Port of ``get_common_6()`` (#768): the standard statements of no funding whose verb
+    comes before "no" or that say "not" (the ICMJE "received no specific grant from any
+    funding agency", MDPI's "received no external funding", Springer Nature's "did not
+    receive support from any organization", "was not funded", "without external funding",
+    "no funding to disclose"), and Springer Nature's "Open access funding provided by".
+    """
+    return _as_article(article).grep(_pattern_common_6(), ignore_case=True)
+
+
 # ---------------------------------------------------------------------------
 # Negation/predicate helpers
 # ---------------------------------------------------------------------------
@@ -1224,6 +1254,7 @@ _INDEX_ANY: tuple[Callable[[Any], list[int]], ...] = (
     get_common_3,
     get_common_4,
     get_common_5,
+    get_common_6,
     get_acknow_1,
     get_disclosure_1,
     get_disclosure_2,

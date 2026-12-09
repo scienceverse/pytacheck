@@ -59,26 +59,39 @@ def ra_demo(
 
 
 def ra_xrefs(
-    xref_id: Sequence[int | None],
-    contents: Sequence[str],
+    bib_id: Sequence[int | None],
+    contents: Sequence[str | None],
     text_id: int | Sequence[int] = 4,
-    xref_type: str = "bibr",
+    xref_type: str | None = "bib",
     paper: Paper | None = None,
 ) -> Paper:
-    """The demo paper with extra cross-references (``ra_xrefs()``)."""
+    """The demo paper with extra citations (``ra_xrefs()``).
+
+    The demo is in bibr 12.x form: a citation is a ``"bib"`` xref with the
+    cited *bib_id* in ``target_id`` and its own row key in ``xref_id``.
+    """
     p = pc.demopaper() if paper is None else paper
-    n = len(xref_id)
+    xref = p["xref"]
+    n = len(bib_id)
     tid = [text_id] * n if isinstance(text_id, int) else list(text_id)
+    ids = xref["xref_id"].dropna()
+    start = int(ids.max()) if len(ids) else 0
     extra = pd.DataFrame(
         {
-            "xref_id": pd.Series(list(xref_id), dtype="Int64"),
+            "xref_id": pd.Series(range(start + 1, start + n + 1), dtype="Int64"),
+            "target_id": pd.Series(list(bib_id), dtype="Int64"),
             "xref_type": pd.Series([xref_type] * n, dtype="string"),
             "contents": pd.Series(list(contents), dtype="string"),
             "text_id": pd.Series(tid, dtype="Int64"),
+            "start": pd.Series([None] * n, dtype="Int64"),
+            "end": pd.Series([None] * n, dtype="Int64"),
         }
     )
-    xref = p["xref"]
-    p["xref"] = pd.concat([xref, extra.astype(xref.dtypes.to_dict())], ignore_index=True)
+    for col in xref.columns:
+        if col not in extra.columns:
+            extra[col] = pd.Series([None] * n, dtype=xref[col].dtype)
+    extra = extra.loc[:, list(xref.columns)].astype(xref.dtypes.to_dict())
+    p["xref"] = pd.concat([xref, extra], ignore_index=True)
     return p
 
 

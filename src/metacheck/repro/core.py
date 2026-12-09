@@ -328,6 +328,10 @@ def _is_file_list(code_text: Any) -> bool:
 
 _GH_PAT = r"""install_github\s*\(\s*['"]([^'"]+)['"]"""
 _URL_PAT = r"""install\.packages\s*\(\s*['"](https?://[^'"]+)['"]"""
+_GH_HOG_PAT = (
+    r"""['"]github::([\w.-]+/[^'"]+)['"]|"""
+    r"""groundhog\.library\s*\(\s*(?:pkg\s*=\s*)?['"]([\w.-]+/[^'"]+)['"]"""
+)
 _SOURCE_RANK = {"github": 0, "url": 1, "cran": 2, "base": 3}
 
 
@@ -405,8 +409,22 @@ def repro_dependencies(code_text: Any, lang: str = "R") -> pd.DataFrame:
     url = regextract_all(_URL_PAT, joined, perl=True)
     gh_refs = list(sub(_GH_PAT, r"\1", gh, perl=True))
     url_refs = list(sub(_URL_PAT, r"\1", url, perl=True))
-    gh_pkg = list(sub("@.*$", "", [_basename(r) for r in gh_refs]))
-    url_pkg = list(sub("[_.].*$", "", [_basename(r) for r in url_refs]))
+    # groundhog.library("github::user/repo", date), and the same without github::
+    gh_refs += [
+        m.group(1) or m.group(2)
+        for m in re.finditer(_GH_HOG_PAT, joined)
+        if m.group(1) or m.group(2)
+    ]
+    # the repository (after the owner, before a subfolder, @ref or #pull) is the installed
+    # package name; a branch may hold a "/" itself (P-3)
+    gh_pkg = [
+        (segs := re.sub(r"[@#].*$", "", r).split("/"))[min(1, len(segs) - 1)] for r in gh_refs
+    ]
+    # pkg_1.0.tar.gz -&gt; pkg; a package name may hold a "."
+    url_pkg = [
+        re.sub(r"(_[0-9][^/]*)?\.(tar\.gz|tgz|tar\.bz2|zip)$", "", cast(str, _basename(r)))
+        for r in url_refs
+    ]
 
     base_pkgs = set(_repro_base_packages())
     bioc_pkgs = set(_repro_bioc_packages())
@@ -749,7 +767,7 @@ def _repro_redirect_writes(code_text: Any, lang: str = "R") -> pd.DataFrame:
     handle, and the path is not the argument of the call that writes.
     """
     rules = _lang_rules(lang)
-    rows: list[tuple[str, str, str, int]] = []
+    rows: list[tuple[str, str, str, str | None, int]] = []
 
     def result() -> pd.DataFrame:
         return _frame(
@@ -757,7 +775,8 @@ def _repro_redirect_writes(code_text: Any, lang: str = "R") -> pd.DataFrame:
                 "call_text": ("string", [r[0] for r in rows]),
                 "replacement": ("string", [r[1] for r in rows]),
                 "redirected_name": ("string", [r[2] for r in rows]),
-                "line": ("Int64", [r[3] for r in rows]),
+                "target": ("string", [r[3] for r in rows]),
+                "line": ("Int64", [r[4] for r in rows]),
             }
         )
 
@@ -772,10 +791,17 @@ def _repro_redirect_writes(code_text: Any, lang: str = "R") -> pd.DataFrame:
 
     path_like_vars: dict[str, bool] = {}
     var_ext: dict[str, str] = {}
+    lit_pat = r"""^(['"])((?:[^'"\\]|\\.)*)\1$"""
     for a in regexec(rules.assign_any, nc, perl=True):
         if len(a) != 3:
             continue
-        ext = _path_like_ext(a[2])
+        rhs = str(trimws(a[2]))
+        # a variable holds a path only when it is given a quoted string or a built path:
+        # `d <- read.csv("../data/raw.csv")` holds data, and `write.csv(d, "../data/clean.csv")`
+        # took `d` for the target, so the data frame was replaced by the output path (#759)
+        if not grepl(lit_pat, rhs, perl=True) and not grepl(rules.path_build, rhs, perl=True):
+            continue
+        ext = _path_like_ext(rhs)
         if ext is not None:
             path_like_vars[a[1]] = True
             var_ext[a[1]] = ext
@@ -790,7 +816,7 @@ def _repro_redirect_writes(code_text: Any, lang: str = "R") -> pd.DataFrame:
         args_text = joined[open_paren : end - 1]
         line = _line_of(joined, start)
 
-        hit: tuple[int, int, str, str] | None = None
+        hit: tuple[int, int, str, str, str | None] | None = None
         for arg in _split_args(args_text):
             # the argument keeps its leading space and its name: dropped, save(a, b,
             # file = "ab.RData") became save(a, b, "<out>/ab.RData"), which saves
@@ -803,23 +829,29 @@ def _repro_redirect_writes(code_text: Any, lang: str = "R") -> pd.DataFrame:
             if regextract(r"""^(['"])((?:[^'"\\]|\\.)*)\1$""", val, perl=True) is not None:
                 target = val[1:-1]
                 if grepl(_EXT_END, target):
-                    hit = (arg["start"], arg["end"], _basename(_bs2fs(target)) or "", prefix)
+                    hit = (
+                        arg["start"],
+                        arg["end"],
+                        _basename(_bs2fs(target)) or "",
+                        prefix,
+                        target,
+                    )
                     break
                 continue
             if grepl("^" + rules.ident + "$", val) and val in path_like_vars:
-                hit = (arg["start"], arg["end"], val + var_ext[val], prefix)
+                hit = (arg["start"], arg["end"], val + var_ext[val], prefix, None)
                 break
             if grepl(rules.path_build, val, perl=True):
                 ext = _path_like_ext(val)
                 if ext is not None:
-                    hit = (arg["start"], arg["end"], f"write_{k}{ext}", prefix)
+                    hit = (arg["start"], arg["end"], f"write_{k}{ext}", prefix, None)
                     break
         if hit is None:
             continue
-        a_start, a_end, redirected, prefix = hit
+        a_start, a_end, redirected, prefix, target_lit = hit
         replacement_arg = f'{prefix}"{{{{REPRO_OUTPUT}}}}{redirected}"'
         new_args = args_text[: a_start - 1] + replacement_arg + args_text[a_end:]
-        rows.append((call_text, f"{fn_name}({new_args})", redirected, line))
+        rows.append((call_text, f"{fn_name}({new_args})", redirected, target_lit, line))
     return result()
 
 
@@ -1248,6 +1280,7 @@ def repro_rewrite_paths(
     lang: str = "R",
     structure_df: pd.DataFrame | None = None,
     script_path: str | None = None,
+    plan_sources: Sequence[str | None] | None = None,
 ) -> pd.DataFrame:
     """Rewrite a code file's data-file paths to the deposit's layout.
 
@@ -1267,7 +1300,9 @@ def repro_rewrite_paths(
     names when they differ), ``in_join`` (the name is joined to a folder of the code's
     own) and ``in_here`` (the path is the one argument of ``here()``); the empty frame
     has the first seven. *lang* is ``"R"`` or ``"Python"``; for Python only quoted
-    paths are rewritten.
+    paths are rewritten. *plan_sources* is the file on disk of each row of *plan*, as
+    worked out from *plan* and *structure_df*: a caller that rewrites many scripts against
+    one plan gives it, so that the files are looked up once (``None`` looks them up).
     """
     empty = _rewrite_frame([])
     if lang not in ("R", "Python") or code_text is None:
@@ -1359,7 +1394,9 @@ def repro_rewrite_paths(
         ]
 
     plan_source_path: list[str | None] = (
-        _repro_plan_sources(plan, structure_df)
+        list(plan_sources)
+        if plan_sources is not None and len(plan_sources) == n_plan
+        else _repro_plan_sources(plan, structure_df)
         if structure_df is not None
         and all(c in structure_df.columns for c in ("file_name", "file_location"))
         else [None] * n_plan
@@ -1696,7 +1733,8 @@ def repro_run_order(
     indeg = [len(b) for b in before]
 
     digit_runs = [
-        [_as_int(d) for d in regextract_all("[0-9]+", b)] if b is not None else []
+        # as numbers, not integers: a run of more than nine digits lost its place (metacheck P-5)
+        [float(d) for d in regextract_all("[0-9]+", b)] if b is not None else []
         for b in base_name
     ]
     has_num = [len(d) > 0 for d in digit_runs]
@@ -2428,6 +2466,11 @@ def _repro_lfs_swaps(sources: Sequence[str | None]) -> pd.DataFrame:
     return result()
 
 
+def _leaves_root(path: str) -> bool:
+    """Whether a relative *path* holds a ``..`` part, so it can lead out of its folder."""
+    return re.search(r"(^|/)\.\.(/|$)", path.replace("\\", "/")) is not None
+
+
 def _chmod(path: str, mode: int) -> None:
     """``Sys.chmod(path, mode)``: failures are silent."""
     with contextlib.suppress(OSError):
@@ -2505,10 +2548,13 @@ def repro_materialize_layout(
         if tgt is None or tgt == "":
             continue
         src = sources[i]
+        # a target that leaves `root` is not written, with or without a source (P-4)
+        if _leaves_root(tgt):
+            rows.append((tgt, src, False))
+            continue
         dest = _file_path(root_s, _portable_path(tgt))
         if src is None:
-            if not grepl(r"(^|/)\.\.(/|$)", tgt.replace("\\", "/")):
-                _dir_create(os.path.dirname(dest))
+            _dir_create(os.path.dirname(dest))
             rows.append((tgt, None, False))
             continue
         _dir_create(os.path.dirname(dest))
@@ -2526,6 +2572,9 @@ def repro_materialize_layout(
             if tgt is None or tgt == "":
                 continue
             src = sources[i]
+            if _leaves_root(tgt):
+                rows.append((tgt, src, False))
+                continue
             if src is None:
                 rows.append((tgt, None, False))
                 continue
@@ -2644,6 +2693,61 @@ def _portable_ref(p: str) -> str:
     return str(_portable_path(p)) + ("/" if re.search(r"[/\\]$", p) else "")
 
 
+def _repro_call_pattern(call_text: str) -> str:
+    """A call's text, comments and empty lines taken out, as a pattern that finds the call in the
+    script as written: at each line break a comment, and comment or empty lines, may stand
+    (``.repro_call_pattern()``)."""
+    return r"[ \t]*(?:#[^\n]*)?\n(?:[ \t]*(?:#[^\n]*)?\n)*".join(
+        re.escape(part) for part in call_text.split("\n")
+    )
+
+
+def _repro_replace_call(full: str, call_text: str, new: str, all_: bool = True) -> str:
+    """Replace *call_text* in *full* (a script joined by "\\n") by *new*, every place or the first.
+
+    Port of ``.repro_replace_call()`` (metacheck P-2): the call is found in the script as
+    written, over several lines and with comments inside, and the script keeps its number of
+    lines: the lines the call loses are added as empty lines after the line the call ended on.
+    """
+    rx = re.compile(_repro_call_pattern(call_text))
+    hits = list(rx.finditer(full)) if all_ else [m for m in [rx.search(full)] if m is not None]
+    # from the last place, so the earlier places keep their position
+    for m in reversed(hits):
+        rest = full[m.end() :]
+        eol = rest.find("\n")
+        at = len(rest) if eol < 0 else eol
+        lost = max(0, m.group(0).count("\n") - new.count("\n"))
+        full = full[: m.start()] + new + rest[:at] + "\n" * lost + rest[at:]
+    return full
+
+
+def _repro_write_leaves(wr: pd.DataFrame, run_dir: str = ".") -> list[bool]:
+    """Which write calls leave the package (``.repro_write_leaves()``).
+
+    *wr* is a :func:`_repro_redirect_writes` result and *run_dir* the folder the script runs
+    from. A write to an absolute path or to ``~`` leaves it; a relative path is counted from
+    *run_dir* and leaves only when it ends above the top (metacheck #759: every path with
+    ``../`` counted as leaving, so ``../data/clean.csv`` written from code/ went to output/). A
+    built path or a variable is judged by its first quoted part that holds a folder.
+    """
+    out: list[bool] = []
+    for p, call in zip(_col(wr, "target"), _col(wr, "call_text"), strict=True):
+        if p is None:
+            q = re.findall(r"""["'][^"'\n]*[/\\][^"'\n]*["']""", call or "")
+            if not q:
+                out.append(False)
+                continue
+            p = re.sub(r"""^["']|["']$""", "", q[0])
+        p = p.replace("\\", "/")
+        if re.match(r"^([A-Za-z]:/|/|~)", p):
+            out.append(True)
+        elif not p.startswith("../"):
+            out.append(False)
+        else:
+            out.append(_repro_norm_rel(p if run_dir in (".", "") else f"{run_dir}/{p}") is None)
+    return out
+
+
 def _repro_apply_rewrites(txt: list[str | None], rw: pd.DataFrame | None) -> list[str | None]:
     """Port of R/reproducibility_check.R::.repro_apply_rewrites().
 
@@ -2693,9 +2797,17 @@ def _repro_apply_rewrites(txt: list[str | None], rw: pd.DataFrame | None) -> lis
         if unportable:
             tgt[k] = _portable_ref(cast(str, ref))
         good[k] = good[k] and (not kept[k] or unportable)
-    for k in range(n):
-        if good[k] and _is_true(is_call[k]):
-            txt = list(gsub(refs[k], f'"{tgt[k]}"', txt, fixed=True))
+    # a call is found in the whole script, as it can span lines and hold comments (metacheck P-2)
+    calls = [k for k in range(n) if good[k] and _is_true(is_call[k])]
+    if calls:
+        n_lines = len(txt)
+        full = _paste_lines(txt)
+        for k in calls:
+            full = _repro_replace_call(full, str(refs[k]), f'"{tgt[k]}"')
+        txt = list(strsplit(full, "\n", fixed=True))
+        # strsplit() drops empty lines at the end
+        if len(txt) < n_lines:
+            txt += [""] * (n_lines - len(txt))
     plain = [k for k in range(n) if good[k] and not _is_true(is_call[k])]
     if not plain:
         return txt
@@ -3676,14 +3788,11 @@ def repro_write_scripts(
         all_wr = _repro_redirect_writes(txt, lang=fn_lang)
         wr = all_wr
         if writes_in_place and len(wr) > 0:
-            outside = [
-                c is not None
-                and re.search(r"""["']([A-Za-z]:[/\\]|/|~|\.\.[/\\])""", c) is not None
-                for c in _col(wr, "call_text")
-            ]
-            wr = wr[outside].reset_index(drop=True)
+            # only a write to an absolute path or out of the package (#759)
+            wr = wr[_repro_write_leaves(wr, run_dir)].reset_index(drop=True)
         if writes_in_place:
             _repro_make_write_folders(all_wr, root_s, run_dir, txt)
+        writes_redirected: list[str] = []
         if len(wr) > 0:
             if output_dir is None:
                 ups = "" if run_dir == "." else "../" * len(_split_path(run_dir))
@@ -3695,8 +3804,13 @@ def repro_write_scripts(
                 _col(wr, "call_text"), _col(wr, "replacement"), strict=True
             ):
                 repl = gsub("{{REPRO_OUTPUT}}", out_dir, replacement, fixed=True)
-                joined_txt = sub(call_text, repl, joined_txt, fixed=True)
+                joined_txt = _repro_replace_call(joined_txt, str(call_text), str(repl), all_=False)
             txt = list(strsplit(joined_txt, "\n", fixed=True))
+            # recorded for `modifications`, which did not list a redirected write (#759)
+            writes_redirected = [
+                f"{name if tgt is None else tgt} -> {out_dir}{name}"
+                for tgt, name in zip(_col(wr, "target"), _col(wr, "redirected_name"), strict=True)
+            ]
 
         txt, setwd_n, setwd_paths = _repro_neutralise_setwd(txt, fn_lang)
 
@@ -3777,6 +3891,7 @@ def repro_write_scripts(
                 family_n,
                 "; ".join(f'{x} -> "sans"' for x in family_matches),
                 ", ".join(injected) if injected else None,
+                "; ".join(writes_redirected),
             )
         )
     return _frame(
@@ -3791,6 +3906,7 @@ def repro_write_scripts(
             "setwd_folder_removed": ("string", [r[7] for r in rows]),
             "setwd_paths": ("string", [r[8] for r in rows]),
             "lib_loc_removed": ("string", [r[9] for r in rows]),
+            "writes_redirected": ("string", [r[13] for r in rows]),
             "family_replaced": ("Int64", [r[10] for r in rows]),
             "family_detail": ("string", [r[11] for r in rows]),
             "library_injected": ("string", [r[12] for r in rows]),
@@ -3828,6 +3944,38 @@ def _install_frame(rows: Sequence[Mapping[str, Any]]) -> pd.DataFrame:
     return bind_rows(parts)
 
 
+def _repro_install_error_rows(install_deps: pd.DataFrame, msg: str) -> pd.DataFrame:
+    """Port of R/reproducibility_check.R::.repro_install_error_rows() (P2-16).
+
+    The rows of ``install_results`` when the install itself stopped with an error (Docker
+    not reachable, a library folder that cannot be written): every package of
+    *install_deps* as not installed, with the error as its message and the category
+    ``install_error``.
+    """
+    pkgs = _chr_list(install_deps["package"]) if "package" in install_deps.columns else []
+    n = len(pkgs)
+
+    def column(name: str) -> list[str | None]:
+        return _chr_list(install_deps[name]) if name in install_deps.columns else [None] * n
+
+    return _install_frame(
+        [
+            {
+                "package": p,
+                "source": s,
+                "installed": False,
+                "message": f"the installation stopped on our side: {msg}",
+                "via_archive": False,
+                "category": "install_error",
+                "version_recorded": v,
+                "version_installed": None,
+                "version_note": "",
+            }
+            for p, s, v in zip(pkgs, column("source"), column("version"), strict=True)
+        ]
+    )
+
+
 # R code run for one package. It mirrors the body of repro_install_deps()'s
 # per-package tryCatch() in a fresh R process whose library path has the
 # throwaway library prepended, and prints a one-line JSON result.
@@ -3852,6 +4000,10 @@ _INSTALL_ONE_R = r"""
 old_lib <- .libPaths()
 dir.create(lib_dir, recursive = TRUE, showWarnings = FALSE)
 .libPaths(c(lib_dir, old_lib))
+# every package from the copy of CRAN of one date (#652; see _repro_snapshot_date())
+if (!exists("snapshot_date", inherits = FALSE)) snapshot_date <- NA_character_
+if (!is.na(snapshot_date))
+  options(repos = c(CRAN = paste0("https://packagemanager.posit.co/cran/", snapshot_date)))
 repos <- getOption("repos")
 if (is.null(repos) || !length(repos) || any(!nzchar(repos)) || any(repos == "@CRAN@"))
   options(repos = c(CRAN = "https://cloud.r-project.org"))
@@ -3902,18 +4054,30 @@ if (mode == "check_main") {
     if (!is.na(version) && identical(src, "bioc")) {
       version_note <- "Bioconductor versions follow the R version, so the current version was installed"
     } else if (!is.na(version) && identical(src, "cran")) {
-      if (gh_avail) {
+      # the repository's own version when it is the recorded one (#652)
+      repo_versions <- if (!is.na(snapshot_date))
+        tryCatch(utils::available.packages()[, "Version"], error = function(e) character(0)) else character(0)
+      if (pkg %in% names(repo_versions) && same_version(repo_versions[[pkg]], version)) {
+        try(utils::install.packages(pkg, lib = lib_dir, quiet = FALSE), silent = TRUE)
+        version_done <- same_version(installed_version(pkg, lib_dir), version)
+      }
+      if (!version_done && gh_avail) {
+        # a build that failed only warns, and install_version() returns (#652)
+        vwarns <- character(0)
         version_done <- tryCatch({
-          remotes::install_version(pkg, version = version, lib = lib_dir, upgrade = "never",
-                                   dependencies = NA, force = TRUE, quiet = FALSE)
+          withCallingHandlers(
+            remotes::install_version(pkg, version = version, lib = lib_dir, upgrade = "never",
+                                     dependencies = NA, force = TRUE, quiet = FALSE),
+            warning = function(w) vwarns <<- c(vwarns, conditionMessage(w)))
           same_version(installed_version(pkg, lib_dir), version)
         }, error = function(e) {
           version_note <<- conditionMessage(e)
           FALSE
         })
         if (!version_done && !nzchar(version_note))
-          version_note <- paste0("the recorded version could not be installed on R ", getRversion())
-      } else {
+          version_note <- paste0(if (any(grepl("non-zero exit status", vwarns))) "the recorded version does not build on R "
+                                 else "the recorded version could not be installed on R ", getRversion())
+      } else if (!version_done) {
         version_note <- "the 'remotes' package is needed to install a recorded version"
       }
     }
@@ -4205,6 +4369,7 @@ def repro_install_deps(
     lib_dir: str | os.PathLike[str],
     cran_to_main_lib: bool = False,
     deadline: float | None = None,
+    snapshot_date: str | None = None,
 ) -> pd.DataFrame:
     """Install a paper's declared dependencies into a throwaway library.
 
@@ -4222,11 +4387,17 @@ def repro_install_deps(
     Archive. Once *deadline* (``time.time()`` seconds, see :func:`_repro_deadline`) has
     passed, no further package is started.
 
+    *snapshot_date* is the date of the copy of CRAN at Posit's package manager that every
+    package is installed from, as :func:`~metacheck.repro.recorded._repro_snapshot_date`
+    gives it (#652); a recorded version the copy has is installed with
+    ``install.packages()``. ``None`` (the default) keeps the repositories as they are.
+
     Returns ``package``, ``source``, ``installed``, ``message``, ``via_archive``,
     ``category``, ``version_recorded``, ``version_installed`` and ``version_note``.
     """
     if install_deps is None or len(install_deps) == 0:
         return _install_frame([])
+    snap = None if snapshot_date is None or is_missing(snapshot_date) else str(snapshot_date)
     lib = os.fspath(lib_dir)
     _dir_create(lib)
     pkgs = _chr_list(install_deps["package"])
@@ -4315,6 +4486,7 @@ def repro_install_deps(
                 ref=ref,
                 version=version,
                 cran_to_main_lib=_r_is_true(cran_to_main_lib),
+                snapshot_date=snap,
             )
             ok = bool(res.get("ok"))
             msg = str(res.get("msg") or "")
@@ -4336,6 +4508,7 @@ def repro_install_deps(
                     pkg=pkg,
                     ref=ref,
                     is_bioc=pkg in _repro_bioc_packages(),
+                    snapshot_date=snap,
                 )
                 alt = as_str(fb.get("alt"))
                 if alt is not None:
@@ -4356,7 +4529,7 @@ def repro_install_deps(
                     "' not available on live CRAN; trying the CRAN Archive (last published version) ...",
                 )
                 install_lib = res.get("install_lib") or (main_lib if cran_main else lib) or lib
-                res2 = _repro_cran_archive_install(pkg, str(install_lib), lib)
+                res2 = _repro_cran_archive_install(pkg, str(install_lib), lib, snapshot_date=snap)
                 if res2["ok"]:
                     _message(
                         "[repro]     '",
@@ -4439,6 +4612,13 @@ def _repro_not_loadable_msg(
     return f"installed but package '{pkg}' is not loadable{suffix}"
 
 
+# a library of the operating system the package needs is missing (#652, point 2)
+_SYSTEM_LIBRARY_PAT = (
+    r"cannot open shared object file|error while loading shared libraries|unable to load shared object"
+    r"|Package .?[A-Za-z0-9_+.-]+.? was not found|No package .?[A-Za-z0-9_+.-]+.? found"
+    r"|cannot find -l[A-Za-z0-9_+.-]+|\.h: No such file or directory"
+    r"|failed to find (the )?[A-Za-z0-9_+.-]+ (library|headers)"
+)
 _COMPILE_PAT = (
     r"configure(:| failed| error)|non-zero exit status|compilation failed|make(:| error)\b"
     r"|\bgcc\b|g\+\+|gfortran"
@@ -4460,12 +4640,24 @@ _CRAN_UNAVAILABLE_PAT = (
 def _repro_classify_install_message(msg: str | None) -> str:
     """Classify why a package installation failed (``.repro_classify_install_message()``).
 
-    One of ``"compile_failure"``, ``"network"``,
-    ``"transitive_dependency_missing"``, ``"cran_unavailable"`` or
-    ``"other"``.
+    One of ``"source_unknown"`` (Docker's second pass found the package in none of the
+    places it looks: the code does not say where it comes from), ``"system_library"`` (a
+    library of the operating system the package needs is missing: the linker or configure
+    says so, or the installed package cannot load its shared object; #652),
+    ``"compile_failure"``, ``"network"``, ``"transitive_dependency_missing"``,
+    ``"cran_unavailable"`` or ``"other"``. Our own time limit for installing in Docker
+    says nothing about the network, so it is ``"other"``.
     """
     if msg is None or is_missing(msg) or msg == "":
         return "other"
+    if msg.startswith("docker install timed out after"):
+        return "other"
+    # before "not available", which such a message also says (#389)
+    if "found nowhere else: " in msg:
+        return "source_unknown"
+    # before compile_failure, whose text such a message also has (#652)
+    if grepl(_SYSTEM_LIBRARY_PAT, msg, ignore_case=True, perl=True):
+        return "system_library"
     if grepl(_COMPILE_PAT, msg, ignore_case=True, perl=True):
         return "compile_failure"
     if grepl(_NETWORK_PAT, msg, ignore_case=True, perl=True):
@@ -4520,7 +4712,9 @@ def _parse_archive_date(s: str) -> float:
     return -math.inf
 
 
-def _repro_cran_archive_install(pkg: str | None, install_lib: str, lib_dir: str) -> dict[str, Any]:
+def _repro_cran_archive_install(
+    pkg: str | None, install_lib: str, lib_dir: str, snapshot_date: str | None = None
+) -> dict[str, Any]:
     """Install a package's most recent CRAN Archive version (``.repro_cran_archive_install()``).
 
     Lists ``https://cran.r-project.org/src/contrib/Archive/<pkg>/``, takes
@@ -4555,7 +4749,14 @@ def _repro_cran_archive_install(pkg: str | None, install_lib: str, lib_dir: str)
     latest_file = files[order[0]]
     version = sub(f"^{pkg}_(.*)\\.tar\\.gz$", r"\1", latest_file)
     tarball_url = archive_url + latest_file
-    res = _install_r("archive", lib_dir, pkg=pkg, install_lib=install_lib, tarball_url=tarball_url)
+    res = _install_r(
+        "archive",
+        lib_dir,
+        pkg=pkg,
+        install_lib=install_lib,
+        tarball_url=tarball_url,
+        snapshot_date=snapshot_date,
+    )
     if res.get("ok"):
         return {
             "ok": True,
@@ -4974,7 +5175,9 @@ def repro_run_scripts(
             )
             if error is not None:
                 msg = error.message
-                is_timeout = error.timeout or bool(grepl("timed? ?out", msg, ignore_case=True))
+                # only the runner's own time limit says the limit was passed: the message also
+                # holds the script's own error text, which may say "timed out" itself (P-1)
+                is_timeout = error.timeout
                 undef_var, dep_unavailable = _classify_error(failed_deps, [msg, se])
                 etype = (
                     "timeout"

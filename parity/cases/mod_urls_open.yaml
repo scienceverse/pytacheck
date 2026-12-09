@@ -36,7 +36,7 @@
   "module": "open_practices"
   "args": {"paper": {"$paper": "demo"}}
 - "id": "open_practices.psychsci"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614527830.json", "upstream/metacheck/inst/demos/to_err_is_human.json"]}
@@ -83,7 +83,6 @@
     "paper": {"$test_paper": {"text": ["Data are available at https://osf.io/hk4yq/; raw data on request."]}}
   "compare": {"ignore": ["table.paper_id", "summary_table.paper_id"]}
 - "id": "open_practices.on_request_multiple"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U107", "reason": "'available ON REQUEST' is flagged on_request (case-insensitive, like the repository search), and one paragraph quotes every on-request sentence."}
   "module": "open_practices"
   "args":
     "paper": {"$test_paper": {"text": ["The analysis code is available on GitHub at https://github.com/me/code.", "The data are available from the corresponding author on reasonable request.", "Materials can be shared by request.", "Analysis scripts are available ON REQUEST."]}}
@@ -129,19 +128,17 @@
     "paper": {"$expr": {"r": 'paperlist(test_paper("Open code is available at https://github.com/repo/mine."), test_paper("Data available upon request."))', "py": 'pc.PaperList([pc.test_paper(["Open code is available at https://github.com/repo/mine."]), pc.test_paper(["Data available upon request."])])'}}
   "compare": {"ignore": ["table.paper_id", "summary_table.paper_id"]}
 - "id": "open_practices.paperlist_mixed"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "The summary says '1 paper shared both' (metacheck: '1 papers'); the summary table also has D83's no_data column."}
+  "known_divergence": {"kind": "r_bug_fixed", "ref": "U82", "reason": "the summary says '1 paper shared both' (metacheck: '1 papers')", "r_text": [["1 papers shared both", "1 paper shared both"]]}
   "module": "open_practices"
   "args":
     "paper": {"$expr": {"r": 'paperlist(test_paper("The data and code are available at https://osf.io/abcde."), test_paper("Nothing to see."), test_paper(c("Data are on OSF: https://osf.io/q.", "Materials are available on request.")), test_paper("Our analysis code is on GitHub (https://github.com/a/b)."))', "py": 'pc.PaperList([pc.test_paper(["The data and code are available at https://osf.io/abcde."]), pc.test_paper(["Nothing to see."]), pc.test_paper(["Data are on OSF: https://osf.io/q.", "Materials are available on request."]), pc.test_paper(["Our analysis code is on GitHub (https://github.com/a/b)."])])'}}
   "compare": {"ignore": ["table.paper_id", "summary_table.paper_id"]}
 - "id": "open_practices.paperlist_one_hit"
-  "known_divergence": {"kind": "deliberate", "ref": "D83", "reason": "The summary table also has D83's no_data column (metacheck 0.4.x counts the papers without a flagged sentence as neither and gives a paper-list summary, as pytacheck does)."}
   "module": "open_practices"
   "args":
     "paper": {"$expr": {"r": 'paperlist(test_paper("Nothing to see."), test_paper(c("Data are available at https://osf.io/abc.", "Data are also available on request.")))', "py": 'pc.PaperList([pc.test_paper(["Nothing to see."]), pc.test_paper(["Data are available at https://osf.io/abc.", "Data are also available on request."])])'}}
   "compare": {"ignore": ["table.paper_id", "summary_table.paper_id"]}
 - "id": "open_practices.paperlist_none"
-  "known_divergence": {"kind": "deliberate", "ref": "D83", "reason": "The summary table also has D83's no_data column (metacheck 0.4.x counts the papers without a flagged sentence as neither and gives a paper-list summary, as pytacheck does)."}
   "module": "open_practices"
   "args":
     "paper": {"$expr": {"r": 'paperlist(test_paper("Nothing to see."), test_paper("Or here."))', "py": 'pc.PaperList([pc.test_paper(["Nothing to see."]), pc.test_paper(["Or here."])])'}}
@@ -156,12 +153,11 @@
   "args":
     "paper": {"$expr": {"r": "paperlist(demopaper(), demopaper())", "py": "pc.PaperList([pc.demopaper(), pc.demopaper()])"}}
 - "id": "open_practices.debruine"
-  "known_divergence": {"kind": "deliberate", "ref": "D83", "reason": "The summary table also has D83's no_data column (metacheck 0.4.x counts the papers without a flagged sentence as neither and gives a paper-list summary, as pytacheck does)."}
   "module": "open_practices"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml"]}
 - "id": "all_urls.debruine"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U16", "reason": "Only the text read from the TEI differs ('24 July 2025', metacheck '24 July2025'; io fix of the number-before-tag clean-up); the line-wrapped 'http://dx.doi. org/10.1098/rspb.2004.3003' is one URL (U219; metacheck lists 'http://dx.doi')."}
+  "known_divergence": {"kind": "deliberate", "ref": "D82", "reason": "The dotted names study.Platek and Soc.Lond are not URLs; all_urls adds the link_text, url, domain and source columns (the TEI text and the line-wrapped DOI link now read as metacheck reads them)."}
   "module": "all_urls"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/debruine/debruine-child.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-fret.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-sex.xml", "upstream/metacheck/tests/testthat/fixtures/debruine/debruine-tnl.xml"]}

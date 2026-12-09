@@ -1,4 +1,5 @@
-"""D84: the COI, funding and ethics checks fall back to the statements bibr extracts."""
+"""The statements bibr extracts into ``info``: funding_check falls back to them (D84);
+coi_check and ethics_check read them themselves, as metacheck 0.5 does."""
 
 from __future__ import annotations
 
@@ -19,16 +20,19 @@ def _paper(sentences: list[str], **statements: str) -> pc.Paper:
 
 
 @pytest.mark.parametrize(
-    ("module", "field", "statement"),
+    ("module", "field", "statement", "overinclusive"),
     [
-        ("coi_check", "coi_statement", "The authors declare no conflict of interest."),
-        ("coi_check_oi", "coi_statement", "The authors declare no conflict of interest."),
-        ("funding_check", "funding_statement", "Funded by the NSF under award 12345."),
-        ("funding_check_oi", "funding_statement", "Funded by the NSF under award 12345."),
+        ("coi_check", "coi_statement", "The authors declare no conflict of interest.", False),
+        ("coi_check", "coi_statement", "The authors declare no conflict of interest.", True),
+        ("funding_check", "funding_statement", "Funded by the NSF under award 12345.", False),
+        ("funding_check", "funding_statement", "Funded by the NSF under award 12345.", True),
     ],
 )
-def test_statement_only_in_bibr_is_found(module: str, field: str, statement: str) -> None:
-    out = pc.module_run(_paper(["We ran a study."], **{field: statement}), module)
+def test_statement_only_in_bibr_is_found(
+    module: str, field: str, statement: str, overinclusive: bool
+) -> None:
+    paper = _paper(["We ran a study."], **{field: statement})
+    out = pc.module_run(paper, module, overinclusive=overinclusive)
     assert out.traffic_light == "green"
     assert out.table["text"].tolist() == [statement]
 
@@ -60,7 +64,9 @@ def test_ethics_statement_only_in_bibr() -> None:
     ]
 
 
-def test_paper_list_keeps_paper_order() -> None:
+def test_coi_declared_rows_follow_the_text_rows() -> None:
+    # R: bind_rows(table, only_meta): the statements found in the text first, then the
+    # declared statements of the papers the search found nothing in
     papers = pc.PaperList(
         [
             _paper(["We ran a study."], coi_statement="None declared."),
@@ -68,7 +74,29 @@ def test_paper_list_keeps_paper_order() -> None:
         ]
     )
     out = pc.module_run(papers, "coi_check")
+    assert out.table["paper_id"].tolist() == [papers[1].paper_id, papers[0].paper_id]
+
+
+def test_funding_fallback_keeps_paper_order() -> None:
+    papers = pc.PaperList(
+        [
+            _paper(["We ran a study."], funding_statement="Funded by the NSF."),
+            pc.test_paper(["This work was funded by the National Science Foundation."]),
+        ]
+    )
+    out = pc.module_run(papers, "funding_check")
     assert out.table["paper_id"].tolist() == [p.paper_id for p in papers]
+
+
+def test_funding_fallback_skips_papers_with_declared_funders() -> None:
+    paper = _paper(["We ran a study."], funding_statement="Funded by the TRC, grant TRC-1.")
+    paper["funding"] = pd.DataFrame(
+        {"funder": ["Test Research Council"], "award_ids": [["TRC-1", "TRC-2"]]}
+    )
+    out = pc.module_run(paper, "funding_check")
+    assert out.traffic_light == "green"
+    assert out.table.empty
+    assert out.summary_table["funding_source"].tolist() == ["metadata"]
 
 
 def test_bibr_statements_collapses_whitespace() -> None:

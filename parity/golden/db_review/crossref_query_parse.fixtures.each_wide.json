@@ -829,6 +829,35 @@
         "names": [
           "DOI",
           "score",
+          "issued"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.32614/cran.package.emmeans"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              109.95041
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2017; 10; 20"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "DOI",
+          "score",
           "ISSN",
           "link",
           "issued"
@@ -919,6 +948,56 @@
             "t": "chr",
             "v": [
               "2018; 6"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "DOI",
+          "score",
+          "ISSN",
+          "link",
+          "license",
+          "issued"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.1017/s0140525x13000903"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              83.6089
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0140-525X; 1469-1825"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/S0140525X13000903; unspecified; vor; similarity-checking"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2014; 4; 29; 2014-04-29T00:00:00Z; 1398729600000; unspecified; 28; https://www.cambridge.org/core/terms"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2014; 4"
             ]
           }
         ]
@@ -1669,6 +1748,35 @@
         "names": [
           "DOI",
           "score",
+          "issued"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.32614/cran.package.rio"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              70.06933
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2013; 8; 28"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "DOI",
+          "score",
           "ISSN",
           "link",
           "license",
@@ -1715,6 +1823,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

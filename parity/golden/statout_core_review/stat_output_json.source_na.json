@@ -52,6 +52,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -59,6 +60,12 @@
                 "t": "chr",
                 "v": [
                   "A"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -102,15 +109,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "result_t1_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   1.5
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "1.5"
                                 ]
                               },
                               {
@@ -130,15 +158,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "result_t1_r1_p"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "p"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   0.04
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "0.04"
                                 ]
                               },
                               {
@@ -167,6 +216,7 @@
             "t": "list",
             "names": [
               "analysis",
+              "table_title",
               "results"
             ],
             "v": [
@@ -174,6 +224,12 @@
                 "t": "chr",
                 "v": [
                   "B"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               },
               {
@@ -216,15 +272,36 @@
                           {
                             "t": "list",
                             "names": [
+                              "result_id",
+                              "statistic",
                               "value",
+                              "value_text",
                               "stato_label",
                               "stato_iri"
                             ],
                             "v": [
                               {
+                                "t": "chr",
+                                "v": [
+                                  "result_l3_1_r1_t"
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "t"
+                                ]
+                              },
+                              {
                                 "t": "dbl",
                                 "v": [
                                   2.5
+                                ]
+                              },
+                              {
+                                "t": "chr",
+                                "v": [
+                                  "2.5"
                                 ]
                               },
                               {
@@ -253,6 +330,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -48,6 +48,7 @@
           "paper_id",
           "header",
           "section_type",
+          "place",
           "p_comp",
           "p_value",
           "p_name",
@@ -104,16 +105,16 @@
           {
             "t": "int",
             "v": [
-              3,
               4,
-              6,
-              6,
-              6,
-              6,
-              8,
-              8,
+              5,
+              7,
+              7,
+              7,
+              7,
               9,
-              12
+              9,
+              10,
+              13
             ]
           },
           {
@@ -134,16 +135,16 @@
           {
             "t": "chr",
             "v": [
-              "Using the Shapiro-Wilk test of normality, we found that for both lists, the distributions of base rates did not significantly differ from normal distributions, ps &lt; .16.",
               null,
               null,
-              "We also found tentative support for the predicted two-way interaction between valence and identifiability, F(1, 167) = 3.25, p = .073 (see Fig. <ref type=\"figure\" target=\"#fig_1\">3a<\/ref>).",
               null,
               null,
-              "Using paired-samples t tests, we found a main effect of stranger (liked vs. disliked) on the likability dimension, t(39) = 7.79, p &lt; .001, but not on intelligence, t(39) = 0.75, p = .45, or health, t(39) = 1.43, p = .16.",
-              "Using paired-samples t tests, we found a main effect of stranger (liked vs. disliked) on the likability dimension, t(39) = 7.79, p &lt; .001, but not on intelligence, t(39) = 0.75, p = .45, or health, t(39) = 1.43, p = .16.",
-              "We found the expected main effect of valence, F(1, 282) = 64.61, p &lt; .0001, ηp² = .18; no main effect of person, F(1, 282) = .003, p = .95; and the predicted interaction effect between valence and likability, F(1, 282) = 50.73, p &lt; .001, ηp² = .15.",
-              "The learning bias for the self condition and the learning bias for the stranger condition were not significantly correlated, r(76) = .10, p = .386 (see <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">Fig<\/ref>. <ref type=\"figure\" target=\"#fig_1\">S3b<\/ref> <ref type=\"url\" target=\"https://journals.sagepub.com/doi/suppl/10.1177/0956797617737129\">in the Supplemental Material<\/ref>)."
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -189,6 +190,21 @@
               "method",
               "results",
               "results"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body",
+              "body"
             ]
           },
           {
@@ -331,6 +347,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

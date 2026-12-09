@@ -20,13 +20,13 @@
       {
         "t": "chr",
         "v": [
-          "coi_check_oi"
+          "coi_check"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "COI Check Overinclusive"
+          "COI Check"
         ]
       },
       {
@@ -74,8 +74,8 @@
           {
             "t": "int",
             "v": [
-              25,
-              17
+              26,
+              18
             ]
           },
           {
@@ -109,8 +109,8 @@
           {
             "t": "chr",
             "v": [
-              "conflict",
-              "conflict"
+              "coi",
+              "coi"
             ]
           }
         ]
@@ -139,7 +139,9 @@
         "nrow": 4,
         "names": [
           "paper_id",
-          "coi_found"
+          "coi_found",
+          "coi_source",
+          "notice"
         ],
         "v": [
           {
@@ -159,17 +161,43 @@
               false,
               false
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              "text",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
       {
-        "t": "lgl",
+        "t": "list",
+        "names": [
+          "coi_found"
+        ],
         "v": [
-          false
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

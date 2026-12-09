@@ -62,7 +62,10 @@
         "t": "df",
         "nrow": 2,
         "names": [
-          "paper_id"
+          "paper_id",
+          "statcheck_found",
+          "statcheck_errors",
+          "statcheck_decision_errors"
         ],
         "v": [
           {
@@ -71,11 +74,32 @@
               "6c4258abe0fec3",
               "292d8c66b81659"
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

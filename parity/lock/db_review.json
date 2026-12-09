@@ -1,8 +1,4 @@
 {
-"crossref_query.offline.df": {"r": "69f0b246bcf408c1", "py": "2bc92835b2ef7f8f", "diff": ["<root>"]},
-"crossref_query.offline.df_journal_na": {"r": "c070d14fe37b2ebf", "py": "31c5e915cdb2ef4d", "diff": ["<root>"]},
-"crossref_query.offline.df_list_author": {"r": "f4e4abd961df42ed", "py": "4a23b4425e367942", "diff": ["<root>"]},
-"crossref_query.offline.df_single": {"r": "cb3090f2e953a8de", "py": "21624cfa9535db51", "diff": ["<root>"]},
 "crossref_query.offline.df_zero_rows_error": {"r": "ac5146cf65ca52a8", "py": "02e697ca0a223709", "diff": ["<R error, Python value>"]},
 "crossref_query.replay.char_na": {"r": "43b313378617ad49", "py": "fd4fd7c0b8b49232", "diff": ["error[]"]},
 "crossref_query.replay.df_blank_fields": {"r": "6e667b5d95c61b36", "py": "9925ba33aa9d2ecf", "diff": ["error[]"]},

@@ -1,0 +1,136 @@
+{
+  "id": "figure_files.lookup",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 9,
+    "names": [
+      "paper_id",
+      "figure_id",
+      "file_name",
+      "file_url",
+      "label",
+      "caption",
+      "source",
+      "page_url"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "apa",
+          "apa",
+          "apa",
+          "apa",
+          "apa",
+          "apa",
+          "apa",
+          "apa",
+          "jats_cases"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          1
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "emo_22_1_64_fig1a.tif",
+          "emo_22_1_64_fig2a.tif",
+          "emo_22_1_64_fig3a.tif",
+          "emo_22_1_64_fig4a.tif",
+          "emo_22_1_64_fig5a.tif",
+          "emo_22_1_64_fig6a.tif",
+          "emo_22_1_64_fig7a.tif",
+          "emo_22_1_64_fig8a.tif",
+          "f1.png"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9000002/supplementaryFiles?includeInlineImage=true"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "1"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Figure 1 Schematic Display of the Start of an Exemplary Trial for Male Participants in Study 1 Note. The center constitutes a video in which the person turns with an angry, neutral, or sad expression towards either Marc or the object. The picture of the photographed individual was taken from the Amsterdam Dynamic Facial Expression Set (Van der Schalk et al., 2011). See the online article for the color version of this figure.",
+          "Figure 2 The Effects of Emotion (Anger Versus Neutral Versus Sadness) and Turning (Towards Person Versus Towards Object) on Benign Envy, Malicious Envy, and Pain in Study 1",
+          "Figure 3 The Effects of Emotion (Anger Versus Neutral Versus Sadness) and Turning (Towards Person Versus Towards Object) on the Benign and Malicious Envy Scales in Study 2",
+          "Figure 4 The Effects of Emotion (Anger Versus Neutral Versus Sadness) and Turning (Towards Person Versus Towards Object) on the Benign and Malicious Envy Single Items in Study 2",
+          "Figure 5 The Effects of Emotion (Anger Versus Neutral Versus Sadness) and Turning (Towards Person Versus Towards Object) on the Benign and Malicious Envy Selected Items in Study 2",
+          "Figure 6 Exemplary Stimuli From Study 3 Note. Left picture: the female picture in which the target turns with a sad expression toward the bike. Right picture: the male picture in which the target turns with an angry expression toward the person. Permission has been received from the photographed individuals. See the online article for the color version of this figure.",
+          "Figure 7 The Effects of Emotion (Anger Versus Sadness) and Turning (Towards Person Versus Towards Bike) on the Benign and Malicious Envy Scales in the Within-Subjects Design in Study 3",
+          "Figure 8 The Effects of Emotion (Anger Versus Sadness) and Turning (Towards Person Versus Towards Bike) on the Benign and Malicious Envy Scales in the Between-Subjects Design in Study 3",
+          "Figure 1 Mean scores. Error bars show 95% CIs."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "no address for automatic download",
+          "Europe PMC"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://doi.org/10.1037/emo0001047",
+          "https://europepmc.org/article/PMC/PMC9000002"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

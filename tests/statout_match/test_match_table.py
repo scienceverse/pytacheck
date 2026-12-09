@@ -39,6 +39,9 @@ def _paper(contents: list[list[str]], caption: str) -> pc.Paper:
             "table_id": pd.Series([3], dtype="Int64"),
             "section_id": pd.Series([2], dtype="Int64"),
             "contents": pd.Series([contents], dtype=object),
+            # a paper of schema 12.x (test_paper() makes one since metacheck 0.5.x) has
+            # the caption of each table; its text rows are not read for one
+            "caption": pd.Series([caption], dtype="string"),
         }
     )
     return p

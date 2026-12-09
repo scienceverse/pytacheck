@@ -74,13 +74,9 @@ _ETHICS_WORDS = (
     r"comit[eé]\s+d.[ée]thique\s+(en\s+exp[eé]rimentation\s+animale|animale)",
     r"\bceea\b",
     # approval phrasing
-    r"ethics\s+(approval|clearance)\s+(was\s+)?(granted|obtained|received|given|secured)",
     r"ethics\s+(approval|clearance)",
-    r"ethical\s+(approval|clearance)\s+(was\s+)?(granted|obtained|received|given|secured)",
     r"ethical\s+(approval|clearance)",
     r"ethically\s+approved",
-    r"ethical\s+approval\s+was\s+(granted|obtained|received|given|secured)",
-    r"ethics\s+approval\s+was\s+(granted|obtained|received|given|secured)",
     r"received\s+ethical?\s+approval",
     r"approved\s+by\s+(the\s+)?(ethics|irb|institutional|independent|local|review|research)",
     r"approved\s+by\s+.{0,60}ethics\s+(committee|board|panel|sub-?committee)",
@@ -391,8 +387,6 @@ def ethics_check(paper: Any) -> dict[str, Any]:
     table["ethics"] = pd.Series([True] * len(table), index=table.index, dtype="boolean")
     if "text" not in table.columns:
         table["text"] = pd.Series([], dtype="string")
-    # D84: a paper the expressions found no statement in gets bibr's statement
-    table = _with_bibr_ethics(table, paper)
 
     # where the data came from ----
     # read from the text, and from the results of the modules that ran before this one (see
@@ -457,6 +451,26 @@ def ethics_check(paper: Any) -> dict[str, Any]:
         }
     )
 
+    # The ethics statement the article declares (a paper read from a publisher's XML has it in
+    # info.ethics_statement) wins over a search that found nothing: it is the statement.
+    # ethics_source says where the statement is from: "text", "metadata" or "both"; NA when
+    # neither.
+    declared = _ethics_declared(paper)
+    in_text = [bool(r[0]) for r in ethics_rows]
+    in_meta = [p in declared for p in paper_ids]
+    summary_table["ethics_source"] = pd.Series(
+        [
+            "both" if t and m else "metadata" if m else "text" if t else None
+            for t, m in zip(in_text, in_meta, strict=True)
+        ],
+        dtype="string",
+    )
+    for i, p in enumerate(paper_ids):
+        if in_meta[i] and not in_text[i]:
+            ethics_rows[i] = (True, [declared[p]])
+    summary_table["ethics_approved"] = pd.Series([r[0] for r in ethics_rows], dtype="boolean")
+    summary_table["ethics_statements"] = pd.Series([r[1] for r in ethics_rows], dtype=object)
+
     # traffic_light + summary_text ----
     # A statement is expected for the authors' own data and for records obtained for the study;
     # a paper whose data source is uncertain is flagged too, as we could not rule out that it
@@ -512,6 +526,7 @@ def ethics_check(paper: Any) -> dict[str, Any]:
         report = _report(
             src=str(summary_table["data_source"].iloc[0]),
             is_approved=bool(approved[0]),
+            # the statements the search found, else the declared statement
             statements=[_as_text(t) for t in (ethics_rows[0][1] or [])],
             evidence=[_as_text(t) for t in src_text],
             signs=str(summary_table["data_source_signs"].iloc[0]),
@@ -636,24 +651,24 @@ def _titles(paper: Any, ids: Sequence[str]) -> pd.DataFrame | None:
     )
 
 
-def _with_bibr_ethics(table: pd.DataFrame, paper: Any) -> pd.DataFrame:
-    """*table* with a row (no ``text_id``) for each paper it lacks whose bibr
-    ``info.ethics_statement`` exists (D84)."""
-    from metacheck.modules._statements import bibr_statements
+def _ethics_declared(paper: Any) -> dict[str, str]:
+    """Port of ``inst/modules/ethics_check.R::.ethics_declared()``: the ethics statement each
+    paper declares (``info.ethics_statement``, a paper read from a publisher's XML), by ID."""
+    from metacheck.papers.tables import paper_table
 
-    found = bibr_statements(paper, "ethics_statement")
-    have = set(table["paper_id"].dropna().astype(str)) if "paper_id" in table.columns else set()
-    extra = {pid: text for pid, text in found.items() if pid not in have}
-    if not extra:
-        return table
-    rows = pd.DataFrame(
-        {
-            "text": pd.Series(list(extra.values()), dtype="string"),
-            "paper_id": pd.Series(list(extra), dtype="string"),
-            "ethics": pd.Series([True] * len(extra), dtype="boolean"),
-        }
-    )
-    return bind_rows([table, rows]).reset_index(drop=True)
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return {}
+    if not isinstance(info, pd.DataFrame) or not {"paper_id", "ethics_statement"} <= set(
+        info.columns
+    ):
+        return {}
+    out: dict[str, str] = {}
+    for pid, s in zip(info["paper_id"].tolist(), info["ethics_statement"].tolist(), strict=True):
+        if isinstance(s, str) and s != "":
+            out.setdefault(str(pid), s)
+    return out
 
 
 def _skipped_types(paper: Any) -> dict[str, str]:

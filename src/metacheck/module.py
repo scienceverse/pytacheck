@@ -863,7 +863,9 @@ class ModuleOutput:
         return {k: self.get(k) for k in self.keys() if k not in ("paper", "prev_outputs")}
 
     def __repr__(self) -> str:
-        return f"{self.title}: {self.summary_text}"
+        # print.metacheck_module_output(): a module without a summary prints "title: "
+        text = "" if self.summary_text is None else self.summary_text
+        return f"{self.title}: {text}"
 
     def __eq__(self, other: object) -> bool:
         # Python 3.13's generated __eq__ compares field by field without the identity
@@ -1097,6 +1099,12 @@ def module_run(
     from metacheck.keys import _key_remove
 
     results, _ = _key_remove(results)
+
+    # the description of the repository's files in the metadata cache (metadata-cache.R); it
+    # never stops a module
+    from metacheck.archives.metadata_cache import _metadata_after_module
+
+    _metadata_after_module(spec.name, results, kwargs)
 
     traffic_light = results.pop("traffic_light", None) or "info"
     summary_text = results.pop("summary_text", None)

@@ -56,6 +56,7 @@ _LONG_COLUMNS = (
     "value",
     "model_ref",
 )
+_CELL_COLUMNS = (*_LONG_COLUMNS, "table_no", "row_no")
 _STATO_DF = "http://purl.obolibrary.org/obo/STATO_0000069"
 _UNTYPED = {"annotationValue": "", "termSource": "", "termAccession": ""}
 
@@ -358,21 +359,45 @@ def stat_results_long(
     (analysis, table, result row, statistic) cell with columns
     ``paper_id``, ``source_file``, ``test_id``, ``result_id``, ``analysis``,
     ``table_title``, ``row_label``, ``statistic``, ``stato_label``,
-    ``stato_iri``, ``value`` and ``model_ref``. Empty frame (same columns)
+    ``stato_iri``, ``value`` and ``model_ref``. ``test_id`` is shared by the
+    values of one analysis that a paper reports together; ``model_ref`` is the
+    name of the fitted model an R statement worked on, where known. The values of
+    one row share everything of their ``result_id`` before the trailing
+    ``_<statistic>``, which is the ``result_id`` of the row in
+    :func:`stat_output_json`; a cell with two degrees of freedom (``"2, 560"``)
+    gives two rows, ``..._df_df1`` and ``..._df_df2``. Empty frame (same columns)
     when there is nothing to flatten. *source_file* defaults to ``pd.NA``
-    (R's ``NA_character_``); ``None`` is R's ``NULL``, which ``data.frame()``
-    refuses as soon as there is a row. *paper_id* ``None`` is ``NA``.
+    (R's ``NA_character_``); with ``None`` (R's ``NULL``) the rows have no
+    ``source_file`` column. *paper_id* ``None`` is ``NA``.
     """
-    rows: dict[str, list[Any]] = {c: [] for c in _LONG_COLUMNS}
+    cells = _stat_results_cells(tables, paper_id, source_file)
+    return cells.drop(columns=["table_no", "row_no"])
+
+
+def _stat_results_cells(
+    tables: Sequence[Mapping[str, Any]] | None,
+    paper_id: Any = None,
+    source_file: Any = pd.NA,
+) -> pd.DataFrame:
+    """The rows of :func:`stat_results_long` with two more columns.
+
+    Port of ``R/stat-output.R::.stat_results_cells()``: ``table_no``, the (1-based)
+    position of the value's table in *tables*, and ``row_no``, the row of that table
+    the value stands in. :func:`stat_output_json` needs them to put each value back
+    under its table and row; both functions take their values from here, so that
+    the two forms of one extraction cannot differ.
+    """
+    rows: dict[str, list[Any]] = {c: [] for c in _CELL_COLUMNS}
     if tables:
         tables = _tables_list(tables)
         base_ids = _stat_result_ids(tables, source_file)
         for ti, tb in enumerate(tables):
-            _long_rows(tb, base_ids[ti], paper_id, source_file, rows)
-    if source_file is None and rows["test_id"]:
-        # data.frame(paper_id = paper_id, source_file = NULL, ...) in R
-        raise ValueError("arguments imply differing number of rows: 1, 0")
-    return pd.DataFrame({c: _frame_column(v) for c, v in rows.items()})
+            _long_rows(tb, base_ids[ti], paper_id, source_file, rows, ti + 1)
+    out = pd.DataFrame({c: _frame_column(v) for c, v in rows.items()})
+    if source_file is None and len(out):
+        # the rows are built as lists, and a NULL element of a list is no column
+        out = out.drop(columns=["source_file"])
+    return out
 
 
 _ROW_NO_HEADER = "^(V[0-9]+|X[0-9]*|\\.\\.\\.[0-9]+|rownames?|row|)$"
@@ -397,6 +422,7 @@ def _long_rows(
     paper_id: Any,
     source_file: Any,
     rows: dict[str, list[Any]],
+    table_no: int = 1,
 ) -> None:
     df = _field_found(tb, "data")[1]
     if df is None or not isinstance(df, pd.DataFrame) or len(df) == 0 or df.shape[1] == 0:
@@ -428,7 +454,11 @@ def _long_rows(
     # A header that is itself a number ("0.61", "<2e-16", a value of the row above taken as the
     # header, as in the HTML of knitr::kable() tables) or no header at all (V3, V7) says
     # nothing, so an untyped value under it is no result (metacheck 0.4.4.8, #648)
-    is_spv = _field_found(tb, "syntax")[0]  # !is.null(tb$syntax): NA counts
+    # An .spv table names each statistic in a cell of a label column and has one generic
+    # "value" column; both .spv readers give it the attribute spv_row_dims, and that is the
+    # sign of this shape. `syntax` is no sign of it: the Stata and Mplus readers set it too,
+    # and their tables name each statistic in a column header (metacheck S-2).
+    is_spv = "spv_row_dims" in df.attrs
     typed_col = [_typ_get(header_typ(headers[i]), "termSource") != "" for i in stat_cols]
     no_name = [bool(grepl(_NO_NAME_HEADER, headers[i], ignore_case=True)) for i in stat_cols]
     # A printed data frame numbers its rows, a result table labels each row with what it is
@@ -460,6 +490,8 @@ def _long_rows(
     def add(
         test_id: Any, result_id: Any, row_label: str, statistic: Any, typ: Any, value: Any
     ) -> None:
+        rows["table_no"].append(table_no)
+        rows["row_no"].append(ri + 1)
         rows["paper_id"].append(paper_id)
         rows["source_file"].append(None if is_missing(source_file) else source_file)
         rows["test_id"].append(test_id)
@@ -557,6 +589,26 @@ def _source_format(source_file: Any) -> str:
     return "unknown"
 
 
+def _make_unique(names: Sequence[str], sep: str = "_") -> list[str]:
+    """R ``make.unique(names, sep)``: the second of two equal names gets ``sep`` and 1, ..."""
+    seen = set(names)
+    count: dict[str, int] = {}
+    out: list[str] = []
+    for nm in names:
+        if nm not in count:
+            count[nm] = 0
+            out.append(nm)
+            continue
+        while True:
+            count[nm] += 1
+            cand = f"{nm}{sep}{count[nm]}"
+            if cand not in seen:
+                break
+        seen.add(cand)
+        out.append(cand)
+    return out
+
+
 def stat_output_json(
     tables: Sequence[Mapping[str, Any]] | None,
     paper_id: Any = "metacheck",
@@ -566,77 +618,91 @@ def stat_output_json(
 
     Port of ``R/stat-output.R::stat_output_json()``. Returns a dict with
     ``schema``, ``schema_version``, ``paper_id``, ``source_file``,
-    ``source_format`` and ``analyses`` (each ``{"analysis", "results"}``, a
-    result being ``{"result_id", "test_id", "row_label", "values"}``), or
-    ``None`` when no table yields a value. *source_file* ``pd.NA`` (the
-    default, R's ``NA_character_``) gives ``NA_`` ids and ``None`` (R's
-    ``NULL``) ``result_`` ids; the document holds ``None`` for both (JSON
+    ``source_format`` and ``analyses``: one ``{"analysis", "table_title",
+    "results"}`` per result table, where each result is one row of the table,
+    ``{"result_id", "test_id", "row_label", "values"}``. The document holds the rows
+    of :func:`stat_results_long`, put back under their table and row: each value is
+    ``{"result_id", "statistic", "value", "value_text", "stato_label", "stato_iri"}``
+    (``value_text`` is the long table's ``value``; ``value`` is that text as a
+    number when it is a finite one, else the text), named by the part of its
+    ``result_id`` after the row's id (``t``, ``df_df1``, ``estimate_2``; ``v``
+    without one). A table or column that :func:`stat_results_long` leaves out (a
+    chart, a listing of numbered data rows, a column without a header) is not in
+    the document either. ``None`` when there are no such rows. *source_file*
+    ``pd.NA`` (the default, R's ``NA_character_``) gives ``NA_`` ids and ``None``
+    (R's ``NULL``) ``result_`` ids; the document holds ``None`` for both (JSON
     ``null``).
     """
     if not tables:
         return None
     tables = _tables_list(tables)
+    # The values are the rows of stat_results_long(), so this document and the long
+    # table hold the same results under the same ids (metacheck S-14).
+    cells = _stat_results_cells(tables, paper_id, source_file)
+    if not len(cells):
+        return None
     source_format = _source_format(source_file)
     base_ids = _stat_result_ids(tables, source_file)
-    ws = compile_r("\\s+")
+
+    def col(name: str) -> list[Any]:
+        return cells[name].astype(object).where(cells[name].notna(), None).tolist()
+
+    table_no = cells["table_no"].astype(int).tolist()
+    row_no = cells["row_no"].astype(int).tolist()
+    result_id, statistic, value = col("result_id"), col("statistic"), col("value")
+    stato_label, stato_iri = col("stato_label"), col("stato_iri")
+    test_id, row_label = col("test_id"), col("row_label")
+    analysis, table_title = col("analysis"), col("table_title")
+
+    by_table: dict[int, dict[int, list[int]]] = {}
+    for i, (ti, ri) in enumerate(zip(table_no, row_no, strict=True)):
+        by_table.setdefault(ti, {}).setdefault(ri, []).append(i)
 
     analyses: list[dict[str, Any]] = []
-    for ti, tb in enumerate(tables):
-        df = _field_found(tb, "data")[1]
-        if df is None or not isinstance(df, pd.DataFrame) or len(df) == 0 or df.shape[1] == 0:
-            continue
-        if is_true(_field_found(tb, "is_chart")[1]):
-            continue
-        headers = [str(c) for c in df.columns]
-        columns = _frame_columns(df)
-        is_label = _label_flags(df, columns)
-        stat_cols = [i for i, lab in enumerate(is_label) if not lab]
-        label_cols = [i for i, lab in enumerate(is_label) if lab]
-        if not stat_cols:
-            continue
-        call_fn = _field_found(tb, "call_fn")[1]
-        typ_cache: dict[str, Any] = {}
-
+    for ti, by_row in by_table.items():
         results: list[dict[str, Any]] = []
-        for ri in range(len(df)):
-            values: dict[str, Any] = {}
-            for ci in stat_cols:
-                c = _cell(columns[ci][ri])
-                val = None if c is None else trimws(c)
-                if _stat_is_placeholder(val):
-                    continue
-                h = headers[ci]
-                if h not in typ_cache:
-                    typ_cache[h] = _stato_type_column(h, call_fn)
-                typ = typ_cache[h]
+        for ri, idx in by_row.items():
+            # the id of the row: every value's result_id begins with it
+            row_id = _stat_sanitize_id(f"{base_ids[ti - 1]}_r{ri}") or ""
+            entries = []
+            keys = []
+            for i in idx:
+                val = value[i]
                 num = as_float(val)
-                entry: dict[str, Any] = {
-                    "value": val if num is None or not math.isfinite(num) else num
-                }
-                if _typ_get(typ, "termAccession"):
-                    entry["stato_label"] = _typ_get(typ, "annotationValue")
-                    entry["stato_iri"] = _typ_get(typ, "termAccession")
-                key = _stat_sanitize_id(h) or ""
-                if not key:
-                    key = f"v{ci + 1}"
-                values[key] = entry
-            if not values:
-                continue
-            parts = [_paste_chr(_cell(columns[c][ri])) for c in label_cols]
-            row_label = trimws(ws.sub(" ", " ".join(parts))) or ""
+                entries.append(
+                    {
+                        "result_id": result_id[i],
+                        "statistic": statistic[i],
+                        # the number when finite; otherwise the text as written (JSON has
+                        # no Inf/NaN, and "< .001" stays a string)
+                        "value": val if num is None or not math.isfinite(num) else num,
+                        # the value as the output wrote it ("0.050", not 0.05)
+                        "value_text": val,
+                        "stato_label": stato_label[i],
+                        "stato_iri": stato_iri[i],
+                    }
+                )
+                rid = result_id[i] or ""
+                key = rid[len(row_id) + 1 :] if rid.startswith(row_id + "_") else ""
+                keys.append(key or "v")
             results.append(
                 {
-                    "result_id": _stat_sanitize_id(f"{base_ids[ti]}_r{ri + 1}"),
-                    "test_id": _stat_test_id(tb, source_file, base_ids[ti], row_label),
-                    "row_label": row_label,
-                    "values": values,
+                    "result_id": row_id,
+                    # Which ANALYSIS this result belongs to: results sharing a test_id
+                    # are reported together in a paper (see _stat_test_id()).
+                    "test_id": test_id[idx[0]],
+                    "row_label": row_label[idx[0]],
+                    "values": dict(zip(_make_unique(keys), entries, strict=True)),
                 }
             )
-        if not results:
-            continue
-        analyses.append({"analysis": _field_found(tb, "analysis")[1], "results": results})
-    if not analyses:
-        return None
+        first = next(iter(by_row.values()))[0]
+        analyses.append(
+            {
+                "analysis": analysis[first],
+                "table_title": table_title[first],
+                "results": results,
+            }
+        )
     return {
         "schema": "metacheck-statistical-output",
         "schema_version": "1.0",

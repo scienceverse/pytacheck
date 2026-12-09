@@ -32,13 +32,21 @@ ra_demo <- function(edits = list(), drop = character(0), empty = character(0),
   p
 }
 
-# the demo paper with extra cross-references appended to its xref table
-ra_xrefs <- function(xref_id, contents, text_id = 4L, xref_type = "bibr",
+# the demo paper with extra citations appended to its xref table. The demo is
+# in bibr 12.x form, where a citation is a "bib" xref with the cited bib_id
+# in target_id and its own row key in xref_id; `bib_id` are the cited ids.
+ra_xrefs <- function(bib_id, contents, text_id = 4L, xref_type = "bib",
                      paper = demopaper()) {
-  paper$xref <- rbind(paper$xref, data.frame(
-    xref_id = as.integer(xref_id), xref_type = xref_type,
-    contents = contents, text_id = as.integer(text_id)
-  ))
+  n <- length(bib_id)
+  start <- max(c(0L, paper$xref$xref_id), na.rm = TRUE)
+  extra <- data.frame(
+    xref_id = start + seq_len(n), target_id = as.integer(bib_id),
+    xref_type = rep(xref_type, n), contents = rep(contents, length.out = n),
+    text_id = rep(as.integer(text_id), length.out = n),
+    start = rep(NA_integer_, n), end = rep(NA_integer_, n)
+  )
+  for (col in setdiff(names(paper$xref), names(extra))) extra[[col]] <- NA
+  paper$xref <- rbind(paper$xref, extra[, names(paper$xref)])
   paper
 }
 

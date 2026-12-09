@@ -785,18 +785,14 @@ def _odt_text(path: str | os.PathLike[str]) -> str:
 
 
 def _extract_rich_text(path: str | os.PathLike[str], ext: str) -> str:
-    """Port of ``.extract_rich_text()``: plain text of a docx / pdf / rtf / odt file.
+    """Port of ``.extract_rich_text()``: plain text of a docx / rtf / odt file (a PDF is
+    read by ``.pdf_codebook_lines()``).
 
     Returns ``""`` on any failure.
     """
     try:
         if ext == "docx":
             return _docx_text(path)
-        if ext == "pdf":
-            pages = _pdf_text(path)
-            if pages is None:
-                return ""
-            return "\n".join(pages)
         if ext == "rtf":
             return _strip_rtf("\n".join(_read_utf8_lines(path)))
         if ext == "odt":
@@ -1115,6 +1111,11 @@ def _dispatch(
         from metacheck.datacheck._columns_qsf import parse_qsf
 
         return ("value", parse_qsf(path))
+    if ext == "lss":
+        # a LimeSurvey survey-structure file, read in the same way
+        from metacheck.datacheck._columns_qsf import parse_lss
+
+        return ("value", parse_lss(path))
     if ext == "pdf":
         return ("value", _pdf_codebook_lines(path))
     if ext in ("docx", "rtf", "odt"):
@@ -1161,6 +1162,16 @@ def parse_codebook(
     except Exception:
         kind, result = "value", None
     if kind == "return":
+        # (a JSON codebook saved as .csv leaves here; it gets its group too)
+        if (
+            isinstance(result, pd.DataFrame)
+            and "group" in result.columns
+            and group is not None
+            and not _na(group)
+            and group != ""
+        ):
+            result = result.copy()
+            result["group"] = pd.Series([group] * len(result), dtype="string")
         return result  # type: ignore[no-any-return]
     if isinstance(result, list):
         return result

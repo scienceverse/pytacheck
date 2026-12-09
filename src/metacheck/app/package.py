@@ -182,8 +182,8 @@ MAX_TEXT = 2000
 BOTH_GIVEN = "Give a file or a link, not both. Remove one of them."
 ONE_FILE = "Give one file at a time."
 BAD_FILE = (
-    "This file type is not supported. Upload a paper (a PDF, a GROBID XML file or a bibr JSON "
-    "file) or a zip or tar archive of a data package."
+    "This file type is not supported. Upload a paper (a PDF, an article's XML from GROBID or a "
+    "publisher, such as JATS, or a bibr JSON file) or a zip or tar archive of a data package."
 )
 NOT_A_LINK = (
     "That is not a link this server can check. Paste the link of a public repository on "

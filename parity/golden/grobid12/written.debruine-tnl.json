@@ -67,6 +67,15 @@
       "      \"city\": null,",
       "      \"country\": null,",
       "      \"author_ids\": [1]",
+      "    },",
+      "    {",
+      "      \"affiliation_id\": 2,",
+      "      \"text\": \"School of Psychology\\n\\t\\t\\t\\t\\t\\t\\t\\tUniversity of St Andrews\\n\\t\\t\\t\\t\\t\\t\\t\\t\\n\\t\\t\\t\\t\\t\\t\\t\\t\\tSt Andrews\\n\\t\\t\\t\\t\\t\\t\\t\\t\\tKY16 9AJ\\n\\t\\t\\t\\t\\t\\t\\t\\t\\tFife\\n\\t\\t\\t\\t\\t\\t\\t\\t\\tScotland UK\",",
+      "      \"institution\": null,",
+      "      \"department\": null,",
+      "      \"city\": null,",
+      "      \"country\": null,",
+      "      \"author_ids\": [1]",
       "    }",
       "  ],",
       "  \"funding\": [],",
@@ -2320,6 +2329,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

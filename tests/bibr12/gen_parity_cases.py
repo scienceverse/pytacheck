@@ -21,6 +21,9 @@ FIX = {
     "probe_html": f"{F12}/probe_html.json",
     "pyfull": "tests/fixtures/bibr_v12_full.json",
     "inspect": "tests/fixtures/bibr_v12_inspect.json",
+    # bibr export schema 12.6 (test-import-bibr126.R): bibr's full example and its own export
+    "publisher_xml_full_12_6": f"{F12}/publisher_xml_full_12_6.json",
+    "publisher_xml_12_6": f"{F12}/publisher_xml_12_6.json",
 }
 # a paper list without duplicate paper_ids
 LIST = [FIX["PMC4383902"], FIX["full"], FIX["preprint"], FIX["probe_html"], FIX["inspect"]]
@@ -220,16 +223,6 @@ add(
                 "digits = NA); d})",
                 f"{H}.mixed_dir()",
             )
-        },
-        "known_divergence": {
-            "kind": "deliberate",
-            "ref": "D6",
-            "reason": (
-                "metacheck's read() of several files fails as soon as one cannot be read "
-                "(U18, U21: read() returns NULL for it and paperlist() rejects the NULL), so a "
-                "directory holding one bibr 11.x file cannot be read at all; pytacheck logs and "
-                "skips the file and returns the 12.0 paper"
-            ),
         },
     },
     "read() of a directory with a bibr 11.0 file and a 12.0 file",
@@ -650,7 +643,10 @@ add(
         "r": "paper_write",
         "py": "metacheck.paper_write",
         "args": {
-            "paper": {"$paper": "demo"},
+            "paper": expr(
+                "local({p <- paper('older'); p$info$schema_version <- NA_character_; p})",
+                f"{H}.older_paper('older')",
+            ),
             "save_path": expr(SAVE_DIR_R, f"str({H}._tempdir())"),
             "schema_version": "12.0",
         },
@@ -804,15 +800,24 @@ MODULES = [
 ]
 first = True
 for mod in MODULES:
+    # metacheck 0.5 folded coi_check_oi and funding_check_oi into coi_check and
+    # funding_check as overinclusive = TRUE
+    base = mod.removesuffix("_oi")
+    oi = {"overinclusive": True} if base != mod else {}
+    cid = f"{base}.overinclusive" if oi else base
     for name in ["preprint", "PMC4383902", "full"]:
         add(
-            {"id": f"module.{mod}.{name}", "module": mod, "args": {"paper": {"$paper": FIX[name]}}},
+            {
+                "id": f"module.{cid}.{name}",
+                "module": base,
+                "args": {**oi, "paper": {"$paper": FIX[name]}},
+            },
             "module_run() of every built-in module that needs no network or LLM" if first else None,
         )
         first = False
     if mod.startswith("ref_"):
-        add({"id": f"module.{mod}.list", "module": mod, "args": {"paper": {"$read": LIST}}})
-    add({"id": f"module.{mod}.mixed", "module": mod, "args": {"paper": {"$read": MIXED}}})
+        add({"id": f"module.{cid}.list", "module": base, "args": {"paper": {"$read": LIST}}})
+    add({"id": f"module.{cid}.mixed", "module": base, "args": {**oi, "paper": {"$read": MIXED}}})
 # the 12.x branches of the reference modules
 add(
     {

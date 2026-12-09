@@ -1,0 +1,64 @@
+{
+  "id": ".supplement_report.copies",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "summary",
+      "report",
+      "table"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "The publisher hosts 2 supplementary files with the article (2 data). 2 of them are also in a repository the paper links to, and are not checked a second time."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Supplementary files hosted by the publisher",
+          "The publisher hosts 2 supplementary files with the article (2 data). 2 of them are also in a repository the paper links to, and are not checked a second time.",
+          "Files a publisher hosts get no DOI of their own and cannot be found or cited apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "File",
+          "Type",
+          "Status"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.1/x' target='_blank'>a.csv<\/a>",
+              "b.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "data",
+              "data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "also in https://osf.io/abcde",
+              "also in https://osf.io/fghij"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

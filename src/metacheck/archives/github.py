@@ -272,17 +272,60 @@ def _file_types() -> pd.DataFrame:
 
 
 def _add_file_types(files: pd.DataFrame, drop_ext: bool) -> pd.DataFrame:
-    """``left_join(files, file_types, by = "ext")``, then fill ``type`` from ``ft``.
+    """``left_join(files, file_types, by = "ext")``; a folder (``ft`` "dir") is "dir".
 
-    Drops ``ft`` (and ``ext`` when *drop_ext*), as metacheck does after the join.
+    A file whose extension is not in ``file_types`` keeps a missing type, as in
+    every other archive (metacheck 0.5: it was the word "file"). Drops ``ft``
+    when present (and ``ext`` when *drop_ext*), as metacheck does after the join.
     """
     from metacheck.utils import left_join
 
     out = left_join(files, _file_types(), by="ext")
-    missing = out["type"].isna()
-    out["type"] = out["type"].astype("string").mask(missing, out["ft"].astype("string"))
-    drop = ["ft", "ext"] if drop_ext else ["ft"]
+    out["type"] = out["type"].astype("string")
+    if "ft" in out.columns:
+        is_dir = out["type"].isna() & (out["ft"] == "dir").fillna(False).astype(bool)
+        out.loc[is_dir, "type"] = "dir"
+    drop = [c for c in (["ft", "ext"] if drop_ext else ["ft"]) if c in out.columns]
     return out.drop(columns=drop)
+
+
+def _tree_files_table(
+    repo: Any,
+    clean_repo: str,
+    paths: list[str],
+    raw_base: str,
+    size: Sequence[float | None] | None = None,
+    keep_ext: bool = False,
+) -> pd.DataFrame:
+    """Port of R/archive-github.R::.tree_files_table().
+
+    The table of files of a GitHub or GitLab tree listing: ``repo``,
+    ``clean_repo``, ``name``, ``path``, ``download_url``, ``size`` and
+    ``type`` (from ``file_types``, missing for an unknown extension); with
+    *keep_ext* the extension is kept as ``ext`` before ``type``.
+    """
+    if not paths:
+        out = _empty_tree_files()
+        if keep_ext:
+            out.insert(6, "ext", pd.Series([], dtype="string"))
+        return out
+    repo_str = _as_list(repo)[0] if _is_vector(repo) else repo
+    names = [_r_basename(p) for p in paths]
+    sizes = list(size) if size is not None else [None] * len(paths)
+    files_df = pd.DataFrame(
+        {
+            "repo": pd.Series([repo_str] * len(paths), dtype="string"),
+            "clean_repo": pd.Series([clean_repo] * len(paths), dtype="string"),
+            "name": pd.Series(names, dtype="string"),
+            "path": pd.Series(paths, dtype="string"),
+            "download_url": pd.Series(
+                [raw_base + p for p in _url_encode_paths(paths)], dtype="string"
+            ),
+            "size": pd.Series(sizes, dtype="float64"),
+        }
+    )
+    files_df["ext"] = pd.Series([_file_ext(n).lower() for n in names], dtype="string")
+    return _add_file_types(files_df, drop_ext=not keep_ext)
 
 
 # ---------------------------------------------------------------------------
@@ -855,11 +898,12 @@ def github_files(repo: Any, dir: str = "", recursive: bool = False) -> pd.DataFr
 
     One row per file or directory in *dir* (the repository root by default):
     ``repo`` (as given), ``clean_repo``, ``name``, ``path``, ``download_url``,
-    ``size``, ``ext`` and ``type`` (from the extension, else ``file``/``dir``),
-    sorted by path. With *recursive*, sub-directories' contents follow.
-    ``None`` when the repository or directory cannot be listed. Several
-    repositories are each listed from *dir* (metacheck lists them from their
-    roots: U48) and joined onto the input; ``None`` when none can be listed.
+    ``size``, ``ext`` and ``type`` (the file type of the extension; a folder is
+    ``dir``, a file whose extension is unknown NA, as in metacheck 0.5), sorted by
+    path. With *recursive*, sub-directories' contents follow. ``None`` when the
+    repository or directory cannot be listed. Several repositories are each
+    listed from *dir* and joined onto the input; when none of them can be
+    listed, the input's ``repo`` column alone comes back.
     """
     if _is_vector(repo) and len(_as_list(repo)) > 1:
         from metacheck._r import bind_rows
@@ -868,9 +912,10 @@ def github_files(repo: Any, dir: str = "", recursive: bool = False) -> pd.DataFr
         repos = _as_list(repo)
         unique_repos = [r for r in dict.fromkeys(repos) if r is not None]
         info = bind_rows([github_files(r, dir=dir, recursive=recursive) for r in unique_repos])
-        if "repo" not in info.columns:
-            return None
         orig = pd.DataFrame({"repo": pd.Series(repos, dtype="string")})
+        # none of the names is a repository: there is no table to join
+        if "repo" not in info.columns:
+            return orig
         return left_join(orig, info, by="repo")
 
     clean_repo = github_repo(repo)
@@ -1081,26 +1126,14 @@ def github_tree_files(repo: Any) -> dict[str, Any]:
     link_paths = [_empty_or(field(x, "path"), "") for x, k in zip(blobs, is_link, strict=True) if k]
     blobs = [x for x, k in zip(blobs, is_link, strict=True) if not k]
     paths = [_empty_or(field(x, "path"), "") for x in blobs]
-    if not blobs:
-        files_df = _empty_tree_files()
-    else:
-        repo_str = _as_list(repo)[0] if _is_vector(repo) else repo
-        raw_base = f"https://raw.githubusercontent.com/{clean_repo}/{default_branch}/"
-        enc_paths = _url_encode_paths(paths)
-        names = [_r_basename(p) for p in paths]
-        files_df = pd.DataFrame(
-            {
-                "repo": pd.Series([repo_str] * len(blobs), dtype="string"),
-                "clean_repo": pd.Series([clean_repo] * len(blobs), dtype="string"),
-                "name": pd.Series(names, dtype="string"),
-                "path": pd.Series(paths, dtype="string"),
-                "download_url": pd.Series([raw_base + p for p in enc_paths], dtype="string"),
-                "size": pd.Series([_vapply_num(field(x, "size")) for x in blobs], dtype="float64"),
-                "ft": pd.Series(["file"] * len(blobs), dtype="string"),
-            }
-        )
-        files_df["ext"] = pd.Series([_file_ext(n).lower() for n in names], dtype="string")
-        files_df = _add_file_types(files_df, drop_ext=True)
+    files_df = _tree_files_table(
+        repo,
+        clean_repo,
+        paths,
+        raw_base=f"https://raw.githubusercontent.com/{clean_repo}/{default_branch}/",
+        size=[_vapply_num(field(x, "size")) for x in blobs],
+        keep_ext=True,
+    )
 
     links = None
     if link_paths:

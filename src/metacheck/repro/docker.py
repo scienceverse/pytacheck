@@ -452,10 +452,31 @@ _REPRO_KNOWN_PACKAGE_PLACES: dict[str, str] = {
     "HMSC": "hmsc-r/HMSC",
 }
 
+
 #: Lines for a script that runs without this package, to set where packages come from
 #: (``.repro_repos_lines()``). The rocker/r-ver images of R before 4.0 name MRAN, which
 #: closed in 2023, so nothing could be installed there; Posit keeps the same dated copies
 #: of CRAN.
+def _repos_lines(snapshot_date: str | None = None) -> list[str]:
+    """``.repro_repos_lines()``: with *snapshot_date* the copy of CRAN of that date at Posit's
+    package manager is the repository (#652): on Ubuntu the one with ready-built packages for
+    the release named in /etc/os-release, which Posit serves only to R's own user agent."""
+    if not snapshot_date:
+        return list(_REPOS_LINES)
+    return [
+        'os <- suppressWarnings(tryCatch(readLines("/etc/os-release"), error = function(e) character(0)))',
+        'codename <- sub("^VERSION_CODENAME=", "", grep("^VERSION_CODENAME=", os, value = TRUE))',
+        f'snapshot <- "{snapshot_date}"',
+        'if (length(codename) == 1 && grepl("^[a-z]+$", codename) && any(grepl("^ID=ubuntu", os))) {',
+        '  options(repos = c(CRAN = paste0("https://packagemanager.posit.co/cran/__linux__/", codename, "/", snapshot)),',
+        '          HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(),',
+        '            paste(getRversion(), R.version[["platform"]], R.version[["arch"]], R.version[["os"]])))',
+        "} else {",
+        '  options(repos = c(CRAN = paste0("https://packagemanager.posit.co/cran/", snapshot)))',
+        "}",
+    ]
+
+
 _REPOS_LINES = [
     'repos <- getOption("repos")',
     'if (is.null(repos) || !length(repos) || any(!nzchar(repos)) || any(repos == "@CRAN@")) {',
@@ -473,11 +494,17 @@ def _deparse1_named_chr(values: Mapping[str, str]) -> str:
     return _deparse1_c([f"{k} = {_deparse1_chr([v])}" for k, v in values.items()])
 
 
-_INSTALL_LOOP = [
+_INSTALL_HEAD = [
     'lib <- "/rlib"',
     "dir.create(lib, recursive = TRUE, showWarnings = FALSE)",
     ".libPaths(c(lib, .libPaths()))",
-    *_REPOS_LINES,
+]
+
+_INSTALL_LOOP = [
+    # the versions the repository (a dated copy of CRAN, with a snapshot date) has: a
+    # recorded version it has comes from install.packages(), ready built when the copy
+    # has binaries, instead of being compiled from the Archive (#652)
+    'repo_versions <- tryCatch(utils::available.packages()[, "Version"], error = function(e) character(0))',
     "pkgs   <- .repro_docker_pkgs",
     "srcs   <- .repro_docker_srcs",
     "refs   <- .repro_docker_refs",
@@ -518,14 +545,26 @@ _INSTALL_LOOP = [
     '  if (!version_done && !is.na(ver) && identical(src, "bioc")) {',
     '    note <- "Bioconductor versions follow the R version, so the current version was installed"',
     '  } else if (!version_done && !is.na(ver) && identical(src, "cran")) {',
-    "    if (gh_avail) {",
+    # the repository's own version when it is the recorded one (#652)
+    "    if (pkg %in% names(repo_versions) && same_version(repo_versions[[pkg]], ver)) {",
+    "      try(install.packages(pkg, lib = lib, quiet = FALSE), silent = TRUE)",
+    "      version_done <- same_version(have_version(pkg), ver)",
+    "    }",
+    "    if (!version_done && gh_avail) {",
+    # a build that failed only warns ("had non-zero exit status"), and install_version()
+    # returns: the warnings say why (#652)
+    "      vwarns <- character(0)",
     "      version_done <- tryCatch({",
-    '        remotes::install_version(pkg, version = ver, lib = lib, upgrade = "never",',
-    "                                 dependencies = NA, force = TRUE, quiet = FALSE)",
+    "        withCallingHandlers(",
+    '          remotes::install_version(pkg, version = ver, lib = lib, upgrade = "never",',
+    "                                   dependencies = NA, force = TRUE, quiet = FALSE),",
+    "          warning = function(w) vwarns <<- c(vwarns, conditionMessage(w)))",
     "        same_version(have_version(pkg), ver)",
     "      }, error = function(e) { note <<- conditionMessage(e); FALSE })",
-    '      if (!version_done && !nzchar(note)) note <- paste0("the recorded version could not be installed on R ", getRversion())',
-    '    } else note <- "the remotes package is not available in this image"',
+    "      if (!version_done && !nzchar(note)) note <- paste0(",
+    '        if (any(grepl("non-zero exit status", vwarns))) "the recorded version does not build on R "',
+    '        else "the recorded version could not be installed on R ", getRversion())',
+    '    } else if (!version_done) note <- "the remotes package is not available in this image"',
     "  }",
     "  res <- tryCatch({",
     "    withCallingHandlers({",
@@ -586,7 +625,10 @@ _INSTALL_LOOP = [
     '    note <- "the source gave another version than the recorded one"',
     # stringsAsFactors: the default is TRUE before R 4.0, and the image may be that old
     "  out[[i]] <- data.frame(package = pkg, source = src, installed = res$ok, message = res$msg,",
-    "                         version_installed = v, version_note = note, via_archive = FALSE, stringsAsFactors = FALSE)",
+    # `elsewhere`: how far the second pass got with this row (#617; see
+    # _repro_elsewhere_not_reached()), dropped on the host.
+    "                         version_installed = v, version_note = note, via_archive = FALSE,",
+    '                         elsewhere = "not tried", stringsAsFactors = FALSE)',
     '  saveRDS(do.call(rbind, out), "/sandbox/.install_results.rds")',
     "}",
 ]
@@ -711,6 +753,10 @@ _ELSEWHERE_SCRIPT = [
     "  pkg <- pkgs[i]",
     '  writeLines(as.character(i), "/sandbox/.install_status")',
     "  last_log <- character(0)",
+    # noted before the attempt, and saved after it: a time limit that stops the attempt
+    # leaves the row at the round it was in (#617)
+    '  out[[i]]$elsewhere <- paste("round", round)',
+    '  saveRDS(do.call(rbind, out), "/sandbox/.install_results.rds")',
     "  from <- tryCatch(in_elsewhere(pkg), error = function(e) conditionMessage(e))",
     '  usable <- function() file.exists(file.path(lib, pkg, "DESCRIPTION")) && requireNamespace(pkg, quietly = TRUE, lib.loc = lib)',
     # what stopped it is kept, next to the first pass's "not available"
@@ -736,7 +782,9 @@ _ELSEWHERE_SCRIPT = [
 
 
 def _install_script(
-    install_deps: pd.DataFrame, deposit_container: Mapping[str, str] | None = None
+    install_deps: pd.DataFrame,
+    deposit_container: Mapping[str, str] | None = None,
+    snapshot_date: str | None = None,
 ) -> list[str]:
     """The ``install.R`` a :func:`repro_install_deps_docker` container runs.
 
@@ -762,7 +810,242 @@ def _install_script(
         # the deposit's own copies of packages, at their place in the container (#588)
         ".repro_docker_deposit <- " + _deparse1_named_chr(deposit_container or {}),
     ]
-    return header + _INSTALL_LOOP + _ELSEWHERE_SCRIPT
+    return header + _INSTALL_HEAD + _repos_lines(snapshot_date) + _INSTALL_LOOP + _ELSEWHERE_SCRIPT
+
+
+# ---------------------------------------------------------------------------
+# an image with the system libraries the packages need (#652, point 2)
+# ---------------------------------------------------------------------------
+
+_DEB_RE = re.compile(r"^[a-z0-9][a-z0-9.+-]*$")
+#: An entry of the module's list of things to remove at the end that names a derived image.
+_IMAGE_CLEANUP = "docker-image:"
+
+
+def _repro_sysreqs(
+    pkgs: Sequence[str | None], distribution: str = "ubuntu", release: str = "24.04"
+) -> list[str] | None:
+    """Port of ``R/reproducibility_check_docker.R::.repro_sysreqs()``.
+
+    The Ubuntu packages the given R packages, and the packages they depend on, need, from
+    Posit's list (the one ``pak`` and the package manager use): for tesseract
+    libtesseract-dev and tesseract-ocr-eng, for sf libgdal-dev and three more (#652, point
+    2; #589). In groups of 40 names, as the address carries them. ``[]`` when none are
+    needed, ``None`` when the list could not be read.
+    """
+    from urllib.parse import quote
+
+    from metacheck import http
+
+    names = list(
+        dict.fromkeys(
+            p for p in pkgs if p is not None and re.fullmatch(r"[A-Za-z][A-Za-z0-9.]*", p)
+        )
+    )
+    if not names:
+        return []
+    out: list[str] = []
+    for start in range(0, len(names), 40):
+        group = names[start : start + 40]
+        url = (
+            "https://packagemanager.posit.co/__api__/repos/cran/sysreqs?distribution="
+            + quote(distribution)
+            + "&release="
+            + quote(release)
+            + "".join("&pkgname=" + quote(p) for p in group)
+        )
+        try:
+            resp = http.request("GET", url, max_tries=1, timeout=60)
+            if resp is None or resp.status_code != 200:
+                return None
+            ans = resp.json()
+        except Exception:
+            return None
+        reqs = ans.get("requirements") if isinstance(ans, Mapping) else None
+        for r in reqs if isinstance(reqs, list) else []:
+            inner = r.get("requirements") if isinstance(r, Mapping) else None
+            debs = inner.get("packages") if isinstance(inner, Mapping) else None
+            if isinstance(debs, list):
+                out.extend(str(d) for d in debs if d is not None)
+    return list(dict.fromkeys(d for d in out if _DEB_RE.match(d)))
+
+
+def _repro_docker_image_lacks(
+    image: str, debs: Sequence[str], timeout: float = 120
+) -> dict[str, Any] | None:
+    """Port of ``R/reproducibility_check_docker.R::.repro_docker_image_lacks()``.
+
+    What a Docker image lacks of the Ubuntu packages *debs*: ``{"os", "missing"}``, ``os``
+    the ``ID``, ``VERSION_ID`` and ``VERSION_CODENAME`` of its ``/etc/os-release``,
+    ``missing`` the packages dpkg does not know as installed. ``None`` when the image could
+    not be asked. One ``docker run`` without the network, as a user.
+    """
+    debs = [d for d in debs if _DEB_RE.match(d)]
+    script = (
+        "grep -E '^(ID|VERSION_ID|VERSION_CODENAME)=' /etc/os-release; echo '=='; "
+        "for p in " + " ".join(debs) + "; do "
+        "dpkg-query -W -f='${Status}' \"$p\" 2>/dev/null | grep -q 'ok installed' || echo \"$p\"; done"
+    )
+    res = _docker(
+        [
+            "run", "--rm", "--network", "none", "--entrypoint", "sh",
+            "--user", _repro_docker_user(), image, "-c", script,
+        ],
+        timeout=timeout,
+    )  # fmt: skip
+    if isinstance(res, Exception) or res.get("status") != 0:
+        return None
+    lines = str(res.get("stdout") or "").split("\n")
+    if "==" not in lines:
+        return None
+    cut = lines.index("==")
+    os_info: dict[str, str] = {}
+    for ln in lines[:cut]:
+        key, _, value = ln.partition("=")
+        os_info[key] = value.replace('"', "")
+    missing = [ln.strip() for ln in lines[cut + 1 :] if ln.strip()]
+    return {"os": os_info, "missing": missing}
+
+
+def _repro_docker_build(tag: str, dir_: str, timeout: float = 900, log: str | None = None) -> bool:
+    """Port of ``R/reproducibility_check_docker.R::.repro_docker_build()``.
+
+    ``docker build`` of the Dockerfile in *dir_* as *tag*; true when it worked. The build's
+    output goes to *log* (a file), for the message when it fails.
+    """
+    if log is None:
+        fd, log = tempfile.mkstemp(suffix=".log")
+        os.close(fd)
+    res = _docker(["build", "-t", tag, dir_], timeout=timeout, stdout=log, merge_stderr=True)
+    return not isinstance(res, Exception) and res.get("status") == 0 and not res.get("timeout")
+
+
+def _repro_docker_image_exists(tag: str, timeout: float = 30) -> bool:
+    """Port of ``.repro_docker_image_exists()``: whether Docker has an image of this name."""
+    res = _docker(["image", "inspect", tag], timeout=timeout)
+    return not isinstance(res, Exception) and res.get("status") == 0
+
+
+def _repro_docker_remove_image(tag: str, timeout: float = 60) -> None:
+    """Port of ``.repro_docker_remove_image()``.
+
+    Removes a derived image (see :func:`_repro_docker_image_with_sysreqs`) at the end of a
+    run, unless ``keep_sandbox``; a name that is not a derived image's is left alone.
+    """
+    if not re.fullmatch(r"metacheck_run_[0-9a-f]{12}", tag or ""):
+        return
+    with contextlib.suppress(Exception):
+        _docker(["rmi", "-f", tag], timeout=timeout)
+
+
+class _ImageWithLibs(str):
+    """An image name with the Ubuntu packages added to it (R's attribute ``debs``)."""
+
+    debs: list[str]
+
+    def __new__(cls, tag: str, debs: Sequence[str]) -> _ImageWithLibs:
+        obj = super().__new__(cls, tag)
+        obj.debs = list(debs)
+        return obj
+
+
+def _repro_docker_image_with_sysreqs(
+    image: str, pkgs: Sequence[str | None], timeout: float = 900
+) -> str:
+    """Port of ``R/reproducibility_check_docker.R::.repro_docker_image_with_sysreqs()``.
+
+    An image with the system libraries the packages to install need (#652, point 2). The
+    bare rocker/r-ver image lacks ImageMagick and Tesseract, and even metacheck_r_large
+    lacks tesseract, libgit2 and libjq; every container runs as a user without
+    capabilities, so apt cannot run in one, and a library installed in the install
+    container is gone before the run. So, before the install, the Ubuntu packages Posit's
+    list names for the R packages are compared with what the image has, and when any is
+    missing a derived image is built from a Dockerfile (FROM image, USER root, apt-get
+    install, USER back), root only inside the build, never in a ``docker run``. Its tag
+    comes from the Dockerfile's content, so a later run with the same needs finds it built.
+    Returns the image to use: the derived tag (with the packages added as ``.debs``), or
+    *image* itself when nothing is missing, the image is not Ubuntu, the list could not be
+    read, or the build failed (then with a message).
+    """
+    import hashlib
+
+    from metacheck.repro.provenance import _repro_prov_note_docker as _note
+
+    names = list(dict.fromkeys(p for p in pkgs if p is not None))
+    if not names:
+        return image
+    probe = _repro_docker_image_lacks(image, [])
+    if probe is None or probe["os"].get("ID") != "ubuntu" or not probe["os"].get("VERSION_ID"):
+        return image
+    debs = _repro_sysreqs(names, "ubuntu", probe["os"]["VERSION_ID"])
+    if not debs:
+        return image
+    lacks = _repro_docker_image_lacks(image, debs)
+    if lacks is None or not lacks["missing"]:
+        return image
+    missing = sorted(lacks["missing"])
+    dockerfile = (
+        "\n".join(
+            [
+                f"FROM {image}",
+                "USER root",
+                "ENV DEBIAN_FRONTEND=noninteractive",
+                "RUN apt-get update && apt-get install -y --no-install-recommends "
+                + " ".join(missing)
+                + " && rm -rf /var/lib/apt/lists/*",
+                f"USER {_repro_docker_user()}",
+            ]
+        )
+        + "\n"
+    )
+    # a name from the Dockerfile's content, not a secret
+    tag = (
+        "metacheck_run_" + hashlib.md5(dockerfile.encode(), usedforsecurity=False).hexdigest()[:12]
+    )
+    libs = f"librar{'y' if len(missing) == 1 else 'ies'}"
+    if _repro_docker_image_exists(tag):
+        _message(
+            "[repro/docker]   Using the image built earlier with ",
+            len(missing),
+            f" system {libs} added: ",
+            ", ".join(missing),
+        )
+        return _ImageWithLibs(tag, missing)
+    _message(
+        "[repro/docker]   Adding ",
+        len(missing),
+        f" system {libs} to the image for ",
+        ", ".join(names[:5]),
+        ", ..." if len(names) > 5 else "",
+        ": ",
+        ", ".join(missing),
+        " ...",
+    )
+    build_dir = tempfile.mkdtemp(prefix="repro_docker_build_")
+    fd, log = tempfile.mkstemp(suffix=".log")
+    os.close(fd)
+    try:
+        Path(build_dir, "Dockerfile").write_text(dockerfile, encoding="utf-8")
+        ok = _repro_docker_build(tag, build_dir, timeout=timeout, log=log)
+        if not ok:
+            try:
+                said = Path(log).read_text(encoding="utf-8", errors="replace").splitlines()[-3:]
+            except OSError:
+                said = []
+            _message(
+                "[repro/docker]   The image could not be built (",
+                " | ".join(said) if said else "no output",
+                "); the run uses ",
+                image,
+                " as it is.",
+            )
+            return image
+    finally:
+        shutil.rmtree(build_dir, ignore_errors=True)
+        with contextlib.suppress(OSError):
+            os.remove(log)
+    _note("image_build", ["FROM", image, "apt-get", "install", *missing], tag)
+    return _ImageWithLibs(tag, missing)
 
 
 def _repro_install_error_lines(txt: str | None, pkg: str | None) -> str:
@@ -771,7 +1054,9 @@ def _repro_install_error_lines(txt: str | None, pkg: str | None) -> str:
     The lines of an install's output that say why *pkg* did not install: an ``ERROR:``
     line that names it ("ERROR: dependencies 'rgdal', 'rgeos' are not available for
     package 'ellipsenm'"), and the compiler's errors in its own part of the output, from
-    "installing *source* package 'pkg'" to the next package. ``""`` when none (#568).
+    "installing *source* package 'pkg'" to the next package, the last section that has
+    such errors (the last one can be the current version's build that worked, after the
+    recorded version's that did not; #652). ``""`` when none (#568).
     """
     lines = (txt or "").split("\n")
     if txt is None or txt == "" or not pkg:
@@ -786,15 +1071,19 @@ def _repro_install_error_lines(txt: str | None, pkg: str | None) -> str:
         if re.search("installing \\*source\\* package ['\u2018\"]" + q + "['\u2019\"]", ln)
     ]
     own: list[str] = []
-    if start:
-        s0 = start[-1]
-        nxt = [i for i, ln in enumerate(lines) if re.search(r"^\* (installing|DONE)", ln)]
+    # from the last section backwards: the last can be the current version's build that
+    # worked, after the recorded version's that did not (#652)
+    nxt = [i for i, ln in enumerate(lines) if re.search(r"^\* (installing|DONE)", ln)]
+    for s0 in reversed(start):
         e = ([i for i in nxt if i > s0] + [len(lines)])[0]
+        # the compiler's errors; an "ERROR:" line counts only when it names this package
         own = [
             ln
             for ln in lines[s0:e]
             if re.search(r"fatal error|error: ", ln) and not re.search(r"^ERROR: ", ln)
         ]
+        if own:
+            break
     out = _unique_strs([trimws(x) for x in named + own])
     if not out:
         return ""
@@ -831,7 +1120,7 @@ def _read_install_results(path: str) -> pd.DataFrame | None:
             "message": pd.Series(_chr_list(df.get("message", [])), dtype="string"),
         }
     )
-    for col in ("version_installed", "version_note"):
+    for col in ("version_installed", "version_note", "elsewhere"):
         if col in df.columns:
             out[col] = pd.Series(_chr_list(df[col]), dtype="string")
     if "via_archive" in df.columns:
@@ -1050,12 +1339,67 @@ def _repro_copy_deposit_packages(
     return out
 
 
+def _repro_elsewhere_not_reached(
+    out: pd.DataFrame, res: Mapping[str, Any] | None, timeout: float
+) -> pd.DataFrame:
+    """Port of ``.repro_elsewhere_not_reached()`` (#617).
+
+    A CRAN package that "is not available" and was not looked for elsewhere, because the
+    install's time limit or a stop of the container ended the run before the second pass
+    reached it, says so; a bare "is not available" can then be told from "looked
+    everywhere". The container script writes the column ``elsewhere`` ("not tried", or
+    "round 1"/"round 2" once the second pass started on the row); it is dropped here.
+    """
+    if out is None or len(out) == 0 or "elsewhere" not in out.columns:
+        return out
+    if res is None:
+        ended, why = True, "the install could not be started"
+    elif res.get("timeout"):
+        ended = True
+        why = f"the install's time limit of {as_character(r_round(timeout))} s was reached first"
+    else:
+        status = res.get("status")
+        ended = status is None or int(status) != 0
+        why = f"the install stopped first (status {as_character(status) or 'NA'})"
+    out = out.copy()
+    if ended:
+        msgs = _chr_list(out["message"])
+        for i, (ok, src, where, m) in enumerate(
+            zip(
+                _col(out, "installed"),
+                _col(out, "source"),
+                _col(out, "elsewhere"),
+                msgs,
+                strict=True,
+            )
+        ):
+            m = m or ""
+            if ok is True or src != "cran" or where is None:
+                continue
+            if not re.search("is not available|there is no package called", m):
+                continue
+            if re.search(
+                "; also tried elsewhere: |; installing it from |; found nowhere else: ", m
+            ):
+                continue
+            if where == "not tried":
+                m += "; not tried on Bioconductor, in the CRAN Archive or elsewhere: " + why
+            else:
+                m += (
+                    "; the search on Bioconductor, in the CRAN Archive and elsewhere was cut off: "
+                    + why
+                )
+            out.loc[out.index[i], "message"] = m
+    return out.drop(columns=["elsewhere"])
+
+
 def repro_install_deps_docker(
     install_deps: pd.DataFrame | None,
     lib_dir: str | os.PathLike[str],
     image: str = "rocker/r-ver:latest",
     timeout: float = 600,
     deposit_pkgs: Mapping[str, str] | None = None,
+    snapshot_date: str | None = None,
 ) -> pd.DataFrame:
     """Install R dependencies inside a throwaway Docker container.
 
@@ -1068,7 +1412,10 @@ def repro_install_deps_docker(
     always false). *deposit_pkgs*: the deposit's own copies of packages, as
     :func:`_repro_deposit_packages` gives them (package -> folder or source tarball on the
     host); a package that is not on CRAN is installed from its copy first (#588); ``None``
-    for none.
+    for none. *snapshot_date*: the date of the copy of CRAN at Posit's package manager that
+    every package is installed from (#652); a recorded version the copy has is installed
+    with ``install.packages()``, not compiled from the Archive. ``None`` keeps the image's
+    own repository.
     """
     from metacheck.repro.core import _install_frame
 
@@ -1084,7 +1431,9 @@ def repro_install_deps_docker(
         script_path = os.path.join(sandbox_dir, "install.R")
         deposit_container = _repro_copy_deposit_packages(deposit_pkgs, sandbox_dir)
         Path(script_path).write_bytes(
-            ("\n".join(_install_script(install_deps, deposit_container)) + "\n").encode("utf-8")
+            (
+                "\n".join(_install_script(install_deps, deposit_container, snapshot_date)) + "\n"
+            ).encode("utf-8")
         )
         _repro_docker_hand_over(sandbox_dir)
         _repro_docker_hand_over(lib, tree=False)  # what is in it was written by the container
@@ -1142,6 +1491,16 @@ def repro_install_deps_docker(
                     why = _repro_install_error_lines(txt, as_str(tbl["package"].iloc[i]))
                     if why:
                         tbl.loc[tbl.index[i], "message"] = (m or "") + ("; " if m else "") + why
+                # A recorded version that did not build, replaced by the current one: the
+                # compiler's lines say why (dplyr 1.1.4 on R 4.6.1: "'Rf_allocSExp' was not
+                # declared"), where the note only said it could not be installed (#652)
+                if "version_note" in tbl.columns:
+                    vnotes = _chr_list(tbl["version_note"])
+                    for i, (ok, vn) in enumerate(zip(inst, vnotes, strict=True)):
+                        if ok is True and (vn or "").startswith("the recorded version"):
+                            why = _repro_install_error_lines(txt, as_str(tbl["package"].iloc[i]))
+                            if why:
+                                tbl.loc[tbl.index[i], "version_note"] = f"{vn}: {why}"
             if res.get("timeout"):
                 msg = f"docker install timed out after {as_character(r_round(timeout))}s"
             else:
@@ -1171,7 +1530,7 @@ def repro_install_deps_docker(
                 "message": ("string", [msg] * len(missing)),
             }
         )
-    out = bind_rows([tbl, padding])
+    out = _repro_elsewhere_not_reached(bind_rows([tbl, padding]), res, timeout)
     vers = _chr_list(install_deps["version"]) if "version" in install_deps.columns else None
     ver_of: dict[str | None, str | None] = {}
     for p, v in zip(pkgs, vers or [None] * len(pkgs), strict=True):
@@ -1891,11 +2250,20 @@ def _py_install_driver(reqs: Sequence[str], pkgs: Sequence[str], timeout: float)
     return lines
 
 
+def _pip_error_text(txt: str) -> str:
+    """pip's error output as one line, as metacheck's driver gives it (P2-6).
+
+    Line ends, tabs and carriage returns become spaces and other control characters are
+    removed (``.repro_py_docker_err_line()``).
+    """
+    return re.sub(r"[\x00-\x1f]", "", re.sub(r"[\n\r\t]", " ", txt))
+
+
 def _read_py_install_results(sandbox_dir: str, n: int) -> list[tuple[int, str, str]]:
     """``(i, status, message)`` of each requirement the driver finished, in order.
 
-    The message is pip's error output with its line ends removed, as metacheck's driver has
-    it (``tr -d '\\n'``), for a requirement that failed; ``""`` otherwise.
+    The message is pip's error output for a requirement that failed (see
+    :func:`_pip_error_text`); ``""`` otherwise.
     """
     path = os.path.join(sandbox_dir, ".install_results")
     if not os.path.isfile(path):
@@ -1912,7 +2280,7 @@ def _read_py_install_results(sandbox_dir: str, n: int) -> list[tuple[int, str, s
         if status == "failed":
             err = os.path.join(sandbox_dir, f".err_{i}.txt")
             if os.path.isfile(err):
-                msg = Path(err).read_bytes().decode("utf-8", "replace").replace("\n", "")
+                msg = _pip_error_text(Path(err).read_bytes().decode("utf-8", "replace"))
         out.append((i, status, msg))
     return out
 

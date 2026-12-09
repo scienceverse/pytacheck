@@ -82,6 +82,11 @@ def _msgs(df: pd.DataFrame) -> list[str]:
     return [f"{_na_str(e)} {_na_str(s)}" for e, s in zip(err, se, strict=True)]
 
 
+def _fetched_base(name: str | None) -> str:
+    """A file's own name, lower case: ``tolower(basename(gsub("\\\\", "/", name)))``."""
+    return str(h._basename((name or "").replace("\\", "/")) or "").lower()
+
+
 def _rows_in(df: pd.DataFrame, names: Sequence[Any]) -> pd.DataFrame:
     """``df[df$file_name %in% names, , drop = FALSE]``."""
     if "file_name" not in df.columns:
@@ -262,6 +267,8 @@ def _execute(
         warnings.warn(
             rec._repro_recorded_warning(recorded, version_pin, sandbox, use_declared), stacklevel=2
         )
+    # the copy of CRAN every package is installed from (#652)
+    snapshot_date = as_str(recorded.get("snapshot_date")) if recorded is not None else None
     install_r = h._is_true(install_missing) or (install_missing is None and recorded is not None)
     to_install = (
         rec._repro_install_order(recorded["deps"]) if recorded is not None else install_deps
@@ -449,40 +456,82 @@ def _execute(
         install_limit = core._repro_install_limit(
             a.get("install_timeout"), timeout, total_timeout, recorded=recorded is not None
         )
-        if sandbox == "docker":
-            install_results = docker.repro_install_deps_docker(
-                to_install,
-                lib_dir,
-                image=docker_image or "",
-                timeout=install_limit,
-                deposit_pkgs=docker._repro_deposit_packages(
-                    sandbox_root, h._chr_col(to_install, "package")
-                ),
+        # The system libraries the packages need (tesseract, sf, magick, ...): a container
+        # cannot add them, so an image that has them is built first, and removed at the end
+        # unless keep_sandbox (#652, point 2). The install's image is also the run's and the
+        # load check's.
+        if sandbox == "docker" and docker_image:
+            with_libs = docker._repro_docker_image_with_sysreqs(
+                docker_image,
+                [
+                    p
+                    for p, s in zip(
+                        h._chr_col(to_install, "package"),
+                        h._chr_col(to_install, "source"),
+                        strict=True,
+                    )
+                    if s in ("cran", "bioc")
+                ],
+                timeout=core._repro_install_limit(900, timeout, total_timeout),
             )
-        else:
-            # as before, no limit unless one was asked for or versions are recorded
-            limited = (
-                recorded is not None
-                or a.get("install_timeout") is not None
-                or isinstance(total_timeout, _dt.datetime)
-            )
-            install_results = core.repro_install_deps(
-                to_install,
-                lib_dir,
-                cran_to_main_lib=h._is_true(a.get("cran_install_main")),
-                **_given(deadline=time.time() + install_limit if limited else None),
-            )
+            if str(with_libs) != docker_image:
+                dbg(
+                    f"  derived image with system libraries: {with_libs}",
+                    f" ({', '.join(getattr(with_libs, 'debs', []))})",
+                )
+                if not keep_sandbox:
+                    cleanup.append(docker._IMAGE_CLEANUP + str(with_libs))
+                docker_image = str(with_libs)
+        # An error of the install itself (not of one package) is recorded, as for Python: it
+        # stopped the whole check, so the paper's Python scripts never ran. Every package
+        # then counts as not installed, and the scripts that need none of them still run
+        # (P2-16).
+        r_install_error: str | None = None
+        try:
+            if sandbox == "docker":
+                install_results = docker.repro_install_deps_docker(
+                    to_install,
+                    lib_dir,
+                    image=docker_image or "",
+                    timeout=install_limit,
+                    deposit_pkgs=docker._repro_deposit_packages(
+                        sandbox_root, h._chr_col(to_install, "package")
+                    ),
+                    snapshot_date=snapshot_date,
+                )
+            else:
+                # as before, no limit unless one was asked for or versions are recorded
+                limited = (
+                    recorded is not None
+                    or a.get("install_timeout") is not None
+                    or isinstance(total_timeout, _dt.datetime)
+                )
+                install_results = core.repro_install_deps(
+                    to_install,
+                    lib_dir,
+                    cran_to_main_lib=h._is_true(a.get("cran_install_main")),
+                    **_given(deadline=time.time() + install_limit if limited else None),
+                    snapshot_date=snapshot_date,
+                )
+        except Exception as exc:
+            r_install_error = str(exc)
+            install_results = core._repro_install_error_rows(to_install, r_install_error)
         installed = [h._is_true(v) for v in h._col(install_results, "installed")]
         dbg(f"  install done: {sum(installed)} ok, {len(installed) - sum(installed)} failed.")
         # An old version next to current ones can keep a package from loading, or crash R:
         # see _repro_load_check_lines().
-        if recorded is not None:
+        if recorded is not None and r_install_error is None:
             install_results = rec._repro_load_check(
                 install_results,
                 lib_dir,
                 image=docker_image,
                 timeout=core._repro_install_limit(1800, timeout, total_timeout),
+                snapshot_date=snapshot_date,
             )
+        # what the check did about unmet requirements, for the report (#652); taken off the
+        # frame, which is bound to later installs
+        if recorded is not None:
+            recorded["requirements"] = install_results.attrs.pop("requirements", None)
         # A dependency this call could not install (live CRAN AND the Archive retry both
         # failed, or a GitHub/URL source errored) -- a script that then fails on it is
         # classified dependency_unavailable, not errored.
@@ -564,9 +613,14 @@ def _execute(
                 failed_deps=failed_deps,
                 **_given(deadline=deadline),
             )
-        if not run_by_source:
+        # only the sourced scripts in the table given: a later pass, which runs some scripts
+        # again, got a row for every sourced script, so it never counted as a pass that ran
+        # nothing (P2-12)
+        in_tbl = set(_names(tbl))
+        sourced = [fn for fn in run_by_source if fn in in_tbl]
+        if not sourced:
             return res
-        by_src = core._run_frame([core._run_row(fn, "run_by_source") for fn in run_by_source])
+        by_src = core._run_frame([core._run_row(fn, "run_by_source") for fn in sourced])
         return _order_by(bind_rows([res, by_src]), ord_)
 
     dbg(f"running {len(run_order_names)} script(s) in order: ", " -> ".join(run_order_names))
@@ -741,6 +795,8 @@ def _execute(
             )
             run_results = _replace_runs(run_results, run_results2, run_order2)
             order_tbl = order_tbl2  # report the corrected order
+            # the later passes sort by the order the scripts were last run in (metacheck P2-15)
+            run_order_names = run_order2
             run_tbl = run_tbl2  # so the setwd/font/injection detail (#391) reflects pass 2
             reran = True
             reran_for_reorder = len(extra_edges) > 0
@@ -839,13 +895,16 @@ def _execute(
                     sandbox_root,
                     deadline=core._repro_clock_deadline(total_timeout),
                 )
-                fetched_after = [
-                    (n or "").lower() for n, g in zip(_names(structure_df), got, strict=True) if g
-                ]
+                # the scripts whose error names a fetched file: by the file's own name, as
+                # the error may give another folder, or none, than the repository's path (P2-4)
+                fetched_base = {
+                    _fetched_base(n) for n, g in zip(_names(structure_df), got, strict=True) if g
+                }
                 redo = [
                     f
                     for f, m, s in zip(_names(run_results), msgs, stopped, strict=True)
-                    if s and any(x in m.lower() for x in fetched_after)
+                    if s
+                    and any(u.lower() in fetched_base for u in outcomes._repro_unopened_files(m))
                 ]
                 if redo:
                     dbg(
@@ -959,25 +1018,34 @@ def _execute(
                 more_limit = core._repro_install_limit(
                     a.get("install_timeout"), timeout, total_timeout
                 )
-                if sandbox == "docker":
-                    got_inst = docker.repro_install_deps_docker(
-                        more,
-                        lib_dir,
-                        image=docker_image or "",
-                        timeout=more_limit,
-                        deposit_pkgs=docker._repro_deposit_packages(sandbox_root, new_pkgs),
-                    )
-                else:
-                    got_inst = core.repro_install_deps(
-                        more,
-                        lib_dir,
-                        cran_to_main_lib=h._is_true(a.get("cran_install_main")),
-                        **_given(
-                            deadline=time.time() + more_limit
-                            if isinstance(total_timeout, _dt.datetime)
-                            else None
-                        ),
-                    )
+                # an error of the install itself is recorded, as for the first install (P2-16)
+                got_inst: pd.DataFrame
+                try:
+                    if sandbox == "docker":
+                        got_inst = docker.repro_install_deps_docker(
+                            more,
+                            lib_dir,
+                            image=docker_image or "",
+                            timeout=more_limit,
+                            deposit_pkgs=docker._repro_deposit_packages(sandbox_root, new_pkgs),
+                            snapshot_date=snapshot_date,
+                        )
+                    else:
+                        got_inst = core.repro_install_deps(
+                            more,
+                            lib_dir,
+                            cran_to_main_lib=h._is_true(a.get("cran_install_main")),
+                            # as for the first install: a limit when one was asked for (P2-12)
+                            **_given(
+                                deadline=time.time() + more_limit
+                                if a.get("install_timeout") is not None
+                                or isinstance(total_timeout, _dt.datetime)
+                                else None
+                            ),
+                            snapshot_date=snapshot_date,
+                        )
+                except Exception as exc:
+                    got_inst = core._repro_install_error_rows(more, str(exc))
                 install_results = bind_rows([install_results, got_inst])
                 got_pkgs = h._chr_col(got_inst, "package")
                 got_ok = [h._is_true(v) for v in h._col(got_inst, "installed")]
@@ -1513,6 +1581,39 @@ def _execution_report(
             "corrected run.*"
         )
 
+    # The corrected order, reported like the library() and setwd() repairs: which script was
+    # run after which, and which scripts ran once it was. A script that only runs after another
+    # script the deposit does not name is reproducible only after that repair (metacheck P2-15).
+    report_order: list[Any] | None = None
+    if h._is_true(run_results.attrs.get("reran_for_reorder")) and run_after:
+        k = len(run_after)
+        ok = set(with_outcome("ran_ok"))
+        ok_after_order = [f for f in run_after if f in ok]
+        report_order = [
+            f"**{k:d} script{plural(k)} use{plural(k, 's', '')} objects that another script "
+            "makes.** The deposit does not state the order in which its scripts must be run. To "
+            f"run {plural(k, 'it', 'them')} we worked out from the error which script makes the "
+            "object, and ran that script first. Any such script that then ran is **reproducible "
+            "only after running the scripts in an order the deposit does not state, and this "
+            "needs to be fixed**: let the script `source()` the script it needs, state the order "
+            "in a README, or add a main script that runs the others in order."
+        ]
+        if ok_after_order:
+            report_order.append(
+                "Reproducible after correcting the order: " + ", ".join(ok_after_order) + "."
+            )
+        report_order.append(
+            scroll_table(
+                pd.DataFrame(
+                    {
+                        "Script": list(run_after),
+                        "Run first": [", ".join(d) for d in run_after.values()],
+                    }
+                ),
+                maxrows=10,
+            )
+        )
+
     # setwd() warning. A script that only runs after we strip a setwd() is "reproducible
     # after ignoring a setwd() that should not be in the code".
     report_setwd: list[Any] | None = None
@@ -1669,6 +1770,8 @@ def _execution_report(
         report += ["**Undefined-variable errors**", *report_undef]
     if report_nodep is not None:
         report += ["**Dependency-unavailable errors**", *report_nodep]
+    if report_order is not None:
+        report += ["**Order of the scripts**", *report_order]
     if report_setwd is not None:
         report += ["**`setwd()` in the code**", *report_setwd]
     if run_tbl is not None:
@@ -1742,6 +1845,8 @@ _INSTALL_CATEGORY_LABELS = {
     "compile_failure": "compilation/configure failure",
     "network": "network issue",
     "transitive_dependency_missing": "a dependency of this package is unavailable",
+    "system_library": "a library of the operating system it needs is missing on our computer",
+    "install_error": "the installation stopped on our side",
     "other": "uncategorised",
 }
 
@@ -1790,6 +1895,13 @@ def _r_install_report(install_results: pd.DataFrame) -> list[str]:
                 _na_str(pkgs[i])
                 + (f" [{label}]" if label != "" else "")
                 + (f" ({_na_str(msg)})" if h._nzchar(msg) else "")
+            )
+        # the install itself stopped: not a fault of the packages or the code (P2-16)
+        if "install_error" in cats:
+            out.append(
+                "**The packages could not be installed.** This is a limitation of the computer "
+                "running this check, not of the paper's code. The scripts that need none of "
+                "these packages were still run."
             )
         out.append("**Failed:** " + "; ".join(parts))
     unknown = _repro_source_unknown_text(_repro_source_unknown(install_results))

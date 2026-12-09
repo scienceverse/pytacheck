@@ -34,7 +34,7 @@
           3,
           17,
           24,
-          29
+          35
         ]
       },
       {
@@ -43,16 +43,16 @@
           1,
           6,
           11,
-          15
+          20
         ]
       },
       {
         "t": "int",
         "v": [
-          0,
-          3,
-          7,
-          9
+          1,
+          4,
+          8,
+          null
         ]
       },
       {
@@ -68,7 +68,7 @@
         "t": "chr",
         "v": [
           null,
-          "There was no effect of experience on the reduction in errors when using the tool (p &gt; .05), as the correlation was non-significant (Figure <ref type=\"figure\" target=\"#fig_0\">2<\/ref>).",
+          null,
           null,
           null
         ]
@@ -88,7 +88,7 @@
           "Abstract",
           "Procedure",
           "Power Analysis",
-          "Figure 2 :"
+          null
         ]
       },
       {
@@ -96,8 +96,8 @@
         "v": [
           "abstract",
           "method",
-          "annex",
-          "figure"
+          "appendix",
+          null
         ]
       },
       {
@@ -111,6 +111,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

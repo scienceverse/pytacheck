@@ -87,6 +87,16 @@ def fsd_links(paper: Any) -> pd.DataFrame:
     return _collect_links([found_href, other])
 
 
+#: R: ``.fsd_info_cols`` (given, empty, when no study of a call could be read)
+FSD_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "FSD_title": "character",
+    "FSD_doi": "character",
+    "FSD_access": "character",
+    "files": "list",
+}
+
+
 def fsd_info(
     fsd_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -96,10 +106,12 @@ def fsd_info(
     sequence of them, or a table whose *id_col* (1-based position or name)
     holds them (e.g. from :func:`fsd_links`). Each distinct reference is
     looked up in turn (with *cache*, from the on-disk listing cache when
-    possible), stopping at the first that fails; the input rows are returned
-    with ``FSD_title``, ``FSD_doi``, ``FSD_access`` and ``files`` (or
+    possible); the input rows are returned with ``title`` (also in ``FSD_title``,
+    kept for now), ``error``,
+    ``FSD_title``, ``FSD_doi``, ``FSD_access`` and ``files`` (or
     ``error``) added.
     """
+    from metacheck.archives.info_cache import _info_error_col, _info_title_col
     from metacheck.archives.psycharchives import _info_loop
     from metacheck.utils import online
 
@@ -117,6 +129,9 @@ def fsd_info(
         cache_ns="fsd",
         one=_fsd_info,
         suffix=".fsd",
+        after=lambda info: _info_title_col(_info_error_col(info), "FSD_title"),
+        cols=FSD_INFO_COLS,
+        none_ok=False,
     )
 
 
@@ -148,7 +163,9 @@ def _fsd_info(fsd_url: Any, pb: Any = None) -> pd.DataFrame:
             obj["error"] = _cell("unfound")
             return pd.DataFrame(obj)
 
-        obj["FSD_title"] = _cell(_xml_text(_find_first(doc, "//stdyDscr/citation/titlStmt/titl")))
+        # `title` as in the other *_info() functions; `FSD_title` is kept for now
+        obj["title"] = _cell(_xml_text(_find_first(doc, "//stdyDscr/citation/titlStmt/titl")))
+        obj["FSD_title"] = obj["title"].copy()
         obj["FSD_doi"] = _cell(
             _xml_text(_find_first(doc, "//stdyDscr/citation/titlStmt/IDNo[@agency='DOI']"))
         )

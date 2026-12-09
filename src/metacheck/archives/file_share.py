@@ -154,3 +154,72 @@ def file_share_links(paper: Any) -> pd.DataFrame:
     links = links.reset_index(drop=True)
     links["service"] = pd.Series(_file_share_service(links["href"].tolist()), dtype="string")
     return links
+
+
+def _na_key(x: Any) -> Any:
+    """A set key under which every missing value is one value (R's ``%in%`` matches NA to NA)."""
+    try:
+        return None if pd.isna(x) else x
+    except (TypeError, ValueError):
+        return x
+
+
+def _file_share_cited_only(paper: Any, links: pd.DataFrame) -> list[bool]:
+    """Which file-sharing links stand only in the reference list as a source the paper cites
+    (port of ``.file_share_cited_only()``, metacheck #747).
+
+    A link in the reference list counts as the paper's own sharing only when a sentence that
+    cites that reference says that data, code or materials are available there (the rule
+    repo_check uses for deposits in the reference list). *links* is :func:`file_share_links`'s
+    table; one value per row, ``True`` for a link to leave out.
+    """
+    from metacheck._r import grepl
+    from metacheck.archives.ownership import _own_avail_cite_rx, _own_citations
+    from metacheck.papers.tables import as_paper_list
+    from metacheck.papers.tables import paper_id as paper_ids
+
+    n = len(links) if isinstance(links, pd.DataFrame) else 0
+    out = [False] * n
+    if not n or "text_id" not in links.columns:
+        return out
+    papers = list(as_paper_list(paper))
+    ids = list(paper_ids(paper))
+    link_pid = links["paper_id"].tolist() if "paper_id" in links.columns else [None] * n
+    link_tid = links["text_id"].tolist()
+    for i, p in enumerate(papers):
+        pid = ids[i] if i < len(ids) else None
+        rows = [
+            r
+            for r in range(n)
+            if (link_pid[r] == pid or (len(papers) == 1 and pd.isna(link_pid[r])))
+            and not pd.isna(link_tid[r])
+        ]
+        b = getattr(p, "bib", None)
+        if not rows or not isinstance(b, pd.DataFrame) or not len(b) or "text_id" not in b.columns:
+            continue
+        # a paper without a text table has no sentence that cites the reference: its
+        # reference-list links are cited only, as in R
+        tx = getattr(p, "text", None)
+        has_text = isinstance(tx, pd.DataFrame) and len(tx) > 0
+        cit = _own_citations(p) if has_text else None
+        b_tid, b_bib = b["text_id"].tolist(), b["bib_id"].tolist()
+        for r in rows:
+            j = [k for k, t in enumerate(b_tid) if not pd.isna(t) and t == link_tid[r]]
+            if not j:
+                continue  # a link in the main text
+            citing: list[Any] = []
+            if isinstance(tx, pd.DataFrame) and cit is not None and len(cit):
+                # R's %in%: a missing value matches a missing value
+                bibs = {_na_key(b_bib[k]) for k in j}
+                cite_tids = {
+                    _na_key(t)
+                    for bb, t in zip(cit["bib_id"], cit["text_id"], strict=True)
+                    if _na_key(bb) in bibs
+                }
+                citing = [
+                    s
+                    for s, t in zip(tx["text"], tx["text_id"], strict=True)
+                    if _na_key(t) in cite_tids
+                ]
+            out[r] = not any(grepl(_own_avail_cite_rx, citing, ignore_case=True, perl=True))
+    return out

@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 10,
+    "nrow": 3,
     "names": [
       "file_name",
       "rule",
@@ -16,28 +16,14 @@
       {
         "t": "chr",
         "v": [
-          "f0.csv",
           "f1.csv",
-          "f2.csv",
-          "f3.csv",
-          "f4.csv",
-          "f5.csv",
           "f6.csv",
-          "f7.csv",
-          "f8.csv",
           "f9.csv"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "zero-padding",
-          "zero-padding",
-          "zero-padding",
-          "zero-padding",
-          "zero-padding",
-          "zero-padding",
-          "zero-padding",
           "zero-padding",
           "zero-padding",
           "zero-padding"
@@ -48,13 +34,6 @@
         "v": [
           "suggestion",
           "suggestion",
-          "suggestion",
-          "suggestion",
-          "suggestion",
-          "suggestion",
-          "suggestion",
-          "suggestion",
-          "suggestion",
           "suggestion"
         ]
       },
@@ -63,18 +42,11 @@
         "v": [
           "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
           "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
-          "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)",
           "numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)"
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

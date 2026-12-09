@@ -1,0 +1,66 @@
+name: Upstream watch
+
+# Reports, once a week, the metacheck commits the parity pin does not have yet.
+# scripts/upstream_watch.py reads parity/UPSTREAM.toml, asks GitHub's API how
+# far metacheck's tracked branch (dev) has moved past the pinned commit, and
+# writes the commits and the changed files to the run's summary: the module
+# files (inst/modules/) and R helpers (R/) first, each with its Python files
+# from porting/. A behind pin is not a failure: the run stays green and adds a
+# notice. A failed run means no report could be made; when it fails week after
+# week, the pin can no longer be compared with dev (its commit gone, or dev
+# rewritten), and the error says so.
+#
+# The tracking issue is opt-in. A scheduled run keeps it only when the
+# repository variable UPSTREAM_WATCH_ISSUE is "true", a run by hand only when
+# its `issue` box is ticked. Then one issue labelled `upstream-watch` is
+# opened while the pin is behind, refreshed when metacheck moves again and
+# closed once a port has caught up; an issue someone closes stays closed until
+# metacheck moves again. The issue is found by its label and the hidden marker
+# on the first line of its text, so keep both.
+#
+# Detect only: it changes no file in the repository and ports nothing, and it
+# uses no secret, only the job's own token (to read public data and to write
+# that one issue). Porting stays a reviewed change (docs/PORTING.md). It runs
+# on the runner the CI_RUNNER variable names, by the rule in ci.yml, else on
+# GitHub's runners; it needs nothing there but python3.
+
+on:
+  schedule:
+    - cron: "41 6 * * 1" # weekly, Monday
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "also keep the tracking issue up to date (off: the run's summary only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: metacheck commits past the parity pin
+    runs-on: >-
+      ${{ github.event.repository.private && vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Report the commits past the pin
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # a scheduled run has no inputs: it keeps the issue only when the
+          # repository variable says so
+          ISSUE: ${{ (github.event_name == 'schedule' && vars.UPSTREAM_WATCH_ISSUE == 'true') || inputs.issue }}
+        run: |
+          args=(--summary "$GITHUB_STEP_SUMMARY")
+          [ "$ISSUE" != "true" ] || args+=(--issue)
+          python3 scripts/upstream_watch.py "${args[@]}"

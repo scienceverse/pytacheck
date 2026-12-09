@@ -16,7 +16,6 @@ carry a copy of).
 from __future__ import annotations
 
 import functools
-import hashlib
 import math
 import numbers
 import os
@@ -32,6 +31,7 @@ import pandas as pd
 from metacheck._r import as_character, compile_r, grepl, gsub, plural, r_round, sub
 from metacheck._values import as_float, field, field_or_value, is_missing
 from metacheck.archives import _repo_tables as _tables
+from metacheck.archives import download as _download
 from metacheck.archives._atomic import atomic_write
 from metacheck.archives._memo import session_memo
 from metacheck.utils import _meta_orcids, _meta_text
@@ -700,142 +700,6 @@ def _is_zip(name: Sequence[str | None]) -> list[bool]:
     except ImportError:  # the zip-peek port may not be available yet
         return [bool(v) for v in grepl("[.]zip$", list(name), ignore_case=True)]
     return [bool(v) for v in is_zip(list(name))]
-
-
-def _zip_members(
-    url: str, dest: str, keep_types: Any, max_file_size: float | None, size: Any = None
-) -> pd.DataFrame | None:
-    """The body shared by ``.dryad_zip_members()``, ``.figshare_zip_members()`` and
-    ``.dataverse_zip_members()``: extract the wanted members of a remote zip.
-
-    *size*, the zip's size as the repository lists it, saves the peek a
-    ``HEAD`` request (:func:`~metacheck.archives.zip_peek.zip_peek`)."""
-    from metacheck.datacheck.files import data_classify_files
-
-    try:
-        from metacheck.archives.zip_peek import zip_peek
-
-        listing = zip_peek(url, size=size)
-    except Exception:  # R: tryCatch(zip_peek(url), error = \(e) NULL)
-        listing = None
-    if listing is None or len(listing) == 0:
-        return None
-    names = [None if is_missing(v) else str(v) for v in listing["name"].tolist()]
-    types = data_classify_files(
-        [None if v is None else v.rstrip("/").rpartition("/")[2] for v in names]
-    )
-    wanted = {keep_types} if isinstance(keep_types, str) else set(keep_types or [])
-    keep = [t in wanted for t in types]
-    if _cap_on(max_file_size):
-        assert max_file_size is not None
-        cap = max_file_size * _MB
-        keep = [
-            k and not is_missing(s) and s <= cap
-            for k, s in zip(keep, listing["size"].tolist(), strict=True)
-        ]
-    if not any(keep):
-        return listing.iloc[0:0].loc[:, ["name", "size"]]
-    from metacheck.archives.zip_peek import _zip_fetch_members
-
-    return _zip_fetch_members(
-        url, names=[n for n, k in zip(names, keep, strict=True) if k], dest=dest
-    )
-
-
-def _md5sum(path: str, algorithm: str = "md5") -> str | None:
-    """``tools::md5sum()`` (or another *algorithm*'s digest) of one file.
-
-    ``None`` when the file cannot be read.
-    """
-    try:
-        h = hashlib.new(algorithm, usedforsecurity=False)
-        with open(path, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                h.update(chunk)
-        return h.hexdigest()
-    except OSError:
-        return None
-
-
-def _verify_file_table(
-    files: pd.DataFrame | None, download_to: str, typed: bool, sha256: bool = False
-) -> Any:
-    """The body of the ``.<archive>_verify_downloads()`` functions.
-
-    *typed*: only rows whose ``checksum_type`` is ``"md5"`` are hashed (Dryad,
-    Dataverse); otherwise every 32-hex-digit ``checksum`` is (Figshare).
-    *sha256* (Dryad): a ``checksum_type`` of SHA-256 (``"sha-256"`` as Dryad
-    writes it) is checked too, against a 64-hex-digit ``checksum``.
-    """
-    if files is None or len(files) == 0:
-        return files
-    files = files.copy()
-    n = len(files)
-    unzipped = (
-        [not is_missing(v) for v in files["extracted"].tolist()]
-        if "extracted" in files
-        else [False] * n
-    )
-    files["size_on_disk"] = pd.Series([math.nan] * n, dtype="float64", index=files.index)
-    files["checksum_ok"] = pd.Series([None] * n, dtype="boolean", index=files.index)
-    if "path" not in files:
-        files["downloaded"] = pd.Series([False] * n, dtype="boolean", index=files.index)
-        return files
-
-    paths = [None if is_missing(p) else str(p) for p in files["path"].tolist()]
-    full = [None if p is None else f"{download_to}/{p}" for p in paths]
-    on_disk = [f is not None and os.path.exists(f) and not os.path.isdir(f) for f in full]
-    size_on_disk = [
-        float(os.path.getsize(f)) if d and f is not None else math.nan
-        for f, d in zip(full, on_disk, strict=True)
-    ]
-    ok = [d and not math.isnan(s) for d, s in zip(on_disk, size_on_disk, strict=True)]
-    with warnings.catch_warnings():  # R: suppressWarnings(as.numeric(files$size))
-        warnings.simplefilter("ignore")
-        expected = (
-            [_as_numeric(None if is_missing(v) else v) for v in files["size"].tolist()]
-            if "size" in files
-            else [math.nan] * n
-        )
-    ok = [
-        o and (math.isnan(e) or (not math.isnan(s) and s == e))
-        for o, e, s in zip(ok, expected, size_on_disk, strict=True)
-    ]
-
-    checksums = (
-        [None if is_missing(v) else str(v) for v in files["checksum"].tolist()]
-        if "checksum" in files
-        else [None] * n
-    )
-    types: list[str | None] = [None] * n
-    if typed:
-        if "checksum_type" in files:
-            types = [None if is_missing(v) else str(v) for v in files["checksum_type"].tolist()]
-        if sha256:  # "SHA-256", "sha-256" and "sha256" name the same digest
-            types = [None if t is None else re.sub("[^a-z0-9]", "", t.lower()) for t in types]
-    else:
-        types = ["md5"] * n
-    digest_len = {"md5": 32, "sha256": 64} if sha256 else {"md5": 32}
-    checksum_ok: list[bool | None] = [None] * n
-    for i in range(n):
-        want, kind = checksums[i], types[i]
-        if not ok[i] or want is None or kind not in digest_len:
-            continue
-        if re.fullmatch(f"[0-9a-fA-F]{{{digest_len[kind]}}}", want) is None:
-            continue
-        got = _md5sum(full[i], kind)  # type: ignore[arg-type]
-        checksum_ok[i] = got is not None and got.lower() == want.lower()
-    ok = [o and c is not False for o, c in zip(ok, checksum_ok, strict=True)]
-    if "downloaded" not in files:
-        # R: `files$downloaded <- ok & files$downloaded %in% TRUE` is a length-0 value
-        raise ValueError(f"replacement has 0 rows, data has {n}")
-    prev = files["downloaded"].tolist()
-    downloaded = [o and _is_true(p) for o, p in zip(ok, prev, strict=True)]
-    downloaded = [True if u else d for d, u in zip(downloaded, unzipped, strict=True)]
-    files["size_on_disk"] = pd.Series(size_on_disk, dtype="float64", index=files.index)
-    files["checksum_ok"] = pd.Series(checksum_ok, dtype="boolean", index=files.index)
-    files["downloaded"] = pd.Series(downloaded, dtype="boolean", index=files.index)
-    return files
 
 
 def _omit_msg(key: Any, size: float) -> str:
@@ -1508,6 +1372,21 @@ def dataverse_links(paper: Any) -> pd.DataFrame:
     return links
 
 
+#: R: ``.dataverse_info_cols`` (given, empty, when no record of a call could be read)
+DATAVERSE_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "doi": "character",
+    "publication_date": "character",
+    "updated_date": "character",
+    "authors": "list",
+    "orcids": "character",
+    "description": "character",
+    "related": "character",
+    "license": "character",
+    "files": "list",
+}
+
+
 def dataverse_info(
     dataverse_url: Any, id_col: int | str = 1, pb: Any = None, cache: bool = False
 ) -> pd.DataFrame:
@@ -1529,7 +1408,7 @@ def dataverse_info(
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.utils import left_join, online
+    from metacheck.utils import left_join
 
     with _spinner(pb, "Dataverse Retrieve") as bar:
         table = _info_table(
@@ -1559,9 +1438,11 @@ def dataverse_info(
             _tick(bar, "No valid Dataverse links")
             return left_join(table, ids, by="dataverse_url")
 
-        first_host = str(valid["dataverse_host"].iloc[0])
-        if not online(first_host):
-            raise ConnectionError(f"{first_host} seems to be offline")
+        # every host is checked (only the first link's host was): the call stops only when
+        # none of them can be found
+        hosts = [str(h) for h in valid["dataverse_host"].tolist()]
+        if not _download._any_host_online(hosts):
+            raise ConnectionError(f"{', '.join(dict.fromkeys(hosts))} seems to be offline")
 
         nv = len(valid)
         _tick(bar, f"Starting Dataverse retrieval for {nv} dataset{'' if nv == 1 else 's'}...")
@@ -1581,7 +1462,10 @@ def dataverse_info(
                 _repo_info_cache_put("dataverse", ckey, got)
             id_info.append(got)
 
-        info = bind_rows(id_info)
+        from metacheck.archives.info_cache import _info_same_columns
+
+        # when no record was read, the columns of a read record, empty
+        info = _info_same_columns(bind_rows(id_info), DATAVERSE_INFO_COLS)
         data = left_join(table, ids, by="dataverse_url")
         data = left_join(
             data, info, by=["dataverse_host", "dataverse_doi"], suffix=("", ".dataverse")
@@ -1789,7 +1673,13 @@ def _dataverse_file_entry(x: Any, host: str) -> dict[str, Any]:
     and keeps an SPSS file's value labels. Its name is the listed name with the
     original's extension (``originalFileName`` as a fallback), its size
     ``originalFileSize``.
+
+    ``path`` is the name with the folder Dataverse lists the file in
+    (``directoryLabel``) before it, so two files with one name in different
+    folders are written to different places; ``name`` stays the bare name.
     """
+    from metacheck.archives.figshare import _repo_file_path
+
     df = field(x, "dataFile")
     if df is None:
         df = {}
@@ -1811,7 +1701,8 @@ def _dataverse_file_entry(x: Any, host: str) -> dict[str, Any]:
         # listing does not give the original's
         size = _as_numeric(_empty_or(field(df, "originalFileSize"), None))
         url = f"{url}?format=original"
-    return {"name": name, "size": size, "url": url}
+    path = _repo_file_path(name, _empty_or(field(x, "directoryLabel"), ""))
+    return {"name": name, "path": path, "size": size, "url": url}
 
 
 def dataverse_file_download(
@@ -1895,7 +1786,7 @@ def dataverse_file_download(
             rows.append(
                 {
                     "id": _json_chr(_empty_or(file_id, None)),
-                    "key": fe["name"],
+                    "key": fe["path"],
                     "size": fe["size"],
                     "checksum": _empty_or(field(df, "checksum", "value"), None),
                     "checksum_type": _lower(_empty_or(field(df, "checksum", "type"), None)),
@@ -1919,8 +1810,8 @@ def dataverse_file_download(
             unzip_types=unzip_types,
             pb=bar,
             headers=_dataverse_headers,
-            zip_members=lambda *a, **k: _dataverse_zip_members(*a, **k),
-            verify=lambda f, to: _dataverse_verify_downloads(f, to),
+            zip_members=lambda *a, **k: _download._archive_zip_members(*a, **k),
+            verify=lambda f, to: _download._archive_verify_downloads(f, to),
             what="Dataverse dataset",
         )
         if done is None:
@@ -1952,34 +1843,3 @@ def _file_frame(rows: list[dict[str, Any]], typed: bool) -> pd.DataFrame:
         else:
             data[c] = pd.Series(vals, dtype=object)
     return pd.DataFrame(data)
-
-
-def _dataverse_zip_members(
-    url: str,
-    dest: str,
-    keep_types: Any = ("data", "documentation"),
-    max_file_size: float | None = 100,
-    size: Any = None,
-) -> pd.DataFrame | None:
-    """Port of R/archive-dataverse.R::.dataverse_zip_members(): extract wanted zip members.
-
-    Reads the zip's central directory with byte-range requests and fetches
-    only members of the *keep_types* categories no larger than
-    *max_file_size* MB into *dest*. Returns one row per member (``name``,
-    ``path``, ``size``, ``ok``), or ``None`` when the archive cannot be listed
-    (the caller then downloads it whole).
-    *size*, the zip's size as the listing gives it, saves the peek a ``HEAD``
-    request.
-    """
-    return _zip_members(url, dest, keep_types, max_file_size, size)
-
-
-def _dataverse_verify_downloads(files: pd.DataFrame | None, download_to: str) -> Any:
-    """Port of R/archive-dataverse.R::.dataverse_verify_downloads(): check files on disk.
-
-    ``downloaded`` becomes whether each file is on disk under *download_to*
-    with the reported size and (for an MD5 ``checksum_type``) checksum; adds
-    ``size_on_disk`` and ``checksum_ok``. Rows extracted from a zip count as
-    downloaded.
-    """
-    return _verify_file_table(files, download_to, typed=True)

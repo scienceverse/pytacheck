@@ -1,6 +1,6 @@
 """``zenodo_file_download(unzip_types = ...)`` through the real ``zip_peek()``.
 
-The other Zenodo tests stub ``_zenodo_zip_members()``; these serve a real zip
+The other Zenodo tests stub ``_archive_zip_members()``; these serve a real zip
 with byte-range support (see :mod:`tests.archives_gz.zipserve`), so the
 central-directory listing, the member classification and the per-member range
 fetches are the ones a user gets.
@@ -18,7 +18,8 @@ import pytest
 import respx
 
 from metacheck.archives import zenodo
-from metacheck.archives.zenodo import _zenodo_id, _zenodo_zip_members, zenodo_file_download
+from metacheck.archives.download import _archive_zip_members
+from metacheck.archives.zenodo import _zenodo_id, zenodo_file_download
 from tests.archives_gz.zipserve import MEMBERS, ZipServer, fresh_peek_cache, make_zip
 
 URL = "https://zenodo.org/api/records/24680/files/bundle.zip/content"
@@ -40,7 +41,7 @@ def _serve(server: ZipServer) -> respx.MockRouter:
 def test_zip_members_fetches_only_wanted_members(tmp_path: Path) -> None:
     server = ZipServer(DATA)
     with _serve(server):
-        out = _zenodo_zip_members(URL, str(tmp_path), keep_types="data", max_file_size=1)
+        out = _archive_zip_members(URL, str(tmp_path), keep_types="data", max_file_size=1)
     assert out is not None
     # big.csv (1.2 MB) is data too, but over the 1 MB cap
     assert out["name"].tolist() == ["bundle/data/study.csv"]
@@ -59,7 +60,7 @@ def test_zip_members_fetches_only_wanted_members(tmp_path: Path) -> None:
 
 def test_zip_members_several_types_and_no_cap(tmp_path: Path) -> None:
     with _serve(ZipServer(DATA)):
-        out = _zenodo_zip_members(
+        out = _archive_zip_members(
             URL, str(tmp_path), keep_types=["data", "documentation"], max_file_size=None
         )
     assert out is not None
@@ -75,13 +76,13 @@ def test_zip_members_several_types_and_no_cap(tmp_path: Path) -> None:
 
 def test_zip_members_nothing_wanted_and_unlistable(tmp_path: Path) -> None:
     with _serve(ZipServer(DATA)):
-        none = _zenodo_zip_members(URL, str(tmp_path), keep_types="output")
+        none = _archive_zip_members(URL, str(tmp_path), keep_types="output")
     assert none is not None and len(none) == 0
     assert list(none.columns) == ["name", "size"]
 
     with fresh_peek_cache(), _serve(ZipServer(DATA, head_length=False)):
         # no Content-Length: the listing cannot be read, so the caller downloads whole
-        assert _zenodo_zip_members(URL, str(tmp_path), keep_types="data") is None
+        assert _archive_zip_members(URL, str(tmp_path), keep_types="data") is None
 
 
 def _record(zenodo_url: Any, id_col: Any = 1, pb: Any = None, cache: bool = False) -> pd.DataFrame:

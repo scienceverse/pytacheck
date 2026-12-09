@@ -98,7 +98,7 @@ def test_data_classify_files_build_files_notices_stata_help_and_compressed() -> 
         "makefile.txt",
         "news.md",
         "pkg.tar.gz",
-        "reads.bed.gz",
+        "reads.wxyz.gz",
         "newsletter",
     ]
     assert data_classify_files(x) == [
@@ -113,6 +113,8 @@ def test_data_classify_files_build_files_notices_stata_help_and_compressed() -> 
         "unknown",
         "unknown",
     ]
+    # .bed (genomic intervals) is data in file_types, so its compressed form is too
+    assert data_classify_files(["reads.bed", "reads.bed.gz"]) == ["data", "data"]
     # a compressed file in a folder is typed with its path, as the file inside
     assert data_classify_files("x.gz", "raw/x.gz") == ["unknown"]
     assert data_classify_files("trials.txt.gz", "data/trials.txt.gz") == data_classify_files(
@@ -159,9 +161,17 @@ def test_edge_case_summarise() -> None:
 
 
 def test_filetype_quirks() -> None:
-    # unknown extensions paste R's NA; the name's last "." part is the extension
+    # unknown extensions give NA (metacheck 0.5); the name's last "." part is the extension
     ft = filetype(["noext", "x.", "a.R.", "b.json", "c.JSON", "d.İNİ", None])
-    assert ft.tolist() == ["NA", "NA", "code", "data", "data", "config", "NA"]
+    assert [None if pd.isna(v) else v for v in ft] == [
+        None,
+        None,
+        "code",
+        "data",
+        "data",
+        "config",
+        None,
+    ]
     with pytest.raises(IndexError):
         filetype([""])
     assert len(filetype([])) == 0
@@ -202,7 +212,7 @@ def test_file_types_table() -> None:
     ft = file_types()
     assert list(ft.columns) == ["ext", "type"]
     # one type per extension (metacheck d52b3fd: 27 extensions were listed twice)
-    assert len(ft) == 377
+    assert len(ft) == 486
     assert not ft["ext"].duplicated().any()
     assert str(ft["ext"].dtype) == "string"
     types = dict(zip(ft["ext"], ft["type"], strict=True))
@@ -222,11 +232,15 @@ def test_file_types_table() -> None:
         "config",
         "data",
         "exec",
+        "experiment",
         "font",
         "image",
+        "reference",
         "slide",
         "stats",
+        "survey",
         "text",
+        "typesetting",
         "video",
         "web",
     }
@@ -239,7 +253,7 @@ def test_bundled_data_loader() -> None:
     from metacheck.resources.data import load_data
 
     ft = load_data("file_types")
-    assert ft.shape == (377, 2)
+    assert ft.shape == (486, 2)
     assert ft["ext"].iloc[0] == "1.ada"
 
 

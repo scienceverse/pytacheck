@@ -39,19 +39,27 @@
         "t": "df",
         "nrow": 1,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
           "section_type",
+          "place",
           "p_comp",
           "p_value",
           "p_name"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "p = .01"
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -59,21 +67,21 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "p = .01"
+              null
             ]
           },
           {
@@ -98,6 +106,12 @@
             "t": "chr",
             "v": [
               "unknown"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "body"
             ]
           },
           {
@@ -169,6 +183,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

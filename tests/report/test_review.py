@@ -6,6 +6,7 @@ parity/cases/report_review.yaml hold the R goldens).
 
 from __future__ import annotations
 
+import math
 import warnings
 
 import pandas as pd
@@ -121,7 +122,8 @@ def test_accuracy_r_logic():
     assert (num.hits, num.misses, num.false_alarms, num.correct_rejections) == (2, 1, 1, 1)
     empty = accuracy([], [True, False])  # logical(0) & x is logical(0)
     assert (empty.hits, empty.misses) == (0, 0)
-    assert empty.sensitivity is None
+    # the plain proportion of the counts (C-3): 0 / 0 is NaN
+    assert empty.sensitivity is not None and math.isnan(empty.sensitivity)
     # three-valued logic: NA & FALSE is FALSE, NA & TRUE is NA
     na = accuracy([None, False], [False, True])
     assert (na.hits, na.misses, na.false_alarms, na.correct_rejections) == (0, None, 1, None)

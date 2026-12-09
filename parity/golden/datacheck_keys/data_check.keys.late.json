@@ -20,6 +20,7 @@
       "qualtrics",
       "structure",
       "previews",
+      "previews_partial",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -83,7 +84,23 @@
           "p75",
           "iqr",
           "skewness",
-          "kurtosis"
+          "kurtosis",
+          "whole",
+          "all_different",
+          "equal_counts",
+          "mode",
+          "mode_n",
+          "value_counts",
+          "ordered_text",
+          "labels_from",
+          "paired_labels",
+          "score_of",
+          "table_kind",
+          "unit_column",
+          "rows_per_unit",
+          "unit_evidence",
+          "shape",
+          "level_source"
         ],
         "v": [
           {
@@ -315,6 +332,118 @@
             "v": [
               null,
               null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "ok"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              59
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "{\"ok\":59,\"my key gsk_nPPC3PT9IgmjopiX4bkK46yaOgMMb\":1}"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "one row per unit",
+              "one row per unit"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "id",
+              "id"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier by its name",
+              "identifier by its name"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "all different",
+              "two values"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "identifier",
+              "two values"
             ]
           }
         ]
@@ -867,6 +996,34 @@
         "nrow": 0,
         "names": [
           "paper_id",
+          "source_file",
+          "n_rows",
+          "kept_rows"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
           "repo_url",
           "repo_type",
           "repo_error"
@@ -1026,6 +1183,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

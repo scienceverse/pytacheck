@@ -1036,8 +1036,21 @@ def llm(
     send_raw = [v for v in _unique(raw_values) if v is not None] if raw_values else []
     unique_text = _llm_sanitise_text(send_raw)
     ncalls = len(unique_text or [])
-    if ncalls == 0 and not raw_values:
+    if ncalls == 0 and len(text_df) == 0:
         raise ValueError("No calls to the LLM")
+    if ncalls == 0:
+        # every text is missing (or there is no text column): nothing to ask, every
+        # answer is missing (metacheck 0.5.2: C-2)
+        out = text_df.copy()
+        if type is None:
+            out["answer"] = pd.Series([pd.NA] * len(out), dtype="string", index=out.index)
+        out.attrs["class"] = ["metacheck_llm", "data.frame"]
+        out.attrs["llm"] = {
+            "system_prompt": system_prompt,
+            "model": model,
+            "type": None if type is None else as_type(type),
+        }
+        return out
     max_calls = llm_max_calls()
     if ncalls > max_calls:
         raise ValueError(

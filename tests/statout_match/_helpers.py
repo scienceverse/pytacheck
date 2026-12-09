@@ -123,6 +123,38 @@ def batch(fn: str, x: Sequence[Any]) -> Any:
     return [f(v) for v in na(list(x))]
 
 
+def batch_vec(fn: str, x: Sequence[Any]) -> Any:
+    """``<fn>(x)`` for a vectorised ``metacheck.statout`` internal."""
+    import importlib
+
+    module, _, name = fn.rpartition(".")
+    f = getattr(importlib.import_module(f"metacheck.statout.{module}"), name)
+    return f(na(list(x)))
+
+
+def stat_vocab() -> dict[str, list[Any]]:
+    """``.STAT_VOCAB`` as its six columns."""
+    from metacheck.statout.stato_map import _STAT_VOCAB, _VocabRow
+
+    return {col: [getattr(r, col) for r in _STAT_VOCAB] for col in _VocabRow._fields}
+
+
+def stato_terms() -> list[Any]:
+    """``.stato_term()`` of every identifier of ``.STAT_VOCAB``, in table order."""
+    from metacheck.statout.stato_map import _STAT_VOCAB, _stato_term
+
+    ids = list(dict.fromkeys(r.id for r in _STAT_VOCAB if r.id is not None))
+    return [_stato_term(i) for i in ids]
+
+
+def stat_family_reference(path: str) -> Any:
+    """``.stat_family()`` of the labels of the reference table of metacheck's tests."""
+    from metacheck.statout.match_reported import _stat_family
+
+    d = pd.read_csv(ROOT / path, dtype=str, keep_default_na=False, na_values=[""], encoding="utf-8")
+    return _stat_family([None if pd.isna(v) else v for v in d["label"]])
+
+
 def stat_family(x: Sequence[Any] | None = None, vocab: str = "") -> Any:
     from metacheck.statout.match_reported import _stat_family
 

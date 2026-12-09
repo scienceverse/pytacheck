@@ -5,6 +5,7 @@
 
 [functions]
 "module:ethics_check" = "metacheck.modules.ethics_check:ethics_check"
+".ethics_declared" = "metacheck.modules.ethics_check:_ethics_declared"
 # R/data-source.R (metacheck 0.4.4.37): where the paper's data came from, which decides whether a statement is expected
 ".data_source" = "metacheck.modules._data_source:_data_source"
 ".ds_has" = "metacheck.modules._data_source:_ds_has"

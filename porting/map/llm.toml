@@ -18,6 +18,8 @@
 "R/zzz.R" = ["src/metacheck/llm/core.py"]
 
 [functions]
+# the API key variable of each provider (R/zzz.R, metacheck 0.5.2)
+".llm_key_vars" = "metacheck.llm._onload:_API_KEY_ENV"
 llm = "metacheck.llm.core:llm"
 llm_use = "metacheck.llm.core:llm_use"
 llm_model = "metacheck.llm.core:llm_model"

@@ -510,9 +510,68 @@ def fr_drop_local(kind: str) -> dict[str, Any]:
     return {"value": x}
 
 
+def fr_merge_description(kind: str) -> dict[str, Any]:
+    """``_FAIR_repo_merge_description()``: a repository's own dataset_description.json (*own*)
+    completed with the one written from the data (*made*), metacheck 0.5.2."""
+    f = _md()._FAIR_repo_merge_description
+    made = {
+        "name": "Made name",
+        "license": "CC-BY-4.0",
+        "variableMeasured": [
+            {"@type": "PropertyValue", "name": "a", "unitText": "ms"},
+            {"@type": "PropertyValue", "name": "b", "description": "made", "minValue": 1},
+            {"@type": "PropertyValue", "name": "c"},
+        ],
+    }
+    if kind == "fill":
+        own: dict[str, Any] = {
+            "name": "Own name",
+            "description": "Theirs",
+            "variableMeasured": ["a", {"name": "b", "description": "B"}],
+        }
+    elif kind == "no_variables":
+        own = {"name": "Own name"}
+    elif kind == "unnamed":
+        own = {"name": "Own name", "variableMeasured": [{"description": "x"}, "c"]}
+    elif kind == "unnamed_both":
+        # a variable without a name on both sides: they are not the same variable (U273)
+        made["variableMeasured"].append({"@type": "PropertyValue", "description": "no name"})
+        own = {"name": "Own name", "variableMeasured": [{"description": "x"}, "c"]}
+    else:
+        raise ValueError("unknown kind")
+    return {"value": f(own, made)}
+
+
 def fr_variable_measured(kind: str) -> dict[str, Any]:
     f = _md()._FAIR_repo_variable_measured
     nan = None
+    if kind == "stats":
+        # the counts and statistics of every column (metacheck 0.5.2: n_unique, mode and mode_n
+        # for every column, not only the numeric ones)
+        cols = pd.DataFrame(
+            {
+                "source_file": ["data/a.csv"] * 2,
+                "column_name": ["rt", "cond"],
+                "representation": ["numeric", "text"],
+                "measurement_level": ["ratio", "nominal"],
+                "min": [200.0, np.nan],
+                "max": [900.0, np.nan],
+                "n": [40.0, 40.0],
+                "n_missing": [2.0, 0.0],
+                "n_unique": [35.0, 2.0],
+                "mode": ["450", "ctrl"],
+                "mode_n": [3.0, 21.0],
+                "mean": [512.25, np.nan],
+                "sd": [80.5, np.nan],
+                "se": [13.06, np.nan],
+                "median": [505.0, np.nan],
+                "p25": [450.0, np.nan],
+                "p75": [570.0, np.nan],
+                "iqr": [120.0, np.nan],
+                "sample_values": [nan, "ctrl|treat"],
+            }
+        )
+        return {"value": f(cols)}
     if kind == "numeric_and_empty":
         cols = pd.DataFrame(
             {

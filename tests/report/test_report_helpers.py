@@ -121,7 +121,18 @@ def test_report_table_escape():
     assert "<td><b>bold</b></td>" in raw
     esc = report_table(df, escape=True).to_html()
     assert "<td>&lt;b&gt;bold&lt;/b&gt;</td>" in esc
-    assert "<th>a_<wbr>b</th>" in esc
+    # no soft break in an escaped table, which would show the tag as text (R-11)
+    assert "<th>a_b</th>" in esc and "wbr" not in esc
+    assert list(report_table(df, escape=True).data.columns) == ["a_b"]
+    assert list(report_table(df).data.columns) == ["a_<wbr>b"]
+
+
+def test_report_table_vector():
+    # a vector is a table of one column without a name (R-11)
+    obs = report_table(list("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+    assert list(obs.data.columns) == [""]
+    assert obs.data.iloc[:, 0].tolist() == list("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    assert "<td>Z</td>" in report_table(pd.Series(["Y", "Z"]), static=True).to_html()
 
 
 def test_report_table_pagination_html():

@@ -1,4 +1,4 @@
-"""Tests for the coi_check and coi_check_oi modules.
+"""Tests for the coi_check module (and its overinclusive search, formerly coi_check_oi).
 
 Sources: tests/testthat/test-module-declarations.R ("coi_check") and
 tests/testthat/test-module-.R ("all builtin modules have essential components"),
@@ -26,18 +26,28 @@ MODULES = ["coi_check", "coi_check_oi"]
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+def run(paper, module: str, **kwargs):  # type: ignore[no-untyped-def]
+    """``module_run()``; "coi_check_oi" is coi_check(overinclusive = TRUE), which replaced the
+    coi_check_oi module in metacheck 0.5."""
+    if module == "coi_check_oi":
+        return pc.module_run(paper, "coi_check", overinclusive=True, **kwargs)
+    return pc.module_run(paper, module, **kwargs)
+
+
 # -- test-module-declarations.R: "coi_check" -----------------------------------
 
 
-@pytest.mark.parametrize("module", MODULES)
-def test_coi_listed(module: str) -> None:
-    assert module in pc.module_list()["name"].tolist()
+def test_coi_listed() -> None:
+    names = pc.module_list()["name"].tolist()
+    assert "coi_check" in names
+    # metacheck 0.5 removed coi_check_oi: it is coi_check(overinclusive = TRUE)
+    assert "coi_check_oi" not in names
 
 
 @pytest.mark.parametrize("module", MODULES)
 def test_coi_no_coi(module: str) -> None:
     paper = pc.test_paper("There is a conflict between X and Y.")
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert mo.traffic_light == "red"
     assert len(mo.table) == 0
     assert mo.summary_text == "No conflict of interest statement was detected."
@@ -47,7 +57,7 @@ def test_coi_no_coi(module: str) -> None:
 @pytest.mark.parametrize("module", MODULES)
 def test_coi_has_coi(module: str) -> None:
     paper = pc.test_paper("The researchers state no conflict of interest.")
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert mo.traffic_light == "green"
     assert len(mo.table) == 1
     assert mo.table["text"].tolist() == ["The researchers state no conflict of interest."]
@@ -63,7 +73,7 @@ def test_coi_paperlist(module: str) -> None:
             pc.test_paper("There is a conflict between X and Y."),
         ]
     )
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert len(mo.summary_table) == 2
     assert mo.summary_table["paper_id"].tolist() == paper.names
     # na_replace = FALSE fills the paper without a statement
@@ -73,12 +83,10 @@ def test_coi_paperlist(module: str) -> None:
 # -- test-module-.R: "all builtin modules have essential components" -----------
 
 
-@pytest.mark.parametrize(
-    ("module", "title"), [("coi_check", "COI Check"), ("coi_check_oi", "COI Check Overinclusive")]
-)
-def test_coi_essential_components(module: str, title: str) -> None:
-    info = pc.module_info(module)
-    assert info.title == title
+def test_coi_essential_components() -> None:
+    info = pc.module_info("coi_check")
+    assert info.title == "COI Check"
+
     assert info.description == "Identify and extract Conflicts of Interest (COI) statements."
     assert info.details.startswith("The COI Check module uses regular expressions")
     assert info.keywords == ("general",)
@@ -91,19 +99,21 @@ def test_coi_essential_components(module: str, title: str) -> None:
 
 
 def test_coi_check_demo(demo: pc.Paper) -> None:
-    mo = pc.module_run(demo, "coi_check")
+    mo = run(demo, "coi_check")
     assert mo.traffic_light == "green"
     assert mo.table.columns.tolist() == ["paper_id", "text"]
     assert mo.table["text"].tolist() == ["The authors declare a conflict of interest."]
     assert mo.summary_table.to_dict("list") == {
         "paper_id": ["to_err_is_human"],
         "coi_found": [True],
+        "coi_source": ["text"],
+        "notice": [None],
     }
-    assert mo.na_replace is False
+    assert mo.na_replace == {"coi_found": False}
 
 
 def test_coi_check_oi_demo(demo: pc.Paper) -> None:
-    mo = pc.module_run(demo, "coi_check_oi")
+    mo = run(demo, "coi_check_oi")
     assert mo.traffic_light == "green"
     # text_search(return = "section") columns
     assert mo.table.columns.tolist() == [
@@ -118,12 +128,12 @@ def test_coi_check_oi_demo(demo: pc.Paper) -> None:
         "section_type",
     ]
     assert mo.table["text"].tolist() == ["The authors declare a conflict of interest."]
-    assert mo.table["section_type"].tolist() == ["contribution"]
+    assert mo.table["section_type"].tolist() == ["author_contributions"]
 
 
 @pytest.mark.parametrize("module", MODULES)
 def test_coi_psychsci(module: str, psychsci: pc.PaperList) -> None:
-    mo = pc.module_run(psychsci, module)
+    mo = run(psychsci, module)
     assert mo.traffic_light == "green"
     assert mo.table["paper_id"].tolist() == psychsci.names
     expected = (
@@ -142,7 +152,7 @@ def test_coi_psychsci(module: str, psychsci: pc.PaperList) -> None:
 def test_coi_empty_paper(module: str) -> None:
     # an empty paper has nothing to check (metacheck 0.4: .empty_input_result())
     paper = pc.test_paper([])
-    mo = pc.module_run(paper, module)
+    mo = run(paper, module)
     assert mo.traffic_light == "na"
     assert mo.summary_text == "There was no text to check."
     assert mo.summary_table["paper_id"].tolist() == [paper.paper_id]
@@ -158,7 +168,7 @@ def test_coi_check_oi_merges_section() -> None:
             "Financial disclosure: the conflict of interest was nil.",
         ]
     )
-    mo = pc.module_run(paper, "coi_check_oi")
+    mo = run(paper, "coi_check_oi")
     assert mo.table["text"].tolist() == [
         "The authors declare no competing interests. Disclosure of interests: none."
     ]
@@ -167,7 +177,7 @@ def test_coi_check_oi_merges_section() -> None:
 @pytest.mark.parametrize("module", MODULES)
 def test_coi_references_excluded(module: str) -> None:
     # the only COI sentences are in the references: text_search() skips them
-    mo = pc.module_run(pc.read(FIXTURES / "coi_refs_only.json"), module)
+    mo = run(pc.read(FIXTURES / "coi_refs_only.json"), module)
     assert mo.traffic_light == "red"
     assert len(mo.table) == 0
 
@@ -178,13 +188,13 @@ def test_coi_section_headers() -> None:
     # coi_check reads sentences, and (metacheck 0.4.4.35, #695 point 19) takes the first
     # paragraph under each heading that names a conflict of interest, with the heading, as the
     # statement of the paper
-    mo = pc.module_run(paper, "coi_check")
+    mo = run(paper, "coi_check")
     assert mo.table["text"].tolist() == [
         "Conflict of Interest None. Competing Interests The authors declare none. "
         "Funding was provided by X. Declaration of interests None declared."
     ]
     # coi_check_oi also searches headers (search_header = TRUE), then merges by section
-    mo = pc.module_run(paper, "coi_check_oi")
+    mo = run(paper, "coi_check_oi")
     assert mo.table["text"].tolist() == [
         "None.",
         "Conflict of interest was absent.",
@@ -194,7 +204,7 @@ def test_coi_section_headers() -> None:
     ]
     # R row order (one text_search() per pattern, then bind_rows); each section keeps
     # its header (metacheck's return = "section" gives NA headers, U80)
-    assert mo.table["section_id"].tolist() == [2, 5, 3, 4, 6]
+    assert mo.table["section_id"].tolist() == [3, 6, 4, 5, 7]
     assert mo.table["header"].tolist() == [
         "Conflict of Interest",
         "Financial Disclosure",
@@ -207,7 +217,7 @@ def test_coi_section_headers() -> None:
 @pytest.mark.parametrize("module", MODULES)
 def test_coi_does_not_mutate(module: str, demo: pc.Paper) -> None:
     before = demo.text.copy()
-    pc.module_run(demo, module)
+    run(demo, module)
     pd.testing.assert_frame_equal(demo.text, before)
 
 
@@ -281,14 +291,14 @@ def test_rtransparent_coi_heading_last_sentence() -> None:
         rtransparent_coi(["Participants were recruited online.", "Conflict of interest"])
         == "Conflict of interest"
     )
-    res = pc.module_run(pc.test_paper(["Conflict of interest"]), "coi_check")
+    res = run(pc.test_paper(["Conflict of interest"]), "coi_check")
     assert res.traffic_light == "green"
     assert res.table["text"].tolist() == ["Conflict of interest"]
 
 
 def test_coi_check_nil_statement_found() -> None:
     # U95: metacheck drops "Conflict of interest: Nil." and reports no statement (red)
-    res = pc.module_run(pc.test_paper(["Conflict of interest: Nil. Other text."]), "coi_check")
+    res = run(pc.test_paper(["Conflict of interest: Nil. Other text."]), "coi_check")
     assert res.traffic_light == "green"
     assert res.table["text"].tolist() == ["Conflict of interest: Nil."]
 
@@ -405,20 +415,20 @@ def test_coi_check_takes_the_statement_under_a_conflict_of_interest_heading() ->
     # a statement without the words "conflict of interest" ("None declared.") under such a
     # heading was missed; only the section's first paragraph is taken, and a bare "Disclosure"
     # heading counts only when it is about interests
-    mo = pc.module_run(
+    mo = run(
         _coi_paper("Conflicts of Interest", ["None declared.", "Publisher's note: maps."]),
         "coi_check",
     )
     assert mo.traffic_light == "green"
     assert mo.table["text"].tolist() == ["Conflicts of Interest None declared."]
     # letters split apart by the PDF reading
-    mo = pc.module_run(_coi_paper("Co n fli c t o f i nte r e s t", ["None."]), "coi_check")
+    mo = run(_coi_paper("Co n fli c t o f i nte r e s t", ["None."]), "coi_check")
     assert mo.traffic_light == "green"
-    mo = pc.module_run(
+    mo = run(
         _coi_paper("Disclosure", ["The authors have no financial ties to report."]), "coi_check"
     )
     assert mo.traffic_light == "green"
-    mo = pc.module_run(
+    mo = run(
         _coi_paper(
             "Disclosure",
             ["Statement of inclusion: our study brings together authors from several countries."],
@@ -426,7 +436,7 @@ def test_coi_check_takes_the_statement_under_a_conflict_of_interest_heading() ->
         "coi_check",
     )
     assert mo.traffic_light == "red"
-    mo = pc.module_run(_coi_paper("Financial disclosure", ["None."]), "coi_check")
+    mo = run(_coi_paper("Financial disclosure", ["None."]), "coi_check")
     assert mo.traffic_light == "red"
 
 
@@ -440,7 +450,7 @@ def test_coi_check_report_shows_at_most_5_sentences_and_1000_characters() -> Non
     p.text["section_id"] = pd.Series([1.0] + [2.0] * 9, dtype="float64")
     p.text["paragraph_id"] = pd.Series([1.0] + [2.0] * 9, dtype="float64")
     p.section = _coi_paper("Conflict of interest", ["x"]).section
-    mo = pc.module_run(p, "coi_check")
+    mo = run(p, "coi_check")
     shown = " ".join(str(x) for x in mo.report[1].data.iloc[:, 0])
     assert "Table A4 lists values.…" in shown
     assert "Table A5" not in shown
@@ -454,5 +464,79 @@ def test_coi_check_text_rows_without_a_section_id() -> None:
     # conflict-of-interest section and must not stop the module
     p = _coi_paper("Conflict of interest", ["None declared."])
     p.text["section_id"] = pd.Series([pd.NA, 2.0], dtype="Float64")
-    mo = pc.module_run(p, "coi_check")
+    mo = run(p, "coi_check")
     assert mo.table["text"].tolist() == ["Conflict of interest None declared."]
+
+
+# -- test-module-coi_check.R (metacheck 0.5) ------------------------------------
+
+
+def _with_info(text: object, **info: object) -> pc.Paper:
+    from tests.mod_coi.parity_support import statement_paper
+
+    return statement_paper(text, **info)
+
+
+@pytest.mark.parametrize("overinclusive", [False, True])
+def test_coi_declared_statement_wins(overinclusive: bool) -> None:
+    # no sentence about interests in the text; the publisher's XML declares one
+    p = pc.test_paper("We ran a study.")
+    assert pc.module_run(p, "coi_check", overinclusive=overinclusive).traffic_light == "red"
+    p = _with_info("We ran a study.", coi_statement="None.")
+    mo = pc.module_run(p, "coi_check", overinclusive=overinclusive)
+    assert mo.traffic_light == "green"
+    assert mo.table["text"].tolist() == ["None."]
+    assert mo.summary_table["coi_source"].tolist() == ["metadata"]
+
+
+def test_coi_source_both_and_text() -> None:
+    upstream = Path(__file__).parents[2] / "upstream" / "metacheck" / "tests" / "testthat"
+    p = pc.read(upstream / "fixtures" / "formats" / "jats_cases.xml")
+    assert pc.module_run(p, "coi_check").summary_table["coi_source"].tolist() == ["both"]
+    g = pc.test_paper("The authors declare no conflict of interest.")
+    assert pc.module_run(g, "coi_check").summary_table["coi_source"].tolist() == ["text"]
+
+
+@pytest.mark.parametrize("overinclusive", [False, True])
+def test_coi_notice_needs_no_statement(overinclusive: bool) -> None:
+    p = _with_info("In the original article, Table 1 was wrong.", article_type="correction")
+    mo = pc.module_run(p, "coi_check", overinclusive=overinclusive)
+    assert mo.traffic_light == "na"
+    assert "this is a correction notice" in mo.summary_text
+    # a statement that is there is still reported
+    p = _with_info("The authors declare no conflict of interest.", article_type="correction")
+    assert pc.module_run(p, "coi_check", overinclusive=overinclusive).traffic_light == "green"
+
+
+def test_coi_notice_rule_per_paper() -> None:
+    from tests.mod_coi.parity_support import statement_papers
+
+    corr = {"article_type": "correction"}
+    two = statement_papers(
+        [
+            {"text": "Table 1 was wrong.", "paper_id": "n1", **corr},
+            {"text": "Table 2 was wrong.", "paper_id": "n2", **corr},
+        ]
+    )
+    mo = pc.module_run(two, "coi_check")
+    assert mo.traffic_light == "na"
+    assert "all 2 papers are notices" in mo.summary_text
+    assert mo.summary_table["notice"].tolist() == ["a correction notice"] * 2
+    assert mo.summary_table["coi_found"].tolist() == [False, False]
+    mixed = statement_papers(
+        [
+            {"text": "Table 1 was wrong.", "paper_id": "n1", **corr},
+            {"text": "We ran a study.", "paper_id": "a1"},
+        ]
+    )
+    mo = pc.module_run(mixed, "coi_check")
+    assert mo.traffic_light == "red"
+    assert mo.summary_table["notice"].fillna("NA").tolist() == ["a correction notice", "NA"]
+
+
+def test_coi_overinclusive_keeps_header() -> None:
+    g = pc.test_paper(["The authors declare no conflict of interest.", "We ran a study."])
+    mo = pc.module_run(g, "coi_check", overinclusive=True)
+    assert mo.traffic_light == "green"
+    assert "header" in mo.table.columns
+    assert mo.summary_table["coi_source"].tolist() == ["text"]

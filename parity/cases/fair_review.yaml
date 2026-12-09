@@ -509,6 +509,31 @@
   "py": "tests.fair.parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_variable_measured(\"labelled\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_variable_measured('labelled')"}}
+- "id": "variable_measured.stats"
+  "r": "identity"
+  "py": "tests.fair.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_variable_measured(\"stats\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_variable_measured('stats')"}}
+- "id": "merge_description.fill"
+  "r": "identity"
+  "py": "tests.fair.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_merge_description(\"fill\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_merge_description('fill')"}}
+- "id": "merge_description.no_variables"
+  "r": "identity"
+  "py": "tests.fair.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_merge_description(\"no_variables\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_merge_description('no_variables')"}}
+- "id": "merge_description.unnamed"
+  "r": "identity"
+  "py": "tests.fair.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_merge_description(\"unnamed\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_merge_description('unnamed')"}}
+- "id": "merge_description.unnamed_both"
+  "r": "identity"
+  "py": "tests.fair.parity_helpers.identity"
+  "args":
+    "x": {"$expr": {"r": "{source('tests/fair/review_helpers.R'); fr_merge_description(\"unnamed_both\")}", "py": "__import__('tests.fair.review_helpers', fromlist=['x']).fr_merge_description('unnamed_both')"}}
 - "id": "readme_title.underlined"
   "r": "identity"
   "py": "tests.fair.parity_helpers.identity"

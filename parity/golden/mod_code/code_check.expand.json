@@ -331,7 +331,7 @@
             "v": [
               0,
               0,
-              0,
+              1,
               1
             ]
           },
@@ -340,7 +340,7 @@
             "v": [
               "",
               "",
-              "",
+              "data.dat",
               "data.csv"
             ]
           },
@@ -359,12 +359,12 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"./code/modern.sps\", \"./code/analysis.do\", \n\"./code/twolevel.inp\", \"./code/knit_classic.R\"), \"% Comments\" = c(\"0%\", \n\"0%\", \"0%\", \"0%\"), \"Missing Files\" = c(0L, 0L, 0L, 1L), \"Absolute Paths\" = c(0L, \n0L, 0L, 0L), \"Code Between Libraries\" = c(NA_integer_, NA_integer_, \nNA_integer_, NA_integer_)), row.names = c(NA, 4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"./code/modern.sps\", \"./code/analysis.do\", \n\"./code/twolevel.inp\", \"./code/knit_classic.R\"), \"% Comments\" = c(\"0%\", \n\"0%\", \"0%\", \"0%\"), \"Missing Files\" = c(0L, 0L, 1L, 1L), \"Absolute Paths\" = c(0L, \n0L, 0L, 0L), \"Code Between Libraries\" = c(NA_integer_, NA_integer_, \nNA_integer_, NA_integer_)), row.names = c(NA, 4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
           "#### Code Comments",
           "Best programming practice is to add comments to code, to explain what the code does (to yourself in the future, or peers who want to re-use your code).",
           "#### Missing Files",
-          "The scripts load files, but 1 script loaded 1 file that could not be automatically identified in the repository. Check if the following files are made available, so that others can reproduce your code, or that the files are missing:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File name\" = \"knit_classic.R\", \"Missing Files\" = \"data.csv\"), row.names = 4L, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "The scripts load files, but 2 scripts loaded 2 files that could not be automatically identified in the repository. Check if the following files are made available, so that others can reproduce your code, or that the files are missing:",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File name\" = c(\"twolevel.inp\", \"knit_classic.R\"\n), \"Missing Files\" = c(\"data.dat\", \"data.csv\")), row.names = 3:4, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
           "#### Absolute Paths",
           "Best programming practice is to use relative file paths (e.g., './files') instead of absolute file paths (e.g., 'C://Lakens/project_dir/files') as these folder names do not exist on other computers. No absolute file paths were found in any of the code files.",
           "",
@@ -455,7 +455,7 @@
           {
             "t": "int",
             "v": [
-              1
+              2
             ]
           },
           {
@@ -662,6 +662,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

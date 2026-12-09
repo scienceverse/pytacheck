@@ -483,6 +483,9 @@ def test_r_runner_ids_paths_and_yaml_floats(tmp_path: Path) -> None:
         "    args: {x: {$expr: {r: \"local({f <- tempfile(fileext = '.xml'); "
         "c(f, basename(f), file.path(tempdir(), 'data'), "
         "format(Sys.time(), '%Y-%m-%dT%H:%M:%SZ', tz = 'UTC'), '2020-01-02T03:04:05Z')})\"}}}\n"
+        "  - id: volatile_bare\n    r: identity\n"
+        "    args: {x: {$expr: {r: \"local({f <- basename(tempfile(fileext = '.xml')); "
+        'c(f, tools::file_path_sans_ext(f))})"}}}\n'
         "  - id: floats\n    r: c\n"
         '    args: {a: !!float ".inf", b: !!float "-.inf", c: .inf, d: !!float "1e-3", e: 1.5}\n'
     )
@@ -506,6 +509,11 @@ def test_r_runner_ids_paths_and_yaml_floats(tmp_path: Path) -> None:
         "<tempdir>/data",
         "<now>",
         "2020-01-02T03:04:05Z",
+    ]
+    # a name tempfile() gave, with no "<tempdir>/" before it anywhere (U260)
+    assert json.loads((out / "volatile_bare.json").read_text())["value"]["v"] == [
+        "<tempfile>.xml",
+        "<tempfile>",
     ]
     floats = json.loads((out / "floats.json").read_text())
     assert floats["value"]["v"] == ["Inf", "-Inf", "Inf", 0.001, 1.5]

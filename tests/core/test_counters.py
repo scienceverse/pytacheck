@@ -24,7 +24,6 @@ from metacheck.core.scope import counting, trusted_scope
 from metacheck.provenance import run_modules
 from metacheck.text.extract import extract_eq, extract_urls
 from metacheck.text.search import text_search
-from parity.cases import metacheck_defaults
 
 MODULES = [
     "all_p_values",
@@ -42,7 +41,9 @@ PAPERS = [
     "psychsci/0956797614527830.json",
     "bibr12/PMC4383902.json",
 ]
-FORMS = ["raw", "materialised", "metacheck_defaults"]
+# (metacheck's defaults read Grobid XML as the same 12.x records since 0.5, so they are
+# the "raw" form)
+FORMS = ["raw", "materialised"]
 
 
 @pytest.fixture(autouse=True)
@@ -53,15 +54,9 @@ def _quiet() -> Iterator[None]:
 
 
 def _read(path: Path, form: str) -> pc.Paper:
-    if form == "metacheck_defaults":
-        if path.suffix != ".xml":
-            pytest.skip("metacheck's TEI conversion reads XML")
-        with metacheck_defaults():
-            paper = pc.read(path)
-    else:
-        paper = pc.read(path)
-        if form == "materialised":
-            _ = paper.text, paper.section
+    paper = pc.read(path)
+    if form == "materialised":
+        _ = paper.text, paper.section
     assert isinstance(paper, pc.Paper)
     assert (paper._raw_records("text") is not None) == (form == "raw")
     return paper
@@ -101,7 +96,7 @@ def test_a_run_indexes_each_paper_once(fixtures_dir: Path, name: str, form: str)
         assert n["doc_builds"] <= 1
 
 
-@pytest.mark.parametrize("form", ["materialised", "metacheck_defaults"])
+@pytest.mark.parametrize("form", ["materialised"])
 def test_a_table_paper_is_indexed_per_search_outside_a_run(fixtures_dir: Path, form: str) -> None:
     paper = _read(fixtures_dir / PAPERS[0], form)
     with counting() as n:
@@ -114,7 +109,7 @@ def test_a_table_paper_is_indexed_per_search_outside_a_run(fixtures_dir: Path, f
     assert n["doc_builds"] == 1
 
 
-@pytest.mark.parametrize("form", ["materialised", "metacheck_defaults"])
+@pytest.mark.parametrize("form", ["materialised"])
 def test_a_doc_that_cannot_be_served_is_not_kept(fixtures_dir: Path, form: str) -> None:
     paper = _read(fixtures_dir / PAPERS[0], form)
     for _ in range(2):

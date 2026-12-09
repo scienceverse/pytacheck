@@ -1,4 +1,4 @@
-# Review cases for coi_check / coi_check_oi (inst/modules/coi_check*.R): module-level
+# Review cases for coi_check (inst/modules/coi_check.R; the coi_check_oi.* cases run overinclusive = TRUE): module-level
 # branches the first pass did not cover (section headers, references, errors in lists, Unicode).
 "area": "mod_coi_review"
 "cases":
@@ -21,21 +21,24 @@
     "paper":
       "$paper": "tests/mod_coi/fixtures/coi_headers.json"
 - "id": "coi_check_oi.fixture_sections"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$read":
       - "tests/mod_coi/fixtures/coi_headers.json"
       - "tests/mod_coi/fixtures/coi_refs_only.json"
       - "tests/mod_coi/fixtures/coi_heading_section.json"
 - "id": "coi_check_oi.fixture_refs_only"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$paper": "tests/mod_coi/fixtures/coi_refs_only.json"
 - "id": "coi_check_oi.fixture_header_only"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$paper": "tests/mod_coi/fixtures/coi_headers.json"
 - "id": "coi_check.heading_blank_last"
@@ -161,8 +164,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.newline_in_sentence"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -234,8 +238,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.turkish_dotted_i"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -260,8 +265,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.emoji"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -273,8 +279,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.coi_lowercase_word"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -286,8 +293,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.interest_not_whole_word"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -313,8 +321,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.paperlist_one_errors"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "paperlist(test_paper(c(\"The authors declare no conflict of interest.\")), test_paper(c(\"\
@@ -341,8 +350,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "coi_check_oi.paperlist_empty_middle"
-  "module": "coi_check_oi"
+  "module": "coi_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "paperlist(test_paper(c(\"Competing interests: none.\")), test_paper(character(0)), test_paper(c(\"\

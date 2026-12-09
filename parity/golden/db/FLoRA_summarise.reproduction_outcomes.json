@@ -1,0 +1,106 @@
+{
+  "id": "FLoRA_summarise.reproduction_outcomes",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "doi_o",
+      "apa_ref_o",
+      "doi_r",
+      "apa_ref_r",
+      "url_r",
+      "title_r",
+      "alt_identifier_r",
+      "outcome",
+      "outcome_quote",
+      "type"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "10.1/a",
+          "10.1/b",
+          "10.1/e"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Ref O",
+          "Ref O",
+          "Ref O"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.2/a",
+          null,
+          "10.2/e"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Ref R",
+          "Ref R",
+          "Ref R"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "https://osf.io/abcde/",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Title R",
+          "Title R",
+          "Title R"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.31234/osf.io/abcde",
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "successful",
+          "computationally reproducible, robustness not checked",
+          "computation not checked, robustness challenges"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "q",
+          "Computational reproducibility: same numbers",
+          "Robustness: other model"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "replication",
+          "reproduction",
+          "reproduction"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

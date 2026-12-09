@@ -65,11 +65,13 @@
           "data_exclusion_criteria",
           "missing_data_handling",
           "exploratory_analyses",
+          "via_project",
           "existing_data_explanation",
           "design_dependent_variables",
           "outliers_and_exclusions",
           "additional_comments",
-          "paper_id"
+          "paper_id",
+          "counted"
         ],
         "v": [
           {
@@ -284,6 +286,14 @@
             "t": "chr",
             "v": [
               null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
               "No, no data have been collected for this study yet.",
               "No, no data have been collected for this study yet."
             ]
@@ -319,6 +329,14 @@
               "paper_a",
               "paper_b"
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true
+            ]
           }
         ]
       },
@@ -351,7 +369,12 @@
         "nrow": 2,
         "names": [
           "paper_id",
-          "preregistration"
+          "preregistration",
+          "project_without_registration",
+          "open_ended_not_counted",
+          "not_preregistered",
+          "not_preregistered_statement",
+          "registered_report"
         ],
         "v": [
           {
@@ -362,10 +385,45 @@
             ]
           },
           {
-            "t": "int",
+            "t": "dbl",
             "v": [
               2,
               1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false
             ]
           }
         ]
@@ -378,6 +436,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

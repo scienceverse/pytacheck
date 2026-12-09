@@ -1,0 +1,120 @@
+# R source -> Python location for the rocrate area (RO-Crate descriptions of repositories, the
+# metadata cache, publisher-hosted supplements, the compact archive of the repository cache;
+# metacheck 0.5.2). See docs/PORTING.md.
+#
+# The RO-Crate writer shared by repo_file_metadata() and FAIR_repo() is in fair/rocrate.py:
+# R/rocrate.R and the shared parts of R/repo-file-metadata.R (.repo_metadata_id(),
+# .repo_metadata_variables(), .repo_metadata_sheets(), .repo_metadata_tables(), the DDI terms).
+[files]
+"R/rocrate.R" = ["src/metacheck/fair/rocrate.py"]
+"R/repo-file-metadata.R" = ["src/metacheck/fair/repo_file_metadata.py", "src/metacheck/fair/rocrate.py"]
+"R/metadata-cache.R" = ["src/metacheck/archives/metadata_cache.py", "src/metacheck/archives/cache.py"]
+"R/publisher-supplements.R" = ["src/metacheck/archives/supplements.py"]
+"R/repo-archive.R" = ["src/metacheck/archives/archive_pack.py"]
+# R/repo-files.R (0.5.2, A1-19e) gathers repo_check's per-platform file listings into one
+# function; pytacheck's repo_check already had that shape (_api_listing() -> _file_rows() with a
+# row function per platform, _typed_listing()), which is where the R file's code lives.
+# OPEN (handed to lane L10, owner of modules/_repo_check.py): .repo_standard_files()'s rule that a
+# Dataverse/Figshare/4TU/Dryad/ReShare/Mendeley/DataONE info table in which every record failed
+# (error set, no files) gives data.frame(repo_name = character(0)) is not ported: pytacheck gives
+# a table with only file_type (case rocrate/.repo_standard_files.all_error fails; .one_read passes).
+# So .repo_standard_files is left out of [functions] until it is.
+"R/repo-files.R" = ["src/metacheck/modules/_repo_check.py"]
+
+[functions]
+# R/rocrate.R
+".rocrate_context" = "metacheck.fair.rocrate:_rocrate_context"
+".rocrate_ref" = "metacheck.fair.rocrate:_rocrate_ref"
+".rocrate_descriptor" = "metacheck.fair.rocrate:_rocrate_descriptor"
+".rocrate_variables" = "metacheck.fair.rocrate:_rocrate_variables"
+".rocrate_table_fields" = "metacheck.fair.rocrate:_rocrate_table_fields"
+".rocrate_rows" = "metacheck.fair.rocrate:_rocrate_rows"
+".rocrate_paper" = "metacheck.fair.rocrate:_rocrate_paper"
+".rocrate_references" = "metacheck.fair.rocrate:_rocrate_references"
+".rocrate_study" = "metacheck.fair.rocrate:_rocrate_study"
+".rocrate_encode_ids" = "metacheck.fair.rocrate:_rocrate_encode_ids"
+".rocrate_study_terms" = "metacheck.fair.rocrate:_rocrate_study_terms"
+".rocrate_reference_types" = "metacheck.fair.rocrate:_rocrate_reference_types"
+# R/repo-file-metadata.R
+".repo_metadata_ddi_terms" = "metacheck.fair.rocrate:_repo_metadata_ddi_terms"
+".repo_metadata_ddi_rename" = "metacheck.fair.rocrate:_repo_metadata_ddi_rename"
+".repo_metadata_id" = "metacheck.fair.rocrate:_repo_metadata_id"
+".repo_metadata_variables" = "metacheck.fair.rocrate:_repo_metadata_variables"
+".repo_metadata_sheets" = "metacheck.fair.rocrate:_repo_metadata_sheets"
+".repo_metadata_tables" = "metacheck.fair.rocrate:_repo_metadata_tables"
+".repo_metadata_run_checks" = "metacheck.fair.repo_file_metadata:_repo_metadata_run_checks"
+".repo_metadata_roots" = "metacheck.fair.repo_file_metadata:_repo_metadata_roots"
+".repo_metadata_describe" = "metacheck.fair.repo_file_metadata:_repo_metadata_describe"
+".repo_metadata_addresses" = "metacheck.fair.repo_file_metadata:_repo_metadata_addresses"
+".repo_metadata_write" = "metacheck.fair.repo_file_metadata:_repo_metadata_write"
+".repo_metadata_write_psychds" = "metacheck.fair.repo_file_metadata:_repo_metadata_write_psychds"
+"repo_file_metadata" = "metacheck.fair.repo_file_metadata:repo_file_metadata"
+# R/metadata-cache.R
+".metadata_cache_dir" = "metacheck.archives.cache:_metadata_cache_dir"
+"metadata_cache_dir" = "metacheck.archives.metadata_cache:metadata_cache_dir"
+".metadata_repo_dir" = "metacheck.archives.metadata_cache:_metadata_repo_dir"
+".metadata_after_module" = "metacheck.archives.metadata_cache:_metadata_after_module"
+".metadata_parts_read" = "metacheck.archives.metadata_cache:_metadata_parts_read"
+".metadata_update" = "metacheck.archives.metadata_cache:_metadata_update"
+".metadata_write_entry" = "metacheck.archives.metadata_cache:_metadata_write_entry"
+".metadata_modules" = "metacheck.archives.metadata_cache:_metadata_modules"
+".metadata_session" = "metacheck.archives.metadata_cache:_metadata_session"
+# R/publisher-supplements.R
+"supplement_links" = "metacheck.archives.supplements:supplement_links"
+"supplement_files" = "metacheck.archives.supplements:supplement_files"
+"figure_files" = "metacheck.archives.supplements:figure_files"
+".supplement_page" = "metacheck.archives.supplements:_supplement_page"
+".supplement_resolve" = "metacheck.archives.supplements:_supplement_resolve"
+".europepmc_supplements" = "metacheck.archives.supplements:_europepmc_supplements"
+".supplement_copies" = "metacheck.archives.supplements:_supplement_copies"
+".supplement_report" = "metacheck.archives.supplements:_supplement_report"
+# R/repo-archive.R
+".archive_media_ext" = "metacheck.archives.archive_pack:_archive_media_ext"
+".archive_media_types" = "metacheck.archives.archive_pack:_archive_media_types"
+".archive_left_out" = "metacheck.archives.archive_pack:_archive_left_out"
+".tif_directory" = "metacheck.archives.archive_pack:_tif_directory"
+".tif_is_map_grid" = "metacheck.archives.archive_pack:_tif_is_map_grid"
+".archive_is_7z_rar" = "metacheck.archives.archive_pack:_archive_is_7z_rar"
+".archive_is_unpackable" = "metacheck.archives.archive_pack:_archive_is_unpackable"
+".archive_maybe_archive" = "metacheck.archives.archive_pack:_archive_maybe_archive"
+".archive_not_stored" = "metacheck.archives.archive_pack:_archive_not_stored"
+".archive_member_wanted" = "metacheck.archives.archive_pack:_archive_member_wanted"
+".archive_unpack_to" = "metacheck.archives.archive_pack:_archive_unpack_to"
+".archive_check_written" = "metacheck.archives.archive_pack:_archive_check_written"
+".archive_check_room" = "metacheck.archives.archive_pack:_archive_check_room"
+".archive_free_space" = "metacheck.archives.archive_pack:_archive_free_space"
+".archive_select" = "metacheck.archives.archive_pack:_archive_select"
+".gz_header_length" = "metacheck.archives.archive_pack:_gz_header_length"
+".gunzip_raw" = "metacheck.archives.archive_pack:_gunzip_raw"
+".gzip_raw" = "metacheck.archives.archive_pack:_gzip_raw"
+".gz_rebuild" = "metacheck.archives.archive_pack:_gz_rebuild"
+".archive_gz_unwrap" = "metacheck.archives.archive_pack:_archive_gz_unwrap"
+".mat_int" = "metacheck.archives.archive_pack:_mat_recode"
+".mat_raw" = "metacheck.archives.archive_pack:_mat_recode"
+".mat_recode" = "metacheck.archives.archive_pack:_mat_recode"
+".archive_mat_unwrap" = "metacheck.archives.archive_pack:_archive_mat_unwrap"
+".copy_stream" = "metacheck.archives.archive_pack:_copy_stream"
+".archive_gz_stream" = "metacheck.archives.archive_pack:_archive_gz_stream"
+".archive_unwrap" = "metacheck.archives.archive_pack:_archive_unwrap"
+".archive_content_hash" = "metacheck.archives.archive_pack:_archive_content_hash"
+".sha256_raw" = "metacheck.archives.archive_pack:_sha256_raw"
+".read_bytes" = "metacheck.archives.archive_pack:_read_bytes"
+".archive_skip" = "metacheck.archives.archive_pack:_archive_skip"
+".archive_xz_level" = "metacheck.archives.archive_pack:_archive_xz_level"
+".archive_contents_file" = "metacheck.archives.archive_pack:_archive_contents_file"
+".archive_block_file" = "metacheck.archives.archive_pack:_archive_block_file"
+".archive_block_compression" = "metacheck.archives.archive_pack:_Block"
+".archive_default_level" = "metacheck.archives.archive_pack:repo_archive_pack"
+".archive_pkg_ok" = "metacheck.archives.archive_pack:_zstandard"
+".archive_pkg_advice" = "metacheck.archives.archive_pack:_ZSTD_ADVICE"
+".archive_pkg_version" = "metacheck.archives.archive_pack:_zstandard"
+".archive_block_connection" = "metacheck.archives.archive_pack:_Block"
+"repo_archive_pack" = "metacheck.archives.archive_pack:repo_archive_pack"
+".archive_read_contents" = "metacheck.archives.archive_pack:_archive_read_contents"
+"repo_archive_unpack" = "metacheck.archives.archive_pack:repo_archive_unpack"
+"repo_cache_archive" = "metacheck.archives.archive_pack:repo_cache_archive"
+
+# R/repo-files.R: the same job in repo_check's listing helpers (.repo_standard_files: OPEN, see
+# [files] above)
+".repo_file_entry" = "metacheck.modules._repo_check:_api_listing"
+".repo_file_type" = "metacheck.modules._repo_check:join_file_types"

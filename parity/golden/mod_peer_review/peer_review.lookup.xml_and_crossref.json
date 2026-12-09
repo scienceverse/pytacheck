@@ -1,0 +1,311 @@
+{
+  "id": "peer_review.lookup.xml_and_crossref",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "review_text",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "peer_review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Peer Review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "review_id",
+          "review_type",
+          "stage",
+          "round",
+          "date",
+          "reviewer",
+          "title",
+          "doi",
+          "where",
+          "source",
+          "has_text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "europepmc_cases",
+              "europepmc_cases",
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "decision_letter",
+              "author_response",
+              "editor_report"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pre-publication",
+              "pre-publication",
+              "pre-publication"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2022-11-02",
+              "2023-01-13",
+              "2023-01-13"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Eddie Editorson; Rita Reviewer",
+              null,
+              "Eddie Editorson"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Decision letter",
+              "Author response",
+              "Editor's evaluation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.7554/elife.00001.sa1",
+              "10.7554/elife.00001.sa2",
+              "10.7554/elife.00001.sa0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.7554/elife.00001.sa1",
+              "https://doi.org/10.7554/elife.00001.sa2",
+              "https://doi.org/10.7554/elife.00001.sa0"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "xml, crossref",
+              "xml, crossref",
+              "xml, crossref"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 3 documents, 3 with their text. PubPeer has 2 comments on it.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = c(\"Decision letter\", \"Author response\", \n\"Editor's report\"), Round = c(\"1\", \"1\", \"\"), Date = c(\"2022-11-02\", \n\"2023-01-13\", \"2023-01-13\"), Reviewer = c(\"Eddie Editorson; Rita Reviewer\", \n\"\", \"Eddie Editorson\"), Where = c(\"<a href='https://doi.org/10.7554/elife.00001.sa1' target='_blank'>doi.org/10.7554/elife.00001.sa1<\/a>\", \n\"<a href='https://doi.org/10.7554/elife.00001.sa2' target='_blank'>doi.org/10.7554/elife.00001.sa2<\/a>\", \n\"<a href='https://doi.org/10.7554/elife.00001.sa0' target='_blank'>doi.org/10.7554/elife.00001.sa0<\/a>\"\n)), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n",
+          "::: {.callout-note title=\"Decision letter, round 1, by Eddie Editorson; Rita Reviewer (2022-11-02)\" collapse=\"true\"}\n\nThank you for submitting your article.\n\n:::\n",
+          "::: {.callout-note title=\"Author response, round 1 (2023-01-13)\" collapse=\"true\"}\n\nWe changed the analysis.\n\n:::\n",
+          "::: {.callout-note title=\"Editor's report, by Eddie Editorson (2023-01-13)\" collapse=\"true\"}\n\nThis study shows something.\n\n:::\n",
+          "Comments after publication: <a href='https://pubpeer.com/publications/ABC123' target='_blank'>PubPeer<\/a>."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 3 documents, 3 with their text. PubPeer has 2 comments on it."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "peer_review_open",
+          "review_n",
+          "review_text_n",
+          "peer_review_where",
+          "pubpeer_comments",
+          "pubpeer_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.7554/elife.00001.sa1; https://doi.org/10.7554/elife.00001.sa2; https://doi.org/10.7554/elife.00001.sa0"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://pubpeer.com/publications/ABC123"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "europepmc_cases",
+              "europepmc_cases",
+              "europepmc_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3,
+              1,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "This study shows something.",
+              "Thank you for submitting your article.",
+              "We changed the analysis."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "peer_review_open",
+          "review_n",
+          "review_text_n"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -2293,3 +2293,179 @@
       "id": "p_kinds"
     "args":
       "local_path": "tests/mod_repo_check/fixtures/kinds"
+- "id": "repo_check.supplement.geo"
+  "note": "a GEO deposit beside the publisher's supplementary file: both kept (E-11)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_supp_geo\", c(\"Data availability. Our sequencing data have been deposited in GEO under accession GSE149523.\")), \"repo_check\"), online = function(...) TRUE, supplement_files = function(paper, lookup = TRUE, cache = FALSE) { s <- data.frame(paper_id = NA_character_, repo_url = \"https://doi.org/10.1371/journal.pbio.0000001\", file_name = \"S1_Data.csv\", file_path = \"S1_Data.csv\", file_url = \"https://doi.org/10.1371/journal.pbio.0000001.s001\", file_size = 1000.0, label = \"S1 Data\", caption = \"Raw counts\", source = \"address in the XML\", page_url = \"https://doi.org/10.1371/journal.pbio.0000001\", holds = NA_character_); s$paper_id <- paper_id(paper); s }, seq_archive_info = function(seq_url, ...) data.frame(seq_url = seq_url, accession = \"GSE149523\", repo_type = \"geo\", title = \"Leaf fungal microbiome\", creators = \"Acer Vanwallendael; David Lowry\", organisation = \"Michigan State University\", publication_date = \"2021-05-10\", description = \"Sequencing of leaf samples\", resource_type = \"Dataset\", related = NA_character_, error = NA_character_), seq_archive_size = function(info) data.frame(seq_url = info$seq_url, units = 12L, unit = \"samples\", bytes = 5e6), cran_info = function(cran_url, ...) data.frame(cran_url = cran_url, package = \"leafmicro\", title = \"Leaf Microbiome Tools\", creators = \"Acer Vanwallendael; David Lowry\", version = \"1.0.0\", publication_date = \"2021-05-10\", error = NA_character_), .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_supp_geo"
+      "text":
+      - "Data availability. Our sequencing data have been deposited in GEO under accession GSE149523."
+    "scenario": "supp"
+- "id": "repo_check.supplement.cran"
+  "note": "an R package on CRAN beside the publisher's supplementary file (E-11)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_supp_cran\", c(\"We developed the R package leafmicro, available at https://CRAN.R-project.org/package=leafmicro.\")), \"repo_check\"), online = function(...) TRUE, supplement_files = function(paper, lookup = TRUE, cache = FALSE) { s <- data.frame(paper_id = NA_character_, repo_url = \"https://doi.org/10.1371/journal.pbio.0000001\", file_name = \"S1_Data.csv\", file_path = \"S1_Data.csv\", file_url = \"https://doi.org/10.1371/journal.pbio.0000001.s001\", file_size = 1000.0, label = \"S1 Data\", caption = \"Raw counts\", source = \"address in the XML\", page_url = \"https://doi.org/10.1371/journal.pbio.0000001\", holds = NA_character_); s$paper_id <- paper_id(paper); s }, seq_archive_info = function(seq_url, ...) data.frame(seq_url = seq_url, accession = \"GSE149523\", repo_type = \"geo\", title = \"Leaf fungal microbiome\", creators = \"Acer Vanwallendael; David Lowry\", organisation = \"Michigan State University\", publication_date = \"2021-05-10\", description = \"Sequencing of leaf samples\", resource_type = \"Dataset\", related = NA_character_, error = NA_character_), seq_archive_size = function(info) data.frame(seq_url = info$seq_url, units = 12L, unit = \"samples\", bytes = 5e6), cran_info = function(cran_url, ...) data.frame(cran_url = cran_url, package = \"leafmicro\", title = \"Leaf Microbiome Tools\", creators = \"Acer Vanwallendael; David Lowry\", version = \"1.0.0\", publication_date = \"2021-05-10\", error = NA_character_), .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_supp_cran"
+      "text":
+      - "We developed the R package leafmicro, available at https://CRAN.R-project.org/package=leafmicro."
+    "scenario": "supp"
+- "id": "repo_check.supplement.only"
+  "note": "the publisher's supplementary file and nothing else: the no-repository result"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_supp_only\", c(\"No data were shared.\")), \"repo_check\"), online = function(...) TRUE, supplement_files = function(paper, lookup = TRUE, cache = FALSE) { s <- data.frame(paper_id = NA_character_, repo_url = \"https://doi.org/10.1371/journal.pbio.0000001\", file_name = \"S1_Data.csv\", file_path = \"S1_Data.csv\", file_url = \"https://doi.org/10.1371/journal.pbio.0000001.s001\", file_size = 1000.0, label = \"S1 Data\", caption = \"Raw counts\", source = \"address in the XML\", page_url = \"https://doi.org/10.1371/journal.pbio.0000001\", holds = NA_character_); s$paper_id <- paper_id(paper); s }, seq_archive_info = function(seq_url, ...) data.frame(seq_url = seq_url, accession = \"GSE149523\", repo_type = \"geo\", title = \"Leaf fungal microbiome\", creators = \"Acer Vanwallendael; David Lowry\", organisation = \"Michigan State University\", publication_date = \"2021-05-10\", description = \"Sequencing of leaf samples\", resource_type = \"Dataset\", related = NA_character_, error = NA_character_), seq_archive_size = function(info) data.frame(seq_url = info$seq_url, units = 12L, unit = \"samples\", bytes = 5e6), cran_info = function(cran_url, ...) data.frame(cran_url = cran_url, package = \"leafmicro\", title = \"Leaf Microbiome Tools\", creators = \"Acer Vanwallendael; David Lowry\", version = \"1.0.0\", publication_date = \"2021-05-10\", error = NA_character_), .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_supp_only"
+      "text":
+      - "No data were shared."
+    "scenario": "supp"
+- "id": "repo_check.supplement.copy"
+  "note": "a supplementary file that is also in the linked folder (same name and size): a copy"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_supp_copy\"), \"repo_check\", local_path = \"tests/mod_repo_check/fixtures/tidy\"), online = function(...) TRUE, supplement_files = function(paper, lookup = TRUE, cache = FALSE) { s <- data.frame(paper_id = NA_character_, repo_url = \"https://doi.org/10.1371/journal.pbio.0000001\", file_name = \"scores.csv\", file_path = \"scores.csv\", file_url = \"https://doi.org/10.1371/journal.pbio.0000001.s001\", file_size = 19.0, label = \"S1 Data\", caption = \"Raw counts\", source = \"address in the XML\", page_url = \"https://doi.org/10.1371/journal.pbio.0000001\", holds = NA_character_); s$paper_id <- paper_id(paper); s }, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_supp_copy"
+    "args":
+      "local_path": "tests/mod_repo_check/fixtures/tidy"
+    "scenario": "supp_copy"
+- "id": "repo_check.registry.named"
+  "note": "a repository registered at re3data, named only (#755; metacheck's test registry)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tbl <- data.frame(id = c(\"r3d1\", \"r3d2\", \"r3d3\", \"r3d4\"), name = c(\"RCSB Protein Data Bank\", \"Cambridge Structural Database\", \"UK Data Service\", \"Example Service\"), url = c(\"https://www.rcsb.org/\", \"https://www.ccdc.cam.ac.uk/solutions/software/csd/\", \"https://ukdataservice.ac.uk/\", \"https://www.example.edu/data\"), host = c(\"rcsb.org\", \"ccdc.cam.ac.uk\", \"ukdataservice.ac.uk\", \"example.edu\"), path = c(NA, \"/solutions/software/csd\", NA, \"/data\"), names = c(\"RCSB Protein Data Bank|Protein Data Bank|RCSB PDB\", \"Cambridge Structural Database|CCDC\", \"UK Data Service|UKDS\", \"\"), access = c(\"open\", \"open|restricted\", \"restricted\", \"open\"), type = c(\"disciplinary\", \"disciplinary\", \"disciplinary\", \"disciplinary\")); cache <- metacheck:::.repo_registry_cache; old_tbl <- cache$table; old_rx <- cache$names_rx; assign(\"table\", tbl, envir = cache); if (exists(\"names_rx\", envir = cache, inherits = FALSE)) rm(\"names_rx\", envir = cache); on.exit({ if (is.null(old_tbl)) rm(\"table\", envir = cache) else assign(\"table\", old_tbl, envir = cache); if (exists(\"names_rx\", envir = cache, inherits = FALSE)) rm(\"names_rx\", envir = cache); if (!is.null(old_rx)) assign(\"names_rx\", old_rx, envir = cache) }, add = TRUE); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_reg_named\", c(\"Atomic coordinates have been deposited in the Protein Data Bank under accession 6JNX.\")), \"repo_check\"), online = function(...) TRUE, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_reg_named"
+      "text":
+      - "Atomic coordinates have been deposited in the Protein Data Bank under accession 6JNX."
+    "scenario": "registry"
+- "id": "repo_check.registry.linked"
+  "note": "a repository registered at re3data, linked (#755)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(c(\"https://ukdataservice.ac.uk/study/8000\"), \"p_reg_linked\", c(\"The data are held by the UK Data Service at https://ukdataservice.ac.uk/study/8000.\")), \"repo_check\"), online = function(...) TRUE, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url":
+      - "https://ukdataservice.ac.uk/study/8000"
+      "id": "p_reg_linked"
+      "text":
+      - "The data are held by the UK Data Service at https://ukdataservice.ac.uk/study/8000."
+- "id": "repo_check.file_share.cited_only"
+  "note": "a file-sharing link in the reference list, cited as a source: no warning (#747)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run((function(citing) { p <- paper(\"p1\"); p$text <- data.frame(text = c(citing, \"Lee, T. (2020). Coding manual. https://docs.google.com/document/d/1AbC/edit\"), text_id = 1:2, paragraph_id = 1:2, section_id = 1:2, paper_id = \"p1\"); p$section <- data.frame(section_id = 1:2, header = c(\"Methods\", \"References\"), section_type = c(\"method\", \"references\")); p$bib <- data.frame(bib_id = \"b1\", authors = \"Lee, T\", year = \"2020\", title = \"Coding manual\", doi = NA_character_, text_id = 2L); p$xref <- data.frame(xref_id = \"b1\", xref_type = \"bibr\", contents = \"Lee, 2020\", text_id = 1L); p })(\"We coded the answers following Lee (2020).\"), \"repo_check\"), online = function(...) TRUE, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "build":
+      "name": "ref_paper"
+      "citing": "We coded the answers following Lee (2020)."
+- "id": "repo_check.file_share.cited_shared"
+  "note": "a file-sharing link in the reference list where the citing sentence shares data (#747)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run((function(citing) { p <- paper(\"p1\"); p$text <- data.frame(text = c(citing, \"Lee, T. (2020). Coding manual. https://docs.google.com/document/d/1AbC/edit\"), text_id = 1:2, paragraph_id = 1:2, section_id = 1:2, paper_id = \"p1\"); p$section <- data.frame(section_id = 1:2, header = c(\"Methods\", \"References\"), section_type = c(\"method\", \"references\")); p$bib <- data.frame(bib_id = \"b1\", authors = \"Lee, T\", year = \"2020\", title = \"Coding manual\", doi = NA_character_, text_id = 2L); p$xref <- data.frame(xref_id = \"b1\", xref_type = \"bibr\", contents = \"Lee, 2020\", text_id = 1L); p })(\"All data are available on Google Drive (Lee, 2020).\"), \"repo_check\"), online = function(...) TRUE, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "build":
+      "name": "ref_paper"
+      "citing": "All data are available on Google Drive (Lee, 2020)."
+- "id": "repo_check.ldbase.listing_incomplete"
+  "note": "an LDbase project the host could not list in full: partial_repos (A2-6)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_ld_inc\", c(\"Data and code: https://ldbase.org/projects/55d2face-9550-48e2-990f-c04bfe6dded5\")), \"repo_check\", peek_zips = FALSE), online = function(...) TRUE, ldbase_info = function(ldbase_url, ...) { d <- data.frame(ldbase_url = ldbase_url, doi = NA_character_, license = NA_character_, files_incomplete = TRUE); d$files <- rep(list(data.frame(file_name = c(\"data.csv\", \"analysis.R\"), file_path = c(\"Study/data.csv\", \"Study/analysis.R\"), file_url = paste0(\"https://ldbase.org/f/\", 1:2))), nrow(d)); d }, .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_ld_inc"
+      "text":
+      - "Data and code: https://ldbase.org/projects/55d2face-9550-48e2-990f-c04bfe6dded5"
+    "scenario": "ldbase_incomplete"
+    "args":
+      "peek_zips": false
+- "id": "repo_check.git.symlinks"
+  "note": "a GitHub and a GitLab repository with a symbolic link each: both listed (#700)"
+  "r": "identity"
+  "py": "tests.mod_repo_check.parity_support.run_repo"
+  "args":
+    "x":
+      "$expr":
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2:::with_mock_path(c(\"tests/mod_repo_check/mocks\", \"upstream/metacheck/tests/testthat/apis\"), httptest2::with_mock_api(testthat::with_mocked_bindings(module_run(tp(character(0), \"p_symlinks\", c(\"Code: https://github.com/a/b and https://gitlab.com/a/b\")), \"repo_check\"), online = function(...) TRUE, github_tree_files = function(repo) list(gated = FALSE, reason = NA_character_, default_branch = \"main\", license = NA_character_, files = data.frame(repo = repo, clean_repo = \"a/b\", name = \"analysis.R\", path = \"analysis.R\", download_url = paste0(repo, \"/raw/main/analysis.R\"), size = 10, type = \"code\"), links = data.frame(path = \"data.csv\", target = \"../big/data.csv\", broken = TRUE)), gitlab_tree_files = function(repo) list(gated = FALSE, reason = NA_character_, default_branch = \"main\", license = NA_character_, files = data.frame(repo = repo, clean_repo = \"a/b\", name = \"analysis.R\", path = \"analysis.R\", download_url = paste0(repo, \"/-/raw/main/analysis.R\"), size = 10, type = \"code\"), links = data.frame(path = \"data.csv\", target = \"../big/data.csv\", broken = TRUE)), .package = \"metacheck\")), replace = TRUE) })()"
+        "py": "None"
+  "py_drop":
+  - "x"
+  "py_args":
+    "papers":
+    - "url": []
+      "id": "p_symlinks"
+      "text":
+      - "Code: https://github.com/a/b and https://gitlab.com/a/b"
+    "scenario": "symlinks"

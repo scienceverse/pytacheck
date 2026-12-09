@@ -9,33 +9,45 @@
   "py": "metacheck.demopaper"
   "args":
     "paper": "stroop_effect"
-- "id": "read.golden_bibr_10_2"
+- "id": "read.bibr10_to_err_is_human"
   "r": "read"
   "py": "metacheck.read"
   "args":
-    "file_path": {"$file": "upstream/metacheck/inst/demos/golden_bibr_10_2.json"}
+    "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/formats/bibr10_to_err_is_human.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
+- "id": "read.bibr10.na_section_floats"
+  "r": "read"
+  "py": "metacheck.read"
+  "args":
+    "file_path": {"$file": "tests/io/fixtures/bibr10_na_section_floats.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "read.psychsci.1"
   "r": "read"
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "read.psychsci.dir"
   "r": "read"
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "upstream/metacheck/tests/testthat/fixtures/psychsci"}
+  "compare": {"ignore": ["0956797613520608.extraction.converter", "0956797613520608.extraction.completed_at", "0956797614522816.extraction.converter", "0956797614522816.extraction.completed_at", "0956797614527830.extraction.converter", "0956797614527830.extraction.completed_at"]}
+# paper() and test_paper() name pytacheck as extraction.producer (D163: the cases are marked
+# deliberate in parity/divergences/deliberate.yaml). The producer's version is ignored: it is
+# the version of another package on each side and would change the lock at every release.
 - "id": "test_paper.default"
   "r": "test_paper"
   "py": "metacheck.test_paper"
   "args": {}
-  "compare": {"ignore": ["paper_id", "info.file_hash"]}
+  "compare": {"ignore": ["paper_id", "info.file_hash", "extraction.producer.version"]}
 - "id": "test_paper.urls"
   "r": "test_paper"
   "py": "metacheck.test_paper"
   "args":
     "text": {"$chr": ["One sentence.", "Another with https://osf.io/abcde."]}
     "url": {"$chr": ["https://osf.io/abcde"]}
-  "compare": {"ignore": ["paper_id", "info.file_hash"]}
+  "compare": {"ignore": ["paper_id", "info.file_hash", "extraction.producer.version"]}
 - "id": "paper.empty"
   "r": "paper"
   "py": "metacheck.paper"
@@ -43,6 +55,7 @@
     "id": "empty_paper"
   "py_args": {"paper_id": "empty_paper"}
   "py_drop": ["id"]
+  "compare": {"ignore": ["extraction.producer.version"]}
 - "id": "paper_table.psychsci.info"
   "r": "paper_table"
   "py": "metacheck.paper_table"
@@ -131,3 +144,55 @@
   "py": "metacheck.paper_id"
   "args":
     "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"]}
+- "id": ".paper_links.test_paper"
+  "r": ".paper_links"
+  "py": "metacheck.papers.tables._paper_links"
+  "args":
+    "paper": {"$test_paper": {"text": ["The data are at https://osf.io/abcde for all."], "url": ["https://osf.io/abcde"]}}
+- "id": ".paper_links.demo"
+  "r": ".paper_links"
+  "py": "metacheck.papers.tables._paper_links"
+  "args":
+    "paper": {"$paper": "demo"}
+- "id": ".paper_links.psychsci"
+  "r": ".paper_links"
+  "py": "metacheck.papers.tables._paper_links"
+  "args":
+    "paper": {"$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"]}
+- "id": ".paper_notice.types"
+  "r": ".paper_notice"
+  "py": "metacheck.papers.tables._paper_notice"
+  "args":
+    "paper": {"$expr": {"r":"paperlist(lapply(c('correction', 'Corrigendum', 'erratum', 'addendum', 'partial-retraction', 'expression-of-concern', 'research-article', NA), \\(t) {p <- paper(paste0('p_', make.names(t))); p$info$article_type <- t; p}))","py":"__import__('tests.bibr12._parity_helpers', fromlist=['x']).notice_papers(['correction', 'Corrigendum', 'erratum', 'addendum', 'partial-retraction', 'expression-of-concern', 'research-article', None])"}}
+- "id": ".paper_notice.demo"
+  "r": ".paper_notice"
+  "py": "metacheck.papers.tables._paper_notice"
+  "args":
+    "paper": {"$paper": "demo"}
+- "id": "paper_table.no_papers.info"
+  "r": "paper_table"
+  "py": "metacheck.paper_table"
+  "args":
+    "paper": {"$expr": {"r": "paperlist()", "py": "pc.PaperList()"}}
+    "table": "info"
+- "id": "paper_table.no_papers.text"
+  "r": "paper_table"
+  "py": "metacheck.paper_table"
+  "args":
+    "paper": {"$expr": {"r": "paperlist()", "py": "pc.PaperList()"}}
+    "table": "text"
+- "id": "ref_table.no_references"
+  "r": "ref_table"
+  "py": "metacheck.ref_table"
+  "args":
+    "paper": {"$expr": {"r": "paper('x')", "py": "pc.paper('x')"}}
+- "id": "paper_validate.paper"
+  "r": "paper_validate"
+  "py": "metacheck.paper_validate"
+  "args":
+    "paper": {"$expr": {"r": "paper('x')", "py": "pc.paper('x')"}}
+- "id": "paper_validate.test_paper"
+  "r": "paper_validate"
+  "py": "metacheck.paper_validate"
+  "args":
+    "paper": {"$test_paper": {"text": ["The data are at https://osf.io/abcde for all."], "url": ["https://osf.io/abcde"]}}

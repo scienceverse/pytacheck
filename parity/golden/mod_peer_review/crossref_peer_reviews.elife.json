@@ -1,0 +1,97 @@
+{
+  "id": "crossref_peer_reviews.elife",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "article_doi",
+      "doi",
+      "review_type",
+      "stage",
+      "round",
+      "date",
+      "reviewer",
+      "title",
+      "url"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "10.7554/elife.00001",
+          "10.7554/elife.00001",
+          "10.7554/elife.00001"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.7554/elife.00001.sa1",
+          "10.7554/elife.00001.sa2",
+          "10.7554/elife.00001.sa0"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "decision_letter",
+          "author_response",
+          "editor_report"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "pre-publication",
+          "pre-publication",
+          "pre-publication"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2022-11-02",
+          "2022-12-01",
+          "2023-01-13"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          "Eddie Editorson"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Decision letter: A test article",
+          "Author response: A test article",
+          "Editor's evaluation: A test article"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://elifesciences.org/articles/00001#sa1",
+          "https://elifesciences.org/articles/00001#sa2",
+          "https://elifesciences.org/articles/00001#sa0"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

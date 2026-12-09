@@ -39,10 +39,11 @@
         "t": "df",
         "nrow": 2,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -51,9 +52,17 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
+          {
+            "t": "chr",
+            "v": [
+              "The data and code are available at https://osf.io/abcde.",
+              "Materials are available on request."
+            ]
+          },
           {
             "t": "int",
             "v": [
@@ -62,24 +71,24 @@
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
-            "t": "dbl",
+            "t": "int",
             "v": [
-              0,
-              0
+              1,
+              1
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "The data and code are available at https://osf.io/abcde.",
-              "Materials are available on request."
+              null,
+              null
             ]
           },
           {
@@ -144,6 +153,13 @@
               false,
               true
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              "on_request"
+            ]
           }
         ]
       },
@@ -175,19 +191,61 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
           "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice",
           "data_open.open_practices",
           "code_open.open_practices",
           "materials_open.open_practices",
           "prereg_open.open_practices",
           "on_request.open_practices",
+          "data_sharing.open_practices",
+          "code_sharing.open_practices",
+          "materials_sharing.open_practices",
           "data_statements.open_practices",
           "code_statements.open_practices",
           "materials_statements.open_practices",
-          "prereg_statements.open_practices"
+          "prereg_statements.open_practices",
+          "supplement_data_file.open_practices",
+          "data_statement.open_practices",
+          "data_statement_kind.open_practices",
+          "data_statement_reason.open_practices",
+          "data_on_request.open_practices",
+          "badge_data.open_practices",
+          "badge_materials.open_practices",
+          "badge_prereg.open_practices",
+          "data_source.open_practices",
+          "materials_source.open_practices",
+          "prereg_source.open_practices",
+          "license.open_practices",
+          "license_url.open_practices",
+          "license_open.open_practices",
+          "contributions.open_practices",
+          "contributions_credit.open_practices",
+          "contributions_source.open_practices",
+          "notice.open_practices"
         ],
         "v": [
           {
@@ -239,6 +297,30 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "on_request"
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
@@ -332,6 +414,150 @@
                   null
                 ]
               }
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -375,6 +601,30 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "on_request"
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
@@ -469,6 +719,150 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text",
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
@@ -495,6 +889,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

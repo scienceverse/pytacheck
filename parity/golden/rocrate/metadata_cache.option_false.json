@@ -1,0 +1,28 @@
+{
+  "id": "metadata_cache.option_false",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "dir",
+      "crates"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "<tmp>/.metacheck_metadata/example.org_some_repository"
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": []
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

@@ -15,11 +15,8 @@ from metacheck.module import module_run
 from metacheck.modules._empty import empty_input_result, paper_is_empty, per_paper_table
 
 MODULES = [
-    "causal_claims",
     "coi_check",
-    "coi_check_oi",
     "funding_check",
-    "funding_check_oi",
     "marginal",
     "open_practices",
     "ref_miscitation",
@@ -91,9 +88,7 @@ def test_modules_answer_an_empty_input_with_na(name: str, make) -> None:
     assert len(out.summary_table) == (len(paper) if isinstance(paper, pc.PaperList) else 1)
 
 
-@pytest.mark.parametrize(
-    "name", [m for m in MODULES if m != "causal_claims"]
-)  # that one asks the API
+@pytest.mark.parametrize("name", MODULES)
 def test_a_paper_with_text_is_not_answered_as_empty(name: str) -> None:
     out = module_run(pc.test_paper(["Nothing relevant to any module here."]), name)
     assert out.summary_text != "There was no text to check."

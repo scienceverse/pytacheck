@@ -1,0 +1,22 @@
+{
+  "id": ".registry_match_hosts.vector",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "int",
+    "v": [
+      1326,
+      1326,
+      1326,
+      555,
+      null,
+      203,
+      null,
+      null,
+      null
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

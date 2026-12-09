@@ -1,0 +1,297 @@
+{
+  "id": "peer_review.jats_cases",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "review_text",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "peer_review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Peer Review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "review_id",
+          "review_type",
+          "stage",
+          "round",
+          "date",
+          "reviewer",
+          "title",
+          "doi",
+          "where",
+          "source",
+          "has_text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases",
+              "jats_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "referee_report",
+              "author_response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "pre-publication",
+              "pre-publication"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Rita Reviewer",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Review 1",
+              "Author response"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "10.1234/jtc.2026.001.r001",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.1234/jtc.2026.001.r001",
+              "in the article's XML"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "xml",
+              "xml"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 2 documents, 2 with their text.",
+          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = c(\"Reviewer report\", \"Author response\"\n), Round = c(\"\", \"\"), Date = c(\"\", \"\"), Reviewer = c(\"Rita Reviewer\", \n\"\"), Where = c(\"<a href='https://doi.org/10.1234/jtc.2026.001.r001' target='_blank'>doi.org/10.1234/jtc.2026.001.r001<\/a>\", \n\"in the article's XML\")), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n",
+          "::: {.callout-note title=\"Reviewer report, by Rita Reviewer\" collapse=\"true\"}\n\nThe reviewer liked it.\n\n:::\n",
+          "::: {.callout-note title=\"Author response\" collapse=\"true\"}\n\nWe thank the reviewer.\n\nWe changed the analysis.\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The peer review of this article is public: we found 2 documents, 2 with their text."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "peer_review_open",
+          "review_n",
+          "review_text_n",
+          "peer_review_where",
+          "pubpeer_comments",
+          "pubpeer_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.1234/jtc.2026.001.r001; in the article's XML"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "paper_id",
+          "review_id",
+          "paragraph_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "jats_cases",
+              "jats_cases",
+              "jats_cases"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1,
+              2
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The reviewer liked it.",
+              "We thank the reviewer.",
+              "We changed the analysis."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "peer_review_open",
+          "review_n",
+          "review_text_n"
+        ],
+        "v": [
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

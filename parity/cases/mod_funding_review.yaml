@@ -7,96 +7,96 @@
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUND\\u0130NG\", \"The NIH provided money.\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUND\\u0130NG\", \"The NIH provided money.\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUND\\u0130NG\", \"The NIH provided money.\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUND\\u0130NG\", \"The NIH provided money.\"])"
 - "id": "unicode.locate.fund_title_dotless"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUND\\u0131NG:\", \"We were paid.\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUND\\u0131NG:\", \"We were paid.\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUND\\u0131NG:\", \"We were paid.\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUND\\u0131NG:\", \"We were paid.\"])"
 - "id": "unicode.locate.financial_title_dotted"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"F\\u0130NANCIAL SUPPORT\", \"None.\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"F\\u0130NANCIAL SUPPORT\", \"None.\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"F\\u0130NANCIAL SUPPORT\", \"None.\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"F\\u0130NANCIAL SUPPORT\", \"None.\"])"
 - "id": "unicode.locate.acknow_financial_aid"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Acknowledgements\", \"Financial a\\u0130d from the NIH.\", \"References\", \"1. Smith J (2020).\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Acknowledgements\", \"Financial a\\u0130d from the NIH.\", \"References\", \"1. Smith J (2020).\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Acknowledgements\", \"Financial a\\u0130d from the NIH.\", \"References\", \"1. Smith J (2020).\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Acknowledgements\", \"Financial a\\u0130d from the NIH.\", \"References\", \"1. Smith J (2020).\"])"
 - "id": "unicode.locate.grant_long_s"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"A\\u017f grant support: NIH R01\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"A\\u017f grant support: NIH R01\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"A\\u017f grant support: NIH R01\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"A\\u017f grant support: NIH R01\"])"
 - "id": "unicode.locate.grant_dotted"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"B\\u0130 grant sponsor: NIH\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"B\\u0130 grant sponsor: NIH\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"B\\u0130 grant sponsor: NIH\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"B\\u0130 grant sponsor: NIH\"])"
 - "id": "unicode.locate.grant_kelvin"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Awor\\u212a grant support: NIH\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Awor\\u212a grant support: NIH\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Awor\\u212a grant support: NIH\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Awor\\u212a grant support: NIH\"])"
 - "id": "unicode.locate.grant_ascii"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Awork grant support: NIH\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Awork grant support: NIH\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Awork grant support: NIH\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Awork grant support: NIH\"])"
 - "id": "unicode.locate.grant_title_long_s"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Grant \\u017fupport: NIH\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Grant \\u017fupport: NIH\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Grant \\u017fupport: NIH\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Grant \\u017fupport: NIH\"])"
 - "id": "unicode.locate.fund_acknow_dotted"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"This study was f\\u0130nanced by NIH.\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"This study was f\\u0130nanced by NIH.\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"This study was f\\u0130nanced by NIH.\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"This study was f\\u0130nanced by NIH.\"])"
 - "id": "unicode.locate.acknow_nih"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Acknowledgments\", \"N\\u0130H R01 grant was awarded bY them.\", \"REFERENCES\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Acknowledgments\", \"N\\u0130H R01 grant was awarded bY them.\", \"REFERENCES\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"Acknowledgments\", \"N\\u0130H R01 grant was awarded bY them.\", \"REFERENCES\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"Acknowledgments\", \"N\\u0130H R01 grant was awarded bY them.\", \"REFERENCES\"])"
 - "id": "unicode.locate.statement"
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUNDING\", \"Nothing.\", \"Funding Statement \\u0130\"))"
-        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUNDING\", \"Nothing.\", \"Funding Statement \\u0130\"])"
+        "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_apply(c(\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"), c(\"FUNDING\", \"Nothing.\", \"Funding Statement \\u0130\"))"
+        "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).apply([\"get_support_1\", \"get_support_3\", \"get_support_4\", \"get_support_5\", \"get_support_6\", \"get_support_7\", \"get_support_8\", \"get_support_9\", \"get_support_10\", \"get_developed_1\", \"get_received_1\", \"get_received_2\", \"get_recipient_1\", \"get_authors_1\", \"get_authors_2\", \"get_thank_1\", \"get_thank_2\", \"get_fund_1\", \"get_fund_2\", \"get_fund_3\", \"get_fund_acknow\", \"get_supported_1\", \"get_financial_1\", \"get_financial_2\", \"get_financial_3\", \"get_disclosure_1\", \"get_disclosure_2\", \"get_grant_1\", \"get_french_1\", \"get_project_acknow\", \"get_common_1\", \"get_common_2\", \"get_common_3\", \"get_common_4\", \"get_common_5\", \"get_common_6\", \"get_acknow_1\", \"get_acknow_2\", \".where_refs_txt\", \".where_acknows_txt\", \"negate_absence_1\"], [\"FUNDING\", \"Nothing.\", \"Funding Statement \\u0130\"])"
 - "id": "unicode.funding"
   "r": "identity"
   "py": "copy.copy"
@@ -153,8 +153,9 @@
     - "table.paper_id"
     - "summary_table.paper_id"
 - "id": "funding_check_oi.unicode_acknow_financial_aid"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id001
@@ -168,8 +169,9 @@
         - "Aſ grant support: NIH R01"
   "compare": *id002
 - "id": "funding_check_oi.unicode_grant_long_s"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id003
@@ -183,8 +185,9 @@
         - "AworK grant support: NIH"
   "compare": *id002
 - "id": "funding_check_oi.unicode_grant_kelvin"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id004
@@ -198,8 +201,9 @@
         - "This study was fİnanced by NIH."
   "compare": *id002
 - "id": "funding_check_oi.unicode_fund_acknow_dotted"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id005
@@ -412,37 +416,42 @@
         - "Support came from the study."
   "compare": *id002
 - "id": "funding_check_oi.duplicate_ids"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "local({p1 <- test_paper(c(\"This research was funded by NIH.\", \"Funding\", \"\", \"We thank NIH.\")); p2 <- test_paper(c(\"Our study was supported by the ERC.\")); p2$paper_id <- p1$paper_id; p2$text$paper_id <- p1$paper_id; paperlist(p1, p2)})"
         "py": "(lambda p1, p2: (p2.__setitem__('paper_id', p1.paper_id), p2.__setitem__('text', p2['text'].assign(paper_id=p1.paper_id)), pc.PaperList([p1, p2]))[-1])(pc.test_paper([\"This research was funded by NIH.\", \"Funding\", \"\", \"We thank NIH.\"]), pc.test_paper([\"Our study was supported by the ERC.\"]))"
   "compare": *id002
 - "id": "funding_check_oi.paperlist_empty"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "paperlist()"
         "py": "pc.PaperList([])"
 - "id": "funding_check_oi.blanks"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id006
   "compare": *id002
 - "id": "funding_check_oi.order"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id007
   "compare": *id002
 - "id": "funding_check_oi.all_blank"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text":
@@ -452,15 +461,17 @@
         - ""
   "compare": *id002
 - "id": "funding_check_oi.tre_caseless"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$test_paper":
         "text": *id008
   "compare": *id002
 - "id": "funding_check_oi.sectioned_acknowledgement"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_sectioned(c(\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"), c(\"intro\", \"acknowledgement\", \"discussion\", \"acknowledgment\"))"
@@ -475,8 +486,9 @@
         "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).sectioned([\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"], [\"intro\", \"acknowledgement\", \"discussion\", \"acknowledgment\"])"
   "compare": *id002
 - "id": "funding_check_oi.sectioned_annex"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_sectioned(c(\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"), c(\"annex\", \"intro\", NA, \"results\"))"
@@ -491,8 +503,9 @@
         "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).sectioned([\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"], [\"annex\", \"intro\", None, \"results\"])"
   "compare": *id002
 - "id": "funding_check_oi.sectioned_funding_na"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_sectioned(c(\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"), c(\"funding\", NA, NA, \"funding\"))"
@@ -507,8 +520,9 @@
         "py": "__import__('tests.mod_funding.parity_support', fromlist=['x']).sectioned([\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"], [\"funding\", None, None, \"funding\"])"
   "compare": *id002
 - "id": "funding_check_oi.sectioned_references"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); fc_sectioned(c(\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"), c(\"references\", \"funding\", \"references\", \"intro\"))"
@@ -531,8 +545,9 @@
         "py": "pc.PaperList([__import__('tests.mod_funding.parity_support', fromlist=['x']).sectioned([\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"], [\"intro\", \"funding\", \"discussion\", \"intro\"]), __import__('tests.mod_funding.parity_support', fromlist=['x']).sectioned([\"The authors declare no funding.\", \"Unrelated support for the theory in this paper.\", \"Our study was funded by the ERC.\", \"This work was supported by grant 1.\"], [\"intro\", \"discussion\", \"results\", None])])"
   "compare": *id002
 - "id": "funding_check_oi.sectioned_paperlist"
-  "module": "funding_check_oi"
+  "module": "funding_check"
   "args":
+    "overinclusive": true
     "paper":
       "$expr":
         "r": "source(file.path(root, \"tests/mod_funding/funding_env.R\")); paperlist(fc_sectioned(c(\"This work was supported by grant 1.\", \"Our study was funded by the ERC.\", \"Unrelated support for the theory in this paper.\", \"The authors declare no funding.\"), c(\"intro\", \"funding\", \"discussion\", \"intro\")), fc_sectioned(c(\"The authors declare no funding.\", \"Unrelated support for the theory in this paper.\", \"Our study was funded by the ERC.\", \"This work was supported by grant 1.\"), c(\"intro\", \"discussion\", \"results\", NA)))"

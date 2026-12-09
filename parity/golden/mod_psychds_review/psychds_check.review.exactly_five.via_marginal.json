@@ -107,7 +107,7 @@
               "outputs/d.pdf",
               "materials/e.png",
               "documentation/f.txt",
-              "documentation/dataset_description.json"
+              "dataset_description.json"
             ]
           },
           {
@@ -119,7 +119,7 @@
               "move",
               "move",
               "present",
-              "move"
+              "present"
             ]
           },
           {
@@ -183,9 +183,9 @@
           "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Requirement = c(\"dataset_description.json\", \"data/ directory with data files\", \n\"describable variables (variableMeasured)\", \"README\", \"CHANGES\", \n\"variable descriptions\"), Level = c(\"required\", \"required\", \"required\", \n\"recommended\", \"recommended\", \"recommended\"), Status = c(\"present\", \n\"missing\", \"present\", \"missing\", \"missing\", \"missing\"), Detail = c(\"Root metadata file describing the dataset (required).\", \n\"At least one machine-readable data file under data/ (required).\", \n\"Data files must have extractable, typed columns to populate variableMeasured (required).\", \n\"A README at the repository root (recommended).\", \"A CHANGES file logging dataset versions (recommended).\", \n\"Codebook descriptions for variables improve reuse (recommended; see codebook_check).\"\n)), row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
           "#### Target Psych-DS Structure",
           "The tree below shows the Psych-DS layout this repository should have. Files in <span style=\"color:#c0392b\">red<\/span> are required but missing; files annotated *(move from ...)* exist but need relocating.",
-          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   ├── a.R <span style=\"color:#b9770e\">(move from a.R)<\/span>\n│   ├── b.R <span style=\"color:#b9770e\">(move from b.R)<\/span>\n│   └── c.R <span style=\"color:#b9770e\">(move from c.R)<\/span>\n├── documentation/\n│   ├── dataset_description.json <span style=\"color:#b9770e\">(move from dataset_description.json)<\/span>\n│   └── f.txt\n├── materials/\n│   └── e.png <span style=\"color:#b9770e\">(move from e.png)<\/span>\n├── outputs/\n│   └── d.pdf <span style=\"color:#b9770e\">(move from d.pdf)<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n└── <span style=\"color:#c0392b\">README  ← missing<\/span>\n<\/pre>",
+          "<pre style=\"line-height:1.4\">\n├── analysis/\n│   ├── a.R <span style=\"color:#b9770e\">(move from a.R)<\/span>\n│   ├── b.R <span style=\"color:#b9770e\">(move from b.R)<\/span>\n│   └── c.R <span style=\"color:#b9770e\">(move from c.R)<\/span>\n├── documentation/\n│   └── f.txt\n├── materials/\n│   └── e.png <span style=\"color:#b9770e\">(move from e.png)<\/span>\n├── outputs/\n│   └── d.pdf <span style=\"color:#b9770e\">(move from d.pdf)<\/span>\n├── <span style=\"color:#c0392b\">CHANGES  ← missing<\/span>\n├── dataset_description.json\n└── <span style=\"color:#c0392b\">README  ← missing<\/span>\n<\/pre>",
           "#### Suggestions",
-          "- **Add** data/ directory with data files — At least one machine-readable data file under data/ (required).\n- **Move** `a.R` → `analysis/a.R`.\n- **Move** `b.R` → `analysis/b.R`.\n- **Move** `c.R` → `analysis/c.R`.\n- **Move** `d.pdf` → `outputs/d.pdf`.\n- **Move** `e.png` → `materials/e.png`.\n- ...and 1 more file to relocate.\n- **Document** the 2 of 2 data columns without a codebook description (see codebook_check).\n- **Add** README — A README at the repository root (recommended).\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended).\n- **Add** variable descriptions — Codebook descriptions for variables improve reuse (recommended; see codebook_check)."
+          "- **Add** data/ directory with data files — At least one machine-readable data file under data/ (required).\n- **Move** `a.R` → `analysis/a.R`.\n- **Move** `b.R` → `analysis/b.R`.\n- **Move** `c.R` → `analysis/c.R`.\n- **Move** `d.pdf` → `outputs/d.pdf`.\n- **Move** `e.png` → `materials/e.png`.\n- **Document** the 2 of 2 data columns without a codebook description (see codebook_check).\n- **Add** README — A README at the repository root (recommended).\n- **Add** CHANGES — A CHANGES file logging dataset versions (recommended).\n- **Add** variable descriptions — Codebook descriptions for variables improve reuse (recommended; see codebook_check)."
         ]
       },
       {
@@ -197,7 +197,7 @@
       {
         "t": "chr",
         "v": [
-          "\n-  2 of 3 required Psych-DS items present; 1 missing.\n-  6 files would need to move to a Psych-DS location.\n-  3 recommended items missing."
+          "\n-  2 of 3 required Psych-DS items present; 1 missing.\n-  5 files would need to move to a Psych-DS location.\n-  3 recommended items missing."
         ]
       },
       {
@@ -252,7 +252,7 @@
           {
             "t": "int",
             "v": [
-              6
+              5
             ]
           }
         ]
@@ -276,6 +276,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

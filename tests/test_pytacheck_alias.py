@@ -123,10 +123,10 @@ def test_patches_through_either_name_reach_metacheck(monkeypatch: pytest.MonkeyP
     with mock.patch("pytacheck.stats"):
         pass
     assert metacheck.stats is before
-    monkeypatch.setattr("pytacheck.text.causal.causal_relations", "patched")
-    import metacheck.text.causal
+    monkeypatch.setattr("pytacheck.text.randomization.randomization_sentences", "patched")
+    import metacheck.text.randomization
 
-    assert metacheck.text.causal.causal_relations == "patched"
+    assert metacheck.text.randomization.randomization_sentences == "patched"
 
 
 def test_a_patch_after_a_direct_change_restores_the_direct_change(
@@ -276,7 +276,7 @@ def test_an_old_name_import_keeps_the_package_attribute_of_the_same_name() -> No
                  (metacheck.text, "extract_tests"), (metacheck.text, "json_expand"),
                  (metacheck.report, "emojis")]
         before = [getattr(p, n) for p, n in names]
-        with mock.patch("pytacheck.io.read._read_xml"):
+        with mock.patch("pytacheck.io.read._read_xml_fulltext"):
             pass
         import pytacheck.module, pytacheck.stats.statcheck, pytacheck.text.extract_tests
         import pytacheck.text.json_expand, pytacheck.report.emojis

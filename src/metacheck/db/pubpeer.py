@@ -15,6 +15,8 @@ if TYPE_CHECKING:
 __all__ = ["pubpeer_comments"]
 
 _URL = "https://pubpeer.com/v3/publications?devkey=PubPeerZotero"
+# busy or server errors PubPeer is asked again after
+_TRANSIENT = (408, 429, 500, 502, 503, 504)
 
 
 def _request_body(dois: list[str]) -> str:
@@ -43,7 +45,8 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
 
     Returns one row per DOI (in input order) with ``doi``,
     ``total_comments`` (0 when PubPeer has none), ``url`` and ``users``, or
-    ``None`` when the request fails.
+    ``None`` when the request fails (after 3 tries for a connection failure or a
+    busy or server error).
 
     Differs from metacheck (U14): no DOIs give an empty table, and feedback
     without an ``id`` or a DOI PubPeer reports twice no longer fail the call
@@ -66,16 +69,20 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
     lower = [None if is_missing(v) else str(as_character(v)).lower() for v in values]
     body = _request_body([d for d in lower if d is not None])
 
+    # PubPeer is asked up to 3 times when it does not answer or answers with a busy or
+    # server error: a single failed request made ref_pubpeer fail although PubPeer
+    # answered the same DOIs later (metacheck 0.4.4.41). No answer at all gives None,
+    # as an error answer does.
     resp = http.request(
         "POST",
         _URL,
         content=body.encode("utf-8"),
         headers={"Content-Type": "application/json;charset=UTF-8"},
-        max_tries=1,  # a plain req_perform(): no retry policy
+        max_tries=3,
+        retry_statuses=_TRANSIENT,
+        retry_on_failure=True,
     )
-    if resp is None:
-        raise ConnectionError(f"Failed to perform HTTP request to {_URL}")
-    if resp.status_code != 200:
+    if resp is None or resp.status_code != 200:
         return None  # Request failed
 
     data = resp_body_json(resp)

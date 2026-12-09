@@ -23,9 +23,9 @@ from metacheck._r import grepl, regexec, strsplit, sub, trimws
 from metacheck.statout.spv import (
     _file_path,
     _file_path_sans_ext,
+    _html_escape,
     _html_page,
     _read_utf8_lines,
-    _spv_html_escape,
     _spv_table_html,
     _write_lines,
 )
@@ -221,11 +221,6 @@ def _mplus_is_numlike(x: Any) -> Any:
     return [p or q for p, q in zip(a, b, strict=True)]
 
 
-def _mplus_split_block(block: Sequence[str | None]) -> list[list[str]] | None:
-    """Port of R/mplus.R::.mplus_split_block() (blank-column splitting)."""
-    return _split_block(block)
-
-
 def _mplus_looks_header(ln: str | None) -> bool:
     """Port of R/mplus.R::.mplus_looks_header()."""
     tl = trimws(ln)
@@ -237,12 +232,6 @@ def _mplus_looks_header(ln: str | None) -> bool:
         return False
     num = _mplus_is_numlike(grps)
     return sum(bool(v) for v in num) / len(num) < 0.5
-
-
-def _mplus_is_group_label(ln: str | None) -> bool:
-    """Port of R/mplus.R::.mplus_is_group_label()."""
-    tl = trimws(ln)
-    return _nz(tl) and not _gl("[0-9]", tl)
 
 
 def _mplus_is_stat_header_line(ln: str | None) -> bool:
@@ -320,12 +309,22 @@ def _mplus_read_grouped_table(lines: Sequence[str | None], start: int) -> dict[s
     body_lines = [p[2] for p in parts]
     has_level = any(v != "" for v in level_col)
     has_group = any(v != "" for v in group_col)
-    cols = _mplus_split_block(header_lines + body_lines)
+    # the splitter of the Stata reader: R/mplus.R had a copy with the same body (its NA
+    # lines render as "NA")
+    cols = _split_block(header_lines + body_lines)
     if cols is None or len(cols) < 2:
         return {"data": None, "next_line": start + 1}
     n_header = len(header_lines)
     columns: list[list[str]] = [cl[n_header:] for cl in cols]
     names = _cols_names(cols, n_header)
+    # 999.000 is what Mplus prints for a parameter that was fixed, not a result: it was
+    # stored as a test statistic and as a p-value (metacheck S-10)
+    for k, nm in enumerate(names):
+        if nm == "Est./S.E." or nm.endswith("P-Value"):
+            columns[k] = [
+                "" if v is not None and trimws(v) == _MPLUS_FIXED_SENTINEL else v
+                for v in columns[k]
+            ]
     if has_group:
         columns.insert(0, group_col)
         names.insert(0, "group")
@@ -351,7 +350,7 @@ def _read_simple_table(
         j += 1
     if not data_lines:
         return {"data": None, "next_line": start + 1}
-    cols = _mplus_split_block(header_lines + data_lines)
+    cols = _split_block(header_lines + data_lines)
     if cols is None or len(cols) < 2:
         return {"data": None, "next_line": start + 1}
     n_header = len(header_lines)
@@ -606,13 +605,11 @@ def export_mplus_html(
         for k, tb in enumerate(tables):
             heading = ""
             if k == 0 or tb["analysis"] != last_section:
-                heading = f"<h3>{_spv_html_escape(tb['analysis'])}</h3>"
+                heading = f"<h3>{_html_escape(tb['analysis'])}</h3>"
                 last_section = tb["analysis"]
             ttl = tb.get("title")
             title = (
-                f"<h4>{_spv_html_escape(ttl)}</h4>"
-                if ttl is not None and ttl != tb["analysis"]
-                else ""
+                f"<h4>{_html_escape(ttl)}</h4>" if ttl is not None and ttl != tb["analysis"] else ""
             )
             sections.append(heading + title + _spv_table_html(tb["data"]))
         body = "\n".join(sections)

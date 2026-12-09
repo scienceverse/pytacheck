@@ -78,11 +78,6 @@ def _mean(flags: list[bool]) -> float:
     return sum(flags) / len(flags) if flags else math.nan
 
 
-def _seq_int(a: float, b: float) -> list[int]:
-    """``seq.int(a, b)`` for whole numbers ``a <= b``."""
-    return list(range(int(a), int(b) + 1))
-
-
 def data_check_scale_values(
     x: Any,
     sentinels: Any = _DATA_MISSING_SENTINELS,
@@ -121,66 +116,100 @@ def data_check_scale_values(
     if is_integer(col):
         xv = [int(e) for e in xv]
 
+    declared_num = set(_finite_numbers(declared)) if declared is not None else set()
+    sentinel_set = set(_finite_numbers(sentinels)) if sentinels is not None else set()
+
+    # -- the valid range: ground truth, else an inferred scale --
     valid_set: list[Any] | None
     lo: Any = None
     hi: Any = None
-    interval = False  # a continuous [lo, hi] range rather than a set of levels
+    interval = False  # the valid values are the interval [lo, hi]
+    contiguous = False  # the valid values are every whole number from lo to hi
+    extra: set[Any] = set()  # documented codes for missing data: valid, not scale points
     if valid_values is not None and len(column(valid_values)) > 0:
         vv = sorted(set(_finite_numbers(valid_values)))
         if not vv:
             return none
+        # A documented code for missing data (99 = "no answer") is a valid value but not a
+        # point of the scale: among the scale points, "1, 7, 99" became the scale 1-99 as
+        # soon as one value lay between 7 and 99. Such a code is declared as missing or is a
+        # sentinel, and does not continue the run of whole numbers of the other codes.
+        miss_like = [v in declared_num or v in sentinel_set for v in vv]
+        run: list[int] = []
+        for k, v in enumerate(vv):
+            run.append(0 if k == 0 else run[-1] + (v - vv[k - 1] != 1))
+        point_runs = {r for r, m in zip(run, miss_like, strict=True) if not m}
+        detached = [m and r not in point_runs for r, m in zip(run, miss_like, strict=True)]
+        if any(detached) and sum(not d for d in detached) >= 2:
+            extra = {v for v, d in zip(vv, detached, strict=True) if d}
+            vv = [v for v, d in zip(vv, detached, strict=True) if not d]
+        # Some codebooks carry only the labelled anchors of a rating scale (1/9 for 1-9):
+        # interior whole numbers in the data make the scale every whole number between.
         vv_int = all(f == round(f) for f in vv)
         if vv_int and len(vv) >= 2 and (vv[-1] - vv[0]) >= 2:
-            x_int = sorted({e for e in xv if e == round(e)})
             vv_set = set(vv)
-            has_interior = any(vv[0] < e < vv[-1] and e not in vv_set for e in x_int)
-            valid_set = _seq_int(vv[0], vv[-1]) if has_interior else vv
-        else:
-            valid_set = vv
+            contiguous = any(
+                vv[0] < e < vv[-1] and e not in vv_set and e not in extra
+                for e in {e for e in xv if e == round(e)}
+            )
+        valid_set = vv
         lo = min(valid_set)
         hi = max(valid_set)
-        is_contig_int = (
-            all(f == round(f) for f in valid_set)
-            and len(valid_set) >= 2
-            and all(b - a == 1 for a, b in itertools.pairwise(valid_set))
-        )
-        if is_contig_int and lo >= 0:
-            x_int = sorted({e for e in xv if e == round(e)})
-            natural_floor = 0 if 0 in x_int else 1
+        if not contiguous:
+            contiguous = (
+                vv_int
+                and len(valid_set) >= 2
+                and all(b - a == 1 for a, b in itertools.pairwise(valid_set))
+            )
+        # For contiguous non-negative rating scales, anchor a sparsely observed floor to
+        # the natural start (0 when 0 is observed, otherwise 1).
+        if contiguous and lo >= 0:
+            natural_floor = 0 if any(e == 0 for e in xv) else 1
             if natural_floor < lo <= natural_floor + 2:
                 lo = natural_floor
-                valid_set = _seq_int(lo, hi)
     elif valid_range is not None and _finite_pair(valid_range):
         vr = as_numbers(valid_range).tolist()
         lo = min(vr)
         hi = max(vr)
-        # A range with whole-number bounds is a rating scale (its integer
-        # levels); fractional bounds describe a continuous interval. (R builds
-        # lo:hi either way -- 1.5:3.5 is {1.5, 2.5, 3.5}, so 2.0 would be "out"
-        # -- and then fails formatting the bounds with %d.)
+        # A range with whole-number bounds is a rating scale (its integer levels);
+        # fractional bounds describe a continuous interval (R's lo:hi made 1.5, 2.5, ...,
+        # and its "%d" stopped on them, U55).
         interval = lo != round(lo) or hi != round(hi)
-        valid_set = None if interval else _seq_int(lo, hi)
+        contiguous = not interval
+        valid_set = [lo, hi]
     else:
         valid_set = None
 
-    if valid_set is not None or interval:
-        inside = _inside(xv, valid_set, lo, hi)
-        if _mean(inside) < min_ground_truth_coverage:
-            valid_set = None
-            interval = False
+    def in_scale(e: Any) -> bool:
+        # the whole numbers from lo to hi are not written out (lo:hi for the codes 1, 7
+        # and 99999999 took 42 seconds in R)
+        if interval:
+            ok = lo <= e <= hi
+        elif contiguous:
+            ok = lo <= e <= hi and e == round(e)
+        else:
+            ok = e in valid_set  # type: ignore[operator]
+        return ok or e in extra
 
-    if valid_set is None and not interval and infer is not True:
+    # -- ground truth must explain most of the data --
+    if valid_set is not None and _mean([in_scale(e) for e in xv]) < min_ground_truth_coverage:
+        valid_set = None
+        interval = False
+        extra = set()
+
+    if valid_set is None and infer is not True:
         return none
-    if valid_set is None and not interval:
+    if valid_set is None:
         sc = _likert_scale(xv)
         if sc is None:
             return none
         lo = sc["lo"]
         hi = sc["hi"]
-        valid_set = _seq_int(lo, hi)
+        interval = False
+        contiguous = True
+        valid_set = [lo, hi]
 
-    inside = _inside(xv, valid_set, lo, hi)
-    out = sorted({e for e, ok in zip(xv, inside, strict=True) if not ok})
+    out = sorted({e for e in xv if not in_scale(e)})
     if not out:
         return {
             "problem": False,
@@ -190,9 +219,6 @@ def data_check_scale_values(
             "upper": hi,
             "classes": [],
         }
-
-    declared_num = set(_finite_numbers(declared)) if declared is not None else set()
-    sentinel_set = set(_finite_numbers(sentinels)) if sentinels is not None else set()
 
     # .scale_typo_of(): an int e (integer column) takes R's integer path there
     from metacheck.datacheck.columns import _scale_typo_of
@@ -232,15 +258,6 @@ def data_check_scale_values(
         "upper": hi,
         "classes": classes,
     }
-
-
-def _inside(xv: list[Any], valid_set: list[Any] | None, lo: Any, hi: Any) -> list[bool]:
-    """Which values are valid: members of *valid_set*, or within ``[lo, hi]``
-    when there is no set (a continuous range)."""
-    if valid_set is None:
-        return [lo <= e <= hi for e in xv]
-    vs = set(valid_set)
-    return [e in vs for e in xv]
 
 
 def _bound(v: Any) -> str:
@@ -370,7 +387,9 @@ def data_check_constant(x: Any, threshold: float = 0.99) -> dict[str, Any]:
     k = kind(col)
     counts = col.value_counts(sort=False)
     if k == CATEGORICAL:
+        # a level that no value has does not count (R: droplevels())
         counts = counts.reindex(col.cat.categories, fill_value=0)
+        counts = counts[counts > 0]
     elif k == NUMERIC and not is_integer(col) and _doubles_may_collide(counts.index):
         counts = counts.sort_index()
         counts = counts.groupby(as_text(counts.index), sort=False).sum()

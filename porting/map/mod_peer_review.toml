@@ -1,0 +1,14 @@
+# R source -> Python location for the peer_review module and crossref_peer_reviews()
+# (metacheck 0.5; see docs/PORTING.md).
+[files]
+"inst/modules/peer_review.R" = ["src/metacheck/modules/peer_review.py"]
+"R/peer-review.R" = ["src/metacheck/db/peer_review.py"]
+
+[functions]
+"module:peer_review" = "metacheck.modules.peer_review:peer_review"
+".peer_review_label" = "metacheck.modules.peer_review:_label"
+".peer_review_count" = "metacheck.modules.peer_review:_count"
+".peer_review_of" = "metacheck.modules.peer_review:_peer_review_of"
+".peer_review_sentence_links" = "metacheck.modules.peer_review:_sentence_links"
+crossref_peer_reviews = "metacheck.db.peer_review:crossref_peer_reviews"
+".europepmc_peer_reviews" = "metacheck.db.peer_review:_europepmc_peer_reviews"

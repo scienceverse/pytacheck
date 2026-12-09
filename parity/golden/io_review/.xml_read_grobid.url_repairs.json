@@ -1,0 +1,14 @@
+{
+  "id": ".xml_read_grobid.url_repairs",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TEI>\n  <teiHeader/>\n  <text>\n    <body>\n      <div>\n        <head>Data<\/head>\n        <p>The code is at https://github.com/ajrp2/study 2.5 and the data at <ref type=\"url\" target=\"https://osf.io/abc12/r p 2\">osf.io/abc12<\/ref> where rp² = .40 and F2 = 3.<\/p>\n        <p>See ftp://example.org/x/R2 M/file and http://ex.org/t1.5 then 3.4 . Also https://ex.org/d z/gz and dz = 1, Fig 2 at https://ex.org/Fig. 3.<\/p>\n      <\/div>\n    <\/body>\n  <\/text>\n<\/TEI>\n"
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

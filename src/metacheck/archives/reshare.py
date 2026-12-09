@@ -14,13 +14,14 @@ port (:func:`_info_by_id`).
 from __future__ import annotations
 
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import pandas as pd
 
 from metacheck._values import field, is_missing
 from metacheck.archives import _repo_tables as _tables
+from metacheck.archives import download as _download
 
 __all__ = [
     "EPRINTS_HOSTS",
@@ -258,8 +259,13 @@ def _info_by_id(
     cache_ns: str,
     one: Callable[..., pd.DataFrame],
     suffix: str,
+    cols: Mapping[str, str] | None = None,
 ) -> pd.DataFrame:
     """The body shared by ``reshare_info()`` and ``mendeley_info()``.
+
+    When no record was read, the records get the columns *cols* of a read
+    record, empty (R/repo-info-cache.R::.info_same_columns()). No links
+    (``None``) give an empty table of links and ids.
 
     Builds the input table (a table's *id_col* copied to *url_col*, its stale
     *id_name* column dropped; or ``data.frame(<url_col> = na.omit(unique(x)))``),
@@ -270,9 +276,13 @@ def _info_by_id(
     from metacheck._r import bind_rows
     from metacheck.archives import _spinner, _tick
     from metacheck.archives.dataverse import _info_table, _string_series
+    from metacheck.archives.info_cache import _info_same_columns
     from metacheck.archives.psycharchives import _cached
     from metacheck.utils import left_join
 
+    if x is None:
+        # R: as.character(NULL) is character(0), a table of no links
+        x = pd.DataFrame({url_col: pd.Series([], dtype="string")})
     with _spinner(pb, f"{label} Retrieve") as bar:
         table = _info_table(x, id_col, url_col, (id_name,))
         urls = table[url_col].tolist()
@@ -292,11 +302,24 @@ def _info_by_id(
         nv = len(valid)
         _tick(bar, f"Starting {label} retrieval for {nv} {noun}{'' if nv == 1 else 's'}...")
         id_info = [_cached(cache_ns, v, cache, lambda v=v: one(v, pb=bar)) for v in valid]
-        info = bind_rows(id_info)
+        info = _info_same_columns(bind_rows(id_info), cols)
         data = left_join(table, ids, by=url_col)
         data = left_join(data, info, by=id_name, suffix=("", suffix))
         _tick(bar, f"...{label} retrieval complete!")
         return data
+
+
+#: R: ``.reshare_info_cols`` (given, empty, when no deposit of a call could be read)
+RESHARE_INFO_COLS: dict[str, str] = {
+    "title": "character",
+    "record_type": "character",
+    "doi": "character",
+    "publication_date": "character",
+    "updated_date": "character",
+    "authors": "list",
+    "license": "character",
+    "files": "list",
+}
 
 
 def reshare_info(
@@ -342,6 +365,7 @@ def reshare_info(
         cache_ns="reshare",
         one=_reshare_info,
         suffix=".reshare",
+        cols=RESHARE_INFO_COLS,
     )
 
 
@@ -574,46 +598,11 @@ def reshare_file_download(
             unzip_types=unzip_types,
             pb=bar,
             headers=_reshare_headers,
-            zip_members=lambda *a, **k: _reshare_zip_members(*a, **k),
-            verify=lambda f, to: _reshare_verify_downloads(f, to),
+            zip_members=lambda *a, **k: _download._archive_zip_members(*a, **k),
+            verify=lambda f, to: _download._archive_verify_downloads(f, to),
             what="ReShare deposit",
         )
         if done is None:
             return None
         files, folder = done
         return _finish_file_table(files, folder, {"reshare_id": rid}, _FILE_COLUMNS)
-
-
-def _reshare_zip_members(
-    url: str,
-    dest: str,
-    keep_types: Any = ("data", "documentation"),
-    max_file_size: float | None = 100,
-    size: Any = None,
-) -> pd.DataFrame | None:
-    """Port of R/archive-reshare.R::.reshare_zip_members(): extract wanted zip members.
-
-    Reads the zip's central directory with byte-range requests and fetches
-    only members of the *keep_types* categories no larger than
-    *max_file_size* MB into *dest*. Returns one row per member (``name``,
-    ``path``, ``size``, ``ok``), or ``None`` when the archive cannot be listed
-    (the caller then downloads it whole).
-    *size*, the zip's size as the listing gives it, saves the peek a ``HEAD``
-    request.
-    """
-    from metacheck.archives.dataverse import _zip_members
-
-    return _zip_members(url, dest, keep_types, max_file_size, size)
-
-
-def _reshare_verify_downloads(files: pd.DataFrame | None, download_to: str) -> Any:
-    """Port of R/archive-reshare.R::.reshare_verify_downloads(): check files on disk.
-
-    ``downloaded`` becomes whether each file is on disk under *download_to*
-    with the reported size and (for an MD5 ``checksum_type``) checksum; adds
-    ``size_on_disk`` and ``checksum_ok``. Rows extracted from a zip count as
-    downloaded.
-    """
-    from metacheck.archives.dataverse import _verify_file_table
-
-    return _verify_file_table(files, download_to, typed=True)

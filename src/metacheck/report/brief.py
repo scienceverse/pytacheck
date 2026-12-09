@@ -222,8 +222,12 @@ def _power_filter(tbl: pd.DataFrame) -> pd.DataFrame:
 _TABLE_FILTERS: dict[str, Callable[[pd.DataFrame], pd.DataFrame]] = {"power": _power_filter}
 
 
-def _report_find_callout(report: Any, title_pattern: str) -> tuple[str, str] | None:
-    """Port of ``.report_find_callout()``: (title, HTML body) of a callout in a report.
+def _report_find_callout(report: Any, title: str) -> tuple[str, str] | None:
+    """Port of ``.report_find_callout()``: (title, HTML body) of the callout titled *title*.
+
+    The two ways ``collapse_section()`` writes a title are looked for: as an attribute
+    (full report) and as a bold line (simple report). The title is searched for as it is
+    written, not as a pattern, so a file name with brackets is found.
 
     The body goes into a ``<details>`` block of a to-do item, where markdown
     is not reliably rendered, so it is turned into HTML here: escaped, its
@@ -231,20 +235,28 @@ def _report_find_callout(report: Any, title_pattern: str) -> tuple[str, str] | N
     """
     from metacheck.stats.helpers import _stat_html_escape
 
-    chunk = next(
-        (b for b in _flat(report) if isinstance(b, str) and re.search(title_pattern, b)), None
-    )
-    if chunk is None:
+    starts = (f'title="{title}"', f"**{title}**")
+    found: str | None = None
+    for chunk in _flat(report):
+        if not isinstance(chunk, str):
+            continue
+        for start in starts:
+            at = chunk.find(start)
+            if at < 0:
+                continue
+            m = re.match(r"[^\n]*\n\n(.*?)\n\n:::", chunk[at + len(start) :], flags=re.S)
+            if m is None:
+                continue
+            found = m.group(1)
+            break
+        if found is not None:
+            break
+    if found is None:
         return None
-    m = re.search(
-        r'::: \{\.callout-\w+[^}]*title="([^"]*)"[^}]*\}\n\n(.*?)\n\n:::', chunk, flags=re.S
-    )
-    if m is None:
-        return None
-    body = str(_stat_html_escape(m.group(2)))
+    body = str(_stat_html_escape(found))
     body = re.sub(r"````\n(.*?)\n````", r"<pre>\1</pre>", body, flags=re.S)
     body = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", body)
-    return m.group(1), body
+    return title, body
 
 
 def _report_file_findings_by_file(
@@ -477,9 +489,7 @@ def _reproducibility_check_bullets(mo: Any) -> list[str]:
                 f"- The following file {what} (see Error details below for more "
                 f"information): {file}"
             )
-            callout = _report_find_callout(
-                mo.report, f"Output — {re.escape(file)} \\({re.escape(outcome)}\\)"
-            )
+            callout = _report_find_callout(mo.report, f"Output — {file} ({outcome})")
             if callout is not None:
                 body = callout[1].replace("\n", "\n    ")
                 bullet += (

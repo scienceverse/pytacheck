@@ -82,6 +82,9 @@ _TABULAR_PROSE_HIGH = 0.70
 _TABULAR_PROSE_MID = 0.40
 _TABULAR_MISS_MID = 0.40
 
+#: R: .parse_frac_sample -- the most distinct values .parse_frac() reads
+_PARSE_FRAC_SAMPLE = 1000
+
 # -- strptime emulation ----------------------------------------------------------
 
 _MONTHS = (
@@ -199,11 +202,19 @@ def _parse_frac(v: Any, fmts: tuple[str, ...] | list[str]) -> float:
     col = column(v)
     if kind(col) == NUMERIC:
         return 0
-    vals = [s for s in as_text(col) if s is not None and s != ""]
+    # each distinct value once, weighed by how often it occurs; of more than
+    # _PARSE_FRAC_SAMPLE distinct values, that many spread over the column
+    tally = Counter(as_text(col))
+    if len(tally) > _PARSE_FRAC_SAMPLE:
+        items = list(tally.items())
+        step = (len(items) - 1) / (_PARSE_FRAC_SAMPLE - 1)
+        pick = dict.fromkeys(round(1 + i * step) - 1 for i in range(_PARSE_FRAC_SAMPLE))
+        tally = Counter(dict(items[i] for i in pick))
+    vals = {s: k for s, k in tally.items() if s is not None and s != ""}
     if not vals:
         return 0
-    counts = Counter(s for s in vals if len(s) <= 200)
-    n = len(vals)
+    counts = Counter({s: k for s, k in vals.items() if len(s) <= 200})
+    n = sum(vals.values())
     best = 0.0
     for f in fmts:
         ok = sum(k for s, k in counts.items() if _strptime_ok(s, f))
@@ -221,14 +232,9 @@ def _numbers(x: Any) -> list[float]:
     ints = integer_numbers(x)
     if ints is not None:  # an integer's text has no comma
         return [f for f in ints if f is not None]
-    out = []
-    for s in as_text(x):
-        if s is None:
-            continue
-        f = as_float(s.replace(",", "."))
-        if f is not None and f == f:
-            out.append(f)
-    return out
+    from metacheck.datacheck.columns import _parse_comma_texts
+
+    return [f for f in _parse_comma_texts(as_text(x)) if f is not None and f == f]
 
 
 def _lower_name(col_name: Any) -> str | None:
@@ -282,7 +288,7 @@ def _concept_is_accuracy(col_name: Any, x: Any) -> bool:
     return is01 or is_bool
 
 
-def _concept_is_condition(col_name: Any, x: Any) -> Any:  # noqa: ARG001 - R's signature
+def _concept_is_condition(col_name: Any) -> Any:
     """A condition/group assignment column, by name only.
 
     Port of ``R/data_check_helpers.R::.concept_is_condition()`` (a bare
@@ -342,7 +348,7 @@ def data_col_concept(col_name: Any, x: Any) -> str | None:
         return "timestamp"
     if _concept_is_date(nm, x):
         return "date"
-    if _concept_is_condition(nm, x):
+    if _concept_is_condition(nm):
         return "condition"
     return None
 
@@ -351,19 +357,17 @@ _COLTYPE_FACETS: dict[str, tuple[str | None, str | None]] = {
     "empty": ("empty", None),
     "constant": (None, None),
     "binary": (None, "nominal"),
-    "date": ("datetime", None),
+    "date": ("datetime", "interval"),
     "text": ("text", None),
     "id": ("text", "nominal"),
-    "continuous": ("numeric", "ratio"),
-    "continuous_comma_decimal": ("numeric", "ratio"),
-    "continuous_outliers_excluded": ("numeric", "ratio"),
+    # interval or ratio, not known which
+    "continuous": ("numeric", "continuous"),
+    "continuous_comma_decimal": ("numeric", "continuous"),
+    "continuous_outliers_excluded": ("numeric", "continuous"),
 }
 
 
-def _coltype_to_facets(
-    ct: Any,
-    is_numeric_hint: Any = None,  # noqa: ARG001 - R's signature (unused there too)
-) -> dict[str, str | None]:
+def _coltype_to_facets(ct: Any) -> dict[str, str | None]:
     """Map a ``data_col_type()`` type to ``{"rep": representation, "lvl": level}``.
 
     Port of ``R/data_check_helpers.R::.coltype_to_facets()``.
@@ -413,7 +417,7 @@ def data_col_facets(
             parsed.append(_numbers(rv))
         return parsed[0]
 
-    f = _coltype_to_facets(ct, prim.get("is_numeric"))
+    f = _coltype_to_facets(ct)
     representation = f["rep"]
     measurement_level = f["lvl"]
 
@@ -467,11 +471,11 @@ def data_col_facets(
         pos = [v for v in nums() if v > 0]
         if pos:
             unit = "milliseconds" if statistics.median(pos) >= 100 else "seconds"
-        if measurement_level is None:
+        if measurement_level in (None, "continuous"):
             measurement_level = "ratio"
     elif concept == "age":
         unit = "years"
-        if measurement_level is None:
+        if measurement_level in (None, "continuous"):
             measurement_level = "ratio"
 
     if ct == "continuous_comma_decimal":
@@ -493,6 +497,8 @@ def data_col_facets(
         "n_coerced": prim.get("n_coerced"),
         "is_numeric": prim.get("is_numeric"),
         "ambiguous": prim.get("ambiguous"),
+        # long text (data_col_type()'s "text"), for the column's shape
+        "free_text": ct == "text",
     }
 
 

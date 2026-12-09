@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from metacheck._r.frames import count
+from metacheck._r.frames import bind_rows, count
 from metacheck.module import module
 from metacheck.report import scroll_table
 
@@ -27,6 +27,8 @@ _EXPLAN = (
 
         This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact the author.
 
+        A p-value written with a minus (e.g., 'p = -.13'), which no p-value can be, is listed too.
+
         This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables.
     """,
     keywords=["results"],
@@ -36,10 +38,13 @@ _EXPLAN = (
 def all_p_values(paper: Any) -> dict[str, Any]:
     """Port of ``inst/modules/all_p_values.R::all_p_values()``."""
     from metacheck.text.expand import text_expand
-    from metacheck.text.extract import extract_p_values
+    from metacheck.text.extract import _p_extract, extract_p_values
 
     # is its own function now
     p = extract_p_values(paper)
+    # p-values written with a minus ("p = -.13") are listed too, as stat_p_exact lists them
+    # (metacheck M-11)
+    p = bind_rows([p, _p_extract(paper, negative=True)])
 
     # summary_table ----
     summary_table = count(p, "paper_id", name="p_values")

@@ -1,0 +1,61 @@
+{
+  "id": ".supplement_report.one",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "summary",
+      "report",
+      "table"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "The publisher hosts 1 supplementary file with the article (1 other)."
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "#### Supplementary files hosted by the publisher",
+          "The publisher hosts 1 supplementary file with the article (1 other).",
+          "Files a publisher hosts get no DOI of their own and cannot be found or cited apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "File",
+          "Type",
+          "Status"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "s.zip/data.csv"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "checked"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

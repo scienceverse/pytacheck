@@ -301,6 +301,61 @@ expr_case(
     {"key": STRIP},
 )
 
+# metacheck 0.5.x: one table of statistic names (.STAT_VOCAB) and its lookups
+expr_case(
+    "stato_map.vocab.STAT_VOCAB",
+    "local({v <- metacheck:::.STAT_VOCAB; lapply(as.list(v), function(c) c)})",
+    "stat_vocab",
+    {},
+)
+expr_case(
+    "stato_map.vocab.stato_label_family",
+    "local({v <- metacheck:::.stato_label_family; list(names = names(v), values = unname(v))})",
+    "vocab",
+    {"name": "_stato_label_family"},
+)
+KEY_IDS = ["t", "ss", "no such key", NA, "T", "f[gg]", "mean (y)", "p", "stat[mann]", "", "Sig."]
+expr_case(
+    "stat_key_id.vector",
+    f"metacheck:::.stat_key_id({rchr(KEY_IDS)})",
+    "batch_vec",
+    {"fn": "stato_map._stat_key_id", "x": KEY_IDS},
+)
+# every identifier of the table (it is only called with those)
+expr_case(
+    "stato_term.vocab_ids",
+    "lapply(unique(metacheck:::.STAT_VOCAB$id[!is.na(metacheck:::.STAT_VOCAB$id)]), metacheck:::.stato_term)",
+    "stato_terms",
+    {},
+)
+STRIP_VAR = [
+    "mean (y)", "mean (sd)", "prob (f-statistic)", "mean", "mean of (x)", NA, "sd (y)",
+    "length (y)", "median (rt)", "m (se)", "n (%)", "mean (95% ci)", "", "(y)", "t (1)",
+]  # fmt: skip
+expr_case(
+    "stat_strip_variable.vector",
+    f"metacheck:::.stat_strip_variable({rchr(STRIP_VAR)})",
+    "batch_vec",
+    {"fn": "stato_map._stat_strip_variable", "x": STRIP_VAR},
+)
+TYPE_017 = [
+    "mean of the differences", "mean of x", "mean (y)", "sd (y)", "length (y)",
+    "Prob (F-statistic)", "Mean (SD)", "M (SE)", "Median (IQR)", "n (%)", "Mean (95% CI)",
+    "stat[stud]", "stat[welc]", "stat[mann]", "es[mann]", "Mann-Whitney U", "Paired Differences / Mean",
+]  # fmt: skip
+expr_case(
+    "stato_type_column.s17",
+    f"lapply({rchr(TYPE_017)}, metacheck::stato_type_column)",
+    "stato_batch",
+    {"headers": TYPE_017},
+)
+expr_case(
+    "spv_stato_type_label.s17",
+    f"lapply({rchr(TYPE_017)}, metacheck:::.spv_stato_type_label)",
+    "spv_batch",
+    {"labels": TYPE_017},
+)
+
 # ================================================================ match-reported internals
 
 NORM_VALUES = [
@@ -321,6 +376,47 @@ fn_case(
     "metacheck:::.norm_value",
     "metacheck.statout.match_reported._norm_value",
     {"x": {"$null": True}},
+)
+NORM_COMMA = [
+    "0,05", "12,5", "-,5", "1.234,5", "< 0,001", "\u20130.16", "\u2014 .16", "1,234", "1,234.5",
+    "12,345,678", "-0.16", "\u20130,5", "\u2014 0,5", "1,5e-3", "0,5%", "12.345.678", "1.234",
+    "1,23", "1,2345", "-1,234", "< .001", "2,000,5",
+]  # fmt: skip
+expr_case(
+    "norm_value.decimal_comma",
+    f"lapply({rlist(NORM_COMMA)}, metacheck:::.norm_value)",
+    "batch",
+    {"fn": "match_reported._norm_value", "x": NORM_COMMA},
+)
+# a decimal comma after a minus sign that R turns into "-" only after the comma rules (the
+# minus sign U+2212, the superscript minus, GROBID's "\u00c0") or after a space: R reads
+# "\u22120,5" or "- 0,5" as -5 (UPSTREAM_ISSUES U266)
+NORM_MINUS_COMMA = [
+    "\u22120,5", "\u22120,05", "\u2212 1,25", "\u2212,5", "\u2013 0,5", "\u2013,5", "- 0,5",
+    "\u207b0,5", "\u00c00,5", "\u2212 0.5", "\u00c00.5",
+]  # fmt: skip
+expr_case(
+    "norm_value.minus_sign_decimal_comma",
+    f"lapply({rlist(NORM_MINUS_COMMA)}, metacheck:::.norm_value)",
+    "batch",
+    {"fn": "match_reported._norm_value", "x": NORM_MINUS_COMMA},
+)
+NORM_NUM = [
+    "4.512", "38", "< .001", "<2e-16", ".05", "-0.3", "1,234", "1,234.5", "0,05", "1.234,5",
+    "\u22120.16", "NaN", "abc", "", NA, "1.8 x 10 -6", "2.2e-16", "12%", "0.05*", " > .05",
+    "\u20130.25", "Inf", "-Inf", "1e400", ".", "-",
+]  # fmt: skip
+expr_case(
+    "norm_num.vector",
+    f"metacheck:::.norm_num({rchr(NORM_NUM)})",
+    "batch_vec",
+    {"fn": "match_reported._norm_num", "x": NORM_NUM},
+)
+fn_case(
+    "norm_num.empty",
+    "metacheck:::.norm_num",
+    "metacheck.statout.match_reported._norm_num",
+    {"x": {"$expr": {"r": "character(0)", "py": "[]"}}},
 )
 INTERVALS = [
     "[.16, .29]", "[.16; .29]", "[.16-.29]", "[.16–.29]", "[.16—.29]",
@@ -374,6 +470,57 @@ expr_case(
     f"metacheck:::.stat_family({rchr(FAMILIES)})",
     "stat_family",
     {"x": FAMILIES},
+)
+# metacheck 0.5.x (S-17a/b/c): the family of a name, from the table of names first
+FAMILIES_017 = [
+    "t-test for Equality of Means / t", "t-test for Equality of Means / df",
+    "t-test for Equality of Means / Mean Difference", "t-test for Equality of Means / Std. Error Difference",
+    "t-test for Equality... / Std. Error Diff...", "Levene's Test for Equality of Variances / F",
+    "Unstandardized Coefficients / B", "Unstandardized Coefficients / Std. Error",
+    "Standardized Coefficients / Beta", "x / stat[mann]", "x / p[hf]", "Chi-Square Tests / Value",
+    "Collinearity Statistics / Tolerance", "Men / n = 23 ( P)", "Hypothesis Test / Wald Chi-Square",
+    "N / Missing", "Unstandardized B", "Unstandardized", "Standardized B", "standardized estimate",
+    "Std. Error of the Estimate", "Standard Error of Estimate", "Coefficients Std. Error",
+    "Std. Error of Beta", "Std. Error Mean", "Coefficient", "Coefficient of variation", "specificity",
+    "precision", "CI95%", "95%CI", "CIs", "ci", "confidence interval", "Bayesian IC", "Bayesian (BIC)",
+    "Schwarz's Bayesian Criterion (BIC)", "BIC", "posterior odds", "prior odds", "McDonald omega",
+    "McDonald's omega", "mcdonald omega if item deleted", "Intraclass Correlation", "Bayes factor",
+    "Pearson Correlation", "Squared Multiple Correlation",
+    "95% Confidence Interval of the Difference / Lower", "95% Confidence Interval for Mean / Lower Bound",
+    "Bootstrap / BCa 95% Confidence Interval / Lower", "95% CI Lower", "Lower 95% CI",
+    "95% Confidence Interval Lower", "CI_low", "Lower 2.5%",
+    "95% Confidence Interval of the Difference / Upper", "95% Confidence Interval for B / Upper Bound",
+    "95% CI Upper", "Upper 95% CI", "95% Confidence Interval Upper", "CI_high", "Upper 2.5%",
+    "Lower-bound", "lower quartile", "Prob > chi2", "Chi Df", "chi2", "Chisq", "SE Cohen's d",
+    "95% CI for Cohen's d", "Wilcoxon W", "R Square", "R\u00b2", "R Square Change", "Adjusted R Square",
+    "Adjusted R\u00b2", "Adj. R\u00b2", "aR2", "Adj. R-squared", "Standard Deviation", "std", "stdev",
+    "std err", "S.E.", "Std Error Mean", "std error difference", "sed", "stderr", "seSkew", "seKurt",
+    "stdse", "SErsq", "Std. err.", "Std.Err", "std.error", "num", "nobs", "n_obs", "sample.size", "Valid",
+    "No. Observations", "N / Valid", "length", "meandiff", "est", "coef", "Coef.", "std.all", "Exp(B)",
+    "partEta", "partialEta", "ges", "g", "Cohens_d", "cohen-d", "Cohen d", "p.adj", "p adj", "p-val",
+    "p-unc", "padj", "Exact Sig. (2-sided)", "Asymp. Sig. (2-tailed)", "Sig. F Change", "Prob > F", "P>t",
+    "P>|t|", "NumDF", "numDF", "DenDF", "denDF", "lwr", "2.5 %", "asymp.LCL", "upr", "97.5 %",
+    "asymp.UCL", "[95% conf. interval]", "Est./S.E.", "x / Est./S.E.", "p > 0", "p > threshold", "Sig.",
+    "Sig. (2-tailed)", "pholm", "num df", "denom df", "fstat", "t.ratio", "cor", "Levene Statistic", "x2",
+    "t-test for Equality of Means / Sig. (2-tailed)", "Levene's Test for Equality of Variances / Sig.",
+    "mean of the differences", "Paired Differences / Mean", "Paired Differences / Std. Deviation",
+    "Paired Differences / Std. Error Mean", "mean (y)", "sd (y)", "length (y)", "median (rt)",
+    "Prob (F-statistic)", "Mean (SD)", "M (SD)", "Akaike (AIC)", "es[mann]", "es[welc]", "Hedges_g",
+    "F value", "a / b / t", " / ", "x / ",
+]  # fmt: skip
+expr_case(
+    "stat_family.s17",
+    f"metacheck:::.stat_family({rchr(FAMILIES_017)})",
+    "stat_family",
+    {"x": FAMILIES_017},
+)
+STAT_FAMILY_REF = "upstream/metacheck/tests/testthat/fixtures/formats/stat_family_reference.csv"
+expr_case(
+    "stat_family.reference",
+    f'local({{d <- utils::read.csv({rs(STAT_FAMILY_REF)}, encoding = "UTF-8", na.strings = "", '
+    "stringsAsFactors = FALSE); metacheck:::.stat_family(d$label)})",
+    "stat_family_reference",
+    {"path": STAT_FAMILY_REF},
 )
 expr_case(
     "stat_family.vocab_keys",
@@ -656,6 +803,100 @@ def match_case(
         )
 
 
+# metacheck 0.5.x: a reported "p < .001" and an output cell "< .001" (S-4); the
+# analysis where most of a sentence's statistics fit (S-5); names of SPSS, pingouin,
+# Stata and lmerTest output (S-17)
+S4_TEXTS = [
+    "The groups differed, t(38) = 4.51, p < .001.",
+    "The groups differed again, t(38) = 4.51, p < .01.",
+    "And once more, t(38) = 4.51, p < .0001.",
+]
+for _id, _p in [("lt_cell", "< .001"), ("value_cell", "0.0004"), ("bound_cell", "0.001")]:
+    match_case(
+        f"s4.{_id}",
+        {"kind": "texts", "texts": S4_TEXTS},
+        {
+            "kind": "df",
+            "cols": {
+                "source_file": ["a.jasp"] * 3,
+                "test_id": ["a_a1_x"] * 3,
+                "analysis": ["T"] * 3,
+                "row_label": ["x"] * 3,
+                "statistic": ["t", "df", "p"],
+                "value": ["4.512", "38", _p],
+            },
+        },
+    )
+match_case(
+    "s5.most_fit",
+    {"kind": "texts", "texts": ["The effect was large, t(40) = 2.31, p = .026, d = 0.73."]},
+    {
+        "kind": "df",
+        "cols": {
+            "source_file": ["a.R"] * 7,
+            "test_id": ["a_l10_1"] * 3 + ["a_l20_1"] * 4,
+            "analysis": ["t"] * 7,
+            "row_label": [""] * 7,
+            "statistic": ["t", "df", "p", "t", "df", "p", "d"],
+            "value": ["2.3099", "38", "0.5120", "2.3102", "40", "0.0261", "0.7312"],
+        },
+    },
+)
+_S17_SPSS = [
+    "t-test for Equality of Means / " + s
+    for s in [
+        "t", "df", "Sig. (2-tailed)", "Mean Difference",
+        "95% Confidence Interval of the Difference / Lower",
+        "95% Confidence Interval of the Difference / Upper",
+    ]
+]  # fmt: skip
+for _id, _texts, _stats, _vals in [
+    (
+        "spss_ttest",
+        ["The groups differed, t(38) = 2.31, p = .026, 95% CI [0.16, 2.35]."],
+        _S17_SPSS,
+        ["2.312", "38", "0.0263", "1.254", "0.157", "2.351"],
+    ),
+    (
+        "mann_whitney",
+        ["The ranks differed, U = 312.5, p = .012."],
+        ["Mann-Whitney U", "p"],
+        ["312.5", "0.0123"],
+    ),
+    (
+        "pingouin",
+        ["The effect was g = 0.41, p = .026."],
+        ["Hedges_g", "p-unc"],
+        ["0.412", "0.0263"],
+    ),
+    (
+        "lmertest",
+        ["The effect was F(2, 57) = 5.32, p = .012."],
+        ["NumDF", "DenDF", "F value", "Pr(>F)"],
+        ["2", "57", "5.321", "0.0121"],
+    ),
+    (
+        "rsq",
+        ["The model explained variance, R2 = .21, F(1, 58) = 5.32."],
+        ["R Square", "Adjusted R Square", "F"],
+        ["0.212", "0.187", "5.321"],
+    ),
+]:
+    match_case(
+        f"s17.{_id}",
+        {"kind": "texts", "texts": _texts},
+        {
+            "kind": "df",
+            "cols": {
+                "source_file": ["a.spv"] * len(_stats),
+                "test_id": ["a1"] * len(_stats),
+                "analysis": ["a1"] * len(_stats),
+                "statistic": _stats,
+                "value": _vals,
+            },
+        },
+    )
+
 match_case("demo_jasp", {"kind": "demo"}, LONG_JASP)
 match_case("demo_jasp.tables", {"kind": "demo"}, LONG_JASP, include_tables=True)
 match_case("texts_jasp.min3", {"kind": "texts", "texts": JASP_TEXTS}, LONG_JASP, min_components=3)
@@ -817,6 +1058,12 @@ for name, content, caption in [
     ("t3", T3, "Descriptive statistics"),
     ("t4", T4, NA),
     ("empty_rows", [["a", "b"], []], NA),
+    # metacheck 0.5.x: a cell that begins with the minus sign or an en dash is read
+    (
+        "minus_sign",
+        [["Variable", "r", "b"], ["x", "\u22120.16", "\u20131.5"], ["y", "\u20130.25", "\u2212 2"]],
+        NA,
+    ),
 ]:
     expr_case(
         f"table_typed_cells.{name}",

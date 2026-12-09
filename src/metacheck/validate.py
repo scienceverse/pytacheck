@@ -96,8 +96,10 @@ def accuracy(expected: Any, observed: Any) -> AccuracyMeasures:
     """Port of ``accuracy()``: signal-detection values for a classifying module.
 
     ``expected`` and ``observed`` are logical vectors (ground truth and the
-    module's classification). Rates of exactly 0 or 1 are adjusted by half
-    an observation so ``d_prime`` and ``beta`` stay finite.
+    module's classification). ``sensitivity`` is the share of the expected
+    positives found, ``specificity`` the share of the expected negatives left
+    alone. For ``d_prime`` and ``beta``, hit and false-alarm rates of exactly 0 or 1
+    are adjusted by half an observation so they stay finite.
     """
     e, o = _recycled(_logical(expected), _logical(observed))
     hit = _sum(e & o)
@@ -121,8 +123,9 @@ def accuracy(expected: Any, observed: Any) -> AccuracyMeasures:
         false_alarms=fa,
         correct_rejections=cr,
         accuracy=_div(add(hit, cr), add(hit, cr, fa, miss)),
-        sensitivity=hit_rate,
-        specificity=fa_rate,
+        # the proportions of the counts; d_prime and beta use the adjusted rates
+        sensitivity=_div(hit, add(hit, miss)),
+        specificity=_div(cr, add(fa, cr)),
         d_prime=d_prime,
         beta=beta,
     )
@@ -302,7 +305,7 @@ def _as_text(v: Any) -> str:
 def validate(gt: Any, module: Any, compare: str = "table") -> pd.DataFrame:
     """Port of ``validate()``: check a module's output against coded ground truth.
 
-    Each text in ``gt`` becomes its own test paper; the module's output
+    Each paper_id in ``gt`` becomes one test paper with all its texts; the module's output
     ``compare`` table is full-joined to ``gt`` by ``paper_id`` and ``text``
     (colliding columns get ``.gt`` / ``.mod`` suffixes) and a
     ``<column>.valid`` column marks where the two agree. Summarise the
@@ -331,11 +334,14 @@ def validate(gt: Any, module: Any, compare: str = "table") -> pd.DataFrame:
             by_id.setdefault(pid, []).append(txt)
     papers = []
     seen: set[Any] = set()
+    missing_seen = False
+    # one test paper for each id (unique(gt$paper_id)), with all the texts of that id
     for pid in ids:
-        if not _missing(pid):
-            # metacheck makes one paper per row of gt, so a repeated ID gives identical
-            # papers that a module pools. They are one paper here: F6 would otherwise rename
-            # the later ones, and their rows would no longer join to gt's by paper_id.
+        if _missing(pid):
+            if missing_seen:
+                continue
+            missing_seen = True
+        else:
             if pid in seen:
                 continue
             seen.add(pid)

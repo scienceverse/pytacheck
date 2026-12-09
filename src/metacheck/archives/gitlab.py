@@ -41,7 +41,26 @@ def gitlab_links(paper: Any) -> pd.DataFrame:
     """
     from metacheck.archives.github import _host_links
 
-    return _host_links(paper, "gitlab", _GITLAB_REGEX, repo_of=_gitlab_repo_path)
+    return _host_links(
+        paper, "gitlab", _GITLAB_REGEX, repo_of=_gitlab_repo_path, bare_filter=_gitlab_bare_filter
+    )
+
+
+def _gitlab_bare_filter(other: pd.DataFrame) -> pd.DataFrame:
+    """As github_links() (#634): not "and/or", and not a name that is a number
+    ("doi.org/10.5281", "488 nm/50 mW")."""
+    from metacheck._r import grepl
+
+    href = other["href"].tolist()
+    keep = [
+        not a and not b
+        for a, b in zip(
+            grepl(r"/[0-9.]+$", href),
+            grepl(r"^(?i:and/or)$", href, perl=True),
+            strict=True,
+        )
+    ]
+    return other.loc[keep].reset_index(drop=True)
 
 
 def gitlab_repo(repo: Any) -> Any:
@@ -215,16 +234,14 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
     inaccessible.
     """
     from metacheck.archives.github import (
-        _add_file_types,
         _as_list,
         _body_json,
         _empty_or,
-        _empty_tree_files,
-        _file_ext,
         _filter_blobs,
         _is_vector,
         _perform,
-        _r_basename,
+        _repo_links,
+        _tree_files_table,
         _url_encode,
         _url_encode_paths,
     )
@@ -297,15 +314,16 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
                 "license": license_key,
             }
         if tree_resp is None or tree_resp.status_code != 200:
-            if page == 1:
-                return {
-                    "gated": False,
-                    "reason": None,
-                    "files": None,
-                    "default_branch": default_branch,
-                    "license": license_key,
-                }
-            break
+            # no answer, a server error, or a later page that fails says nothing about the
+            # files: not listed, rather than listed in part or as empty
+            failed = page > 1 or tree_resp is None or tree_resp.status_code >= 500
+            return {
+                "gated": failed,
+                "reason": "GitLab did not send the whole file list" if failed else None,
+                "files": None,
+                "default_branch": default_branch,
+                "license": license_key,
+            }
         page_entries = _body_json(tree_resp)
         if not page_entries:
             break
@@ -323,45 +341,40 @@ def gitlab_tree_files(repo: Any) -> dict[str, Any]:
         page = int(float(next_page))
 
     blobs = _filter_blobs(entries)
-    if not blobs:
-        files_df = _empty_tree_files()
-    else:
-        paths = [_empty_or(field(x, "path"), "") for x in blobs]
-        repo_str = _as_list(repo)[0] if _is_vector(repo) else repo
-        raw_base = f"https://gitlab.com/{clean_repo}/-/raw/{_url_encode(default_branch)}/"
-        enc_paths = _url_encode_paths(paths)  # each part of the path encoded (#667)
-        names = [_r_basename(p) for p in paths]
-        files_df = pd.DataFrame(
-            {
-                "repo": pd.Series([repo_str] * len(blobs), dtype="string"),
-                "clean_repo": pd.Series([clean_repo] * len(blobs), dtype="string"),
-                "name": pd.Series(names, dtype="string"),
-                "path": pd.Series(paths, dtype="string"),
-                "download_url": pd.Series([raw_base + p for p in enc_paths], dtype="string"),
-                "size": pd.Series([None] * len(blobs), dtype="float64"),
-                "ft": pd.Series(["file"] * len(blobs), dtype="string"),
-            }
-        )
-        # file sizes via batched GraphQL (the REST tree has none)
-        sizes = _gitlab_blob_sizes(clean_repo, paths)
-        if len(sizes) > 0:
-            lookup: dict[Any, float] = {}
-            for key, value in zip(sizes.index.tolist(), sizes.tolist(), strict=True):
-                if key is not None and key not in lookup:
-                    lookup[key] = value
-            # sizes[files_df$path]: "" never matches a name in R
-            files_df["size"] = pd.Series(
-                [lookup.get(p) if p != "" else None for p in paths], dtype="float64"
-            )
-        files_df["ext"] = pd.Series([_file_ext(n).lower() for n in names], dtype="string")
-        files_df = _add_file_types(files_df, drop_ext=True)
+    # Symbolic links (mode 120000) are left out of the files and returned as `links`, with
+    # their targets, as in github_tree_files() (metacheck #700): a link's address serves the
+    # path it points to, not the file's content.
+    is_link = [field(x, "mode") == "120000" for x in blobs]
+    link_paths = [_empty_or(field(x, "path"), "") for x, k in zip(blobs, is_link, strict=True) if k]
+    blobs = [x for x, k in zip(blobs, is_link, strict=True) if not k]
+    paths = [_empty_or(field(x, "path"), "") for x in blobs]
+    raw_base = f"https://gitlab.com/{clean_repo}/-/raw/{_url_encode(default_branch)}/"
+    # file sizes via batched GraphQL (the REST tree has none); no request without files
+    sizes = _gitlab_blob_sizes(clean_repo, paths) if paths else pd.Series([], dtype="float64")
+    size: list[float | None] = [None] * len(paths)
+    if len(sizes) > 0:
+        lookup: dict[Any, float] = {}
+        for key, value in zip(sizes.index.tolist(), sizes.tolist(), strict=True):
+            if key is not None and key not in lookup:
+                lookup[key] = value
+        # sizes[paths]: "" never matches a name in R
+        size = [lookup.get(p) if p != "" else None for p in paths]
+    files_df = _tree_files_table(repo, clean_repo, paths, raw_base=raw_base, size=size)
 
+    links = None
+    if link_paths:
+        links = _repo_links(
+            link_paths,
+            all_paths=[_empty_or(field(x, "path"), "") for x in entries],
+            raw_urls=[raw_base + p for p in _url_encode_paths(link_paths)],
+        )
     return {
         "gated": False,
         "reason": None,
         "files": files_df,
         "default_branch": default_branch,
         "license": license_key,
+        "links": links,
     }
 
 

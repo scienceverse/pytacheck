@@ -215,7 +215,12 @@ def test_collect_combines_types_like_dplyr() -> None:
 
 
 def test_redirect_writes_takes_the_first_path_like_argument() -> None:
-    # R quirk kept: `d` was assigned from read.csv("...csv"), so it counts as a
-    # path-like variable and is redirected instead of the real target "o.csv"
+    # metacheck #759: a variable holds a path only when it is given a quoted string or a
+    # built path, so `d` (read.csv()'s data) is not taken for the target; "o.csv" is
     out = core._repro_redirect_writes(['d <- read.csv("a.csv")', 'write.csv(d, "o.csv")'])
-    assert out["replacement"].tolist() == ['write.csv("{{REPRO_OUTPUT}}d.csv", "o.csv")']
+    assert out["replacement"].tolist() == ['write.csv(d, "{{REPRO_OUTPUT}}o.csv")']
+    assert out["target"].tolist() == ["o.csv"]
+    # a variable given a path is still the target
+    out = core._repro_redirect_writes(['f <- "a/o.csv"', "write.csv(d, f)"])
+    assert out["replacement"].tolist() == ['write.csv(d, "{{REPRO_OUTPUT}}f.csv")']
+    assert out["target"].isna().all()

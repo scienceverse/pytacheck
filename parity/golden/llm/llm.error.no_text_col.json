@@ -1,9 +1,30 @@
 {
   "id": "llm.error.no_text_col",
-  "ok": false,
-  "error": "object 'structured' not found",
+  "ok": true,
+  "error": null,
   "warnings": [],
-  "value": null,
-  "metacheck_version": "0.4.4.40",
+  "value": {
+    "t": "df",
+    "nrow": 1,
+    "names": [
+      "x",
+      "answer"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "a"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

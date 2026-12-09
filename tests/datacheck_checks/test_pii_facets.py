@@ -235,7 +235,7 @@ def test_col_facets_keys() -> None:
     f = data_col_facets("x", [1.5, 2.5, 3.7, 4.1, 5.9])
     assert list(f) == [
         "representation", "measurement_level", "concept", "role", "unit", "quality",
-        "parse_note", "numeric_values", "n_coerced", "is_numeric", "ambiguous",
+        "parse_note", "numeric_values", "n_coerced", "is_numeric", "ambiguous", "free_text",
     ]  # fmt: skip
 
 

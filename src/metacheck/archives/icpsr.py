@@ -12,7 +12,7 @@ ICPSR (header ``x-openicpsr-cloudflare-token``), which metacheck does not have.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -38,9 +38,11 @@ def _icpsr_doi_one(link: Any) -> str | None:
         return None
     ln = str(link)
     out: str | None = None
-    if re.search(r"(?i)10\.3886/", ln):
-        m = re.search(rf"(?i){_DOI_RX}", ln)
-        out = m.group(0) if m else None
+    # only a link in which the whole form of a DOI is found has one: "contains 10.3886/" alone
+    # gave a link no DOI, and metacheck gave it the DOI of another link (0.5)
+    m = re.search(rf"(?i){_DOI_RX}", ln)
+    if m:
+        out = m.group(0)
     elif re.search(r"(?i)openicpsr\.org/openicpsr/project/", ln):
         proj = re.sub(r"^.*project/([0-9]+).*$", r"\1", ln, flags=re.DOTALL)
         ver = (
@@ -159,7 +161,7 @@ def icpsr_links(paper: Any) -> pd.DataFrame:
             kept.append(r)
     if not kept:
         return none
-    return pd.DataFrame(
+    out = pd.DataFrame(
         {
             "paper_id": pd.Series([r["paper_id"] for r in kept], dtype="string"),
             "href": pd.Series([f"https://doi.org/{r['doi']}" for r in kept], dtype="string"),
@@ -169,6 +171,11 @@ def icpsr_links(paper: Any) -> pd.DataFrame:
             "text_id": pd.Series([r["text_id"] for r in kept], dtype="Int64"),
         }
     )
+    # the ownership step looks for the link as the paper writes it
+    from metacheck.archives.handle import _repo_link_alias_note
+
+    _repo_link_alias_note(out["href"].tolist(), out["link"].tolist())
+    return out
 
 
 def icpsr_info(
@@ -190,23 +197,19 @@ def icpsr_info(
     DataCite has no such DOI).
     """
     from metacheck import http
-    from metacheck.archives.dataverse import _chr_values
     from metacheck.archives.info_cache import (
+        _info_links_input_text,
+        _info_links_join,
         _repo_info_cache_get,
         _repo_info_cache_put,
         _repo_info_ok,
     )
-    from metacheck.archives.psycharchives import _column
     from metacheck.db._utils import url_encode
     from metacheck.utils import _meta_related
 
-    raw: Any = (
-        icpsr_url[_column(icpsr_url, id_col)].tolist()
-        if isinstance(icpsr_url, pd.DataFrame)
-        else icpsr_url
-    )
-    values, _ = _chr_values(raw)
-    urls = [u for u in dict.fromkeys(v for v in values if v is not None) if u != ""]
+    # a vector or a table of links (metacheck 0.5: .info_links_input())
+    given = _info_links_input_text(icpsr_url, id_col, "icpsr_url")
+    urls = given["valid"]
     cols = [
         "icpsr_url",
         "doi",
@@ -219,7 +222,10 @@ def icpsr_info(
         "error",
     ]
     if not urls:
-        return pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
+        empty = pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
+        if not isinstance(icpsr_url, pd.DataFrame):
+            return empty
+        return cast(pd.DataFrame, _info_links_join(given, empty, "icpsr_url", ".icpsr"))
 
     def one(u: str, resp: Any) -> pd.DataFrame:
         obj: dict[str, Any] = dict.fromkeys(cols)
@@ -288,4 +294,6 @@ def icpsr_info(
             row = rows[i]
             if cache is True and row is not None and _repo_info_ok(row):
                 _repo_info_cache_put("icpsr", urls[i], row)
-    return bind_rows(rows)
+    # the records joined to the links as given, so repeated links and the other columns of a
+    # table come back
+    return cast(pd.DataFrame, _info_links_join(given, bind_rows(rows), "icpsr_url", ".icpsr"))

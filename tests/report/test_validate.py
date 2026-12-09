@@ -22,7 +22,7 @@ def test_accuracy():
     assert a.correct_rejections == 40
     assert a.accuracy == pytest.approx(0.8)
     assert a.sensitivity == pytest.approx(0.8)
-    assert a.specificity == pytest.approx(0.2)
+    assert a.specificity == pytest.approx(0.8)
     assert round(a.d_prime, 2) == 1.68
     assert a.beta == pytest.approx(1)
     assert list(a) == [
@@ -40,15 +40,36 @@ def test_accuracy():
 
 def test_accuracy_extremes():
     a = accuracy([True, True, False, False], [True, True, False, False])
-    assert a.sensitivity == pytest.approx(1 - 0.5 / 2)
-    assert a.specificity == pytest.approx(0.5 / 2)
+    # the proportions of the counts; d_prime uses the adjusted rates, so it stays finite
+    assert a.sensitivity == 1
+    assert a.specificity == 1
     assert math.isfinite(a.d_prime)
-    # no expected positives: the hit rate is NaN -> NA
+    # no expected positives: the hit rate is NaN, and so is the sensitivity
     a = accuracy([False, False], [False, True])
-    assert a.sensitivity is None and a.d_prime is None
+    assert math.isnan(a.sensitivity) and a.d_prime is None
     # NA in the input propagates
     a = accuracy([True, None], [True, True])
     assert a.hits is None and a.accuracy is None
+
+
+def test_accuracy_proportions():
+    # test-validate.R (C-3): sensitivity and specificity are proportions of the counts
+    a = accuracy([True, False, False, False, False], [True, True, False, False, False])
+    assert (a.hits, a.misses, a.false_alarms, a.correct_rejections) == (1, 0, 1, 3)
+    assert a.sensitivity == 1
+    assert a.specificity == pytest.approx(0.75)
+    # d-prime still uses the adjusted hit rate
+    from statistics import NormalDist
+
+    assert a.d_prime == pytest.approx(NormalDist().inv_cdf(0.5) - NormalDist().inv_cdf(0.25))
+
+
+def test_validate_one_paper_per_id():
+    # test-validate.R (C-8): two rows with the same id are one paper
+    gt = pd.DataFrame({"paper_id": ["a", "a", "b"], "text": ["p < .05", "p = 0.034", "p > .10"]})
+    v = validate(gt, "stat_p_exact")
+    assert v["paper_id"].tolist() == ["a", "a", "b"]
+    assert v["p_comp"].tolist() == ["<", "=", ">"]
 
 
 def test_validate_errors():

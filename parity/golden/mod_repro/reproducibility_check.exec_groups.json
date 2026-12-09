@@ -632,61 +632,13 @@
           0,
           0,
           0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           0
         ],
         "names": [
           "repro_code_n",
           "repro_runnable",
           "repro_missing_inputs",
-          "repro_deps",
-          "repro_ran_ok",
-          "repro_scripts_n",
-          "repro_not_analysis_n",
-          "repro_not_downloaded_n",
-          "repro_ran_n",
-          "repro_code_error_n",
-          "repro_dependency_n",
-          "repro_time_n",
-          "repro_not_checkable_n",
-          "repro_fail_file",
-          "repro_fail_package",
-          "repro_fail_undefined",
-          "repro_fail_syntax",
-          "repro_fail_environment",
-          "repro_fail_settings",
-          "repro_fail_platform",
-          "repro_fail_how_to_run",
-          "repro_fail_from_report",
-          "repro_fail_internet",
-          "repro_fail_download",
-          "repro_fail_interactive",
-          "repro_fail_time",
-          "repro_fail_no_message",
-          "repro_fail_other"
+          "repro_deps"
         ]
       },
       {
@@ -1132,9 +1084,16 @@
                         "t": "list",
                         "names": [
                           "analysis",
+                          "table_title",
                           "results"
                         ],
                         "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "Welch Two Sample t-test"
+                            ]
+                          },
                           {
                             "t": "chr",
                             "v": [
@@ -1187,15 +1146,36 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
                                           {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_t"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "t"
+                                            ]
+                                          },
+                                          {
                                             "t": "dbl",
                                             "v": [
                                               -4.04145188432738
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "-4.04145188432738"
                                             ]
                                           },
                                           {
@@ -1215,15 +1195,36 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
                                           {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_df"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "df"
+                                            ]
+                                          },
+                                          {
                                             "t": "dbl",
                                             "v": [
                                               4.95918367346939
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "4.95918367346939"
                                             ]
                                           },
                                           {
@@ -1243,15 +1244,36 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
                                           {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_p"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "p"
+                                            ]
+                                          },
+                                          {
                                             "t": "dbl",
                                             "v": [
                                               0.0100769433479889
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "0.0100769433479889"
                                             ]
                                           },
                                           {
@@ -1271,11 +1293,26 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_mean_in_group_a"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "mean in group a"
+                                            ]
+                                          },
                                           {
                                             "t": "dbl",
                                             "v": [
@@ -1285,6 +1322,12 @@
                                           {
                                             "t": "chr",
                                             "v": [
+                                              "2"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
                                               "sample mean"
                                             ]
                                           },
@@ -1299,11 +1342,26 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_mean_in_group_b"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "mean in group b"
+                                            ]
+                                          },
                                           {
                                             "t": "dbl",
                                             "v": [
@@ -1313,6 +1371,12 @@
                                           {
                                             "t": "chr",
                                             "v": [
+                                              "5.5"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
                                               "sample mean"
                                             ]
                                           },
@@ -1327,15 +1391,36 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
                                           {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_conf_low"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "conf.low"
+                                            ]
+                                          },
+                                          {
                                             "t": "dbl",
                                             "v": [
                                               -5.73171148133879
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "-5.73171148133879"
                                             ]
                                           },
                                           {
@@ -1355,15 +1440,36 @@
                                       {
                                         "t": "list",
                                         "names": [
+                                          "result_id",
+                                          "statistic",
                                           "value",
+                                          "value_text",
                                           "stato_label",
                                           "stato_iri"
                                         ],
                                         "v": [
                                           {
+                                            "t": "chr",
+                                            "v": [
+                                              "ok_r_l2_1_r1_conf_high"
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "conf.high"
+                                            ]
+                                          },
+                                          {
                                             "t": "dbl",
                                             "v": [
                                               -1.26828851866121
+                                            ]
+                                          },
+                                          {
+                                            "t": "chr",
+                                            "v": [
+                                              "-1.26828851866121"
                                             ]
                                           },
                                           {
@@ -1565,7 +1671,7 @@
       },
       {
         "t": "df",
-        "nrow": 5,
+        "nrow": 3,
         "names": [
           "file_name",
           "change_type",
@@ -1577,8 +1683,6 @@
           {
             "t": "chr",
             "v": [
-              "ok.R",
-              "errors.R",
               "needs_stringr.R",
               "screen.R",
               "screen.R"
@@ -1587,8 +1691,6 @@
           {
             "t": "chr",
             "v": [
-              "path_rewrite",
-              "path_rewrite",
               "library_injected",
               "screen_call_replaced",
               "screen_call_replaced"
@@ -1597,8 +1699,6 @@
           {
             "t": "chr",
             "v": [
-              "\"data.csv\" -> \"data.csv\"",
-              "\"data.csv\" -> \"data.csv\"",
               "library(stringr)",
               "dev.print()",
               "View()"
@@ -1609,16 +1709,12 @@
             "v": [
               null,
               null,
-              null,
-              null,
               null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "5da893f9488d77dd506dcdc70f2ec8ad7c4926332653810fd89270a061c2571c",
-              "0664e284402419ea6dd0013e16f2ad45b9f0b13ef99a02a11eb1090d6fc58f02",
               "5bef732c60f2f47ed3f1b34eeb1a3e70d58b2e26e3d3caa1fe1c20744a805c22",
               "3e56d1329771f968ee12d2f47496de14b06a05051d101435d7fb5d6d12d1a135",
               "3e56d1329771f968ee12d2f47496de14b06a05051d101435d7fb5d6d12d1a135"
@@ -1765,7 +1861,7 @@
           {
             "t": "chr",
             "v": [
-              "0.4.4.40"
+              "0.5.2.26"
             ]
           },
           {
@@ -1860,6 +1956,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

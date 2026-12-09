@@ -22,10 +22,14 @@ ref_paper <- function(dois, id = "synthetic", cites = list()) {
     text_id = length(body) + seq_len(n),
     doi = as.character(dois)
   )
+  # test_paper() makes a bibr 12.x paper, where a citation is a "bib" xref
+  # with the cited bib_id in target_id and its own row key in xref_id
+  n_x <- length(unlist(cites))
   p$xref <- data.frame(
-    xref_id = as.integer(unlist(cites)),
-    xref_type = rep("bibr", length(unlist(cites))),
-    contents = rep("(ref)", length(unlist(cites))),
+    xref_id = seq_len(n_x),
+    target_id = as.integer(unlist(cites)),
+    xref_type = rep("bib", n_x),
+    contents = rep("(ref)", n_x),
     text_id = rep(seq_along(cites), lengths(cites))
   )
   p

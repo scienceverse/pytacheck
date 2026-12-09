@@ -374,3 +374,17 @@
         "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); report_tbl(chain(pp_mixed(), c(\"ref_accuracy\", \"ref_pubpeer\", \"ref_replication\", \"ref_retraction\", \"ref_summary\")))"
         "py": "(lambda H: H.report_tbl(H.chain(H.pp_mixed(), ['ref_accuracy', 'ref_pubpeer', 'ref_replication', 'ref_retraction', 'ref_summary'])))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
   "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
+- "id": "ref_pubpeer.unread_bib"
+  "module": "ref_pubpeer"
+  "args":
+    "paper":
+      "$expr":
+        "r": "local({p <- demopaper(); p$bib <- data.frame(); p})"
+        "py": "(lambda p: (p.__setitem__('bib', pd.DataFrame()), p)[1])(pc.demopaper())"
+- "id": "ref_summary.unread_bib"
+  "module": "ref_summary"
+  "args":
+    "paper":
+      "$expr":
+        "r": "local({p <- demopaper(); p$bib <- data.frame(); p})"
+        "py": "(lambda p: (p.__setitem__('bib', pd.DataFrame()), p)[1])(pc.demopaper())"

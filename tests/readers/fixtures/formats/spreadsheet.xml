@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">
+<DocumentProperties xmlns="urn:schemas-microsoft-com:office:office"><Title>A spreadsheet article</Title></DocumentProperties>
+<Worksheet ss:Name="Sheet1"><Table>
+<Row><Cell><ss:Data ss:Type="String" xmlns="http://www.w3.org/TR/REC-html40">The participants completed the task, t(38) = 2.50, p = .017.<html:br/>The species <html:i>Rana</html:i> was studied, R<html:sup>2</html:sup> = .30.</ss:Data></Cell></Row>
+<Row><Cell><Data ss:Type="String">A second cell.</Data></Cell></Row>
+<Row><Cell><Data ss:Type="String"> </Data></Cell></Row>
+</Table></Worksheet>
+</Workbook>

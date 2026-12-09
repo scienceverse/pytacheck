@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 16,
+    "nrow": 28,
     "names": [
       "affiliation_id",
       "text",
@@ -14,6 +14,7 @@
       "city",
       "country",
       "author_ids",
+      "ror",
       "paper_id"
     ],
     "v": [
@@ -24,15 +25,27 @@
           1,
           1,
           1,
+          2,
+          1,
+          2,
           1,
           2,
           1,
           2,
           1,
+          2,
+          1,
+          2,
           1,
           2,
           3,
+          4,
           1,
+          2,
+          3,
+          4,
+          1,
+          2,
           1,
           1,
           1
@@ -45,15 +58,27 @@
           "Department of Psychology\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
           "Department of Psychology\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
           "Department of Psychology\n\t\t\t\t\t\t\t\tThe Perception Lab\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
+          "School of Psychology\n\t\t\t\t\t\t\t\tUniversity of St Andrews\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tSt Andrews\n\t\t\t\t\t\t\t\t\tKY16 9AJ\n\t\t\t\t\t\t\t\t\tFife\n\t\t\t\t\t\t\t\t\tScotland UK",
+          "Department of Differential Psychology and Psychological Assessment, University of Hamburg",
+          "Department of Social Psychology, University of Amsterdam",
+          "Department of Differential Psychology and Psychological Assessment, University of Hamburg",
+          "Department of Social Psychology, University of Amsterdam",
           "Department of Differential Psychology and Psychological Assessment\n\t\t\t\t\t\t\t\tUniversity of Hamburg",
           "Department of Social Psychology\n\t\t\t\t\t\t\t\tDifferential Psychology and Psychological Assessment\n\t\t\t\t\t\t\t\tUniversity of Amsterdam\n\t\t\t\t\t\t\t\tUniversity of Hamburg\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tVon-Melle-Park 5\n\t\t\t\t\t\t\t\t\t20146\n\t\t\t\t\t\t\t\t\tHamburg\n\t\t\t\t\t\t\t\t\tGermany",
+          "Department of Differential Psychology and Psychological Assessment, University of Hamburg",
+          "Department of Social Psychology, University of Amsterdam",
           "Department of Differential Psychology and Psychological Assessment\n\t\t\t\t\t\t\t\tUniversity of Hamburg",
           "Department of Social Psychology\n\t\t\t\t\t\t\t\tDepartment of Differential Psychology and Psychological Assessment\n\t\t\t\t\t\t\t\tUniversity of Amsterdam\n\t\t\t\t\t\t\t\tUniversity of Hamburg\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tVon-Melle-Park 5\n\t\t\t\t\t\t\t\t\t20146\n\t\t\t\t\t\t\t\t\tHamburg\n\t\t\t\t\t\t\t\t\tGermany",
           "Medical Research Council, Cognition and Brain Sciences Unit\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tCambridge\n\t\t\t\t\t\t\t\t\tUnited Kingdom;",
+          "Department of Clinical Psychology and Psychotherapy\n\t\t\t\t\t\t\t\tFreie Universität Berlin",
+          "Cambridgeshire and Peterborough\n\t\t\t\t\t\t\t\tNHS Foundation Trust (CPFT)\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tCambridge\n\t\t\t\t\t\t\t\t\tUnited Kingdom;",
+          "Behavioural and Clinical Neurosciences Institute\n\t\t\t\t\t\t\t\tUniversity of Cambridge",
           "Department of Experimental Psychology\n\t\t\t\t\t\t\t\tUniversity of Oxford",
+          "Department of Psychology\n\t\t\t\t\t\t\t\tYale University",
           "Department of Psychology, City\n\t\t\t\t\t\t\t\tUniversity of London",
           "Oxford Uehiro Centre for Practical Ethics\n\t\t\t\t\t\t\t\tUniversity of Oxford",
           "Department of Psychology\n\t\t\t\t\t\t\t\tThe Perception Lab\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
+          "School of Psychology\n\t\t\t\t\t\t\t\tUniversity of St Andrews\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tKY16 9AJ\n\t\t\t\t\t\t\t\t\tSt Andrews Fife\n\t\t\t\t\t\t\t\t\tScotland UK",
           "Department of Psychology\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
           "Department of Psychology\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tOntario\n\t\t\t\t\t\t\t\t\tCanada",
           "Department of Psychology\n\t\t\t\t\t\t\t\tMcMaster University\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\t1280 Main Street West\n\t\t\t\t\t\t\t\t\tL8S 4K1\n\t\t\t\t\t\t\t\t\tHamilton\n\t\t\t\t\t\t\t\t\tON\n\t\t\t\t\t\t\t\t\tCanada"
@@ -77,6 +102,51 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ]
       },
@@ -98,6 +168,18 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
           null
         ]
       },
@@ -116,15 +198,6 @@
           null,
           null,
           null,
-          null,
-          null,
-          null,
-          null
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
           null,
           null,
           null,
@@ -180,6 +253,51 @@
           {
             "t": "int",
             "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               2,
               3
             ]
@@ -210,8 +328,33 @@
           {
             "t": "int",
             "v": [
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              3,
+              4
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               1,
               3
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
             ]
           },
           {
@@ -223,8 +366,15 @@
           {
             "t": "int",
             "v": [
+              3,
               4,
               5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
             ]
           },
           {
@@ -256,18 +406,63 @@
       {
         "t": "chr",
         "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
           "debruine-child",
           "debruine-fret",
           "debruine-sex",
           "debruine-tnl",
+          "debruine-tnl",
+          "apa",
+          "apa",
+          "preprint.cermine",
+          "preprint.cermine",
           "preprint",
           "preprint",
+          "published.cermine",
+          "published.cermine",
           "published",
           "published",
+          "0956797615569889",
+          "0956797615569889",
+          "0956797615569889",
           "0956797615569889",
           "0956797617737129",
           "0956797617737129",
           "0956797617737129",
+          "0956797617737129",
+          "processFulltextDocument-06d588-POST",
           "processFulltextDocument-06d588-POST",
           "processFulltextDocument-1181af-POST",
           "processFulltextDocument-9c61e4-POST",
@@ -276,6 +471,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

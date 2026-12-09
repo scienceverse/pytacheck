@@ -28,7 +28,8 @@ def _cap_report_partial(partial: object, repo_urls: object) -> None:
 
     repo_check's listing of an OSF project stopped at ``osf_max_requests``, or the OSF refused part
     of it (its ``partial_repos``, with ``reason`` "request limit" or "refused by the OSF", metacheck
-    #681), so files in folders not listed are not downloaded either. *partial* is that table,
+    #681), so files in folders not listed are not downloaded either; a Dryad or LDbase dataset
+    that could not list every file has the reason "listing incomplete". *partial* is that table,
     *repo_urls* the repositories this download uses. Reported like a size cap (:func:`cap_report`),
     so a missing file is never missing without a word.
     """
@@ -46,7 +47,15 @@ def _cap_report_partial(partial: object, repo_urls: object) -> None:
             else f" ({int(n)} file{'' if int(n) == 1 else 's'} listed)"
         )
         refused = row.get("reason") == "refused by the OSF"
-        if refused:
+        # a host other than the OSF that could not list every file (Dryad, LDbase)
+        incomplete = row.get("reason") == "listing incomplete"
+        if incomplete:
+            cap_report(
+                f"Repository {row['repo_url']} was listed only in part{listed}: the host could "
+                "not list every file, so the files it did not list are not downloaded. Run the "
+                "check again later."
+            )
+        elif refused:
             cap_report(
                 f"Repository {row['repo_url']} was listed only in part{listed}: the OSF refused "
                 "part of the listing, also when asked again, so files in the folders it refused "

@@ -25,16 +25,19 @@ cases:
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "tests/bibr12/fixtures/legacy_arrays.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "read.legacy_arrays_null"
   "r": "read"
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "tests/bibr12/fixtures/legacy_arrays_null.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "read.legacy_no_bib"
   "r": "read"
   "py": "metacheck.read"
   "args":
     "file_path": {"$file": "tests/bibr12/fixtures/legacy_no_bib.json"}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "read.edge_types.images"
   "r": "read"
   "py": "metacheck.read"
@@ -303,11 +306,12 @@ cases:
   "py": "metacheck.read"
   "args":
     "file_path": {"$expr": {"r": "local({x <- readLines('upstream/metacheck/tests/testthat/fixtures/bibr12/probe_html.json', encoding = 'UTF-8'); i <- which(grepl(\"\\\"schema_version\\\": \\\"12.0\\\"\", x, fixed = TRUE))[1]; x[i] <- sub(\"\\\"schema_version\\\": \\\"12.0\\\"\", \"\\\"schema_version\\\": null\", x[i], fixed = TRUE); path <- file.path(tempfile('pc_bibr12_'), 'v.json'); dir.create(dirname(path)); writeLines(x, path, useBytes = TRUE); path})", "py": "__import__('tests.bibr12._review_helpers', fromlist=['x']).version_variant('upstream/metacheck/tests/testthat/fixtures/bibr12/probe_html.json', 'v.json', 'null')"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "paper_write.error_message.older_format"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
   "args":
-    "x": {"$expr": {"r": "paper_write(demopaper(), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0')", "py": "pc.paper_write(pc.demopaper(), None, __import__('tests.bibr12._review_helpers', fromlist=['x'])._tempdir(), schema_version='12.0')"}}
+    "x": {"$expr": {"r": "paper_write(local({p <- paper('older'); p$info$schema_version <- NA_character_; p}), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d}), schema_version = '12.0')", "py": "pc.paper_write(__import__('tests.bibr12._parity_helpers', fromlist=['x']).older_paper('older'), None, __import__('tests.bibr12._review_helpers', fromlist=['x'])._tempdir(), schema_version='12.0')"}}
 - "id": "paper_write.error_message.later_12x"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
@@ -368,11 +372,13 @@ cases:
   "py": "tests.bibr12._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "read(paper_write(read('upstream/metacheck/tests/testthat/fixtures/bibr12/probe_html.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d})))", "py": "__import__('tests.bibr12._review_helpers', fromlist=['x']).legacy_roundtrip(pc.read(__import__('tests.bibr12._review_helpers', fromlist=['x']).F12 / 'probe_html.json'))"}}
+  "compare": {"ignore": ["extraction.converter", "extraction.completed_at"]}
 - "id": "paper_write.legacy_roundtrip.edge_types"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
   "args":
     "x": {"$expr": {"r": "read(paper_write(read('tests/bibr12/fixtures/edge_types.json'), NULL, save_path = local({d <- tempfile('pc_bibr12_'); dir.create(d); d})))", "py": "__import__('tests.bibr12._review_helpers', fromlist=['x']).legacy_roundtrip(pc.read(__import__('tests.bibr12._review_helpers', fromlist=['x']).FX / 'edge_types.json'))"}}
+  "compare": {"ignore": ["extraction.completed_at", "extraction.converter"]}
 - "id": "paper_write.file_name.suffix"
   "r": "identity"
   "py": "tests.bibr12._parity_helpers.identity"
@@ -637,3 +643,18 @@ cases:
   "module": "ref_summary"
   "args":
     "paper": {"$paper": "tests/bibr12/fixtures/edge_types.json"}
+- "id": "read_bibr.older_layout_refused"
+  "r": ".read_bibr"
+  "py": "metacheck.papers.io.read_bibr"
+  "args":
+    "file_path": {"$expr": {"r": "local({d <- tempfile('pc_bibr12_'); dir.create(d); f <- file.path(d, 'other.json'); jsonlite::write_json(list(paper_id = 'other', info = list(title = 'T'), text = data.frame(text = 'A sentence.', section = 'intro')), f, auto_unbox = TRUE); f})", "py": "__import__('tests.bibr12._parity_helpers', fromlist=['x']).older_layout_file()"}}
+- "id": ".bibr12_section_type.vector"
+  "r": ".bibr12_section_type"
+  "py": "metacheck.io.bibr10._bibr12_section_type"
+  "args":
+    "x": {"$chr": ["acknowledgement","annex","availability","conflict","contribution","foot","intro","method","results","figure","table","references","something_else",null]}
+- "id": ".bibr12_section_type.empty"
+  "r": ".bibr12_section_type"
+  "py": "metacheck.io.bibr10._bibr12_section_type"
+  "args":
+    "x": {"$chr": []}

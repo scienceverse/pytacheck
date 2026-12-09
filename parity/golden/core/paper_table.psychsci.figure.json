@@ -8,9 +8,14 @@
     "nrow": 14,
     "names": [
       "figure_id",
+      "label",
       "section_id",
+      "text_id",
       "image",
+      "caption",
       "page_number",
+      "alt_text",
+      "image_file",
       "paper_id"
     ],
     "v": [
@@ -34,22 +39,60 @@
         ]
       },
       {
+        "t": "chr",
+        "v": [
+          "1",
+          "2",
+          "3",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "1",
+          "2",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      {
         "t": "int",
         "v": [
-          14,
-          15,
-          16,
-          18,
-          19,
-          20,
-          21,
-          22,
-          23,
-          15,
-          16,
-          17,
-          9,
-          11
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          153,
+          161,
+          168,
+          141,
+          144,
+          149,
+          152,
+          156,
+          159,
+          168,
+          177,
+          180,
+          35,
+          37
         ]
       },
       {
@@ -72,7 +115,64 @@
         ]
       },
       {
+        "t": "chr",
+        "v": [
+          "Fig.1. Example trial sequence for each complexity level. On each trial, an image depicting the context for a subsequent video was displayed for 1,000 ms, followed by a black fixation cross, then the video of a pantomimed action. Participants next saw a response screen, on which three static images were displayed for 4 s or until a response was given. In the simple block, participants chose which one of the three images was a still frame from the action video they had just seen. In the intermediate block, participants were asked to choose the object that best complemented the action pantomimed. The complex block differed from the intermediate block only in that two of the objects on the response screen complemented the action video but only one complemented the context, thus making it necessary for participants to draw on contextual information as well as to observe the pantomimed action in order to choose the correct object. In all three examples depicted here, the correct response was the image on the left.",
+          "Fig.2. Stimulation sites for 1 participant. The crosshairs in (a) and (b) mark the hand area and lip area, respectively, in premotor cortex (PMC) that were stimulated in this participant. The images were used to create a 3-D brain model, depicted in the bottom row, to be utilized in conjunction with the navigation system. In (c), the hand area is at the crosshair, and in (d), the lip area is at the crosshair. The marker illustrates the position and orientation of the coil during cTBS. L = left, R = right.",
+          "Fig 3 Mean hit rate as a function of the action depicted in the video and the area of premotor cortex over which participants received transcranial magnetic stimulation (TMS). Results are shown separately for each complexity level. Error bars represent standard deviations.",
+          "Fig 1 Examples of scenes from each category. Each scene could be categorized into one of four groups, both at the basic level (shown in boldface) and the subordinate level (shown in regular type). Stimuli consisted of 32 scenes, half of which are shown here.",
+          "Fig.2. Example of what a participant might have seen during the gaze-contingent experiment. Each scene was presented at low spatial frequencies. However, an area 2.5° in diameter appeared in full resolution wherever participants moved their eyes. A Gaussian low-pass filter was applied around the border of the window to avoid perceptual problems resulting from sharp boundaries.",
+          "Fig 3 All fixations made by participants in the basic condition (blue) and subordinate condition (red), during the gaze-contingent experiment. Overlapping areas appear as purple. Results are shown for one scene from each category.",
+          "Fig 4 Distance of fixations from the center of the screen as a function of ordinal fixation, separately for the four basic categories of stimuli. Black circles and crosses represent individual means for each participant in the basic and subordinate conditions, respectively. Means across the basic and subordinate conditions are indicated, respectively, by blue and red circles (lines connecting the condition means are shown for clarity). Errors bars represent ±1 SE.",
+          "Fig 5 Illustration showing fixated scene regions in the basic and subordinate conditions. Each panel shows a low-pass-filtered version of a scene from one of the four categories in which every fixated area in both categorization groups is mapped in full resolution (objects are outlined here for clarity). Blue regions indicate objects significantly fixated in the basic condition, red regions indicate objects significantly fixated in the subordinate condition, and purple areas indicate objects significantly fixated in both conditions.",
+          "Fig 6 Paradigm and results from the validation experiment. Participants were asked to categorize individual scenes, but unlike in the gazecontingent experiment, each scene contained objects identified as diagnostic at either the basic level (example shown on left) or subordinate level (example shown in middle). These objects were revealed at full resolution while the rest of the scene was low-pass filtered. The graph shows mean accuracy as a function of condition and the type of diagnostic information presented. The dashed line indicates chance performance. Error bars represent ±1 SE.",
+          "Fig.1. Setup of the multiplayer resource-dilemma game and an example harvesting opportunity. The photographs show (a) the positions of the four players (a participant and three confederates) around the workstation where the game was played and (b) a single participant viewing an example display. In the example harvesting opportunity (c), the letter A indicates the position of the participant at the workstation; the three confederates are represented by B, C, and D, respectively. Throughout the game, the current value of the resource was shown in the center of the pentagon. During the harvesting phase (left panel), participants had 5 s to choose how much to harvest from the resource and enter that amount in the box marked \"Select your take:.\" This was followed by the 1.5-s observation phase (middle panel), in which the amount each player chose was displayed in red next to his or her identifying letter, and then the participant's chosen amount was added to his or her total points. The resource was then partially replenished (right panel). Replenishment was signaled by a mauve border appearing around the pentagon and the sounding of a 0.5-s tone.",
+          "Fig 2 Mean total number of points harvested (a) and mean final resource value (b) at the end of the multiplayer resource-dilemma game as a function of whether participants consumed (T+) or did not consume (T-) a drink containing the serotonin precursor tryptophan. Error bars show standard errors. Asterisks indicate a significant difference between conditions ( * * * p < .005).",
+          "Fig 3 Illustration of descriptive social norms: (a) overharvesting and (b) underharvesting social environments of the multiplayer resource-dilemma game. Each panel shows four harvests (dots) and a probability density function (PDF; beta distributions scaled to between 0 and 20) representing the corresponding social norms. Relative rank is the position of a harvest of 12 (green dot) in the cumulative PDFs of the two different social norms. The vertical lines highlight the lower ranking of a harvest of 12 in the (a) overharvesting environment than in the (b) underharvesting environment.",
+          "Figure2: The effect of experience on the reduction in errors.",
+          "Figure 1: The simulated data."
+        ]
+      },
+      {
         "t": "int",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
         "v": [
           null,
           null,
@@ -111,6 +211,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -188,11 +188,12 @@ def test_without_an_extraction_time_the_conversion_time(tmp_path: Path) -> None:
     assert abs(completed_at - dt.datetime.now(dt.UTC)) < dt.timedelta(minutes=10)
 
 
-def test_grobid_to_bibr_keeps_metacheck_default_output() -> None:
-    # metacheck's default (schema_version = NULL) is pytacheck's schema_version=None
+def test_grobid_to_bibr_schema_version_null_is_12_0() -> None:
+    # metacheck 0.5: schema_version NULL and "12.0" mean the same, a 12.x paper
     paper = grobid_to_bibr(pc.demofile("xml"), None, schema_version=None)
-    assert "extraction" not in paper
-    assert pc._r.grepl("^grobid ", paper.info["input_format"].iloc[0])
+    assert not same(paper, grobid_to_bibr(pc.demofile("xml"), None, schema_version="12.0"))
+    assert paper.info["input_format"].iloc[0] == "pdf"
+    assert paper["extraction"]["producer"]["name"] == "grobid"
 
     with pytest.raises(ValueError, match=SCHEMA_ERROR):
         grobid_to_bibr(pc.demofile("xml"), None, schema_version="11")
@@ -237,15 +238,14 @@ def test_grobid_to_bibr_and_read_default_to_bibr12(tmp_path: Path) -> None:
     assert paper.info["schema_version"].iloc[0] == "12.0"
     assert not same(paper, _grobid_to_bibr(xml, schema_version="12.0"))
 
-    # read() of a TEI file: 12.0 by default, metacheck's conversion with None
+    # read() of a TEI file: 12.0, also with None (metacheck's read() has no argument)
     assert not same(pc.read(xml), paper)
-    legacy = pc.read(xml, schema_version=None)
-    assert not same(legacy, _grobid_to_bibr(xml))
-    assert "schema_version" not in legacy.info.columns
+    assert not same(pc.read(xml, schema_version=None), paper)
+    assert not same(_grobid_to_bibr(xml), paper)
     with pytest.raises(ValueError, match=SCHEMA_ERROR):
         pc.read(xml, schema_version="11.0")
-    # JSON files are read as they are
-    assert "schema_version" not in pc.read(pc.demofile("json")).info.columns
+    # the demo JSON is a 12.0 export
+    assert pc.read(pc.demofile("json")).info["schema_version"].tolist() == ["12.0"]
 
     # grobid_to_bibr() saves a bibr 12.0 file, named after the TEI file
     json_path = Path(grobid_to_bibr(xml, tmp_path))
@@ -256,9 +256,9 @@ def test_grobid_to_bibr_and_read_default_to_bibr12(tmp_path: Path) -> None:
     assert json["extraction"]["producer"]["name"] == "grobid"
     assert json["extraction"]["converter"]["name"] == "pytacheck"
     assert json["extraction"]["completed_at"] == "2026-05-27T08:58:00Z"
-    # the older format when asked for
+    # also with schema_version=None (the older conversion is gone)
     legacy_path = Path(grobid_to_bibr(xml, tmp_path / "legacy", schema_version=None))
-    assert "schema_version" not in orjson.loads(legacy_path.read_bytes())
+    assert orjson.loads(legacy_path.read_bytes())["schema_version"] == "12.0"
 
 
 def test_the_edge_fixture() -> None:

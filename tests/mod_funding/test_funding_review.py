@@ -14,6 +14,15 @@ import metacheck as pc
 from metacheck.core.errors import PytacheckWarning
 from metacheck.modules import _funding as F
 
+
+def run(paper, module: str, **kwargs):  # type: ignore[no-untyped-def]
+    """``module_run()``; "funding_check_oi" is funding_check(overinclusive = TRUE), which replaced the
+    funding_check_oi module in metacheck 0.5."""
+    if module == "funding_check_oi":
+        return pc.module_run(paper, "funding_check", overinclusive=True, **kwargs)
+    return pc.module_run(paper, module, **kwargs)
+
+
 KELVIN = "\u212a"
 LONG_S = "\u017f"
 DOTTED = "\u0130"
@@ -134,9 +143,9 @@ def test_funding_check_oi_section_spelling() -> None:
     ]
     expected = ["Our study was funded by the ERC.", "The authors declare no funding."]
     p = sectioned(sentences, ["intro", "acknowledgement", "discussion", "acknowledgment"])
-    assert pc.module_run(p, "funding_check_oi").table["text"].tolist() == expected
+    assert run(p, "funding_check_oi").table["text"].tolist() == expected
     p = sectioned(sentences, ["intro", "acknowledgment", "discussion", "acknowledgment"])
-    assert pc.module_run(p, "funding_check_oi").table["text"].tolist() == expected
+    assert run(p, "funding_check_oi").table["text"].tolist() == expected
 
 
 def test_duplicate_paper_ids_are_separate_papers() -> None:
@@ -147,13 +156,13 @@ def test_duplicate_paper_ids_are_separate_papers() -> None:
     p2["paper_id"] = p1.paper_id
     p2["text"] = p2["text"].assign(paper_id=p1.paper_id)
     with pytest.warns(PytacheckWarning):
-        mo = pc.module_run(pc.PaperList([p1, p2]), "funding_check")
+        mo = run(pc.PaperList([p1, p2]), "funding_check")
     assert mo.table["text"].tolist() == [
         "This research was funded by NIH. Funding We thank NIH.",
         "Our study was supported by the ERC.",
     ]
     with pytest.warns(PytacheckWarning):
-        mo = pc.module_run(pc.PaperList([p1, p2]), "funding_check_oi")
+        mo = run(pc.PaperList([p1, p2]), "funding_check_oi")
     assert mo.table["text"].tolist() == [
         "Our study was supported by the ERC.",
         "This research was funded by NIH.",
@@ -164,7 +173,7 @@ def test_duplicate_paper_ids_are_separate_papers() -> None:
 def test_empty_paperlist(module: str) -> None:
     # U79: metacheck failed (text_search() of an empty list has no paper_id column);
     # metacheck 0.4 answers an empty input with .empty_input_result()
-    mo = pc.module_run(pc.PaperList([]), module)
+    mo = run(pc.PaperList([]), module)
     assert mo.traffic_light == "na"
     assert mo.summary_text == "There was no text to check."
     assert len(mo.summary_table) == 0

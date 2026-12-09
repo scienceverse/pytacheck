@@ -1960,6 +1960,101 @@
           "publisher",
           "container-title",
           "year",
+          "URL"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.32614/cran.package.emmeans"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              109.95041
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "dataset"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "emmeans: Estimated Marginal Means, aka Least-Squares Means"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "df",
+                "nrow": 2,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Russell V.",
+                      "Julia"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Lenth",
+                      "Piaskowski"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The R Foundation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CRAN: Contributed Packages"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2017
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.32614/cran.package.emmeans"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "DOI",
+          "score",
+          "type",
+          "title",
+          "author",
+          "publisher",
+          "container-title",
+          "year",
           "volume",
           "issue",
           "page",
@@ -2197,6 +2292,128 @@
             "t": "chr",
             "v": [
               "https://doi.org/10.1177/2515245918770963"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "DOI",
+          "score",
+          "type",
+          "title",
+          "author",
+          "publisher",
+          "container-title",
+          "year",
+          "volume",
+          "issue",
+          "page",
+          "URL"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.1017/s0140525x13000903"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              83.6089
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "journal-article"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Mirror neurons: From origin to function"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "df",
+                "nrow": 5,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Richard",
+                      "Geoffrey",
+                      "Caroline",
+                      "Clare",
+                      "Cecilia"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Cook",
+                      "Bird",
+                      "Catmur",
+                      "Press",
+                      "Heyes"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Cambridge University Press (CUP)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Behavioral and Brain Sciences"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2014
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "37"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "177-192"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.1017/s0140525x13000903"
             ]
           }
         ]
@@ -3885,6 +4102,115 @@
         "t": "df",
         "nrow": 1,
         "names": [
+          "DOI",
+          "score",
+          "type",
+          "title",
+          "author",
+          "publisher",
+          "container-title",
+          "year",
+          "URL"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "10.32614/cran.package.rio"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              70.06933
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "dataset"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "rio: A Swiss-Army Knife for Data I/O"
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "df",
+                "nrow": 4,
+                "names": [
+                  "given",
+                  "family",
+                  "ORCID"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Jason",
+                      "Chung-hong",
+                      "David",
+                      "Thomas J."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Becker",
+                      "Chan",
+                      "Schoch",
+                      "Leeper"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null,
+                      "https://orcid.org/0000-0002-6232-7530",
+                      "https://orcid.org/0000-0003-2952-4812",
+                      "https://orcid.org/0000-0003-4097-6326"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The R Foundation"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CRAN: Contributed Packages"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2013
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "https://doi.org/10.32614/cran.package.rio"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
           "DOI"
         ],
         "v": [
@@ -3898,6 +4224,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import functools
 import math
+import os
+import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -65,7 +67,6 @@ def _has_value(x: Any) -> bool:
 
 
 def _file_exists(path: Any) -> bool:
-    import os
 
     return path is not None and str(path) != "" and os.path.exists(str(path))
 
@@ -392,14 +393,26 @@ def desc_file_tabset(desc: pd.DataFrame) -> list[Any] | None:
 
 
 def data_file_tabset(
-    previews: Mapping[str, pd.DataFrame], preview_rows: int = 100
+    previews: Mapping[str, pd.DataFrame],
+    preview_rows: int = 100,
+    previews_partial: pd.DataFrame | None = None,
 ) -> list[Any] | None:
-    """One raw-data preview per file (port of ``data_file_tabset()``)."""
+    """One raw-data preview per file (port of ``data_file_tabset()``); a table kept with
+    its first rows only (``max_previews_size``, *previews_partial*) names its full count."""
     from metacheck.report import scroll_table
+
+    full_rows: dict[str, int] = {}
+    if previews_partial is not None and len(previews_partial):
+        for sf, nr in zip(
+            previews_partial["source_file"].tolist(),
+            previews_partial["n_rows"].tolist(),
+            strict=True,
+        ):
+            full_rows.setdefault(str(sf), int(nr))
 
     def table_fun(f: str) -> list[Any]:
         df = previews[f]
-        n_full = len(df)
+        n_full = full_rows.get(f, len(df))
         shown = df.head(preview_rows).reset_index(drop=True)
         out: list[Any] = [scroll_table(shown, maxrows=10)]
         if n_full > preview_rows:
@@ -492,6 +505,12 @@ def dv_careless_block(
     cols = [_as_num_chr(block.iloc[:, j]) for j in range(block.shape[1])]
     n_items = len(cols)
     rows = [[c[i] for c in cols] for i in range(len(block))]
+    # a respondent without an id is named by the row (#758): rows without one were dropped
+    # when the flags were counted per respondent
+    ids = [
+        f"row {i + 1}" if _na(v) or str(v).strip(" \t\r\n") == "" else str(v)
+        for i, v in enumerate(ids)
+    ]
     # A file that repeats a person's answers on several rows (a log with one row per trial, and
     # the questionnaire on each) holds one response: each copy was flagged, so one person was
     # "flagged in 20 blocks" (#648, 5b3xh_v3: 5,085 rows for 255 ids). Rows that repeat an id
@@ -591,11 +610,7 @@ _CARELESS_COLS = (
 )
 
 
-def dv_careless_by_respondent(
-    block_df: pd.DataFrame | None,
-    previews: Any = None,  # noqa: ARG001 - R's signature (unused there too)
-    columns_df: Any = None,  # noqa: ARG001
-) -> pd.DataFrame:
+def dv_careless_by_respondent(block_df: pd.DataFrame | None) -> pd.DataFrame:
     """One row per flagged respondent (port of ``.dv_careless_by_respondent()``)."""
     if block_df is None or len(block_df) == 0:
         return pd.DataFrame({c: pd.Series([], dtype="boolean") for c in _CARELESS_COLS})
@@ -651,6 +666,8 @@ def dv_careless_by_respondent(
                 ),
             }
         )
+    if not rows:
+        return pd.DataFrame({c: pd.Series([], dtype="boolean") for c in _CARELESS_COLS})
     rows.sort(key=lambda r: (-r["n_blocks_flagged"], -r["max_longstring"]))
     return pd.DataFrame(
         {
@@ -1309,10 +1326,16 @@ def dv_spreadsheet_offset_header(path: Any, ext: str | None = None) -> dict[str,
     raw: pd.DataFrame | None
     try:
         if ext in ("ods", "fods"):
-            raw = readers.read_ods(str(path), col_names=False, name_repair="minimal").head(6)
+            raw = readers.read_ods(str(path), col_names=False, name_repair="minimal").head(
+                readers.HEADER_SCAN_ROWS
+            )
         else:
             raw = readers.read_excel(
-                str(path), col_names=False, col_types="text", n_max=6, name_repair="minimal"
+                str(path),
+                col_names=False,
+                col_types="text",
+                n_max=readers.HEADER_SCAN_ROWS,
+                name_repair="minimal",
             )
     except Exception:
         raw = None
@@ -1388,7 +1411,6 @@ def dv_excel_inspect(path: Any) -> dict[str, Any] | None:
     Returns ``{"sheets": [{name, color_cells, merges, empty_rows,
     empty_cols}, ...]}``, or ``None`` when the file is not a readable workbook.
     """
-    import os
     import zipfile
 
     if path is None or not os.path.exists(str(path)):
@@ -1412,14 +1434,6 @@ def dv_excel_inspect(path: Any) -> dict[str, Any] | None:
                 return None
 
         colored = dv_excel_colored_styles(read("xl/styles.xml"))
-        sheet_names: list[str | None] = []
-        wb = read("xl/workbook.xml")
-        if wb is not None:
-            try:
-                doc = _xml(wb)
-                sheet_names = [_attr(s, "name") for s in doc.xpath(".//*[local-name()='sheet']")]
-            except Exception:
-                sheet_names = []
         sheet_files = [
             n
             for n in members
@@ -1427,15 +1441,43 @@ def dv_excel_inspect(path: Any) -> dict[str, Any] | None:
             and "/" not in n[len("xl/worksheets/") :]
             and grepl(r"^sheet[0-9]+\.xml$", n[len("xl/worksheets/") :])
         ]
-        sheet_files = sorted(sheet_files, key=r_sort_key)
-        sheets = []
-        for j, sf in enumerate(sheet_files):
-            if j < len(sheet_names):
-                nm = sheet_names[j]
-            else:
-                nm = os.path.splitext(os.path.basename(sf))[0]
-            # a <sheet> without a name attribute: NA (the findings' label is NA)
-            sheets.append(dv_excel_inspect_sheet(read(sf), nm, colored))
+        # by number: sorted as text, sheet10.xml came before sheet2.xml, so in a workbook
+        # of ten or more sheets a finding was reported under the name of another sheet
+        sheet_files.sort(key=lambda n: int(re.sub(r"[^0-9]", "", os.path.basename(n))))
+        bases = [os.path.basename(n) for n in sheet_files]
+        # the file stem, when the workbook does not give a name
+        sheet_names: list[str | None] = [os.path.splitext(b)[0] for b in bases]
+        # The name of each sheet: workbook.xml gives a name and a relation id for each
+        # sheet, workbook.xml.rels the file of each relation id. The order of the sheets in
+        # the workbook need not be the order of the file numbers.
+        try:
+            wb = _xml(read("xl/workbook.xml"))  # type: ignore[arg-type]
+            rels = _xml(read("xl/_rels/workbook.xml.rels"))  # type: ignore[arg-type]
+        except Exception:
+            wb = rels = None
+        if wb is not None and rels is not None:
+            sh = wb.xpath(".//*[local-name()='sheet']")
+            rel = rels.xpath(".//*[local-name()='Relationship']")
+            rel_target: dict[str, str | None] = {}
+            for r_ in rel:
+                rid = _attr(r_, "Id")
+                if rid is not None and rid not in rel_target:
+                    tg = _attr(r_, "Target")
+                    rel_target[rid] = None if tg is None else os.path.basename(tg)
+            # the file of each sheet, in the order of the workbook
+            target = [rel_target.get(_attr(s, "id")) for s in sh]  # type: ignore[arg-type]
+            pos = [target.index(b) if b in target else None for b in bases]
+            for j, p in enumerate(pos):
+                if p is not None and _attr(sh[p], "name") is not None:
+                    sheet_names[j] = _attr(sh[p], "name")
+            # in the order of the workbook (files the workbook does not name last)
+            order = sorted(range(len(bases)), key=lambda j: (pos[j] is None, pos[j] or 0))
+            sheet_files = [sheet_files[j] for j in order]
+            sheet_names = [sheet_names[j] for j in order]
+        sheets = [
+            dv_excel_inspect_sheet(read(sf), nm, colored)
+            for sf, nm in zip(sheet_files, sheet_names, strict=True)
+        ]
     return {"sheets": sheets}
 
 
@@ -1563,7 +1605,6 @@ def dv_ods_inspect(path: Any) -> dict[str, Any] | None:
 
     Same shape as :func:`dv_excel_inspect`.
     """
-    import os
     import zipfile
 
     if path is None or not os.path.exists(str(path)):

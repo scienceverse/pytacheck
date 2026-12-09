@@ -10,17 +10,17 @@
       {
         "t": "chr",
         "v": [
-          "Positive[\\s._/'’-]*and[\\s._/'’-]*Negative[\\s._/'’-]*Affect[\\s._/'’-]*Schedule|\\bPANAS\\b"
+          "\\bPositive[^A-Za-z0-9]*and[^A-Za-z0-9]*Negative[^A-Za-z0-9]*Affect[^A-Za-z0-9]*Schedule\\b|(?-i:\\bPANAS\\b)"
         ]
       },
       {
         "t": "lgl",
         "v": [
-          true
+          false
         ]
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

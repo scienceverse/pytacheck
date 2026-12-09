@@ -52,7 +52,8 @@
           "code",
           "materials",
           "prereg",
-          "on_request"
+          "on_request",
+          "sharing"
         ],
         "v": [
           {
@@ -64,7 +65,7 @@
               "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (https://aspredicted.org/ej26f.pdf).",
               "We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
               "All studies were preregistered (see https://aspredicted.org/3tq2y.pdf, https://aspredicted.org/i9vw6.pdf, https://aspredicted.org/ej26f.pdf).",
-              "The entire stimulus and data sets are available on OSF.INFERRING ENVY"
+              "We also pretested low-status objects for different purposes. The entire stimulus and data sets are available on OSF.INFERRING ENVY"
             ]
           },
           {
@@ -72,11 +73,11 @@
             "v": [
               118,
               129,
-              228,
-              335,
-              502,
-              503,
-              518
+              227,
+              333,
+              499,
+              500,
+              588
             ]
           },
           {
@@ -88,19 +89,19 @@
               52,
               81,
               81,
-              92
+              169
             ]
           },
           {
             "t": "int",
             "v": [
-              5,
               6,
-              13,
-              21,
-              33,
-              33,
-              44
+              7,
+              14,
+              22,
+              34,
+              34,
+              null
             ]
           },
           {
@@ -118,25 +119,25 @@
           {
             "t": "chr",
             "v": [
-              "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (<ref type=\"url\" target=\"https://osf.io/n9uvj/\">https://osf.io/n9uvj/<\/ref>).",
-              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (<ref type=\"url\" target=\"https://aspredicted.org/3tq2y.pdf\">https://aspredicted.org/3tq2y.pdf<\/ref>).",
-              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (<ref type=\"url\" target=\"https://aspredicted.org/i9vw6.pdf\">https://aspredicted .org/i9vw6.pdf<\/ref>).<ref type=\"foot\" target=\"#foot_2\">foot_2<\/ref>",
-              "We preregistered our hypotheses, design, and analysis plan on AsPredicted.org (<ref type=\"url\" target=\"https://aspredicted.org/ej26f.pdf\">https://aspredicted.org/ej26f.pdf<\/ref>).",
-              "We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (<ref type=\"url\" target=\"https://osf.io/n9uvj/\">https://osf.io/n9uvj/<\/ref>).",
-              "All studies were preregistered (see <ref type=\"url\" target=\"https://aspredicted.org/3tq2y.pdf\">https://aspredicted.org/3tq2y.pdf<\/ref>, <ref type=\"url\" target=\"https://aspredicted.org/i9vw6.pdf\">https://aspredicted .org/i9vw6.pdf<\/ref>, <ref type=\"url\" target=\"https://aspredicted.org/ej26f.pdf\">https://aspredicted.org/ej26f.pdf<\/ref>).",
-              "The entire stimulus and data sets are available on OSF.INFERRING ENVY<\/p> <\/note>"
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
             "t": "chr",
             "v": [
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei",
-              "published.pdf.tei"
+              "published",
+              "published",
+              "published",
+              "published",
+              "published",
+              "published",
+              "published"
             ]
           },
           {
@@ -148,7 +149,7 @@
               "Study 3",
               null,
               null,
-              ""
+              null
             ]
           },
           {
@@ -158,9 +159,9 @@
               "intro",
               "discussion",
               "discussion",
-              "availability",
-              "availability",
-              "foot"
+              "data_availability",
+              "data_availability",
+              null
             ]
           },
           {
@@ -222,13 +223,25 @@
               false,
               false
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository",
+              null,
+              null,
+              null,
+              "repository",
+              null,
+              "repository"
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Data was openly shared for this article, based on the following text:\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> The entire stimulus and data sets are available on OSF.INFERRING ENVY",
+          "Data was openly shared for this article, based on the following text:\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> We also pretested low-status objects for different purposes. The entire stimulus and data sets are available on OSF.INFERRING ENVY",
           "Code was openly shared for this article, based on the following text:\n\n> The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).\n\n> We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/)."
         ]
       },
@@ -254,16 +267,37 @@
           "materials_open",
           "prereg_open",
           "on_request",
+          "data_sharing",
+          "code_sharing",
+          "materials_sharing",
           "data_statements",
           "code_statements",
           "materials_statements",
-          "prereg_statements"
+          "prereg_statements",
+          "supplement_data_file",
+          "data_statement",
+          "data_statement_kind",
+          "data_statement_reason",
+          "data_on_request",
+          "badge_data",
+          "badge_materials",
+          "badge_prereg",
+          "data_source",
+          "materials_source",
+          "prereg_source",
+          "license",
+          "license_url",
+          "license_open",
+          "contributions",
+          "contributions_credit",
+          "contributions_source",
+          "notice"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "published.pdf.tei"
+              "published"
             ]
           },
           {
@@ -297,6 +331,24 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
             "t": "list",
             "names": null,
             "v": [
@@ -305,7 +357,7 @@
                 "v": [
                   "The anonymized data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
                   "We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/).",
-                  "The entire stimulus and data sets are available on OSF.INFERRING ENVY"
+                  "We also pretested low-status objects for different purposes. The entire stimulus and data sets are available on OSF.INFERRING ENVY"
                 ]
               }
             ]
@@ -350,6 +402,114 @@
                 ]
               }
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "We report how we determined our sample size, all data exclusions (if data, analysis scripts, and materials are available on the Open Science Framework (https://osf.io/n9uvj/). All studies were preregistered (see https://aspredicted.org/3tq2y.pdf, https://aspredicted.org/i9vw6.pdf, https://aspredicted.org/ej26f.pdf)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "repository"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "text"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
           }
         ]
       },
@@ -376,6 +536,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

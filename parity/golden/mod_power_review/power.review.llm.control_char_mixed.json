@@ -42,10 +42,11 @@
         "t": "df",
         "nrow": 0,
         "names": [
-          "text_id",
-          "section_id",
-          "paragraph_id",
           "text",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
           "formatted",
           "paper_id",
           "header",
@@ -69,11 +70,11 @@
         ],
         "v": [
           {
-            "t": "lgl",
+            "t": "chr",
             "v": []
           },
           {
-            "t": "dbl",
+            "t": "lgl",
             "v": []
           },
           {
@@ -81,7 +82,11 @@
             "v": []
           },
           {
-            "t": "chr",
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -234,6 +239,6 @@
       }
     ]
   },
-  "metacheck_version": "0.4.4.40",
+  "metacheck_version": "0.5.2.26",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

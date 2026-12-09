@@ -1,3 +1,4 @@
 {
-"reproducibility_check.spv_notebook_py": {"r": "7a8855cd91fa819f", "py": "2dc19880f31aca3c", "diff": ["report[]", "stat_output[].json.analyses", "stat_output[].long", "summary_text[]"]}
+"reproducibility_check.psychsci": {"r": "bdf32c09319d6c95", "py": "455a1f3fe0d1a32d", "diff": ["per_paper.0956797613520608.report[]", "per_paper.0956797613520608.summary_table.repro_code_n[]", "per_paper.0956797613520608.summary_table.repro_runnable[]", "per_paper.0956797613520608.summary_text[]", "per_paper.0956797613520608.table", "per_paper.0956797613520608.traffic_light[]", "per_paper.0956797614522816.report[]", "per_paper.0956797614522816.summary_table.repro_code_n[]", "per_paper.0956797614522816.summary_table.repro_runnable[]", "per_paper.0956797614522816.summary_text[]", "per_paper.0956797614522816.table", "per_paper.0956797614522816.traffic_light[]", "report[]", "summary_table.repro_code_n[]", "summary_table.repro_runnable[]", "summary_text[]", "table", "traffic_light[]"]},
+"reproducibility_check.spv_notebook_py": {"r": "d8f7e73bc1fbbdbc", "py": "0e4ddfdc4de4aa44", "diff": ["report[]", "stat_output[].json.analyses", "stat_output[].long", "summary_text[]"]}
 }

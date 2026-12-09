@@ -99,15 +99,53 @@ def test_module_and_check(client: TestClient, demo_json: bytes) -> None:
     assert check["results"]["marginal"]["traffic_light"] == expected
     assert check["report_html"] == ""
     assert isinstance(check["metacheck_version"], str)
+    # /paper/module runs the module with module_run(): the fields of /paper/check first,
+    # without the copy of the paper
+    body = r.json()
+    assert list(body)[:7] == [
+        "module",
+        "title",
+        "table",
+        "summary_table",
+        "summary_text",
+        "report",
+        "traffic_light",
+    ]
+    assert "paper" not in body and "prev_outputs" not in body
+
+
+def test_run_modules_runs_one_chain_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.api.app import _run_modules
+    from metacheck.module import ModuleOutput
+
+    ran: list = []
+
+    def fake(paper: object, modules: list, args: dict | None = None) -> dict:
+        ran.append((list(modules), args))
+        return {
+            m: ModuleOutput(module=m, title=m, section=None if m == "marginal" else "method")  # type: ignore[arg-type]
+            for m in modules
+        }
+
+    monkeypatch.setattr("metacheck.report.report.report_module_run", fake)
+    out = _run_modules(
+        None,
+        [("ethics_check", {}), ("marginal", {"x": 1}), ("code_check", {}), ("repo_check", {})],
+    )
+    # repo_check first, then the file checks, ethics_check last (R-12)
+    assert ran == [
+        (["repo_check", "code_check", "marginal", "ethics_check"], {"marginal": {"x": 1}})
+    ]
+    # a module without a section (it failed) gets "general"
+    assert out["marginal"].section == "general" and out["repo_check"].section == "method"
 
 
 def _spy_module(seen: list) -> object:
-    """A module_find() whose function records the key options it runs under."""
-    from types import SimpleNamespace
-
+    """A module_run() that records the key options it runs under."""
+    from metacheck.module import ModuleOutput
     from metacheck.utils import get_option
 
-    def func(_paper: object) -> dict:
+    def run(_paper: object, name: str, *_a: object, **_k: object) -> ModuleOutput:
         seen.append(
             {
                 "github": get_option("metacheck.github.pat"),
@@ -115,9 +153,9 @@ def _spy_module(seen: list) -> object:
                 "shared": get_option("metacheck.keys.shared"),
             }
         )
-        return {"traffic_light": "na"}
+        return ModuleOutput(module=name, title=name, section="general", traffic_light="na")
 
-    return lambda _name, *a, **k: SimpleNamespace(func=func)
+    return run
 
 
 def test_module_uses_the_senders_own_keys_for_that_request_only(
@@ -128,7 +166,7 @@ def test_module_uses_the_senders_own_keys_for_that_request_only(
     old = options({"metacheck.github.pat": None, "metacheck.osf.pat": "server-osf"})
     seen: list = []
     try:
-        monkeypatch.setattr("metacheck.module.module_find", _spy_module(seen))
+        monkeypatch.setattr("metacheck.module.module_run", _spy_module(seen))
         data = {"name": "marginal", "key_github": " my-gh ", "key_osf": ""}
         r = client.post("/paper/module", files=upload(demo_json), data=data)
         assert r.status_code == 200

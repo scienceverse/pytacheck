@@ -428,7 +428,9 @@ def _bibr12_utc(x: Any) -> str | None:
 # ---------------------------------------------------------------------------
 
 
-def _grobid_to_bibr12(xml_path: str | PathLike[str], schema_version: Any = "12.0") -> Paper:
+def _grobid_to_bibr12(
+    xml_path: str | PathLike[str], schema_version: Any = "12.0", pdf_repairs: bool = True
+) -> Paper:
     """Port of ``R/import-grobid-bibr12.R::.grobid_to_bibr12()``.
 
     Converts one Grobid TEI file to a paper in bibr export schema 12.x form
@@ -443,12 +445,14 @@ def _grobid_to_bibr12(xml_path: str | PathLike[str], schema_version: Any = "12.0
     else the TEI file. The producer is Grobid (the version in the TEI header),
     which also says when it extracted the content; the converter is pytacheck
     (deliberate difference: metacheck names itself). Warning codes start with
-    ``METACHECK_``, as metacheck's do.
+    ``METACHECK_``, as metacheck's do. *pdf_repairs* is passed to
+    :func:`metacheck.io.xml._xml_read_grobid`: false for TEI translated from a publisher's XML,
+    whose numbers a PDF never split.
     """
     if not isinstance(schema_version, str) or schema_version != "12.0":
         raise ValueError('schema_version must be None or "12.0"')
     path = os.fspath(xml_path)
-    xml = _xml_read_grobid(path)
+    xml = _xml_read_grobid(path, pdf_repairs=pdf_repairs)
 
     warns: list[dict[str, str]] = []
 
@@ -734,14 +738,16 @@ def _grobid_to_bibr12(xml_path: str | PathLike[str], schema_version: Any = "12.0
     )
 
     # authors and their affiliations ----
-    au = _tei_authors(xml)
+    au = _tei_authors(xml, all_affiliations=True)
     n_au = len(au)
 
     def au_col(col: str) -> list[Any]:
         return _series_list(au[col]) if col in au.columns else [None] * n_au
 
-    aff = _na_if_empty(au_col("affiliation"))
-    aff_text = list(dict.fromkeys(a for a in aff if a is not None))
+    # every affiliation of an author, not only the first: an author with two affiliations
+    # lost the second (Grobid and publisher XML alike)
+    affs = [list(a) if isinstance(a, list) else [] for a in au_col("affiliations")]
+    aff_text = list(dict.fromkeys(a for x in affs for a in x if a is not None and a != ""))
     orcid_raw = au_col("orcid")
     # the first ORCID printed (metacheck's greedy ".*(" keeps the last; U28)
     orcid = [
@@ -761,7 +767,7 @@ def _grobid_to_bibr12(xml_path: str | PathLike[str], schema_version: Any = "12.0
     affiliation = {
         "affiliation_id": list(range(1, len(aff_text) + 1)),
         "text": aff_text,
-        "author_ids": [[i for i, a in enumerate(aff, 1) if a == t] for t in aff_text],
+        "author_ids": [[i for i, x in enumerate(affs, 1) if t in x] for t in aff_text],
     }
 
     # metadata ----
