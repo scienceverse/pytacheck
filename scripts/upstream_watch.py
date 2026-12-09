@@ -20,9 +20,9 @@ requests an hour); ``GITHUB_TOKEN`` (or ``GH_TOKEN``) is used when set.
 ``--issue`` keeps one issue of ``GITHUB_REPOSITORY`` (or ``--repo``) up to date:
 opened while the branch has commits the pin lacks; its text refreshed when they
 change; closed once the pin has caught up. A closed issue is reopened only when the
-branch has moved since the text it was closed with (the line after MARKER records
-the branch head), so an issue a person closes stays closed until upstream moves
-again. The issue is the one labelled ``upstream-watch`` whose text starts with
+branch has moved since the text it was closed with (while the pin is behind, the
+line after MARKER records the branch head), so an issue a person closes stays
+closed until upstream moves again. The issue is the one labelled ``upstream-watch`` whose text starts with
 MARKER; the token needs ``issues: write``. .github/workflows/upstream-watch.yml
 runs this weekly; it keeps the issue only when the repository says so.
 
@@ -79,8 +79,8 @@ LABEL_COLOR = "c5def5"
 LABEL_DESCRIPTION = "metacheck has commits the parity pin does not have (scripts/upstream_watch.py)"
 #: the first line of the tracking issue's text: with the label, how the issue is found
 MARKER = "<!-- upstream-watch: tracking issue, kept up to date by scripts/upstream_watch.py -->"
-#: the second line: the branch head the text describes (a closed issue is reopened
-#: only when the branch has moved past it)
+#: the second line while the pin is behind: the branch head the text describes (an
+#: issue closed with it is reopened only when the branch has moved past it)
 HEAD_LINE = "<!-- upstream-watch: head {head} -->"
 HEAD_SEEN = re.compile(r"^<!-- upstream-watch: head ([0-9a-f]{40}) -->$", re.MULTILINE)
 #: GitHub keeps at most 65,536 characters of an issue's text and 1 MiB of a job summary
@@ -687,16 +687,20 @@ def _norm(text: Any) -> str:
 
 
 def issue_body(state: State, report: str) -> str:
-    """The tracking issue's text: MARKER, the head it describes, then the report."""
+    """The tracking issue's text: MARKER, the head it describes while the pin is behind,
+    then the report."""
+    if not state.behind:
+        return MARKER + "\n\n" + report
     return MARKER + "\n" + HEAD_LINE.format(head=state.head) + "\n\n" + report
 
 
 def sync_issue(api: Api, repo: str, state: State, head: str, body: str) -> tuple[str, int | None]:
     """Open, reopen, refresh or close the tracking issue: (what was done, its number).
 
-    A closed issue whose text describes the current branch head stays closed: someone
-    closed it after reading it (the script itself closes it only at a level head), and
-    it is reopened once the branch moves."""
+    A closed issue whose text records the current branch head stays closed: someone
+    closed it after reading it, and it is reopened once the branch moves. The script's
+    own close (the pin level) records no head, so that issue is reopened whenever the
+    pin is behind again, also after a port is reverted."""
     issue = find_issue(api, repo)
     issues = f"/repos/{repo}/issues"
     if state.behind:
@@ -748,11 +752,9 @@ def main(argv: list[str] | None = None, api: Api | None = None) -> int:
     repo = ns.repo or os.environ.get("GITHUB_REPOSITORY") or ""
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or None
     if ns.issue and not repo:
-        print("error: --issue needs --repo or GITHUB_REPOSITORY", file=sys.stderr)
-        return 2
+        return _error("--issue needs --repo or GITHUB_REPOSITORY")
     if ns.issue and api is None and not token:
-        print("error: --issue needs GITHUB_TOKEN (or GH_TOKEN) with issues: write", file=sys.stderr)
-        return 2
+        return _error("--issue needs GITHUB_TOKEN (or GH_TOKEN) with issues: write")
     api = api or GitHub(token)
     try:
         state = fetch_state(api, read_pin(ns.pin))

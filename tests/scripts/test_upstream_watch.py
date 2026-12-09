@@ -275,8 +275,8 @@ def test_level_closes_the_open_tracking_issue(us: ModuleType, tmp_path: Path) ->
     assert body is not None
     assert body["state"] == "closed" and body["state_reason"] == "completed"
     assert body["body"].startswith(us.MARKER) and "level with metacheck" in body["body"]
-    # the head it was closed at: the issue is reopened once dev moves past it
-    assert body["body"].splitlines()[1] == f"<!-- upstream-watch: head {PIN} -->"
+    # no head recorded: the issue is reopened whenever the pin is behind again
+    assert "upstream-watch: head" not in body["body"]
 
 
 def test_a_closed_issue_stays_closed_while_level(us: ModuleType, tmp_path: Path) -> None:
@@ -618,9 +618,9 @@ def test_an_open_issue_is_refreshed_when_upstream_moved(
 
 
 def test_a_closed_issue_is_reopened_when_behind_again(us: ModuleType, tmp_path: Path) -> None:
-    """Closed at a level head (the script's own close) or with no head recorded."""
-    level_text = us.MARKER + f"\n<!-- upstream-watch: head {PIN} -->\n\nlevel"
-    for closed in (level_text, us.MARKER + "\n\nlevel"):
+    """Closed at an older head, or with no head recorded (the script's own close)."""
+    older = us.MARKER + f"\n<!-- upstream-watch: head {MET} -->\n\nbehind"
+    for closed in (older, us.MARKER + "\n\nlevel"):
         api = upstream(FakeApi(), THREE).on(
             "GET", ISSUES, [issue(41, "closed", closed), issue(12, "closed", us.MARKER)]
         )
@@ -656,6 +656,29 @@ def test_an_issue_closed_at_this_head_stays_closed(
     [(_, _, body)] = moved.writes()
     assert body is not None and body["state"] == "open"
     assert f"<!-- upstream-watch: head {newer} -->" in body["body"]
+
+
+def test_the_scripts_own_close_is_reopened_when_the_pin_falls_behind(
+    us: ModuleType, tmp_path: Path
+) -> None:
+    """A port reached dev's head and was then reverted: dev has not moved, the pin is
+    behind again."""
+    us.UPSTREAM_TOML.write_text(TOML.format(commit=HEAD, extra=""), encoding="utf-8")
+    dev = {"sha": HEAD, "commit": {"committer": {"date": "2026-12-09T07:13:00Z"}}}
+    api = FakeApi().on("GET", f"{UP}/branches/dev", {"name": "dev", "commit": dev})
+    api.on("GET", ISSUES, [issue(41, "open", us.MARKER + "\n\nbehind")])
+    api.on("PATCH", f"{ISSUES}/41", {"number": 41})
+    assert run(us, api, tmp_path, "--issue")[0] == 0
+    [(_, _, closed)] = api.writes()
+    assert closed is not None and closed["state"] == "closed"
+    us.UPSTREAM_TOML.write_text(TOML.format(commit=PIN, extra=""), encoding="utf-8")
+    again = upstream(FakeApi(), THREE).on(
+        "GET", ISSUES, [issue(41, "closed", closed["body"], closed["title"])]
+    )
+    again.on("PATCH", f"{ISSUES}/41", {"number": 41})
+    assert run(us, again, tmp_path, "--issue")[0] == 0
+    [(_, _, body)] = again.writes()
+    assert body is not None and body["state"] == "open"
 
 
 def test_only_the_marked_issue_counts(us: ModuleType, tmp_path: Path) -> None:
