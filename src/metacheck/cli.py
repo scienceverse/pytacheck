@@ -650,6 +650,9 @@ def cmd_r_engine(_: argparse.Namespace) -> int:
         return 1
     print(f"R: {found.r_version}")
     print(f"metacheck (R): {found.metacheck_version}")
+    print(f"metacheck commit: {found.metacheck_commit or 'unknown (no RemoteSha)'}")
+    iso = rengine.isolation()
+    print(f"isolated: {'as ' + ', '.join(iso.users) if iso.on else 'no'}")
     print(f"modules ({len(found.modules)}): {', '.join(found.modules)}")
     return 0
 

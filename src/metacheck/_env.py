@@ -112,6 +112,16 @@ ENV_VARS: dict[str, EnvVar] = {
     "R_ENGINE_RSCRIPT": EnvVar(("METACHECK_R_ENGINE_RSCRIPT",)),
     "API_ENGINE": EnvVar(("METACHECK_API_ENGINE",)),
     "APP_R_ENGINE": EnvVar(("METACHECK_APP_R_ENGINE",)),
+    # the R engine behind the REST API: limits, the R slot, isolation and provenance (new)
+    "R_TIMEOUT": EnvVar(("METACHECK_R_TIMEOUT",)),
+    "R_SLOT_WAIT": EnvVar(("METACHECK_R_SLOT_WAIT",)),
+    "API_MAX_R_RUNS": EnvVar(("METACHECK_API_MAX_R_RUNS",)),
+    "R_RUN_USER": EnvVar(("METACHECK_R_RUN_USER",)),
+    "R_RUN_DIR": EnvVar(("METACHECK_R_RUN_DIR",)),
+    # set by the R engine in each R run's environment (never read from this process's own)
+    "R_RUN_ID": EnvVar(("METACHECK_R_RUN_ID",)),
+    # the commit of the running pytacheck build; the old name is the one deployments set
+    "BUILD_COMMIT": EnvVar(("METACHECK_BUILD_COMMIT", "PYTACHECK_BUILD_COMMIT")),
     # the demo site (pytacheck site): the PsyArXiv API it fetches preprints from. New, so no old name.
     "PSYARXIV_API": EnvVar(("METACHECK_PSYARXIV_API",)),
 }

@@ -14,8 +14,10 @@ Routes, parameters and status codes follow the plumber API:
 ``POST /paper/module``     run one module (``name``); ``key_github``, ``key_osf``, ``key_dryad``,
                            ``key_researchbox``, ``key_gitlab`` and ``key_openalex`` are the sender's
                            own keys, used for this request instead of the server's
-``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``)
+``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``,
+                           ``chain``)
 ``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository)
+``GET  /engines``          the engines, their builds and the R engine's limits (``refresh``)
 ========================  ====================================================
 
 Responses are plain JSON (D79), not plumber's jsonlite encoding: scalars are
@@ -55,6 +57,20 @@ same shape, ``metacheck_version`` is R metacheck's and ``engine`` says which eng
 ``GET /paper/modules?engine=r`` lists R's modules. A server without R refuses ``engine=r``
 (and does not start with ``r`` as its default).
 
+The R engine's runs (pytacheck extension): one R run at a time by default
+(``METACHECK_API_MAX_R_RUNS``), in R slots of their own beside the checks' slots; a request
+waits for an R slot at most ``METACHECK_R_SLOT_WAIT`` seconds (300) and its R run takes at
+most ``METACHECK_R_TIMEOUT`` seconds (240). R stops when the client goes away, and as soon as
+the server is told to stop (SIGTERM or SIGINT; no R run starts after that). Errors carry a
+``code`` beside ``error``: 504 ``engine_timeout``, 503 ``engine_busy`` (no R slot or run
+user came free), 503 ``engine_unavailable`` (R cannot run here, would run unisolated as
+root, or another server holds every run user: :func:`metacheck.rengine.check_isolation`),
+503 ``engine_stopped`` and 500
+``engine_failed``. ``/paper/check`` answers ``engine_build`` (the bridge's version and
+commit, R's and R metacheck's versions, metacheck's commit and whether R ran isolated);
+``GET /engines`` answers the same for both engines (``refresh=1`` asks R again, in an R slot).
+``engine_build`` names what R said when asked with no paper, never what a run wrote.
+
 Access (pytacheck extension): plumber has no authentication. Set
 ``METACHECK_API_KEY`` or ``PYTACHECK_API_KEY`` (at least 32 characters; a shorter
 one stops the server from starting) and every route except ``GET /health``
@@ -84,6 +100,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import tempfile
 import threading
 import uuid
@@ -91,17 +108,19 @@ import warnings
 import weakref
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from types import FrameType
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import orjson
 from fastapi import FastAPI, Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from metacheck._env import env_get, env_lookup, env_names
+from metacheck._env import env_get, env_lookup, env_name, env_names
 from metacheck._logging import get_logger
 
 if TYPE_CHECKING:
     from metacheck.app.package import Limits
+    from metacheck.rengine import REngineInfo, RRun
 
 __all__ = [
     "API_KEY_ENV",
@@ -113,6 +132,7 @@ __all__ = [
     "create_app",
     "default_engine",
     "is_loopback",
+    "max_r_runs",
 ]
 
 LOG = get_logger("api")
@@ -172,10 +192,12 @@ def _request_keys(mp: dict[str, Any]) -> dict[str, str]:
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, message: str) -> None:
+    def __init__(self, status: int, message: str, code: str | None = None) -> None:
         super().__init__(message)
         self.status = status
         self.message = message
+        #: a machine-readable reason beside the message (``engine_timeout``, ...), or None
+        self.code = code
 
 
 class ApiConfigError(ValueError):
@@ -264,6 +286,32 @@ def max_checks() -> int:
     except ValueError:
         value = 0
     return value if value > 0 else (os.cpu_count() or 1)
+
+
+def max_r_runs() -> int:
+    """How many R runs the API makes at once (``METACHECK_API_MAX_R_RUNS``, default 1), in R
+    slots of their own: an R run never takes one of the checks' slots."""
+    try:
+        value = int(env_get("API_MAX_R_RUNS") or 0)
+    except ValueError:
+        value = 0
+    return value if value > 0 else 1
+
+
+def _seconds(key: str, default: float, *, zero: bool = True) -> float:
+    """A number of seconds from setting *key*; *default* when it is not set, or not a number
+    of seconds (0 only where *zero* allows it)."""
+    raw = (env_get(key) or "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        value = -1.0
+    if not math.isfinite(value) or value < 0 or (value == 0 and not zero):
+        LOG.warning("%s is not a number of seconds; %g is used", env_name(key), default)
+        return default
+    return value
 
 
 def parse_bool(x: str | None, default: bool = True) -> bool:
@@ -366,8 +414,9 @@ def _table(x: Any) -> Any:
     return [] if x is None else x
 
 
-def _error(status: int, message: str) -> Any:
-    return _json({"error": message}, status=status)
+def _error(status: int, message: str, code: str | None = None) -> Any:
+    body = {"error": message} if code is None else {"error": message, "code": code}
+    return _json(body, status=status)
 
 
 class _BearerAuth:
@@ -434,6 +483,199 @@ def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
 
 #: the upload a request's handler works on, as sent: ``(bytes, file name)``
 _UPLOAD: contextvars.ContextVar[tuple[bytes, str]] = contextvars.ContextVar("api_upload")
+#: set when the client of the request being handled went away (an R run then stops)
+_STOP: contextvars.ContextVar[threading.Event] = contextvars.ContextVar("api_stop")
+
+
+def _r_failure(exc: Exception, timeout: float) -> ApiError:
+    """The answer for an R engine error: its status and code."""
+    from metacheck import rengine
+
+    if isinstance(exc, rengine.REngineTimeout):
+        return ApiError(
+            504,
+            f"The R engine took longer than {timeout:g} seconds and was stopped.",
+            "engine_timeout",
+        )
+    if isinstance(exc, rengine.REngineBusy):
+        return ApiError(503, f"The R engine is busy: {exc}", "engine_busy")
+    if isinstance(exc, rengine.REngineStopped):
+        return ApiError(503, f"{exc}.", "engine_stopped")
+    if isinstance(exc, rengine.REngineUnavailable):
+        return ApiError(503, f"This server cannot run the R engine: {exc}", "engine_unavailable")
+    return ApiError(500, f"The R engine failed: {exc}", "engine_failed")
+
+
+def _r_info_failure(exc: Exception) -> ApiError:
+    """The answer for an error of R's version check (:func:`metacheck.rengine.info`), whose
+    time limit is its own, not an R run's."""
+    from metacheck import rengine
+
+    return _r_failure(exc, rengine.INFO_TIMEOUT)
+
+
+def _bridge_build() -> dict[str, Any]:
+    from metacheck._version import __version__
+
+    return {
+        "bridge_version": __version__,
+        "bridge_commit": (env_get("BUILD_COMMIT") or "").strip() or None,
+    }
+
+
+def _r_build(r_version: str = "", metacheck_version: str = "", commit: str = "") -> dict[str, Any]:
+    """``engine_build`` of the R engine: the bridge, R, R metacheck, and whether R runs as a
+    run user (isolated)."""
+    from metacheck.rengine import isolation
+
+    return {
+        **_bridge_build(),
+        "r_version": r_version or None,
+        "metacheck_version": metacheck_version or None,
+        "metacheck_commit": commit or None,
+        "isolated": isolation().on,
+    }
+
+
+def _python_build() -> dict[str, Any]:
+    """``engine_build`` of the Python engine: the R metacheck it follows is its parity pin."""
+    from metacheck._version import UPSTREAM
+
+    return {
+        **_bridge_build(),
+        "r_version": None,
+        "metacheck_version": UPSTREAM["version"],
+        "metacheck_commit": UPSTREAM["commit"],
+        "isolated": False,
+    }
+
+
+#: seconds ``GET /engines?refresh=1`` (or a first look at R) waits for an R slot
+R_INFO_SLOT_WAIT = 10.0
+
+
+async def _watch_request(request: Request, stop: threading.Event, gone: asyncio.Event) -> None:
+    """Set *stop* and *gone* when the client goes away (its body has been read by now) or the
+    server stops its R runs (:func:`metacheck.rengine.stop_runs`)."""
+    from metacheck import rengine
+
+    try:
+        while not rengine.stopping() and not await request.is_disconnected():
+            await asyncio.sleep(0.5)
+    except Exception as exc:  # the watch is a courtesy: a failure must not fail the request
+        LOG.warning("Cannot watch the client: %s", type(exc).__name__)
+        return
+    stop.set()
+    gone.set()
+
+
+@contextlib.contextmanager
+def _stop_r_on_signals() -> Iterator[None]:
+    """While the server runs, SIGTERM and SIGINT first stop its R runs
+    (:func:`metacheck.rengine.stop_runs`: the runs under way end at once, a request waiting for
+    an R slot is answered, and no R run starts), then go on to the server's own handler
+    (uvicorn's graceful stop). Without this the graceful stop would wait for each R run to end
+    at its time limit. Only in the main thread, where signals are handled (TestClient runs the
+    app elsewhere), and only over a handler that is a Python function."""
+    from metacheck import rengine
+
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    chained: dict[signal.Signals, tuple[Callable[[int, FrameType | None], Any], Any]] = {}
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        previous = signal.getsignal(sig)
+        if not callable(previous):
+            continue
+
+        def on_signal(
+            signum: int,
+            frame: FrameType | None,
+            previous: Callable[[int, FrameType | None], Any] = previous,
+        ) -> None:
+            rengine.stop_runs()  # only sets a flag: safe here
+            previous(signum, frame)
+
+        signal.signal(sig, on_signal)
+        chained[sig] = (on_signal, previous)
+    try:
+        yield
+    finally:
+        for sig, (ours, previous) in chained.items():
+            if signal.getsignal(sig) is ours:
+                signal.signal(sig, previous)
+
+
+def _checked_build(r_run: RRun) -> REngineInfo:
+    """The build behind an R run: what R said when asked with no paper (``info()``), never what
+    the run wrote, which code run on a stranger's file may have chosen. A run that names
+    another build fails, unless R, asked again, names the run's (R changed under the server).
+    Called inside the run's R slot (so it asks R itself, never through the slot)."""
+    from metacheck import rengine
+
+    ran = (r_run.r_version, r_run.metacheck_version, r_run.metacheck_commit)
+    try:
+        known = rengine.info()
+        if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
+            known = rengine.info(refresh=True)
+    except rengine.REngineError as exc:
+        raise _r_info_failure(exc) from exc
+    if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
+        raise ApiError(
+            500,
+            "The R engine failed: the run named another build of R or R metacheck than the "
+            "engine's (GET /engines).",
+            "engine_failed",
+        )
+    return known
+
+
+_T = TypeVar("_T")
+
+
+async def _until_ended(running: asyncio.Future[_T], stop: threading.Event | None = None) -> _T:
+    """What *running* (work in a worker thread, which cannot be cancelled) returns. When this
+    request is cancelled meanwhile, *stop* is set (an R run then stops) and the thread is waited
+    for before the cancellation goes on: what holds an R slot gives it back only once R has
+    ended, so that no other R run starts beside it."""
+    try:
+        return await asyncio.shield(running)
+    except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
+        while not running.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({running})
+        if not running.cancelled():
+            running.exception()  # seen: the request is gone, nothing answers it
+        raise
+
+
+async def _acquire(sem: asyncio.Semaphore, wait: float, gone: asyncio.Event) -> bool:
+    """Take *sem* within *wait* seconds: False when it did not come free in time, or the client
+    went away first."""
+    if not sem.locked():
+        await sem.acquire()
+        return True
+    if wait <= 0:
+        return False
+    take = asyncio.ensure_future(sem.acquire())
+    left = asyncio.ensure_future(gone.wait())
+    try:
+        await asyncio.wait({take, left}, timeout=wait, return_when=asyncio.FIRST_COMPLETED)
+    except BaseException:  # this request was cancelled: give back a slot it took meanwhile
+        left.cancel()
+        if take.done() and not take.cancelled() and take.exception() is None:
+            sem.release()
+        else:
+            take.cancel()
+        raise
+    left.cancel()
+    if not take.done():
+        take.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await take
+    return take.done() and not take.cancelled() and take.exception() is None
 
 
 def _engine(mp: dict[str, Any], default: str) -> str:
@@ -447,13 +689,13 @@ def _engine(mp: dict[str, Any], default: str) -> str:
 
 
 def _r_modules() -> list[str]:
-    """R metacheck's modules (a 400 when this server cannot run R)."""
+    """R metacheck's modules (a 503 when this server cannot run R now)."""
     from metacheck.rengine import REngineError, info
 
     try:
         return list(info().modules)
     except REngineError as exc:
-        raise ApiError(400, f"This server cannot run the R engine: {exc}") from exc
+        raise _r_info_failure(exc) from exc
 
 
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -646,6 +888,7 @@ def create_app() -> FastAPI:
     """Build the FastAPI application."""
     from starlette.concurrency import run_in_threadpool
 
+    from metacheck import rengine
     from metacheck._version import __version__
     from metacheck.archives.api_keys import api_keys_use
     from metacheck.module import run_session, use
@@ -655,16 +898,35 @@ def create_app() -> FastAPI:
     engine_default = default_engine()
     _configure_llm()
     limit = max_checks()
+    r_limit = max_r_runs()
+    r_timeout = _seconds("R_TIMEOUT", 240.0, zero=False)
+    r_wait = _seconds("R_SLOT_WAIT", 300.0)
+    iso = rengine.isolation()
+    users = rengine.run_user_count(iso)
+    if iso.on and r_limit > users:
+        named = (
+            f"names {users} run user(s)"
+            if users == len(iso.users)
+            else f"names {len(iso.users)} run users, which are {users} user(s) (one uid, one user)"
+        )
+        raise ApiConfigError(
+            f"{env_name('API_MAX_R_RUNS')} is {r_limit}, but {env_name('R_RUN_USER')} {named}: "
+            "each R run at a time needs a run user of its own"
+        )
     gate = _KeyGate()
     semaphores: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
         weakref.WeakKeyDictionary()
     )
+    r_semaphores: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore] = (
+        weakref.WeakKeyDictionary()
+    )
 
-    def semaphore() -> asyncio.Semaphore:
+    def semaphore(r: bool = False) -> asyncio.Semaphore:
         loop = asyncio.get_running_loop()
-        sem = semaphores.get(loop)
+        known = r_semaphores if r else semaphores
+        sem = known.get(loop)
         if sem is None:
-            sem = semaphores[loop] = asyncio.Semaphore(limit)
+            sem = known[loop] = asyncio.Semaphore(r_limit if r else limit)
         return sem
 
     @contextlib.asynccontextmanager
@@ -672,9 +934,32 @@ def create_app() -> FastAPI:
         # the keys of a server are shared by its visitors: messages about them say so
         # (plumber sets this for each /module request)
         old = options({"metacheck.keys.shared": True})
+        rengine.allow_runs()
+        # a run user belongs to one server: this one holds those no other process holds (each
+        # one's lock, until it stops), and runs R, sweeps and removes run folders only for them
+        await run_in_threadpool(rengine.claim_run_users)
         try:
-            yield
+            # an R run of a server that was killed outlives it: its run users start empty, and
+            # the run folders it left (copies of strangers' papers) go
+            left = await run_in_threadpool(rengine.sweep_run_users)
+            if left:
+                LOG.warning("Ended %d process(es) of the run users left by an earlier server", left)
+            removed = await run_in_threadpool(rengine.remove_left_runs)
+            if removed:
+                LOG.warning("Removed %d run folder(s) left by an earlier server", removed)
+            try:
+                with _stop_r_on_signals():
+                    yield
+            finally:
+                # R runs stopped (at the signal, or here for a server stopped otherwise) and no
+                # process of a run user outlives the server
+                await run_in_threadpool(rengine.shutdown)
         finally:
+            # the server is done: its run users go to the next server, and this process may run
+            # R again (another app, a caller of metacheck.rengine); uvicorn ends the lifespan only
+            # once no request is left
+            await run_in_threadpool(rengine.release_run_users)
+            rengine.allow_runs()
             options(old)
 
     app = FastAPI(
@@ -687,6 +972,7 @@ def create_app() -> FastAPI:
         version=__version__,
     )
     app.state.max_checks = limit
+    app.state.max_r_runs = r_limit
     if key is None:
         LOG.warning("%s is not set: the API accepts requests without a key", API_KEY_ENV)
     else:
@@ -696,7 +982,8 @@ def create_app() -> FastAPI:
         request: Request,
         endpoint: str,
         handler: Callable[[Any, dict[str, Any], str], Any],
-        prevalidate: Callable[[dict[str, Any]], tuple[int, str] | None] | None = None,
+        prevalidate: Callable[[dict[str, Any]], tuple[Any, ...] | None] | None = None,
+        uses_r: Callable[[dict[str, Any]], bool] | None = None,
     ) -> Any:
         request_id = str(uuid.uuid4())
         LOG.info("Request started (%s): %s", endpoint, request_id)
@@ -732,7 +1019,7 @@ def create_app() -> FastAPI:
             try:
                 result = handler(paper, fields, request_id)
             except ApiError as exc:
-                return _error(exc.status, exc.message)
+                return _error(exc.status, exc.message, exc.code)
             return result if hasattr(result, "status_code") else _json(result)
 
         def work() -> Any:
@@ -751,24 +1038,102 @@ def create_app() -> FastAPI:
                 finally:
                     options(restore)
 
-        async with semaphore():
-            return await run_in_threadpool(contextvars.copy_context().run, work)
+        # the client going away, or the server stopping, stops an R run (and the wait for an
+        # R slot)
+        stop, gone = threading.Event(), asyncio.Event()
+        watcher = asyncio.create_task(_watch_request(request, stop, gone))
+        context = contextvars.copy_context()
+        context.run(_STOP.set, stop)
+        try:
+            if uses_r is None or not uses_r(fields):
+                async with semaphore():
+                    return await run_in_threadpool(context.run, work)
+            r_slot = semaphore(r=True)
+            if not await _acquire(r_slot, r_wait, gone):
+                if gone.is_set():
+                    why = "the server is stopping" if rengine.stopping() else "the client went away"
+                    return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                return _error(
+                    503,
+                    f"The R engine is busy: no R run could start within {r_wait:g} seconds.",
+                    "engine_busy",
+                )
+            try:
+                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                return await _until_ended(
+                    asyncio.ensure_future(run_in_threadpool(context.run, work)), stop
+                )
+            finally:
+                r_slot.release()
+        finally:
+            watcher.cancel()
 
     @app.get("/health")
     def health() -> Any:
         return _json({"status": "ok", "timestamp": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")})
 
+    async def r_info(refresh: bool = False) -> REngineInfo:
+        """R's versions and modules (:func:`metacheck.rengine.info`). R is asked only in an R
+        slot, waited for at most R_INFO_SLOT_WAIT seconds: no request starts R beside the runs."""
+        if not refresh:
+            known = await run_in_threadpool(rengine.known_info)
+            if known is not None:
+                return known
+        wait = min(r_wait, R_INFO_SLOT_WAIT)
+        slot = semaphore(r=True)
+        if not await _acquire(slot, wait, asyncio.Event()):
+            raise rengine.REngineBusy(f"no R slot came free within {wait:g} seconds")
+        try:
+            # cancelled while R answers: the R slot is kept until it has answered
+            return await _until_ended(
+                asyncio.ensure_future(run_in_threadpool(rengine.info, None, refresh=refresh))
+            )
+        finally:
+            slot.release()
+
+    @app.get("/engines")
+    async def engines(refresh: str | None = None) -> Any:
+        r: dict[str, Any] = {"available": False, "error": None, "code": None, "modules": []}
+        r.update(_r_build())
+        try:
+            found = await r_info(parse_bool(refresh, default=False))
+        except rengine.REngineError as exc:
+            failure = _r_info_failure(exc)
+            r.update(error=failure.message, code=failure.code)
+        else:
+            r.update(available=True, modules=list(found.modules))
+            r.update(_r_build(found.r_version, found.metacheck_version, found.metacheck_commit))
+        return _json(
+            {
+                "default": engine_default,
+                "engines": {"python": {"available": True, **_python_build()}, "r": r},
+                "limits": {
+                    "max_checks": limit,
+                    "max_r_runs": r_limit,
+                    "r_timeout_seconds": r_timeout,
+                    "r_slot_wait_seconds": r_wait,
+                },
+            }
+        )
+
     @app.get("/paper/modules")
-    def modules(engine: str | None = None) -> Any:
+    async def modules(engine: str | None = None) -> Any:
         try:
             if _engine({"engine": engine}, engine_default) == "r":
-                mods = _r_modules()
+                try:
+                    mods = list((await r_info()).modules)
+                except rengine.REngineError as exc:
+                    raise _r_info_failure(exc) from exc
                 return _json({"modules": mods, "count": len(mods)})
         except ApiError as exc:
-            return _error(exc.status, exc.message)
-        with use(allow_local=False):
-            mods = available_modules()
-        return _json({"modules": mods, "count": len(mods)})
+            return _error(exc.status, exc.message, exc.code)
+
+        def python_modules() -> Any:
+            with use(allow_local=False):
+                mods = available_modules()
+            return _json({"modules": mods, "count": len(mods)})
+
+        return await run_in_threadpool(python_modules)
 
     @app.post("/paper/info")
     async def info(request: Request) -> Any:
@@ -865,15 +1230,17 @@ def create_app() -> FastAPI:
         from metacheck.module import ModuleError
         from metacheck.papers.tables import paper_table
 
-        def pre(mp: dict[str, Any]) -> tuple[int, str] | None:
+        def pre(mp: dict[str, Any]) -> tuple[Any, ...] | None:
             try:
                 if _engine(mp, engine_default) == "r":
                     _r_selection(mp)
                     return None
             except ApiError as exc:
-                return exc.status, exc.message
+                return exc.status, exc.message, exc.code
             except ModuleError as exc:
                 return 400, f"Invalid preset: {exc}"
+            if parse_bool(mp.get("chain"), default=False):
+                return 400, "'chain' runs R metacheck's modules in a chain: it needs engine=r."
             mods = available_modules()
             invalid = [m for m in parse_modules(mp.get("modules")) if m not in mods]
             if invalid:
@@ -888,26 +1255,30 @@ def create_app() -> FastAPI:
                     return 400, f"Invalid preset: {exc}"
             return None
 
-        def run_r(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any, str, str]:
-            from metacheck import rengine
-
+        def run_r(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any, str, str, Any]:
             entries = _r_selection(mp)
             names = [name for name, _ in entries]
+            stop = _STOP.get(None)
             with tempfile.TemporaryDirectory(prefix="pytacheck-api-r-") as folder:
                 try:
                     r_run = rengine.run(
                         _r_paper(paper, folder),
                         names,
                         args={name: args for name, args in entries if args},
-                        chain=False,
+                        chain=parse_bool(mp.get("chain"), default=False),
+                        timeout=r_timeout,
+                        stop=None if stop is None else stop.is_set,
+                        wait=r_wait,  # for a run user, as for the R slot
                     )
                 except rengine.REngineError as exc:
-                    raise ApiError(500, f"The R engine failed: {exc}") from exc
+                    raise _r_failure(exc, r_timeout) from exc
+            known = _checked_build(r_run)
             return (
                 names,
                 r_run.outputs,
-                r_run.metacheck_version,
-                rengine.report_version(r_run.metacheck_version, r_run.r_version),
+                known.metacheck_version,
+                rengine.report_version(known.metacheck_version, known.r_version),
+                _r_build(known.r_version, known.metacheck_version, known.metacheck_commit),
             )
 
         def run_python(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any]:
@@ -921,9 +1292,10 @@ def create_app() -> FastAPI:
             engine = _engine(mp, engine_default)
             include_report = parse_bool(mp.get("report"), default=True)
             if engine == "r":
-                names, full, version, label = run_r(paper, mp)
+                names, full, version, label, build = run_r(paper, mp)
             else:
                 (names, full), version, label = run_python(paper, mp), UPSTREAM["version"], None
+                build = _python_build()
             results = {
                 name: {
                     "module": o.module,
@@ -944,6 +1316,8 @@ def create_app() -> FastAPI:
             return {
                 "metacheck_version": version,
                 "engine": engine,
+                "engine_build": build,
+                "chain": engine == "r" and parse_bool(mp.get("chain"), default=False),
                 "paper_info": info_fields(
                     paper, ["title", "keywords", "doi", "submission", "received", "accepted"]
                 ),
@@ -955,7 +1329,13 @@ def create_app() -> FastAPI:
                 "report_html": report_html,
             }
 
-        return await with_uploaded_paper(request, "check", handler, pre)
+        def uses_r(mp: dict[str, Any]) -> bool:
+            try:
+                return _engine(mp, engine_default) == "r"
+            except ApiError:
+                return False  # refused before any engine runs
+
+        return await with_uploaded_paper(request, "check", handler, pre, uses_r)
 
     @app.post("/package/check")
     async def package_check(request: Request) -> Any:

@@ -111,12 +111,31 @@ jobs:
       - run: uv sync --locked --all-extras
       - uses: ./.github/actions/xdist-workers
       - name: Tests (unit + tier-1 parity against committed R goldens)
-        run: uv run pytest -n auto -m "not network and not r and (not parity or tier1)" --cov --cov-report=xml
+        run: uv run pytest -n auto -m "not network and not r and not r_root and (not parity or tier1)" --cov --cov-report=xml
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.0.2
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         with:
           files: coverage.xml
           fail_ci_if_error: false
+
+  # The R engine against R metacheck itself (docs/R_ENGINE.md, "Testing against real R"):
+  # Debian 13's own R with metacheck at the commit of ci/r-engine/pins.env (or of the
+  # METACHECK_R_COMMIT variable), in Docker, with no real-R test allowed to skip; once as an
+  # unprivileged user, once as root with a run user and the isolating wrapper. Always on
+  # GitHub's runner: it needs Docker with --cap-add SYS_ADMIN (the wrapper's network namespace).
+  r-engine:
+    name: R engine (real R metacheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6.0.2
+        with:
+          persist-credentials: false
+          submodules: true # upstream/metacheck: the fixtures of test_r_capture.py
+      - name: Real-R tests (r, then r or r_root as root)
+        env:
+          METACHECK_R_COMMIT: ${{ vars.METACHECK_R_COMMIT }}
+        run: ci/r-engine/run-tests.sh
 
   # Every parity case once (docs/PARITY.md), with the per-case report, and the
   # accuracy gate: pytacheck against metacheck on the realistic corpus, scored

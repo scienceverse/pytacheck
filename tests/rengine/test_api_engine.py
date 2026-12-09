@@ -80,6 +80,7 @@ def test_r_failures(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None
     r = client.post("/paper/check", files=upload(), data={"engine": "r", "modules": "marginal"})
     assert r.status_code == 500
     assert "The R engine failed: cannot open file" in r.json()["error"]
+    assert r.json()["code"] == "engine_failed"
 
 
 def test_the_server_default(fake_r: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -101,4 +102,7 @@ def test_no_r_no_r_default(fake_r: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.delenv("METACHECK_API_ENGINE")
     client = TestClient(create_app())
     r = client.post("/paper/check", files=upload(), data={"engine": "r"})
-    assert r.status_code == 400 and "cannot run the R engine" in r.json()["error"]
+    assert r.status_code == 503 and "cannot run the R engine" in r.json()["error"]
+    assert r.json()["code"] == "engine_unavailable"
+    modules = client.get("/paper/modules", params={"engine": "r"})
+    assert modules.status_code == 503 and modules.json()["code"] == "engine_unavailable"
