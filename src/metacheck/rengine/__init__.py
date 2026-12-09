@@ -899,24 +899,30 @@ def _kill(pid: int, start: str | None = None) -> None:
         os.kill(pid, signal.SIGKILL)
 
 
-def _sweep(find: Callable[[], list[int]], within: float = _SWEEP_SECONDS) -> bool:
+def _sweep(
+    find: Callable[[], list[int]],
+    within: float = _SWEEP_SECONDS,
+    *,
+    killed: Mapping[int, str | None] | None = None,
+) -> bool:
     """Kill what *find* finds until it finds nothing and what was killed has ended; False if
     something outlived *within*.
 
     A killed process can drop out of what *find* reads (its environment goes with its memory)
-    a moment before it has ended, so each one killed is waited for until ``/proc`` shows it
-    gone (ended, a zombie, or its pid taken by a newer process).
+    a moment before it has ended, so each one killed, here or before (*killed*: pid and start
+    time of processes already sent SIGKILL), is waited for until ``/proc`` shows it gone
+    (ended, a zombie, or its pid taken by a newer process).
     """
     deadline = time.monotonic() + within
-    killed: dict[int, str | None] = {}
+    waiting: dict[int, str | None] = dict(killed or {})
     while True:
         pids = find()
         for pid in pids:
-            if pid not in killed:
+            if pid not in waiting:
                 fields = _stat_fields(pid)
-                killed[pid] = None if fields is None else fields[19]
+                waiting[pid] = None if fields is None else fields[19]
             _kill(pid)
-        if not pids and all(_ended(pid, start) for pid, start in killed.items()):
+        if not pids and all(_ended(pid, start) for pid, start in waiting.items()):
             return True
         if time.monotonic() >= deadline:
             return False
@@ -988,7 +994,9 @@ def _end_run(proc: subprocess.Popen[bytes], mark: bytes, user: _RunUser | None) 
     if user is not None and not _end_user(user):
         _hold(user.name)
         ended = False
-    ended = _sweep(lambda: _marked(mark)) and ended
+    # R's descendants were killed above: wait for them too, as they may already have left
+    # what _marked reads while still exiting
+    ended = _sweep(lambda: _marked(mark), killed=dict(family)) and ended
     if not ended:
         LOG.error("A process of an R run could not be ended")
     return ended
