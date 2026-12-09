@@ -1346,13 +1346,29 @@ def test_a_name_lookup_that_hangs_is_given_up_at_the_deadline(
     try:
         with pytest.raises(PackageError, match="took too long") as exc_info:
             fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=0.5)
-        # without a deadline, after LOOKUP_SECONDS
+        # without a deadline, after LOOKUP_SECONDS; and the name is not let through unchecked
         monkeypatch.setattr(remote, "LOOKUP_SECONDS", 0.2)
-        assert remote._check_hop("https://codeload.github.com/o/r/zip/main", "github") is None
+        with pytest.raises(PackageError, match="Could not reach") as unchecked:
+            remote._check_hop("https://codeload.github.com/o/r/zip/main", "github")
     finally:
         let_go.set()
     assert exc_info.value.code == "unreachable"
+    assert unchecked.value.code == "unreachable"
     assert time.monotonic() - started < 10
+
+
+def test_a_name_that_cannot_be_looked_up_is_not_let_through_unchecked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # for a caller that connects by name itself (the PsyArXiv download): its own lookup could
+    # find what this one did not
+    def down(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
+
+    monkeypatch.setattr(socket, "getaddrinfo", down)
+    with pytest.raises(PackageError, match="Could not reach") as exc_info:
+        remote._check_hop("https://files.example.org/x.pdf", "psyarxiv", allowlist=False)
+    assert exc_info.value.code == "unreachable"
 
 
 @pytest.mark.parametrize("proxy", [None, "http://proxy.example:3128"])

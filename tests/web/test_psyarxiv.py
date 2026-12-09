@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import socket
+import time
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -14,6 +17,17 @@ from tests.web.helpers import PDF
 
 SITE = "https://next.psyarxiv.org"
 RECORD = f"{PSYARXIV_API}/preprints/abcde"
+PUBLIC = "140.82.112.3"
+
+
+def _answer(address: str) -> list[tuple[Any, ...]]:
+    return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 443))]
+
+
+@pytest.fixture(autouse=True)
+def public_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every name the file's address check looks up is at a public address: no real lookups."""
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *_args, **_kwargs: _answer(PUBLIC))
 
 
 @pytest.mark.parametrize(
@@ -187,3 +201,26 @@ def test_a_server_that_does_not_answer(tmp_path: Path) -> None:
     respx.get(f"{SITE}/files/abcde.pdf").mock(side_effect=httpx.ReadTimeout("slow"))
     with pytest.raises(PsyArxivError, match="did not send the file"):
         fetch_preprint("abcde", tmp_path, PSYARXIV_API)
+
+
+@respx.mock
+@pytest.mark.parametrize("answer", ["no answer", "a late private address"])
+def test_a_file_host_whose_name_cannot_be_looked_up_is_not_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: str
+) -> None:
+    from metacheck.datapackage import _remote
+
+    def lookup(*_args: Any, **_kwargs: Any) -> list[tuple[Any, ...]]:
+        if answer == "no answer":
+            raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
+        time.sleep(0.6)  # past the lookup's time limit, then an address of this computer
+        return _answer("127.0.0.1")
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(_remote, "LOOKUP_SECONDS", 0.2)
+    respx.get(RECORD).respond(200, json=record())
+    stored = respx.get(f"{SITE}/files/abcde.pdf").respond(200, content=PDF)
+    with pytest.raises(PsyArxivError, match="did not send the file"):
+        fetch_preprint("abcde", tmp_path, PSYARXIV_API)
+    assert not stored.called  # not fetched by its name unchecked
+    assert not (tmp_path / "input.pdf").exists()

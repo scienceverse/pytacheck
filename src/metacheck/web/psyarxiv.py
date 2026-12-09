@@ -135,6 +135,7 @@ def _download(http: Any, address: str, dest: Path) -> None:
     A redirect is followed (the OSF hands a file on to its storage), but only to https
     addresses of public hosts, as for a repository link (``datapackage._remote``), without
     its host allowlist: the API's address is a setting and the storage's is the OSF's choice.
+    A host whose name cannot be looked up (in 20 seconds) is not asked.
     """
     import httpx
 
@@ -147,6 +148,8 @@ def _download(http: Any, address: str, dest: Path) -> None:
             try:
                 _check_hop(url, "psyarxiv", allowlist=False)
             except PackageError as exc:
+                if exc.code == "unreachable":  # its name could not be looked up: not used unchecked
+                    raise PsyArxivError("PsyArXiv did not send the file; try again later.") from exc
                 raise PsyArxivError(
                     "PsyArXiv sent the file from an address that is not allowed."
                 ) from exc

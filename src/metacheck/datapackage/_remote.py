@@ -505,15 +505,14 @@ def _check_hop(url: str, kind: str, *, allowlist: bool = True) -> str | None:
     """Validate an address a download may be sent to, returning a validated IP to pin or ``None``.
 
     The first of :func:`_hop_addresses`, for a caller that only needs the check and connects
-    by name itself: a name that cannot be looked up gives ``None`` (that request then fails by
-    itself, with its own message). ``allowlist=False`` skips the host allowlist (and nothing
-    else): for a caller whose host is a setting, such as the PsyArXiv download, which still
-    needs a public https name.
+    by name itself (``None`` when a proxy sets up the connection). A name that cannot be looked
+    up, or not within :data:`LOOKUP_SECONDS`, is not let through unchecked: that raises
+    :class:`~metacheck.datapackage.PackageError` with ``code="unreachable"``, since the
+    caller's own lookup could find what this one did not. ``allowlist=False`` skips the host
+    allowlist (and nothing else): for a caller whose host is a setting, such as the PsyArXiv
+    download, which still needs a public https name.
     """
-    try:
-        found = _hop_addresses(url, kind, allowlist=allowlist)
-    except _Unresolved:
-        return None
+    found = _hop_addresses(url, kind, allowlist=allowlist)
     return None if found is None else found[0]
 
 
