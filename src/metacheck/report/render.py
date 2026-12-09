@@ -24,6 +24,7 @@ from __future__ import annotations
 import html as _html
 import math
 import re
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -926,13 +927,17 @@ def untrusted_markup() -> Iterator[None]:
 
 
 def _paired_html_rule(state: Any) -> None:
-    """Under :func:`untrusted_markup`: inline HTML tags without their partner become text."""
+    """Under :func:`untrusted_markup`: inline HTML tags without their partner become text.
+
+    The work is linear in the tags: a closing tag looks for its partner only when a tag of its
+    name is open, so it passes over no tag that it does not close."""
     if not _UNTRUSTED.get():
         return
     for token in state.tokens:
         if token.type != "inline" or not token.children:
             continue
         open_tags: list[tuple[str, Any]] = []
+        open_names: Counter[str] = Counter()  # how many tags of each name open_tags holds
         unpaired: list[Any] = []
         for child in token.children:
             found = _INLINE_TAG.match(child.content) if child.type == "html_inline" else None
@@ -942,14 +947,17 @@ def _paired_html_rule(state: Any) -> None:
             if not found.group(1):
                 if name not in _VOID_TAGS:
                     open_tags.append((name, child))
+                    open_names[name] += 1
                 continue
-            for k in range(len(open_tags) - 1, -1, -1):
-                if open_tags[k][0] == name:
-                    unpaired += [t for _, t in open_tags[k + 1 :]]
-                    del open_tags[k:]
-                    break
-            else:
+            if not open_names[name]:  # it closes nothing
                 unpaired.append(child)
+                continue
+            k = len(open_tags) - 1
+            while open_tags[k][0] != name:
+                k -= 1
+            unpaired += [t for _, t in open_tags[k + 1 :]]
+            open_names.subtract(n for n, _ in open_tags[k:])
+            del open_tags[k:]
         unpaired += [t for _, t in open_tags]
         for child in unpaired:
             child.type = "text"  # shown as written

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import re
+import time
+from collections.abc import Callable
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -11,8 +14,16 @@ import pytest
 import metacheck as pc
 from metacheck.module import ModuleOutput
 from metacheck.report.blocks import ReportTable
-from metacheck.report.inert import _LT, _inert, _inert_outputs, inert_markup, inert_report_html
-from metacheck.report.render import TableSlots, markdown_to_html
+from metacheck.report.inert import (
+    _LT,
+    _inert,
+    _inert_outputs,
+    _pair,
+    _Tag,
+    inert_markup,
+    inert_report_html,
+)
+from metacheck.report.render import TableSlots, markdown_to_html, untrusted_markup
 from metacheck.report.report import render_module_outputs
 from tests.report.page_safety import look, tabsets, wrapped
 
@@ -427,3 +438,101 @@ def test_inline_tags_are_paired_only_for_untrusted_text() -> None:
     with untrusted_markup():
         assert "&lt;b&gt;b" in markdown_to_html(text)
     assert "<b>b" in markdown_to_html(text)
+
+
+class _Name(str):
+    """A tag's name that counts how often it is compared with another."""
+
+    compared = 0
+
+    def __eq__(self, other: object) -> bool:
+        _Name.compared += 1
+        return str.__eq__(self, other)
+
+    def __ne__(self, other: object) -> bool:
+        _Name.compared += 1
+        return str.__ne__(self, other)
+
+    __hash__ = str.__hash__
+
+
+N = 2_000
+
+
+@pytest.mark.parametrize(
+    ("text", "lines", "kept"),
+    [
+        # no closing tag has an open partner
+        ("<b>" * N + "</i>" * N, False, ["b"] * N),
+        # a pair closes a tag opened inside it, which no later closing tag may find
+        ("<b>" * N + "<u><i></u>" + "</i>" * N, False, ["b"] * N + ["u", "u"]),
+        # the line break ends what was open, which no later closing tag may find
+        ("<i>\n" + "<b>" * N + "</i>" * N, True, []),
+    ],
+    ids=["no partner", "closed inside a pair", "closed by a line break"],
+)
+def test_pairing_compares_each_tag_with_only_a_few_others(
+    text: str, lines: bool, kept: list[str]
+) -> None:
+    # a search of every open tag for each closing tag would make N * N comparisons
+    tags = [
+        _Tag(m.start(), m.end(), _Name(m.group(2)), m.group(1) == "/")
+        for m in re.finditer(r"<(/?)([a-z]+)>", text)
+    ]
+    _Name.compared = 0
+    _pair(tags, text, lines, cell=not lines)
+    assert _Name.compared <= 10 * len(tags)
+    assert [t.name for t in tags if t.kept] == kept
+
+
+def _cpu_seconds(work: Callable[[], object]) -> float:
+    # CPU time, not wall time: a busy CI host must not fail a complexity check
+    start = time.process_time()
+    work()
+    return time.process_time() - start
+
+
+def _paired_in_markdown(text: str) -> tuple[float, list[str]]:
+    """The CPU time that pairing the inline tags of *text* takes, and the tags it keeps."""
+    from metacheck.report.render import _markdown, _paired_html_rule
+
+    tokens = _markdown().parse(text)  # outside untrusted_markup(), the rule pairs nothing
+    state = SimpleNamespace(tokens=tokens)
+    with untrusted_markup():
+        took = _cpu_seconds(lambda: _paired_html_rule(state))
+    children = [c for t in tokens if t.type == "inline" for c in t.children or []]
+    return took, [c.content for c in children if c.type == "html_inline"]
+
+
+MANY = 20_000
+
+
+@pytest.mark.parametrize(
+    ("hostile", "kept"),
+    [
+        ("<b>" * MANY + "</i>" * MANY, []),
+        ("<b>" * MANY + "<u><i></u>" + "</i>" * MANY, ["<u>", "</u>"]),
+    ],
+    ids=["no partner", "closed inside a pair"],
+)
+def test_markdowns_inline_tags_are_paired_in_linear_time(hostile: str, kept: list[str]) -> None:
+    took, left = _paired_in_markdown(hostile)
+    usual, _ = _paired_in_markdown("<b></b>" * MANY)
+    assert took < 4 * usual + 0.5
+    assert left == kept
+
+
+def test_a_csv_headers_tags_without_partners_cost_no_more_than_paired_ones() -> None:
+    # the report shows a CSV's column names uncut: a zip of a few hundred bytes can hold a
+    # header of tens of thousands of tags
+    def page(name: str) -> str:
+        table = ReportTable(data=pd.DataFrame({"id": [1], name: [2]}))
+        out = ModuleOutput(
+            module="data_check", title="Data Check", section="general", report=[table]
+        )
+        return inert_report_html([out], None)
+
+    hostile = "<b>" * MANY + "</i>" * MANY
+    took = _cpu_seconds(lambda: page(hostile))
+    assert took < 4 * _cpu_seconds(lambda: page("<b></b>" * MANY)) + 0.5
+    assert page(hostile).count("&lt;/i>") == MANY  # shown as text

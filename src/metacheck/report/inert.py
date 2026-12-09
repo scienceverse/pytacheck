@@ -17,6 +17,7 @@ from __future__ import annotations
 import dataclasses
 import html
 import re
+from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
@@ -201,23 +202,31 @@ def _pair(tags: list[_Tag], text: str, lines: bool, cell: bool = False) -> None:
     opens it on the same line (all of *text* when not *lines*), properly nested. A closing tag
     with no open partner, and a tag left open when its line ends, are not kept; but in a
     table's *cell*, a tag still open at its end is: the cell ends it (the report's own cut of
-    a long cell can leave a check's ``<span title>`` open)."""
+    a long cell can leave a check's ``<span title>`` open).
+
+    The work is linear in the tags: a closing tag looks for its partner only when a tag of its
+    name is open, so it passes over no tag that it does not close."""
     open_tags: list[_Tag] = []
+    open_names: Counter[str] = Counter()  # how many tags of each name open_tags holds
     after = 0
     for tag in tags:
         if lines and _LINE.search(text, after, tag.start):
             open_tags.clear()  # what is still open is not kept
+            open_names.clear()
         after = tag.end
         if tag.closing:
-            for k in range(len(open_tags) - 1, -1, -1):
-                if open_tags[k].name == tag.name:
-                    open_tags[k].kept = tag.kept = True
-                    del open_tags[k:]  # those opened after it and still open are not kept
-                    break
+            if open_names[tag.name]:  # else it closes nothing
+                k = len(open_tags) - 1
+                while open_tags[k].name != tag.name:
+                    k -= 1
+                open_tags[k].kept = tag.kept = True
+                open_names.subtract(t.name for t in open_tags[k:])
+                del open_tags[k:]  # those opened after it and still open are not kept
         elif tag.name in _VOID:
             tag.kept = True
         else:
             open_tags.append(tag)
+            open_names[tag.name] += 1
     if cell:
         for tag in open_tags:
             tag.kept = True
