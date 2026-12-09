@@ -880,7 +880,6 @@ def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
     isolated: rengine.Isolation,
     shared: Path,
     monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
     wrapper: str,
 ) -> None:
     """R started by a wrapper that stays root (here Rscript itself), or that drops to the run
@@ -890,10 +889,23 @@ def test_a_wrapper_that_does_not_drop_to_the_run_user_fails_closed(
     if wrapper == "stays root":
         rscript = "/usr/bin/Rscript"
     else:
-        own = Path(os.environ["METACHECK_R_ENGINE_RSCRIPT"]).read_text(encoding="utf-8")
-        assert '--regid="$user" --clear-groups' in own
-        keeps = tmp_path / "Rscript-keeps-roots-group"
-        keeps.write_text(own.replace('--regid="$user" --clear-groups', "--keep-groups"))
+        own = Path(os.environ["METACHECK_R_ENGINE_RSCRIPT"])
+        text = own.read_text(encoding="utf-8")
+        assert '--regid="$user" --clear-groups' in text
+        # The copy sits in a bin/ folder of its own, beside a link to the library beside the
+        # wrapper (a wrapper may take its R library from ../lib, next to itself), in a folder
+        # the run user can reach: so that R starts and gets as far as the check of its group.
+        home = shared / "wrapper"
+        (home / "bin").mkdir(parents=True)
+        for folder in (home, home / "bin"):
+            folder.chmod(0o755)
+        lib = own.resolve().parent.parent / "lib"
+        if lib.is_dir():
+            (home / "lib").symlink_to(lib)
+        keeps = home / "bin" / "Rscript-keeps-roots-group"
+        keeps.write_text(
+            text.replace('--regid="$user" --clear-groups', "--keep-groups"), encoding="utf-8"
+        )
         keeps.chmod(0o755)
         rscript = str(keeps)
     monkeypatch.setenv("METACHECK_R_ENGINE_RSCRIPT", rscript)
