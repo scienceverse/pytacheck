@@ -594,7 +594,7 @@ def _emit_html(nodes: list[Any], inline: Callable[[str], str], static: bool = Fa
             title_html = inline(title)
             collapse = attrs.kv.get("collapse")
             extra = " ".join(c for c in attrs.classes if not c.startswith("callout-"))
-            cls = f"callout callout-{callout}" + (f" {extra}" if extra else "")
+            cls = _html.escape(f"callout callout-{callout}" + (f" {extra}" if extra else ""))
             id_attr = f' id="{_html.escape(attrs.id)}"' if attrs.id else ""
             if collapse is not None:
                 is_open = " open" if collapse.lower() == "false" else ""

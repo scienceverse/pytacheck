@@ -85,6 +85,27 @@ _LINK_SCHEMES = frozenset({"http", "https", "mailto"})
 _IMAGE = re.compile(r"data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]*", re.IGNORECASE)
 _CSS = re.compile(r"[-\w\s:;%.,#()+!]*")
 _CSS_BAD = re.compile(r"url|expression|import|behavior|binding|javascript", re.IGNORECASE)
+#: the style properties the checks write, and their like: none moves an element out of its
+#: place (no position, margin, transform or z-index), so a style cannot lay one over the page
+_CSS_PROPERTIES = frozenset(
+    {
+        "background-color",
+        "color",
+        "font-style",
+        "font-weight",
+        "height",
+        "line-height",
+        "max-height",
+        "max-width",
+        "overflow",
+        "overflow-x",
+        "overflow-y",
+        "text-align",
+        "text-decoration",
+        "white-space",
+        "width",
+    }
+)
 
 
 def _unquoted(raw: str | None) -> str:
@@ -95,6 +116,16 @@ def _unquoted(raw: str | None) -> str:
     # a browser reads character references in an attribute; and ignores control characters
     # and spaces in a link's scheme (``java\tscript:``)
     return html.unescape(raw)
+
+
+def _safe_style(value: str) -> bool:
+    if _CSS.fullmatch(value) is None or _CSS_BAD.search(value) is not None:
+        return False
+    for declaration in value.split(";"):
+        prop, colon, _ = declaration.partition(":")
+        if declaration.strip() and (not colon or prop.strip().lower() not in _CSS_PROPERTIES):
+            return False
+    return True
 
 
 def _safe_attr(tag: str, name: str, raw: str | None) -> bool:
@@ -112,7 +143,7 @@ def _safe_attr(tag: str, name: str, raw: str | None) -> bool:
     if name == "alt":
         return True
     if name == "style":
-        return _CSS.fullmatch(value) is not None and _CSS_BAD.search(value) is None
+        return _safe_style(value)
     check = _SAFE_VALUE.get(name)
     return check is not None and check.fullmatch(value) is not None
 

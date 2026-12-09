@@ -32,6 +32,8 @@ from tests.report.page_safety import look
         "<details open><summary>More</summary><p>text</p></details>",
         '<img src="data:image/png;base64,iVBORw0KGgo=" alt="chart" style="max-width:100%"/>',
         '<div style="max-height:20em;overflow:auto;">x</div>',
+        '<span style="color:#c00;text-decoration:line-through">x</span>',
+        '<pre style="line-height:1.4">x</pre>',
         '<span title="a<b">x</span>',
     ],
 )
@@ -72,6 +74,14 @@ def test_the_checks_own_markup_is_kept(text: str) -> None:
         (
             '<span style="width:expression(alert(1))">x</span>',
             '&lt;span style="width:expression(alert(1))">x</span>',
+        ),
+        (  # a link laid over the whole page
+            '<a href="https://example.org/" style="position:fixed;top:0;left:0">x</a>',
+            '&lt;a href="https://example.org/" style="position:fixed;top:0;left:0">x</a>',
+        ),
+        (
+            '<div style="color:red;margin-top:-50em">x</div>',
+            '&lt;div style="color:red;margin-top:-50em">x</div>',
         ),
         (
             "<a target=evil href=https://example.org>x</a>",
@@ -170,3 +180,8 @@ def test_a_bracketed_span_gets_no_event_handler() -> None:
 def test_a_table_mark_without_its_table_stays_a_comment() -> None:
     slots = TableSlots()
     assert slots.fill("<p>a</p><!--pytacheck-table-9-->") == "<p>a</p><!--pytacheck-table-9-->"
+
+
+def test_a_callouts_classes_stay_in_their_attribute() -> None:
+    html = markdown_to_html('::: {.callout-note ."autofocus}\nbody\n:::\n')
+    assert 'class="callout callout-note &quot;autofocus"' in html
