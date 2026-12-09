@@ -199,5 +199,9 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
     monkeypatch.setattr(rengine, "_HELD", set())
+    monkeypatch.setattr(rengine, "_CLAIMED", {})
+    monkeypatch.setattr(rengine, "_SERVERS", [])
+    monkeypatch.setattr(rengine, "_TRIED", {})
+    monkeypatch.setattr(rengine, "_FRESH", set())
     monkeypatch.setattr(rengine, "_is_root", lambda: False)
     yield script

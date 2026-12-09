@@ -70,8 +70,9 @@ waits for an R slot at most ``METACHECK_R_SLOT_WAIT`` seconds (300) and its R ru
 most ``METACHECK_R_TIMEOUT`` seconds (240). R stops when the client goes away, and as soon as
 the server is told to stop (SIGTERM or SIGINT; no R run starts after that). Errors carry a
 ``code`` beside ``error``: 504 ``engine_timeout``, 503 ``engine_busy`` (no R slot or run
-user came free), 503 ``engine_unavailable`` (R cannot run here, or would run unisolated as
-root: :func:`metacheck.rengine.check_isolation`), 503 ``engine_stopped`` and 500
+user came free), 503 ``engine_unavailable`` (R cannot run here, would run unisolated as
+root, or another server holds every run user: :func:`metacheck.rengine.check_isolation`),
+503 ``engine_stopped`` and 500
 ``engine_failed``. ``/paper/check`` answers ``engine_build`` (the bridge's version and
 commit, R's and R metacheck's versions, metacheck's commit and whether R ran isolated);
 ``GET /engines`` answers the same for both engines (``refresh=1`` asks R again, in an R slot).
@@ -115,7 +116,7 @@ import weakref
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from types import FrameType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import orjson
 from fastapi import FastAPI, Request
@@ -512,6 +513,14 @@ def _r_failure(exc: Exception, timeout: float) -> ApiError:
     return ApiError(500, f"The R engine failed: {exc}", "engine_failed")
 
 
+def _r_info_failure(exc: Exception) -> ApiError:
+    """The answer for an error of R's version check (:func:`metacheck.rengine.info`), whose
+    time limit is its own, not an R run's."""
+    from metacheck import rengine
+
+    return _r_failure(exc, rengine.INFO_TIMEOUT)
+
+
 def _bridge_build() -> dict[str, Any]:
     from metacheck._version import __version__
 
@@ -625,7 +634,7 @@ def _checked_build(r_run: RRun) -> REngineInfo:
         if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
             known = rengine.info(refresh=True)
     except rengine.REngineError as exc:
-        raise _r_failure(exc, 0) from exc
+        raise _r_info_failure(exc) from exc
     if (known.r_version, known.metacheck_version, known.metacheck_commit) != ran:
         raise ApiError(
             500,
@@ -634,6 +643,27 @@ def _checked_build(r_run: RRun) -> REngineInfo:
             "engine_failed",
         )
     return known
+
+
+_T = TypeVar("_T")
+
+
+async def _until_ended(running: asyncio.Future[_T], stop: threading.Event | None = None) -> _T:
+    """What *running* (work in a worker thread, which cannot be cancelled) returns. When this
+    request is cancelled meanwhile, *stop* is set (an R run then stops) and the thread is waited
+    for before the cancellation goes on: what holds an R slot gives it back only once R has
+    ended, so that no other R run starts beside it."""
+    try:
+        return await asyncio.shield(running)
+    except asyncio.CancelledError:
+        if stop is not None:
+            stop.set()
+        while not running.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({running})
+        if not running.cancelled():
+            running.exception()  # seen: the request is gone, nothing answers it
+        raise
 
 
 async def _acquire(sem: asyncio.Semaphore, wait: float, gone: asyncio.Event) -> bool:
@@ -680,7 +710,7 @@ def _r_modules() -> list[str]:
     try:
         return list(info().modules)
     except REngineError as exc:
-        raise _r_failure(exc, 0) from exc
+        raise _r_info_failure(exc) from exc
 
 
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
@@ -1137,23 +1167,30 @@ def create_app() -> FastAPI:
         # (plumber sets this for each /module request)
         old = options({"metacheck.keys.shared": True})
         rengine.allow_runs()
-        # an R run of a server that was killed outlives it: its run users start empty, and
-        # the run folders it left (copies of strangers' papers) go
-        left = await run_in_threadpool(rengine.sweep_run_users)
-        if left:
-            LOG.warning("Ended %d process(es) of the run users left by an earlier server", left)
-        removed = await run_in_threadpool(rengine.remove_left_runs)
-        if removed:
-            LOG.warning("Removed %d run folder(s) left by an earlier server", removed)
+        # a run user belongs to one server: this one holds those no other process holds (each
+        # one's lock, until it stops), and runs R, sweeps and removes run folders only for them
+        await run_in_threadpool(rengine.claim_run_users)
         try:
-            with _stop_r_on_signals():
-                yield
+            # an R run of a server that was killed outlives it: its run users start empty, and
+            # the run folders it left (copies of strangers' papers) go
+            left = await run_in_threadpool(rengine.sweep_run_users)
+            if left:
+                LOG.warning("Ended %d process(es) of the run users left by an earlier server", left)
+            removed = await run_in_threadpool(rengine.remove_left_runs)
+            if removed:
+                LOG.warning("Removed %d run folder(s) left by an earlier server", removed)
+            try:
+                with _stop_r_on_signals():
+                    yield
+            finally:
+                # R runs stopped (at the signal, or here for a server stopped otherwise) and no
+                # process of a run user outlives the server
+                await run_in_threadpool(rengine.shutdown)
         finally:
-            # R runs stopped (at the signal, or here for a server stopped otherwise) and no
-            # process of a run user outlives the server
-            await run_in_threadpool(rengine.shutdown)
-            # the server is done, so this process may run R again (another app, a caller of
-            # metacheck.rengine): uvicorn ends the lifespan only once no request is left
+            # the server is done: its run users go to the next server, and this process may run
+            # R again (another app, a caller of metacheck.rengine); uvicorn ends the lifespan only
+            # once no request is left
+            await run_in_threadpool(rengine.release_run_users)
             rengine.allow_runs()
             options(old)
 
@@ -1254,7 +1291,10 @@ def create_app() -> FastAPI:
                     "engine_busy",
                 )
             try:
-                return await run_in_threadpool(context.run, work)
+                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                return await _until_ended(
+                    asyncio.ensure_future(run_in_threadpool(context.run, work)), stop
+                )
             finally:
                 r_slot.release()
         finally:
@@ -1276,7 +1316,10 @@ def create_app() -> FastAPI:
         if not await _acquire(slot, wait, asyncio.Event()):
             raise rengine.REngineBusy(f"no R slot came free within {wait:g} seconds")
         try:
-            return await run_in_threadpool(rengine.info, None, refresh=refresh)
+            # cancelled while R answers: the R slot is kept until it has answered
+            return await _until_ended(
+                asyncio.ensure_future(run_in_threadpool(rengine.info, None, refresh=refresh))
+            )
         finally:
             slot.release()
 
@@ -1287,7 +1330,7 @@ def create_app() -> FastAPI:
         try:
             found = await r_info(parse_bool(refresh, default=False))
         except rengine.REngineError as exc:
-            failure = _r_failure(exc, r_timeout)
+            failure = _r_info_failure(exc)
             r.update(error=failure.message, code=failure.code)
         else:
             r.update(available=True, modules=list(found.modules))
@@ -1313,7 +1356,7 @@ def create_app() -> FastAPI:
                 try:
                     mods = list((await r_info()).modules)
                 except rengine.REngineError as exc:
-                    raise _r_failure(exc, 0) from exc
+                    raise _r_info_failure(exc) from exc
                 return _json({"modules": mods, "count": len(mods)})
         except ApiError as exc:
             return _error(exc.status, exc.message, exc.code)
@@ -1461,6 +1504,7 @@ def create_app() -> FastAPI:
                         chain=parse_bool(mp.get("chain"), default=False),
                         timeout=r_timeout,
                         stop=None if stop is None else stop.is_set,
+                        wait=r_wait,  # for a run user, as for the R slot
                     )
                 except rengine.REngineError as exc:
                     raise _r_failure(exc, r_timeout) from exc

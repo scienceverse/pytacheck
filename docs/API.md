@@ -117,7 +117,7 @@ The R engine's errors have a `code`:
 
 | Status | `code` | When |
 |---|---|---|
-| 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, or R would run as root without a run user. Also on `GET /paper/modules?engine=r`. |
+| 503 | `engine_unavailable` | This server cannot run R metacheck: no R, no metacheck R package, R did not answer its version check within 60 seconds (kept for 60 seconds, or until `GET /engines?refresh=1`), R would run as root without a run user, or another process held every run user when this server started and has not let go of one yet ([R_ENGINE.md](R_ENGINE.md#isolation)). Also on `GET /paper/modules?engine=r`. |
 | 503 | `engine_busy` | No R slot came free within `METACHECK_R_SLOT_WAIT` seconds (10 seconds for `GET /engines?refresh=1` and a first look at R), or the run user still has a process that could not be ended. |
 | 503 | `engine_stopped` | The run was stopped: the server is stopping, or the client went away. |
 | 504 | `engine_timeout` | The run took longer than `METACHECK_R_TIMEOUT` seconds and was ended. |
