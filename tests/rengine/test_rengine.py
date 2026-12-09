@@ -870,6 +870,39 @@ def test_a_user_whose_helper_is_always_stopped_never_counts_as_free(
     assert len(tries) == 4  # free once the helper got through, and not before
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="run users are Unix users")
+def test_a_user_counts_as_free_only_once_a_look_after_the_helper_finds_none(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A process the helper's kill(-1) reached can take a while to go (one stuck in the kernel
+    may still hold files of an earlier run's folder): the run user counts as free only once a
+    look at /proc after a helper that got through finds none of its processes, and not at all
+    while one is still there when the time is up."""
+    looks: list[int] = []
+    tries: list[float] = []
+    stays = {"looks": 3}
+
+    def of_user(uid: int) -> list[int]:
+        looks.append(uid)
+        return [61] if len(looks) <= stays["looks"] else []
+
+    def helper(user: rengine._RunUser, timeout: float = 0) -> bool:
+        tries.append(timeout)
+        return True  # it got through every time
+
+    monkeypatch.setattr(rengine, "_may_end", lambda user: True)
+    monkeypatch.setattr(rengine, "_of_user", of_user)
+    monkeypatch.setattr(rengine, "_kill_all_of", helper)
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=5) is True
+    assert len(looks) == 4 and len(tries) == 4  # free at the first look that found none
+    looks.clear()
+    tries.clear()
+    stays["looks"] = sys.maxsize
+    start = time.monotonic()
+    assert rengine._end_user(rengine._RunUser("svr", 4242, 4242), within=0.3) is False
+    assert time.monotonic() - start >= 0.3 and len(tries) > 1 and len(looks) == len(tries)
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="SIGSTOP is a Unix signal")
 def test_a_helper_that_fails_at_once_is_tried_again_only_after_a_moment(
     monkeypatch: pytest.MonkeyPatch,
