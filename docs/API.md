@@ -170,14 +170,15 @@ GitHub, GitLab, OSF or Zenodo), plus optional `engine` (`python` or `r`, always 
   to the run user without following symlinks. Runs R metacheck's repository chain
   (`repo_check`, `code_check`, `data_check`, `codebook_check`) in `repository` mode with
   `local_only = TRUE` and `metacheck::test_paper()` as the stand-in paper, in a shared R slot
-  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops.
-  Wait for the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower); when
-  `deadline_seconds` is given, download and slot-wait time count against it, a link's download
-  may take what is left less the 60 seconds kept for R (at least 10 seconds, at most the hosted
-  download limit; the limit is checked as the data arrives, so a host that is slow to connect
-  or to answer can still take some of R's minute, and then the answer is 503 `engine_busy` or
-  a 400 for the slow download), less than 60 seconds remaining is answered with 503
-  `engine_busy` before R starts, and R's time limit is
+  (`METACHECK_API_MAX_R_RUNS`), and stops R if the client disconnects or the server stops; a
+  request cancelled while R runs stops R and keeps its R slot until R has ended. The wait for
+  the R slot is capped at 60 seconds (or `METACHECK_R_SLOT_WAIT` if lower), and so is the wait
+  for a free run user. When `deadline_seconds` is given, download and wait time count against
+  it, a link's download may take what is left less the 60 seconds kept for R (at least 10
+  seconds, at most the hosted download limit; the limit is checked as the data arrives, so a
+  host that is slow to connect or to answer can still take some of R's minute, and then the
+  answer is 503 `engine_busy` or a 400 for the slow download), less than 60 seconds remaining
+  is answered with 503 `engine_busy` before R starts, and R's time limit is
   `min(METACHECK_PACKAGE_R_TIMEOUT, remaining - 15)` (default `METACHECK_PACKAGE_R_TIMEOUT`
   300 seconds; 504 `engine_timeout` when exceeded).
 

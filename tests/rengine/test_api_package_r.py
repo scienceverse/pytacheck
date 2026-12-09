@@ -774,6 +774,93 @@ def test_client_disconnect_while_waiting_for_slot_leaves_slot_free(
     assert log.read_text().split() == ["start", "end", "start", "end"]
 
 
+def test_a_cancelled_package_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The request's task cancelled while R runs in a worker thread (which cannot be cancelled):
+    R is stopped, and no other R run starts before it has ended, as on /paper/check."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_R_MODE", "slow")
+    monkeypatch.setenv("FAKE_R_SLEEP", "2")
+    monkeypatch.setenv("FAKE_R_LOG", str(log))
+    app = create_app()
+    active, peak, lock = 0, 0, threading.Lock()
+    real_run = rengine.run_repository
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            return real_run(*args, **kwargs)
+        finally:
+            time.sleep(0.5)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(rengine, "run_repository", counted)
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    def check() -> Any:
+        scope, body = _asgi_package_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        first = asyncio.ensure_future(check())
+        while not (log.exists() and "start" in log.read_text()):
+            await asyncio.sleep(0.05)
+        first.cancel()  # the request's task, while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+        await asyncio.gather(check(), check())  # a slot given back twice would let these overlap
+
+    asyncio.run(asyncio.wait_for(main(), 120))
+    assert peak == 1  # no R run started beside another
+    # the first run was stopped (it never ended by itself); the cancelled request has no answer
+    assert log.read_text().split() == ["start"] + ["start", "end"] * 3
+    assert _statuses(sent) == [200, 200, 200]
+
+
+@pytest.mark.parametrize(
+    ("slot_wait", "deadline", "low", "high"),
+    [(None, None, 60.0, 60.0), ("7", None, 7.0, 7.0), (None, "90", 25.0, 30.0)],
+    ids=["at most a minute", "R_SLOT_WAIT", "deadline"],
+)
+def test_a_package_run_waits_for_a_run_user_at_most_as_long_as_for_an_r_slot(
+    r_env: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    slot_wait: str | None,
+    deadline: str | None,
+    low: float,
+    high: float,
+) -> None:
+    """The wait for a free run user is bounded as the wait for an R slot is: a minute, or
+    METACHECK_R_SLOT_WAIT if lower, and no longer than the deadline leaves before R's minute."""
+    if slot_wait is not None:
+        monkeypatch.setenv("METACHECK_R_SLOT_WAIT", slot_wait)
+    rengine.info()  # known: the version check takes no run user in the request
+    waits: list[float | None] = []
+    real_slot = rengine._run_user_slot
+
+    def slot(iso: Any, wait: float | None, stop: Any) -> Any:
+        waits.append(wait)
+        return real_slot(iso, wait, stop)
+
+    monkeypatch.setattr(rengine, "_run_user_slot", slot)
+    data = {"engine": "r"} if deadline is None else {"engine": "r", "deadline_seconds": deadline}
+    r = TestClient(create_app()).post("/package/check", files=upload(), data=data)
+    assert r.status_code == 200, r.text
+    assert len(waits) == 1
+    assert waits[0] is not None and low <= waits[0] <= high
+
+
 def test_root_without_run_user_fails_closed_before_download_or_r(
     r_env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1291,6 +1378,71 @@ def test_real_r_package_check_unreadable_xls_ends_cleanly(real_r: rengine.REngin
     assert _survivors() == []
 
 
+@pytest.mark.r
+def test_real_r_cancelled_package_request_stops_r_and_keeps_its_r_slot(
+    real_r: rengine.REngineInfo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With R metacheck itself: a package request whose task is cancelled while R runs stops R,
+    and keeps its R slot until R has ended, so the next package run starts only then."""
+    app = create_app()
+    started = threading.Event()
+    real_wait = rengine._wait
+
+    def wait(*args: Any, **kwargs: Any) -> Any:
+        started.set()  # R has started
+        return real_wait(*args, **kwargs)
+
+    monkeypatch.setattr(rengine, "_wait", wait)
+    active, peak, lock = 0, 0, threading.Lock()
+    ended: list[str] = []
+    real_run = rengine.run_repository
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            run = real_run(*args, **kwargs)
+        except rengine.REngineStopped:
+            ended.append("stopped")
+            raise
+        finally:
+            time.sleep(0.5)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+        ended.append("answered")
+        return run
+
+    monkeypatch.setattr(rengine, "run_repository", counted)
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    def check() -> Any:
+        scope, body = _asgi_package_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    async def main() -> None:
+        first = asyncio.ensure_future(check())
+        while not started.is_set():
+            await asyncio.sleep(0.05)
+        await asyncio.sleep(0.2)
+        first.cancel()  # the request's task, while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        await second
+
+    asyncio.run(asyncio.wait_for(main(), 300))
+    assert peak == 1  # the second run started only once the first had ended
+    assert ended == ["stopped", "answered"]
+    assert _statuses(sent) == [200]
+    assert _survivors() == []
+
+
 @pytest.mark.r_root
 def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> None:
     assert isolated.run_dir is not None
@@ -1324,4 +1476,35 @@ def test_real_r_isolated_package_check_as_root(isolated: rengine.Isolation) -> N
     assert all(row["status"] != "fail" for row in body["checks"]), body["checks"]
     assert str(isolated.run_dir) not in r.text
     assert [p for p in isolated.run_dir.iterdir() if p.name.startswith("metacheck-r-")] == []
+    assert _survivors() == []
+
+
+@pytest.mark.r_root
+def test_real_r_isolated_package_check_waits_for_a_run_user_no_longer_than_for_an_r_slot(
+    isolated: rengine.Isolation, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """As root with its run user: while another run of this process has the only run user, a
+    package check waits for it no longer than for an R slot (here 2 seconds), then answers 503
+    engine_busy, and R does not start."""
+    assert len(isolated.users) == 1
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "2")
+    client = TestClient(create_app())
+    answer: dict[str, httpx.Response] = {}
+
+    def check() -> None:
+        answer["r"] = client.post("/package/check", files=upload(), data={"engine": "r"})
+
+    thread = threading.Thread(target=check)
+    with rengine._run_user_slot(isolated, None, None):  # another run has the run user
+        start = time.monotonic()
+        thread.start()
+        thread.join(30)
+        took = time.monotonic() - start
+        answered = "r" in answer
+    thread.join(120)  # a check that still waited runs once the run user is free
+    assert answered, "the package check still waited for the run user after 30 seconds"
+    r = answer["r"]
+    assert r.status_code == 503 and r.json()["code"] == "engine_busy", r.text
+    assert "is busy" in r.json()["error"]
+    assert took < 20
     assert _survivors() == []

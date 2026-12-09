@@ -80,14 +80,15 @@ bounded by `deadline_seconds - 15` when a deadline is sent; a 504 `engine_timeou
 slot of its own: `METACHECK_API_MAX_R_RUNS` R runs at a time (default 1), shared between
 paper and package R runs. A paper request waits for an R slot at most `METACHECK_R_SLOT_WAIT`
 seconds (300; then a 503 `engine_busy`), as it does for a free run user (Isolation); a
-package request waits at most 60 seconds (and refuses with 503 `engine_busy` before starting
-R if fewer than 60 seconds of `deadline_seconds` remain). A package link's download keeps
-those 60 seconds for R: it may take what the deadline leaves less 60 seconds (at least 10, at
-most the hosted download limit). That limit is checked as the data arrives: a host that is
+package request waits at most 60 seconds for each (and refuses with 503 `engine_busy` before
+starting R if fewer than 60 seconds of `deadline_seconds` remain). A package link's download
+keeps those 60 seconds for R: it may take what the deadline leaves less 60 seconds (at least 10,
+at most the hosted download limit). That limit is checked as the data arrives: a host that is
 slow to connect or to answer can still take some of R's minute (the answer is then 503
 `engine_busy`, or a 400 for the slow download). A client that goes away stops its run, also
 while its archive is being unpacked, and so do the server stopping and a deadline that leaves
-fewer than 60 seconds before R starts.
+fewer than 60 seconds before R starts. A request cancelled while R runs (paper or package)
+stops R and keeps its R slot until R has ended, so no other R run starts beside it.
 `GET /engines` reports the limits; the error codes are in [API.md](API.md#the-r-engine).
 
 The time limit (`METACHECK_R_TIMEOUT`, or `METACHECK_PACKAGE_R_TIMEOUT`) bounds R alone. On

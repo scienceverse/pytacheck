@@ -38,8 +38,9 @@ package) or a ``link`` field (the link of a public repository), and optional ``e
 concepts by rules). Under ``engine=r`` it downloads and unpacks under the same hosted limits
 straight into the R run folder, runs R metacheck's repository modules
 (``repo_check``, ``code_check``, ``data_check``, ``codebook_check``) in an R slot under the
-same isolation, stops on client disconnect, and caps slot wait (60 s) and R timeout
-(``METACHECK_PACKAGE_R_TIMEOUT``, default 300 s) against ``deadline_seconds``. It answers
+same isolation, stops on client disconnect, and caps the waits for an R slot and for a free
+run user (60 s each) and R timeout (``METACHECK_PACKAGE_R_TIMEOUT``, default 300 s) against
+``deadline_seconds``. It answers
 ``name``, ``checks`` (``check``, ``status`` and ``result`` for each module), ``report_html``,
 ``engine`` and ``engine_build``.
 
@@ -840,7 +841,8 @@ def _parse_deadline(value: Any) -> float | None:
 def _package_r_slot_wait(
     deadline_at: float | None, r_wait: float, *, now: float | None = None
 ) -> float:
-    """Seconds a package R run may wait for an R slot (capped at 60 s and ``r_wait``).
+    """Seconds a package R run may wait for an R slot, and for a free run user (capped at 60 s
+    and ``r_wait``).
 
     Raises :class:`ApiError` (503 ``engine_busy``) when *deadline_at* leaves less than
     :data:`PACKAGE_R_MIN_REMAINING` seconds before R starts.
@@ -981,6 +983,7 @@ def _run_package_r(
     link_name: str | None = None,
     deadline_at: float | None = None,
     package_r_timeout: float = 300.0,
+    r_wait: float = 300.0,
     stop: threading.Event | None = None,
 ) -> Any:
     """Check the package archive at *archive_path* using R metacheck's repository modules.
@@ -988,6 +991,8 @@ def _run_package_r(
     Unpacks directly into the R run folder under *limits* before handing ownership to the run
     user, runs ``run.R`` in ``repository`` mode (``repo_check``, ``code_check``, ``data_check``,
     ``codebook_check``), verifies the build, and scrubs internal folder paths from the answer.
+    It waits for a free run user at most as long as for an R slot (:func:`_package_r_slot_wait`
+    of *r_wait*).
     """
     from metacheck import rengine
     from metacheck.datapackage._check import _stand_in_paper
@@ -1039,6 +1044,8 @@ def _run_package_r(
             rengine.REPOSITORY_MODULES,
             timeout=compute_timeout,
             stop=None if stop is None else stop.is_set,
+            # for a run user, as for the R slot (and no longer than the deadline leaves)
+            wait=_package_r_slot_wait(deadline_at, r_wait),
         )
         known = _checked_build(r_run)
         by_name = dict(r_run.outputs)
@@ -1759,18 +1766,25 @@ def create_app() -> FastAPI:
                 if gone.is_set() or stop.is_set() or rengine.stopping():
                     why = "the server is stopping" if rengine.stopping() else "the client went away"
                     return _error(503, f"The request was stopped: {why}.", "engine_stopped")
-                return await run_in_threadpool(
-                    contextvars.copy_context().run,
-                    _run_package_r,
-                    archive_path,
-                    fallback,
-                    folder,
-                    limits,
-                    request_id,
-                    link_name=link_name,
-                    deadline_at=deadline_at,
-                    package_r_timeout=package_r_timeout,
-                    stop=stop,
+                # cancelled while R runs: R is stopped, and the R slot kept until it has ended
+                return await _until_ended(
+                    asyncio.ensure_future(
+                        run_in_threadpool(
+                            contextvars.copy_context().run,
+                            _run_package_r,
+                            archive_path,
+                            fallback,
+                            folder,
+                            limits,
+                            request_id,
+                            link_name=link_name,
+                            deadline_at=deadline_at,
+                            package_r_timeout=package_r_timeout,
+                            r_wait=r_wait,
+                            stop=stop,
+                        )
+                    ),
+                    stop,
                 )
             finally:
                 r_slot.release()
