@@ -429,9 +429,14 @@ def _host_allowed(host: str, kind: str) -> bool:
     return False
 
 
-#: IPv6 ranges that carry an IPv4 address in their last 32 bits (NAT64's well-known prefix and
-#: the deprecated IPv4-compatible form): the address is as public as the IPv4 one inside
-_EMBEDS_IPV4 = (ipaddress.IPv6Network("64:ff9b::/96"), ipaddress.IPv6Network("::/96"))
+#: IPv6 ranges that carry an IPv4 address in their last 32 bits (NAT64's well-known prefix, the
+#: IPv4-translated form of stateless translation and the deprecated IPv4-compatible form): the
+#: address is as public as the IPv4 one inside
+_EMBEDS_IPV4 = (
+    ipaddress.IPv6Network("64:ff9b::/96"),
+    ipaddress.IPv6Network("::ffff:0:0:0/96"),
+    ipaddress.IPv6Network("::/96"),
+)
 #: deprecated site-local IPv6 (a private network's, never globally routed)
 _SITE_LOCAL = ipaddress.IPv6Network("fec0::/10")
 

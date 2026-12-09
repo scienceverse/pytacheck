@@ -1177,6 +1177,10 @@ def test_a_body_compressed_in_transit_is_refused(tmp_path: Path) -> None:
         ("64:ff9b::a9fe:a9fe", False),  # 169.254.169.254 through NAT64
         ("::a00:1", False),  # IPv4-compatible 10.0.0.1
         ("::7f00:1", False),
+        ("::ffff:0:a00:1", False),  # IPv4-translated 10.0.0.1
+        ("::ffff:0:7f00:1", False),  # IPv4-translated 127.0.0.1
+        ("::ffff:0:a9fe:a9fe", False),  # IPv4-translated 169.254.169.254
+        ("::ffff:0:8c52:7003", True),  # IPv4-translated 140.82.112.3
         ("::", False),
         ("::1", False),
         ("::ffff:10.0.0.1", False),

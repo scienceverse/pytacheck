@@ -145,7 +145,8 @@ What a download may do is limited, whatever the link says:
   plain-http address, an IP literal, a local name (`localhost`, `*.local`, `*.internal`), or
   a name that resolves to an address of this computer, of a private network or of a cloud's
   metadata service (an IPv6 address that carries such an IPv4 address, as NAT64's
-  `64:ff9b::/96` does, included) is refused with
+  `64:ff9b::/96`, the IPv4-translated `::ffff:0:0:0/96` and the IPv4-compatible `::/96` do,
+  included) is refused with
   `PackageError(code="refused_link")`. When no HTTPS or ALL proxy is configured, each hop's name
   is looked up once and the connection goes to an address that passed the check (keeping TLS
   SNI and the `Host` header, and checking the certificate for that name), so a second lookup
