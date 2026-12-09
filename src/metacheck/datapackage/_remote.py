@@ -23,9 +23,12 @@ is careful about it (:func:`fetch_archive`, :func:`fetch_archive_info`):
   for) the connection goes through that proxy, named to the client explicitly, and the proxy
   decides where it goes: the addresses are not looked up here (the host allowlist still applies);
 * a response must be an archive: it is stopped past ``max_bytes`` (counted as it arrives, not
-  only as announced), past ``timeout`` seconds (the name lookups, the headers and the body
-  included: the connections are shut down at the deadline whatever they wait for), if it is
-  a web page, or if it comes compressed in transit (``Accept-Encoding: identity`` is sent);
+  only as announced), past ``timeout`` seconds (the name lookups, connecting, the waits before
+  another try, the headers and the body included: no wait is set longer than the time left,
+  and the TLS connections are shut down at the deadline whatever they wait for; only a
+  configured proxy that trickles in its answer to ``CONNECT`` is limited per read, not by the
+  deadline), if it is a web page, or if it comes compressed in transit
+  (``Accept-Encoding: identity`` is sent);
 * a token on this computer (``GITHUB_PAT_GITHUB_COM``, ``GITLAB_PAT``, ``OSF_PAT``, or git's
   credentials for GitHub) is sent to the host's own API only and, with ``credentials=False``
   (a shared server must), not at all, so that a link cannot be used to read a private
@@ -86,6 +89,10 @@ TIMEOUT = 900.0
 MAX_REDIRECTS = 5
 #: Seconds a host name's lookup may take (less when the download's deadline is nearer).
 LOOKUP_SECONDS = 20.0
+#: Seconds one read of a connection may wait, and one connection may take to be set up (each
+#: less when the download's deadline is nearer)
+_READ_SECONDS = 60.0
+_CONNECT_SECONDS = 20.0
 #: Maximum number of files downloaded in the Zenodo per-file fallback.
 ZENODO_MAX_FILES = 50
 #: Maximum bytes read for a Zenodo file-listing JSON response.
@@ -661,6 +668,25 @@ def _too_long() -> PackageError:
     )
 
 
+def _left(deadline: float) -> float:
+    """Seconds left before *deadline* (0 once it has passed)."""
+    return max(0.0, deadline - time.monotonic())
+
+
+def _timeouts(deadline: float) -> httpx.Timeout:
+    """One request's time limits: the clients' own, none of them longer than the time left.
+
+    The watchdog reaches a connection from its TLS handshake on, so this is what holds the TCP
+    connect (to the host, or to a proxy) and a proxy's answer that does not come to the deadline.
+    """
+    import httpx
+
+    left = _left(deadline)
+    if left <= 0:
+        raise _too_long()
+    return httpx.Timeout(min(_READ_SECONDS, left), connect=min(_CONNECT_SECONDS, left))
+
+
 def _check_encoding(resp: httpx.Response, host_name: str) -> None:
     """Refuse a body compressed in transit (``identity`` was asked for): it would be expanded in
     memory before it is counted."""
@@ -716,7 +742,7 @@ def _open_response(
     detected_ref: str | None = link.ref
     while True:
         http.check_interrupt()
-        if time.monotonic() > deadline:
+        if time.monotonic() >= deadline:
             raise _too_long()
         resp: httpx.Response | None = None
         try:
@@ -728,7 +754,9 @@ def _open_response(
                     raise _Unresolved(
                         f"Could not reach {link.host_name}. Try again.", code="unreachable"
                     )
-                request = proxied_client.build_request("GET", url, headers=headers)
+                request = proxied_client.build_request(
+                    "GET", url, headers=headers, timeout=_timeouts(deadline)
+                )
                 resp = proxied_client.send(request, stream=True, follow_redirects=False)
             status = resp.status_code
             if resp.is_redirect and resp.headers.get("location"):
@@ -750,7 +778,7 @@ def _open_response(
                 resp.close()
                 resp = None
                 attempt += 1
-                http.sleep(wait)
+                http.sleep(min(wait, _left(deadline)))  # the next try is not past the deadline
                 continue
             return resp, detected_ref
         except (httpx.TransportError, httpx.TimeoutException, _Unresolved):
@@ -764,7 +792,7 @@ def _open_response(
                     code="unreachable",
                 ) from None
             attempt += 1
-            http.sleep(2.0 * attempt)
+            http.sleep(min(2.0 * attempt, _left(deadline)))
         except BaseException:
             if resp is not None:
                 resp.close()
@@ -792,6 +820,7 @@ def _send_pinned(
             pinned_url,
             headers={**headers, "Host": host},
             extensions={"sni_hostname": host},
+            timeout=_timeouts(deadline),
         )
         try:
             return client.send(request, stream=True, follow_redirects=False)
@@ -826,7 +855,7 @@ def _pinned_client(context: ssl.SSLContext | None = None) -> httpx.Client:
         follow_redirects=False,
         trust_env=False,
         verify=context if context is not None else _ssl_context(),
-        timeout=httpx.Timeout(60.0, connect=20.0),
+        timeout=httpx.Timeout(_READ_SECONDS, connect=_CONNECT_SECONDS),
         limits=httpx.Limits(max_keepalive_connections=0),
         headers={"User-Agent": http._user_agent()},
     )
@@ -849,7 +878,7 @@ def _proxied_client(proxy: str, context: ssl.SSLContext) -> httpx.Client:
         follow_redirects=False,
         trust_env=False,
         verify=context,
-        timeout=httpx.Timeout(60.0, connect=20.0),
+        timeout=httpx.Timeout(_READ_SECONDS, connect=_CONNECT_SECONDS),
         limits=httpx.Limits(max_keepalive_connections=0),
         headers={"User-Agent": http._user_agent()},
     )
@@ -866,7 +895,10 @@ class _Watchdog:
     A read timeout counts one read, so a host that sends a byte at a time (of the headers, say)
     could hold a download open for ever; the deadline is checked between reads as well, but only
     this reaches a read that waits. Each TLS connection of the download is watched from its
-    handshake on (:meth:`ssl_context`); a shut-down connection fails its read at once.
+    handshake on (:meth:`ssl_context`); a shut-down connection fails its read at once, and one
+    whose handshake starts after the deadline is shut down then. What comes before the
+    handshake (the TCP connect, a proxy's answer to ``CONNECT``) is held to the deadline by the
+    request's own time limits (:func:`_timeouts`).
     """
 
     def __init__(self, deadline: float) -> None:

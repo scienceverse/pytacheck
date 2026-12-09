@@ -8,6 +8,7 @@ import datetime
 import io
 import socket
 import ssl
+import sys
 import threading
 import time
 import zipfile
@@ -314,6 +315,44 @@ def test_the_deadline_ends_a_download_whose_headers_trickle_in(
     assert len(server.requests) == 1
     # shut down at the deadline (about 20 bytes in), not after the 400 the host would send
     assert server.sent < 200
+
+
+@pytest.mark.skipif(
+    sys.platform != "linux", reason="a full accept queue leaves a connection unanswered on Linux"
+)
+def test_the_deadline_ends_a_connection_that_is_never_set_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # a host that never answers the connection: the connect's own 20 seconds are cut to the
+    # time left, since the watchdog reaches a connection only from its TLS handshake on
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(0)
+    port = listener.getsockname()[1]
+    queued: list[socket.socket] = []
+    for _ in range(3):  # fill its queue: the next connection's SYN is not answered
+        waiting = socket.socket()
+        waiting.setblocking(False)
+        with contextlib.suppress(BlockingIOError):
+            waiting.connect(("127.0.0.1", port))
+        queued.append(waiting)
+    real_pin = remote._pin_url
+
+    def pin(url: str, address: str) -> tuple[str, str]:
+        pinned, host = real_pin(url, address)
+        return pinned.replace(f"//{address}/", f"//{address}:{port}/", 1), host
+
+    monkeypatch.setattr(remote, "_pin_url", pin)
+    started = time.monotonic()
+    try:
+        with pytest.raises(PackageError, match="took too long") as exc_info:
+            remote.fetch_archive_info(LINK, tmp_path / "out", timeout=1.0, credentials=False)
+    finally:
+        for waiting in queued:
+            waiting.close()
+        listener.close()
+    assert exc_info.value.code == "unreachable"
+    assert time.monotonic() - started < 8  # not after the 20 seconds of the connect
 
 
 # -- a proxy named to the client ---------------------------------------------------------------

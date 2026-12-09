@@ -1353,3 +1353,69 @@ def test_a_name_lookup_that_hangs_is_given_up_at_the_deadline(
         let_go.set()
     assert exc_info.value.code == "unreachable"
     assert time.monotonic() - started < 10
+
+
+@pytest.mark.parametrize("proxy", [None, "http://proxy.example:3128"])
+def test_no_wait_of_a_request_is_set_longer_than_the_time_left(
+    proxy: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the watchdog reaches a connection from its TLS handshake on: the TCP connect (and a
+    # proxy's answer that does not come) is held to the deadline by its own time limit
+    clock = _Clock()
+    monkeypatch.setattr(remote, "time", clock)
+    if proxy is not None:
+        monkeypatch.setenv("HTTPS_PROXY", proxy)
+    timeouts: list[dict[str, float]] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        timeouts.append(request.extensions["timeout"])
+        return httpx.Response(200, content=_zip_bytes())
+
+    with respx.mock(assert_all_called=False) as router:
+        if proxy is None:
+            _pinned(router, GITHUB_API).respond(302, headers={"location": CODELOAD})
+            _pinned(router, CODELOAD).mock(side_effect=answer)
+        else:
+            router.get(GITHUB_API).respond(302, headers={"location": CODELOAD})
+            router.get(CODELOAD).mock(side_effect=answer)
+        fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=2.0)
+    assert len(timeouts) == 1
+    assert timeouts[0]["connect"] == pytest.approx(2.0)  # not the client's 20 seconds
+    assert all(0 < value <= 2.0 for value in timeouts[0].values())
+
+
+@pytest.mark.parametrize(
+    ("answer", "left"),
+    [
+        # a busy host that asks for 30 seconds, 3 seconds before the deadline
+        (httpx.Response(503, headers={"retry-after": "30"}), 3.0),
+        # a host that cannot be connected to (the next try would be 4 seconds later)
+        (httpx.ConnectError("no route"), 1.0),
+    ],
+)
+def test_a_wait_before_another_try_ends_at_the_deadline(
+    answer: httpx.Response | Exception,
+    left: float,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = _Clock()
+    monkeypatch.setattr(remote, "time", clock)
+    waits: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        waits.append(seconds)
+        clock.now += seconds
+
+    monkeypatch.setattr(http, "sleep", sleep)
+    with respx.mock(assert_all_called=False) as router:
+        route = _pinned(router, GITHUB_API)
+        if isinstance(answer, Exception):
+            route.mock(side_effect=answer)
+        else:
+            route.mock(return_value=answer)
+        with pytest.raises(PackageError, match="took too long") as exc_info:
+            fetch_archive(parse_link("https://github.com/o/repo"), tmp_path, timeout=left)
+    assert exc_info.value.code == "unreachable"
+    assert waits == [pytest.approx(left)]  # up to the deadline, and no try after it
+    assert route.call_count == 1

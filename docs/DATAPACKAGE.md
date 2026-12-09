@@ -158,10 +158,14 @@ What a download may do is limited, whatever the link says:
   decides where the connection goes; the host allowlist still applies.
 * A download is stopped at the download limit (5 GB, or 50 MB on the hosted app) or after its
   time limit (15 minutes, 5 on the hosted app), whatever it is waiting for: name lookups,
-  response headers and the body all count, and the connections are shut down at the deadline.
+  connecting, the waits before another try, response headers and the body all count. No wait
+  is set longer than the time left, and the connections are shut down at the deadline. The one
+  exception is a configured HTTPS proxy that trickles in its answer to `CONNECT`: each of its
+  reads has its own limit (60 seconds, or the time left), but the deadline does not cut it off.
   A page that is returned in place of an archive is refused, and so is an answer compressed in
   transit (the download asks for `Accept-Encoding: identity`, so what is counted is what is
-  kept). Busy hosts (429 and 5xx answers) are asked again, up to three times; a 403 that says
+  kept). Busy hosts (429 and 5xx answers) are asked again, up to three times, after the
+  `Retry-After` they name (at most 30 seconds, and not past the time limit); a 403 that says
   when to try again (GitHub's secondary limit) is the host's limit (`host_limit`), not a private
   repository.
 * When Zenodo's `files-archive` endpoint answers 403 (not rate-limited), the fetcher falls
