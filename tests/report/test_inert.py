@@ -216,6 +216,51 @@ def test_a_benign_packages_report_is_the_same_with_inert_outputs() -> None:
     assert inert_report_html(chain, paper) == render_module_outputs(chain, paper)
 
 
+def test_a_benign_tables_report_is_the_same_with_inert_outputs() -> None:
+    from metacheck.modules._data_check import dv_issue_cell
+    from metacheck.report.blocks import scroll_table
+
+    detail = "Values look like personal information in " + "email " * 35 + "and more"
+    table = pd.DataFrame(
+        {
+            "Column": ["email", "age"],
+            "Issues": [dv_issue_cell(["pii"], [detail]), "none"],
+            "Label": pd.Series([None, None], dtype="str"),
+            "Note": pd.Series([None, None], dtype="string"),
+        }
+    )
+    shown = scroll_table(table, maxrows=5)
+    out = ModuleOutput(module="data_check", title="Data Check", section="general", report=[shown])
+    cut = shown.data["Issues"].iloc[0]
+    assert "'>" in cut and "</span>" not in cut and cut.endswith("\u2026")  # the cut left it open
+    assert inert_report_html([out], None) == render_module_outputs([out], None)
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "<b style=color:transparent>x.csv",
+        "<a href=https://example.org>LOGIN HERE",
+        "<span title=x>y.csv",
+        "<b><i>x.csv",
+    ],
+)
+def test_a_tag_left_open_in_a_cell_ends_with_its_cell(cell: str) -> None:
+    table = ReportTable(data=pd.DataFrame({"File": [cell, "b.csv"], "n": [1, 2]}), maxrows=5)
+    files = _files(["a.csv", "b.csv", "c.csv", "d.csv"])
+    out = ModuleOutput(
+        module="data_check",
+        title="Data Check",
+        section="general",
+        report=[table, *files.report],
+        traffic_light="yellow",
+    )
+    html = inert_report_html([out], None)
+    assert tabsets(html) == [(4, 4)]
+    assert wrapped(html) == 0
+    assert look(html).problems == []
+
+
 # -- a name in a report's tabs, summary and code -------------------------------------------
 
 

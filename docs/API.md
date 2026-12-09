@@ -185,11 +185,11 @@ With either engine, `report_html` shows the package's file names and what its fi
 codebook's descriptions, a script's paths) as text: of the markup in them, only the harmless
 kinds the checks write themselves are kept (links to web addresses, emphasis, line breaks,
 `<span title>`, charts as `data:` images), and only as a tag closed again on the same line
-(in the same table cell), so that a tag left open in a name cannot take in the rest of the
-page. A markdown image (`![...](...)`) is shown as text, so the page loads nothing from
-elsewhere. `checks[].result` is plain text, as the checks wrote it: a client that shows it as
-HTML escapes it first. An error names a file of the package as `package/...`, never a folder
-of the server.
+(a table cell ends what is left open in it), so that a tag left open in a name cannot take in
+the rest of the page. A markdown image (`![...](...)`) is shown as text, so the page loads
+nothing from elsewhere. `checks[].result` is plain text, as the checks wrote it: a client
+that shows it as HTML escapes it first. An error names a file of the package as
+`package/...`, never a folder of the server.
 
 ### Migrating from metacheck's plumber API
 

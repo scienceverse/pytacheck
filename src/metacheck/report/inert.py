@@ -6,9 +6,10 @@ raw HTML (``scroll_table(escape = FALSE)``, as in metacheck). Before such output
 rendered as a page for others, :func:`inert_report_html` keeps only the tags the checks write
 themselves (links, emphasis, line breaks, a ``<span title>``, a chart as a ``data:`` image)
 with harmless attributes, and only as a pair opened and closed on one line of the text (in one
-paragraph, heading or table cell once it is rendered), so that no tag stays open over the rest
-of the page. Every other tag, an unpaired one too, and a markdown image are written as text: a
-file named ``<img src=x onerror=alert(1)>.csv`` or ``<b>x.csv`` is shown under that name.
+paragraph or heading once it is rendered), so that no tag stays open over the rest of the
+page; in a table's cell, which ends what is left open in it, one may also be left open. Every
+other tag, an unpaired one too, and a markdown image are written as text: a file named
+``<img src=x onerror=alert(1)>.csv`` or ``<b>x.csv`` is shown under that name.
 """
 
 from __future__ import annotations
@@ -195,10 +196,12 @@ def _harmless(text: str, start: int) -> _Tag | None:
     return _Tag(start, end + 1, name, False)
 
 
-def _pair(tags: list[_Tag], text: str, lines: bool) -> None:
+def _pair(tags: list[_Tag], text: str, lines: bool, cell: bool = False) -> None:
     """Mark the tags that are kept: each void one, and each other one whose partner closes or
     opens it on the same line (all of *text* when not *lines*), properly nested. A closing tag
-    with no open partner, and a tag left open when its line ends, are not kept."""
+    with no open partner, and a tag left open when its line ends, are not kept; but in a
+    table's *cell*, a tag still open at its end is: the cell ends it (the report's own cut of
+    a long cell can leave a check's ``<span title>`` open)."""
     open_tags: list[_Tag] = []
     after = 0
     for tag in tags:
@@ -215,9 +218,12 @@ def _pair(tags: list[_Tag], text: str, lines: bool) -> None:
             tag.kept = True
         else:
             open_tags.append(tag)
+    if cell:
+        for tag in open_tags:
+            tag.kept = True
 
 
-def _inert(text: str, lines: bool) -> str:
+def _inert(text: str, lines: bool, cell: bool = False) -> str:
     """*text* with only its harmless tags that pair up kept (see :func:`_pair`); the "<" of
     every other tag, comment or declaration (also those inside it) is :data:`_LT`."""
     text = text.translate(_OURS)
@@ -239,7 +245,7 @@ def _inert(text: str, lines: bool) -> str:
         else:
             tags.append(tag)
             pos = tag.end
-    _pair(tags, text, lines)
+    _pair(tags, text, lines, cell)
     out = list(text)
     for start in others:
         out[start] = _LT
@@ -272,7 +278,7 @@ def _cell(value: Any) -> Any:
     if value is None or isinstance(value, bool | int | float | np.bool_ | np.number):
         return value
     # a list, an array, a dict, a frame...: as the table shows it, which is what is filtered
-    return _inert(value if isinstance(value, str) else _cell_text(value), lines=False)
+    return _inert(value if isinstance(value, str) else _cell_text(value), lines=False, cell=True)
 
 
 def _inert_table(table: Any) -> Any:
@@ -282,7 +288,7 @@ def _inert_table(table: Any) -> Any:
         return table
     data = table.data.copy()
     data.columns = [
-        c if isinstance(c, bool | int | float) else _inert(str(c), lines=False)
+        c if isinstance(c, bool | int | float) else _inert(str(c), lines=False, cell=True)
         for c in data.columns
     ]
     for i in range(data.shape[1]):
@@ -290,7 +296,10 @@ def _inert_table(table: Any) -> Any:
         dtype = column.dtype
         if pd.api.types.is_numeric_dtype(dtype) or pd.api.types.is_datetime64_any_dtype(dtype):
             continue  # holds no text (a bool is a number here; a category of texts is not)
-        data.isetitem(i, column.astype(object).map(_cell, na_action="ignore"))
+        cells = column.astype(object).map(_cell, na_action="ignore")
+        # map() guesses a dtype: a text column of only missing values would turn into numbers
+        text = pd.api.types.is_string_dtype(dtype) and not isinstance(dtype, pd.CategoricalDtype)
+        data.isetitem(i, cells.astype(dtype if text else object))
     note = table.note if table.note is None else _markdown_text(table.note)
     return dataclasses.replace(table, data=data, note=note)
 
