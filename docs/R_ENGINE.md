@@ -59,7 +59,16 @@ the same environment), except the server's own keys: R never gets the API's bear
   `POST /package/check`; a request that names neither uses Python, so clients such as the
   Platform keep Python's results when R is installed. `pytacheck serve --engine r` makes R
   the server's default for `/paper/check` (`/package/check` always defaults to `python`).
-  See [API.md](API.md#the-r-engine).
+  On `/paper/check`, `report_style=checklist` (valid with `engine=r` and `report=true`)
+  builds R metacheck's own static checklist page from the same single module run, without
+  rendering the paper's text as R Markdown: Pandoc on `PATH` (2.15 or later, run with
+  `--sandbox`, for at most 30 seconds and with a 512 MiB heap) converts the page's Markdown,
+  and pytacheck sanitizes the result with an allowlist (nh3) before it reports it, the
+  modules' text on its own, without the template's class names and ids. The page is capped
+  at `METACHECK_R_CHECKLIST_MAX_BYTES` (8 MiB) and falls back to pytacheck's layout
+  (`report_style_used: "pytacheck"`) if it cannot be built; a client chooses how to show
+  `report_html` from `report_style_used`. `results[*].report` then holds
+  the modules' reports as written for the checklist. See [API.md](API.md#the-r-engine).
 * **The app:** "Run checks with: R metacheck 0.3.3.2 / Python 0.4.0a2 (experimental)"
   under "Read PDFs with", with R chosen; each choice names the version it runs, and so
   does the page's title ("R metacheck 0.3.3.2 · Python 0.4.0a2 (experimental)"). It is
@@ -297,7 +306,8 @@ ci/r-engine/run-tests.sh          # builds the image if needed, then both runs b
 ```
 
 The image (`ci/r-engine/Dockerfile`) is Debian 13 with Debian's own R (`r-base-core`,
-4.5.0), metacheck's imports as binaries from Posit's dated snapshot of CRAN, and R metacheck
+4.5.0) and Pandoc (`pandoc`, 3.1.11.1, without Recommends and with no compiler), metacheck's
+imports as binaries from Posit's dated snapshot of CRAN, and R metacheck
 at the commit in `ci/r-engine/pins.env` (`METACHECK_R_COMMIT` overrides it;
 `METACHECK_SRC` builds from a local clone instead of GitHub). Inside it the tests run twice
 with no skip allowed: as an unprivileged user (`-m r`), then as root with the run user

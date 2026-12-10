@@ -5,17 +5,19 @@
 # wrapper of the isolation tests. build.sh beside this file prepares the context and builds it.
 FROM debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
 ARG R_DEBIAN_VERSION
+ARG PANDOC_DEBIAN_VERSION
 ARG CRAN_SNAPSHOT
 ARG METACHECK_COMMIT
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC
 
-# R without its Recommends (r-base-dev would bring the compiler), the system libraries the
+# R and Pandoc without Recommends (r-base-dev would bring the compiler), the system libraries the
 # package binaries link to (found with ldd below), and Python for pytacheck
 RUN apt-get update -q \
  && apt-get install -q -y --no-install-recommends \
-      "r-base-core=${R_DEBIAN_VERSION}" ca-certificates \
+      "r-base-core=${R_DEBIAN_VERSION}" "pandoc=${PANDOC_DEBIAN_VERSION}" ca-certificates \
       libarchive13t64 libwebpmux3 libxml2 libuv1t64 libpoppler-cpp2 python3 \
  && rm -rf /var/lib/apt/lists/* \
+ && pandoc --version >/dev/null \
  && for tool in cc gcc g++ gfortran make; do \
       if command -v "$tool" >/dev/null; then echo "$tool came with R" >&2; exit 1; fi; \
     done

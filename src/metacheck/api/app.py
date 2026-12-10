@@ -15,7 +15,7 @@ Routes, parameters and status codes follow the plumber API:
                            ``key_researchbox``, ``key_gitlab`` and ``key_openalex`` are the sender's
                            own keys, used for this request instead of the server's
 ``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``,
-                           ``chain``)
+                           ``chain``, ``report_style``)
 ``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository,
                            unless ``METACHECK_PACKAGE_LINKS=off``), ``engine`` (``python`` | ``r``,
                            default ``python``), ``deadline_seconds``
@@ -761,6 +761,29 @@ def _engine(mp: dict[str, Any], default: str) -> str:
     value = str(mp.get("engine") or default).strip().lower()
     if value not in ENGINES:
         raise ApiError(400, f"Invalid engine: {value}. Available engines: {', '.join(ENGINES)}")
+    return value
+
+
+def _report_style(mp: dict[str, Any], engine: str, include_report: bool) -> str:
+    """The ``report_style`` field of ``/paper/check`` (``pytacheck`` or ``checklist``)."""
+    from metacheck.rengine import REPORT_STYLES
+
+    raw = mp.get("report_style")
+    value = str(raw).strip().lower() if raw is not None and str(raw).strip() else "pytacheck"
+    if value not in REPORT_STYLES:
+        raise ApiError(
+            400,
+            f"Invalid report_style: {value}. Available report styles: {', '.join(REPORT_STYLES)}",
+        )
+    if value == "checklist":
+        if engine != "r":
+            raise ApiError(
+                400,
+                "'report_style=checklist' renders R metacheck's checklist report: "
+                "it needs engine=r.",
+            )
+        if not include_report:
+            raise ApiError(400, "'report_style=checklist' requires report=true.")
     return value
 
 
@@ -1643,7 +1666,10 @@ def create_app() -> FastAPI:
 
         def pre(mp: dict[str, Any]) -> tuple[Any, ...] | None:
             try:
-                if _engine(mp, engine_default) == "r":
+                engine = _engine(mp, engine_default)
+                include_report = parse_bool(mp.get("report"), default=True)
+                _report_style(mp, engine, include_report)
+                if engine == "r":
                     _r_selection(mp)
                     return None
             except ApiError as exc:
@@ -1666,7 +1692,9 @@ def create_app() -> FastAPI:
                     return 400, f"Invalid preset: {exc}"
             return None
 
-        def run_r(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any, str, str, Any]:
+        def run_r(
+            paper: Any, mp: dict[str, Any], report_style: str
+        ) -> tuple[list[str], RRun, str, str, Any]:
             entries = _r_selection(mp)
             names = [name for name, _ in entries]
             stop = _STOP.get(None)
@@ -1677,6 +1705,7 @@ def create_app() -> FastAPI:
                         names,
                         args={name: args for name, args in entries if args},
                         chain=parse_bool(mp.get("chain"), default=False),
+                        report_style=report_style,
                         timeout=r_timeout,
                         stop=None if stop is None else stop.is_set,
                         wait=r_wait,  # for a run user, as for the R slot
@@ -1686,7 +1715,7 @@ def create_app() -> FastAPI:
             known = _checked_build(r_run)
             return (
                 names,
-                r_run.outputs,
+                r_run,
                 known.metacheck_version,
                 rengine.report_version(known.metacheck_version, known.r_version),
                 _r_build(known.r_version, known.metacheck_version, known.metacheck_commit),
@@ -1702,8 +1731,14 @@ def create_app() -> FastAPI:
 
             engine = _engine(mp, engine_default)
             include_report = parse_bool(mp.get("report"), default=True)
+            report_style = _report_style(mp, engine, include_report)
+            r_report_html: str | None = None
+            r_report_error: str | None = None
             if engine == "r":
-                names, full, version, label, build = run_r(paper, mp)
+                names, r_run, version, label, build = run_r(paper, mp, report_style)
+                full = r_run.outputs
+                r_report_html = r_run.report_html
+                r_report_error = r_run.report_error
             else:
                 (names, full), version, label = run_python(paper, mp), UPSTREAM["version"], None
                 build = _python_build()
@@ -1719,12 +1754,24 @@ def create_app() -> FastAPI:
                 }
                 for name, o in full.items()
             }
-            report_html = (
-                _render_report_html(list(full.values()), paper, request_id, label)
-                if include_report
-                else ""
-            )
-            return {
+            report_style_used: str | None
+            if include_report:
+                if report_style == "checklist" and r_report_html:
+                    report_html = r_report_html
+                    report_style_used = "checklist"
+                else:
+                    if report_style == "checklist":
+                        LOG.warning(
+                            "R checklist report unavailable (%s); falling back to pytacheck layout: %s",
+                            request_id,
+                            r_report_error or "R returned no checklist HTML",
+                        )
+                    report_html = _render_report_html(list(full.values()), paper, request_id, label)
+                    report_style_used = "pytacheck"
+            else:
+                report_html = ""
+                report_style_used = None
+            response: dict[str, Any] = {
                 "metacheck_version": version,
                 "engine": engine,
                 "engine_build": build,
@@ -1738,11 +1785,17 @@ def create_app() -> FastAPI:
                 "modules_run": names,
                 "results": results,
                 "report_html": report_html,
+                # null when report=false: no page was made
+                "report_style_used": report_style_used,
             }
+            return response
 
         def uses_r(mp: dict[str, Any]) -> bool:
             try:
-                return _engine(mp, engine_default) == "r"
+                if _engine(mp, engine_default) != "r":
+                    return False
+                _report_style(mp, "r", parse_bool(mp.get("report"), default=True))
+                return True
             except ApiError:
                 return False  # refused before any engine runs
 

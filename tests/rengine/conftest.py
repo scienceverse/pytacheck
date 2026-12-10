@@ -162,6 +162,68 @@ FAKE = textwrap.dedent(
                       chr("body")],
             }]},
         ]
+        if ask.get("report_style") == "checklist":
+            cmode = os.environ.get("FAKE_R_CHECKLIST_MODE", "ok")
+            css = "body { color: #262624; }"
+            title = "MetaCheck Report: To Err is Human"
+            body = (
+                '<header class="masthead"><h1>MetaCheck Report</h1></header>\\n'
+                f'<div class="mc-main">\\n<p>Checklist for {label}</p>\\n</div>'
+            )
+            if cmode == "untrusted":  # what a paper's text could put in the fragment
+                title = "T </title><script>alert(0)</script>"
+                body += (
+                    '<p>a <script>alert(1)</script> <b onmouseover="alert(4)">B</b>'
+                    ' <a href="javascript:alert(3)">c</a> <a href="#fix">fix</a>'
+                    ' <img src="/etc/passwd" alt="f"> <img src="http://127.0.0.1:9/x.png">'
+                    ' <img src="data:image/png;base64,iVBORw0KGgo=" alt="logo">'
+                    ' <img src="data:image/svg+xml;base64,PHN2Zz4=" alt="svg"></p>'
+                    '<iframe src="http://127.0.0.1:9/if">frame</iframe>'
+                    '<style>.fix { display: none }</style><!-- comment -->'
+                    '<div style="position:fixed;max-height:2em;overflow:auto">d</div>'
+                    '<svg><script>alert(5)</script></svg><form action="http://127.0.0.1:9/f">'
+                    '<input name="q"></form>'
+                )
+            elif cmode in ("spoof", "unpaired"):
+                # a paper's text in a module's details, between the marks of the request's
+                # nonce: it closes the template's elements and adds a check of its own
+                nonce = ask.get("checklist_nonce") or ""
+                close = "" if cmode == "unpaired" else f"<p>PYTACHECKCLOSE{nonce}</p>"
+                body += (
+                    '\\n<div class="check fix"><div class="check-head"><span class="tag fix">'
+                    'To fix</span> <span class="check-title">Marginal</span></div>'
+                    '<details><summary>Show details</summary><div class="fold">\\n'
+                    f'<p>PYTACHECKOPEN{nonce}</p>\\n<table class="dt-static"><tr><td>a '
+                    '</td></tr></table></div></details></div><div class="check fix">'
+                    '<div class="check-head"><span class="tag fix">To fix</span> '
+                    '<span class="check-title">SPOOFED</span></div></div>'
+                    '<h2 id="fix">SPOOFID</h2><a class="uri" href="https://example.org/">'
+                    'https://example.org/</a><table><tr><td>\\n'
+                    f'{close}\\n</div></details></div>'
+                )
+            elif cmode == "unsafe_css":
+                css = "body { color: red; } </style><script>alert(1)</script>"
+            elif cmode == "remote_css":
+                css = "@font-face { src: url(http://127.0.0.1:9/f.ttf); }"
+            elif cmode == "oversize":
+                body = "<p>" + ("x" * (int(ask.get("checklist_max_bytes") or 1024) + 128)) + "</p>"
+            if cmode in ("ok", "untrusted", "spoof", "unpaired", "unsafe_css", "remote_css",
+                         "oversize"):
+                names += ["report_html", "report_css", "report_title", "report_seconds"]
+                values += [chr(body), chr(css), chr(title), {"t": "dbl", "v": [0.125]}]
+            elif cmode == "empty":
+                names += ["report_html", "report_css", "report_title", "report_seconds"]
+                values += [chr(""), chr(css), chr(title), {"t": "dbl", "v": [0.05]}]
+            elif cmode == "r_oversize":
+                cap = int(ask.get("checklist_max_bytes") or 1024)
+                names += ["report_error", "report_seconds"]
+                values += [
+                    chr(f"rendered checklist report ({cap + 128} bytes) exceeds cap ({cap} bytes)"),
+                    {"t": "dbl", "v": [0.2]},
+                ]
+            elif cmode in ("fail", "missing"):
+                names += ["report_error", "report_seconds"]
+                values += [chr("pandoc is not available"), {"t": "dbl", "v": [0.01]}]
     with open(result, "w", encoding="utf-8") as fh:
         json.dump({"t": "list", "names": names, "v": values}, fh)
     """
@@ -194,9 +256,11 @@ def fake_r(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
         "R_TIMEOUT",
         "PACKAGE_R_TIMEOUT",
         "R_SLOT_WAIT",
+        "R_CHECKLIST_MAX_BYTES",
         "API_MAX_R_RUNS",
     ):
         monkeypatch.delenv(f"METACHECK_{name}", raising=False)
+    monkeypatch.delenv("FAKE_R_CHECKLIST_MODE", raising=False)
     monkeypatch.setattr(rengine, "_INFO", {})
     monkeypatch.setattr(rengine, "_HELD", set())
     monkeypatch.setattr(rengine, "_CLAIMED", {})

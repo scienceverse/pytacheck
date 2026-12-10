@@ -75,15 +75,17 @@ api = [
     "fastapi>=0.143.0",
     "uvicorn[standard]>=0.54.0",
     "python-multipart>=0.0.31",
+    # the sanitizer of R metacheck's checklist page (report_style=checklist)
+    "nh3>=0.3.8",
 ]
 # The local demo app: `metacheck-app` opens a Gradio page in the browser.
 app = ["gradio>=6.30.0,<7"]
 # Kept so that `metacheck[charset]` still installs: chardet is a core dependency.
 charset = []
 # The R engine (metacheck.rengine): R metacheck's own checks, run with Rscript and shown
-# with pytacheck's report. It needs no Python package; it needs R with the metacheck R
-# package (see docs/R_ENGINE.md, and `pytacheck r-engine` to check).
-r = []
+# with pytacheck's report. It needs R with the metacheck R package (see docs/R_ENGINE.md,
+# and `pytacheck r-engine` to check); nh3 sanitizes R metacheck's checklist page.
+r = ["nh3>=0.3.8"]
 # data_check's local column-concept classifier (an int8 ONNX model, ~540 MB,
 # downloaded once from the Hugging Face Hub; see metacheck.datacheck.concepts).
 concepts = ["onnxruntime>=1.31.0", "tokenizers>=0.21", "huggingface-hub>=2.2.0"]

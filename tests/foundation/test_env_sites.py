@@ -898,6 +898,13 @@ SITES: dict[str, Site] = {
         expect=lambda ctx, name: 5.0,
         spaces=lambda ctx: 300.0,
     ),
+    "R_CHECKLIST_MAX_BYTES": Site(
+        value=" 1048576 ",
+        other="",  # no other name
+        read=lambda ctx: _rengine().checklist_max_bytes(),
+        expect=lambda ctx, name: 1048576,
+        spaces=lambda ctx: _rengine().CHECKLIST_MAX_BYTES,
+    ),
     "API_MAX_R_RUNS": Site(
         value="2",
         other="",  # no other name

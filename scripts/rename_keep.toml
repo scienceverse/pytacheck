@@ -222,6 +222,27 @@ why = "public renderer value; a second spelling may be added later"
 
 [[rule]]
 action = "keep"
+files = "src/metacheck/api/app.py"
+match = 'else "pytacheck"|report_style_used = "pytacheck"'
+count = 2
+why = "public report_style value of /paper/check (pytacheck's own layout); a second spelling may be added later"
+
+[[rule]]
+action = "keep"
+files = "src/metacheck/rengine/__init__.py"
+match = 'REPORT_STYLES = \("pytacheck"|report_style: str = "pytacheck"'
+count = 2
+why = "public report_style value of /paper/check"
+
+[[rule]]
+action = "keep"
+files = "tests/rengine/test_api_checklist_r.py"
+match = '"pytacheck"'
+count = 5
+why = "public report_style value of /paper/check"
+
+[[rule]]
+action = "keep"
 files = "tests/report/test_render.py"
 match = '"pytacheck" in html'
 count = 1
@@ -249,7 +270,7 @@ why = "old option names, still accepted as aliases; removed with the alias"
 action = "keep"
 files = "tests/*.py"
 match = 'logger="pytacheck(\.api)?"'
-count = 4
+count = 5
 why = "old logger names still receive records; emitters flip at the alias sunset"
 
 # --- the command name

@@ -40,8 +40,10 @@ Without isolation R gets this process's environment, less the server's own keys.
 from __future__ import annotations
 
 import contextlib
+import math
 import os
 import re
+import secrets
 import shutil
 import signal
 import stat
@@ -62,7 +64,10 @@ from metacheck._env import env_get, env_name, env_names
 from metacheck._logging import get_logger
 
 __all__ = [
+    "CHECKLIST_MAX_BYTES",
+    "CHECKLIST_SECONDS",
     "ENGINES",
+    "REPORT_STYLES",
     "REPOSITORY_MODULES",
     "RESULT_MAX_BYTES",
     "Isolation",
@@ -76,6 +81,7 @@ __all__ = [
     "allow_runs",
     "available",
     "check_isolation",
+    "checklist_max_bytes",
     "claim_run_users",
     "info",
     "isolation",
@@ -97,6 +103,8 @@ __all__ = [
 LOG = get_logger("rengine")
 #: the engines a run can use; "python" is pytacheck's own modules
 ENGINES = ("python", "r")
+#: the report styles a paper check run can request ("checklist" renders R metacheck's own page)
+REPORT_STYLES = ("pytacheck", "checklist")
 #: the repository modules run for a data package (what R's ``report_repository()`` runs)
 REPOSITORY_MODULES = ("repo_check", "code_check", "data_check", "codebook_check")
 #: seconds a version check may take (R and library(metacheck) start in a few)
@@ -104,6 +112,11 @@ INFO_TIMEOUT = 60.0
 #: the most bytes of R's result that are read back (a paper's result is a few hundred kB; the
 #: result is parsed in this process, as root on an isolated server, so the cap stays small)
 RESULT_MAX_BYTES = 16 * 1024 * 1024
+#: default maximum UTF-8 byte size of an R checklist HTML report (8 MiB)
+CHECKLIST_MAX_BYTES = 8 * 1024 * 1024
+#: the most seconds Pandoc may take to make an R checklist page (also bounded by what is left
+#: of the run's time limit): a page that takes longer falls back to pytacheck's layout
+CHECKLIST_SECONDS = 30
 #: the last characters of R's error output kept in an error message
 _STDERR_TAIL = 2000
 #: the most bytes of R's error output kept while R runs (it is read from a pipe as R writes)
@@ -193,6 +206,12 @@ class RRun:
     r_version: str
     seconds: float
     metacheck_commit: str = ""
+    #: the checklist page (sanitized) when requested and built, else None
+    report_html: str | None = None
+    #: warning/reason when checklist rendering failed or exceeded the size cap, else None
+    report_error: str | None = None
+    #: seconds spent rendering the checklist report in R, if attempted
+    report_seconds: float | None = None
 
 
 @dataclass(frozen=True)
@@ -223,6 +242,26 @@ class _RunUser:
 def rscript() -> str | None:
     """The ``Rscript`` of the R engine, or ``None`` when there is none."""
     return env_get("R_ENGINE_RSCRIPT") or env_get("RSCRIPT") or shutil.which("Rscript")
+
+
+def checklist_max_bytes() -> int:
+    """Maximum UTF-8 byte size of an R checklist HTML report (``METACHECK_R_CHECKLIST_MAX_BYTES``,
+    default 8 MiB). Non-positive or invalid values fall back to the default with a warning."""
+    raw = (env_get("R_CHECKLIST_MAX_BYTES") or "").strip()
+    if not raw:
+        return CHECKLIST_MAX_BYTES
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if value <= 0:
+        LOG.warning(
+            "%s is not a positive number of bytes; %d is used",
+            env_name("R_CHECKLIST_MAX_BYTES"),
+            CHECKLIST_MAX_BYTES,
+        )
+        return CHECKLIST_MAX_BYTES
+    return value
 
 
 def isolation() -> Isolation:
@@ -793,7 +832,15 @@ def paper_file(paper: Any, folder: str | os.PathLike[str]) -> Path:
         raise REngineError(f"This paper cannot be handed to R: {exc}") from exc
 
 
-def _decode_run(raw: dict[str, Any], start: float) -> RRun:
+def _decode_run(
+    raw: dict[str, Any],
+    start: float,
+    *,
+    checklist: bool = False,
+    report_max_bytes: int | None = None,
+    nonce: str | None = None,
+) -> RRun:
+    from metacheck.rengine._checklist import checklist_page
     from metacheck.rengine._decode import decode, module_output
     from metacheck.report.report import ReportOutput
 
@@ -804,12 +851,47 @@ def _decode_run(raw: dict[str, Any], start: float) -> RRun:
         (str(name), module_output(value, tables))
         for name, value in zip(outs.get("names") or [], outs.get("v") or [], strict=True)
     )
+
+    def part(name: str) -> Any:
+        return decode(parts[name]) if name in parts else None
+
+    raw_error = part("report_error")
+    raw_secs = part("report_seconds")
+    report_error = str(raw_error) if isinstance(raw_error, str) and raw_error.strip() else None
+    report_seconds: float | None = None
+    if isinstance(raw_secs, int | float) and not isinstance(raw_secs, bool):
+        secs = float(raw_secs)
+        if math.isfinite(secs) and secs >= 0:
+            report_seconds = secs
+
+    # the checklist page is only ever handed on sanitized (metacheck.rengine._checklist)
+    report_html: str | None = None
+    if checklist and report_error is None:
+        try:
+            report_html = checklist_page(
+                part("report_html"), part("report_css"), part("report_title"), nonce=nonce
+            )
+        except ValueError as exc:
+            report_error = str(exc)
+
+    if report_html is not None and report_max_bytes is not None:
+        html_bytes = len(report_html.encode("utf-8"))
+        if html_bytes > report_max_bytes:
+            report_html = None
+            report_error = (
+                f"rendered checklist report ({html_bytes} bytes) exceeds cap "
+                f"({report_max_bytes} bytes)"
+            )
+
     return RRun(
         outputs=outputs,
         metacheck_version=str(decode(parts.get("metacheck_version")) or ""),
         r_version=str(decode(parts.get("r_version")) or ""),
         seconds=time.perf_counter() - start,
         metacheck_commit=str(decode(parts.get("metacheck_commit")) or ""),
+        report_html=report_html,
+        report_error=report_error,
+        report_seconds=report_seconds,
     )
 
 
@@ -832,6 +914,8 @@ def run(
     *,
     args: Mapping[str, Mapping[str, Any]] | None = None,
     chain: bool = True,
+    report_style: str = "pytacheck",
+    report_max_bytes: int | None = None,
     timeout: float | None = None,
     stop: Callable[[], bool] | None = None,
     exe: str | None = None,
@@ -845,24 +929,51 @@ def run(
     output. ``args`` are the modules' arguments by module name (JSON values). R reads a copy
     of the paper, made in the run's folder.
 
+    With ``report_style="checklist"``, the modules run once under
+    ``metacheck::report_type("checklist")`` and ``run.R`` builds R metacheck's static
+    checklist page from those exact outputs, without rendering the paper's text as R
+    Markdown: Pandoc makes an HTML fragment (in at most :data:`CHECKLIST_SECONDS`, and in no
+    more than what is left of *timeout*), which is sanitized here with a strict allowlist
+    before it becomes the page (:mod:`metacheck.rengine._checklist`), up to
+    *report_max_bytes* (defaulting to :func:`checklist_max_bytes`). A page that cannot be
+    built in time, is unsafe or is too large populates :attr:`RRun.report_error` without
+    failing the check run.
+
     Raises :class:`REngineError` when R cannot read the paper or the run fails as a whole,
     :class:`REngineTimeout` after ``timeout`` seconds, :class:`REngineStopped` as soon as
     ``stop()`` is true, and :class:`REngineBusy` when no run user was free within ``wait``
     seconds (``None``: as long as it takes).
     """
+    style = report_style.strip().lower()
+    if style not in REPORT_STYLES:
+        raise ValueError(
+            f"Invalid report_style: {report_style!r}. Available: {', '.join(REPORT_STYLES)}"
+        )
     exe = exe or rscript()
     if not exe:
         info(exe)  # raises the "R was not found" error
     start = time.perf_counter()
-    request = {
+    request: dict[str, Any] = {
         "modules": list(modules),
         "args": {k: dict(v) for k, v in (args or {}).items() if k in modules},
         "chain": chain,
     }
+    cap: int | None = None
+    nonce: str | None = None
+    if style == "checklist":
+        cap = report_max_bytes if report_max_bytes is not None else checklist_max_bytes()
+        # run.R marks the modules' text on the page with this: a paper cannot write it
+        nonce = secrets.token_hex(16)
+        request["report_style"] = "checklist"
+        request["checklist_max_bytes"] = cap
+        request["checklist_seconds"] = CHECKLIST_SECONDS
+        request["checklist_nonce"] = nonce
+        if timeout is not None:
+            request["time_limit"] = timeout
     raw = _call(
         request, exe=str(exe), timeout=timeout, stop=stop, decoded=False, paper=paper, wait=wait
     )
-    return _decode_run(raw, start)
+    return _decode_run(raw, start, checklist=cap is not None, report_max_bytes=cap, nonce=nonce)
 
 
 def run_repository(

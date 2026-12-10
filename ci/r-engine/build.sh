@@ -30,6 +30,7 @@ else
 fi
 docker build --tag "$image" \
   --build-arg R_DEBIAN_VERSION="$R_DEBIAN_VERSION" \
+  --build-arg PANDOC_DEBIAN_VERSION="$PANDOC_DEBIAN_VERSION" \
   --build-arg CRAN_SNAPSHOT="$CRAN_SNAPSHOT" \
   --build-arg METACHECK_COMMIT="$commit" \
   "$ctx" >&2
