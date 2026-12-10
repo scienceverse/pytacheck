@@ -1,6 +1,6 @@
 {
-  "metacheck_commit": "a106a118fa1d368fce5000266211b608de13c049",
-  "metacheck_version": "0.5.2.14",
+  "metacheck_commit": "3b373fb54c260df2564f190c026584b398870fc1",
+  "metacheck_version": "0.5.2.26",
   "paper": "to_err_is_human.json (pytacheck's demo paper)",
   "results": {
     "power": {

@@ -133,8 +133,8 @@ Every `/paper/check` answer names what ran in `engine_build`:
   "bridge_version": "0.4.0a3",
   "bridge_commit": "<the commit of this pytacheck build, or null>",
   "r_version": "4.5.0",
-  "metacheck_version": "0.5.2.14",
-  "metacheck_commit": "a106a118fa1d368fce5000266211b608de13c049",
+  "metacheck_version": "0.5.2.26",
+  "metacheck_commit": "3b373fb54c260df2564f190c026584b398870fc1",
   "isolated": true
 }
 ```
@@ -184,12 +184,12 @@ slot, waited for at most 10 seconds; without one, `r` says `available: false` an
   "default": "r",
   "engines": {
     "python": {"available": true, "bridge_version": "0.4.0a3", "bridge_commit": null,
-               "r_version": null, "metacheck_version": "0.4.4.6",
-               "metacheck_commit": "7dda1462…", "isolated": false},
+               "r_version": null, "metacheck_version": "0.5.2.26",
+               "metacheck_commit": "3b373fb5…", "isolated": false},
     "r": {"available": true, "error": null, "code": null,
           "modules": ["all_p_values", "…"], "bridge_version": "0.4.0a3",
-          "bridge_commit": null, "r_version": "4.5.0", "metacheck_version": "0.5.2.14",
-          "metacheck_commit": "a106a118…", "isolated": true}
+          "bridge_commit": null, "r_version": "4.5.0", "metacheck_version": "0.5.2.26",
+          "metacheck_commit": "3b373fb5…", "isolated": true}
   },
   "limits": {"max_checks": 8, "max_r_runs": 1, "r_timeout_seconds": 240.0,
              "package_r_timeout_seconds": 300.0, "r_slot_wait_seconds": 300.0}
