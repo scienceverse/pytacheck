@@ -125,6 +125,7 @@ from pathlib import Path
 from types import FrameType
 from typing import TYPE_CHECKING, Any, TypeVar
 
+import anyio
 import orjson
 from fastapi import FastAPI, Request
 from starlette.responses import StreamingResponse
@@ -717,9 +718,14 @@ async def _until_ended(running: asyncio.Future[_T], stop: threading.Event | None
     except asyncio.CancelledError:
         if stop is not None:
             stop.set()
-        while not running.done():
-            with contextlib.suppress(asyncio.CancelledError):
-                await asyncio.wait({running})
+        # shielded: a cancelled anyio cancel scope around this request (an app that runs this
+        # one with a time limit, say) cancels its task again at every turn of the event loop,
+        # which would keep the loop busy, and the thread that stops R short of the GIL, until
+        # the thread had ended; a task cancelled again by hand is still waited through here
+        with anyio.CancelScope(shield=True):
+            while not running.done():
+                with contextlib.suppress(asyncio.CancelledError):
+                    await asyncio.wait({running})
         if not running.cancelled():
             running.exception()  # seen: the request is gone, nothing answers it
         raise

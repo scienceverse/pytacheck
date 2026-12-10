@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 
 pytest.importorskip("fastapi")
+import anyio
 import httpx
 from fastapi.testclient import TestClient
 
@@ -639,6 +640,7 @@ def test_a_cancelled_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
             await asyncio.sleep(0.05)
         first.cancel()  # the request's task, while R runs in the worker thread
         await asyncio.sleep(0.1)
+        first.cancel()  # cancelled again while it waits for R: it still waits R out
         second = asyncio.ensure_future(check())
         with pytest.raises(asyncio.CancelledError):
             await first
@@ -649,6 +651,78 @@ def test_a_cancelled_request_stops_r_and_keeps_its_r_slot_until_r_has_ended(
     assert peak == 1  # no R run started beside another
     # the first run was stopped (it never ended by itself)
     assert log.read_text().split() == ["start"] + ["start", "end"] * 3
+
+
+def test_a_request_cancelled_by_its_cancel_scope_stops_r_and_waits_idly_until_it_ends(
+    r_env: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The request run in an anyio cancel scope that is cancelled while R runs (anyio then
+    cancels its task again at every turn of the event loop until it has left the scope): R is
+    stopped at once, no other R run starts before it has ended, and the event loop waits idly
+    for it to end, not cancelled over and over (which kept it busy and the thread that stops R short
+    of the GIL, for minutes)."""
+    log = tmp_path / "log"
+    monkeypatch.setenv("FAKE_R_MODE", "slow")
+    monkeypatch.setenv("FAKE_R_SLEEP", "60")  # the first run is stopped long before its end
+    monkeypatch.setenv("FAKE_R_LOG", str(log))
+    monkeypatch.setenv("METACHECK_R_SLOT_WAIT", "60")
+    app = create_app()
+    active, peak, lock = 0, 0, threading.Lock()
+    returned: list[float] = []
+    real_run = rengine.run
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            return real_run(*args, **kwargs)
+        finally:
+            time.sleep(1.0)  # a run that takes a moment to end once it is stopped
+            with lock:
+                active -= 1
+            returned.append(time.monotonic())
+
+    monkeypatch.setattr(rengine, "run", counted)
+    sent: list[dict[str, Any]] = []
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    def check() -> Any:
+        scope, body = _asgi_check()
+        return app(scope, _leaving_client(body, lambda: False), send)
+
+    scopes: list[anyio.CancelScope] = []
+
+    async def in_scope() -> None:
+        with anyio.CancelScope() as scope:
+            scopes.append(scope)
+            await check()
+
+    async def main() -> tuple[float, float, float]:
+        first = asyncio.ensure_future(in_scope())
+        while not (log.exists() and "start" in log.read_text()):
+            await asyncio.sleep(0.05)
+        monkeypatch.setenv("FAKE_R_SLEEP", "0")  # the next run ends at once
+        cpu, cancelled = time.thread_time(), time.monotonic()
+        scopes[0].cancel()  # while R runs in the worker thread
+        await asyncio.sleep(0.1)
+        second = asyncio.ensure_future(check())
+        await first  # the scope takes its own cancellation: no error
+        busy, waited = time.thread_time() - cpu, time.monotonic() - cancelled
+        await second
+        return cancelled, busy, waited
+
+    cancelled, busy, waited = asyncio.run(asyncio.wait_for(main(), 120))
+    assert scopes[0].cancelled_caught
+    assert busy < waited / 4  # this thread, the event loop's, waited idly for R
+    assert returned[0] - cancelled < 30  # the worker thread returned in time
+    assert peak == 1  # no R run started beside another
+    # the first run was stopped (it never ended by itself); the cancelled request has no answer
+    assert log.read_text().split() == ["start", "start", "end"]
+    assert _statuses(sent) == [200]
 
 
 def test_a_cancelled_look_at_r_keeps_its_r_slot_until_r_has_answered(
