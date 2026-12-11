@@ -988,3 +988,20 @@ def test_table_note_keeps_its_label(tmp_path: Path) -> None:
         "Note: Robust standard errors. ** p < .01. ***p < .001. a Means with different subscripts differ at p < .05."
         in one(p.table, "caption")
     )
+
+
+def test_jats_untitled_section_with_sec_type_does_not_crash_on_na(tmp_path: Path) -> None:
+    """Untitled opening <p> yields header=pd.NA; matching sec-type must not raise TypeError."""
+    f = write(
+        tmp_path,
+        "<article><front><article-meta><title-group>"
+        "<article-title>NA header check</article-title></title-group></article-meta></front>"
+        "<body><p>Opening paragraph with no section title.</p>"
+        '<sec sec-type="methods"><title>Design</title><p>We recruited 50 participants.</p></sec>'
+        "</body></article>",
+    )
+    p = mc.read(f)
+    assert paper_validate(p)
+    assert p.section["header"].isna().any()
+    design = p.section[p.section["header"] == "Design"]
+    assert col(design, "section_type") == ["method"]

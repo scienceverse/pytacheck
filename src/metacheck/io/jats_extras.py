@@ -879,8 +879,8 @@ def _jats_apply_extras(paper: Paper, ex: dict[str, Any]) -> Paper:
         )  # fmt: skip
         changed = False
         for h in dict.fromkeys(name for name, _ in ex["sec_types"]):
-            at = [i for i, x in enumerate(hdr) if x == h]
-            if len(at) != 1 or types[at[0]] in keep:
+            at = [i for i, x in enumerate(hdr) if isinstance(x, str) and x == h]
+            if len(at) != 1 or (isinstance(types[at[0]], str) and types[at[0]] in keep):
                 continue
             ts = list(dict.fromkeys(t for name, t in ex["sec_types"] if name == h))
             if len(ts) == 1:
