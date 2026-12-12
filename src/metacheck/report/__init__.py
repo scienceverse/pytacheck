@@ -17,6 +17,7 @@ from metacheck.report.report import (
     ReportOutput,
     module_report,
     report_module_run,
+    report_progress,
     report_qmd,
     report_repository,
 )
@@ -34,6 +35,7 @@ __all__ = [
     "plural",
     "report",
     "report_module_run",
+    "report_progress",
     "report_qmd",
     "report_repository",
     "report_table",

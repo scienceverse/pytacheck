@@ -88,6 +88,85 @@ local({
   source(file.path(here, "canonical.R"), local = TRUE)
 
   `%||%` <- function(x, y) if (is.null(x)) y else x
+  scalar_chr <- function(x, default = NULL) {
+    if (is.null(x)) return(default)
+    vals <- as.character(unlist(x, use.names = FALSE))
+    vals <- vals[!is.na(vals) & nzchar(vals)]
+    if (!length(vals)) default else paste(vals, collapse = " ")
+  }
+  emit_progress <- function(payload) {
+    if (!isTRUE(request$progress)) return(invisible(NULL))
+    tryCatch({
+      line <- paste0(
+        "PYTACHECK_PROGRESS ",
+        as.character(jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null"))
+      )
+      cat(line, "\n", sep = "", file = stderr())
+      flush(stderr())
+    }, error = function(e) NULL)
+    invisible(NULL)
+  }
+  with_module_progress <- function(modules, expr) {
+    if (!isTRUE(request$progress)) return(force(expr))
+    ns <- asNamespace("metacheck")
+    orig_module_run <- get("module_run", envir = ns, inherits = FALSE)
+    total <- length(modules)
+    idx <- 0L
+    depth <- 0L
+    wrapped <- function(paper, module, ...) {
+      top <- depth == 0L
+      mod_name <- scalar_chr(module, "")
+      if (top) {
+        idx <<- idx + 1L
+        emit_progress(list(
+          event = "module_start",
+          module = mod_name,
+          completed = idx - 1L,
+          total = total
+        ))
+      }
+      depth <<- depth + 1L
+      err_msg <- NULL
+      res <- NULL
+      on.exit({
+        depth <<- depth - 1L
+        if (top) {
+          if (!is.null(err_msg)) {
+            emit_progress(list(
+              event = "module_error",
+              module = mod_name,
+              status = "fail",
+              completed = idx,
+              total = total,
+              error = err_msg
+            ))
+          } else {
+            tl <- if (is.list(res)) scalar_chr(res$traffic_light, "info") else "info"
+            st <- if (is.list(res)) scalar_chr(res$summary_text, NULL) else NULL
+            emit_progress(list(
+              event = "module_complete",
+              module = mod_name,
+              status = tl,
+              completed = idx,
+              total = total,
+              summary_text = st
+            ))
+          }
+        }
+      }, add = TRUE)
+      res <- tryCatch(
+        orig_module_run(paper = paper, module = module, ...),
+        error = function(e) {
+          err_msg <<- conditionMessage(e)
+          stop(e)
+        }
+      )
+      res
+    }
+    utils::assignInNamespace("module_run", wrapped, ns = "metacheck")
+    on.exit(utils::assignInNamespace("module_run", orig_module_run, ns = "metacheck"), add = TRUE)
+    force(expr)
+  }
   result <- list(effective_user = running_as)
   write_result <- function() {
     json <- as.character(pc_to_json(pc_canonical(result)))
@@ -427,7 +506,10 @@ local({
       )
       paper <- metacheck::test_paper()
       paper$info$title <- as.character(request$name %||% basename(repo_path))[[1]]
-      outputs <- metacheck::report_module_run(paper, modules, args = margs)
+      outputs <- with_module_progress(
+        modules,
+        metacheck::report_module_run(paper, modules, args = margs)
+      )
       result$outputs <- unclass(outputs)[names(outputs)]
       result$tables <- tables
     } else {
@@ -469,15 +551,53 @@ local({
       margs <- request$args
       if (!is.list(margs)) margs <- list()
       outputs <- if (isTRUE(request$chain)) {
-        metacheck::report_module_run(paper, modules, args = margs)
+        with_module_progress(
+          modules,
+          metacheck::report_module_run(paper, modules, args = margs)
+        )
       } else {
-        out <- lapply(modules, function(module) {
-          tryCatch(
+        total <- length(modules)
+        out <- vector("list", total)
+        for (i in seq_along(modules)) {
+          module <- modules[[i]]
+          emit_progress(list(
+            event = "module_start",
+            module = module,
+            completed = i - 1L,
+            total = total
+          ))
+          err_msg <- NULL
+          mo <- tryCatch(
             do.call(metacheck::module_run, c(list(paper = paper, module = module),
                                              margs[[module]] %||% list())),
-            error = function(e) failed(module, e)
+            error = function(e) {
+              err_msg <<- conditionMessage(e)
+              failed(module, e)
+            }
           )
-        })
+          out[[i]] <- mo
+          if (!is.null(err_msg)) {
+            emit_progress(list(
+              event = "module_error",
+              module = module,
+              status = "fail",
+              completed = i,
+              total = total,
+              error = err_msg
+            ))
+          } else {
+            tl <- if (is.list(mo)) scalar_chr(mo$traffic_light, "info") else "info"
+            st <- if (is.list(mo)) scalar_chr(mo$summary_text, NULL) else NULL
+            emit_progress(list(
+              event = "module_complete",
+              module = module,
+              status = tl,
+              completed = i,
+              total = total,
+              summary_text = st
+            ))
+          }
+        }
         names(out) <- modules
         out
       }

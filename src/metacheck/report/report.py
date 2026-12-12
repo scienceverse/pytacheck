@@ -16,6 +16,8 @@ neither R nor Quarto:
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import datetime as _dt
 import html as _html
 import os
@@ -25,7 +27,7 @@ import subprocess
 import sys
 import tempfile
 import warnings
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextvars import copy_context
 from dataclasses import dataclass, replace
@@ -82,6 +84,7 @@ __all__ = [
     "render_module_outputs",
     "report",
     "report_module_run",
+    "report_progress",
     "report_qmd",
     "report_repository",
 ]
@@ -474,6 +477,35 @@ def _paper_summary_table(paper: Any) -> Any:
     return pd.DataFrame({"paper_id": pd.Series([pid], dtype="string")})
 
 
+_REPORT_PROGRESS: contextvars.ContextVar[Callable[[dict[str, Any]], None] | None] = (
+    contextvars.ContextVar("metacheck_report_progress", default=None)
+)
+
+
+@contextlib.contextmanager
+def report_progress(callback: Callable[[dict[str, Any]], None]) -> Iterator[None]:
+    """Emit structured per-module progress events while :func:`report_module_run` runs.
+
+    Each event is a dict with ``event`` in ``{"module_start", "module_complete",
+    "module_error"}``, ``module`` (label), ``completed`` (count finished so far),
+    ``total`` (module count), plus ``status``, ``output`` (the :class:`ModuleOutput`),
+    and ``error`` (when failed). Exceptions raised by *callback* are suppressed so a
+    progress listener never aborts a check run.
+    """
+    token = _REPORT_PROGRESS.set(callback)
+    try:
+        yield
+    finally:
+        _REPORT_PROGRESS.reset(token)
+
+
+def _emit_report_progress(event: dict[str, Any]) -> None:
+    callback = _REPORT_PROGRESS.get()
+    if callback is not None:
+        with contextlib.suppress(Exception):
+            callback(event)
+
+
 #: Upstream modules each built-in module may read via ``get_prev_outputs()``.
 #: Edges are kept only for upstream modules that appear earlier in ``modules``.
 #: Any module not listed here (packs, local files, callables) acts as a barrier
@@ -741,6 +773,14 @@ def _run_modules_parallel(
             mod_args = dict(args.get(label) or {})
             mod_args.pop("paper", None)
             mod_args.pop("module", None)
+            _emit_report_progress(
+                {
+                    "event": "module_start",
+                    "module": label,
+                    "completed": done_count,
+                    "total": n,
+                }
+            )
             ctx = copy_context()
             fut = pool.submit(
                 ctx.run, _exec_one, idx, _input_for(idx), modules[idx], label, mod_args
@@ -779,6 +819,35 @@ def _run_modules_parallel(
                     completed[i] = out
                 note_module(done_count, n, labels[i])
                 done_count += 1
+                mo_done = completed[i]
+                output_copy = (
+                    replace(mo_done, prev_outputs={}, paper=None)
+                    if isinstance(mo_done, ModuleOutput)
+                    else mo_done
+                )
+                if exc is not None:
+                    _emit_report_progress(
+                        {
+                            "event": "module_error",
+                            "module": labels[i],
+                            "status": "fail",
+                            "completed": done_count,
+                            "total": n,
+                            "error": str(exc),
+                            "output": output_copy,
+                        }
+                    )
+                else:
+                    _emit_report_progress(
+                        {
+                            "event": "module_complete",
+                            "module": labels[i],
+                            "status": getattr(mo_done, "traffic_light", None) or "info",
+                            "completed": done_count,
+                            "total": n,
+                            "output": output_copy,
+                        }
+                    )
                 bar.tick(tokens={"what": labels[i]})
                 for dep_i in dependents[i]:
                     remaining[dep_i].discard(i)
@@ -921,16 +990,26 @@ def report_module_run(
                     label = labels[done]
                     check_mutation(ran)  # the module before edited a paper in place (CI check)
                     note_module(done, len(modules), label)
+                    _emit_report_progress(
+                        {
+                            "event": "module_start",
+                            "module": label,
+                            "completed": done,
+                            "total": len(modules),
+                        }
+                    )
                     bar.tick(0, tokens={"what": label})
                     mod_args = dict(args.get(label) or {})
                     mod_args.pop("paper", None)
                     mod_args.pop("module", None)
+                    error_message: str | None = None
                     try:
                         with running_module(label):
                             op = module_run(op, module, **mod_args)
                     except StaleDocumentError:
                         raise
                     except Exception as exc:
+                        error_message = str(exc)
                         warnings.warn(f"Error in {label}", stacklevel=2)
                         prev: dict[str, ModuleOutput] = {}
                         if isinstance(op, ModuleOutput):
@@ -952,6 +1031,34 @@ def report_module_run(
                             summary_table=summary_table,
                             paper=paper,
                             prev_outputs=prev,
+                        )
+                    output_copy = (
+                        replace(op, prev_outputs={}, paper=None)
+                        if isinstance(op, ModuleOutput)
+                        else op
+                    )
+                    if error_message is not None:
+                        _emit_report_progress(
+                            {
+                                "event": "module_error",
+                                "module": label,
+                                "status": "fail",
+                                "completed": done + 1,
+                                "total": len(modules),
+                                "error": error_message,
+                                "output": output_copy,
+                            }
+                        )
+                    else:
+                        _emit_report_progress(
+                            {
+                                "event": "module_complete",
+                                "module": label,
+                                "status": getattr(op, "traffic_light", None) or "info",
+                                "completed": done + 1,
+                                "total": len(modules),
+                                "output": output_copy,
+                            }
                         )
                     bar.tick(tokens={"what": label})
                     ran = label

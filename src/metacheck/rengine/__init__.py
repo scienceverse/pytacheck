@@ -141,6 +141,9 @@ _HERE = Path(__file__).resolve().parent
 RUNNER = _HERE / "run.R"
 #: the files a run needs next to each other: the runner and its encoder
 _BRIDGE = ("run.R", "canonical.R")
+#: structured per-module progress line prefix written by run.R on stderr when progress=TRUE
+_PROGRESS_PREFIX = b"PYTACHECK_PROGRESS "
+_PROGRESS_EVENTS = frozenset({"module_start", "module_complete", "module_error"})
 
 
 class REngineError(RuntimeError):
@@ -920,6 +923,7 @@ def run(
     stop: Callable[[], bool] | None = None,
     exe: str | None = None,
     wait: float | None = None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> RRun:
     """Run R metacheck's *modules* on the paper file *paper* (bibr JSON or GROBID XML).
 
@@ -970,8 +974,17 @@ def run(
         request["checklist_nonce"] = nonce
         if timeout is not None:
             request["time_limit"] = timeout
+    if on_progress is not None:
+        request["progress"] = True
     raw = _call(
-        request, exe=str(exe), timeout=timeout, stop=stop, decoded=False, paper=paper, wait=wait
+        request,
+        exe=str(exe),
+        timeout=timeout,
+        stop=stop,
+        decoded=False,
+        paper=paper,
+        wait=wait,
+        on_progress=on_progress,
     )
     return _decode_run(raw, start, checklist=cap is not None, report_max_bytes=cap, nonce=nonce)
 
@@ -986,6 +999,7 @@ def run_repository(
     stop: Callable[[], bool] | None = None,
     exe: str | None = None,
     wait: float | None = None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> RRun:
     """Run R metacheck's repository *modules* on a local folder or archive, as
     ``metacheck::report_repository()`` does (chained, with ``local_path`` and
@@ -1026,6 +1040,8 @@ def run_repository(
     }
     if name:
         request["name"] = name
+    if on_progress is not None:
+        request["progress"] = True
     raw = _call(
         request,
         exe=str(exe),
@@ -1034,6 +1050,7 @@ def run_repository(
         decoded=False,
         prepare_repository=_prepare,
         wait=wait,
+        on_progress=on_progress,
     )
     return _decode_run(raw, start)
 
@@ -1168,6 +1185,7 @@ def _call(
     paper: str | os.PathLike[str] | None = None,
     prepare_repository: Callable[[Path], tuple[Path, str]] | None = None,
     wait: float | None = None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Run ``run.R`` on *request* (with a copy of *paper* or an unpacked repository); its
     result list (decoded, or as canonical JSON)."""
@@ -1200,6 +1218,7 @@ def _call(
                 paper=paper,
                 prepare_repository=prepare_repository,
                 user=user,
+                on_progress=on_progress,
             )
         finally:
             folder.remove()
@@ -1230,6 +1249,7 @@ def _run_in(
     paper: str | os.PathLike[str] | None,
     prepare_repository: Callable[[Path], tuple[Path, str]] | None,
     user: _RunUser | None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> bytes:
     """Fill *folder*, hand it over, run R in it, end everything R started; R's result."""
     ask = dict(request)
@@ -1296,7 +1316,16 @@ def _run_in(
         )
     except OSError as exc:
         raise REngineUnavailable(f"R could not be started ({exe}): {exc}") from exc
-    errors = _ErrorTail(proc.stderr)  # type: ignore[arg-type]
+    allowed_modules = (
+        frozenset(str(m) for m in (request.get("modules") or ()))
+        if on_progress is not None
+        else None
+    )
+    errors = _ErrorTail(
+        proc.stderr,  # type: ignore[arg-type]
+        on_progress=on_progress,
+        allowed_modules=allowed_modules,
+    )
     mark = f"{env_name('R_RUN_ID')}={marker}".encode()
     token = object()
     with _ACTIVE_LOCK:
@@ -1312,6 +1341,8 @@ def _run_in(
             _ACTIVE.discard(token)
     if not ended:
         raise _NotEnded("A process the R run started could not be ended")
+    if on_progress is not None:
+        errors.wait()
     owner = user.uid if user is not None else (os.geteuid() if hasattr(os, "geteuid") else None)
     data = folder.read("result.json", owner=owner, limit=RESULT_MAX_BYTES)
     if data is None:
@@ -1323,26 +1354,125 @@ def _run_in(
     return data
 
 
+def _parse_progress_line(
+    line: bytes, allowed_modules: frozenset[str] | None
+) -> dict[str, Any] | None:
+    """Parse one ``PYTACHECK_PROGRESS <json>`` line from run.R's stderr, else None."""
+    if not line.startswith(_PROGRESS_PREFIX):
+        return None
+    raw = line[len(_PROGRESS_PREFIX) :].strip()
+    if not raw:
+        return None
+    try:
+        payload = orjson.loads(raw)
+    except (orjson.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    event = payload.get("event")
+    module = payload.get("module")
+    completed = payload.get("completed")
+    total = payload.get("total")
+    if event not in _PROGRESS_EVENTS or not isinstance(module, str) or not module:
+        return None
+    if allowed_modules is not None and module not in allowed_modules:
+        return None
+    if (
+        isinstance(completed, bool)
+        or not isinstance(completed, int)
+        or isinstance(total, bool)
+        or not isinstance(total, int)
+        or completed < 0
+        or total < 0
+    ):
+        return None
+    parsed: dict[str, Any] = {
+        "event": event,
+        "module": module,
+        "completed": completed,
+        "total": total,
+    }
+    status = payload.get("status")
+    if isinstance(status, str) and status:
+        parsed["status"] = status
+    summary_text = payload.get("summary_text")
+    if isinstance(summary_text, str):
+        parsed["summary_text"] = summary_text
+    error = payload.get("error")
+    if isinstance(error, str) and error:
+        parsed["error"] = error
+    return parsed
+
+
 class _ErrorTail:
     """R's error output, read from its pipe while R runs; only the last :data:`_ERRORS_KEPT`
-    bytes are kept, however much R writes."""
+    bytes are kept, however much R writes. When *on_progress* is set, structured
+    ``PYTACHECK_PROGRESS`` lines are parsed and forwarded as they arrive."""
 
-    def __init__(self, stream: IO[bytes]) -> None:
+    def __init__(
+        self,
+        stream: IO[bytes],
+        *,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
+        allowed_modules: frozenset[str] | None = None,
+    ) -> None:
         self._data = bytearray()
         self._lock = threading.Lock()
+        self._on_progress = on_progress
+        self._allowed_modules = allowed_modules
         self._thread = threading.Thread(
             target=self._drain, args=(stream,), name="rengine-stderr", daemon=True
         )
         self._thread.start()
 
+    def _append(self, chunk: bytes) -> None:
+        with self._lock:
+            self._data += chunk
+            if len(self._data) > 2 * _ERRORS_KEPT:
+                del self._data[:-_ERRORS_KEPT]
+
+    def _handle_line(self, line: bytes) -> None:
+        if self._on_progress is not None:
+            parsed = _parse_progress_line(line, self._allowed_modules)
+            if parsed is not None:
+                with contextlib.suppress(Exception):
+                    self._on_progress(parsed)
+                return
+        self._append(line + b"\n")
+
     def _drain(self, stream: IO[bytes]) -> None:
         try:
             fd = stream.fileno()
+            if self._on_progress is None:
+                while chunk := os.read(fd, 1 << 16):
+                    self._append(chunk)
+                return
+            pending = bytearray()
             while chunk := os.read(fd, 1 << 16):
-                with self._lock:
-                    self._data += chunk
-                    if len(self._data) > 2 * _ERRORS_KEPT:
-                        del self._data[:-_ERRORS_KEPT]
+                pending += chunk
+                while True:
+                    nl = pending.find(b"\n")
+                    if nl < 0:
+                        break
+                    line = bytes(pending[:nl]).rstrip(b"\r")
+                    del pending[: nl + 1]
+                    self._handle_line(line)
+                if pending and (
+                    len(pending) > _ERRORS_KEPT
+                    or not (
+                        _PROGRESS_PREFIX.startswith(pending) or pending.startswith(_PROGRESS_PREFIX)
+                    )
+                ):
+                    self._append(bytes(pending))
+                    pending.clear()
+            if pending:
+                line = bytes(pending).rstrip(b"\r")
+                parsed = _parse_progress_line(line, self._allowed_modules)
+                if parsed is not None:
+                    with contextlib.suppress(Exception):
+                        self._on_progress(parsed)
+                else:
+                    self._append(bytes(pending))
         except (OSError, ValueError):
             pass
         finally:
@@ -1350,6 +1480,10 @@ class _ErrorTail:
             # its descriptor must not be reused while this thread reads it
             with contextlib.suppress(OSError):
                 stream.close()
+
+    def wait(self, timeout: float = 2.0) -> None:
+        """Wait for the stderr reader thread to finish draining the pipe."""
+        self._thread.join(timeout)
 
     def text(self, wait: float = 2.0) -> str:
         """The last characters of R's error output (once the pipe has ended, or after *wait*

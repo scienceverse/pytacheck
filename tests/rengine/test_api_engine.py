@@ -26,9 +26,10 @@ def client(fake_r: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
 
 def test_modules_of_each_engine(client: TestClient) -> None:
     r = client.get("/paper/modules", params={"engine": "r"}).json()
-    assert r == {"modules": ["marginal", "stat_check", "data_check"], "count": 3}
+    assert r == {"modules": ["marginal", "stat_check"], "count": 2}
     python = client.get("/paper/modules", params={"engine": "python"}).json()
     assert "author_check" in python["modules"]
+    assert "data_check" not in python["modules"] and "code_check" not in python["modules"]
     assert client.get("/paper/modules", params={"engine": "julia"}).status_code == 400
 
 
@@ -53,7 +54,7 @@ def test_check_with_r(client: TestClient) -> None:
 
 def test_check_without_modules_runs_every_r_module(client: TestClient) -> None:
     body = client.post("/paper/check", files=upload(), data={"engine": "r", "report": "false"})
-    assert body.json()["modules_run"] == ["marginal", "stat_check", "data_check"]
+    assert body.json()["modules_run"] == ["marginal", "stat_check"]
 
 
 def test_r_refuses_what_it_does_not_have(client: TestClient) -> None:

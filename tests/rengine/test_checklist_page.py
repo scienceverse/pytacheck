@@ -320,6 +320,7 @@ def test_a_sanitizer_that_cannot_run_is_a_refusal(monkeypatch: pytest.MonkeyPatc
 #: on purpose
 RUN_R_PACKAGE_FUNCTIONS = {
     "jsonlite::fromJSON",
+    "jsonlite::toJSON",
     "metacheck::module_run",
     "metacheck::read",
     "metacheck::report_module_run",
