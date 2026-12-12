@@ -35,6 +35,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
@@ -58,6 +59,7 @@ _STORAGE_TRANSIENT = (403, 429, 500, 502, 503, 504)
 #: R: ``req_throttle(capacity = 10, fill_time_s = 10, realm = host)`` in
 #: ``.download_one()``: a burst of 10, then ~1 request/second per host.
 _THROTTLE: Any = None
+_STATE_LOCK = threading.Lock()
 
 
 def _message(*parts: Any) -> None:
@@ -1443,9 +1445,11 @@ def _zip_timeout_for_size(
 def _throttle() -> Any:
     global _THROTTLE
     if _THROTTLE is None:
-        from metacheck import http
+        with _STATE_LOCK:
+            if _THROTTLE is None:
+                from metacheck import http
 
-        _THROTTLE = http.Throttle(10, fill_time_s=10)
+                _THROTTLE = http.Throttle(10, fill_time_s=10)
     return _THROTTLE
 
 
@@ -1682,7 +1686,8 @@ def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
         ),
         usedforsecurity=False,
     ).hexdigest()
-    hit = _BUDGET_COUNTED_MEMO.get(key)
+    with _STATE_LOCK:
+        hit = _BUDGET_COUNTED_MEMO.get(key)
     if hit is not None:
         return list(hit)
     typ = data_classify_files(name, path, group=[as_str(x) for x in repo_col])
@@ -1709,7 +1714,8 @@ def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
             or want_run[i]
         )
         counted.append(bool(c) and not renv[i])
-    _BUDGET_COUNTED_MEMO[key] = counted
+    with _STATE_LOCK:
+        _BUDGET_COUNTED_MEMO[key] = counted
     return list(counted)
 
 
@@ -3130,11 +3136,18 @@ def download_repo_files(
         repo_list = list(repo_urls)
         providers = _col(df, "provider")
 
+        zip_claimed: set[int] = set()
+        zip_dests: set[str] = set()
+        zip_jobs: list[tuple[list[int], str, dict[str, Any]]] = []
+
         def remaining_rows() -> list[int]:
             return [i for i in to_get if i in remaining_set]
 
+        def unclaimed_rows() -> list[int]:
+            return [i for i in to_get if i in remaining_set and i not in zip_claimed]
+
         def in_remaining(pattern: str) -> list[Any]:
-            rows = remaining_rows()
+            rows = unclaimed_rows()
             hits = grepl(pattern, [as_str(repo_list[i]) for i in rows], ignore_case=True)
             return list(dict.fromkeys(repo_list[i] for i, h in zip(rows, hits, strict=True) if h))
 
@@ -3189,7 +3202,10 @@ def download_repo_files(
 
         def in_repo(repo: Any) -> list[int]:
             """``intersect(remaining, which(files$repo_url == repo))``."""
-            return sorted((i for i in rows_for(repo) if i in remaining_set), key=pos.__getitem__)
+            return sorted(
+                (i for i in rows_for(repo) if i in remaining_set and i not in zip_claimed),
+                key=pos.__getitem__,
+            )
 
         def expected_of(rows: list[int]) -> float:
             if sizes_col is None:
@@ -3208,6 +3224,44 @@ def download_repo_files(
             df = _download_zip_to_cache(df, rows, zip_url, _inplace=True, **kw)
             remaining_set.difference_update(filled(rows))
 
+        def flush_zips() -> None:
+            if not zip_jobs:
+                return
+            if len(zip_jobs) == 1:
+                rows, zip_url, kw = zip_jobs[0]
+                run_zip(rows, zip_url, **kw)
+            else:
+                from metacheck.archives._parallel import map_ordered
+
+                base_df = df
+
+                def _exec_zip(job: tuple[list[int], str, dict[str, Any]]) -> pd.DataFrame:
+                    rows, zip_url, kw = job
+                    return _download_zip_to_cache(
+                        base_df.copy(), rows, zip_url, _inplace=True, **kw
+                    )
+
+                results = map_ordered(_exec_zip, zip_jobs, workers=4)
+                df_loc = _loc(df)
+                for (rows, _zip_url, _kw), res in zip(zip_jobs, results, strict=True):
+                    res_loc = _loc(res)
+                    for i in rows:
+                        val = res.iat[i, res_loc]
+                        if val == cache_paths[i]:
+                            df.iat[i, df_loc] = val
+                    remaining_set.difference_update(filled(rows))
+            zip_jobs.clear()
+            zip_claimed.clear()
+            zip_dests.clear()
+
+        def queue_zip(rows: list[int], zip_url: str, **kw: Any) -> None:
+            dests = {cache_paths[i] for i in rows}
+            if zip_jobs and not dests.isdisjoint(zip_dests):
+                flush_zips()
+            zip_jobs.append((rows, zip_url, kw))
+            zip_claimed.update(rows)
+            zip_dests.update(dests)
+
         # Dryad: whole-dataset archive (quota-aware). Every repository a Dryad
         # DOI can be read from is one, whatever the form: metacheck at the pin
         # matched only datadryad.org and doi.org/10.5061/dryad, so a dataset
@@ -3222,7 +3276,7 @@ def download_repo_files(
                 doi = None
             return doi if isinstance(doi, str) and doi != "" else None
 
-        for repo in dict.fromkeys(repo_list[i] for i in remaining_rows()):
+        for repo in dict.fromkeys(repo_list[i] for i in unclaimed_rows()):
             doi = dryad_doi_of(repo)
             if doi is None:
                 continue
@@ -3258,7 +3312,7 @@ def download_repo_files(
                 _message(f"Skipping zip for {repo} ({why}); downloading its files individually.")
                 continue
             _message(f"Downloading {repo} as zip ({n_wanted} file{plural(n_wanted)})...")
-            run_zip(
+            queue_zip(
                 ridx,
                 zip_url,
                 strip_dir=False,
@@ -3311,7 +3365,7 @@ def download_repo_files(
                     continue
                 expected = expected_of(ridx)
                 _message(f"Downloading {repo} as zip ({len(ridx)} file{plural(len(ridx))})...")
-                run_zip(
+                queue_zip(
                     ridx,
                     zip_url,
                     strip_dir=True,
@@ -3331,7 +3385,7 @@ def download_repo_files(
         # the path in each address, when the archive is worth it
         # (:func:`_storage_archive_skip`: enough files wanted, and not much more data
         # than they hold), else one by one.
-        rows_left = remaining_rows()
+        rows_left = unclaimed_rows()
         gh_raw = _github_raw_parts([file_urls[i] for i in rows_left])
         gh_repo = gh_raw["repo"].tolist()
         gh_ref = gh_raw["ref"].tolist()
@@ -3360,7 +3414,7 @@ def download_repo_files(
                 )
                 continue  # leaves ridx in `remaining` for the file-by-file loop below
             _message(f"Downloading {label} as zip ({len(ridx)} file{plural(len(ridx))})...")
-            run_zip(
+            queue_zip(
                 ridx,
                 zip_url,
                 strip_dir=True,
@@ -3390,7 +3444,7 @@ def download_repo_files(
         osf_node = _col(df, "osf_node")
         if osf_node is not None:
             osf_zip_rows = [
-                i for i in remaining_rows() if not is_missing(osf_node[i]) and is_osfstorage(i)
+                i for i in unclaimed_rows() if not is_missing(osf_node[i]) and is_osfstorage(i)
             ]
             for node in dict.fromkeys(osf_node[i] for i in osf_zip_rows):
                 ridx = [i for i in osf_zip_rows if osf_node[i] == node]
@@ -3414,7 +3468,7 @@ def download_repo_files(
                     if counts:
                         storage_files = max(counts)
                 _message(f"Downloading {label} as zip ({n_wanted} file{plural(n_wanted)})...")
-                run_zip(
+                queue_zip(
                     ridx,
                     zip_url,
                     strip_dir=False,
@@ -3424,6 +3478,8 @@ def download_repo_files(
                     expected_files=storage_files,
                     **zip_kw,
                 )
+
+        flush_zips()
 
         # File by file: ResearchBox and every zip fallback
         remaining = remaining_rows()
@@ -3451,8 +3507,28 @@ def download_repo_files(
                         (repo_urls[i], file_names[i], file_urls[i], paper_id(i), err)
                     )
 
-                if remaining_parallel:
-                    errs = _download_many_parallel(
+                # Known-size throttled files are safe to fetch concurrently across hosts:
+                # _download_one() applies the thread-safe per-host Throttle(10, 10) and host
+                # concurrency slot, and budgets were already reserved above. Files of unknown
+                # size (byte_cap) stay sequential so each gets the exact remaining budget.
+                remaining_throttled = [i for i in remaining_seq if i not in byte_cap]
+                seen_dests: set[str] = set()
+                throttled_unique: list[int] = []
+                for i in remaining_throttled:
+                    if cache_now[i] not in seen_dests:
+                        seen_dests.add(cache_now[i])
+                        throttled_unique.append(i)
+
+                def _fetch_throttled_one(i: int) -> str | None:
+                    return _download_one(
+                        str(file_urls[i]),
+                        cache_now[i],
+                        skip_on_api_limit=skip_on_api_limit,
+                        expected_bytes=_num(sizes_col[i]) if sizes_col is not None else math.nan,
+                    )
+
+                def _run_parallel_batch() -> list[str | None]:
+                    return _download_many_parallel(
                         [file_urls[i] for i in remaining_parallel],
                         [cache_now[i] for i in remaining_parallel],
                         [
@@ -3461,7 +3537,68 @@ def download_repo_files(
                         ],
                         skip_on_api_limit=skip_on_api_limit,
                     )
-                    for i, err in zip(remaining_parallel, errs, strict=True):
+
+                def _host_of(i: int) -> str:
+                    try:
+                        return (urlsplit(str(file_urls[i])).hostname or "").lower()
+                    except ValueError:
+                        return ""
+
+                def _run_throttled_batch() -> dict[int, str | None]:
+                    if len(throttled_unique) <= 1:
+                        return {i: _fetch_throttled_one(i) for i in throttled_unique}
+                    from metacheck.archives._parallel import map_ordered
+
+                    # With skip_on_api_limit, keep same-host requests sequential so the first
+                    # 429 records the host reset before subsequent files hit it, while still
+                    # running distinct hosts concurrently.
+                    if skip_on_api_limit is True:
+                        by_host: dict[str, list[int]] = {}
+                        for i in throttled_unique:
+                            by_host.setdefault(_host_of(i), []).append(i)
+                        groups = list(by_host.values())
+
+                        def _run_host_group(group: list[int]) -> list[tuple[int, str | None]]:
+                            return [(idx, _fetch_throttled_one(idx)) for idx in group]
+
+                        if len(groups) == 1:
+                            return dict(_run_host_group(groups[0]))
+                        return {
+                            idx: err
+                            for pairs in map_ordered(_run_host_group, groups, workers=8)
+                            for idx, err in pairs
+                        }
+
+                    return dict(
+                        zip(
+                            throttled_unique,
+                            map_ordered(_fetch_throttled_one, throttled_unique, workers=8),
+                            strict=True,
+                        )
+                    )
+
+                parallel_errs: list[str | None] = []
+                throttled_errs: dict[int, str | None] = {}
+                disjoint_hosts = {_host_of(i) for i in remaining_parallel}.isdisjoint(
+                    {_host_of(i) for i in throttled_unique}
+                )
+                if remaining_parallel and throttled_unique and disjoint_hosts:
+                    from concurrent.futures import ThreadPoolExecutor
+                    from contextvars import copy_context
+
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        fut_par = pool.submit(copy_context().run, _run_parallel_batch)
+                        fut_thr = pool.submit(copy_context().run, _run_throttled_batch)
+                        parallel_errs = fut_par.result()
+                        throttled_errs = fut_thr.result()
+                else:
+                    if remaining_parallel:
+                        parallel_errs = _run_parallel_batch()
+                    if throttled_unique:
+                        throttled_errs = _run_throttled_batch()
+
+                if remaining_parallel:
+                    for i, err in zip(remaining_parallel, parallel_errs, strict=True):
                         if err is None:
                             df.iat[i, _loc(df)] = cache_now[i]
                         else:
@@ -3488,14 +3625,7 @@ def download_repo_files(
                             skip_on_api_limit=skip_on_api_limit,
                         )
                     else:
-                        err = _download_one(
-                            str(file_urls[i]),
-                            cache_now[i],
-                            skip_on_api_limit=skip_on_api_limit,
-                            expected_bytes=_num(sizes_col[i])
-                            if sizes_col is not None
-                            else math.nan,
-                        )
+                        err = throttled_errs[i] if i in throttled_errs else _fetch_throttled_one(i)
                     if over_cap:
                         # a file of unknown size that passed its limit: reported as over
                         # the limit, like a file whose listed size is over it. Its limit was

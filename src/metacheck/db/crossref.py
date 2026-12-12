@@ -251,6 +251,123 @@ def _nzchar(s: str) -> bool:
     return len(s) > 0
 
 
+#: Minimum number of unique valid batchable DOIs before using multi-DOI
+#: filter endpoints (keeps 1-2 DOI calls at 1 RTT via single-record URLs).
+_MULTI_DOI_MIN = 3
+_MAX_BATCH_URL_LEN = 1800
+
+#: Official Crossref ``/works`` ``select=`` field names.
+_CROSSREF_SELECTABLE = frozenset(
+    {
+        "DOI",
+        "ISBN",
+        "ISSN",
+        "URL",
+        "abstract",
+        "alternative-id",
+        "archive",
+        "assertion",
+        "author",
+        "chair",
+        "clinical-trial-number",
+        "container-title",
+        "content-created",
+        "content-domain",
+        "created",
+        "degree",
+        "deposited",
+        "editor",
+        "event",
+        "funder",
+        "group-title",
+        "indexed",
+        "is-referenced-by-count",
+        "issn-type",
+        "issue",
+        "issued",
+        "journal-issue",
+        "language",
+        "license",
+        "link",
+        "member",
+        "original-title",
+        "page",
+        "posted",
+        "prefix",
+        "published",
+        "published-online",
+        "published-print",
+        "publisher",
+        "publisher-location",
+        "reference",
+        "reference-count",
+        "references-count",
+        "relation",
+        "score",
+        "short-container-title",
+        "short-title",
+        "standards-body",
+        "subject",
+        "subtitle",
+        "title",
+        "translator",
+        "type",
+        "update-policy",
+        "update-to",
+        "updated-by",
+        "volume",
+    }
+)
+
+
+def _is_batchable_doi(doi: str, forbidden: str) -> bool:
+    """Whether *doi* is safe to embed in a multi-DOI filter query string."""
+    return bool(doi) and not any(ch in forbidden or ch.isspace() for ch in doi)
+
+
+def _chunk_items(
+    items: Sequence[str],
+    *,
+    max_items: int,
+    base_len: int,
+    token_fn: Any,
+    sep_len: int = 1,
+    max_url_len: int = _MAX_BATCH_URL_LEN,
+) -> list[list[str]]:
+    """Pack *items* into chunks bounded by both *max_items* and *max_url_len*."""
+    chunks: list[list[str]] = []
+    cur: list[str] = []
+    cur_len = base_len
+    for item in items:
+        tok_len = len(token_fn(item))
+        add_len = tok_len + (sep_len if cur else 0)
+        if cur and (len(cur) >= max_items or cur_len + add_len > max_url_len):
+            chunks.append(cur)
+            cur = [item]
+            cur_len = base_len + tok_len
+        else:
+            cur.append(item)
+            cur_len += add_len
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _crossref_api_select(select: Sequence[str]) -> list[str] | None:
+    """Map *select* to Crossref API ``select=`` fields, or ``None`` if any field is unknown."""
+    api_fields: list[str] = ["DOI"]
+    for name in select:
+        if name == "error":
+            continue
+        if name == "year":
+            api_fields.extend(("journal-issue", "published"))
+            continue
+        if name not in _CROSSREF_SELECTABLE:
+            return None
+        api_fields.append(name)
+    return list(dict.fromkeys(api_fields))
+
+
 def _batch_unique(urls: Sequence[str], **kwargs: Any) -> list[Any]:
     """``http.batch_query()`` asking each distinct address once (a DOI or reference given
     more than once, e.g. the same reference in several papers); the answer is given for
@@ -349,31 +466,107 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
             }
         )
 
+    from metacheck import http
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
     from metacheck.db.doi import doi_clean
 
     cleaned = doi_clean(list(values))
     is_valid = [not is_missing(v) for v in values]
     valid_idx = [i for i, ok in enumerate(is_valid) if ok]
-    urls = ["https://api.datacite.org/dois/" + str(cleaned[i]) for i in valid_idx]
-    resps = _batch_unique(urls, msg="Querying DataCite") if urls else []
 
     bibdata: list[Any] = [None] * len(values)
     for i, ok in enumerate(is_valid):
         if not ok:
             bibdata[i] = {"doi": None}
-    for j, i in enumerate(valid_idx):
-        resp = resps[j]
-        value = None
-        if (
-            resp is not None
-            and resp.status_code < 400
-            and resp_content_type(resp) == "application/json"
-        ):
-            try:
-                value = resp_body_json(resp)
-            except Exception:  # not JSON: no information for this DOI
+
+    if valid_idx:
+        unique_dois = list(dict.fromkeys(str(cleaned[i]) for i in valid_idx))
+        found_by_lower: dict[str, dict[str, Any]] = {}
+        todo: list[str] = []
+        for d in unique_dois:
+            cached = doi_cache_get("datacite", d.lower())
+            if cached is not None:
+                found_by_lower[d.lower()] = cached
+            else:
+                todo.append(d)
+
+        batchable = [d for d in todo if _is_batchable_doi(d, ",?&#%")]
+        non_batchable = [d for d in todo if not _is_batchable_doi(d, ",?&#%")]
+        all_conn_failed = False
+
+        if len(batchable) >= _MULTI_DOI_MIN:
+            base = "https://api.datacite.org/dois?ids=&page[size]=50"
+            chunks = _chunk_items(
+                batchable,
+                max_items=50,
+                base_len=len(base),
+                token_fn=lambda d: d,
+            )
+            batch_urls = [
+                f"https://api.datacite.org/dois?ids={','.join(chunk)}&page[size]={len(chunk)}"
+                for chunk in chunks
+            ]
+            batch_resps = http.batch_query(
+                batch_urls,
+                msg="Querying DataCite",
+                throttle_capacity=10,
+                throttle_fill_time_s=1,
+            )
+            all_conn_failed = all(r is None for r in batch_resps)
+            for resp in batch_resps:
+                if (
+                    resp is None
+                    or resp.status_code >= 400
+                    or resp_content_type(resp) != "application/json"
+                ):
+                    continue
+                try:
+                    body = resp_body_json(resp)
+                except Exception:  # noqa: S112 - malformed batch JSON falls back per-DOI
+                    continue
+                items = field(body, "data")
+                if not isinstance(items, list):
+                    continue
+                for item in items:
+                    if not isinstance(item, Mapping):
+                        continue
+                    ident = field(item, "id") or field(field(item, "attributes"), "doi")
+                    if isinstance(ident, str) and ident:
+                        wrapped = {"data": dict(item)}
+                        found_by_lower[ident.lower()] = wrapped
+                        doi_cache_put("datacite", ident.lower(), wrapped)
+
+        fallback_dois = (
+            non_batchable
+            if all_conn_failed
+            else [d for d in todo if d.lower() not in found_by_lower]
+        )
+        if fallback_dois:
+            urls = ["https://api.datacite.org/dois/" + d for d in fallback_dois]
+            resps = _batch_unique(
+                urls,
+                msg="Querying DataCite",
+                throttle_capacity=10,
+                throttle_fill_time_s=1,
+            )
+            for d, resp in zip(fallback_dois, resps, strict=True):
                 value = None
-        bibdata[i] = value if isinstance(value, Mapping) else None
+                if (
+                    resp is not None
+                    and resp.status_code < 400
+                    and resp_content_type(resp) == "application/json"
+                ):
+                    try:
+                        value = resp_body_json(resp)
+                    except Exception:  # not JSON: no information for this DOI
+                        value = None
+                if isinstance(value, Mapping):
+                    rec = dict(value)
+                    found_by_lower[d.lower()] = rec
+                    doi_cache_put("datacite", d.lower(), rec)
+
+        for i in valid_idx:
+            bibdata[i] = found_by_lower.get(str(cleaned[i]).lower())
 
     rows = []
     for bd in bibdata:
@@ -691,6 +884,8 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
     if not _utils.online("api.crossref.org"):
         return records_frame([{"DOI": v, "error": "offline"} for v in values])
 
+    from metacheck import http
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
     from metacheck.db.doi import doi_clean, doi_valid_format
 
     cleaned = doi_clean(list(values))
@@ -700,22 +895,111 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
     results: list[dict[str, Any] | None] = [{"DOI": v, "error": "malformed"} for v in values]
     if valid_idx:
         email = default_email()
-        urls = [
-            f"https://api.crossref.org/works/{url_encode(cleaned[i], reserved=True)}?mailto={email}"
-            for i in valid_idx
-        ]
-        # api.crossref.org single-record lookup: polite pool allows 10 req/s. The
-        # production host, as crossref_query() uses and online() checks: the
-        # experimental api.labs.crossref.org mirror metacheck queried has no
-        # service guarantee (D88, metacheck #446)
-        resps = _batch_unique(
-            urls,
-            msg="Querying CrossRef by DOI",
-            throttle_capacity=10,
-            throttle_fill_time_s=1,
+        api_select = _crossref_api_select(select)
+        unique_dois = list(dict.fromkeys(str(cleaned[i]) for i in valid_idx))
+        found_items: dict[str, dict[str, Any]] = {}
+        todo: list[str] = []
+        for d in unique_dois:
+            cached = doi_cache_get("crossref", d.lower(), required_fields=api_select)
+            if cached is not None:
+                found_items[d.lower()] = cached
+            else:
+                todo.append(d)
+
+        # Crossref's /works?filter=doi:d1,doi:d2,... endpoint returns up to 40 works
+        # per request with the exact same schema as /works/<doi>. Any DOI not found
+        # in the batch response (or containing filter-special characters) falls back
+        # to the single-record endpoint so error messages and edge cases stay identical.
+        batchable = [d for d in todo if _is_batchable_doi(d, ",:?&#%<>;")]
+        non_batchable = [d for d in todo if not _is_batchable_doi(d, ",:?&#%<>;")]
+        all_conn_failed = False
+
+        if len(batchable) >= _MULTI_DOI_MIN:
+            sel_qs = f"&select={','.join(api_select)}" if api_select is not None else ""
+            base_len = len(f"https://api.crossref.org/works?filter=&rows=40&mailto={email}{sel_qs}")
+            chunks = _chunk_items(
+                batchable,
+                max_items=40,
+                base_len=base_len,
+                token_fn=lambda d: f"doi:{d}",
+            )
+            batch_urls = [
+                "https://api.crossref.org/works?filter="
+                + ",".join(f"doi:{d}" for d in chunk)
+                + f"&rows={len(chunk)}&mailto={email}{sel_qs}"
+                for chunk in chunks
+            ]
+            batch_resps = http.batch_query(
+                batch_urls,
+                msg="Querying CrossRef by DOI",
+                throttle_capacity=3,
+                throttle_fill_time_s=1,
+            )
+            all_conn_failed = all(r is None for r in batch_resps)
+            for resp in batch_resps:
+                if resp is None or resp.status_code != 200:
+                    continue
+                try:
+                    body = resp_body_json(resp)
+                except Exception:  # noqa: S112 - malformed batch JSON falls back per-DOI
+                    continue
+                if field(body, "status") != "ok":
+                    continue
+                items = field(field(body, "message"), "items")
+                if not isinstance(items, list):
+                    continue
+                for item in items:
+                    if not isinstance(item, Mapping):
+                        continue
+                    item_doi = field(item, "DOI")
+                    if isinstance(item_doi, str) and item_doi:
+                        rec = dict(item)
+                        found_items[item_doi.lower()] = rec
+                        doi_cache_put("crossref", item_doi.lower(), rec, fields=api_select)
+
+        fallback_dois = (
+            non_batchable if all_conn_failed else [d for d in todo if d.lower() not in found_items]
         )
-        for j, i in enumerate(valid_idx):
-            results[i] = _crossref_doi_one(values[i], resps[j], select)
+        fallback_by_lower: dict[str, Any] = {}
+        if fallback_dois:
+            urls = [
+                f"https://api.crossref.org/works/{url_encode(d, reserved=True)}?mailto={email}"
+                for d in fallback_dois
+            ]
+            # api.crossref.org single-record lookup: polite pool allows 10 req/s. The
+            # production host, as crossref_query() uses and online() checks: the
+            # experimental api.labs.crossref.org mirror metacheck queried has no
+            # service guarantee (D88, metacheck #446)
+            resps = _batch_unique(
+                urls,
+                msg="Querying CrossRef by DOI",
+                throttle_capacity=10,
+                throttle_fill_time_s=1,
+            )
+            for d, resp in zip(fallback_dois, resps, strict=True):
+                fallback_by_lower[d.lower()] = resp
+                if resp is not None and resp.status_code < 400:
+                    try:
+                        body = resp_body_json(resp)
+                    except Exception:
+                        body = None
+                    if field(body, "status") == "ok":
+                        msg_obj = field(body, "message")
+                        if isinstance(msg_obj, Mapping):
+                            doi_cache_put("crossref", d.lower(), dict(msg_obj), fields=None)
+
+        for i in valid_idx:
+            key = str(cleaned[i]).lower()
+            item = found_items.get(key)
+            if item is not None:
+                try:
+                    results[i] = _frame_record(_parse_item(item, select))
+                except Exception as exc:
+                    results[i] = {"DOI": values[i], "error": str(exc)}
+            elif all_conn_failed and key not in fallback_by_lower:
+                results[i] = {"DOI": values[i], "error": "connection failed"}
+            else:
+                results[i] = _crossref_doi_one(values[i], fallback_by_lower.get(key), select)
     for i, v in enumerate(values):
         if is_missing(v):
             results[i] = {"DOI": NA_character}
@@ -954,20 +1238,41 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
     paper_ids = col("paper_id")
     bib_ids = col("bib_id")
 
-    parts: list[pd.DataFrame] = []
-    if any(has_doi):
-        cr_doi = crossref_doi([d for d, h in zip(dois, has_doi, strict=True) if h])
-        cr_doi = cr_doi.copy()
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
+    from metacheck import http
+
+    need_doi = any(has_doi)
+    need_query = not all(has_doi)
+    doi_vals = [d for d, h in zip(dois, has_doi, strict=True) if h] if need_doi else []
+    no_mask = [not h for h in has_doi] if need_query else []
+
+    def _run_doi() -> pd.DataFrame:
+        cr_doi = crossref_doi(doi_vals).copy()
         cr_doi["paper_id"] = [p for p, h in zip(paper_ids, has_doi, strict=True) if h]
         cr_doi["bib_id"] = [b for b, h in zip(bib_ids, has_doi, strict=True) if h]
-        parts.append(cr_doi)
-    if not all(has_doi):
-        no = [not h for h in has_doi]
-        cr_no = crossref_query(bib.loc[no].reset_index(drop=True), min_score=min_score)
+        return cr_doi
+
+    def _run_query() -> pd.DataFrame:
+        cr_no = crossref_query(bib.loc[no_mask].reset_index(drop=True), min_score=min_score)
         cr_no = cr_no.drop(columns=["ref"], errors="ignore").copy()
-        cr_no["paper_id"] = [p for p, n in zip(paper_ids, no, strict=True) if n]
-        cr_no["bib_id"] = [b for b, n in zip(bib_ids, no, strict=True) if n]
-        parts.append(cr_no)
+        cr_no["paper_id"] = [p for p, n in zip(paper_ids, no_mask, strict=True) if n]
+        cr_no["bib_id"] = [b for b, n in zip(bib_ids, no_mask, strict=True) if n]
+        return cr_no
+
+    parts: list[pd.DataFrame] = []
+    with http._request_session():
+        if need_doi and need_query:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                f_doi = pool.submit(copy_context().run, _run_doi)
+                f_qry = pool.submit(copy_context().run, _run_query)
+                parts.append(f_doi.result())
+                parts.append(f_qry.result())
+        elif need_doi:
+            parts.append(_run_doi())
+        elif need_query:
+            parts.append(_run_query())
 
     from metacheck._r.frames import bind_rows
 
@@ -1138,21 +1443,14 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
     if not _utils.online("api.openalex.org"):
         return {"DOI": values if len(values) != 1 else values[0], "error": "offline"}
 
+    from metacheck import http
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
     from metacheck.db.doi import doi_clean, doi_valid_format
 
     cleaned = doi_clean(list(values))
     fmt = doi_valid_format(cleaned)
     valid = [not is_missing(v) and ok for v, ok in zip(values, fmt, strict=True)]
     valid_idx = [i for i, ok in enumerate(valid) if ok]
-    resps: list[Any] = []
-    if valid_idx:
-        email = default_email()
-        urls = [
-            "https://api.openalex.org/works/https://doi.org/"
-            f"{url_encode(cleaned[i], reserved=True)}?mailto={email}"
-            for i in valid_idx
-        ]
-        resps = _batch_unique(urls, msg="Querying OpenAlex by DOI", req_func=_openalex_headers)
 
     oa: list[Any] = [None] * len(values)
     for i, v in enumerate(values):
@@ -1161,21 +1459,120 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
         elif not valid[i]:
             oa[i] = {"DOI": v, "error": "malformed"}
     keep = None if select is None else list(as_vector(select))
-    for j, i in enumerate(valid_idx):
-        resp = resps[j]
-        value: Any = {"DOI": values[i], "error": "not found"}
-        failed = resp is None or resp.status_code >= 400
-        limit = _openalex_limit(resp) if failed else None
-        if limit is not None:
-            value = {"DOI": values[i], "error": limit}
-        elif resp is not None and resp.status_code < 400:
-            try:
-                work = _openalex_add_abstract(resp_body_json(resp))
-            except Exception:  # not JSON
-                work = None
-            if isinstance(work, Mapping):
-                value = work if keep is None else {k: work[k] for k in keep if k in work}
-        oa[i] = value
+
+    if valid_idx:
+        email = default_email()
+        unique_dois = list(dict.fromkeys(str(cleaned[i]) for i in valid_idx))
+        found_works: dict[str, dict[str, Any]] = {}
+        limit_err: dict[str, str] = {}
+        todo: list[str] = []
+        for d in unique_dois:
+            cached = doi_cache_get("openalex", d.lower())
+            if cached is not None:
+                found_works[d.lower()] = cached
+            else:
+                todo.append(d)
+
+        # OpenAlex officially supports up to 50 pipe-delimited DOIs per filter request.
+        batchable = [d for d in todo if _is_batchable_doi(d, "|,?&#%")]
+        non_batchable = [d for d in todo if not _is_batchable_doi(d, "|,?&#%")]
+        all_conn_failed = False
+
+        if len(batchable) >= _MULTI_DOI_MIN:
+            base_len = len(f"https://api.openalex.org/works?filter=doi:&per-page=50&mailto={email}")
+            chunks = _chunk_items(
+                batchable,
+                max_items=50,
+                base_len=base_len,
+                token_fn=lambda d: f"https://doi.org/{d}",
+            )
+            batch_urls = [
+                "https://api.openalex.org/works?filter=doi:"
+                + "|".join(f"https://doi.org/{d}" for d in chunk)
+                + f"&per-page={len(chunk)}&mailto={email}"
+                for chunk in chunks
+            ]
+            batch_resps = http.batch_query(
+                batch_urls,
+                msg="Querying OpenAlex by DOI",
+                req_func=_openalex_headers,
+                throttle_capacity=10,
+                throttle_fill_time_s=1,
+            )
+            all_conn_failed = all(r is None for r in batch_resps)
+            for chunk, resp in zip(chunks, batch_resps, strict=True):
+                if resp is None or resp.status_code >= 400:
+                    lim = _openalex_limit(resp)
+                    if lim is not None:
+                        for d in chunk:
+                            limit_err[d.lower()] = lim
+                    continue
+                try:
+                    body = resp_body_json(resp)
+                except Exception:  # noqa: S112 - malformed batch JSON falls back per-DOI
+                    continue
+                results_list = field(body, "results")
+                if not isinstance(results_list, list):
+                    continue
+                for raw_work in results_list:
+                    if not isinstance(raw_work, Mapping):
+                        continue
+                    wdoi = field(raw_work, "doi")
+                    cdoi = doi_clean(str(wdoi)) if isinstance(wdoi, str) and wdoi else None
+                    if isinstance(cdoi, str) and cdoi:
+                        work = _openalex_add_abstract(raw_work)
+                        if isinstance(work, Mapping):
+                            rec = dict(work)
+                            found_works[cdoi.lower()] = rec
+                            doi_cache_put("openalex", cdoi.lower(), rec)
+
+        fallback_dois = (
+            non_batchable
+            if all_conn_failed
+            else [d for d in todo if d.lower() not in found_works and d.lower() not in limit_err]
+        )
+        fallback_by_lower: dict[str, Any] = {}
+        if fallback_dois:
+            urls = [
+                "https://api.openalex.org/works/https://doi.org/"
+                f"{url_encode(d, reserved=True)}?mailto={email}"
+                for d in fallback_dois
+            ]
+            resps = _batch_unique(
+                urls,
+                msg="Querying OpenAlex by DOI",
+                req_func=_openalex_headers,
+                throttle_capacity=10,
+                throttle_fill_time_s=1,
+            )
+            for d, resp in zip(fallback_dois, resps, strict=True):
+                fallback_by_lower[d.lower()] = resp
+
+        for i in valid_idx:
+            key = str(cleaned[i]).lower()
+            work = found_works.get(key)
+            if work is not None:
+                oa[i] = work if keep is None else {k: work[k] for k in keep if k in work}
+                continue
+            if key in limit_err:
+                oa[i] = {"DOI": values[i], "error": limit_err[key]}
+                continue
+            resp = fallback_by_lower.get(key)
+            value: Any = {"DOI": values[i], "error": "not found"}
+            failed = resp is None or resp.status_code >= 400
+            limit = _openalex_limit(resp) if failed else None
+            if limit is not None:
+                value = {"DOI": values[i], "error": limit}
+            elif resp is not None and resp.status_code < 400:
+                try:
+                    parsed = _openalex_add_abstract(resp_body_json(resp))
+                except Exception:  # not JSON
+                    parsed = None
+                if isinstance(parsed, Mapping):
+                    rec = dict(parsed)
+                    doi_cache_put("openalex", key, rec)
+                    value = rec if keep is None else {k: rec[k] for k in keep if k in rec}
+            oa[i] = value
     return oa
 
 

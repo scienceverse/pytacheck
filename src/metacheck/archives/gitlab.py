@@ -80,7 +80,9 @@ def gitlab_repo(repo: Any) -> Any:
         if not items:
             return None
         if len(items) > 1:
-            return [gitlab_repo(r) for r in items]
+            from metacheck.archives._parallel import map_ordered
+
+            return map_ordered(gitlab_repo, items)
         repo = items[0]
     path = _gitlab_repo_path(repo)
     if path is None:

@@ -1603,7 +1603,7 @@ def _c_validator() -> Any:
     with _C_VALIDATOR_LOCK:
         if _C_VALIDATOR is not False:
             return _C_VALIDATOR
-        if os.environ.get("METACHECK_PURE_PYTHON", "").strip() not in ("", "0"):
+        if (env_get("R_PARSER") or "").strip().lower() == "pure-python":
             _C_VALIDATOR = None
             return None
         try:

@@ -270,3 +270,158 @@ def test_invalid_parallel_value_raises() -> None:
         report_module_run(paper, ["marginal"], parallel=0)
     with pytest.raises(ValueError, match="parallel"):
         report_module_run(paper, ["marginal"], parallel=-2)
+    with pytest.raises(ValueError, match="parallel"):
+        report_module_run(paper, ["marginal"], parallel="invalid")
+
+
+def test_builtin_network_and_llm_sets_match_module_metadata() -> None:
+    from metacheck.module import module_find
+    from metacheck.report.report import _BUILTIN_LLM_MODULES, _BUILTIN_NETWORK_MODULES
+
+    builtins = set(_builtin_names())
+    assert builtins >= _BUILTIN_NETWORK_MODULES
+    assert builtins >= _BUILTIN_LLM_MODULES
+    for name in sorted(builtins):
+        reqs = set(module_find(name).requires)
+        if "network" in reqs:
+            assert name in _BUILTIN_NETWORK_MODULES, f"{name} requires network"
+        if "llm" in reqs:
+            assert name in _BUILTIN_LLM_MODULES, f"{name} requires llm"
+
+
+def test_parallel_auto_resolves_serial_offline_and_parallel_online() -> None:
+    from metacheck.report.report import _resolve_workers
+
+    # Pure offline chain stays serial under auto (prereg_check is network, power is LLM)
+    pure_offline = [m for m in _OFFLINE_CHAIN if m not in ("prereg_check", "power")]
+    assert _resolve_workers("auto", pure_offline, pure_offline, {}) == 1
+    # Including a network or LLM module with independent peers enables auto-parallelism
+    assert _resolve_workers("auto", _OFFLINE_CHAIN, _OFFLINE_CHAIN, {}) >= 4
+    # Single module or linear chain stays serial even when online
+    assert _resolve_workers("auto", ["repo_check"], ["repo_check"], {}) == 1
+    assert (
+        _resolve_workers("auto", ["repo_check", "code_check"], ["repo_check", "code_check"], {})
+        == 1
+    )
+    # Online + independent modules automatically enable parallelism
+    assert (
+        _resolve_workers(
+            "auto",
+            ["repo_check", "peer_review", "marginal"],
+            ["repo_check", "peer_review", "marginal"],
+            {},
+        )
+        >= 4
+    )
+    # local_only=True suppresses network auto-parallelism on repo_check
+    assert (
+        _resolve_workers(
+            "auto",
+            ["repo_check", "marginal"],
+            ["repo_check", "marginal"],
+            {"repo_check": {"local_only": True}},
+        )
+        == 1
+    )
+    # Explicit boolean / integer overrides
+    assert (
+        _resolve_workers(False, ["repo_check", "peer_review"], ["repo_check", "peer_review"], {})
+        == 1
+    )
+    assert _resolve_workers(3, ["marginal", "stat_check"], ["marginal", "stat_check"], {}) == 3
+
+
+def test_report_module_run_auto_overlaps_online_and_coalesces_gets(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import httpx
+    import respx
+
+    import metacheck.report.report as rep
+    from metacheck import http
+
+    paper = pc.demopaper()
+    barrier = threading.Barrier(2)
+    http_calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal http_calls
+        http_calls += 1
+        return httpx.Response(200, json={"ok": True, "calls": http_calls})
+
+    def fake_module_run(op: Any, mod: Any, **kwargs: Any) -> ModuleOutput:
+        name = str(mod)
+        if name in ("repo_check", "peer_review"):
+            barrier.wait(timeout=5)
+            resp = http.request("GET", "https://example.org/shared-paper-meta")
+            assert resp is not None and resp.status_code == 200
+        p = op.paper if isinstance(op, ModuleOutput) else op
+        return ModuleOutput(
+            module=name,
+            title=name,
+            section="general",
+            traffic_light="green",
+            summary_text=f"{name} ok",
+            paper=p,
+        )
+
+    monkeypatch.setattr(rep, "module_run", fake_module_run)
+    with respx.mock() as router:
+        router.get("https://example.org/shared-paper-meta").mock(side_effect=handler)
+        # Default parallel="auto" must overlap repo_check and peer_review AND coalesce GETs
+        out = report_module_run(paper, ["repo_check", "peer_review", "marginal"])
+
+    assert list(out.keys()) == ["repo_check", "peer_review", "marginal"]
+    assert http_calls == 1
+
+
+def test_run_modules_parallel_matches_serial_and_handles_errors(test_module: Any) -> None:
+    from metacheck.provenance import run_modules
+
+    paper = pc.read(_PSYCHSCI / "0956797613520608.json")
+    mods = [
+        ("marginal", {}),
+        ("stat_check", {}),
+        ("stat_p_exact", {}),
+        ("ref_replication", {}),
+        ("ref_retraction", {}),
+        ("ref_summary", {}),
+    ]
+    serial = run_modules(paper, mods, parallel=False)
+    par = run_modules(paper, mods, parallel=4)
+    assert [m.module for m in serial] == [m.module for m in par]
+    for a, b in zip(serial, par, strict=True):
+        assert a.traffic_light == b.traffic_light
+        assert a.summary_text == b.summary_text
+        if isinstance(a.table, pd.DataFrame) and isinstance(b.table, pd.DataFrame):
+            pd.testing.assert_frame_equal(a.table, b.table)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        err_ser = run_modules(
+            paper, [("marginal", {}), (test_module("rp_error"), {})], parallel=False
+        )
+        err_par = run_modules(paper, [("marginal", {}), (test_module("rp_error"), {})], parallel=2)
+    assert [m.traffic_light for m in err_par] == [m.traffic_light for m in err_ser]
+    assert err_par[1].traffic_light == "fail"
+
+
+def test_cli_parallel_and_serial_flags() -> None:
+    from metacheck.cli import _parse_parallel, build_parser
+
+    assert _parse_parallel(None) is None
+    assert _parse_parallel("auto") == "auto"
+    assert _parse_parallel("on") is True
+    assert _parse_parallel("off") is False
+    assert _parse_parallel("0") is False
+    assert _parse_parallel("6") == 6
+    with pytest.raises(SystemExit):
+        _parse_parallel("-1")
+    with pytest.raises(SystemExit):
+        _parse_parallel("bogus")
+
+    parser = build_parser()
+    ns_run = parser.parse_args(["run", "paper.json", "--parallel", "4"])
+    assert ns_run.parallel == "4" and ns_run.serial is False
+    ns_ser = parser.parse_args(["report", "paper.json", "--serial"])
+    assert ns_ser.serial is True

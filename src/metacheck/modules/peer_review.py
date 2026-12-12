@@ -214,13 +214,47 @@ def _peer_review_of(
         article_doi = _str(info["doi"].iloc[0])
     pubpeer: dict[str, Any] = {"n": None, "url": None}
     if lookup is True and article_doi:
+        from concurrent.futures import Future, ThreadPoolExecutor
+        from contextvars import copy_context
+
         from metacheck.db.peer_review import _europepmc_peer_reviews, crossref_peer_reviews
 
+        def _fetch_cr() -> Any:
+            try:
+                return crossref_peer_reviews(article_doi)
+            except Exception:
+                return None
+
+        def _fetch_ep() -> Any:
+            try:
+                return _europepmc_peer_reviews(article_doi)
+            except Exception:
+                return None
+
+        def _fetch_pp() -> Any:
+            from metacheck.db.pubpeer import pubpeer_comments
+
+            try:
+                return pubpeer_comments(article_doi)
+            except Exception:
+                return None
+
+        need_ep = not texts
+        need_pp = pubpeer_all is ...
+        if need_ep or need_pp:
+            with ThreadPoolExecutor(max_workers=1 + int(need_ep) + int(need_pp)) as pool:
+                f_cr = pool.submit(copy_context().run, _fetch_cr)
+                f_ep = pool.submit(copy_context().run, _fetch_ep) if need_ep else None
+                f_pp = pool.submit(copy_context().run, _fetch_pp) if need_pp else None
+                cr = f_cr.result()
+                ep = f_ep.result() if f_ep is not None else None
+                pp_direct = f_pp.result() if f_pp is not None else None
+        else:
+            cr = _fetch_cr()
+            ep = None
+            pp_direct = None
+
         # 3. the documents Crossref registers for the article
-        try:
-            cr = crossref_peer_reviews(article_doi)
-        except Exception:
-            cr = None
         if cr is None:
             not_asked.append("Crossref")
         elif len(cr):
@@ -273,67 +307,59 @@ def _peer_review_of(
                 ]
 
         # 4. the reviews Europe PMC's XML prints, when no text is at hand
-        if not texts:
-            ep = _europepmc_peer_reviews(article_doi)
-            if ep is not None and len(ep["review"]):
-                ep_text = ep["review_text"]
-                for e in ep["review"].to_dict("records"):
-                    e = {
-                        k: _int(v) if k in ("review_id", "round") else _str(v) for k, v in e.items()
-                    }
-                    at = None
-                    if e["doi"] is not None:
-                        at = next(
-                            (i for i, d in enumerate(docs) if d.get("doi") == e["doi"].lower()),
-                            None,
-                        )
-                    # without a DOI in the XML: the document of the same kind that Crossref
-                    # registered and that has no text yet
-                    if at is None:
-                        keys = {t["key"] for t in texts}
-                        at = next(
-                            (
-                                i
-                                for i, d in enumerate(docs)
-                                if d["review_type"] == e["review_type"] and d["key"] not in keys
-                            ),
-                            None,
-                        )
-                    if at is None:
-                        docs.append(
-                            {
-                                "review_type": e["review_type"],
-                                "stage": "pre-publication",
-                                "round": e["round"],
-                                "date": e["date"],
-                                "title": e["title"],
-                                "doi": e["doi"].lower() if e["doi"] is not None else None,
-                                "where": f"https://doi.org/{e['doi']}"
-                                if e["doi"] is not None
-                                else f"https://europepmc.org/article/PMC/{ep['pmcid']}",
-                                "source": "europepmc",
-                                "key": next_key(),
-                            }
-                        )
-                        at = len(docs) - 1
-                    else:
-                        docs[at]["source"] = f"{docs[at]['source']}, europepmc"
-                    tk = ep_text[ep_text["review_id"] == e["review_id"]]
-                    texts.extend(
-                        {"key": docs[at]["key"], "paragraph_id": _int(i), "text": _str(t)}
-                        for i, t in zip(tk["paragraph_id"], tk["text"], strict=True)
+        if need_ep and ep is not None and len(ep["review"]):
+            ep_text = ep["review_text"]
+            for e in ep["review"].to_dict("records"):
+                e = {k: _int(v) if k in ("review_id", "round") else _str(v) for k, v in e.items()}
+                at = None
+                if e["doi"] is not None:
+                    at = next(
+                        (i for i, d in enumerate(docs) if d.get("doi") == e["doi"].lower()),
+                        None,
                     )
+                # without a DOI in the XML: the document of the same kind that Crossref
+                # registered and that has no text yet
+                if at is None:
+                    keys = {t["key"] for t in texts}
+                    at = next(
+                        (
+                            i
+                            for i, d in enumerate(docs)
+                            if d["review_type"] == e["review_type"] and d["key"] not in keys
+                        ),
+                        None,
+                    )
+                if at is None:
+                    docs.append(
+                        {
+                            "review_type": e["review_type"],
+                            "stage": "pre-publication",
+                            "round": e["round"],
+                            "date": e["date"],
+                            "title": e["title"],
+                            "doi": e["doi"].lower() if e["doi"] is not None else None,
+                            "where": f"https://doi.org/{e['doi']}"
+                            if e["doi"] is not None
+                            else f"https://europepmc.org/article/PMC/{ep['pmcid']}",
+                            "source": "europepmc",
+                            "key": next_key(),
+                        }
+                    )
+                    at = len(docs) - 1
+                else:
+                    docs[at]["source"] = f"{docs[at]['source']}, europepmc"
+                tk = ep_text[ep_text["review_id"] == e["review_id"]]
+                texts.extend(
+                    {"key": docs[at]["key"], "paragraph_id": _int(i), "text": _str(t)}
+                    for i, t in zip(tk["paragraph_id"], tk["text"], strict=True)
+                )
 
         # comments after publication, on the article itself
-        if pubpeer_all is ...:
-            from metacheck.db.pubpeer import pubpeer_comments
-
-            try:
-                pp = pubpeer_comments(article_doi)
-            except Exception:
-                pp = None
-        elif isinstance(pubpeer_all, pd.DataFrame):
-            pp = pubpeer_all[pubpeer_all["doi"].astype("string").str.lower() == article_doi.lower()]
+        resolved_pp = pubpeer_all.result() if isinstance(pubpeer_all, Future) else pubpeer_all
+        if need_pp:
+            pp = pp_direct
+        elif isinstance(resolved_pp, pd.DataFrame):
+            pp = resolved_pp[resolved_pp["doi"].astype("string").str.lower() == article_doi.lower()]
         else:
             pp = None
         if pp is None:
@@ -418,31 +444,53 @@ def peer_review(paper: Any, lookup: bool = True) -> dict[str, Any]:
     if paper_is_empty(paper):
         return empty_input_result(paper)
 
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
+    from metacheck import http
+
     ids = [str(i) for i in paper_id(paper)]
     papers = list(paper) if is_paper_list(paper) else [paper]
     # PubPeer takes all DOIs in one request, so it is asked once for the whole list and not
-    # once per paper (each request that gets no answer waits)
-    pubpeer_all = None
-    if lookup is True:
-        dois = []
-        for p in papers:
-            info = p.get("info")
-            d = (
-                info["doi"].iloc[0]
-                if isinstance(info, pd.DataFrame) and "doi" in info.columns and len(info)
-                else None
-            )
-            if not _missing(d) and str(d):
-                dois.append(str(d))
-        dois = list(dict.fromkeys(dois))
-        if dois:
-            from metacheck.db.pubpeer import pubpeer_comments
+    # once per paper (each request that gets no answer waits). Overlap the single PubPeer
+    # batch with per-paper Crossref + Europe PMC lookups.
+    with http._request_session():
+        if lookup is True:
+            dois = []
+            for p in papers:
+                info = p.get("info")
+                d = (
+                    info["doi"].iloc[0]
+                    if isinstance(info, pd.DataFrame) and "doi" in info.columns and len(info)
+                    else None
+                )
+                if not _missing(d) and str(d):
+                    dois.append(str(d))
+            dois = list(dict.fromkeys(dois))
 
-            try:
-                pubpeer_all = pubpeer_comments(dois)
-            except Exception:
-                pubpeer_all = None
-    found = [_peer_review_of(p, ids[i], lookup, pubpeer_all) for i, p in enumerate(papers)]
+            def _fetch_pubpeer() -> Any:
+                if not dois:
+                    return None
+                from metacheck.db.pubpeer import pubpeer_comments
+
+                try:
+                    return pubpeer_comments(dois)
+                except Exception:
+                    return None
+
+            workers = min(8, max(2, len(papers) + (1 if dois else 0)))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                pp_fut: Any = pool.submit(copy_context().run, _fetch_pubpeer) if dois else None
+                if len(papers) == 1:
+                    found = [_peer_review_of(papers[0], ids[0], True, pp_fut)]
+                else:
+                    paper_futs = [
+                        pool.submit(copy_context().run, _peer_review_of, p, ids[i], True, pp_fut)
+                        for i, p in enumerate(papers)
+                    ]
+                    found = [f.result() for f in paper_futs]
+        else:
+            found = [_peer_review_of(p, ids[i], lookup, None) for i, p in enumerate(papers)]
 
     # table: one row per document
     table = pd.concat([f["docs"] for f in found], ignore_index=True)

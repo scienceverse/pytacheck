@@ -36,9 +36,9 @@ def test_c_validator_matches_python_on_full_corpus() -> None:
 
 
 def test_pure_python_fallback_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``METACHECK_PURE_PYTHON=1`` disables the C fast path cleanly."""
+    """``METACHECK_R_PARSER=pure-python`` disables the C fast path cleanly."""
     prev = _rparse._C_VALIDATOR
-    monkeypatch.setenv("METACHECK_PURE_PYTHON", "1")
+    monkeypatch.setenv("METACHECK_R_PARSER", "pure-python")
     _rparse._C_VALIDATOR = False
     try:
         assert _rparse._c_validator() is None
@@ -46,5 +46,5 @@ def test_pure_python_fallback_env(monkeypatch: pytest.MonkeyPatch) -> None:
         err = _rparse.parse_error(["x <- (1 + )"], engine="python")
         assert err is not None and "unexpected ')'" in err
     finally:
-        monkeypatch.delenv("METACHECK_PURE_PYTHON", raising=False)
+        monkeypatch.delenv("METACHECK_R_PARSER", raising=False)
         _rparse._C_VALIDATOR = prev

@@ -561,19 +561,21 @@ def figshare_info(
 
         nv = len(valid_ids)
         _tick(bar, f"Starting Figshare retrieval for {nv} article{'' if nv == 1 else 's'}...")
-        id_info = []
-        for fid in valid_ids:
+        from metacheck.archives._parallel import map_ordered
+
+        def _fetch_one(fid: Any) -> Any:
             ckey = f"{host} {fid}"
             cached = (
                 _repo_info_cache_get("figshare", ckey, need=["related"]) if cache is True else None
             )
             if cached is not None:
-                id_info.append(cached)
-                continue
+                return cached
             got = _figshare_info(fid, host=host, pb=bar)
             if cache is True and _repo_info_ok(got):
                 _repo_info_cache_put("figshare", ckey, got)
-            id_info.append(got)
+            return got
+
+        id_info = map_ordered(_fetch_one, valid_ids)
 
         info = _info_error_col(bind_rows(id_info))
         info = _info_same_columns(info, FIGSHARE_INFO_COLS)

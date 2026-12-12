@@ -328,6 +328,9 @@ class Repos:
     #: Dryad datasets and LDbase projects whose host could not list every file
     #: (``files_incomplete``): named in ``partial_repos`` with the reason "listing incomplete"
     host_short_urls: list[str] = field(default_factory=list)
+    #: When True (concurrent multi-platform listing), record warnings in ``warnings_``
+    #: to be emitted on the main thread in deterministic order.
+    defer_warnings: bool = False
 
     def note_incomplete(self, info: pd.DataFrame, url_col: str) -> None:
         """``host_short_urls <- c(host_short_urls, info[[url_col]][info$files_incomplete %in% TRUE])``."""
@@ -1452,14 +1455,14 @@ def list_git(
         from metacheck.archives.gitlab import gitlab_repo as exists
     invalid = f"invalid or inaccessible {'GitHub' if host == 'github' else 'GitLab'} repository"
 
-    results: dict[str, Any] = {}
-    for url in urls:
+    from metacheck.archives._parallel import map_ordered
+
+    def _fetch_git(url: str) -> Any:
         cached = _repo_info_cache_get(host, url) if cache is True else None
         # a GitHub listing stored before the repository's own description was kept (`info`)
         # is asked for again
         if cached is not None and (host != "github" or cached.get("info") is not None):
-            results[url] = cached
-            continue
+            return cached
         try:
             result = tree_files(url)
         except Exception as e:
@@ -1485,7 +1488,9 @@ def list_git(
                     result = {**alt_result, "repo_url": alt}
         if cache is True and _repo_info_list_ok(result):
             _repo_info_cache_put(host, url, result)
-        results[url] = result
+        return result
+
+    results: dict[str, Any] = dict(zip(urls, map_ordered(_fetch_git, urls), strict=True))
 
     # the links found without a hyphen take the place of the links as written
     moved = {u: r["repo_url"] for u, r in results.items() if not _na(r.get("repo_url"))}
@@ -1509,7 +1514,11 @@ def list_git(
         if r.get("gated") is True:
             reason = r.get("reason")
             repos.flag([url], reason)
-            warnings.warn(f"Repository {url} was not listed: {reason}.", stacklevel=3)
+            warn_msg = f"Repository {url} was not listed: {reason}."
+            if repos.defer_warnings:
+                repos.warnings_.append(warn_msg)
+            else:
+                warnings.warn(warn_msg, stacklevel=3)
             label = "GitHub" if host == "github" else "GitLab"
             _tick(pb, f"Skipping {label} repo ({reason}): {url}")
 
@@ -1565,6 +1574,7 @@ def _git_meta(
     records_only: bool,
 ) -> pd.DataFrame:
     """The GitHub / GitLab rows of ``repo_metadata``."""
+    from metacheck.archives._parallel import map_ordered
     from metacheck.archives.ownership import _repo_readme_from_listing
 
     def readme(r: Mapping[str, Any]) -> str | None:
@@ -1575,11 +1585,12 @@ def _git_meta(
         except Exception:
             return None
 
+    readmes = map_ordered(lambda u: readme(results[u]), urls)
     cols: list[tuple[str, Any, str]] = [
         ("repo_url", urls, "string"),
         ("doi", NA_SCALAR, "string"),
         ("license", licenses, "string"),
-        ("readme", [readme(results[u]) for u in urls], "string"),
+        ("readme", readmes, "string"),
     ]
     if host == "github":
         from metacheck.archives.github import _github_owner_names

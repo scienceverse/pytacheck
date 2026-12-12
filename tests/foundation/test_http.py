@@ -309,3 +309,101 @@ def test_resp_json_of_a_mocked_request() -> None:
         router.get("https://example.org/j").mock(return_value=httpx.Response(200, json={"ok": 1}))
         resp = http.request("GET", "https://example.org/j")
     assert resp is not None and http.resp_json(resp) == {"ok": 1}
+
+
+def test_batch_query_sliding_window_overlaps_without_wave_barrier(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import threading
+
+    slept: list[float] = []
+    monkeypatch.setattr(http, "sleep", lambda s: slept.append(s))
+    barrier = threading.Barrier(2)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        idx = int(request.url.path.rsplit("/", 1)[-1])
+        # With batch_size=2 and throttle_capacity=10, request 2 must start
+        # even while request 0 is still waiting on the barrier with request 2.
+        if idx in (0, 2):
+            barrier.wait(timeout=5)
+        return httpx.Response(200, json={"idx": idx})
+
+    with respx.mock() as router:
+        router.get(url__startswith="https://example.org/item/").mock(side_effect=handler)
+        urls = [f"https://example.org/item/{i}" for i in range(4)]
+        out = http.batch_query(urls, batch_size=2, delay=2, throttle_capacity=10, msg=None)
+    assert [r.json()["idx"] for r in out if r is not None] == [0, 1, 2, 3]
+    # Throttled sliding window skips the fixed inter-batch courtesy sleep
+    assert slept == []
+
+
+def test_throttle_observe_adapts_to_rate_limit_headers(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [100.0]
+    slept: list[float] = []
+    monkeypatch.setattr(http.time, "monotonic", lambda: now[0])
+
+    def fake_sleep(s: float) -> None:
+        slept.append(s)
+        now[0] += s
+
+    monkeypatch.setattr(http, "sleep", fake_sleep)
+    th = http.Throttle(capacity=10, fill_time_s=1)
+    # Crossref-style headers: 2 requests per 1s
+    resp = httpx.Response(
+        200,
+        headers={"X-Rate-Limit-Limit": "2", "X-Rate-Limit-Interval": "1s"},
+    )
+    th.observe("api.crossref.org", resp)
+    # 3 rapid acquires should exhaust the 2-token bucket and sleep ~0.5s
+    th.acquire("api.crossref.org")
+    th.acquire("api.crossref.org")
+    th.acquire("api.crossref.org")
+    assert any(s >= 0.45 for s in slept)
+
+    # Low remaining + Retry-After pauses the next acquire on that realm
+    slept.clear()
+    th.observe(
+        "api.example.org",
+        httpx.Response(200, headers={"X-RateLimit-Remaining": "0", "Retry-After": "3"}),
+    )
+    th.acquire("api.example.org")
+    assert slept and slept[0] >= 2.9
+
+
+def test_request_session_coalesces_across_request_and_batch_query() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        auth = request.headers.get("authorization", "anon")
+        return httpx.Response(200, json={"auth": auth, "calls": calls})
+
+    with respx.mock() as router:
+        router.get("https://example.org/shared").mock(side_effect=handler)
+        with http._request_session():
+            r1 = http.batch_query(
+                ["https://example.org/shared"],
+                req_func=lambda spec: {
+                    **spec,
+                    "headers": {"Accept": "application/json", "X-Custom": "1"},
+                },
+                throttle_capacity=10,
+                msg=None,
+            )[0]
+            r2 = http.request(
+                "GET",
+                "https://example.org/shared",
+                headers={"x-custom": "1", "accept": "application/json"},
+                timeout=5,
+            )
+            r3 = http.request(
+                "GET",
+                "https://example.org/shared",
+                headers={"Authorization": "Bearer secret"},
+            )
+    assert r1 is not None and r2 is not None and r3 is not None
+    assert r1.json() == {"auth": "anon", "calls": 1}
+    assert r2.json() == {"auth": "anon", "calls": 1}
+    assert r3.json() == {"auth": "Bearer secret", "calls": 2}
+    assert calls == 2

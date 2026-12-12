@@ -182,11 +182,15 @@ def doi_resolves(doi: Any, timeout: float = 10) -> Any:
             "https://doi.org/api/handles/" + url_encode(cleaned[i], reserved=True) + "?type=URL"
             for i in needs
         ]
+        unique_urls = list(dict.fromkeys(urls))
         batch_size = 500
-        msg = "Checking DOIs" if len(urls) > batch_size else None
-        resps = http.batch_query(urls, batch_size=batch_size, msg=msg, delay=0, timeout_s=timeout)
-        for i, resp in zip(needs, resps, strict=True):
-            res[i] = _resolves(resp)
+        msg = "Checking DOIs" if len(unique_urls) > batch_size else None
+        unique_resps = http.batch_query(
+            unique_urls, batch_size=batch_size, msg=msg, delay=0, timeout_s=timeout
+        )
+        by_url = dict(zip(unique_urls, unique_resps, strict=True))
+        for i, url in zip(needs, urls, strict=True):
+            res[i] = _resolves(by_url[url])
     return _like(doi, res)
 
 
@@ -330,8 +334,17 @@ def doi_lookup(doi: Any) -> pd.DataFrame | None:
     is_valid = [not is_missing(v) for v in values]
     valid_idx = [i for i, ok in enumerate(is_valid) if ok]
     urls = ["https://doi.org/" + url_encode(cleaned[i], reserved=True) for i in valid_idx]
-    # small batch size because most lookups use crossref and email isn't supplied
-    resps = http.batch_query(urls, batch_size=3, msg="DOI Lookup")
+    unique_urls = list(dict.fromkeys(urls))
+    # polite sliding-window throttle because most lookups use crossref without email
+    unique_resps = http.batch_query(
+        unique_urls,
+        batch_size=3,
+        msg="DOI Lookup",
+        throttle_capacity=5,
+        throttle_fill_time_s=1,
+    )
+    by_url = dict(zip(unique_urls, unique_resps, strict=True))
+    resps = [by_url[u] for u in urls]
 
     bibdata: list[Any] = [None] * len(values)
     for i, ok in enumerate(is_valid):

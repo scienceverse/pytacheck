@@ -140,28 +140,35 @@ def crossref_peer_reviews(doi: Any) -> pd.DataFrame | None:
 
     # Crossref's search for the reviews of an article tells capital letters apart, and
     # publishers write the article's DOI in their own way, so the reviews are asked for in
-    # two ways. 1. the reviews of the DOI as given, in small letters and in capitals
+    # two ways, concurrently:
+    # 1. the reviews of the DOI as given, in small letters and in capitals
+    # 2. the reviews the article's own record lists (capitals do not matter there), for a
+    #    DOI written in yet another way; a record made in the last weeks can be missing from
+    #    this list, so it does not replace 1.
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
     forms = list(dict.fromkeys([doi, doi.lower(), doi.upper()]))
-    resp = _ask(
-        _WORKS,
-        {
-            "filter": "type:peer-review,relation.type:is-review-of,"
-            + ",".join(f"relation.object:{f}" for f in forms),
-            "rows": 100,
-        },
-    )
+    filter_params = {
+        "filter": "type:peer-review,relation.type:is-review-of,"
+        + ",".join(f"relation.object:{f}" for f in forms),
+        "rows": 100,
+    }
+    # (httr2 sends an escaped "/" of the DOI as "/")
+    art_url = f"{_WORKS}/{url_encode(doi, reserved=True).replace('%2F', '/')}"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_search = pool.submit(copy_context().run, _ask, _WORKS, filter_params)
+        f_art = pool.submit(copy_context().run, _ask, art_url)
+        resp = f_search.result()
+        art = f_art.result()
     if resp is None or resp.status_code != 200:
         return None
     items = _items(resp)
-    # 2. the reviews the article's own record lists (capitals do not matter there), for a
-    # DOI written in yet another way; a record made in the last weeks can be missing from
-    # this list, so it does not replace 1.
-    # (httr2 sends an escaped "/" of the DOI as "/")
-    art = _ask(f"{_WORKS}/{url_encode(doi, reserved=True).replace('%2F', '/')}")
     art_ok = art is not None and art.status_code in (200, 404)
     if not art_ok and not items:
         return None
     if art_ok and art.status_code == 200:
+        from metacheck.archives._parallel import map_ordered
         from metacheck.http import resp_json
 
         listed_raw = (
@@ -176,12 +183,16 @@ def crossref_peer_reviews(doi: Any) -> pd.DataFrame | None:
         )
         have = {str(field(it, "DOI") or "").lower() for it in items}
         listed = [x for x in listed if x not in have]
-        for start in range(0, len(listed), 40):
-            part = listed[start : start + 40]
-            more = _ask(
+        chunks = [listed[start : start + 40] for start in range(0, len(listed), 40)]
+        more_resps = map_ordered(
+            lambda part: _ask(
                 _WORKS,
                 {"filter": "type:peer-review," + ",".join(f"doi:{d}" for d in part), "rows": 100},
-            )
+            ),
+            chunks,
+            workers=3,
+        )
+        for more in more_resps:
             if more is None or more.status_code != 200:
                 if not items:
                     return None

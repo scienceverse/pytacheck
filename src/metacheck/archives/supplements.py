@@ -254,6 +254,7 @@ def supplement_files(paper: Any, lookup: bool = True, cache: bool = False) -> pd
             for j in range(len(s))
         ]
         # 1. the address the XML gives: a web address, or the file's own DOI
+        to_resolve: list[tuple[int, str]] = []
         for j, row in enumerate(rows):
             url, fdoi = col(s, "url", j), col(s, "doi", j)
             own = (
@@ -267,10 +268,15 @@ def supplement_files(paper: Any, lookup: bool = True, cache: bool = False) -> pd
             row["source"] = "address in the XML"
             # a file's DOI does not tell its name ("journal.pone.0230416.s001")
             if not has_ext(row["file_name"]) and lookup:
-                r = _supplement_resolve(own)
+                to_resolve.append((j, own))
+        if to_resolve:
+            from metacheck.archives._parallel import map_ordered
+
+            resolved = map_ordered(_supplement_resolve, [u for _, u in to_resolve])
+            for (j, _), r in zip(to_resolve, resolved, strict=True):
                 if r["file_name"] is not None:
-                    row["file_name"] = row["file_path"] = r["file_name"]
-                row["file_size"] = r["file_size"]
+                    rows[j]["file_name"] = rows[j]["file_path"] = r["file_name"]
+                rows[j]["file_size"] = r["file_size"]
         # 2. PubMed Central's copy, for the files without an address: Europe PMC gives an
         # article's supplementary files as one zip file, which replaces the files it holds
         todo = [j for j, row in enumerate(rows) if row["file_url"] is None]

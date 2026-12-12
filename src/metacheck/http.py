@@ -34,7 +34,7 @@ import threading
 import time
 import warnings
 from collections.abc import Callable, Iterator, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError, as_completed
 from contextvars import ContextVar, copy_context
 from typing import TYPE_CHECKING, Any, ParamSpec, TypeVar, cast
 from urllib.parse import urlsplit
@@ -79,13 +79,21 @@ _host_slots: dict[str, threading.BoundedSemaphore] = {}
 _slots_lock = threading.Lock()
 
 
+#: Per-host concurrency caps across nested pools. OSF resets connections above 4;
+#: doi.org's handle proxy easily handles 16 concurrent HTTP/2 streams; other hosts default to 8.
+_HOST_SLOTS: dict[str, int] = {
+    "api.osf.io": 4,
+    "doi.org": 16,
+}
+
+
 @contextlib.contextmanager
 def _host_slot(host: str) -> Iterator[None]:
     """Bound requests per origin across nested pools; retry sleeps hold no slot."""
     with _slots_lock:
         slots = _host_slots.get(host)
         if slots is None:
-            slots = threading.BoundedSemaphore(4 if host == "api.osf.io" else 8)
+            slots = threading.BoundedSemaphore(_HOST_SLOTS.get(host, 8))
             _host_slots[host] = slots
     while not slots.acquire(timeout=0.25):
         check_interrupt()
@@ -125,6 +133,39 @@ def _request_session() -> Iterator[None]:
         _REQUEST_MEMO.reset(token)
 
 
+#: Request kwargs that only affect pacing/retries/timeouts, not the HTTP
+#: response returned for a successful 2xx GET/HEAD.
+_MEMO_IGNORED_KWARGS = frozenset(
+    {
+        "throttle",
+        "timeout",
+        "max_tries",
+        "retry_statuses",
+        "is_transient",
+        "retry_on_failure",
+        "on_reset",
+        "raise_errors",
+    }
+)
+
+
+def _memo_key(method: str, url: str, kwargs: dict[str, Any]) -> str:
+    """Canonical in-memory deduplication key for a GET/HEAD request."""
+    items: list[tuple[str, Any]] = []
+    for k in sorted(kwargs):
+        if k in _MEMO_IGNORED_KWARGS:
+            continue
+        v = kwargs[k]
+        if isinstance(v, dict):
+            # Normalise header/param dicts so key order (and header case) do not miss the memo.
+            if k == "headers":
+                v = tuple(sorted((str(hk).lower(), hv) for hk, hv in v.items()))
+            else:
+                v = tuple(sorted((str(pk), pv) for pk, pv in v.items()))
+        items.append((k, v))
+    return repr((method.upper(), url, tuple(items), skipping_api_limits()))
+
+
 def _memoize_requests(func: Callable[_P, _R]) -> Callable[_P, _R]:
     send = cast("Callable[..., Any]", func)
 
@@ -140,8 +181,7 @@ def _memoize_requests(func: Callable[_P, _R]) -> Callable[_P, _R]:
             return send(method, url, **kwargs)
         check_interrupt()
         # repr is used only as an in-memory key, never logged or persisted.
-        # Differently ordered kwargs can miss the memo, but cannot collide.
-        key = repr((method, url, kwargs, skipping_api_limits()))
+        key = _memo_key(method, url, kwargs)
         with memo.lock:
             future = memo.pending.get(key)
             owner = future is None
@@ -238,7 +278,7 @@ def client() -> httpx.Client:
                 http2=True,
                 follow_redirects=True,
                 timeout=httpx.Timeout(60.0, connect=20.0),
-                limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
+                limits=httpx.Limits(max_connections=64, max_keepalive_connections=32),
                 headers={"User-Agent": _user_agent()},
             )
         return _client
@@ -258,7 +298,7 @@ def client_for(url: str) -> httpx.Client:
                 http2=False,
                 follow_redirects=True,
                 timeout=httpx.Timeout(60.0, connect=20.0),
-                limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
+                limits=httpx.Limits(max_connections=64, max_keepalive_connections=32),
                 headers={"User-Agent": _user_agent()},
             )
         return _client_h1
@@ -360,31 +400,112 @@ def _backoff(attempt: int) -> float:
     return round(min(random.uniform(1, 2**attempt), 60), 1)  # noqa: S311 - jitter, not crypto
 
 
+def _parse_interval_s(raw: str | None) -> float | None:
+    """Parse a Crossref-style interval header (e.g. ``'1s'``, ``'500ms'``, ``'60'``)."""
+    if not raw:
+        return None
+    s = raw.strip().lower()
+    try:
+        if s.endswith("ms"):
+            val = float(s[:-2]) / 1000.0
+        elif s.endswith("s"):
+            val = float(s[:-1])
+        else:
+            val = float(s)
+    except ValueError:
+        return None
+    return val if val > 0 else None
+
+
 class Throttle:
-    """A token bucket shared by all requests to a host (``httr2::req_throttle``)."""
+    """A token bucket shared by all requests to a host (``httr2::req_throttle``).
+
+    Reserves slots smoothly without thundering-herd wakeups, and adapts gently
+    downward when a server advertises a lower rate or nearly empty bucket via
+    standard ``RateLimit-*`` / ``X-Rate-Limit-*`` headers.
+    """
 
     def __init__(self, capacity: float, fill_time_s: float = 1.0) -> None:
         self.rate = capacity / fill_time_s
         self.capacity = capacity
+        self._host_rate: dict[str, float] = {}
         self._tokens: dict[str, float] = {}
         self._stamp: dict[str, float] = {}
         self._lock = threading.Lock()
 
+    def _rate_for(self, host: str) -> float:
+        return self._host_rate.get(host, self.rate)
+
     def acquire(self, host: str) -> None:
-        while True:
-            with self._lock:
-                now = time.monotonic()
-                tokens = self._tokens.get(host, self.capacity)
-                tokens = min(self.capacity, tokens + (now - self._stamp.get(host, now)) * self.rate)
-                self._stamp[host] = now
-                if tokens >= 1:
-                    self._tokens[host] = tokens - 1
-                    return
-                self._tokens[host] = tokens
-                wait = (1 - tokens) / self.rate
-            sleep(wait)
-            if env_get("NO_SLEEP"):
+        with self._lock:
+            now = time.monotonic()
+            rate = self._rate_for(host)
+            tokens = self._tokens.get(host, self.capacity)
+            tokens = min(self.capacity, tokens + (now - self._stamp.get(host, now)) * rate)
+            self._stamp[host] = now
+            tokens -= 1.0
+            self._tokens[host] = tokens
+            wait = 0.0 if tokens >= 0.0 else (-tokens) / rate
+        if wait > 0.0:
+            target = now + wait
+            try:
+                while True:
+                    sleep(wait)
+                    if env_get("NO_SLEEP"):
+                        return
+                    wait = target - time.monotonic()
+                    if wait <= 0.0:
+                        return
+            except BaseException:
+                with self._lock:
+                    self._tokens[host] = min(self.capacity, self._tokens.get(host, 0.0) + 1.0)
+                raise
+
+    def observe(self, host: str, resp: httpx.Response) -> None:
+        """Use response rate-limit headers to pace down smoothly before hitting 429."""
+        headers = resp.headers
+        # Crossref-style advertised rate: X-Rate-Limit-Limit + X-Rate-Limit-Interval
+        lim_raw = headers.get("X-Rate-Limit-Limit")
+        int_raw = headers.get("X-Rate-Limit-Interval")
+        if lim_raw and int_raw:
+            try:
+                lim = float(lim_raw.strip())
+            except ValueError:
+                lim = 0.0
+            interval = _parse_interval_s(int_raw)
+            if lim > 0 and interval is not None:
+                advertised = lim / interval
+                with self._lock:
+                    # Never exceed the caller's configured ceiling; only slow down if tighter.
+                    if advertised < self._rate_for(host):
+                        self._host_rate[host] = max(0.1, advertised)
+                        now = time.monotonic()
+                        cur = self._tokens.get(host, self.capacity)
+                        self._stamp.setdefault(host, now)
+                        self._tokens[host] = min(cur, lim)
+        # Standard remaining-bucket hint: if only 0-1 requests remain before reset, drain tokens
+        rem_raw = headers.get("RateLimit-Remaining") or headers.get("X-RateLimit-Remaining")
+        if rem_raw is not None:
+            try:
+                remaining = float(rem_raw.strip())
+            except ValueError:
                 return
+            if remaining <= 1.0:
+                reset = _parse_reset(resp)
+                if reset is not None:
+                    delta = reset - time.time()
+                    if 0.0 < delta <= 30.0:
+                        with self._lock:
+                            rate = self._rate_for(host)
+                            needed = -delta * rate
+                            now = time.monotonic()
+                            cur = self._tokens.get(host, self.capacity)
+                            cur = min(
+                                self.capacity,
+                                cur + (now - self._stamp.get(host, now)) * rate,
+                            )
+                            self._stamp[host] = now
+                            self._tokens[host] = min(cur, needed)
 
 
 class RateLimited(Exception):
@@ -512,6 +633,8 @@ def request(
                     resp = _send(
                         session, method, url, kwargs, stream=stream, resend_headers=resend_headers
                     )
+                    if throttle is not None:
+                        throttle.observe(host, resp)
                     if not retry(resp):
                         try:
                             if sink is not None:
@@ -632,7 +755,35 @@ def batch_query(
 
     results: list[httpx.Response | None] = [None] * len(specs)
     progress = _progress(len(specs), msg)
-    with ThreadPoolExecutor(max_workers=max(1, batch_size)) as pool:
+    # Sliding-window pool when paced by a token bucket (Throttle) or delay <= 0:
+    # avoids wave barriers (head-of-line blocking on stragglers), avoids double
+    # sleeping on throttled calls, and caps thread count on huge batch_size values
+    # (e.g. doi_resolves passes batch_size=500). When throttle is None and delay > 0,
+    # keep explicit chunk-by-chunk courtesy delays between batches.
+    if throttle is not None or delay <= 0:
+        valid_idx = [i for i, sp in enumerate(specs) if sp is not None]
+        invalid_n = len(specs) - len(valid_idx)
+        if invalid_n:
+            progress(invalid_n)
+        if not valid_idx:
+            return results
+        target_workers = max(1, batch_size)
+        if throttle_capacity is not None:
+            target_workers = max(target_workers, math.ceil(throttle_capacity))
+        max_workers = max(1, min(len(valid_idx), target_workers, 32))
+        if max_workers == 1:
+            for i in valid_idx:
+                results[i] = run(specs[i])
+                progress(1)
+            return results
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            futs = {pool.submit(copy_context().run, run, specs[i]): i for i in valid_idx}
+            for fut in as_completed(futs):
+                results[futs[fut]] = fut.result()
+                progress(1)
+        return results
+
+    with ThreadPoolExecutor(max_workers=max(1, min(batch_size, 32))) as pool:
         for start in range(0, len(specs), batch_size):
             idx = list(range(start, min(start + batch_size, len(specs))))
             ctx = [copy_context() for _ in idx]

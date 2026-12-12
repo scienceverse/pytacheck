@@ -364,6 +364,27 @@ def cmd_presets(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_parallel(value: str | None) -> bool | int | str | None:
+    if value is None:
+        return None
+    low = value.strip().lower()
+    if low == "auto":
+        return "auto"
+    if low in ("true", "yes", "on"):
+        return True
+    if low in ("false", "no", "off", "0"):
+        return False
+    try:
+        n = int(low)
+    except ValueError as exc:
+        raise SystemExit(
+            f"--parallel expects 'auto', 'on', 'off', or a positive integer, got {value!r}"
+        ) from exc
+    if n < 1:
+        raise SystemExit(f"--parallel expects a positive integer, got {value!r}")
+    return n
+
+
 def cmd_run(ns: argparse.Namespace) -> int:
     from metacheck.module import run_session
     from metacheck.packs.ui import console
@@ -372,8 +393,11 @@ def cmd_run(ns: argparse.Namespace) -> int:
     papers = _read(ns.papers)
     sel = _selection(ns)
     _announce(sel)
+    parallel = (
+        False if getattr(ns, "serial", False) else _parse_parallel(getattr(ns, "parallel", None))
+    )
     with run_session():
-        chain = run_modules(papers, sel)
+        chain = run_modules(papers, sel, parallel=parallel)
     if ns.record and chain.run_record is not None:
         path = chain.run_record.write(ns.record)
         console().print(f"[dim]Run record: {_escape(path)}[/]")
@@ -414,11 +438,16 @@ def cmd_report(ns: argparse.Namespace) -> int:
     _announce(sel)
     modules = [ref for ref, _ in sel]
     args = {(ref if isinstance(ref, str) else label(ref)): a for ref, a in sel if a}
+    parallel = (
+        False if getattr(ns, "serial", False) else _parse_parallel(getattr(ns, "parallel", None))
+    )
     kwargs: dict[str, Any] = {
         "output_file": ns.output,
         "output_format": ns.format,
         "report_type": ns.report_type,
     }
+    if parallel is not None:
+        kwargs["parallel"] = parallel
     with run_session():
         result = report(papers, modules=modules, args=args or None, **kwargs)
     if ns.record:
@@ -1114,12 +1143,26 @@ def build_parser() -> argparse.ArgumentParser:
         "papers", nargs="+", help="bibr JSON, Grobid XML, PDF/DOCX (with bibr), or a directory"
     )
     _selection_flags(p, module_help="module name, pack::name or path (repeatable)")
+    p.add_argument(
+        "--parallel",
+        default=None,
+        metavar="MODE",
+        help="concurrent module execution: auto (default), on, off, or worker count (e.g. 6)",
+    )
+    p.add_argument("--serial", action="store_true", help="disable concurrent module execution")
     p.add_argument("--json", action="store_true", help="print results as JSON")
     p.set_defaults(func=cmd_run)
 
     p = sub.add_parser("report", help="write a report for papers")
     p.add_argument("papers", nargs="+")
     _selection_flags(p, module_help="module (repeatable)")
+    p.add_argument(
+        "--parallel",
+        default=None,
+        metavar="MODE",
+        help="concurrent module execution: auto (default), on, off, or worker count (e.g. 6)",
+    )
+    p.add_argument("--serial", action="store_true", help="disable concurrent module execution")
     p.add_argument("-o", "--output", default=None)
     p.add_argument("-f", "--format", default="html", choices=["html", "qmd", "md"])
     _report_type_flag(p)

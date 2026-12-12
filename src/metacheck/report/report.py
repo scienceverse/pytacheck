@@ -515,35 +515,107 @@ _BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
 }
 
 
-def _resolve_workers(parallel: bool | int | None) -> int:
+#: Built-in modules declaring ``requires=["network"]``.
+_BUILTIN_NETWORK_MODULES: frozenset[str] = frozenset(
+    {
+        "code_check",
+        "data_check",
+        "peer_review",
+        "prereg_check",
+        "psychds_check",
+        "ref_pubpeer",
+        "reg_check",
+        "repo_check",
+        "reproducibility_check",
+    }
+)
+
+#: Built-in modules declaring ``requires=["llm"]``.
+_BUILTIN_LLM_MODULES: frozenset[str] = frozenset(
+    {
+        "data_check",
+        "power",
+        "psychds_check",
+        "reg_check",
+    }
+)
+
+
+def _builtin_name(mod: Any) -> str | None:
+    if not isinstance(mod, str):
+        return None
+    if mod in _BUILTIN_MODULE_DEPS:
+        return mod
+    qualified = split_ref(mod)
+    if (
+        qualified is not None
+        and qualified[0] == "metacheck"
+        and qualified[1] in _BUILTIN_MODULE_DEPS
+    ):
+        return qualified[1]
+    return None
+
+
+def _has_io_module(
+    modules: Sequence[Any],
+    labels: Sequence[str],
+    args: Mapping[str, Mapping[str, Any]],
+) -> bool:
+    """Whether any selected module performs network or LLM I/O."""
     from metacheck.utils import get_option
 
-    val = get_option("metacheck.parallel", False) if parallel is None else parallel
+    llm_on = get_option("metacheck.llm.use", False) is True
+    for mod, label in zip(modules, labels, strict=True):
+        mod_args = args.get(label) or {}
+        local_only = mod_args.get("local_only") is True
+        bname = _builtin_name(mod)
+        if bname is not None:
+            if bname in _BUILTIN_NETWORK_MODULES and not local_only:
+                return True
+            if bname in _BUILTIN_LLM_MODULES and (bname == "power" or llm_on):
+                return True
+            continue
+        try:
+            reqs = set(module_find(mod).requires)
+        except Exception:
+            reqs = set()
+        if ("network" in reqs and not local_only) or "llm" in reqs:
+            return True
+    return False
+
+
+def _resolve_workers(
+    parallel: bool | int | str | None,
+    modules: Sequence[Any] = (),
+    labels: Sequence[str] = (),
+    args: Mapping[str, Mapping[str, Any]] | None = None,
+) -> int:
+    from metacheck.utils import get_option
+
+    val = get_option("metacheck.parallel", "auto") if parallel is None else parallel
     if val is None or val is False:
         return 1
     if val is True:
         return min(8, max(2, os.cpu_count() or 4))
+    if isinstance(val, str) and val.lower() == "auto":
+        if len(modules) <= 1:
+            return 1
+        deps = _module_dag(modules, labels)
+        if not any(len(d) < i for i, d in enumerate(deps)):
+            return 1
+        if not _has_io_module(modules, labels, args or {}):
+            return 1
+        return min(8, max(4, os.cpu_count() or 4))
     if isinstance(val, int) and val >= 1:
         return int(val)
-    raise ValueError("`parallel` must be a boolean or a positive integer")
+    raise ValueError("`parallel` must be 'auto', a boolean, or a positive integer")
 
 
 def _module_dag(modules: Sequence[Any], labels: Sequence[str]) -> list[tuple[int, ...]]:
     """For each module index ``i``, the earlier indices ``j < i`` it must wait for."""
     deps: list[tuple[int, ...]] = []
     for i, mod in enumerate(modules):
-        builtin_name: str | None = None
-        if isinstance(mod, str):
-            if mod in _BUILTIN_MODULE_DEPS:
-                builtin_name = mod
-            else:
-                qualified = split_ref(mod)
-                if (
-                    qualified is not None
-                    and qualified[0] == "metacheck"
-                    and qualified[1] in _BUILTIN_MODULE_DEPS
-                ):
-                    builtin_name = qualified[1]
+        builtin_name = _builtin_name(mod)
         if builtin_name is not None:
             wanted = _BUILTIN_MODULE_DEPS[builtin_name]
             deps.append(tuple(j for j in range(i) if labels[j] in wanted))
@@ -783,7 +855,7 @@ def report_module_run(
     modules: str | Sequence[Any],
     args: Mapping[str, Mapping[str, Any]] | None = None,
     *,
-    parallel: bool | int | None = None,
+    parallel: bool | int | str | None = None,
 ) -> ReportOutput:
     """Port of ``report_module_run()``: run modules in order and sort them by section.
 
@@ -792,24 +864,30 @@ def report_module_run(
     recorded as a ``"fail"`` output, with a warning, and the chain goes on.
     ``args`` maps module names to extra arguments for them.
 
-    Pass ``parallel=True`` (or a worker count ``>= 2``, or set option
-    ``metacheck.parallel``) to run independent modules concurrently across a
-    thread pool while honouring every ``get_prev_outputs()`` dependency and
-    preserving deterministic output ordering and ``summary_table`` merging.
+    By default (``parallel="auto"``, configurable via option ``metacheck.parallel``),
+    independent modules run concurrently across a thread pool whenever the selected
+    DAG contains network- or LLM-bound modules that can overlap, while pure-offline
+    chains stay serial. Pass ``parallel=True`` (or an integer worker count ``>= 2``)
+    to force parallel execution, or ``parallel=False`` to force serial execution.
+    All ``get_prev_outputs()`` dependencies, deterministic output ordering, and
+    ``summary_table`` merging are preserved, and identical metadata GET/HEAD
+    requests are coalesced across modules for the duration of the run.
 
     Each paper's tables are read once per run, so a module must not edit a paper
     in place (the modules after it would not see the edit); with
     ``METACHECK_CHECK_MUTATION=1`` such an edit raises
     :class:`~metacheck.core.errors.StaleDocumentError` before the next module.
     """
+    from metacheck import http
     from metacheck.utils import local_options, pb
 
     modules = [modules] if isinstance(modules, str | os.PathLike) else list(modules)
     if not modules:
         # R fails here too (its progress bar, or `module_output[[op$module]]`)
         raise ValueError("No modules to run: `modules` is empty")
-    workers = _resolve_workers(parallel)
     args = args or {}
+    labels = [_label(m) for m in modules]
+    workers = _resolve_workers(parallel, modules, labels, args)
     bar = pb(len(modules), ":what [:bar] :current/:total :elapsedfull")
     # When the code will run, the first module that downloads fetches what the run needs
     # as well, so no host is asked for the repository twice (R's report_module_run();
@@ -820,7 +898,6 @@ def report_module_run(
         and (args.get("reproducibility_check") or {}).get("execute") is True
         else {}
     )
-    labels = [_label(m) for m in modules]
     use_parallel = (
         workers > 1
         and len(modules) > 1
@@ -828,8 +905,9 @@ def report_module_run(
         and not mutation_check_enabled()
         and len(set(labels)) == len(labels)
     )
-    # a trusted scope: each paper's Doc is built once for all the modules
-    with trusted_scope(), local_options(for_run):
+    # a trusted scope: each paper's Doc is built once for all the modules;
+    # a request session coalesces identical metadata GET/HEAD calls across modules
+    with trusted_scope(), http._request_session(), local_options(for_run):
         try:
             bar.tick(0, tokens={"what": "Running modules"})
             if use_parallel:
@@ -1456,7 +1534,7 @@ def report(
     renderer: str = "pytacheck",
     report_type: str | Sequence[str] | None = None,
     *,
-    parallel: bool | int | None = None,
+    parallel: bool | int | str | None = None,
 ) -> ReportOutput | ReportList:
     """Port of ``report()``: run modules on a paper and write a report.
 
@@ -1629,7 +1707,7 @@ def report_repository(
     renderer: str = "pytacheck",
     report_type: str | Sequence[str] | None = None,
     *,
-    parallel: bool | int | None = None,
+    parallel: bool | int | str | None = None,
 ) -> ReportOutput | ReportList:
     """Port of ``report_repository()``: a report for a local repository folder.
 
@@ -1675,7 +1753,7 @@ def report_repository(
         args=new_args,
         renderer=renderer,
         report_type=report_type,
-        parallel=parallel,
+        parallel=False if parallel is None else parallel,
     )
     if default_file:
         _report_temp_message(getattr(res, "save_path", None))

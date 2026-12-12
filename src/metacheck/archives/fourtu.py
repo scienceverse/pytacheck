@@ -223,16 +223,22 @@ def _researchdata4tu_info_all(
             bar,
             f"Starting 4TU.ResearchData retrieval for {nv} article{'' if nv == 1 else 's'}...",
         )
-        id_info = [
-            _cached(
+
+        def _fetch_one(v: str) -> Any:
+            return _cached(
                 "figshare",
                 f"{_HOST} {v}",
                 cache,
-                lambda v=v: _figshare_info(v, host=_HOST, pb=bar),
+                lambda: _figshare_info(v, host=_HOST, pb=bar),
                 need=["related"],
             )
-            for v in valid
-        ]
+
+        if len(valid) > 1:
+            from metacheck.archives._parallel import map_ordered
+
+            id_info = map_ordered(_fetch_one, valid)
+        else:
+            id_info = [_fetch_one(v) for v in valid]
         from metacheck.archives.figshare import FIGSHARE_INFO_COLS
         from metacheck.archives.info_cache import _info_same_columns
 

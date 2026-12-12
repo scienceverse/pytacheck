@@ -312,19 +312,27 @@ def dataone_info(
 
         nv = len(valid)
         _tick(bar, f"Starting DataONE retrieval for {nv} dataset{'' if nv == 1 else 's'}...")
-        id_info = []
-        for host, pid in zip(
-            valid["dataone_host"].tolist(), valid["dataone_pid"].tolist(), strict=True
-        ):
+        pairs = list(
+            zip(valid["dataone_host"].tolist(), valid["dataone_pid"].tolist(), strict=True)
+        )
+
+        def _fetch_one(item: tuple[Any, Any]) -> Any:
+            host, pid = item
             ckey = f"{host} {pid}"
             cached = _repo_info_cache_get("dataone", ckey) if cache is True else None
             if cached is not None:
-                id_info.append(cached)
-                continue
+                return cached
             got = _dataone_info(pid, host=host, pb=bar)
             if cache is True and _repo_info_ok(got):
                 _repo_info_cache_put("dataone", ckey, got)
-            id_info.append(got)
+            return got
+
+        if len(pairs) > 1:
+            from metacheck.archives._parallel import map_ordered
+
+            id_info = map_ordered(_fetch_one, pairs)
+        else:
+            id_info = [_fetch_one(item) for item in pairs]
 
         from metacheck.archives.info_cache import _info_same_columns
 

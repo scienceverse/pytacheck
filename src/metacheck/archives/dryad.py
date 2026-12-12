@@ -328,8 +328,9 @@ def dryad_info(
 
         nv = len(valid_dois)
         _tick(bar, f"Starting Dryad retrieval for {nv} dataset{'' if nv == 1 else 's'}...")
-        id_info = []
-        for doi in valid_dois:
+        from metacheck.archives._parallel import map_ordered
+
+        def _fetch_one(doi: Any) -> Any:
             cached = _repo_info_cache_get("dryad", doi, need=["related"]) if cache is True else None
             # A listing stored before the paging fix (0.3.3.1) has no `files_total`: it holds
             # only Dryad's first page of 20 files, so it is not reused, and Dryad is asked
@@ -339,14 +340,15 @@ def dryad_info(
             ):
                 cached = None
             if cached is not None:
-                id_info.append(cached)
-                continue
+                return cached
             got = _dryad_info(doi, pb=bar)
             # a cached incomplete listing would be replayed on every later
             # run, so files on a page that failed once would never be seen
             if cache is True and _repo_info_ok(got) and not _listing_incomplete(got):
                 _repo_info_cache_put("dryad", doi, got)
-            id_info.append(got)
+            return got
+
+        id_info = map_ordered(_fetch_one, valid_dois)
 
         from metacheck.archives.info_cache import _info_same_columns
 

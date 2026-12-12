@@ -138,11 +138,47 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
     registration). OSF links that cannot be read (private, embargoed,
     withdrawn, deleted) are reported by name.
     """
+    from metacheck import http
     from metacheck.archives.api_keys import KEY_SERVICES, rbox_token
     from metacheck.archives.aspredicted import aspredicted_info, aspredicted_links
     from metacheck.archives.osf import OSF_SCHEMA_CACHE, _osf_lookup, osf_check_id, osf_links
     from metacheck.modules import _prereg
     from metacheck.utils import get_option, suppress_messages
+
+    with http._request_session():
+        return _prereg_check_body(
+            paper,
+            cache,
+            KEY_SERVICES=KEY_SERVICES,
+            rbox_token=rbox_token,
+            aspredicted_info=aspredicted_info,
+            aspredicted_links=aspredicted_links,
+            OSF_SCHEMA_CACHE=OSF_SCHEMA_CACHE,
+            _osf_lookup=_osf_lookup,
+            osf_check_id=osf_check_id,
+            osf_links=osf_links,
+            _prereg=_prereg,
+            get_option=get_option,
+            suppress_messages=suppress_messages,
+        )
+
+
+def _prereg_check_body(
+    paper: Any,
+    cache: bool,
+    *,
+    KEY_SERVICES: Any,
+    rbox_token: Any,
+    aspredicted_info: Any,
+    aspredicted_links: Any,
+    OSF_SCHEMA_CACHE: Any,
+    _osf_lookup: Any,
+    osf_check_id: Any,
+    osf_links: Any,
+    _prereg: Any,
+    get_option: Any,
+    suppress_messages: Any,
+) -> dict[str, Any]:
 
     # table ----
     links_ap = aspredicted_links(paper)
@@ -165,14 +201,29 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
             said,
         )
 
-    ## AsPredicted preregs ----
-    # only with AsPredicted links: metacheck always calls aspredicted_info(),
-    # which checks that aspredicted.org is online, so OSF-only papers failed
-    # offline (U109)
-    table_ap = pd.DataFrame()
-    if len(links_ap):
+    ## AsPredicted & OSF preregs ----
+    # Overlap AsPredicted and OSF fetches when both kinds of links are present.
+    osf_hrefs = links_osf["href"].tolist()
+    checked = osf_check_id(osf_hrefs) if osf_hrefs else []
+    osf_ids = [i for i in _unique(checked) if isinstance(i, str)]
+
+    def _fetch_ap() -> Any:
         with suppress_messages():  # R: suppressMessages(aspredicted_info(...))
-            table_ap = aspredicted_info(links_ap["href"].tolist(), cache=cache)
+            return aspredicted_info(links_ap["href"].tolist(), cache=cache)
+
+    def _fetch_osf() -> dict[str, Any]:
+        return dict(zip(osf_ids, _parallel_map(_osf_lookup, osf_ids), strict=True))
+
+    if len(links_ap) and osf_ids:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_ap = pool.submit(copy_context().run, _fetch_ap)
+            f_osf = pool.submit(copy_context().run, _fetch_osf)
+            table_ap = f_ap.result()
+            lookups = f_osf.result()
+    else:
+        table_ap = _fetch_ap() if len(links_ap) else pd.DataFrame()
+        lookups = _fetch_osf() if osf_ids else {}
+
     # A preregistration that could not be read is named in the report with the
     # reason, like an OSF registration that cannot be accessed
     if "error" in table_ap.columns:
@@ -192,14 +243,6 @@ def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
         else []
     )
     ap_schema_table = _prereg.ap_schema(table_ap.loc[~ap_failed].reset_index(drop=True))
-
-    ## OSF prereg ----
-    osf_hrefs = links_osf["href"].tolist()
-    checked = osf_check_id(osf_hrefs) if osf_hrefs else []
-    osf_ids = [i for i in _unique(checked) if isinstance(i, str)]
-    # One request per linked id (_osf_lookup()): the answer says what the id is, holds the
-    # record of a registration, and for a project the registrations made from it (#749).
-    lookups = dict(zip(osf_ids, _parallel_map(_osf_lookup, osf_ids), strict=True))
     link_types = {i: lookups[i].get("type") for i in osf_ids}
     # A validly-formed OSF id that cannot be read (private, embargoed, withdrawn, or deleted)
     # is a different finding from "not a registration at all" (#361); a link the OSF did not

@@ -563,7 +563,9 @@ def github_repo(repo: Any) -> Any:
         if not items:
             return None
         if len(items) > 1:
-            return [github_repo(r) for r in items]
+            from metacheck.archives._parallel import map_ordered
+
+            return map_ordered(github_repo, items)
         repo = items[0]
     simple_repo = _github_repo_name(repo)
     if simple_repo is None:
@@ -907,11 +909,14 @@ def github_files(repo: Any, dir: str = "", recursive: bool = False) -> pd.DataFr
     """
     if _is_vector(repo) and len(_as_list(repo)) > 1:
         from metacheck._r import bind_rows
+        from metacheck.archives._parallel import map_ordered
         from metacheck.utils import left_join
 
         repos = _as_list(repo)
         unique_repos = [r for r in dict.fromkeys(repos) if r is not None]
-        info = bind_rows([github_files(r, dir=dir, recursive=recursive) for r in unique_repos])
+        info = bind_rows(
+            map_ordered(lambda r: github_files(r, dir=dir, recursive=recursive), unique_repos)
+        )
         orig = pd.DataFrame({"repo": pd.Series(repos, dtype="string")})
         # none of the names is a repository: there is no table to join
         if "repo" not in info.columns:

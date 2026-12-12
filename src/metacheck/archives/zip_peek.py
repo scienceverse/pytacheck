@@ -208,14 +208,18 @@ def _waf_challenge_check(resp: Any, url: str) -> bool:
         host = (urlsplit(url).hostname or "").lower() or None
     except ValueError:
         host = None
-    if host is not None and host not in _WAF_CHALLENGE_WARNED:
-        _WAF_CHALLENGE_WARNED.add(host)
-        warnings.warn(
-            f"{host}'s firewall answered with a browser check (AWS WAF challenge) "
-            "instead of the file, usually after many requests in a short time. "
-            "Its files cannot be sized or downloaded until it lifts; try again later.",
-            stacklevel=2,
-        )
+    if host is not None:
+        with _CACHE_LOCK:
+            already = host in _WAF_CHALLENGE_WARNED
+            if not already:
+                _WAF_CHALLENGE_WARNED.add(host)
+        if not already:
+            warnings.warn(
+                f"{host}'s firewall answered with a browser check (AWS WAF challenge) "
+                "instead of the file, usually after many requests in a short time. "
+                "Its files cannot be sized or downloaded until it lifts; try again later.",
+                stacklevel=2,
+            )
     return True
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 import httpx
 import pandas as pd
@@ -633,3 +634,255 @@ def test_crossref_query_offline_data_frame_shape(monkeypatch: pytest.MonkeyPatch
     # text references keep one row each
     text = cr.crossref_query(["ref one", "ref two"])
     assert text["ref"].tolist() == ["ref one", "ref two"]
+
+
+# Multi-DOI batching, concurrent add_bib_match, and opt-in DOI cache -------------
+
+
+def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        seen_urls.append(url)
+        if request.url.path == "/works" and "filter" in request.url.params:
+            flt = request.url.params["filter"]
+            dois = [tok[4:] for tok in flt.split(",") if tok.startswith("doi:")]
+            items = [
+                {
+                    "DOI": d,
+                    "title": [f"Title {d}"],
+                    "published": {"date-parts": [[2024]]},
+                    "author": [{"given": "Ada", "family": "Lovelace"}],
+                }
+                for d in dois
+                if d != "10.1000/missing"
+            ]
+            return httpx.Response(200, json={"status": "ok", "message": {"items": items}})
+        if request.url.path.startswith("/works/"):
+            return httpx.Response(404, text="Resource not found.")
+        return httpx.Response(500)
+
+    dois = [
+        "10.1000/a",
+        "10.1000/b",
+        "10.1000/missing",
+        "10.1000/a",
+        "10.1000/c",
+    ]
+    with respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        out = cr.crossref_doi(dois, select=["DOI", "title", "year", "author"])
+
+    # 1 multi-DOI filter request + 1 single-DOI fallback for the missed DOI only
+    assert len(seen_urls) == 2
+    assert "filter=" in seen_urls[0]
+    assert "select=" in seen_urls[0] and "published" in seen_urls[0]
+    assert "/works/10.1000%2Fmissing" in seen_urls[1]
+    assert out["DOI"].tolist() == dois
+    assert [None if pd.isna(v) else v for v in out["title"].tolist()] == [
+        "Title 10.1000/a",
+        "Title 10.1000/b",
+        None,
+        "Title 10.1000/a",
+        "Title 10.1000/c",
+    ]
+    assert out["year"].iloc[0] == 2024
+    assert out["error"].iloc[2] == "HTTP 404"
+
+
+def test_crossref_doi_batch_short_circuits_fallback_on_total_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[list[str]] = []
+
+    def fake_batch(urls, **kwargs):
+        calls.append(list(urls))
+        return [None] * len(urls)
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    out = cr.crossref_doi(["10.1000/a", "10.1000/b", "10.1000/c", "10.1000/d"])
+    # Only the single multi-DOI batch call should have been attempted (no N fallback requests)
+    assert len(calls) == 1
+    assert out["error"].tolist() == ["connection failed"] * 4
+
+
+def test_openalex_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if request.url.path == "/works" and "filter" in request.url.params:
+            raw = request.url.params["filter"].split("doi:", 1)[1]
+            dois = [d.removeprefix("https://doi.org/") for d in raw.split("|")]
+            results = [
+                {
+                    "id": f"https://openalex.org/W{i}",
+                    "doi": f"https://doi.org/{d}",
+                    "title": f"OA {d}",
+                    "is_retracted": False,
+                }
+                for i, d in enumerate(dois)
+                if d != "10.1000/missing"
+            ]
+            return httpx.Response(200, json={"results": results})
+        if request.url.path.startswith("/works/https://doi.org/"):
+            return httpx.Response(404, json={"error": "Not found"})
+        return httpx.Response(500)
+
+    dois = ["10.1000/a", "10.1000/missing", "10.1000/b", "10.1000/c"]
+    with respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        out = cr.openalex_doi(dois)
+
+    assert len(seen_urls) == 2
+    assert "filter=" in seen_urls[0]
+    assert "10.1000%2Fmissing" in seen_urls[1]
+    assert len(out) == 4
+    assert [r.get("title") if isinstance(r, dict) else None for r in out] == [
+        "OA 10.1000/a",
+        None,
+        "OA 10.1000/b",
+        "OA 10.1000/c",
+    ]
+
+
+def test_datacite_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if request.url.path == "/dois" and "ids" in request.url.params:
+            dois = request.url.params["ids"].split(",")
+            data = [
+                {
+                    "id": d,
+                    "type": "dois",
+                    "attributes": {
+                        "doi": d,
+                        "titles": [{"title": f"DC {d}"}],
+                        "creators": [{"givenName": "A", "familyName": "B"}],
+                        "publisher": "Zenodo",
+                        "publicationYear": 2024,
+                        "types": {"bibtex": "misc"},
+                        "url": f"https://doi.org/{d}",
+                    },
+                }
+                for d in dois
+                if d != "10.1000/missing"
+            ]
+            return httpx.Response(200, json={"data": data})
+        if request.url.path.startswith("/dois/"):
+            return httpx.Response(404, json={"errors": [{"status": "404"}]})
+        return httpx.Response(500)
+
+    dois = ["10.1000/a", "10.1000/b", "10.1000/missing", "10.1000/c"]
+    with respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        out = cr.datacite_doi(dois)
+
+    assert len(seen_urls) == 2
+    assert "ids=" in seen_urls[0]
+    assert "/dois/10.1000/missing" in seen_urls[1]
+    assert [None if pd.isna(v) else v for v in out["title"].tolist()] == [
+        "DC 10.1000/a",
+        "DC 10.1000/b",
+        None,
+        "DC 10.1000/c",
+    ]
+
+
+def test_add_bib_match_runs_doi_and_query_concurrently(monkeypatch: pytest.MonkeyPatch) -> None:
+    import threading
+
+    barrier = threading.Barrier(2)
+    paper = pc.test_paper("Hello world.")
+    paper.bib = pd.DataFrame(
+        {
+            "paper_id": pd.Series(["p1", "p1"], dtype="string"),
+            "bib_id": pd.Series([1, 2], dtype="Int64"),
+            "doi": pd.Series(["10.1000/a", None], dtype="string"),
+            "title": pd.Series(["Ref A", "Ref B"], dtype="string"),
+            "authors": pd.Series(["Doe, J.", "Smith, A."], dtype="string"),
+            "container": pd.Series(["Journal A", "Journal B"], dtype="string"),
+            "year": pd.Series([2024, 2023], dtype="Int64"),
+            "text": pd.Series(["Doe 2024", "Smith 2023"], dtype="string"),
+        }
+    )
+
+    def fake_doi(dois, select=None, **kwargs):
+        barrier.wait(timeout=5)
+        return pd.DataFrame(
+            {
+                "DOI": pd.Series(list(dois), dtype="string"),
+                "title": pd.Series(["Ref A"], dtype="string"),
+            }
+        )
+
+    def fake_query(refs, **kwargs):
+        barrier.wait(timeout=5)
+        return pd.DataFrame(
+            {
+                "DOI": pd.Series(["10.1000/q"], dtype="string"),
+                "title": pd.Series(["Ref B"], dtype="string"),
+                "relevance_score": pd.Series(["90.0"], dtype="string"),
+            }
+        )
+
+    monkeypatch.setattr(cr, "crossref_doi", fake_doi)
+    monkeypatch.setattr(cr, "crossref_query", fake_query)
+    out = cr.add_bib_match(paper)
+    assert out.bib_match is not None
+    assert len(out.bib_match) == 2
+
+
+def test_doi_cache_opt_in_hits_ttl_and_clear(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from metacheck.db import _cache as doi_cache
+    from metacheck.utils import local_options
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    now = [1_700_000_000.0]
+    monkeypatch.setattr(doi_cache.time, "time", lambda: now[0])
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        doi = request.url.path.rsplit("/", 1)[-1].replace("%2F", "/")
+        return httpx.Response(
+            200,
+            json={"status": "ok", "message": {"DOI": doi, "title": [f"Cached {doi}"]}},
+        )
+
+    with respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        # Off by default: two calls hit the network twice
+        with local_options({"metacheck.doi_cache.dir": str(tmp_path)}):
+            cr.crossref_doi("10.1000/x")
+            cr.crossref_doi("10.1000/x")
+            assert calls == 2
+
+        # Opt-in cache: first call populates disk cache, second is a zero-network hit
+        calls = 0
+        with local_options({"metacheck.doi.cache": True, "metacheck.doi_cache.dir": str(tmp_path)}):
+            r1 = cr.crossref_doi("10.1000/y", select=["DOI", "title"])
+            r2 = cr.crossref_doi("10.1000/y", select=["DOI", "title"])
+            assert calls == 1
+            pd.testing.assert_frame_equal(r1, r2)
+
+            # Expired TTL forces a refresh
+            now[0] += 60.0
+            with local_options({"metacheck.doi.cache_ttl": 10}):
+                cr.crossref_doi("10.1000/y", select=["DOI", "title"])
+            assert calls == 2
+
+            # Clear removes both memory and on-disk entries
+            doi_cache.doi_cache_clear()
+            cr.crossref_doi("10.1000/y", select=["DOI", "title"])
+            assert calls == 3

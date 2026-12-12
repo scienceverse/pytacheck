@@ -464,19 +464,29 @@ def _repo_links_joined(repos: pd.DataFrame, paper: Any) -> pd.DataFrame:
     if not rows:
         return repos
     by_paper = _text_by_paper(paper)
+    candidates: list[tuple[int, str, str, list[str]]] = []
     for i in rows:
         url = str(urls[i])
         low = url.lower()
         s = [t for t in by_paper.get(str(pids[i]), []) if isinstance(t, str) and low in t.lower()]
         alt = _repo_link_joined(url, s)
-        if not alt:
-            continue
-        if _repo_link_exists(url, types[i]) is not False:
-            continue
-        for a in alt:
-            if _repo_link_exists(a, types[i]) is True:
-                urls[i] = a
-                break
+        if alt:
+            candidates.append((i, url, types[i], alt))
+    if candidates:
+        from metacheck.archives._parallel import map_ordered
+
+        def _resolve_split(item: tuple[int, str, str, list[str]]) -> tuple[int, str | None]:
+            idx, url, rtype, alt = item
+            if _repo_link_exists(url, rtype) is not False:
+                return idx, None
+            for a in alt:
+                if _repo_link_exists(a, rtype) is True:
+                    return idx, a
+            return idx, None
+
+        for idx, replacement in map_ordered(_resolve_split, candidates):
+            if replacement is not None:
+                urls[idx] = replacement
     repos["repo_url"] = pd.Series(urls, index=repos.index, dtype="string")
     repos = repos.drop_duplicates().reset_index(drop=True)
     # a link cut short, beside its longer form in the same paper

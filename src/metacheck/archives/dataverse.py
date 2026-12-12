@@ -1455,21 +1455,26 @@ def dataverse_info(
 
         nv = len(valid)
         _tick(bar, f"Starting Dataverse retrieval for {nv} dataset{'' if nv == 1 else 's'}...")
-        id_info = []
-        for h, d in zip(
-            valid["dataverse_host"].tolist(), valid["dataverse_doi"].tolist(), strict=True
-        ):
+        from metacheck.archives._parallel import map_ordered
+
+        pairs = list(
+            zip(valid["dataverse_host"].tolist(), valid["dataverse_doi"].tolist(), strict=True)
+        )
+
+        def _fetch_one(pair: tuple[Any, Any]) -> Any:
+            h, d = pair
             ckey = f"{h} {d}"
             cached = (
                 _repo_info_cache_get("dataverse", ckey, need=["related"]) if cache is True else None
             )
             if cached is not None:
-                id_info.append(cached)
-                continue
+                return cached
             got = _dataverse_info(h, d, pb=bar)
             if cache is True and _repo_info_ok(got):
                 _repo_info_cache_put("dataverse", ckey, got)
-            id_info.append(got)
+            return got
+
+        id_info = map_ordered(_fetch_one, pairs)
 
         from metacheck.archives.info_cache import _info_same_columns
 

@@ -301,7 +301,16 @@ def _info_by_id(
 
         nv = len(valid)
         _tick(bar, f"Starting {label} retrieval for {nv} {noun}{'' if nv == 1 else 's'}...")
-        id_info = [_cached(cache_ns, v, cache, lambda v=v: one(v, pb=bar)) for v in valid]
+
+        def _fetch_one(v: str) -> Any:
+            return _cached(cache_ns, v, cache, lambda: one(v, pb=bar))
+
+        if len(valid) > 1:
+            from metacheck.archives._parallel import map_ordered
+
+            id_info = map_ordered(_fetch_one, valid)
+        else:
+            id_info = [_fetch_one(v) for v in valid]
         info = _info_same_columns(bind_rows(id_info), cols)
         data = left_join(table, ids, by=url_col)
         data = left_join(data, info, by=id_name, suffix=("", suffix))

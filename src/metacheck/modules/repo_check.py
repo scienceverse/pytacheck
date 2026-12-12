@@ -356,6 +356,7 @@ def repo_check(
     dataset's own total size, with which ``download_repo_files()`` sizes the
     dataset's zip.
     """
+    from metacheck import http
     from metacheck.archives import _tick
     from metacheck.utils import pb as make_pb
 
@@ -363,22 +364,23 @@ def repo_check(
     bar = make_pb(None, "(:spin) :what")
     _tick(bar, "Starting Repo Check")
     try:
-        return _repo_check(
-            paper,
-            local_path,
-            local_only,
-            peek_zips,
-            osf_license,
-            cache,
-            model,
-            params,
-            bar,
-            skip_on_api_limit,
-            osf_max_requests,
-            max_file_size,
-            max_download_size,
-            references=references,
-        )
+        with http._request_session():
+            return _repo_check(
+                paper,
+                local_path,
+                local_only,
+                peek_zips,
+                osf_license,
+                cache,
+                model,
+                params,
+                bar,
+                skip_on_api_limit,
+                osf_max_requests,
+                max_file_size,
+                max_download_size,
+                references=references,
+            )
     finally:
         _tick(bar, "Repo Check Complete")
         with contextlib.suppress(Exception):  # a progress display must never break a run
@@ -470,57 +472,66 @@ def _repo_check(
     # warning and makes the light yellow. Their files are not read (see file_share_links()).
     file_share = _file_share_table(paper, local_only, pids)
 
-    # deposits cited in the reference list (metacheck #634, #644) ----
-    # A deposit the paper cites only in its reference list ("Data are available from Dryad
-    # [75]", with the address in reference 75) and that is the authors' own for this paper
-    # (`ownership` "own_this") is checked like a link in the text: its files are listed, and
-    # code_check, data_check and reproducibility_check, which read `table`, check them. Deposits
-    # of others, the authors' earlier deposits and publications are listed in Whose Deposits only.
+    # deposits cited in the reference list (metacheck #634, #644) and the publisher's
+    # supplementary files are independent lookups: run them concurrently when both apply.
     ref_rows: pd.DataFrame | None = None
     ref_checked = _str_frame(paper_id=[], repo_url=[])
-    if references is True and local_only is not True and paper is not None:
-        try:
-            ref_rows = _own_references(paper, own_links, cache, skip_on_api_limit, bar)
-        except Exception:
-            ref_rows = None
-        if isinstance(ref_rows, pd.DataFrame) and len(ref_rows):
-            from metacheck.archives.ownership import _own_key
+    need_refs = references is True and local_only is not True and paper is not None
+    need_supp = local_only is not True and paper is not None
 
-            mine = ref_rows[
-                (ref_rows["ownership"] == "own_this").fillna(False).to_numpy(dtype=bool)
-            ]
-            have = set(
-                zip(
-                    rc.vals(repos.df["paper_id"]),
-                    _own_key(rc.vals(repos.df["repo_url"])),
-                    strict=True,
+    def _run_own_refs() -> pd.DataFrame | None:
+        try:
+            return _own_references(paper, own_links, cache, skip_on_api_limit, bar)
+        except Exception:
+            return None
+
+    if need_refs and need_supp:
+        from concurrent.futures import ThreadPoolExecutor
+        from contextvars import copy_context
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            f_refs = pool.submit(copy_context().run, _run_own_refs)
+            f_supp = pool.submit(copy_context().run, _supplement_table, paper, local_only, cache)
+            ref_rows = f_refs.result()
+            supp_files_tbl = f_supp.result()
+    else:
+        ref_rows = _run_own_refs() if need_refs else None
+        supp_files_tbl = _supplement_table(paper, local_only, cache) if need_supp else None
+
+    if need_refs and isinstance(ref_rows, pd.DataFrame) and len(ref_rows):
+        from metacheck.archives.ownership import _own_key
+
+        mine = ref_rows[(ref_rows["ownership"] == "own_this").fillna(False).to_numpy(dtype=bool)]
+        have = set(
+            zip(
+                rc.vals(repos.df["paper_id"]),
+                _own_key(rc.vals(repos.df["repo_url"])),
+                strict=True,
+            )
+        )
+        add: dict[tuple[Any, Any], tuple[Any, Any, Any]] = {}
+        for p, u, t, k in zip(
+            rc.vals(mine["paper_id"]),
+            rc.vals(mine["repo_url"]),
+            rc.vals(mine["repo_type"]),
+            _own_key(rc.vals(mine["repo_url"])),
+            strict=True,
+        ):
+            if (p, k) not in have:
+                add.setdefault((p, k), (p, u, t))
+        if add:
+            rows = list(add.values())
+            repos.add(
+                rc.r_frame(
+                    [
+                        ("paper_id", [r[0] for r in rows], "string"),
+                        ("repo_url", [r[1] for r in rows], "string"),
+                        ("repo_type", [r[2] for r in rows], "string"),
+                        ("repo_error", rc.NA_SCALAR, "string"),
+                    ]
                 )
             )
-            add: dict[tuple[Any, Any], tuple[Any, Any, Any]] = {}
-            for p, u, t, k in zip(
-                rc.vals(mine["paper_id"]),
-                rc.vals(mine["repo_url"]),
-                rc.vals(mine["repo_type"]),
-                _own_key(rc.vals(mine["repo_url"])),
-                strict=True,
-            ):
-                if (p, k) not in have:
-                    add.setdefault((p, k), (p, u, t))
-            if add:
-                rows = list(add.values())
-                repos.add(
-                    rc.r_frame(
-                        [
-                            ("paper_id", [r[0] for r in rows], "string"),
-                            ("repo_url", [r[1] for r in rows], "string"),
-                            ("repo_type", [r[2] for r in rows], "string"),
-                            ("repo_error", rc.NA_SCALAR, "string"),
-                        ]
-                    )
-                )
-                ref_checked = _str_frame(
-                    paper_id=[r[0] for r in rows], repo_url=[r[1] for r in rows]
-                )
+            ref_checked = _str_frame(paper_id=[r[0] for r in rows], repo_url=[r[1] for r in rows])
 
     # the publisher's supplementary files ----
     # A publisher's XML lists the files the publisher hosts with the article (the paper's
@@ -529,7 +540,6 @@ def _repo_check(
     # that they are classified like other files, and are taken out again before anything is
     # counted or judged: a publisher's page is not a repository. Added after the ownership
     # step, which is about deposits. A paper read from a PDF has no such table.
-    supp_files_tbl = _supplement_table(paper, local_only, cache)
     if supp_files_tbl is not None:
         have_s = set(zip(rc.vals(repos.df["paper_id"]), rc.vals(repos.df["repo_url"]), strict=True))
         add_s = [
@@ -1955,181 +1965,380 @@ def _online_listings(
     """Every platform's ``(platform, file listing)`` and ``(platform, metadata)``, in R's order
     (for ``bind_rows()``).
 
+    When two or more distinct repository platforms are linked, each active platform
+    is queried concurrently on its own isolated ``Repos`` slice and merged back in
+    exact R platform order so all outputs, row orders and metadata stay deterministic.
+
     *osf_out* receives the OSF's answer and the registrations' source projects (see
     :func:`~metacheck.modules._repo_check.list_osf`), *info_out* the info tables of the sequence
     archives, CRAN and ICPSR; *records_only* reads OSF projects as their records alone and no
     README."""
-    osf_urls = repos.urls("osf")
-    osf_ids = rc.vals(repos.df["paper_id"][(repos.df["repo_type"] == "osf").fillna(False)])
-    osf_paper_id = osf_ids[0] if osf_ids else first_pid()
-
-    osf_files, osf_meta = rc.list_osf(
-        repos,
-        osf_urls,
-        osf_paper_id,
-        bar,
-        cache,
-        osf_license,
-        osf_max_requests,
-        osf_cut_urls,
-        osf_short_urls,
-        osf_out,
-        records_only,
-    )
-
-    github_files, github_meta = rc.list_git(
-        repos, repos.urls("github"), "github", cache, bar, records_only
-    )
-    gitlab_files, gitlab_meta = rc.list_git(
-        repos, repos.urls("gitlab"), "gitlab", cache, bar, records_only
-    )
-    rb_files, rb_meta = rc.list_researchbox(
-        repos,
-        repos.urls("researchbox"),
-        bar,
-        cache,
-        max_file_size=max_file_size,
-        max_download_size=max_download_size,
-    )
-    pa_files, pa_meta = rc.list_dspace(repos, repos.urls("dspace"), bar, cache)
-    dspace7_files, dspace7_meta = rc.list_dspace7(repos, repos.urls("dspace7"), bar)
-    listings = _api_listings(repos, cache, bar)
-    ldbase_files, ldbase_meta = rc.list_ldbase(repos, repos.urls("ldbase"), bar, cache)
-    ckan_files, ckan_meta = rc.list_ckan(repos, repos.urls("ckan"), bar, cache)
-    # sequence and expression archives, CRAN, ICPSR (metacheck #660): one record each, read for
-    # the metadata and the link's own reason; their files are not listed
-    info_only = _info_only_listings(repos, cache, bar, info_out)
-    files = [
-        ("osf", osf_files),
-        ("github", github_files),
-        ("gitlab", gitlab_files),
-        ("researchbox", rb_files),
-        ("dspace", pa_files),
-        ("dspace7", dspace7_files),
-    ]
-    meta = [
-        ("osf", osf_meta),
-        ("github", github_meta),
-        ("gitlab", gitlab_meta),
-        ("researchbox", rb_meta),
-        ("dspace", pa_meta),
-        ("dspace7", dspace7_meta),
-    ]
-    return (
-        files
-        + [(k, f) for k, (f, _) in listings.items()]
-        + [("ldbase", ldbase_files)]
-        + [("ckan", ckan_files)]
-        + [(k, f) for k, (f, _) in info_only.items()],
-        meta
-        + [(k, m) for k, (_, m) in listings.items()]
-        + [("ldbase", ldbase_meta)]
-        + [("ckan", ckan_meta)]
-        + [(k, m) for k, (_, m) in info_only.items()],
-    )
-
-
-def _info_only_listings(
-    repos: rc.Repos, cache: bool, bar: Any, info_out: dict[str, Any] | None = None
-) -> dict[str, tuple[pd.DataFrame, pd.DataFrame]]:
-    """The "Sequence and expression archives", "CRAN" and "ICPSR" blocks of R: records, no files."""
-    from metacheck.archives import cran, icpsr, seq
-
-    seq_urls = [u for t in ("geo", "ena", "arrayexpress") for u in repos.urls(t)]
-    seq_urls = list(dict.fromkeys(seq_urls))
-    out: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
-    out["seq"] = rc._api_listing(
-        repos,
-        seq_urls,
-        lambda: rc._quiet(lambda: seq.seq_archive_info(seq_urls, pb=bar, cache=cache)),
-        "seq_url",
-        rc.zenodo_row,
-        info_out=info_out,
-    )
-    cran_urls = repos.urls("cran")
-    out["cran"] = rc._api_listing(
-        repos,
-        cran_urls,
-        lambda: rc._quiet(lambda: cran.cran_info(cran_urls, pb=bar, cache=cache)),
-        "cran_url",
-        rc.zenodo_row,
-        info_out=info_out,
-    )
-    icpsr_urls = repos.urls("icpsr")
-    out["icpsr"] = rc._api_listing(
-        repos,
-        icpsr_urls,
-        lambda: rc._quiet(lambda: icpsr.icpsr_info(icpsr_urls, pb=bar, cache=cache)),
-        "icpsr_url",
-        rc.zenodo_row,
-        info_out=info_out,
-    )
-    return out
-
-
-def _api_listings(
-    repos: rc.Repos, cache: bool, bar: Any = None
-) -> dict[str, tuple[pd.DataFrame, pd.DataFrame]]:
-    """The Zenodo (and Invenio), Dataverse, Figshare, Dryad, ReShare (and EPrints), 4TU, Mendeley
-    and DataONE blocks."""
     from metacheck.archives import (
+        cran,
         dataone,
         dataverse,
         dryad,
         figshare,
         fourtu,
+        icpsr,
         mendeley,
         reshare,
+        seq,
         zenodo,
     )
 
-    out: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
-    urls = repos.urls("zenodo")
-    out["zenodo"] = rc._api_listing(
-        repos,
-        urls,
-        lambda: zenodo.zenodo_info(urls, pb=bar, cache=cache),
-        "zenodo_url",
-        rc.zenodo_row,
-        "resource_type",
-    )
-    dv = repos.urls("dataverse")
-    out["dataverse"] = rc._api_listing(
-        repos,
-        dv,
-        lambda: dataverse.dataverse_info(dv, cache=cache),
-        "dataverse_url",
-        rc.dataverse_row,
-    )
-    fs = repos.urls("figshare")
-    out["figshare"] = rc._api_listing(
-        repos, fs, lambda: figshare.figshare_info(fs, cache=cache), "figshare_url", rc.figshare_row
-    )
-    dr = repos.urls("dryad")
-    out["dryad"] = rc._api_listing(
-        repos, dr, lambda: dryad.dryad_info(dr, cache=cache), "dryad_url", rc.dryad_row
-    )
-    rs = repos.urls("reshare")
-    out["reshare"] = rc._api_listing(
-        repos, rs, lambda: reshare.reshare_info(rs, cache=cache), "reshare_url", rc.reshare_row
-    )
-    ft = repos.urls("researchdata4tu")
-    out["researchdata4tu"] = rc._api_listing(
-        repos,
-        ft,
-        lambda: fourtu.researchdata4tu_info(ft, cache=cache),
-        "researchdata4tu_url",
-        rc.figshare_row,
-    )
-    md = repos.urls("mendeley")
-    out["mendeley"] = rc._api_listing(
-        repos, md, lambda: mendeley.mendeley_info(md, cache=cache), "mendeley_url", rc.mendeley_row
-    )
-    do = repos.urls("dataone")
-    out["dataone"] = rc._api_listing(
-        repos, do, lambda: dataone.dataone_info(do, cache=cache), "dataone_url", rc.dataone_row
-    )
-    return out
+    osf_urls = repos.urls("osf")
+    osf_ids = rc.vals(repos.df["paper_id"][(repos.df["repo_type"] == "osf").fillna(False)])
+    osf_paper_id = osf_ids[0] if osf_ids else first_pid()
+    seq_urls = list(dict.fromkeys(u for t in ("geo", "ena", "arrayexpress") for u in repos.urls(t)))
+
+    # Ordered specs: (key, repo_types, urls, runner(sub_repos, urls))
+    specs: list[
+        tuple[
+            str,
+            tuple[str, ...],
+            list[str],
+            Callable[[rc.Repos, list[str]], tuple[pd.DataFrame, pd.DataFrame]],
+        ]
+    ] = [
+        (
+            "osf",
+            ("osf",),
+            osf_urls,
+            lambda r, u: rc.list_osf(
+                r,
+                u,
+                osf_paper_id,
+                bar,
+                cache,
+                osf_license,
+                osf_max_requests,
+                osf_cut_urls,
+                osf_short_urls,
+                osf_out,
+                records_only,
+            ),
+        ),
+        (
+            "github",
+            ("github",),
+            repos.urls("github"),
+            lambda r, u: rc.list_git(r, u, "github", cache, bar, records_only),
+        ),
+        (
+            "gitlab",
+            ("gitlab",),
+            repos.urls("gitlab"),
+            lambda r, u: rc.list_git(r, u, "gitlab", cache, bar, records_only),
+        ),
+        (
+            "researchbox",
+            ("researchbox",),
+            repos.urls("researchbox"),
+            lambda r, u: rc.list_researchbox(
+                r,
+                u,
+                bar,
+                cache,
+                max_file_size=max_file_size,
+                max_download_size=max_download_size,
+            ),
+        ),
+        (
+            "dspace",
+            ("dspace",),
+            repos.urls("dspace"),
+            lambda r, u: rc.list_dspace(r, u, bar, cache),
+        ),
+        (
+            "dspace7",
+            ("dspace7",),
+            repos.urls("dspace7"),
+            lambda r, u: rc.list_dspace7(r, u, bar),
+        ),
+        (
+            "zenodo",
+            ("zenodo",),
+            repos.urls("zenodo"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: zenodo.zenodo_info(u, pb=bar, cache=cache),
+                "zenodo_url",
+                rc.zenodo_row,
+                "resource_type",
+            ),
+        ),
+        (
+            "dataverse",
+            ("dataverse",),
+            repos.urls("dataverse"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: dataverse.dataverse_info(u, cache=cache),
+                "dataverse_url",
+                rc.dataverse_row,
+            ),
+        ),
+        (
+            "figshare",
+            ("figshare",),
+            repos.urls("figshare"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: figshare.figshare_info(u, cache=cache),
+                "figshare_url",
+                rc.figshare_row,
+            ),
+        ),
+        (
+            "dryad",
+            ("dryad",),
+            repos.urls("dryad"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: dryad.dryad_info(u, cache=cache),
+                "dryad_url",
+                rc.dryad_row,
+            ),
+        ),
+        (
+            "reshare",
+            ("reshare",),
+            repos.urls("reshare"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: reshare.reshare_info(u, cache=cache),
+                "reshare_url",
+                rc.reshare_row,
+            ),
+        ),
+        (
+            "researchdata4tu",
+            ("researchdata4tu",),
+            repos.urls("researchdata4tu"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: fourtu.researchdata4tu_info(u, cache=cache),
+                "researchdata4tu_url",
+                rc.figshare_row,
+            ),
+        ),
+        (
+            "mendeley",
+            ("mendeley",),
+            repos.urls("mendeley"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: mendeley.mendeley_info(u, cache=cache),
+                "mendeley_url",
+                rc.mendeley_row,
+            ),
+        ),
+        (
+            "dataone",
+            ("dataone",),
+            repos.urls("dataone"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: dataone.dataone_info(u, cache=cache),
+                "dataone_url",
+                rc.dataone_row,
+            ),
+        ),
+        (
+            "ldbase",
+            ("ldbase",),
+            repos.urls("ldbase"),
+            lambda r, u: rc.list_ldbase(r, u, bar, cache),
+        ),
+        (
+            "ckan",
+            ("ckan",),
+            repos.urls("ckan"),
+            lambda r, u: rc.list_ckan(r, u, bar, cache),
+        ),
+        (
+            "seq",
+            ("geo", "ena", "arrayexpress"),
+            seq_urls,
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: rc._quiet(lambda: seq.seq_archive_info(u, pb=bar, cache=cache)),
+                "seq_url",
+                rc.zenodo_row,
+                info_out=info_out,
+            ),
+        ),
+        (
+            "cran",
+            ("cran",),
+            repos.urls("cran"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: rc._quiet(lambda: cran.cran_info(u, pb=bar, cache=cache)),
+                "cran_url",
+                rc.zenodo_row,
+                info_out=info_out,
+            ),
+        ),
+        (
+            "icpsr",
+            ("icpsr",),
+            repos.urls("icpsr"),
+            lambda r, u: rc._api_listing(
+                r,
+                u,
+                lambda: rc._quiet(lambda: icpsr.icpsr_info(u, pb=bar, cache=cache)),
+                "icpsr_url",
+                rc.zenodo_row,
+                info_out=info_out,
+            ),
+        ),
+    ]
+
+    active_idx = [idx for idx, (_, _, urls, _) in enumerate(specs) if urls]
+    results: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
+
+    if len(active_idx) <= 1:
+        for key, _, urls, fn in specs:
+            results[key] = fn(repos, urls) if urls else (rc.placeholder(), rc.meta_frame())
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        from contextvars import copy_context
+
+        # Tag original rows so per-platform slices merge back in exact original order.
+        tagged_df = repos.df.copy()
+        tagged_df["_row_id"] = pd.Series(range(len(tagged_df)), dtype="Int64")
+        active_types = {t for idx in active_idx for t in specs[idx][1]}
+
+        sub_repos_map: dict[str, rc.Repos] = {}
+        sub_info_out: dict[str, dict[str, Any]] = {}
+        for idx in active_idx:
+            key, rtypes, _, _ = specs[idx]
+            mask = tagged_df["repo_type"].isin(rtypes).fillna(False).to_numpy(dtype=bool)
+            sub_repos_map[key] = rc.Repos(
+                df=tagged_df.loc[mask].reset_index(drop=True),
+                defer_warnings=True,
+            )
+
+        def _run_platform(idx: int) -> tuple[str, tuple[pd.DataFrame, pd.DataFrame]]:
+            key, _, urls, fn = specs[idx]
+            sub = sub_repos_map[key]
+            if key in ("seq", "cran", "icpsr"):
+                local_info: dict[str, Any] = {}
+                sub_info_out[key] = local_info
+                if key == "seq":
+                    res = rc._api_listing(
+                        sub,
+                        urls,
+                        lambda: rc._quiet(lambda: seq.seq_archive_info(urls, pb=bar, cache=cache)),
+                        "seq_url",
+                        rc.zenodo_row,
+                        info_out=local_info,
+                    )
+                elif key == "cran":
+                    res = rc._api_listing(
+                        sub,
+                        urls,
+                        lambda: rc._quiet(lambda: cran.cran_info(urls, pb=bar, cache=cache)),
+                        "cran_url",
+                        rc.zenodo_row,
+                        info_out=local_info,
+                    )
+                else:
+                    res = rc._api_listing(
+                        sub,
+                        urls,
+                        lambda: rc._quiet(lambda: icpsr.icpsr_info(urls, pb=bar, cache=cache)),
+                        "icpsr_url",
+                        rc.zenodo_row,
+                        info_out=local_info,
+                    )
+                return key, res
+            return key, fn(sub, urls)
+
+        with ThreadPoolExecutor(max_workers=min(8, len(active_idx))) as pool:
+            futs = [pool.submit(copy_context().run, _run_platform, idx) for idx in active_idx]
+            for fut in futs:
+                key, res = fut.result()
+                results[key] = res
+
+        for key, _, _, _ in specs:
+            if key not in results:
+                results[key] = (rc.placeholder(), rc.meta_frame())
+
+        # Merge per-platform Repos mutations back into `repos` in exact R order.
+        orig_cols = list(repos.df.columns)
+        updated_by_id: dict[int, pd.DataFrame] = {}
+        added_frames: list[pd.DataFrame] = []
+        symlink_parts: list[pd.DataFrame] = []
+        if repos.symlinks is not None and len(repos.symlinks) > 0:
+            symlink_parts.append(repos.symlinks)
+
+        for idx in active_idx:
+            key = specs[idx][0]
+            sub = sub_repos_map[key]
+            sdf = sub.df
+            if "_row_id" in sdf.columns:
+                has_id = sdf["_row_id"].notna().to_numpy(dtype=bool)
+                kept_rows = sdf.loc[has_id]
+                for pos in range(len(kept_rows)):
+                    rid = int(kept_rows["_row_id"].iloc[pos])
+                    updated_by_id[rid] = kept_rows.iloc[[pos]][orig_cols]
+                new_rows = sdf.loc[~has_id]
+                if len(new_rows):
+                    added_frames.append(new_rows[orig_cols])
+            elif len(sdf):
+                added_frames.append(sdf[orig_cols])
+
+            if key == "osf" and len(sub.osf_view_only):
+                repos.osf_view_only = sub.osf_view_only
+            if key == "researchbox":
+                if len(sub.rb_view_only):
+                    repos.rb_view_only = sub.rb_view_only
+                if sub.rb_not_public:
+                    repos.rb_not_public = sub.rb_not_public
+            if sub.symlinks is not None and len(sub.symlinks) > 0:
+                symlink_parts.append(sub.symlinks)
+            for k, v in sub.record_types.items():
+                repos.record_types.setdefault(k, v)
+            if sub.host_short_urls:
+                repos.host_short_urls.extend(sub.host_short_urls)
+            if info_out is not None and key in sub_info_out:
+                info_out.update(sub_info_out[key])
+            for w in sub.warnings_:
+                warnings.warn(w, stacklevel=3)
+
+        if symlink_parts:
+            repos.symlinks = bind_rows(symlink_parts).reset_index(drop=True)
+
+        merged_rows: list[pd.DataFrame] = []
+        for row_i in range(len(tagged_df)):
+            rtype = tagged_df["repo_type"].iloc[row_i]
+            if rtype not in active_types:
+                merged_rows.append(tagged_df.iloc[[row_i]][orig_cols])
+            elif row_i in updated_by_id:
+                merged_rows.append(updated_by_id[row_i])
+        merged_rows.extend(added_frames)
+        repos.df = (
+            bind_rows(merged_rows).reset_index(drop=True)
+            if merged_rows
+            else repos.df.iloc[0:0].copy()
+        )
+
+    files = [(key, results[key][0]) for key, _, _, _ in specs]
+    meta = [(key, results[key][1]) for key, _, _, _ in specs]
+    return files, meta
 
 
 def _prepare_files(all_files: pd.DataFrame, repos: rc.Repos) -> tuple[pd.DataFrame, list[bool]]:
@@ -2310,24 +2519,29 @@ def _peek_zips(
     for e, t in zip(rc.vals(ft["ext"]), rc.vals(ft["type"]), strict=True):
         first_type.setdefault(e, t)
 
+    from metacheck.archives._parallel import map_ordered
     from metacheck.utils import pb as make_pb
 
     expanded: list[pd.DataFrame] = []
     consumed: list[int] = []
-    zpb = make_pb(sum(is_any), "Reading archive contents [:bar] :current/:total")
+    archive_idx = [k for k, z in enumerate(is_any) if z]
+    zpb = make_pb(len(archive_idx), "Reading archive contents [:bar] :current/:total")
+
+    def _peek_one(i: int) -> pd.DataFrame | None:
+        try:
+            if is_tar[i]:
+                return _tar_peek(
+                    sources[i], size=sizes[i], cache=cache, skip_on_api_limit=skip_on_api_limit
+                )
+            return zip_peek(
+                sources[i], cache=cache, skip_on_api_limit=skip_on_api_limit, size=sizes[i]
+            )
+        except Exception:
+            return None
+
     try:
-        for i in [k for k, z in enumerate(is_any) if z]:
-            try:
-                if is_tar[i]:
-                    peek = _tar_peek(
-                        sources[i], size=sizes[i], cache=cache, skip_on_api_limit=skip_on_api_limit
-                    )
-                else:
-                    peek = zip_peek(
-                        sources[i], cache=cache, skip_on_api_limit=skip_on_api_limit, size=sizes[i]
-                    )
-            except Exception:
-                peek = None
+        peeks = map_ordered(_peek_one, archive_idx, workers=6)
+        for i, peek in zip(archive_idx, peeks, strict=True):
             with contextlib.suppress(Exception):  # a progress display must never break a run
                 zpb.tick()
             if peek is not None and len(peek) > 0:

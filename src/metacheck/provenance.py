@@ -573,8 +573,193 @@ def _failed_output(
     )
 
 
+def _run_entries_parallel(
+    paper: Any,
+    entries: list[tuple[Any, dict[str, Any]]],
+    labels: list[str],
+    workers: int,
+) -> list[Any]:
+    """Run ``run_modules()`` entries over the module DAG, assembling outputs in input order."""
+    import warnings
+    from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+    from contextvars import copy_context
+    from dataclasses import replace
+
+    import pandas as pd
+
+    from metacheck.core.errors import StaleDocumentError
+    from metacheck.core.scope import running_module
+    from metacheck.module import ModuleOutput, module_find, module_run
+    from metacheck.papers.ids import resolve
+    from metacheck.papers.model import Paper, PaperList
+    from metacheck.report.report import _merge_summary_table, _module_dag
+
+    refs = [ref for ref, _ in entries]
+    n = len(entries)
+    deps = _module_dag(refs, labels)
+    dependents: list[list[int]] = [[] for _ in range(n)]
+    remaining: list[set[int]] = []
+    for i, d in enumerate(deps):
+        remaining.append(set(d))
+        for j in d:
+            dependents[j].append(i)
+
+    if isinstance(paper, PaperList):
+        run_paper: Any = resolve(paper)
+        base_summary = pd.DataFrame({"paper_id": pd.Series(run_paper.names, dtype="string")})
+    elif isinstance(paper, Paper):
+        run_paper = paper
+        base_summary = pd.DataFrame({"paper_id": pd.Series([run_paper.paper_id], dtype="string")})
+    elif isinstance(paper, list | tuple) and all(isinstance(p, Paper) for p in paper):
+        run_paper = resolve(PaperList(paper))
+        base_summary = pd.DataFrame({"paper_id": pd.Series(run_paper.names, dtype="string")})
+    elif isinstance(paper, pd.DataFrame):
+        run_paper = paper
+        base_summary = (
+            pd.DataFrame(
+                {"paper_id": run_paper["paper_id"].astype("string").reset_index(drop=True)}
+            )
+            if "paper_id" in run_paper.columns
+            else pd.DataFrame()
+        )
+    else:
+        run_paper = paper
+        base_summary = pd.DataFrame(
+            {"paper_id": pd.Series([getattr(run_paper, "paper_id", None)], dtype="string")}
+        )
+
+    completed: list[Any] = [None] * n
+    failed_exc: list[Exception | None] = [None] * n
+
+    def _exec_one(
+        idx: int, inp: Any, ref: Any, label: str, mod_args: dict[str, Any]
+    ) -> tuple[int, Any, Exception | None]:
+        try:
+            with running_module(label):
+                return idx, module_run(inp, ref, **mod_args), None
+        except StaleDocumentError:
+            raise
+        except Exception as exc:
+            return idx, None, exc
+
+    def _input_for(idx: int) -> Any:
+        u = deps[idx]
+        if not u:
+            return run_paper
+        prev_map: dict[str, Any] = {}
+        for j in u[:-1]:
+            mo = completed[j]
+            prev_map[labels[j]] = replace(mo, paper=None, summary_table=None, prev_outputs={})
+        last_mo = completed[u[-1]]
+        return replace(
+            last_mo,
+            paper=run_paper,
+            summary_table=base_summary.copy(),
+            prev_outputs=prev_map,
+        )
+
+    in_flight: dict[Future[tuple[int, Any, Exception | None]], int] = {}
+    with ThreadPoolExecutor(max_workers=min(workers, n)) as pool:
+
+        def _submit(idx: int) -> None:
+            ref, mod_args = entries[idx]
+            ctx = copy_context()
+            fut = pool.submit(
+                ctx.run, _exec_one, idx, _input_for(idx), ref, labels[idx], dict(mod_args)
+            )
+            in_flight[fut] = idx
+
+        for i in range(n):
+            if not remaining[i]:
+                _submit(i)
+
+        while in_flight:
+            done_futs, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+            for fut in done_futs:
+                i = in_flight.pop(fut)
+                try:
+                    _, out, exc = fut.result()
+                except StaleDocumentError:
+                    for pending in in_flight:
+                        pending.cancel()
+                    raise
+                if exc is not None:
+                    failed_exc[i] = exc
+                    ref, mod_args = entries[i]
+                    completed[i] = _failed_output(run_paper, None, ref, labels[i], mod_args, exc)
+                else:
+                    completed[i] = out
+                for dep_i in dependents[i]:
+                    remaining[dep_i].discard(i)
+                    if not remaining[dep_i]:
+                        _submit(dep_i)
+
+    # Assemble outputs & summary_table in exact input order matching serial execution.
+    outputs: list[Any] = []
+    prev_mo: Any = None
+    prev_map_acc: dict[str, Any] = {}
+    for i in range(n):
+        ref, mod_args = entries[i]
+        label = labels[i]
+        mo = completed[i]
+        exc = failed_exc[i]
+        if exc is not None:
+            warnings.warn(f"Error in {label}", stacklevel=3)
+            op = _failed_output(paper, prev_mo, ref, label, mod_args, exc)
+            if isinstance(prev_mo, ModuleOutput):
+                prev_map_acc[prev_mo.module] = replace(prev_mo, prev_outputs={}, paper=None)
+            outputs.append(op)
+            prev_mo = op
+            continue
+
+        if prev_mo is None:
+            outputs.append(mo)
+            prev_mo = mo
+            continue
+
+        cur_st = (
+            prev_mo.summary_table
+            if getattr(prev_mo, "summary_table", None) is not None
+            else pd.DataFrame({"paper_id": pd.Series([], dtype="string")})
+        )
+        mod_st = getattr(mo, "summary_table", None)
+        extra_cols = (
+            [c for c in mod_st.columns if c != "paper_id"]
+            if isinstance(mod_st, pd.DataFrame) and "paper_id" in mod_st.columns
+            else []
+        )
+        if extra_cols:
+            if "paper_id" not in cur_st.columns:
+                warnings.warn(f"Error in {label}", stacklevel=3)
+                op = _failed_output(
+                    paper,
+                    prev_mo,
+                    ref,
+                    label,
+                    mod_args,
+                    ValueError("Join columns in `x` must be present in the data."),
+                )
+                outputs.append(op)
+                prev_mo = op
+                continue
+            spec = module_find(ref)
+            suffix = "." + (Path(spec.path).stem if spec.path else spec.name)
+            cur_st = _merge_summary_table(cur_st, mod_st, suffix)
+        prev_map_acc[prev_mo.module] = replace(
+            prev_mo, paper=None, summary_table=None, prev_outputs={}
+        )
+        assembled = replace(mo, summary_table=cur_st, prev_outputs=dict(prev_map_acc))
+        outputs.append(assembled)
+        prev_mo = assembled
+    return outputs
+
+
 def run_modules(
-    paper: Any, selection: Any = None, *, record: str | os.PathLike[str] | None = None
+    paper: Any,
+    selection: Any = None,
+    *,
+    record: str | os.PathLike[str] | None = None,
+    parallel: bool | int | str | None = None,
 ) -> ModuleChain:
     """Run a selection in order, chaining outputs, inside a run session.
 
@@ -584,6 +769,12 @@ def run_modules(
     ``report_module_run()``, a module that errors becomes a ``"fail"``
     output (with a warning) and the chain goes on. The result carries a
     :class:`RunRecord` as ``run_record``, also written to *record* when given.
+
+    *parallel* controls DAG-based concurrent execution across independent
+    modules (default ``"auto"``, which enables parallelism automatically when
+    network- or LLM-bound modules can overlap; pass ``False`` for serial or
+    ``True`` / an integer worker count to force parallelism). Identical
+    metadata GET/HEAD requests are coalesced for the duration of the run.
 
     **Modules must not edit a paper in place.** The run reads each paper's text
     and section tables once (a paper's indexed Doc is built for the first module
@@ -596,32 +787,53 @@ def run_modules(
     """
     import warnings
 
+    from metacheck import http
     from metacheck.core.errors import StaleDocumentError
-    from metacheck.core.scope import check_mutation, running_module, trusted_scope
-    from metacheck.module import module_run, run_session
+    from metacheck.core.scope import (
+        check_mutation,
+        mutation_check_enabled,
+        running_module,
+        trusted_scope,
+    )
+    from metacheck.module import ModuleOutput, module_run, run_session
     from metacheck.presets import label as label_of
+    from metacheck.report.report import _resolve_workers
 
     entries = _entries(selection)
+    refs = [ref for ref, _ in entries]
+    labels = [label_of(ref) for ref in refs]
+    args_map = {lbl: a for lbl, (_, a) in zip(labels, entries, strict=True) if a}
+    workers = _resolve_workers(parallel, refs, labels, args_map)
+    use_parallel = (
+        workers > 1
+        and len(entries) > 1
+        and not isinstance(paper, ModuleOutput)
+        and not mutation_check_enabled()
+        and len(set(labels)) == len(labels)
+    )
     outputs: list[Any] = []
-    op = paper
     # a trusted scope (run_session() alone grants none): the chain does not edit
-    # its papers, so each paper's Doc is built once for all the modules
-    with run_session(), trusted_scope():
-        ran: str | None = None
-        for ref, args in entries:
-            label = label_of(ref)
-            check_mutation(ran)  # the module before edited a paper in place (CI check)
-            try:
-                with running_module(label):
-                    op = module_run(op, ref, **args)
-            except StaleDocumentError:
-                raise
-            except Exception as exc:
-                warnings.warn(f"Error in {label}", stacklevel=2)
-                op = _failed_output(paper, op, ref, label, args, exc)
-            outputs.append(op)
-            ran = label
-        check_mutation(ran)
+    # its papers, so each paper's Doc is built once for all the modules;
+    # a request session coalesces identical metadata GET/HEAD calls across modules
+    with run_session(), trusted_scope(), http._request_session():
+        if use_parallel:
+            outputs = _run_entries_parallel(paper, entries, labels, workers)
+        else:
+            op = paper
+            ran: str | None = None
+            for (ref, args), label in zip(entries, labels, strict=True):
+                check_mutation(ran)  # the module before edited a paper in place (CI check)
+                try:
+                    with running_module(label):
+                        op = module_run(op, ref, **args)
+                except StaleDocumentError:
+                    raise
+                except Exception as exc:
+                    warnings.warn(f"Error in {label}", stacklevel=2)
+                    op = _failed_output(paper, op, ref, label, args, exc)
+                outputs.append(op)
+                ran = label
+            check_mutation(ran)
     chain = ModuleChain(outputs, paper=paper, selection=selection)
     chain.run_record = RunRecord.build(chain, selection=selection, papers=paper)
     if record is not None:
