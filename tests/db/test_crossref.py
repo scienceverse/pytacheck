@@ -900,3 +900,50 @@ def test_doi_cache_opt_in_hits_ttl_and_clear(
             doi_cache.doi_cache_clear()
             cr.crossref_doi("10.1000/y", select=["DOI", "title"])
             assert calls == 3
+
+
+def test_openalex_batch_429_falls_back_to_free_single_lookups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from metacheck import http
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        if request.url.path == "/works" and "filter" in request.url.params:
+            return httpx.Response(429, headers={"Retry-After": "1"}, json={"error": "credits"})
+        if request.url.path.startswith("/works/https://doi.org/"):
+            doi = request.url.path.split("https://doi.org/", 1)[1].replace("%2F", "/")
+            return httpx.Response(200, json={"doi": f"https://doi.org/{doi}", "title": f"Free {doi}"})
+        return httpx.Response(500)
+
+    dois = ["10.1000/a", "10.1000/b", "10.1000/c"]
+    with http.skip_on_api_limit(), respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        out = cr.openalex_doi(dois)
+
+    assert len(seen_urls) == 4
+    assert "filter=" in seen_urls[0]
+    assert [r["title"] for r in out] == ["Free 10.1000/a", "Free 10.1000/b", "Free 10.1000/c"]
+
+
+def test_crossref_and_datacite_host_caps_and_throttle(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck import http
+
+    assert http._HOST_SLOTS["api.crossref.org"] == 3
+    assert http._HOST_SLOTS["api.datacite.org"] == 3
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    seen_caps: list[float | None] = []
+    orig_bq = http.batch_query
+
+    def spy_bq(urls, *args, throttle_capacity=None, **kwargs):
+        seen_caps.append(throttle_capacity)
+        return [httpx.Response(200, json={"data": []}) for _ in urls]
+
+    monkeypatch.setattr(http, "batch_query", spy_bq)
+    cr.datacite_doi(["10.1000/a", "10.1000/b", "10.1000/c"])
+    monkeypatch.setattr(http, "batch_query", orig_bq)
+    assert seen_caps == [3, 3]

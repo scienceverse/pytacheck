@@ -79,9 +79,14 @@ _host_slots: dict[str, threading.BoundedSemaphore] = {}
 _slots_lock = threading.Lock()
 
 
-#: Per-host concurrency caps across nested pools. OSF resets connections above 4;
-#: doi.org's handle proxy easily handles 16 concurrent HTTP/2 streams; other hosts default to 8.
+#: Per-host concurrency caps across nested pools. Crossref enforces
+#: ``x-concurrency-limit: 3`` in the polite pool; DataCite allows ~3.3 req/s
+#: (1000/5min identified); OSF resets HTTP/2 connections above 4; doi.org's
+#: handle proxy easily handles 16 concurrent HTTP/2 streams; other hosts
+#: default to 8.
 _HOST_SLOTS: dict[str, int] = {
+    "api.crossref.org": 3,
+    "api.datacite.org": 3,
     "api.osf.io": 4,
     "doi.org": 16,
 }
@@ -767,9 +772,11 @@ def batch_query(
             progress(invalid_n)
         if not valid_idx:
             return results
-        target_workers = max(1, batch_size)
-        if throttle_capacity is not None:
-            target_workers = max(target_workers, math.ceil(throttle_capacity))
+        target_workers = (
+            max(1, math.ceil(throttle_capacity))
+            if throttle_capacity is not None
+            else max(1, batch_size)
+        )
         max_workers = max(1, min(len(valid_idx), target_workers, 32))
         if max_workers == 1:
             for i in valid_idx:

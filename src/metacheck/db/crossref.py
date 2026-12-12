@@ -513,10 +513,11 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
                 f"https://api.datacite.org/dois?ids={','.join(chunk)}&page[size]={len(chunk)}"
                 for chunk in chunks
             ]
+            # DataCite identified rate limit is 1,000 req / 5 min (~3.3 req/s).
             batch_resps = http.batch_query(
                 batch_urls,
                 msg="Querying DataCite",
-                throttle_capacity=10,
+                throttle_capacity=3,
                 throttle_fill_time_s=1,
             )
             all_conn_failed = all(r is None for r in batch_resps)
@@ -553,7 +554,7 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
             resps = _batch_unique(
                 urls,
                 msg="Querying DataCite",
-                throttle_capacity=10,
+                throttle_capacity=3,
                 throttle_fill_time_s=1,
             )
             for d, resp in zip(fallback_dois, resps, strict=True):
@@ -1471,7 +1472,6 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
         email = default_email()
         unique_dois = list(dict.fromkeys(str(cleaned[i]) for i in valid_idx))
         found_works: dict[str, dict[str, Any]] = {}
-        limit_err: dict[str, str] = {}
         todo: list[str] = []
         for d in unique_dois:
             cached = doi_cache_get("openalex", d.lower())
@@ -1480,7 +1480,10 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
             else:
                 todo.append(d)
 
-        # OpenAlex officially supports up to 50 pipe-delimited DOIs per filter request.
+        # OpenAlex officially supports up to 50 pipe-delimited DOIs per filter request
+        # (1 credit / $0.0001 per batched call vs 0 credits for single-DOI lookups).
+        # If a batched call fails with 429 (e.g. a keyless user whose daily budget is
+        # spent), fall through to free single-DOI lookups instead of marking limit_err.
         batchable = [d for d in todo if _is_batchable_doi(d, "|,?&#%")]
         non_batchable = [d for d in todo if not _is_batchable_doi(d, "|,?&#%")]
         all_conn_failed = False
@@ -1499,20 +1502,24 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
                 + f"&per-page={len(chunk)}&mailto={email}"
                 for chunk in chunks
             ]
+            def _openalex_batch_req(spec: dict[str, Any]) -> dict[str, Any]:
+                # Do not retry or record a host-wide reset on a 429 from the paid
+                # list endpoint (which may reflect an exhausted daily search budget):
+                # fall through immediately to free (0-credit) single-DOI lookups.
+                spec = _openalex_headers(spec)
+                spec["is_transient"] = lambda r: r.status_code in (500, 502, 503, 504)
+                return spec
+
             batch_resps = http.batch_query(
                 batch_urls,
                 msg="Querying OpenAlex by DOI",
-                req_func=_openalex_headers,
+                req_func=_openalex_batch_req,
                 throttle_capacity=10,
                 throttle_fill_time_s=1,
             )
             all_conn_failed = all(r is None for r in batch_resps)
-            for chunk, resp in zip(chunks, batch_resps, strict=True):
+            for resp in batch_resps:
                 if resp is None or resp.status_code >= 400:
-                    lim = _openalex_limit(resp)
-                    if lim is not None:
-                        for d in chunk:
-                            limit_err[d.lower()] = lim
                     continue
                 try:
                     body = resp_body_json(resp)
@@ -1536,7 +1543,7 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
         fallback_dois = (
             non_batchable
             if all_conn_failed
-            else [d for d in todo if d.lower() not in found_works and d.lower() not in limit_err]
+            else [d for d in todo if d.lower() not in found_works]
         )
         fallback_by_lower: dict[str, Any] = {}
         if fallback_dois:
@@ -1560,9 +1567,6 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
             work = found_works.get(key)
             if work is not None:
                 oa[i] = work if keep is None else {k: work[k] for k in keep if k in work}
-                continue
-            if key in limit_err:
-                oa[i] = {"DOI": values[i], "error": limit_err[key]}
                 continue
             resp = fallback_by_lower.get(key)
             value: Any = {"DOI": values[i], "error": "not found"}
