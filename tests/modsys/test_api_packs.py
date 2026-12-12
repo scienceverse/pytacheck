@@ -195,3 +195,22 @@ def test_requests_are_memoised_within_a_session(ms, demo_json, monkeypatch) -> N
     for _ in range(2):
         client.post("/paper/check", files=upload(demo_json), data={"modules": "cnt::counted"})
     assert api_probe.state["calls"] == 2, "each request has its own session (no cross-request memo)"
+
+
+def test_ndjson_streaming_keeps_qualified_pack_names(packs, demo_json) -> None:
+    import orjson
+
+    client = TestClient(create_app())
+    r = client.post(
+        "/paper/check?stream=ndjson",
+        files=upload(demo_json),
+        data={"preset": "inst::both", "report": "false"},
+    )
+    assert r.status_code == 200, r.text
+    events = [orjson.loads(line) for line in r.content.splitlines() if line.strip()]
+    starts = [e["module"] for e in events if e["event"] == "module_start"]
+    completes = [e["module"] for e in events if e["event"] == "module_complete"]
+    assert starts == ["inst::policy", "inst::hello", "marginal"]
+    assert completes == ["inst::policy", "inst::hello", "marginal"]
+    assert events[-1]["event"] == "complete"
+    assert events[-1]["result"]["modules_run"] == ["inst::policy", "inst::hello", "marginal"]

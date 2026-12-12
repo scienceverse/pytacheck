@@ -1502,6 +1502,7 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
                 + f"&per-page={len(chunk)}&mailto={email}"
                 for chunk in chunks
             ]
+
             def _openalex_batch_req(spec: dict[str, Any]) -> dict[str, Any]:
                 # Do not retry or record a host-wide reset on a 429 from the paid
                 # list endpoint (which may reflect an exhausted daily search budget):
@@ -1541,9 +1542,7 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
                             doi_cache_put("openalex", cdoi.lower(), rec)
 
         fallback_dois = (
-            non_batchable
-            if all_conn_failed
-            else [d for d in todo if d.lower() not in found_works]
+            non_batchable if all_conn_failed else [d for d in todo if d.lower() not in found_works]
         )
         fallback_by_lower: dict[str, Any] = {}
         if fallback_dois:

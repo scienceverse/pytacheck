@@ -161,6 +161,9 @@ API_KEY_ENVS = env_names("API_KEY")
 API_KEY_ENV = API_KEY_ENVS[-1]
 MIN_API_KEY_LENGTH = 32
 _OPEN_PATH = "/health"
+#: Repository/package checks served by ``POST /package/check``, never exposed as paper modules.
+_PACKAGE_ONLY_MODULES = frozenset({"data_check", "code_check"})
+_NDJSON_MEDIA_TYPES = frozenset({"application/x-ndjson", "application/ndjson"})
 
 
 class _KeyGate:
@@ -253,13 +256,14 @@ def is_loopback(host: str) -> bool:
 
 
 def available_modules() -> list[str]:
-    """Module names the API accepts: every built-in module, then active packs' ``pack::name``.
+    """Module names the API accepts: every built-in paper module, then active packs' ``pack::name``.
 
+    ``data_check`` and ``code_check`` stay strictly repository/package modules (``/package/check``).
     Local code (path packs, ``./name.py``, file paths) is never available.
     """
     from metacheck.module import _builtin_names, use
 
-    names = list(_builtin_names())
+    names = [m for m in _builtin_names() if m not in _PACKAGE_ONLY_MODULES]
     try:
         from metacheck.packs.registry import active_packs
 
@@ -794,18 +798,22 @@ def _report_style(mp: dict[str, Any], engine: str, include_report: bool) -> str:
 
 
 def _r_modules() -> list[str]:
-    """R metacheck's modules (a 503 when this server cannot run R now)."""
+    """R metacheck's paper modules (a 503 when this server cannot run R now)."""
     from metacheck.rengine import REngineError, info
 
     try:
-        return list(info().modules)
+        return [m for m in info().modules if m not in _PACKAGE_ONLY_MODULES]
     except REngineError as exc:
         raise _r_info_failure(exc) from exc
 
 
+def _is_package_only_ref(ref: Any) -> bool:
+    return str(ref).removeprefix("metacheck::") in _PACKAGE_ONLY_MODULES
+
+
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     """``(module, args)`` for ``/paper/check`` with the R engine: modules, else a preset, else
-    every module of R metacheck (as its plumber API runs them). Only R's own modules run."""
+    every paper module of R metacheck (as its plumber API runs them). Only R's own modules run."""
     from metacheck.presets import select
 
     mods = _r_modules()
@@ -814,7 +822,9 @@ def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
         entries = [(m, {}) for m in parse_modules(mp["modules"])]
     elif mp.get("preset"):
         entries = [
-            (str(ref), dict(args)) for ref, args in select(preset=mp["preset"], use_config=True)
+            (str(ref), dict(args))
+            for ref, args in select(preset=mp["preset"], use_config=True)
+            if not _is_package_only_ref(ref)
         ]
     else:
         return [(m, {}) for m in mods]
@@ -849,10 +859,16 @@ def _check_selection(mp: dict[str, Any]) -> list[tuple[Any, dict[str, Any]]]:
     if mp.get("modules"):
         return [(m, {}) for m in parse_modules(mp["modules"])]
     if mp.get("preset"):
-        return list(select(preset=mp["preset"], use_config=True))
+        return [
+            (ref, args)
+            for ref, args in select(preset=mp["preset"], use_config=True)
+            if not _is_package_only_ref(ref)
+        ]
     _, source = default_preset(use_config=True)
     if source != "default":  # the server's configured preset
-        return list(select(use_config=True))
+        return [
+            (ref, args) for ref, args in select(use_config=True) if not _is_package_only_ref(ref)
+        ]
     return [(m, {}) for m in available_modules()]
 
 
@@ -962,6 +978,49 @@ class _ScratchFileResponse(StreamingResponse):
             shutil.rmtree(self.folder, ignore_errors=True)
             if self.release is not None:
                 self.release()
+
+
+class _GuardedStreamResponse(StreamingResponse):
+    """Stream NDJSON while ensuring *cleanup* runs even if the body is never iterated."""
+
+    def __init__(
+        self,
+        content: Any,
+        *,
+        media_type: str,
+        headers: Mapping[str, str],
+        cleanup: Callable[[], Any],
+    ) -> None:
+        super().__init__(content, media_type=media_type, headers=headers)
+        self._cleanup = cleanup
+        self._cleaned = False
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            if not self._cleaned:
+                self._cleaned = True
+                await self._cleanup()
+
+
+def _wants_ndjson(request: Request, mp: Mapping[str, Any] | None = None) -> bool:
+    """Whether ``POST /paper/check`` should stream NDJSON progress events."""
+    raw = request.query_params.get("stream")
+    if (raw is None or not raw.strip()) and mp is not None:
+        val = mp.get("stream")
+        raw = val if isinstance(val, str) else None
+    if raw is not None and raw.strip() != "":
+        mode = raw.strip().lower()
+        if mode == "ndjson":
+            return True
+        raise ApiError(400, f"Invalid stream format: {raw}. Supported: ndjson.")
+    accept = request.headers.get("accept", "")
+    for part in accept.split(","):
+        media = part.split(";", 1)[0].strip().lower()
+        if media in _NDJSON_MEDIA_TYPES:
+            return True
+    return False
 
 
 def _megabytes(n: int) -> str:
@@ -1417,15 +1476,7 @@ def create_app() -> FastAPI:
     else:
         app.add_middleware(_BearerAuth, key=key)
 
-    async def with_uploaded_paper(
-        request: Request,
-        endpoint: str,
-        handler: Callable[[Any, dict[str, Any], str], Any],
-        prevalidate: Callable[[dict[str, Any]], tuple[Any, ...] | None] | None = None,
-        uses_r: Callable[[dict[str, Any]], bool] | None = None,
-    ) -> Any:
-        request_id = str(uuid.uuid4())
-        LOG.info("Request started (%s): %s", endpoint, request_id)
+    async def _parse_paper_upload(request: Request) -> tuple[bytes, str, dict[str, Any]] | Any:
         try:
             form = await request.form()
         except Exception:
@@ -1444,6 +1495,21 @@ def create_app() -> FastAPI:
                 413, f"File too large. Maximum size is {MAX_UPLOAD_BYTES // (1024 * 1024)}MB."
             )
         filename = getattr(upload, "filename", "") or ""
+        return data, filename, fields
+
+    async def with_uploaded_paper(
+        request: Request,
+        endpoint: str,
+        handler: Callable[[Any, dict[str, Any], str], Any],
+        prevalidate: Callable[[dict[str, Any]], tuple[Any, ...] | None] | None = None,
+        uses_r: Callable[[dict[str, Any]], bool] | None = None,
+    ) -> Any:
+        request_id = str(uuid.uuid4())
+        LOG.info("Request started (%s): %s", endpoint, request_id)
+        parsed = await _parse_paper_upload(request)
+        if not isinstance(parsed, tuple):
+            return parsed
+        data, filename, fields = parsed
 
         def run() -> Any:
             if prevalidate is not None:
@@ -1561,7 +1627,7 @@ def create_app() -> FastAPI:
         try:
             if _engine({"engine": engine}, engine_default) == "r":
                 try:
-                    mods = list((await r_info()).modules)
+                    mods = [m for m in (await r_info()).modules if m not in _PACKAGE_ONLY_MODULES]
                 except rengine.REngineError as exc:
                     raise _r_info_failure(exc) from exc
                 return _json({"modules": mods, "count": len(mods)})
@@ -1699,7 +1765,10 @@ def create_app() -> FastAPI:
             return None
 
         def run_r(
-            paper: Any, mp: dict[str, Any], report_style: str
+            paper: Any,
+            mp: dict[str, Any],
+            report_style: str,
+            on_progress: Callable[[dict[str, Any]], None] | None = None,
         ) -> tuple[list[str], RRun, str, str, Any]:
             entries = _r_selection(mp)
             names = [name for name, _ in entries]
@@ -1715,6 +1784,7 @@ def create_app() -> FastAPI:
                         timeout=r_timeout,
                         stop=None if stop is None else stop.is_set,
                         wait=r_wait,  # for a run user, as for the R slot
+                        on_progress=on_progress,
                     )
                 except rengine.REngineError as exc:
                     raise _r_failure(exc, r_timeout) from exc
@@ -1727,12 +1797,21 @@ def create_app() -> FastAPI:
                 _r_build(known.r_version, known.metacheck_version, known.metacheck_commit),
             )
 
-        def run_python(paper: Any, mp: dict[str, Any]) -> tuple[list[str], Any]:
+        def run_python(
+            paper: Any,
+            mp: dict[str, Any],
+            on_progress: Callable[[dict[str, Any]], None] | None = None,
+        ) -> tuple[list[str], Any]:
             entries = _check_selection(mp)
             names = [str(ref) for ref, _ in entries]
-            return names, _run_modules(paper, entries)
+            return names, _run_modules(paper, entries, on_progress=on_progress)
 
-        def handler(paper: Any, mp: dict[str, Any], request_id: str) -> Any:
+        def build_response(
+            paper: Any,
+            mp: dict[str, Any],
+            request_id: str,
+            on_progress: Callable[[dict[str, Any]], None] | None = None,
+        ) -> dict[str, Any]:
             from metacheck._version import UPSTREAM
 
             engine = _engine(mp, engine_default)
@@ -1741,25 +1820,20 @@ def create_app() -> FastAPI:
             r_report_html: str | None = None
             r_report_error: str | None = None
             if engine == "r":
-                names, r_run, version, label, build = run_r(paper, mp, report_style)
+                names, r_run, version, label, build = run_r(
+                    paper, mp, report_style, on_progress=on_progress
+                )
                 full = r_run.outputs
                 r_report_html = r_run.report_html
                 r_report_error = r_run.report_error
             else:
-                (names, full), version, label = run_python(paper, mp), UPSTREAM["version"], None
+                (names, full), version, label = (
+                    run_python(paper, mp, on_progress=on_progress),
+                    UPSTREAM["version"],
+                    None,
+                )
                 build = _python_build()
-            results = {
-                name: {
-                    "module": o.module,
-                    "title": o.title,
-                    "table": o.table,
-                    "summary_table": o.summary_table,
-                    "summary_text": o.summary_text,
-                    "report": _report_text(o.report),
-                    "traffic_light": o.traffic_light,
-                }
-                for name, o in full.items()
-            }
+            results = {name: _serialize_module_result(o) for name, o in full.items()}
             report_style_used: str | None
             if include_report:
                 if report_style == "checklist" and r_report_html:
@@ -1777,7 +1851,7 @@ def create_app() -> FastAPI:
             else:
                 report_html = ""
                 report_style_used = None
-            response: dict[str, Any] = {
+            return {
                 "metacheck_version": version,
                 "engine": engine,
                 "engine_build": build,
@@ -1794,7 +1868,9 @@ def create_app() -> FastAPI:
                 # null when report=false: no page was made
                 "report_style_used": report_style_used,
             }
-            return response
+
+        def handler(paper: Any, mp: dict[str, Any], request_id: str) -> Any:
+            return build_response(paper, mp, request_id)
 
         def uses_r(mp: dict[str, Any]) -> bool:
             try:
@@ -1805,7 +1881,199 @@ def create_app() -> FastAPI:
             except ApiError:
                 return False  # refused before any engine runs
 
-        return await with_uploaded_paper(request, "check", handler, pre, uses_r)
+        try:
+            early_stream = _wants_ndjson(request)
+        except ApiError as exc:
+            return _error(exc.status, exc.message, exc.code)
+        if not early_stream and "stream" not in request.query_params:
+            parsed_check = await _parse_paper_upload(request)
+            if not isinstance(parsed_check, tuple):
+                return parsed_check
+            data, filename, fields = parsed_check
+            try:
+                stream_ndjson = _wants_ndjson(request, fields)
+            except ApiError as exc:
+                return _error(exc.status, exc.message, exc.code)
+            if not stream_ndjson:
+                # Re-use parsed bytes directly under the standard execution path.
+                request_id = str(uuid.uuid4())
+                LOG.info("Request started (%s): %s", "check", request_id)
+
+                def run_sync() -> Any:
+                    problem = pre(fields)
+                    if problem is not None:
+                        return _error(*problem)
+                    try:
+                        paper = _read_upload(data, filename, request_id)
+                    except ApiError as exc:
+                        return _error(exc.status, exc.message)
+                    _UPLOAD.set((data, filename))
+                    try:
+                        return _json(handler(paper, fields, request_id))
+                    except ApiError as exc:
+                        return _error(exc.status, exc.message, exc.code)
+
+                def work_sync() -> Any:
+                    with gate.shared(), use(allow_local=False), run_session():
+                        return run_sync()
+
+                stop, gone = threading.Event(), asyncio.Event()
+                watcher = asyncio.create_task(_watch_request(request, stop, gone))
+                context = contextvars.copy_context()
+                context.run(_STOP.set, stop)
+                try:
+                    if not uses_r(fields):
+                        async with semaphore():
+                            return await run_in_threadpool(context.run, work_sync)
+                    r_slot = semaphore(r=True)
+                    if not await _acquire(r_slot, r_wait, gone):
+                        if gone.is_set():
+                            why = (
+                                "the server is stopping"
+                                if rengine.stopping()
+                                else "the client went away"
+                            )
+                            return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+                        return _error(
+                            503,
+                            f"The R engine is busy: no R run could start within {r_wait:g} seconds.",
+                            "engine_busy",
+                        )
+                    try:
+                        return await _until_ended(
+                            asyncio.ensure_future(run_in_threadpool(context.run, work_sync)), stop
+                        )
+                    finally:
+                        r_slot.release()
+                finally:
+                    watcher.cancel()
+
+        else:
+            parsed_check = await _parse_paper_upload(request)
+            if not isinstance(parsed_check, tuple):
+                return parsed_check
+            data, filename, fields = parsed_check
+
+        request_id = str(uuid.uuid4())
+        LOG.info("Request started (%s): %s", "check-ndjson", request_id)
+        problem = pre(fields)
+        if problem is not None:
+            return _error(*problem)
+
+        stop, gone = threading.Event(), asyncio.Event()
+        watcher = asyncio.create_task(_watch_request(request, stop, gone))
+        context = contextvars.copy_context()
+        context.run(_STOP.set, stop)
+        is_r = uses_r(fields)
+        slot = semaphore(r=is_r)
+        wait = r_wait if is_r else None
+        if not await _acquire(slot, wait, gone):
+            watcher.cancel()
+            if gone.is_set():
+                why = "the server is stopping" if rengine.stopping() else "the client went away"
+                return _error(503, f"The request was stopped: {why}.", "engine_stopped")
+            return _error(
+                503,
+                f"The R engine is busy: no R run could start within {r_wait:g} seconds.",
+                "engine_busy",
+            )
+
+        released = False
+        running: asyncio.Future[Any] | None = None
+        handed_off = False
+
+        def release_slot() -> None:
+            nonlocal released
+            if not released:
+                released = True
+                slot.release()
+
+        async def cleanup() -> None:
+            stop.set()
+            if running is not None:
+                with anyio.CancelScope(shield=True):
+                    while not running.done():
+                        with contextlib.suppress(asyncio.CancelledError):
+                            await asyncio.wait({running})
+                if not running.cancelled():
+                    with contextlib.suppress(Exception):
+                        running.exception()
+            release_slot()
+            watcher.cancel()
+
+        try:
+            try:
+                paper = await _until_ended(
+                    asyncio.ensure_future(
+                        run_in_threadpool(context.run, _read_upload, data, filename, request_id)
+                    ),
+                    stop,
+                )
+            except ApiError as exc:
+                return _error(exc.status, exc.message, exc.code)
+
+            loop = asyncio.get_running_loop()
+            queue: asyncio.Queue[bytes | None] = asyncio.Queue()
+
+            def emit(payload: dict[str, Any]) -> None:
+                line = orjson.dumps(_plain(payload)) + b"\n"
+                with contextlib.suppress(RuntimeError):
+                    loop.call_soon_threadsafe(queue.put_nowait, line)
+
+            def work_stream() -> None:
+                try:
+                    with gate.shared(), use(allow_local=False), run_session():
+                        _UPLOAD.set((data, filename))
+                        response = build_response(paper, fields, request_id, on_progress=emit)
+                        total = len(response["modules_run"])
+                        emit(
+                            {
+                                "event": "complete",
+                                "completed": total,
+                                "total": total,
+                                "result": response,
+                            }
+                        )
+                except ApiError as exc:
+                    emit(
+                        {
+                            "event": "error",
+                            "error": exc.message,
+                            "code": exc.code,
+                            "status": exc.status,
+                        }
+                    )
+                except Exception as exc:
+                    LOG.error(
+                        "Streaming paper check failed (%s): %s", request_id, type(exc).__name__
+                    )
+                    emit({"event": "error", "error": "Internal server error", "status": 500})
+                finally:
+                    with contextlib.suppress(RuntimeError):
+                        loop.call_soon_threadsafe(queue.put_nowait, None)
+
+            running = asyncio.ensure_future(run_in_threadpool(context.run, work_stream))
+
+            async def stream_body() -> AsyncIterator[bytes]:
+                try:
+                    while True:
+                        chunk = await queue.get()
+                        if chunk is None:
+                            break
+                        yield chunk
+                finally:
+                    await cleanup()
+
+            handed_off = True
+            return _GuardedStreamResponse(
+                stream_body(),
+                media_type="application/x-ndjson",
+                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                cleanup=cleanup,
+            )
+        finally:
+            if not handed_off:
+                await cleanup()
 
     @app.post("/package/check")
     async def package_check(request: Request) -> Any:
@@ -2180,6 +2448,18 @@ _RESULT_FIELDS = (
 )
 
 
+def _serialize_module_result(o: Any) -> dict[str, Any]:
+    return {
+        "module": o.module,
+        "title": o.title,
+        "table": o.table,
+        "summary_table": o.summary_table,
+        "summary_text": o.summary_text,
+        "report": _report_text(o.report),
+        "traffic_light": o.traffic_light,
+    }
+
+
 def _run_module(paper: Any, name: str) -> dict[str, Any]:
     """Port of plumber's ``run_module()``: one module for ``/paper/module``.
 
@@ -2199,7 +2479,12 @@ def _run_module(paper: Any, name: str) -> dict[str, Any]:
     return result
 
 
-def _run_modules(paper: Any, entries: Sequence[tuple[Any, Mapping[str, Any]]]) -> dict[str, Any]:
+def _run_modules(
+    paper: Any,
+    entries: Sequence[tuple[Any, Mapping[str, Any]]],
+    *,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
     """Port of plumber's ``run_modules()``: the modules of ``/paper/check`` in one chain.
 
     The modules are run with :func:`~metacheck.report.report.report_module_run`, as
@@ -2212,7 +2497,7 @@ def _run_modules(paper: Any, entries: Sequence[tuple[Any, Mapping[str, Any]]]) -
     """
     from dataclasses import replace
 
-    from metacheck.report.report import report_module_run
+    from metacheck.report.report import report_module_run, report_progress
 
     names = [str(ref) for ref, _ in entries]
     args = {str(ref): dict(a) for ref, a in entries if a}
@@ -2223,12 +2508,50 @@ def _run_modules(paper: Any, entries: Sequence[tuple[Any, Mapping[str, Any]]]) -
         + [m for m in names if m not in first and m != last]
         + ([last] if last in names else [])
     )
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        full = report_module_run(paper, ordered, args=args)
     # a pack module's output is named by its bare name ("policy"); the results keep the
     # name it was asked for ("inst::policy")
     asked = {name.rsplit("::", 1)[-1]: name for name in ordered}
+
+    def forward(ev: dict[str, Any]) -> None:
+        if on_progress is None:
+            return
+        mod_name = asked.get(ev["module"], ev["module"])
+        if ev["event"] == "module_start":
+            on_progress(
+                {
+                    "event": "module_start",
+                    "module": mod_name,
+                    "completed": ev["completed"],
+                    "total": ev["total"],
+                }
+            )
+            return
+        out = ev.get("output")
+        if out is not None and not getattr(out, "section", None):
+            out = replace(out, section="general")
+        payload: dict[str, Any] = {
+            "event": ev["event"],
+            "module": mod_name,
+            "status": ev.get("status") or "info",
+            "completed": ev["completed"],
+            "total": ev["total"],
+        }
+        if ev["event"] == "module_error":
+            if ev.get("error"):
+                payload["error"] = ev["error"]
+        elif out is not None:
+            payload["summary_text"] = getattr(out, "summary_text", None)
+        if out is not None:
+            payload["result"] = _serialize_module_result(out)
+        on_progress(payload)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if on_progress is None:
+            full = report_module_run(paper, ordered, args=args)
+        else:
+            with report_progress(forward):
+                full = report_module_run(paper, ordered, args=args)
     return {
         asked.get(name, name): (out if out.section else replace(out, section="general"))
         for name, out in full.items()
