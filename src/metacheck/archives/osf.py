@@ -24,7 +24,7 @@ import threading
 import time
 import warnings
 from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from contextvars import ContextVar, copy_context
 from typing import Any, cast
 from urllib.parse import unquote, unquote_plus
@@ -413,6 +413,9 @@ def osf_cache_clear() -> int:
         _LISTING_TIMES.clear()
     _OSF_FILE_SERVER_MEMO.clear()
     _OSF_LOOKUP_CACHE.clear()
+    with _OSF_GUID_INFO_LOCK:
+        _OSF_GUID_INFO_CACHE.clear()
+        _OSF_GUID_INFLIGHT.clear()
     OSF_SCHEMA_CACHE.clear()
     return n
 
@@ -1293,6 +1296,158 @@ def _osf_record_simplify(record: Any) -> Any:
     return {k: v for k, v in record.items() if k != "embeds"}
 
 
+_OSF_GUID_INFO_CACHE: dict[str, Any] = {}
+_OSF_GUID_INFLIGHT: dict[str, Future[Any]] = {}
+_OSF_GUID_INFO_LOCK = threading.Lock()
+_NATIVE_OSF_GET_ONE_PAGE = _osf_get_one_page
+
+
+def _osf_guid_cache_key(full_id: str) -> str:
+    """Auth- and endpoint-isolated key for cached OSF HTTP 200 GUID responses."""
+    from metacheck.archives.osf_helpers import osf_pat
+    from metacheck.utils import get_option
+
+    base_key = str(full_id).lower()
+    try:
+        pat = osf_pat() or ""
+    except Exception:
+        pat = ""
+    if isinstance(pat, str) and pat:
+        auth_tag = hashlib.sha256(pat.encode("utf-8")).hexdigest()[:16]
+        base_key = f"{base_key}::auth={auth_tag}"
+    api = str(get_option("metacheck.osf.api", "https://api.osf.io/v2") or "").rstrip("/")
+    if api and api != "https://api.osf.io/v2":
+        base_key = f"{base_key}::api={api}"
+    return base_key
+
+
+def _osf_lookup_target_url(loc: str | None, osf_api: str) -> str | None:
+    """Resolve a same-origin /guids/<id>/ 302 Location and attach combined embeds."""
+    from urllib.parse import urlsplit
+
+    if not loc or not isinstance(loc, str):
+        return None
+    api_p = urlsplit(osf_api)
+    if not api_p.hostname:
+        return None
+    if loc.startswith("/"):
+        port_part = f":{api_p.port}" if api_p.port else ""
+        loc = f"{api_p.scheme}://{api_p.hostname}{port_part}{loc}"
+    loc_p = urlsplit(loc)
+    if (
+        (loc_p.scheme or "").lower() != (api_p.scheme or "").lower()
+        or (loc_p.hostname or "").lower() != (api_p.hostname or "").lower()
+        or loc_p.port != api_p.port
+    ):
+        return None
+    sep = "&" if "?" in loc else "?"
+    path = loc_p.path or ""
+    if "/nodes/" in path:
+        return f"{loc}{sep}embed=registrations&embed=bibliographic_contributors"
+    if "/registrations/" in path or "/preprints/" in path:
+        return f"{loc}{sep}embed=bibliographic_contributors"
+    # /files/ and /users/ reject embed= with HTTP 400
+    return loc
+
+
+def _osf_fetch_guid_combined(osf_id: str, view_only: str = "") -> tuple[Any, Any]:
+    """Fetch a single OSF GUID via 302 Location + combined embeds, deduplicating in-flight calls.
+
+    Returns ``(response_or_none, parsed_json_or_error_or_none)``. Returns ``(None, None)``
+    when the server did not redirect (caller falls back to legacy ``/guids/?embed=``).
+    """
+    from metacheck import http
+    from metacheck.archives.osf_helpers import _osf_headers, _resp_body_json
+    from metacheck.utils import get_option
+
+    full_id = f"{osf_id}?view_only={view_only}" if view_only else osf_id
+    gkey = _osf_guid_cache_key(full_id)
+    use_cache = get_option("metacheck.osf.cache", True) is True
+
+    if use_cache:
+        with _OSF_GUID_INFO_LOCK:
+            cached_resp = _OSF_GUID_INFO_CACHE.get(gkey)
+            if cached_resp is not None:
+                with contextlib.suppress(Exception):
+                    return cached_resp, _resp_body_json(cached_resp)
+            inflight = _OSF_GUID_INFLIGHT.get(gkey)
+            if inflight is None:
+                fut: Future[Any] = Future()
+                _OSF_GUID_INFLIGHT[gkey] = fut
+                owner = True
+            else:
+                fut = inflight
+                owner = False
+        if not owner:
+            return cast("tuple[Any, Any]", fut.result())
+    else:
+        fut = Future()
+        owner = True
+
+    result: tuple[Any, Any] = (None, None)
+    try:
+        osf_api = _api().rstrip("/")
+        q = f"?view_only={view_only}" if view_only else ""
+        hdrs = _osf_headers()["headers"]
+        r1 = http.request(
+            "GET",
+            f"{osf_api}/guids/{osf_id}/{q}",
+            headers=hdrs,
+            follow_redirects=False,
+            max_tries=3,
+            retry_statuses=_OSF_TRANSIENT_STATUSES,
+        )
+        if r1 is None:
+            result = (None, _osf_error_result("request_failed"))
+        elif r1.status_code in (301, 302, 303, 307, 308):
+            target = _osf_lookup_target_url(r1.headers.get("location"), osf_api)
+            if target is not None:
+                r2 = http.request(
+                    "GET",
+                    target,
+                    headers=hdrs,
+                    max_tries=3,
+                    retry_statuses=_OSF_TRANSIENT_STATUSES,
+                )
+                if r2 is None:
+                    result = (None, _osf_error_result("request_failed"))
+                else:
+                    err2 = _osf_status_error(r2.status_code)
+                    if err2 is not None:
+                        if r2.status_code == 429:
+                            from metacheck.archives.api_keys import key_limit_reached
+
+                            key_limit_reached("osf")
+                        out_err = _osf_error_result(err2)
+                        out_err.osf_status = int(r2.status_code)
+                        result = (r2, out_err)
+                    else:
+                        parsed = _resp_body_json(r2)
+                        if use_cache:
+                            with _OSF_GUID_INFO_LOCK:
+                                _OSF_GUID_INFO_CACHE[gkey] = r2
+                        result = (r2, parsed)
+        elif r1.status_code != 200:
+            err1 = _osf_status_error(r1.status_code)
+            if err1 is not None:
+                if r1.status_code == 429:
+                    from metacheck.archives.api_keys import key_limit_reached
+
+                    key_limit_reached("osf")
+                out_err = _osf_error_result(err1)
+                out_err.osf_status = int(r1.status_code)
+                result = (r1, out_err)
+    except Exception:
+        result = (None, _osf_error_result("request_failed"))
+    finally:
+        if use_cache and owner:
+            with _OSF_GUID_INFO_LOCK:
+                _OSF_GUID_INFLIGHT.pop(gkey, None)
+            if not fut.done():
+                fut.set_result(result)
+    return result
+
+
 def _osf_lookup(guid: Any) -> dict[str, Any]:
     """Port of R/archive-osf.R::.osf_lookup() (metacheck 0.5, #749): what a linked OSF id is,
     with its registrations, in one request.
@@ -1347,7 +1502,17 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
             content = _osf_get_one_page(url)
         return content
 
-    content = get_raw(f"{osf_api}/guids/{osf_id}/?embed=registrations{view}")
+    content: Any = None
+    if (
+        _osf_get_one_page is _NATIVE_OSF_GET_ONE_PAGE
+        and (osf_delay() or 0) <= 0
+        and http._is_real_transport(osf_api)
+    ):
+        _, combined = _osf_fetch_guid_combined(osf_id, key)
+        if combined is not None:
+            content = combined
+    if content is None:
+        content = get_raw(f"{osf_api}/guids/{osf_id}/?embed=registrations{view}")
     err = _osf_err(content)
     # A file or a preprint has no registrations, and the OSF calls the request wrong (400): such
     # a link is asked for its type alone, as before.

@@ -55,6 +55,7 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
     import pandas as pd
 
     from metacheck import http
+    from metacheck.utils import get_option
 
     values = as_vector(doi)
     if not values:
@@ -67,6 +68,72 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
             }
         )
     lower = [None if is_missing(v) else str(as_character(v)).lower() for v in values]
+    url = str(get_option("metacheck.pubpeer.url", _URL) or _URL)
+    use_sess = http._REQUEST_MEMO.get() is not None and http._is_real_transport(url)
+
+    if use_sess:
+        uniq = list(dict.fromkeys(d for d in lower if d is not None))
+        need = [d for d in uniq if http._session_pubpeer_get(d) is None]
+        if need:
+            for start in range(0, len(need), 200):
+                chunk = need[start : start + 200]
+                body = _request_body(chunk)
+                resp = http.request(
+                    "POST",
+                    url,
+                    content=body.encode("utf-8"),
+                    headers={"Content-Type": "application/json;charset=UTF-8"},
+                    max_tries=3,
+                    retry_statuses=_TRANSIENT,
+                    retry_on_failure=True,
+                )
+                if resp is None or resp.status_code != 200:
+                    return None
+                data = resp_body_json(resp)
+                feedbacks = field(data, "feedbacks") or []
+                if isinstance(feedbacks, dict):
+                    feedbacks = list(feedbacks.values())
+                pp_fb = [_feedback_record(fb) for fb in feedbacks]
+                pp_fb = [r for r in pp_fb if r and r.get("doi") is not None]
+                by_doi: dict[str, dict[str, Any]] = {}
+                for r in pp_fb:
+                    dk = str(r["doi"]).lower()
+                    if dk not in by_doi:
+                        by_doi[dk] = {
+                            "total_comments": float(r.get("total_comments", 0.0)),
+                            "url": r.get("url"),
+                            "users": r.get("users"),
+                        }
+                entries = {
+                    d: by_doi.get(d, {"total_comments": 0.0, "url": None, "users": None})
+                    for d in chunk
+                }
+                http._session_pubpeer_put(entries)
+        tc_list: list[float] = []
+        url_list: list[Any] = []
+        users_list: list[Any] = []
+        for d in lower:
+            hit = http._session_pubpeer_get(d) if d is not None else None
+            if hit is None:
+                tc_list.append(0.0)
+                url_list.append(None)
+                users_list.append(None)
+            else:
+                tc_list.append(float(hit["total_comments"]))
+                url_list.append(hit["url"])
+                users_list.append(hit["users"])
+        return pd.DataFrame(
+            {
+                "doi": pd.array(
+                    [None if is_missing(v) else str(as_character(v)) for v in values],
+                    dtype="string",
+                ),
+                "total_comments": pd.array(tc_list, dtype="float64"),
+                "url": pd.array(url_list, dtype="string"),
+                "users": pd.array(users_list, dtype="string"),
+            }
+        )
+
     body = _request_body([d for d in lower if d is not None])
 
     # PubPeer is asked up to 3 times when it does not answer or answers with a busy or
@@ -75,7 +142,7 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
     # as an error answer does.
     resp = http.request(
         "POST",
-        _URL,
+        url,
         content=body.encode("utf-8"),
         headers={"Content-Type": "application/json;charset=UTF-8"},
         max_tries=3,

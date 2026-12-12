@@ -582,6 +582,61 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
                 results[i] = hit
                 need_fetch[i] = False
 
+    # Reuse HTTP 200 GUID responses already fetched by prereg_check (_osf_lookup())
+    # or an earlier call in this session, cutting OSF API quota burn in half.
+    import contextlib
+
+    from metacheck.archives.osf import (
+        _OSF_GUID_INFO_CACHE,
+        _OSF_GUID_INFO_LOCK,
+        _osf_fetch_guid_combined,
+        _osf_guid_cache_key,
+    )
+
+    use_osf_cache = get_option("metacheck.osf.cache", True) is True
+    seeded_idx: list[int] = []
+    if use_osf_cache:
+        for i in range(len(all_ids)):
+            if not need_fetch[i]:
+                continue
+            gkey = _osf_guid_cache_key(all_ids[i])
+            with _OSF_GUID_INFO_LOCK:
+                cached_resp = _OSF_GUID_INFO_CACHE.get(gkey)
+            if cached_resp is not None:
+                with contextlib.suppress(Exception):
+                    results[i] = _osf_parse_response(cached_resp, pb=pb, osf_id=all_ids[i])
+                    need_fetch[i] = False
+                    seeded_idx.append(i)
+
+    # If a real HTTP transport is active and prereg_check may run concurrently in the
+    # DAG on the same GUIDs, fetch uncached 5-char GUIDs through the shared combined
+    # resolver so prereg_check and repo_check coalesce in-flight into ONE OSF fetch.
+    fetch_idx = [i for i, need in enumerate(need_fetch) if need]
+    if fetch_idx and use_osf_cache and http._is_real_transport(str(osf_api)):
+        guid_set = set(guid_ids)
+        guid_fetch = [i for i in fetch_idx if all_ids[i] in guid_set]
+        if guid_fetch:
+            from metacheck.archives._parallel import map_ordered
+
+            def _resolve_one(idx: int) -> tuple[int, Any]:
+                ident = all_ids[idx]
+                vo = (
+                    re.sub(r"^.*view_only=([^&/]*).*$", r"\1", ident, flags=re.S)
+                    if "view_only=" in ident
+                    else ""
+                )
+                bare = re.sub(r"[?/].*$", "", ident, flags=re.S)
+                resp, _ = _osf_fetch_guid_combined(bare, vo)
+                return idx, resp
+
+            resolved = map_ordered(_resolve_one, guid_fetch, workers=min(4, len(guid_fetch)))
+            for idx, resp in resolved:
+                if resp is not None:
+                    with contextlib.suppress(Exception):
+                        results[idx] = _osf_parse_response(resp, pb=pb, osf_id=all_ids[idx])
+                        need_fetch[idx] = False
+                        seeded_idx.append(idx)
+
     fetch_idx = [i for i, need in enumerate(need_fetch) if need]
     if fetch_idx:
         resps = http.batch_query(
@@ -605,6 +660,9 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
                 resps[k] = r
         for i, resp in zip(fetch_idx, resps, strict=True):
             ident = all_ids[i]
+            if use_osf_cache and resp is not None and getattr(resp, "status_code", None) == 200:
+                with _OSF_GUID_INFO_LOCK:
+                    _OSF_GUID_INFO_CACHE[_osf_guid_cache_key(ident)] = resp
             try:
                 results[i] = _osf_parse_response(resp, pb=pb, osf_id=ident)
             except Exception:
@@ -619,7 +677,7 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
     # A refusal (401/403, read as "private") is not kept: the OSF also refuses public projects for
     # a while, and a kept refusal made a paper's own project look empty in every later run.
     if cache is True:
-        for i in sorted(set(fetch_idx) | set(changed)):
+        for i in sorted(set(fetch_idx) | set(seeded_idx) | set(changed)):
             r_i = results[i]
             if _repo_info_ok(r_i) and not (
                 r_i is not None and "osf_type" in r_i and (r_i["osf_type"] == "private").any()

@@ -195,13 +195,14 @@ def cran_info(
         if not isinstance(cran_url, pd.DataFrame):
             return empty
         return cast(pd.DataFrame, _info_links_join(given, empty, "cran_url", ".cran"))
-    rows: list[pd.DataFrame] = []
+    from metacheck.archives._parallel import map_ordered
+
     with _spinner(pb, "Retrieve") as bar:
-        for u in urls:
+
+        def _fetch_one(u: str) -> pd.DataFrame:
             cached = _repo_info_cache_get("cran", u) if cache is True else None
             if cached is not None:
-                rows.append(cached)
-                continue
+                return cast("pd.DataFrame", cached)
             pkg = _cran_pkg_of(u)
             _tick(bar, f"* Retrieving the CRAN record of {pkg}...")
             obj: dict[str, Any] = {
@@ -237,7 +238,9 @@ def cran_info(
             res = pd.DataFrame({k: pd.Series([v], dtype="string") for k, v in obj.items()})
             if cache is True and _repo_info_ok(res):
                 _repo_info_cache_put("cran", u, res)
-            rows.append(res)
+            return res
+
+        rows = map_ordered(_fetch_one, urls, workers=min(6, len(urls)))
     # the records joined to the links as given, so repeated links and the other columns of a
     # table come back
     return cast(pd.DataFrame, _info_links_join(given, bind_rows(rows), "cran_url", ".cran"))

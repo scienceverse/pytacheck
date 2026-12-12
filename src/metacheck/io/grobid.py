@@ -1246,32 +1246,69 @@ def grobid_to_bibr(
     if len(paths) == 1 and Path(paths[0]).is_dir():
         paths = list(_list_files(paths[0], r"\.xml$"))
 
+    from metacheck import http
+
+    do_crossref = crossref_lookup is True or (  # isTRUE(crossref_lookup)
+        type(crossref_lookup).__name__ == "bool_" and bool(crossref_lookup)
+    )
     errors = 0
     results: list[Any] = []
-    for xp in paths:
-        try:
-            p: Paper | None = _read_tei_or_publisher_xml(xp, schema_version)
-        except Exception as exc:
-            errors += 1
-            logger("grobid_to_bibr", {"xml_path": os.fspath(xp), "error": str(exc)})
-            p = None
-        if not is_paper(p):
-            results.append(None)
-            continue
-        if crossref_lookup is True or (  # isTRUE(crossref_lookup)
-            type(crossref_lookup).__name__ == "bool_" and bool(crossref_lookup)
-        ):
-            from metacheck.db.crossref import add_bib_match
+    chunk_size = 10 if (do_crossref and len(paths) > 1) else 1
+    with http._request_session():
+        for start in range(0, len(paths), chunk_size):
+            chunk_paths = paths[start : start + chunk_size]
+            parsed: list[Paper | None] = []
+            valid_idx: list[int] = []
+            for k, xp in enumerate(chunk_paths):
+                try:
+                    p: Paper | None = _read_tei_or_publisher_xml(xp, schema_version)
+                except Exception as exc:
+                    errors += 1
+                    logger("grobid_to_bibr", {"xml_path": os.fspath(xp), "error": str(exc)})
+                    p = None
+                parsed.append(p)
+                if is_paper(p):
+                    valid_idx.append(k)
 
-            p = add_bib_match(p)
-        if save_path is None:
-            results.append(p)
-            continue
-        from metacheck.papers.io import paper_write
+            if do_crossref and valid_idx:
+                from metacheck.db.crossref import add_bib_match
 
-        file_name = gsub(r"\.xml$", "", Path(xp).name)
-        # the paper is in bibr 12.x form, written as 12.0
-        results.append(str(paper_write(cast(Paper, p), file_name, save_path, "12.0")))
+                if len(valid_idx) == 1:
+                    k0 = valid_idx[0]
+                    parsed[k0] = add_bib_match(parsed[k0])
+                else:
+                    orig_ids: list[str | None] = []
+                    tmp_papers: list[Paper] = []
+                    for m, k in enumerate(valid_idx):
+                        pm = cast(Paper, parsed[k])
+                        orig_ids.append(pm.paper_id)
+                        tmp_id = f".__mc_grobid_{m}__"
+                        pm.paper_id = tmp_id
+                        if "paper_id" in pm.info.columns:
+                            pm.info = pm.info.copy()
+                            pm.info["paper_id"] = tmp_id
+                        tmp_papers.append(pm)
+                    matched = add_bib_match(PaperList(tmp_papers))
+                    for m, k in enumerate(valid_idx):
+                        pm = matched[m]
+                        pm.paper_id = orig_ids[m]
+                        if "paper_id" in pm.info.columns:
+                            pm.info = pm.info.copy()
+                            pm.info["paper_id"] = orig_ids[m]
+                        parsed[k] = pm
+
+            for xp, p in zip(chunk_paths, parsed, strict=True):
+                if not is_paper(p):
+                    results.append(None)
+                    continue
+                if save_path is None:
+                    results.append(p)
+                    continue
+                from metacheck.papers.io import paper_write
+
+                file_name = gsub(r"\.xml$", "", Path(xp).name)
+                # the paper is in bibr 12.x form, written as 12.0
+                results.append(str(paper_write(cast(Paper, p), file_name, save_path, "12.0")))
 
     if errors > 0:
         e = "" if errors == 1 else f"1:{errors}"
@@ -1338,6 +1375,59 @@ def _reason(status: int) -> str:
     return _status_desc(status) or "NA"
 
 
+def _convert_grobid_single(
+    pdf_path: str,
+    save_path: PathLikeStr | Sequence[PathLikeStr] | None,
+    api_url: str,
+    start_page: int,
+    end_page: int,
+    consolidate_citations: int,
+    consolidate_header: int,
+    consolidate_funders: int,
+) -> Any:
+    pdf = Path(pdf_path)
+    from metacheck import http
+
+    # the multipart fields, in the order httr2 sends them
+    fields: list[tuple[str, Any]] = [
+        ("input", (pdf.name, pdf.read_bytes(), "application/pdf")),
+        ("start", (None, r_as_character(start_page))),
+        ("end", (None, r_as_character(end_page))),
+        ("consolidateCitations", (None, r_as_character(consolidate_citations))),
+        ("consolidateHeader", (None, r_as_character(consolidate_header))),
+        ("consolidateFunders", (None, r_as_character(consolidate_funders))),
+        ("includeRawCitations", (None, "1")),
+    ]
+    try:
+        resp = http.request(
+            "POST",
+            _url_with_path(api_url, "/api/processFulltextDocument"),
+            max_tries=1,
+            files=fields,
+            timeout=180,
+        )
+    except Exception as exc:  # invalid URL etc.
+        raise ConnectionError(f"Failed to perform HTTP request: {exc}") from exc
+    if resp is None:
+        raise ConnectionError(f"Failed to perform HTTP request to {api_url}")
+    if resp.status_code >= 400:
+        raise RuntimeError(_reason(resp.status_code))
+    content = resp.content
+
+    if save_path is None:
+        return _read_grobid_reply(pdf, content)
+    if Path(cast(PathLikeStr, save_path)).is_dir():
+        base = sub(r"\.pdf", "", pdf.name, ignore_case=True) + ".xml"
+        save_file = os.path.join(os.fspath(cast(PathLikeStr, save_path)), base)
+    else:
+        sp = os.fspath(cast(PathLikeStr, save_path))
+        Path(sp).parent.mkdir(parents=True, exist_ok=True)
+        save_file = sub(r"\.xml", "", sp, ignore_case=True) + ".xml"
+
+    Path(save_file).write_bytes(content)
+    return save_file
+
+
 def convert_grobid(
     file_path: PathLikeStr | Sequence[PathLikeStr],
     save_path: PathLikeStr | Sequence[PathLikeStr] | None = NO_SAVE_PATH,
@@ -1392,11 +1482,12 @@ def convert_grobid(
                 "The argument save_path must be a single directory name or a vector of file "
                 "names with the same length as the number of files to convert."
             )
-        xmls: list[str | None] = []
-        messages: list[str] = []
-        for pdf_path, sp in zip(paths, save_paths, strict=True):
+        from metacheck.archives._parallel import map_ordered
+
+        def _convert_one(pair: tuple[str, str]) -> tuple[str | None, str]:
+            pdf_path, sp = pair
             try:
-                xml = convert_grobid(
+                xml = _convert_grobid_single(
                     pdf_path,
                     sp,
                     api_url,
@@ -1406,11 +1497,15 @@ def convert_grobid(
                     consolidate_header,
                     consolidate_funders,
                 )
-                messages.append("")
+                return xml, ""
             except Exception as exc:
                 logger("convert_grobid", {"error": str(exc)})
-                xml, messages = None, [*messages, str(exc)]
-            xmls.append(xml)
+                return None, str(exc)
+
+        pairs = list(zip(paths, save_paths, strict=True))
+        got = map_ordered(_convert_one, pairs, workers=min(3, len(pairs)))
+        xmls = [x for x, _ in got]
+        messages = [m for _, m in got]
         errors = [x is None or not Path(x).exists() for x in xmls]
         if any(errors):
             detail = "\n".join(
@@ -1447,51 +1542,16 @@ def convert_grobid(
             consolidate_funders,
         )
 
-    pdf = Path(paths[0])
-    from metacheck import http
-
-    # the multipart fields, in the order httr2 sends them
-    fields: list[tuple[str, Any]] = [
-        ("input", (pdf.name, pdf.read_bytes(), "application/pdf")),
-        ("start", (None, r_as_character(start_page))),
-        ("end", (None, r_as_character(end_page))),
-        ("consolidateCitations", (None, r_as_character(consolidate_citations))),
-        ("consolidateHeader", (None, r_as_character(consolidate_header))),
-        ("consolidateFunders", (None, r_as_character(consolidate_funders))),
-        ("includeRawCitations", (None, "1")),
-    ]
-    try:
-        resp = http.request(
-            "POST",
-            _url_with_path(api_url, "/api/processFulltextDocument"),
-            max_tries=1,
-            files=fields,
-            timeout=180,
-        )
-    except Exception as exc:  # invalid URL etc.
-        raise ConnectionError(f"Failed to perform HTTP request: {exc}") from exc
-    if resp is None:
-        raise ConnectionError(f"Failed to perform HTTP request to {api_url}")
-    if resp.status_code >= 400:
-        raise RuntimeError(_reason(resp.status_code))
-    content = resp.content
-
-    if save_path is None:
-        # R saves tempfile(fileext = ".xml") and read()s it. Here the TEI is
-        # "<tmpdir>/<pdf name>.tei.xml" next to a link to the PDF, so the bibr
-        # 12.0 conversion (read()'s default) records the PDF as the source
-        # (file_name, sha256, paper_id) rather than a random temporary TEI.
-        return _read_grobid_reply(pdf, content)
-    if Path(cast(PathLikeStr, save_path)).is_dir():
-        base = sub(r"\.pdf", "", pdf.name, ignore_case=True) + ".xml"
-        save_file = os.path.join(os.fspath(cast(PathLikeStr, save_path)), base)
-    else:
-        sp = os.fspath(cast(PathLikeStr, save_path))
-        Path(sp).parent.mkdir(parents=True, exist_ok=True)
-        save_file = sub(r"\.xml", "", sp, ignore_case=True) + ".xml"
-
-    Path(save_file).write_bytes(content)
-    return save_file
+    return _convert_grobid_single(
+        paths[0],
+        save_path,
+        api_url,
+        start_page,
+        end_page,
+        consolidate_citations,
+        consolidate_header,
+        consolidate_funders,
+    )
 
 
 def _read_grobid_reply(pdf: Path, content: bytes) -> Any:

@@ -192,20 +192,23 @@ def ckan_info(
             if not isinstance(ckan_url, pd.DataFrame):
                 return empty
             return cast("pd.DataFrame", _info_links_join(given, empty, "ckan_url", ".ckan"))
-        rows: list[pd.DataFrame] = []
-        for u in urls:
+        from metacheck.archives._parallel import map_ordered
+
+        def _fetch_one(u: str) -> pd.DataFrame:
             cid = _ckan_id_one(u)
             cached = (
                 _repo_info_cache_get("ckan", cid) if cache is True and cid is not None else None
             )
             if cached is not None:
-                cached["ckan_url"] = pd.Series([u], dtype="string")
-                rows.append(cached)
-                continue
+                cached_df = cast("pd.DataFrame", cached).copy()
+                cached_df["ckan_url"] = pd.Series([u], dtype="string")
+                return cached_df
             res = _ckan_info(u, cid, pb=bar)
             if cache is True and cid is not None and _repo_info_ok(res):
                 _repo_info_cache_put("ckan", cid, res)
-            rows.append(res)
+            return res
+
+        rows = map_ordered(_fetch_one, urls, workers=min(5, len(urls)))
         _tick(bar, "...CKAN retrieval complete!")
         # the records joined to the links as given, so repeated links and the other columns of a
         # table come back

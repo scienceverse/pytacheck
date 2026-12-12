@@ -23,7 +23,7 @@ import io
 import json
 import re
 from datetime import date
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -533,13 +533,14 @@ def seq_archive_info(
     ]
     if not urls:
         return pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
-    rows: list[pd.DataFrame] = []
+    from metacheck.archives._parallel import map_ordered
+
     with _spinner(pb, "Retrieve") as bar:
-        for u in urls:
+
+        def _fetch_one(u: str) -> pd.DataFrame:
             cached = _repo_info_cache_get("seq", u) if cache is True else None
             if cached is not None:
-                rows.append(cached)
-                continue
+                return cast("pd.DataFrame", cached)
             _tick(bar, f"* Retrieving the archive record {_seq_acc_of(u)}...")
             try:
                 if re.search(r"ncbi\.nlm\.nih\.gov/geo/", u):
@@ -559,7 +560,9 @@ def seq_archive_info(
                 )
             if cache is True and _repo_info_ok(res):
                 _repo_info_cache_put("seq", u, res)
-            rows.append(res)
+            return res
+
+        rows = map_ordered(_fetch_one, urls, workers=min(5, len(urls)))
     return bind_rows(rows)
 
 

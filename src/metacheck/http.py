@@ -113,6 +113,49 @@ class _RequestMemo:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.pending: dict[str, Future[Any]] = {}
+        self.pubpeer: dict[str, dict[str, Any]] = {}
+
+
+def _is_real_transport(url: str) -> bool:
+    """Return True when *url* will hit a real HTTP/loopback transport (not respx/mocks)."""
+    try:
+        import httpcore
+        import httpx
+
+        if request is not _NATIVE_REQUEST:
+            return False
+        pool_handler = getattr(httpcore.ConnectionPool, "handle_request", None)
+        if pool_handler is None or not getattr(pool_handler, "__module__", "").startswith(
+            "httpcore"
+        ):
+            return False
+        handler = getattr(httpx.HTTPTransport, "handle_request", None)
+        if handler is None or not getattr(handler, "__module__", "").startswith("httpx"):
+            return False
+        c = client_for(url)
+        return isinstance(getattr(c, "_transport", None), httpx.HTTPTransport)
+    except Exception:
+        return False
+
+
+def _session_pubpeer_get(doi: str) -> dict[str, Any] | None:
+    memo = _REQUEST_MEMO.get()
+    if memo is None or not doi:
+        return None
+    k = doi.lower()
+    with memo.lock:
+        return memo.pubpeer.get(k)
+
+
+def _session_pubpeer_put(entries: dict[str, dict[str, Any]], max_entries: int = 16384) -> None:
+    memo = _REQUEST_MEMO.get()
+    if memo is None or not entries:
+        return
+    with memo.lock:
+        if len(memo.pubpeer) >= max_entries:
+            memo.pubpeer.clear()
+        for k, v in entries.items():
+            memo.pubpeer[k.lower()] = v
 
 
 _REQUEST_MEMO: ContextVar[_RequestMemo | None] = ContextVar("metacheck_request_memo", default=None)
@@ -681,6 +724,9 @@ def request(
         if response_reset is None:  # a remembered reset is waited for at the top
             sleep(_backoff(attempt))
     return resp
+
+
+_NATIVE_REQUEST = request
 
 
 def _is_json_type(media_type: str) -> bool:

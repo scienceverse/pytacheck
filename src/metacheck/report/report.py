@@ -26,7 +26,7 @@ import sys
 import tempfile
 import warnings
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, as_completed, wait
 from contextvars import copy_context
 from dataclasses import dataclass, replace
 from functools import cache
@@ -850,6 +850,55 @@ def _run_modules_parallel(
     return outputs, prev_mo.paper
 
 
+def _prefetch_pubpeer(
+    paper: Any,
+    modules: Sequence[Any],
+    args: Mapping[str, Mapping[str, Any]],
+) -> None:
+    """Coalesce PubPeer DOIs across ref_pubpeer, peer_review, and PaperList into one POST."""
+    from metacheck import http
+    from metacheck.db.pubpeer import _URL, pubpeer_comments
+    from metacheck.papers import paper_table, ref_table
+    from metacheck.utils import get_option
+
+    labels = {_label(m) for m in modules}
+    want_ref = "ref_pubpeer" in labels
+    want_pr = "peer_review" in labels and (args.get("peer_review") or {}).get("lookup", True) is not False
+    if not (want_ref or want_pr):
+        return
+    # Single paper with only one PubPeer-calling module already makes 1 POST on its own.
+    is_list = is_paper_list(paper)
+    if not is_list and not (want_ref and want_pr):
+        return
+    url = str(get_option("metacheck.pubpeer.url", _URL) or _URL)
+    if http._REQUEST_MEMO.get() is None or not http._is_real_transport(url):
+        return
+    import contextlib
+
+    with contextlib.suppress(Exception):
+        dois: list[str] = []
+        if want_ref:
+            try:
+                rt = ref_table(paper)
+                if "doi" in rt.columns:
+                    dois.extend(str(d) for d in rt["doi"].dropna().tolist() if str(d))
+            except Exception:
+                bib = paper_table(paper, "bib")
+                if "doi" in bib.columns:
+                    dois.extend(str(d) for d in bib["doi"].dropna().tolist() if str(d))
+        if want_pr:
+            papers = list(paper) if is_list else [paper]
+            for p in papers:
+                info = getattr(p, "info", None)
+                if info is not None and "doi" in info.columns and len(info) > 0:
+                    d = info["doi"].iloc[0]
+                    if d is not None and not _is_na(d) and str(d):
+                        dois.append(str(d))
+        uniq = list(dict.fromkeys(d.lower() for d in dois if d))
+        if uniq:
+            pubpeer_comments(uniq)
+
+
 def report_module_run(
     paper: Any,
     modules: str | Sequence[Any],
@@ -909,6 +958,7 @@ def report_module_run(
     # a request session coalesces identical metadata GET/HEAD calls across modules
     with trusted_scope(), http._request_session(), local_options(for_run):
         try:
+            _prefetch_pubpeer(paper, modules, args)
             bar.tick(0, tokens={"what": "Running modules"})
             if use_parallel:
                 outputs, out_paper = _run_modules_parallel(
@@ -1616,18 +1666,56 @@ def report(
             # gets a separator (metacheck pasted "<id>report.html"; U130)
             sep = "" if base[:1] in ("_", "-", ".") else "_"
             files = [os.path.join(folder, f"{p.paper_id}{sep}{base}") for p in papers]
+        from metacheck import http
+
         out = ReportList()
-        for p, of in zip(papers, files, strict=True):
-            try:
-                r: ReportOutput | None = report(
-                    p, module_list, of, fmt, args, renderer, rt, parallel=parallel
-                )  # type: ignore[assignment]
-            except Exception as exc:
-                logger("report", {"paper": p.paper_id, "error": str(exc)})
-                warnings.warn(f"Error in {p.paper_id}:\n{exc}", stacklevel=2)
-                r = None
-            bar.tick(tokens={"what": str(p.paper_id)})
-            out[str(p.paper_id)] = r
+        use_paper_pool = (
+            len(papers) > 1
+            and parallel is not False
+            and not (fmt == "html" and renderer == "quarto")
+            and not mutation_check_enabled()
+        )
+        with http._request_session():
+            _prefetch_pubpeer(PaperList(papers), module_list, args or {})
+            if use_paper_pool:
+                max_w = min(4, len(papers))
+
+                def _run_one_paper(pair: tuple[Paper, str]) -> ReportOutput | None:
+                    p_i, of_i = pair
+                    try:
+                        return report(
+                            p_i, module_list, of_i, fmt, args, renderer, rt, parallel=parallel
+                        )  # type: ignore[return-value]
+                    except Exception as exc:
+                        logger("report", {"paper": p_i.paper_id, "error": str(exc)})
+                        warnings.warn(f"Error in {p_i.paper_id}:\n{exc}", stacklevel=2)
+                        return None
+
+                pairs = list(zip(papers, files, strict=True))
+                results_list: list[ReportOutput | None] = [None] * len(pairs)
+                with ThreadPoolExecutor(max_workers=max_w) as pool:
+                    futs = {
+                        pool.submit(copy_context().run, _run_one_paper, pair): idx
+                        for idx, pair in enumerate(pairs)
+                    }
+                    for fut in as_completed(futs):
+                        idx = futs[fut]
+                        results_list[idx] = fut.result()
+                        bar.tick(tokens={"what": str(papers[idx].paper_id)})
+                for p, r in zip(papers, results_list, strict=True):
+                    out[str(p.paper_id)] = r
+            else:
+                for p, of in zip(papers, files, strict=True):
+                    try:
+                        rep_out: ReportOutput | None = report(
+                            p, module_list, of, fmt, args, renderer, rt, parallel=parallel
+                        )  # type: ignore[assignment]
+                    except Exception as exc:
+                        logger("report", {"paper": p.paper_id, "error": str(exc)})
+                        warnings.warn(f"Error in {p.paper_id}:\n{exc}", stacklevel=2)
+                        rep_out = None
+                    bar.tick(tokens={"what": str(p.paper_id)})
+                    out[str(p.paper_id)] = rep_out
         if default_file:
             _report_temp_message([r.save_path for r in out.values() if r is not None])
         return out
