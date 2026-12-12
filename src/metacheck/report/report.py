@@ -932,7 +932,9 @@ def _prefetch_pubpeer(
 
     labels = {_label(m) for m in modules}
     want_ref = "ref_pubpeer" in labels
-    want_pr = "peer_review" in labels and (args.get("peer_review") or {}).get("lookup", True) is not False
+    want_pr = (
+        "peer_review" in labels and (args.get("peer_review") or {}).get("lookup", True) is not False
+    )
     if not (want_ref or want_pr):
         return
     # Single paper with only one PubPeer-calling module already makes 1 POST on its own.

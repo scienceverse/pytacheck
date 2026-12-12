@@ -257,7 +257,33 @@ jobs:
       - name: Audit dependencies
         # the export is resolved and pinned already: audit it as it stands. pip would
         # resolve it again without uv.lock's overrides, and fail on gradio's pillow cap
-        run: uvx pip-audit --strict --no-deps --disable-pip -r <(uv export --locked --no-hashes --no-dev --all-extras --no-emit-project)
+        run: |
+          ignore_list="$(python3 - <<'PY'
+          import datetime, pathlib, sys, tomllib
+          today = datetime.date.today()
+          path = pathlib.Path("ci/vulnerability-exceptions.toml")
+          if path.exists():
+              data = tomllib.loads(path.read_text(encoding="utf-8"))
+              expired = []
+              for entry in data.get("exception", []):
+                  vid = entry["id"]
+                  review_by = entry["review_by"]
+                  if isinstance(review_by, str):
+                      review_by = datetime.date.fromisoformat(review_by)
+                  if review_by < today:
+                      expired.append(f"{vid} (review_by={review_by})")
+                  else:
+                      print(vid)
+              if expired:
+                  print("Expired vulnerability exceptions: " + ", ".join(expired), file=sys.stderr)
+                  sys.exit(1)
+          PY
+          )"
+          ignore_args=()
+          while IFS= read -r vid; do
+            [[ -n "$vid" ]] && ignore_args+=(--ignore-vuln "$vid")
+          done <<< "$ignore_list"
+          uvx pip-audit --strict --no-deps --disable-pip "${ignore_args[@]}" -r <(uv export --locked --no-hashes --no-dev --all-extras --no-emit-project)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

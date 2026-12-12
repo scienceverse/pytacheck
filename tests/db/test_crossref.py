@@ -701,7 +701,9 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
             select=["DOI", "title", "author"],
         )
     assert len(seen_urls) == 1
-    assert "select=DOI%2Ctitle%2Cauthor" in seen_urls[0] or "select=DOI,title,author" in seen_urls[0]
+    assert (
+        "select=DOI%2Ctitle%2Cauthor" in seen_urls[0] or "select=DOI,title,author" in seen_urls[0]
+    )
     assert "journal-issue" not in seen_urls[0]
     assert out_narrow["title"].tolist() == ["Title 10.1000/a", "Title 10.1000/b", "Title 10.1000/c"]
 
@@ -916,7 +918,9 @@ def test_openalex_batch_429_falls_back_to_free_single_lookups(
             return httpx.Response(429, headers={"Retry-After": "1"}, json={"error": "credits"})
         if request.url.path.startswith("/works/https://doi.org/"):
             doi = request.url.path.split("https://doi.org/", 1)[1].replace("%2F", "/")
-            return httpx.Response(200, json={"doi": f"https://doi.org/{doi}", "title": f"Free {doi}"})
+            return httpx.Response(
+                200, json={"doi": f"https://doi.org/{doi}", "title": f"Free {doi}"}
+            )
         return httpx.Response(500)
 
     dois = ["10.1000/a", "10.1000/b", "10.1000/c"]

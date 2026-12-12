@@ -6,6 +6,7 @@ Port of the #675 tests of metacheck's test-repo-download.R.
 from __future__ import annotations
 
 import math
+import threading
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -153,6 +154,7 @@ def test_download_repo_files_fetches_a_github_repository_behind_an_osf_project_a
 
     shutil.rmtree(_repo_cache_subdir(repo), ignore_errors=True)
     calls: list[dict[str, Any]] = []
+    calls_lock = threading.Lock()
     one_by_one: list[str] = []
 
     def fake_zip(
@@ -164,13 +166,13 @@ def test_download_repo_files_fetches_a_github_repository_behind_an_osf_project_a
         **kw: Any,
     ) -> pd.DataFrame:
         paths = df["file_path"].tolist()
-        calls.append(
-            {
-                "url": zip_url,
-                "strip_dir": strip_dir,
-                "rel": rel_paths if rel_paths is not None else [paths[i] for i in row_idx],
-            }
-        )
+        entry = {
+            "url": zip_url,
+            "strip_dir": strip_dir,
+            "rel": rel_paths if rel_paths is not None else [paths[i] for i in row_idx],
+        }
+        with calls_lock:
+            calls.append(entry)
         df.loc[row_idx, "file_location"] = df.loc[row_idx, ".cache_path"]
         return df
 
@@ -186,15 +188,16 @@ def test_download_repo_files_fetches_a_github_repository_behind_an_osf_project_a
     monkeypatch.setattr(dlm, "_message", lambda *parts: None)
     dl = download_repo_files(files, max_file_size=10, max_download_size=100)
     assert dl["file_location"].notna().all()
-    urls = [c["url"] for c in calls]
-    # the GitHub repository's archive, matched by the paths in the addresses
-    assert urls[0] == "https://api.github.com/repos/own/rep/zipball/master"
-    assert calls[0]["strip_dir"] is True
-    assert calls[0]["rel"] == ["a.R", "dir x/b.csv"]
-    # component abcde's OSF Storage (2 of its 2 files wanted) as one zip
-    assert urls[1] == "https://files.osf.io/v1/resources/abcde/providers/osfstorage/?zip="
-    assert calls[1]["strip_dir"] is False
     assert len(calls) == 2
+    by_url = {c["url"]: c for c in calls}
+    gh_url = "https://api.github.com/repos/own/rep/zipball/master"
+    osf_url = "https://files.osf.io/v1/resources/abcde/providers/osfstorage/?zip="
+    assert set(by_url) == {gh_url, osf_url}
+    # the GitHub repository's archive, matched by the paths in the addresses
+    assert by_url[gh_url]["strip_dir"] is True
+    assert by_url[gh_url]["rel"] == ["a.R", "dir x/b.csv"]
+    # component abcde's OSF Storage (2 of its 2 files wanted) as one zip
+    assert by_url[osf_url]["strip_dir"] is False
     # component kid12: 1 file wanted of 400, so not its archive
     assert one_by_one == ["https://osf.io/download/f5/"]
 

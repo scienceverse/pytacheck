@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import secrets
 import shutil
+import threading
 import warnings
 from collections.abc import Iterator
 from pathlib import Path
@@ -277,6 +278,7 @@ def test_two_github_repositories_behind_osf_projects_each_get_their_own_rows_and
     for r in files["repo_url"].unique():
         shutil.rmtree(_repo_cache_subdir(r), ignore_errors=True)
     calls: list[dict[str, Any]] = []
+    calls_lock = threading.Lock()
     deliver_all = True
 
     def fake_zip(
@@ -286,7 +288,8 @@ def test_two_github_repositories_behind_osf_projects_each_get_their_own_rows_and
         rel_paths: list[Any] | None = None,
         **kw: Any,
     ) -> pd.DataFrame:
-        calls.append({"url": zip_url, "rows": list(row_idx), "rel": rel_paths})
+        with calls_lock:
+            calls.append({"url": zip_url, "rows": list(row_idx), "rel": rel_paths})
         got = row_idx if deliver_all else row_idx[:30]
         df.loc[got, "file_location"] = df.loc[got, ".cache_path"]
         return df
@@ -298,15 +301,19 @@ def test_two_github_repositories_behind_osf_projects_each_get_their_own_rows_and
     )
     monkeypatch.setattr(dlm, "_message", lambda *parts: None)
     paths = files["file_path"].tolist()
+    first_url = "https://api.github.com/repos/lab/first/zipball/main"
+    second_url = "https://api.github.com/repos/lab/second/zipball/main"
     # every archive delivers all its rows
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         download_repo_files(files.copy(), max_file_size=10, max_download_size=100)
-    assert [c["url"] for c in calls] == [
-        f"https://api.github.com/repos/lab/{r}/zipball/main" for r in ("first", "second")
-    ]
-    assert calls[1]["rows"] == list(range(60, 120))
-    assert calls[1]["rel"] == paths[60:120]
+    assert len(calls) == 2
+    by_url = {c["url"]: c for c in calls}
+    assert set(by_url) == {first_url, second_url}
+    assert by_url[first_url]["rows"] == list(range(0, 60))
+    assert by_url[first_url]["rel"] == paths[0:60]
+    assert by_url[second_url]["rows"] == list(range(60, 120))
+    assert by_url[second_url]["rel"] == paths[60:120]
 
     # each archive delivers half of its rows
     calls.clear()
@@ -315,8 +322,12 @@ def test_two_github_repositories_behind_osf_projects_each_get_their_own_rows_and
         warnings.simplefilter("ignore")
         download_repo_files(files.copy(), max_file_size=10, max_download_size=100)
     assert len(calls) == 2
-    assert calls[1]["rows"] == list(range(60, 120))
-    assert calls[1]["rel"] == paths[60:120]
+    by_url = {c["url"]: c for c in calls}
+    assert set(by_url) == {first_url, second_url}
+    assert by_url[first_url]["rows"] == list(range(0, 60))
+    assert by_url[first_url]["rel"] == paths[0:60]
+    assert by_url[second_url]["rows"] == list(range(60, 120))
+    assert by_url[second_url]["rel"] == paths[60:120]
 
 
 def test_download_zip_to_cache_gives_each_row_the_file_of_its_own_path_in_the_archive(
