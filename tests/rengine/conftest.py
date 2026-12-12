@@ -142,7 +142,40 @@ FAKE = textwrap.dedent(
             )
             table = {"t": "df", "nrow": len(files), "names": ["File", "Content"],
                      "v": [chr(*files), chr(*texts)]}
-        for module in modules:
+        fail_mod = os.environ.get("FAKE_R_ERROR_MODULE", "") if mode == "module_error" else ""
+        total = len(modules)
+        for idx, module in enumerate(modules):
+            if ask.get("progress"):
+                sys.stderr.write(
+                    "PYTACHECK_PROGRESS "
+                    + json.dumps({"event": "module_start", "module": module, "completed": idx, "total": total})
+                    + "\\n"
+                )
+                sys.stderr.flush()
+            if module == fail_mod:
+                outputs.append({
+                    "t": "module_output",
+                    "names": ["module", "title", "section", "table", "report", "traffic_light",
+                              "summary_text", "na_replace"],
+                    "v": [chr(module), chr(module), chr("general"), {"t": "null"},
+                          chr(f"Error running module '{module}': boom"), chr("fail"),
+                          chr("Error running module"), {"t": "lgl", "v": [None]}],
+                })
+                if ask.get("progress"):
+                    sys.stderr.write(
+                        "PYTACHECK_PROGRESS "
+                        + json.dumps({
+                            "event": "module_error",
+                            "module": module,
+                            "status": "fail",
+                            "completed": idx + 1,
+                            "total": total,
+                            "error": "boom",
+                        })
+                        + "\\n"
+                    )
+                    sys.stderr.flush()
+                continue
             outputs.append({
                 "t": "module_output",
                 "names": ["module", "title", "section", "table", "report", "traffic_light",
@@ -153,6 +186,20 @@ FAKE = textwrap.dedent(
                       chr(report), chr("yellow"), chr(f"{module} ran on " + label),
                       {"t": "lgl", "v": [None]}],
             })
+            if ask.get("progress"):
+                sys.stderr.write(
+                    "PYTACHECK_PROGRESS "
+                    + json.dumps({
+                        "event": "module_complete",
+                        "module": module,
+                        "status": "yellow",
+                        "completed": idx + 1,
+                        "total": total,
+                        "summary_text": f"{module} ran on " + label,
+                    })
+                    + "\\n"
+                )
+                sys.stderr.flush()
         names += ["outputs", "tables"]
         values += [
             {"t": "list", "names": list(modules), "v": outputs},
