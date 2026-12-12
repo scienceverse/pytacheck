@@ -256,7 +256,7 @@ def _nzchar(s: str) -> bool:
 _MULTI_DOI_MIN = 3
 _MAX_BATCH_URL_LEN = 1800
 
-#: Official Crossref ``/works`` ``select=`` field names.
+#: Official Crossref ``/works`` ``select=`` field names (verified against live Crossref API).
 _CROSSREF_SELECTABLE = frozenset(
     {
         "DOI",
@@ -264,8 +264,11 @@ _CROSSREF_SELECTABLE = frozenset(
         "ISSN",
         "URL",
         "abstract",
+        "accepted",
         "alternative-id",
+        "approved",
         "archive",
+        "article-number",
         "assertion",
         "author",
         "chair",
@@ -273,6 +276,7 @@ _CROSSREF_SELECTABLE = frozenset(
         "container-title",
         "content-created",
         "content-domain",
+        "contributor",
         "created",
         "degree",
         "deposited",
@@ -285,8 +289,6 @@ _CROSSREF_SELECTABLE = frozenset(
         "issn-type",
         "issue",
         "issued",
-        "journal-issue",
-        "language",
         "license",
         "link",
         "member",
@@ -300,9 +302,9 @@ _CROSSREF_SELECTABLE = frozenset(
         "publisher",
         "publisher-location",
         "reference",
-        "reference-count",
         "references-count",
         "relation",
+        "resource",
         "score",
         "short-container-title",
         "short-title",
@@ -354,14 +356,19 @@ def _chunk_items(
 
 
 def _crossref_api_select(select: Sequence[str]) -> list[str] | None:
-    """Map *select* to Crossref API ``select=`` fields, or ``None`` if any field is unknown."""
+    """Map *select* to Crossref API ``select=`` fields, or ``None`` if full records are needed.
+
+    Crossref's ``/works`` route rejects ``journal-issue`` in ``select=`` (HTTP 400),
+    while :func:`_parse_crossref_item` prefers ``journal-issue.published-print`` over
+    ``published`` for ``year``. Returning ``None`` whenever ``year`` is requested
+    omits ``select=`` and guarantees identical results to ``/works/{doi}``.
+    """
     api_fields: list[str] = ["DOI"]
     for name in select:
         if name == "error":
             continue
         if name == "year":
-            api_fields.extend(("journal-issue", "published"))
-            continue
+            return None
         if name not in _CROSSREF_SELECTABLE:
             return None
         api_fields.append(name)

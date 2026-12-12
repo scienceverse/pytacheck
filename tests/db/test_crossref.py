@@ -675,10 +675,11 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
         router.route().mock(side_effect=handler)
         out = cr.crossref_doi(dois, select=["DOI", "title", "year", "author"])
 
-    # 1 multi-DOI filter request + 1 single-DOI fallback for the missed DOI only
+    # 1 multi-DOI filter request (omits select= when "year" is requested so
+    # journal-issue is preserved without Crossref 400 validation errors) + 1 fallback
     assert len(seen_urls) == 2
     assert "filter=" in seen_urls[0]
-    assert "select=" in seen_urls[0] and "published" in seen_urls[0]
+    assert "select=" not in seen_urls[0]
     assert "/works/10.1000%2Fmissing" in seen_urls[1]
     assert out["DOI"].tolist() == dois
     assert [None if pd.isna(v) else v for v in out["title"].tolist()] == [
@@ -690,6 +691,19 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
     ]
     assert out["year"].iloc[0] == 2024
     assert out["error"].iloc[2] == "HTTP 404"
+
+    # Explicit non-year selectable columns still send valid select=
+    seen_urls.clear()
+    with respx.mock() as router:
+        router.route().mock(side_effect=handler)
+        out_narrow = cr.crossref_doi(
+            ["10.1000/a", "10.1000/b", "10.1000/c"],
+            select=["DOI", "title", "author"],
+        )
+    assert len(seen_urls) == 1
+    assert "select=DOI%2Ctitle%2Cauthor" in seen_urls[0] or "select=DOI,title,author" in seen_urls[0]
+    assert "journal-issue" not in seen_urls[0]
+    assert out_narrow["title"].tolist() == ["Title 10.1000/a", "Title 10.1000/b", "Title 10.1000/c"]
 
 
 def test_crossref_doi_batch_short_circuits_fallback_on_total_failure(
