@@ -2520,6 +2520,8 @@ def code_library_names(
             # as library(c), so a package called "c" was installed (it has its own search, below)
             # library(package = "lme4") names the package with its argument's name
             for fn in ("library", "require", "requireNamespace"):
+                if fn not in L:
+                    continue
                 call_rx = compile_r(
                     rf"(?<![\w.]){fn}\s*\(\s*(?:package\s*=\s*)?([A-Za-z0-9._'\"]+)([^)]*)",
                     perl=True,
@@ -2774,20 +2776,27 @@ def _code_session_packages(txt: Sequence[str | None]) -> pd.DataFrame:
     ``NA``).
     """
     cols = ("package", "version", "source", "remote")
-    lines = [None if t is None else str(sub(r"^\s*(?:#+|>)\s?", "", t, perl=True)) for t in txt]
+    # Fast reject when none of the two sessionInfo headings can appear anywhere in txt
+    joined = "\n".join(t for t in txt if t is not None)
+    if (
+        "other attached packages" not in joined
+        and "loaded via a namespace" not in joined
+        and "package" not in joined
+    ):
+        return pd.DataFrame({c: pd.Series([], dtype="string") for c in cols})
+    strip_prefix = re.compile(r"^\s*(?:#+|>)\s?")
+    lines = [None if t is None else strip_prefix.sub("", t, count=1) for t in txt]
     n = len(lines)
     rows: list[tuple[str, str, str | None, str | None]] = []
 
     item_pat = r"(?<![A-Za-z0-9._])([A-Za-z][A-Za-z0-9.]*)_([0-9]+(?:[.-][0-9]+)+)"
-    heads = [
-        i
-        for i, t in enumerate(lines)
-        if t is not None and grepl(r"^\s*(other attached packages|loaded via a namespace)", t)
-    ]
+    head1_re = re.compile(r"^\s*(?:other attached packages|loaded via a namespace)")
+    idx_re = re.compile(r"^\s*\[[0-9]+\]")
+    heads = [i for i, t in enumerate(lines) if t is not None and head1_re.search(t) is not None]
     for h in heads:
         j = h + 1
-        while j < n and lines[j] is not None and grepl(r"^\s*\[[0-9]+\]", lines[j]):
-            for item in regextract_all(item_pat, lines[j], perl=True):
+        while j < n and (lj := lines[j]) is not None and idx_re.search(lj) is not None:
+            for item in regextract_all(item_pat, lj, perl=True):
                 pkg, _, ver = str(item).partition("_")
                 rows.append((pkg, ver, None, None))
             j += 1
@@ -2798,12 +2807,8 @@ def _code_session_packages(txt: Sequence[str | None]) -> pd.DataFrame:
         r"([0-9]+(?:[.-][0-9]+)+)\s+\d{4}-\d{2}-\d{2}\s+"
         r"(?:\[[0-9?]+\]\s+)?(.*)$"
     )
-    heads = [
-        i
-        for i, t in enumerate(lines)
-        if t is not None
-        and grepl(r"^\s*(?:!\s+)?package\s+\*?\s*(?:loadedversion|version)\s+date", t, perl=True)
-    ]
+    head2_re = re.compile(r"^\s*(?:!\s+)?package\s+\*?\s*(?:loadedversion|version)\s+date")
+    heads = [i for i, t in enumerate(lines) if t is not None and head2_re.search(t) is not None]
     for h in heads:
         j = h + 1
         while j < n and lines[j] is not None and grepl(row_pat, lines[j], perl=True):

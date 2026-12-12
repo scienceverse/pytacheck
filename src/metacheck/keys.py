@@ -32,6 +32,7 @@ import functools
 import gzip
 import math
 import os
+import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -162,6 +163,11 @@ def _lower(text: str) -> str:
     return "".join(c if len(c.lower()) != 1 else c.lower() for c in text)
 
 
+# Pure numbers or single-letter+digit IDs (e.g. "P000001") cannot contain any
+# betterleaks keyword part (every keyword part has either punctuation or >=2 letters).
+_SKIP_PIECE = re.compile(r"[0-9.+-]+|[0-9]*[a-z][0-9]*")
+
+
 def _key_present(texts: Iterable[str]) -> list[str]:
     """The keywords that may be in *texts* (in lower case).
 
@@ -174,8 +180,11 @@ def _key_present(texts: Iterable[str]) -> list[str]:
     the texts themselves.
     """
     joined_all = " ".join(texts)
-    pieces = set(_KEY_SPLIT.sub(" ", joined_all).split(" "))
-    pieces.discard("")
+    pieces = {
+        p
+        for p in _KEY_SPLIT.sub(" ", joined_all).split(" ")
+        if p and _SKIP_PIECE.fullmatch(p) is None
+    }
     if not pieces:
         return []
     joined = " ".join(pieces)
@@ -351,49 +360,85 @@ def _key_replace(text: str, found: Sequence[KeyHit], with_: str = _KEY_REMOVED) 
 # -----------------------------------------------------------------------------
 
 
+_OBJ_DTYPE = pd.Series([], dtype=object).dtype
+
+
 def _is_str_dtype(s: pd.Series) -> bool:
-    return pd.api.types.is_string_dtype(s.dtype) or s.dtype == object
+    dtype = s.dtype
+    return dtype == _OBJ_DTYPE or pd.api.types.is_string_dtype(dtype)
+
+
+def _index_has_strings(idx: pd.Index) -> bool:
+    if isinstance(idx, pd.RangeIndex):
+        return False
+    dtype = idx.dtype
+    return dtype == _OBJ_DTYPE or pd.api.types.is_string_dtype(dtype)
 
 
 def _series_texts(s: pd.Series) -> list[str]:
     """The distinct text values of a Series (object, string or categorical)."""
-    if isinstance(s.dtype, pd.CategoricalDtype):
-        return [c for c in s.cat.categories if isinstance(c, str)]
-    if not _is_str_dtype(s):
+    if len(s) == 0:
         return []
-    vals: Iterable[Any]
-    try:
-        vals = pd.unique(s.dropna())
-    except TypeError:  # unhashable cells (lists)
-        vals = s.tolist()
-    return [v for v in vals if isinstance(v, str)]
+    dtype = s.dtype
+    if isinstance(dtype, pd.CategoricalDtype):
+        return [c for c in s.cat.categories if isinstance(c, str)]
+    if dtype != _OBJ_DTYPE and not pd.api.types.is_string_dtype(dtype):
+        return []
+    vals = s.tolist()
+    seen: dict[str, None] = {}
+    for v in vals:
+        if type(v) is str:
+            seen[v] = None
+        elif isinstance(v, str):
+            try:
+                seen[v] = None
+            except TypeError:
+                return [x for x in vals if isinstance(x, str)]
+    return list(seen)
 
 
-def _collect(x: Any, out: list[str]) -> None:
-    """Every text in *x* (values and names) into *out*."""
+def _collect(x: Any, out: list[str]) -> bool:
+    """Every text in *x* (values and names) into *out*; returns whether a DataFrame held nested containers."""
+    nested = False
     if isinstance(x, str):
         out.append(x)
     elif isinstance(x, pd.DataFrame):
         out.extend(c for c in x.columns if isinstance(c, str))
         for i in range(x.shape[1]):
             col = x.iloc[:, i]
-            out.extend(_series_texts(col))
-            if col.dtype == object:
-                for v in col.tolist():
-                    if isinstance(v, Mapping | list | tuple):
+            dtype = col.dtype
+            if dtype == _OBJ_DTYPE:
+                if len(col) == 0:
+                    continue
+                vals = col.tolist()
+                seen: dict[str, None] = {}
+                for v in vals:
+                    if type(v) is str:
+                        seen[v] = None
+                    elif isinstance(v, str):
+                        out.append(v)
+                    elif isinstance(v, Mapping | list | tuple):
+                        nested = True
                         _collect(v, out)
+                if seen:
+                    out.extend(seen)
+            else:
+                out.extend(_series_texts(col))
     elif isinstance(x, pd.Series):
-        if isinstance(x.index, pd.Index) and _is_str_dtype(pd.Series(x.index)):
+        if isinstance(x.index, pd.Index) and _index_has_strings(x.index):
             out.extend(i for i in x.index if isinstance(i, str))
         out.extend(_series_texts(x))
     elif isinstance(x, Mapping):
         for k, v in x.items():
             if isinstance(k, str):
                 out.append(k)
-            _collect(v, out)
-    elif isinstance(x, list | tuple):
+            if _collect(v, out):
+                nested = True
+    elif isinstance(x, list | tuple) and not hasattr(x, "_fields"):
         for v in x:
-            _collect(v, out)
+            if _collect(v, out):
+                nested = True
+    return nested
 
 
 class _Cleaner:
@@ -454,28 +499,33 @@ class _Cleaner:
             return new_list if isinstance(x, list) else tuple(new_list)
         return x
 
-    def _series(self, s: pd.Series) -> pd.Series:
+    def _series(self, s: pd.Series, *, check_index: bool = True) -> pd.Series:
         out = s
-        if isinstance(s.dtype, pd.CategoricalDtype):
+        dtype = s.dtype
+        if isinstance(dtype, pd.CategoricalDtype):
             mapping = {c: self.clean(c) for c in s.cat.categories if isinstance(c, str)}
             if any(k != v for k, v in mapping.items()):
                 out = s.astype(object).map(lambda v: mapping.get(v, v)).astype("category")
-        elif _is_str_dtype(s):
-            texts = _series_texts(s)
-            mapping = {t: self.clean(t) for t in texts}
-            changed = {k: v for k, v in mapping.items() if k != v}
-            has_nested = s.dtype == object and any(
-                isinstance(v, Mapping | list | tuple) for v in s.tolist()
-            )
+        elif len(s) and (dtype == _OBJ_DTYPE or pd.api.types.is_string_dtype(dtype)):
+            vals = s.tolist()
+            has_nested = False
+            changed: dict[str, str] = {}
+            for v in vals:
+                if type(v) is str or isinstance(v, str):
+                    c = self.clean(v)
+                    if c != v:
+                        changed[v] = c
+                elif dtype == _OBJ_DTYPE and isinstance(v, Mapping | list | tuple):
+                    has_nested = True
             if changed or has_nested:
-                vals = [
+                cleaned = [
                     changed.get(v, v)
                     if isinstance(v, str)
                     else (self.walk(v) if isinstance(v, Mapping | list | tuple) else v)
-                    for v in s.tolist()
+                    for v in vals
                 ]
-                out = pd.Series(vals, index=s.index, name=s.name, dtype=s.dtype)
-        if isinstance(s.index, pd.Index) and _is_str_dtype(pd.Series(s.index)):
+                out = pd.Series(cleaned, index=s.index, name=s.name, dtype=dtype)
+        if check_index and isinstance(s.index, pd.Index) and _index_has_strings(s.index):
             idx = [self.clean(i) if isinstance(i, str) else i for i in s.index]
             if any(a != b for a, b in zip(idx, s.index, strict=True)):
                 out = out.copy()
@@ -488,7 +538,7 @@ class _Cleaner:
         changed = any(a != b for a, b in zip(cols, df.columns, strict=True))
         for i in range(df.shape[1]):
             col = df.iloc[:, i]
-            new = self._series(col)
+            new = self._series(col, check_index=False)
             if new is not col:
                 changed = True
             new_cols.append(new)
@@ -512,12 +562,16 @@ def _key_remove(x: Any) -> tuple[Any, int]:
     comes back as the same object.
     """
     texts: list[str] = []
-    _collect(x, texts)
-    texts = list(dict.fromkeys(texts))
+    has_nested = _collect(x, texts)
     if not texts:
         return x, 0
+    texts = list(dict.fromkeys(texts))
     cleaner = _Cleaner(texts)
     if not cleaner.present:
+        return x, 0
+    for t in texts:
+        cleaner.clean(t)
+    if cleaner.removed == 0 and not has_nested:
         return x, 0
     out = cleaner.walk(x)
     return out, cleaner.removed

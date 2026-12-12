@@ -188,20 +188,65 @@ def ref_consistency(paper: Any) -> dict[str, Any]:
         columns={"xref_id": "bib_id"}
     )
     xrefs = xrefs.reset_index(drop=True)
-    text = text.loc[:, ["paper_id", "text_id", "text"]]
 
-    # marked by the side each row comes from: a citation whose bib_id is not in the
-    # bibliography has a bib_id, so testing is.na(bib_id) never reported it (U115)
-    bibs = bibs.assign(_in_bib=pd.Series([True] * len(bibs), dtype="boolean"))
-    xrefs = xrefs.assign(_cited=pd.Series([True] * len(xrefs), dtype="boolean"))
-    joined, _ = _full_join(bibs, xrefs, _KEYS)
-    missing_all = joined["_in_bib"].isna().to_numpy(dtype=bool)
-    keep = joined["_cited"].isna().to_numpy(dtype=bool) | missing_all
-    table = joined.loc[keep].reset_index(drop=True)
-    missing = missing_all[keep]
-    table = table.drop(columns=["_in_bib", "_cited"])
+    # Anti-join bibs and xrefs on (paper_id, bib_id): only uncited bibs (extra)
+    # and unreferenced xrefs (missing) remain, preserving bibs order then xrefs order.
+    from metacheck._r.frames import bind_rows
+
+    bibs_a, xrefs_a = bibs, xrefs
+    for k in _KEYS:
+        bibs_a, xrefs_a = _align_key(bibs_a, xrefs_a, k)
+    bib_keys = [
+        (None if pd.isna(p) else p, None if pd.isna(b) else b)
+        for p, b in zip(bibs_a["paper_id"].tolist(), bibs_a["bib_id"].tolist(), strict=True)
+    ]
+    xref_keys = [
+        (None if pd.isna(p) else p, None if pd.isna(b) else b)
+        for p, b in zip(xrefs_a["paper_id"].tolist(), xrefs_a["bib_id"].tolist(), strict=True)
+    ]
+    xref_key_set = set(xref_keys)
+    bib_key_set = set(bib_keys)
+    extra_idx = [i for i, k in enumerate(bib_keys) if k not in xref_key_set]
+    missing_idx = [i for i, k in enumerate(xref_keys) if k not in bib_key_set]
+
+    extra_df = bibs_a.iloc[extra_idx].reset_index(drop=True)
+    missing_df = xrefs_a.iloc[missing_idx].reset_index(drop=True)
+    if len(extra_df) and len(missing_df):
+        table = bind_rows([extra_df, missing_df])
+    elif len(extra_df):
+        table = extra_df.copy()
+        table["contents"] = pd.Series([pd.NA] * len(table), dtype=xrefs_a["contents"].dtype)
+        table["text_id"] = pd.Series([pd.NA] * len(table), dtype=xrefs_a["text_id"].dtype)
+    elif len(missing_df):
+        table = missing_df.copy()
+        table["reference"] = pd.Series([pd.NA] * len(table), dtype=bibs_a["reference"].dtype)
+    else:
+        table = pd.DataFrame(
+            {
+                "paper_id": pd.Series([], dtype=bibs_a["paper_id"].dtype),
+                "bib_id": pd.Series([], dtype=bibs_a["bib_id"].dtype),
+                "reference": pd.Series([], dtype=bibs_a["reference"].dtype),
+                "contents": pd.Series([], dtype=xrefs_a["contents"].dtype),
+                "text_id": pd.Series([], dtype=xrefs_a["text_id"].dtype),
+            }
+        )
+    table = table.loc[:, ["paper_id", "bib_id", "reference", "contents", "text_id"]].reset_index(
+        drop=True
+    )
+    missing = np.array([False] * len(extra_idx) + [True] * len(missing_idx), dtype=bool)
+    text = text.loc[:, ["paper_id", "text_id", "text"]]
     table, text = _align_key(table, text, "text_id")
-    table = table.merge(text, on=["paper_id", "text_id"], how="left", sort=False)
+    if len(missing_idx) and table["text_id"].notna().any():
+        wanted_pids = set(table.loc[missing, "paper_id"].dropna().tolist())
+        wanted_tids = set(table.loc[missing, "text_id"].dropna().tolist())
+        text_sub = text.loc[
+            text["paper_id"].isin(wanted_pids).to_numpy(dtype=bool)
+            & text["text_id"].isin(wanted_tids).to_numpy(dtype=bool)
+        ]
+        table = table.merge(text_sub, on=["paper_id", "text_id"], how="left", sort=False)
+    else:
+        text_dtype = text["text"].dtype if "text" in text.columns else pd.StringDtype()
+        table["text"] = pd.Series([pd.NA] * len(table), dtype=text_dtype)
     table = table.drop(columns="text_id")
 
     # summary_table ----

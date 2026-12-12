@@ -645,6 +645,15 @@ def _link_matches(
             frame = _search_frame(paper)
         if frame is not None:
             keep = grepl(prefilter, frame["text"].tolist(), ignore_case=True, perl=True)
+            if not any(keep):
+                from metacheck._r.regex import detector
+
+                detector(pattern, True, True, False)
+                ids = [c for c in ("text_id", "paper_id") if c in frame.columns]
+                data: dict[str, Any] = {"href": pd.Series([], dtype=pd.StringDtype())}
+                for c in ids:
+                    data[c] = frame[c].iloc[0:0].reset_index(drop=True)
+                return pd.DataFrame(data)
             target = frame.loc[[bool(k) for k in keep]]
     found: pd.DataFrame = text_search(target, pattern, return_="match", perl=True)
     ids = [c for c in ("text_id", "paper_id") if c in found.columns]

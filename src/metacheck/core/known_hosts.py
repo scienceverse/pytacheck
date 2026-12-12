@@ -16,6 +16,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r.regex import compile_r
+from metacheck._values import is_missing
 
 __all__ = ["known_host_unbroken", "unbreak_known_hosts"]
 
@@ -57,6 +58,19 @@ def _known_host_patterns() -> list[tuple[str, Any]]:
     return out
 
 
+def _unbreak_one(s: str, pats: list[tuple[str, Any]]) -> str:
+    cur = s
+    if cur.isascii():
+        stripped = cur.replace("-", "").lower()
+        for h, rx in pats:
+            if h in stripped:
+                cur = rx.sub(h, cur)
+    else:
+        for h, rx in pats:
+            cur = rx.sub(h, cur)
+    return cur
+
+
 def known_host_unbroken(x: Sequence[Any]) -> list[Any]:
     """Port of ``.known_host_unbroken()`` of ``R/paper.R``.
 
@@ -67,16 +81,21 @@ def known_host_unbroken(x: Sequence[Any]) -> list[Any]:
     ("baby-names"). Missing values stay missing.
     """
     out = list(x)
-    maybe = [
-        i
-        for i, t in enumerate(out)
-        if not pd.isna(t) and "-" in str(t) and _TLD_HINT.search(str(t)) is not None
-    ]
+    maybe: list[int] = []
+    for i, t in enumerate(out):
+        if type(t) is str:
+            if "-" in t and _TLD_HINT.search(t) is not None:
+                maybe.append(i)
+        elif not is_missing(t):
+            s = str(t)
+            if "-" in s and _TLD_HINT.search(s) is not None:
+                maybe.append(i)
     if not maybe:
         return out
-    for h, rx in _known_host_patterns():
-        for i in maybe:
-            out[i] = rx.sub(h, str(out[i]))
+    pats = _known_host_patterns()
+    for i in maybe:
+        v = out[i]
+        out[i] = _unbreak_one(v if isinstance(v, str) else str(v), pats)
     return out
 
 
@@ -86,18 +105,29 @@ def unbreak_known_hosts(merged: pd.DataFrame) -> pd.DataFrame:
     text = merged["text"]
     if len(text) == 0:
         return merged
-    hyphen = text.astype("string").str.contains("-", regex=False).fillna(False).to_numpy(dtype=bool)
-    if not hyphen.any():
+    values = text.tolist()
+    maybe: list[int] = []
+    for i, t in enumerate(values):
+        if type(t) is str:
+            if "-" in t and _TLD_HINT.search(t) is not None:
+                maybe.append(i)
+        elif not is_missing(t):
+            s = str(t)
+            if "-" in s and _TLD_HINT.search(s) is not None:
+                maybe.append(i)
+    if not maybe:
         return merged
-    idx = [i for i in range(len(text)) if hyphen[i]]
-    old = [text.iloc[i] for i in idx]
-    new = known_host_unbroken(old)
-    changed = [(i, n) for i, o, n in zip(idx, old, new, strict=True) if n != o]
+    pats = _known_host_patterns()
+    changed = False
+    for i in maybe:
+        old = values[i]
+        s = old if isinstance(old, str) else str(old)
+        new = _unbreak_one(s, pats)
+        if new != old:
+            values[i] = new
+            changed = True
     if not changed:
         return merged
-    values = text.tolist()
-    for i, n in changed:
-        values[i] = n
     merged = merged.copy()
     merged["text"] = pd.Series(values, index=merged.index, dtype=text.dtype)
     return merged

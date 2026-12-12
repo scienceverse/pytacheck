@@ -23,6 +23,7 @@ The private helpers keep their R names with a leading underscore (``.x`` ->
 
 from __future__ import annotations
 
+import datetime as dt
 import functools
 import importlib
 import json
@@ -449,6 +450,7 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
     arr = _double_array(values)  # None unless is.numeric(values)
     vals: list[Any] = []
     x_nona: list[Any] = []
+    all_str = False
     if arr is not None:
         x = arr[~np.isnan(arr)]
         n_nona = int(x.size)
@@ -457,15 +459,64 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
         uniq_d = _unique_doubles(x)
         n_unique = len(uniq_d)
         char_sample = [_chr(float(v)) for v in uniq_d[:20]]
-    else:
-        vals = [None if _na(v) else v for v in _values_list(values)]
+    elif isinstance(values, pd.Series) and (
+        isinstance(values.dtype, pd.BooleanDtype) or values.dtype == np.dtype(bool)
+    ):
+        na_mask = values.isna().to_numpy(dtype=bool)
+        n_nona = int(len(values) - int(na_mask.sum()))
+        if n_nona == 0:
+            return out("empty")
+        valid_b = values.to_numpy(dtype=bool, na_value=False)[~na_mask]
+        first_b = bool(valid_b[0])
+        has_both = bool(np.any(valid_b != first_b))
+        n_unique = 2 if has_both else 1
+        char_sample = (
+            (["TRUE", "FALSE"] if first_b else ["FALSE", "TRUE"])
+            if has_both
+            else (["TRUE"] if first_b else ["FALSE"])
+        )
+        # Reconstruct vals/x_nona only if needed past the id/constant/binary checks (never for bool).
+    elif isinstance(values, pd.Series) and isinstance(values.dtype, pd.StringDtype):
+        vals = values.to_numpy(dtype=object, na_value=None).tolist()  # type: ignore[call-overload]
         x_nona = [v for v in vals if v is not None]
         n_nona = len(x_nona)
         if n_nona == 0:
             return out("empty")
-        uniq = _unique(x_nona)
+        uniq = list(dict.fromkeys(x_nona))
         n_unique = len(uniq)
-        char_sample = [_chr(v) for v in uniq[:20]]
+        char_sample = uniq[:20]
+        all_str = True
+    else:
+        raw_vals = _values_list(values)
+        # Fast path when every non-None cell is already an exact str or dt.date
+        if all(type(v) is str or v is None for v in raw_vals):
+            vals = raw_vals
+            x_nona = [v for v in vals if v is not None]
+            n_nona = len(x_nona)
+            if n_nona == 0:
+                return out("empty")
+            uniq = list(dict.fromkeys(x_nona))
+            n_unique = len(uniq)
+            char_sample = uniq[:20]
+            all_str = True
+        elif all(type(v) is dt.date or v is None for v in raw_vals):
+            vals = raw_vals
+            x_nona = [v for v in vals if v is not None]
+            n_nona = len(x_nona)
+            if n_nona == 0:
+                return out("empty")
+            uniq = list(dict.fromkeys(x_nona))
+            n_unique = len(uniq)
+            char_sample = [v.isoformat() for v in uniq[:20]]
+        else:
+            vals = [None if _na(v) else v for v in raw_vals]
+            x_nona = [v for v in vals if v is not None]
+            n_nona = len(x_nona)
+            if n_nona == 0:
+                return out("empty")
+            uniq = _unique(x_nona)
+            n_unique = len(uniq)
+            char_sample = [_chr(v) for v in uniq[:20]]
     name = _chr(col_name) if not isinstance(col_name, list | tuple) else _chr(col_name[0])
     # The words of a name are also separated by a space or by a capital letter
     # after a small letter or digit ("Response ID", "subjID", "workerId").
@@ -486,11 +537,13 @@ def data_col_type(col_name: Any, values: Any, col_class: Any = None) -> dict[str
         if bool(np.any(x != np.floor(x))) or n_unique > 20:
             return out("continuous", numeric_values=values)
         return out(None, ambiguous=True, numeric_values=values, is_numeric=True)
-    strs: list[str] = [_chr(v) for v in x_nona]  # type: ignore[misc]
+    strs: list[str] = x_nona if all_str else [_chr(v) for v in x_nona]  # type: ignore[misc]
     if float(np.median([len(s) for s in strs])) > 40:
         return out("text")
     # the values as numbers, worked out once for the whole column
-    num_vec = _parse_comma_texts([None if v is None else _chr(v) for v in vals])
+    num_vec = _parse_comma_texts(
+        vals if all_str else [None if v is None else _chr(v) for v in vals]
+    )
     x_sub = [f for v, f in zip(vals, num_vec, strict=True) if v is not None]
     n_na_sub = sum(v is None or math.isnan(v) for v in x_sub)
     pct_ok = (n_nona - n_na_sub) / n_nona
@@ -610,26 +663,34 @@ def _r_mean(x: np.ndarray) -> float:
         return float(np.float64(s))
 
 
-def _r_var(x: np.ndarray) -> float:
+def _r_var(x: np.ndarray, *, mean: float | None = None) -> float:
     """``stats::var(x)`` of a double vector without NA (``cov.c``, n > 1).
 
     The mean as ``mean()`` computes it, then the long-double sum of the
     long-double squared deviations, divided by ``n - 1``.
     """
-    xm = _LD(_r_mean(x))
+    xm = _LD(_r_mean(x) if mean is None else mean)
     with np.errstate(all="ignore"):
         d = x.astype(_LD) - xm
         return float(np.float64(_ld_sum(d * d) / (x.size - 1)))
 
 
 def _r_pow(x: Any, y: int) -> Any:
-    """R's ``x^y`` for doubles (``R_pow()``: ``powl`` rounded to double)."""
+    """R's ``x^y`` for doubles (``R_pow()``: ``powl`` / integer multiply rounded to double)."""
     with np.errstate(all="ignore"):
-        return np.power(np.asarray(x, dtype="float64").astype(_LD), y).astype("float64")
+        x_ld = np.asarray(x, dtype="float64").astype(_LD)
+        if y == 2:
+            return (x_ld * x_ld).astype("float64")
+        if y == 3:
+            return (x_ld * x_ld * x_ld).astype("float64")
+        if y == 4:
+            x2 = x_ld * x_ld
+            return (x2 * x2).astype("float64")
+        return np.power(x_ld, y).astype("float64")
 
 
 def _r_quantile7(x: np.ndarray, prob: float) -> float:
-    """``stats::quantile(x, prob, type = 7)`` of a *sorted* vector without NA."""
+    """``stats::quantile(x, prob, type = 7)`` of a *sorted* (or partitioned) vector without NA."""
     n = x.size
     index = 1 + max(n - 1, 0) * prob
     lo = math.floor(index)
@@ -654,9 +715,28 @@ def _r_median(xs: np.ndarray) -> float:
 def _numeric_summary(x: np.ndarray) -> dict[str, float]:
     """The statistics of ``data_col_stats()`` for a non-empty double vector without NA."""
     n = x.size
-    xs = np.sort(x)
+    if n <= 256:
+        xs = np.sort(x)
+    else:
+        # Only min, max, p25, median and p75 positions are read: O(n) partition
+        # puts the exact same values at every queried index as a full sort.
+        idx25 = 1 + (n - 1) * 0.25
+        idx75 = 1 + (n - 1) * 0.75
+        half = (n + 1) // 2
+        kth_set = {
+            0,
+            n - 1,
+            math.floor(idx25) - 1,
+            math.ceil(idx25) - 1,
+            half - 1,
+            math.floor(idx75) - 1,
+            math.ceil(idx75) - 1,
+        }
+        if n % 2 == 0:
+            kth_set.add(half)
+        xs = np.partition(x, sorted(kth_set))
     mn = _r_mean(x)
-    s = math.sqrt(_r_var(x)) if n > 1 else math.nan
+    s = math.sqrt(_r_var(x, mean=mn)) if n > 1 else math.nan
     p25 = _r_quantile7(xs, 0.25)
     p75 = _r_quantile7(xs, 0.75)
     with np.errstate(all="ignore"):
@@ -676,12 +756,24 @@ def _numeric_summary(x: np.ndarray) -> dict[str, float]:
             "kurtosis": math.nan,
         }
         if n > 2 and not math.isnan(s) and s > 0:
-            stats["skewness"] = float(np.float64(_r_mean(_r_pow(d, 3))) / np.float64(_r_pow(s, 3)))
-        if n > 3 and not math.isnan(s) and s > 0:
-            stats["kurtosis"] = float(
-                np.float64(_r_mean(_r_pow(d, 4))) / np.float64(_r_pow(s, 4)) - 3
+            d_ld = d.astype(_LD)
+            d2 = d_ld * d_ld
+            s_ld = _LD(s)
+            s2 = s_ld * s_ld
+            stats["skewness"] = float(
+                np.float64(_r_mean((d2 * d_ld).astype("float64")))
+                / np.float64((s2 * s_ld).astype("float64"))
             )
+            if n > 3:
+                stats["kurtosis"] = float(
+                    np.float64(_r_mean((d2 * d2).astype("float64")))
+                    / np.float64((s2 * s2).astype("float64"))
+                    - 3
+                )
     return stats
+
+
+_ATOMIC_EXACT = frozenset((str, int, float, bool, dt.date, dt.datetime, type(None)))
 
 
 def _is_non_atomic(x: Any) -> bool:
@@ -690,13 +782,20 @@ def _is_non_atomic(x: Any) -> bool:
     if isinstance(x, np.ndarray):
         return x.ndim > 1
     if isinstance(x, pd.Series):
-        if x.dtype != object:
+        if x.dtype != np.dtype(object):
             return False
-        return any(
-            isinstance(v, list | tuple | dict | np.ndarray | pd.DataFrame) for v in x.tolist()
-        )
+        for v in x.tolist():
+            if type(v) in _ATOMIC_EXACT:
+                continue
+            if isinstance(v, list | tuple | dict | np.ndarray | pd.DataFrame):
+                return True
+        return False
     if isinstance(x, list | tuple):
-        return any(isinstance(v, list | tuple | dict | np.ndarray | pd.DataFrame) for v in x)
+        return any(
+            type(v) not in _ATOMIC_EXACT
+            and isinstance(v, list | tuple | dict | np.ndarray | pd.DataFrame)
+            for v in x
+        )
     return isinstance(x, dict)
 
 
@@ -835,12 +934,15 @@ def _col_value_facts(x_raw: Any, counts: bool = True, x_for_stats: Any = None) -
         lens = sorted(len(s) for s in np.asarray(texts, dtype=object))
         if float(np.median(lens)) > _VALUE_COUNTS_NCHAR:
             return out
-    u_txt = u_text if u_text is not None else _double_texts_of(uniq)
     top = int(np.argmax(cnt))
+    if k > _VALUE_COUNTS_MAX:
+        mode_s = u_text[top] if u_text is not None else _double_texts_of([uniq[top]])[0]
+        out["mode"] = mode_s[:_VALUE_COUNTS_NCHAR]
+        out["mode_n"] = int(cnt[top])
+        return out
+    u_txt = u_text if u_text is not None else _double_texts_of(uniq)
     out["mode"] = u_txt[top][:_VALUE_COUNTS_NCHAR]
     out["mode_n"] = int(cnt[top])
-    if k > _VALUE_COUNTS_MAX:
-        return out
     if not plain and k >= 3:
         out["ordered_text"] = _col_ordered_text(u_txt)
     if num.size == n and k > 1:
@@ -903,11 +1005,34 @@ def _col_numbers(x_for_stats: Any, x_raw: Any) -> dict[str, Any]:
         raw_na = np.isnan(raw_arr)
         n_raw, n_raw_na = int(raw_arr.size), int(raw_na.sum())
         n_unique_val = len(_unique_doubles(raw_arr[~raw_na]))
+    elif isinstance(x_raw, pd.Series) and (
+        isinstance(x_raw.dtype, pd.BooleanDtype) or x_raw.dtype == np.dtype(bool)
+    ):
+        na_mask = x_raw.isna().to_numpy(dtype=bool)
+        n_raw = len(x_raw)
+        n_raw_na = int(na_mask.sum())
+        if n_raw == n_raw_na:
+            n_unique_val = 0
+        else:
+            valid_b = x_raw.to_numpy(dtype=bool, na_value=False)[~na_mask]
+            n_unique_val = 2 if bool(np.any(valid_b != valid_b[0])) else 1
+    elif isinstance(x_raw, pd.Series) and isinstance(x_raw.dtype, pd.StringDtype):
+        n_raw = len(x_raw)
+        n_raw_na = int(x_raw.isna().sum())
+        n_unique_val = int(x_raw.nunique(dropna=True))
     else:
         raw = _values_list(x_raw)
-        nas = [_na(v) for v in raw]
-        n_raw, n_raw_na = len(raw), sum(nas)
-        n_unique_val = _n_unique([v for v, m in zip(raw, nas, strict=True) if not m])
+        if all(type(v) is str or v is None for v in raw) or all(
+            type(v) is dt.date or v is None for v in raw
+        ):
+            n_raw = len(raw)
+            non_na = [v for v in raw if v is not None]
+            n_raw_na = n_raw - len(non_na)
+            n_unique_val = len(set(non_na))
+        else:
+            nas = [_na(v) for v in raw]
+            n_raw, n_raw_na = len(raw), sum(nas)
+            n_unique_val = _n_unique([v for v, m in zip(raw, nas, strict=True) if not m])
     if x_for_stats is None:
         return _stats_row(n_raw - n_raw_na, n_raw_na, n_unique_val)
     xs_arr = _double_array(x_for_stats)

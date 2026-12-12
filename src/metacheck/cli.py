@@ -1048,15 +1048,16 @@ def cmd_init(ns: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 
-def _report_type_flag(p: argparse.ArgumentParser) -> None:
-    from metacheck.report.blocks import REPORT_TYPES
+_REPORT_TYPES = ("full", "brief", "simple", "simple_brief", "checklist")
 
+
+def _report_type_flag(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "-t",
         "--report-type",
         default=None,
         type=str.lower,
-        choices=REPORT_TYPES,
+        choices=_REPORT_TYPES,
         help="full (the default): every module, as an interactive page; simple: the same as "
         "a static page with no script, safe to send by email; brief: only what needs "
         "attention, as a to-do list; simple_brief: the brief report as a static page",
@@ -1347,13 +1348,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from metacheck.config import ConfigError
-    from metacheck.module import ModuleError
-
     args = list(sys.argv[1:] if argv is None else argv)
     if args[:1] == ["app"]:  # its flags (--help, --version, ...) belong to metacheck-app
         return cmd_app(argparse.Namespace(rest=args[1:]))
     ns = build_parser().parse_args(args)
+    from metacheck.config import ConfigError
+    from metacheck.module import ModuleError
+
     with warnings.catch_warnings():
         warnings.showwarning = _show_warning  # restored on exit
         try:

@@ -25,8 +25,12 @@ from typing import Any
 
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
-EXTENSION = "metacheck.datacheck._rdata_c"
-SOURCE = "src/metacheck/datacheck/_rdata_c.c"
+EXTENSIONS = (
+    ("metacheck.datacheck._rdata_c", "src/metacheck/datacheck/_rdata_c.c", "metacheck/datacheck"),
+    ("metacheck.codecheck._rparse_c", "src/metacheck/codecheck/_rparse_c.c", "metacheck/codecheck"),
+)
+EXTENSION = EXTENSIONS[0][0]
+SOURCE = EXTENSIONS[0][1]
 LIMITED_API = "0x030B0000"  # 3.11, the oldest supported Python
 
 
@@ -47,17 +51,23 @@ def _no_compiler_dialog() -> bool:
     return done.returncode == 0 and Path(done.stdout.strip()).is_dir()
 
 
-def _build(root: Path, tmp: str, inplace: bool) -> Path:
-    """Compile the extension (objects in *tmp*); the path of the built file."""
+def _build(root: Path, tmp: str, inplace: bool) -> list[tuple[Path, str]]:
+    """Compile all present C extensions (objects in *tmp*); ``(built_path, pkg_dir)`` pairs."""
     from setuptools import Distribution, Extension
 
-    ext = Extension(
-        EXTENSION,
-        sources=[SOURCE],
-        py_limited_api=True,
-        define_macros=[("Py_LIMITED_API", LIMITED_API)],
-    )
-    dist = Distribution({"name": "metacheck", "ext_modules": [ext], "package_dir": {"": "src"}})
+    specs = [(name, src, pkg) for name, src, pkg in EXTENSIONS if (root / src).is_file()]
+    if not specs:
+        return []
+    exts = [
+        Extension(
+            name,
+            sources=[src],
+            py_limited_api=True,
+            define_macros=[("Py_LIMITED_API", LIMITED_API)],
+        )
+        for name, src, _ in specs
+    ]
+    dist = Distribution({"name": "metacheck", "ext_modules": exts, "package_dir": {"": "src"}})
     cmd: Any = dist.get_command_obj("build_ext")
     cmd.build_temp = os.path.join(tmp, "temp")
     cmd.build_lib = os.path.join(tmp, "lib")
@@ -65,7 +75,7 @@ def _build(root: Path, tmp: str, inplace: bool) -> Path:
     with contextlib.chdir(root):
         cmd.ensure_finalized()
         cmd.run()
-        return Path(cmd.get_ext_fullpath(EXTENSION)).resolve()
+        return [(Path(cmd.get_ext_fullpath(name)).resolve(), pkg) for name, _, pkg in specs]
 
 
 class CustomBuildHook(BuildHookInterface):  # type: ignore[type-arg]
@@ -81,20 +91,21 @@ class CustomBuildHook(BuildHookInterface):  # type: ignore[type-arg]
         if os.environ.get("METACHECK_PURE_PYTHON", "").strip() not in ("", "0"):
             return
         root = Path(self.root)
-        if not (root / SOURCE).is_file() or not _no_compiler_dialog():
+        if not any((root / src).is_file() for _, src, _ in EXTENSIONS) or not _no_compiler_dialog():
             return
         self._tmp = tempfile.mkdtemp(prefix="metacheck-build-")
         try:
             built = _build(root, self._tmp, inplace=version == "editable")
-        except (Exception, SystemExit) as exc:  # the Python reader takes over
+        except (Exception, SystemExit) as exc:  # the Python implementations take over
             self.app.display_warning(
-                f"metacheck: the C reader of .rds files was not built ({exc}); "
-                "the Python reader is used instead."
+                f"metacheck: the optional C extensions were not built ({exc}); "
+                "pure-Python fallbacks are used instead."
             )
             return
-        if version == "editable":
+        if not built or version == "editable":
             return  # in place, found through the editable path
-        build_data["force_include"][str(built)] = f"metacheck/datacheck/{built.name}"
+        for path, pkg in built:
+            build_data["force_include"][str(path)] = f"{pkg}/{path.name}"
         build_data["pure_python"] = False
         platform = sysconfig.get_platform().replace("-", "_").replace(".", "_")
         build_data["tag"] = f"cp311-abi3-{platform}"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from collections.abc import Sequence
 from typing import Any, cast
 
@@ -265,6 +266,9 @@ def _empty_ref_table() -> pd.DataFrame:
     )
 
 
+_REF_TABLE_LOCK = threading.RLock()
+
+
 def ref_table(paper: Any) -> pd.DataFrame:
     """``ref_table()``: references with their (possibly matched) DOIs and text.
 
@@ -280,23 +284,24 @@ def ref_table(paper: Any) -> pd.DataFrame:
         return _build_ref_table(paper)
     papers = as_paper_list(paper)
     key = ("refs", tuple(id(p) for p in papers))
-    state = tuple(_ref_key(p, token) for p in papers)
-    hit = cast("tuple[Any, pd.DataFrame] | None", cache.get(key))
-    if hit is not None and all(
-        a[:3] == b[:3]
-        and all(x[0] == y[0] and x[1] is y[1] for x, y in zip(a[3], b[3], strict=True))
-        for a, b in zip(hit[0], state, strict=True)
-    ):
+    with _REF_TABLE_LOCK:
+        state = tuple(_ref_key(p, token) for p in papers)
+        hit = cast("tuple[Any, pd.DataFrame] | None", cache.get(key))
+        if hit is not None and all(
+            a[:3] == b[:3]
+            and all(x[0] == y[0] and x[1] is y[1] for x, y in zip(a[3], b[3], strict=True))
+            for a, b in zip(hit[0], state, strict=True)
+        ):
+            for p in papers:
+                watch_paper(p, False)
+            return hit[1].copy(deep=False)
+        # Build the list as a whole, preserving its joins, ordering and common types.
+        result = _build_ref_table(papers)
+        count("ref_table_builds")
+        cache[key] = (tuple(_ref_key(p, token) for p in papers), result)
         for p in papers:
-            watch_paper(p, False)
-        return hit[1].copy(deep=False)
-    # Build the list as a whole, preserving its joins, ordering and common types.
-    result = _build_ref_table(papers)
-    count("ref_table_builds")
-    cache[key] = (tuple(_ref_key(p, token) for p in papers), result)
-    for p in papers:
-        watch_paper(p, True)
-    return result.copy(deep=False)
+            watch_paper(p, True)
+        return result.copy(deep=False)
 
 
 def _ref_key(paper: Paper, token: int | None) -> tuple[Any, ...]:

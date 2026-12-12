@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from importlib.metadata import PackageNotFoundError, version
 from typing import NotRequired, TypedDict
 
 #: The distribution is "metacheck"; "pytacheck" is what installs before 0.4.0a1 are called.
@@ -11,6 +10,8 @@ _OLD_DISTRIBUTION = "pytacheck"
 
 
 def _installed_version() -> str:
+    from importlib.metadata import PackageNotFoundError, version
+
     for name in (DISTRIBUTION, _OLD_DISTRIBUTION):
         try:
             return version(name)
@@ -19,7 +20,12 @@ def _installed_version() -> str:
     return "0.0.0+unknown"  # pragma: no cover - running from a source tree
 
 
-__version__ = _installed_version()
+def __getattr__(name: str) -> str:
+    if name == "__version__":
+        val = _installed_version()
+        globals()["__version__"] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 class _Upstream(TypedDict):

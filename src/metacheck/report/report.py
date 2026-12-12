@@ -26,6 +26,8 @@ import sys
 import tempfile
 import warnings
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from contextvars import copy_context
 from dataclasses import dataclass, replace
 from functools import cache
 from importlib import resources
@@ -35,8 +37,21 @@ from typing import Any, cast
 
 from metacheck._r.regex import gsub, regextract_all, sub
 from metacheck.core.errors import StaleDocumentError
-from metacheck.core.scope import check_mutation, note_module, running_module, trusted_scope
-from metacheck.module import SECTION_LEVELS, ModuleOutput, module_find, module_info, module_run
+from metacheck.core.scope import (
+    check_mutation,
+    mutation_check_enabled,
+    note_module,
+    running_module,
+    trusted_scope,
+)
+from metacheck.module import (
+    SECTION_LEVELS,
+    ModuleOutput,
+    module_find,
+    module_info,
+    module_run,
+    split_ref,
+)
 from metacheck.papers.ids import resolve
 from metacheck.papers.model import Paper, PaperList, is_paper_list
 from metacheck.report.blocks import (
@@ -459,8 +474,316 @@ def _paper_summary_table(paper: Any) -> Any:
     return pd.DataFrame({"paper_id": pd.Series([pid], dtype="string")})
 
 
+#: Upstream modules each built-in module may read via ``get_prev_outputs()``.
+#: Edges are kept only for upstream modules that appear earlier in ``modules``.
+#: Any module not listed here (packs, local files, callables) acts as a barrier
+#: waiting for all earlier modules.
+_BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
+    "all_p_values": frozenset(),
+    "all_urls": frozenset(),
+    "author_check": frozenset(),
+    "code_check": frozenset({"repo_check", "data_check"}),
+    "codebook_check": frozenset({"data_check"}),
+    "coi_check": frozenset(),
+    "data_check": frozenset({"repo_check", "codebook_check"}),
+    "ethics_check": frozenset(
+        {"power", "stat_p_exact", "stat_check", "repo_check", "data_check", "prereg_check"}
+    ),
+    "figure_table_refs": frozenset(),
+    "funding_check": frozenset(),
+    "license_check": frozenset(),
+    "marginal": frozenset(),
+    "open_practices": frozenset(),
+    "peer_review": frozenset(),
+    "power": frozenset(),
+    "prereg_check": frozenset(),
+    "psychds_check": frozenset({"data_check", "codebook_check"}),
+    "ref_accuracy": frozenset(),
+    "ref_consistency": frozenset(),
+    "ref_miscitation": frozenset(),
+    "ref_pubpeer": frozenset(),
+    "ref_replication": frozenset(),
+    "ref_retraction": frozenset(),
+    "ref_summary": frozenset({"ref_accuracy", "ref_pubpeer", "ref_replication", "ref_retraction"}),
+    "reg_check": frozenset({"prereg_check"}),
+    "repo_check": frozenset(),
+    "reproducibility_check": frozenset({"repo_check", "data_check", "code_check"}),
+    "stat_check": frozenset(),
+    "stat_effect_size": frozenset(),
+    "stat_p_exact": frozenset(),
+    "stat_p_nonsig": frozenset(),
+}
+
+
+def _resolve_workers(parallel: bool | int | None) -> int:
+    from metacheck.utils import get_option
+
+    val = get_option("metacheck.parallel", False) if parallel is None else parallel
+    if val is None or val is False:
+        return 1
+    if val is True:
+        return min(8, max(2, os.cpu_count() or 4))
+    if isinstance(val, int) and val >= 1:
+        return int(val)
+    raise ValueError("`parallel` must be a boolean or a positive integer")
+
+
+def _module_dag(modules: Sequence[Any], labels: Sequence[str]) -> list[tuple[int, ...]]:
+    """For each module index ``i``, the earlier indices ``j < i`` it must wait for."""
+    deps: list[tuple[int, ...]] = []
+    for i, mod in enumerate(modules):
+        builtin_name: str | None = None
+        if isinstance(mod, str):
+            if mod in _BUILTIN_MODULE_DEPS:
+                builtin_name = mod
+            else:
+                qualified = split_ref(mod)
+                if (
+                    qualified is not None
+                    and qualified[0] == "metacheck"
+                    and qualified[1] in _BUILTIN_MODULE_DEPS
+                ):
+                    builtin_name = qualified[1]
+        if builtin_name is not None:
+            wanted = _BUILTIN_MODULE_DEPS[builtin_name]
+            deps.append(tuple(j for j in range(i) if labels[j] in wanted))
+        else:
+            # Unknown / custom / pack module: wait for all earlier modules.
+            deps.append(tuple(range(i)))
+    return deps
+
+
+def _merge_summary_table(cur: Any, mod_st: Any, suffix: str) -> Any:
+    """Left-join one module's ``summary_table`` columns onto *cur* (matching ``module_run()``)."""
+    import pandas as pd
+
+    before = set(cur.columns)
+    if (
+        len(cur) == 1
+        and len(mod_st) == 1
+        and cur.index.equals(mod_st.index)
+        and (
+            (lp := cur["paper_id"].iloc[0]) is not pd.NA
+            and (rp := mod_st["paper_id"].iloc[0]) is not pd.NA
+            and lp is not None
+            and rp is not None
+            and str(lp) == str(rp)
+        )
+    ):
+        out = cur.copy(deep=False)
+        for col in mod_st.columns:
+            if col == "paper_id":
+                continue
+            target_col = f"{col}{suffix}" if col in before else col
+            out[target_col] = mod_st[col]
+        return out
+    right = mod_st.copy()
+    right["paper_id"] = right["paper_id"].astype(pd.StringDtype())
+    return cur.merge(right, on="paper_id", how="left", suffixes=("", suffix))
+
+
+def _run_modules_parallel(
+    paper: Any,
+    modules: list[Any],
+    labels: list[str],
+    args: Mapping[str, Mapping[str, Any]],
+    bar: Any,
+    workers: int,
+) -> tuple[dict[str, ModuleOutput], Any]:
+    """Execute *modules* respecting their ``get_prev_outputs()`` DAG across threads."""
+    import pandas as pd
+
+    n = len(modules)
+    deps = _module_dag(modules, labels)
+    dependents: list[list[int]] = [[] for _ in range(n)]
+    remaining: list[set[int]] = []
+    for i, d in enumerate(deps):
+        remaining.append(set(d))
+        for j in d:
+            dependents[j].append(i)
+
+    # Normalise paper once so every worker sees the same resolved PaperList / Paper.
+    if isinstance(paper, PaperList):
+        run_paper: Any = resolve(paper)
+        base_summary = pd.DataFrame({"paper_id": pd.Series(run_paper.names, dtype="string")})
+    elif isinstance(paper, Paper):
+        run_paper = paper
+        base_summary = pd.DataFrame({"paper_id": pd.Series([run_paper.paper_id], dtype="string")})
+    elif isinstance(paper, list | tuple) and all(isinstance(p, Paper) for p in paper):
+        run_paper = resolve(PaperList(paper))
+        base_summary = pd.DataFrame({"paper_id": pd.Series(run_paper.names, dtype="string")})
+    elif isinstance(paper, pd.DataFrame):
+        run_paper = paper
+        base_summary = (
+            pd.DataFrame(
+                {"paper_id": run_paper["paper_id"].astype("string").reset_index(drop=True)}
+            )
+            if "paper_id" in run_paper.columns
+            else pd.DataFrame()
+        )
+    else:
+        run_paper = paper
+        base_summary = pd.DataFrame(
+            {"paper_id": pd.Series([getattr(run_paper, "paper_id", None)], dtype="string")}
+        )
+
+    completed: list[ModuleOutput | None] = [None] * n
+    failed_exc: list[Exception | None] = [None] * n
+
+    def _exec_one(
+        idx: int, inp: Any, mod: Any, label: str, mod_args: dict[str, Any]
+    ) -> tuple[int, ModuleOutput | None, Exception | None]:
+        try:
+            with running_module(label):
+                return idx, module_run(inp, mod, **mod_args), None
+        except StaleDocumentError:
+            raise
+        except Exception as exc:
+            return idx, None, exc
+
+    def _input_for(idx: int) -> Any:
+        u = deps[idx]
+        if not u:
+            return run_paper
+        prev_map: dict[str, ModuleOutput] = {}
+        for j in u[:-1]:
+            mo = completed[j]
+            assert mo is not None
+            prev_map[labels[j]] = replace(mo, paper=None, summary_table=None, prev_outputs={})
+        last_mo = completed[u[-1]]
+        assert last_mo is not None
+        return replace(
+            last_mo,
+            paper=run_paper,
+            summary_table=base_summary.copy(),
+            prev_outputs=prev_map,
+        )
+
+    in_flight: dict[Future[tuple[int, ModuleOutput | None, Exception | None]], int] = {}
+    done_count = 0
+
+    with ThreadPoolExecutor(max_workers=min(workers, n)) as pool:
+
+        def _submit(idx: int) -> None:
+            label = labels[idx]
+            mod_args = dict(args.get(label) or {})
+            mod_args.pop("paper", None)
+            mod_args.pop("module", None)
+            ctx = copy_context()
+            fut = pool.submit(
+                ctx.run, _exec_one, idx, _input_for(idx), modules[idx], label, mod_args
+            )
+            in_flight[fut] = idx
+
+        for i in range(n):
+            if not remaining[i]:
+                _submit(i)
+
+        while in_flight:
+            done_futs, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+            for fut in done_futs:
+                i = in_flight.pop(fut)
+                try:
+                    _, out, exc = fut.result()
+                except StaleDocumentError:
+                    for pending in in_flight:
+                        pending.cancel()
+                    raise
+                if exc is not None:
+                    failed_exc[i] = exc
+                    completed[i] = ModuleOutput(
+                        module=labels[i],
+                        title=labels[i],
+                        section=None,  # type: ignore[arg-type]
+                        table=None,
+                        report=str(exc),
+                        traffic_light="fail",
+                        summary_text="This module failed to run",
+                        summary_table=None,
+                        paper=run_paper,
+                        prev_outputs={},
+                    )
+                else:
+                    completed[i] = out
+                note_module(done_count, n, labels[i])
+                done_count += 1
+                bar.tick(tokens={"what": labels[i]})
+                for dep_i in dependents[i]:
+                    remaining[dep_i].discard(i)
+                    if not remaining[dep_i]:
+                        _submit(dep_i)
+        note_module(n, n, "")
+
+    # Assemble outputs & summary_table in exact input order so results match serial execution.
+    outputs: dict[str, ModuleOutput] = {}
+    prev_mo: ModuleOutput | None = None
+    for i in range(n):
+        label = labels[i]
+        mo = completed[i]
+        assert mo is not None
+        if failed_exc[i] is not None:
+            warnings.warn(f"Error in {label}", stacklevel=3)
+            if prev_mo is not None:
+                outputs[prev_mo.module] = replace(prev_mo, prev_outputs={}, paper=None)
+                st = (
+                    prev_mo.summary_table
+                    if prev_mo.summary_table is not None
+                    else _paper_summary_table(paper)
+                )
+            else:
+                st = _paper_summary_table(paper)
+            prev_mo = replace(mo, summary_table=st)
+            continue
+
+        mod_st = mo.summary_table
+        if prev_mo is None:
+            prev_mo = mo
+            continue
+
+        cur_st = (
+            prev_mo.summary_table
+            if prev_mo.summary_table is not None
+            else pd.DataFrame({"paper_id": pd.Series([], dtype="string")})
+        )
+        extra_cols = (
+            [c for c in mod_st.columns if c != "paper_id"]
+            if isinstance(mod_st, pd.DataFrame) and "paper_id" in mod_st.columns
+            else []
+        )
+        if extra_cols:
+            if "paper_id" not in cur_st.columns:
+                warnings.warn(f"Error in {label}", stacklevel=3)
+                outputs[prev_mo.module] = replace(prev_mo, prev_outputs={}, paper=None)
+                prev_mo = ModuleOutput(
+                    module=label,
+                    title=label,
+                    section=None,  # type: ignore[arg-type]
+                    table=None,
+                    report="Join columns in `x` must be present in the data.",
+                    traffic_light="fail",
+                    summary_text="This module failed to run",
+                    summary_table=cur_st,
+                    paper=run_paper,
+                    prev_outputs={},
+                )
+                continue
+            spec = module_find(modules[i])
+            suffix = "." + (Path(spec.path).stem if spec.path else spec.name)
+            cur_st = _merge_summary_table(cur_st, mod_st, suffix)
+        outputs[prev_mo.module] = replace(prev_mo, paper=None, summary_table=None, prev_outputs={})
+        prev_mo = replace(mo, summary_table=cur_st)
+
+    assert prev_mo is not None
+    outputs[prev_mo.module] = replace(prev_mo, prev_outputs={}, paper=None)
+    return outputs, prev_mo.paper
+
+
 def report_module_run(
-    paper: Any, modules: str | Sequence[Any], args: Mapping[str, Mapping[str, Any]] | None = None
+    paper: Any,
+    modules: str | Sequence[Any],
+    args: Mapping[str, Mapping[str, Any]] | None = None,
+    *,
+    parallel: bool | int | None = None,
 ) -> ReportOutput:
     """Port of ``report_module_run()``: run modules in order and sort them by section.
 
@@ -468,6 +791,11 @@ def report_module_run(
     :func:`~metacheck.module.get_prev_outputs`). A module that errors is
     recorded as a ``"fail"`` output, with a warning, and the chain goes on.
     ``args`` maps module names to extra arguments for them.
+
+    Pass ``parallel=True`` (or a worker count ``>= 2``, or set option
+    ``metacheck.parallel``) to run independent modules concurrently across a
+    thread pool while honouring every ``get_prev_outputs()`` dependency and
+    preserving deterministic output ordering and ``summary_table`` merging.
 
     Each paper's tables are read once per run, so a module must not edit a paper
     in place (the modules after it would not see the edit); with
@@ -480,6 +808,7 @@ def report_module_run(
     if not modules:
         # R fails here too (its progress bar, or `module_output[[op$module]]`)
         raise ValueError("No modules to run: `modules` is empty")
+    workers = _resolve_workers(parallel)
     args = args or {}
     bar = pb(len(modules), ":what [:bar] :current/:total :elapsedfull")
     # When the code will run, the first module that downloads fetches what the run needs
@@ -491,59 +820,72 @@ def report_module_run(
         and (args.get("reproducibility_check") or {}).get("execute") is True
         else {}
     )
+    labels = [_label(m) for m in modules]
+    use_parallel = (
+        workers > 1
+        and len(modules) > 1
+        and not isinstance(paper, ModuleOutput)
+        and not mutation_check_enabled()
+        and len(set(labels)) == len(labels)
+    )
     # a trusted scope: each paper's Doc is built once for all the modules
     with trusted_scope(), local_options(for_run):
         try:
             bar.tick(0, tokens={"what": "Running modules"})
-            op: Any = paper
-            ran: str | None = None
-            for done, module in enumerate(modules):
-                label = _label(module)
-                check_mutation(ran)  # the module before edited a paper in place (CI check)
-                note_module(done, len(modules), label)
-                bar.tick(0, tokens={"what": label})
-                mod_args = dict(args.get(label) or {})
-                mod_args.pop("paper", None)
-                mod_args.pop("module", None)
-                try:
-                    with running_module(label):
-                        op = module_run(op, module, **mod_args)
-                except StaleDocumentError:
-                    raise
-                except Exception as exc:
-                    warnings.warn(f"Error in {label}", stacklevel=2)
-                    prev: dict[str, ModuleOutput] = {}
-                    if isinstance(op, ModuleOutput):
-                        prev = dict(op.prev_outputs or {})
-                        prev[op.module] = replace(op, prev_outputs={}, paper=None)
-                    summary_table = (
-                        op.summary_table
-                        if isinstance(op, ModuleOutput) and op.summary_table is not None
-                        else _paper_summary_table(paper)
-                    )
-                    op = ModuleOutput(
-                        module=label,
-                        title=label,
-                        section=None,  # type: ignore[arg-type]  # R's failed output has no section
-                        table=None,
-                        report=str(exc),
-                        traffic_light="fail",
-                        summary_text="This module failed to run",
-                        summary_table=summary_table,
-                        paper=paper,
-                        prev_outputs=prev,
-                    )
-                bar.tick(tokens={"what": label})
-                ran = label
-            check_mutation(ran)
-            note_module(len(modules), len(modules), "")
+            if use_parallel:
+                outputs, out_paper = _run_modules_parallel(
+                    paper, modules, labels, args, bar, workers
+                )
+            else:
+                op: Any = paper
+                ran: str | None = None
+                for done, module in enumerate(modules):
+                    label = labels[done]
+                    check_mutation(ran)  # the module before edited a paper in place (CI check)
+                    note_module(done, len(modules), label)
+                    bar.tick(0, tokens={"what": label})
+                    mod_args = dict(args.get(label) or {})
+                    mod_args.pop("paper", None)
+                    mod_args.pop("module", None)
+                    try:
+                        with running_module(label):
+                            op = module_run(op, module, **mod_args)
+                    except StaleDocumentError:
+                        raise
+                    except Exception as exc:
+                        warnings.warn(f"Error in {label}", stacklevel=2)
+                        prev: dict[str, ModuleOutput] = {}
+                        if isinstance(op, ModuleOutput):
+                            prev = dict(op.prev_outputs or {})
+                            prev[op.module] = replace(op, prev_outputs={}, paper=None)
+                        summary_table = (
+                            op.summary_table
+                            if isinstance(op, ModuleOutput) and op.summary_table is not None
+                            else _paper_summary_table(paper)
+                        )
+                        op = ModuleOutput(
+                            module=label,
+                            title=label,
+                            section=None,  # type: ignore[arg-type]  # R's failed output has no section
+                            table=None,
+                            report=str(exc),
+                            traffic_light="fail",
+                            summary_text="This module failed to run",
+                            summary_table=summary_table,
+                            paper=paper,
+                            prev_outputs=prev,
+                        )
+                    bar.tick(tokens={"what": label})
+                    ran = label
+                check_mutation(ran)
+                note_module(len(modules), len(modules), "")
+                if not isinstance(op, ModuleOutput):
+                    return ReportOutput(paper=op)
+                outputs = dict(op.prev_outputs or {})
+                outputs[op.module] = replace(op, prev_outputs={}, paper=None)
+                out_paper = op.paper
         finally:
             bar.terminate()
-
-    if not isinstance(op, ModuleOutput):
-        return ReportOutput(paper=op)
-    outputs = dict(op.prev_outputs or {})
-    outputs[op.module] = replace(op, prev_outputs={}, paper=None)
 
     def rank(mo: ModuleOutput) -> int:
         # factor(sections, section_levels): unknown/missing sections sort last
@@ -554,7 +896,7 @@ def report_module_run(
         )
 
     ordered = sorted(outputs.items(), key=lambda kv: rank(kv[1]))
-    return ReportOutput(ordered, paper=op.paper)
+    return ReportOutput(ordered, paper=out_paper)
 
 
 # ---------------------------------------------------------------------------
@@ -1113,6 +1455,8 @@ def report(
     args: Mapping[str, Mapping[str, Any]] | None = None,
     renderer: str = "pytacheck",
     report_type: str | Sequence[str] | None = None,
+    *,
+    parallel: bool | int | None = None,
 ) -> ReportOutput | ReportList:
     """Port of ``report()``: run modules on a paper and write a report.
 
@@ -1197,7 +1541,9 @@ def report(
         out = ReportList()
         for p, of in zip(papers, files, strict=True):
             try:
-                r: ReportOutput | None = report(p, module_list, of, fmt, args, renderer, rt)  # type: ignore[assignment]
+                r: ReportOutput | None = report(
+                    p, module_list, of, fmt, args, renderer, rt, parallel=parallel
+                )  # type: ignore[assignment]
             except Exception as exc:
                 logger("report", {"paper": p.paper_id, "error": str(exc)})
                 warnings.warn(f"Error in {p.paper_id}:\n{exc}", stacklevel=2)
@@ -1234,7 +1580,11 @@ def report(
     if not isinstance(paper, Paper):
         raise TypeError("The paper argument must be a paper object (e.g., created with `read()`)")
 
-    module_output = report_module_run(paper, module_list, args)
+    module_output = (
+        report_module_run(paper, module_list, args, parallel=parallel)
+        if parallel is not None
+        else report_module_run(paper, module_list, args)
+    )
 
     if fmt == "qmd":
         _write(report_qmd(module_output, paper, report_type=rt), output_file)
@@ -1278,6 +1628,8 @@ def report_repository(
     args: Mapping[str, Mapping[str, Any]] | None = None,
     renderer: str = "pytacheck",
     report_type: str | Sequence[str] | None = None,
+    *,
+    parallel: bool | int | None = None,
 ) -> ReportOutput | ReportList:
     """Port of ``report_repository()``: a report for a local repository folder.
 
@@ -1323,6 +1675,7 @@ def report_repository(
         args=new_args,
         renderer=renderer,
         report_type=report_type,
+        parallel=parallel,
     )
     if default_file:
         _report_temp_message(getattr(res, "save_path", None))

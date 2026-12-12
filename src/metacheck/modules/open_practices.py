@@ -430,6 +430,7 @@ def _repo_sentences(paper: Any, sentences: pd.DataFrame) -> set[str]:
     ``.repository_links()`` finds a link (not a Handle, not a package on CRAN), as
     "<paper_id> <text_id>"."""
     from metacheck.core.doc import sentence_subset
+    from metacheck.core.scope import trusted_scope
     from metacheck.modules._repo_check import _repository_links
     from metacheck.papers.tables import paper_id
 
@@ -451,9 +452,10 @@ def _repo_sentences(paper: Any, sentences: pd.DataFrame) -> set[str]:
     if not small:
         return set()
     try:
-        found = _repository_links(
-            small[0] if len(small) == 1 else PaperList(small), except_=("handle", "cran")
-        )
+        with trusted_scope():
+            found = _repository_links(
+                small[0] if len(small) == 1 else PaperList(small), except_=("handle", "cran")
+            )
     except Exception:  # R: tryCatch(..., error = \(e) list())
         return set()
     lower = [None if _missing(t) else str(t).lower() for t in sentences["text"]]

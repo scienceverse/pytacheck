@@ -58,11 +58,16 @@ __all__ = [
     "table_names",
 ]
 
+_STRING_DTYPE = pd.StringDtype()
+_INT64_DTYPE = pd.Int64Dtype()
+_FLOAT64_DTYPE = np.dtype("float64")
+_BOOL_DTYPE = pd.BooleanDtype()
+
 SCHEMA_DTYPES: dict[str, Any] = {
-    "string": "string",
-    "integer": "Int64",
-    "number": "float64",
-    "boolean": "boolean",
+    "string": _STRING_DTYPE,
+    "integer": _INT64_DTYPE,
+    "number": _FLOAT64_DTYPE,
+    "boolean": _BOOL_DTYPE,
     "array": object,
     "object": object,
 }
@@ -247,13 +252,15 @@ def coerce_column(values: Sequence[Any] | pd.Series, schema_type: str) -> pd.Ser
         return series
     if schema_type == "string":
         out = [as_character(v) for v in series]
-        return pd.Series(out, index=series.index, dtype="string")
+        return pd.Series(out, index=series.index, dtype=_STRING_DTYPE)
     if schema_type == "integer":
-        return pd.Series([_r_as_integer(v) for v in series], index=series.index, dtype="Int64")
+        return pd.Series([_r_as_integer(v) for v in series], index=series.index, dtype=_INT64_DTYPE)
     if schema_type == "number":
-        return pd.Series([_r_as_double(v) for v in series], index=series.index, dtype="float64")
+        return pd.Series(
+            [_r_as_double(v) for v in series], index=series.index, dtype=_FLOAT64_DTYPE
+        )
     if schema_type == "boolean":
-        return pd.Series([_r_as_logical(v) for v in series], index=series.index, dtype="boolean")
+        return pd.Series([_r_as_logical(v) for v in series], index=series.index, dtype=_BOOL_DTYPE)
     return series
 
 
@@ -284,18 +291,18 @@ def _fast_column(values: list[Any], schema_type: str | None) -> pd.Series | None
         else:
             return None
     if schema_type == "string" and types <= {str}:
-        return pd.Series(pd.array(values, dtype="string"))
+        return pd.Series(pd.array(values, dtype=_STRING_DTYPE))
     if schema_type == "integer" and types <= {int}:
-        arr = pd.array(values, dtype="Int64")
+        arr = pd.array(values, dtype=_INT64_DTYPE)
         present = arr[~arr.isna()]
         # pandas-stubs lacks IntegerArray.max()/.min()
         if len(present) and (present.max() > _INT32 or present.min() < -_INT32):  # type: ignore[attr-defined]
             return None
         return pd.Series(arr)
     if schema_type == "number" and types <= {int, float}:
-        return pd.Series(values, dtype="float64")
+        return pd.Series(values, dtype=_FLOAT64_DTYPE)
     if schema_type == "boolean" and types <= {bool}:
-        return pd.Series(pd.array(values, dtype="boolean"))
+        return pd.Series(pd.array(values, dtype=_BOOL_DTYPE))
     return None
 
 

@@ -18,8 +18,9 @@ import pandas as pd
 
 from metacheck._r.frames import bind_rows
 from metacheck._r.regex import RegexError, compile_r, regextract_all
-from metacheck.core.doc import Doc, bits, merge_sections, sentence_frame
-from metacheck.core.patterns import Pat
+from metacheck.core.doc import Doc, Docs, bits, merge_sections, sentence_frame
+from metacheck.core.hits import Hits, _drop_text
+from metacheck.core.patterns import Pat, PatternSet
 from metacheck.papers.model import Paper, PaperList, is_paper_list
 from metacheck.papers.tables import paper_table
 
@@ -167,7 +168,7 @@ class _Search:
 
 def _check_pattern(pattern: str, ignore_case: bool, perl: bool, fixed: bool) -> None:
     try:
-        compile_r(pattern, ignore_case, perl, fixed)
+        compile_r(pattern, ignore_case, perl, fixed, posix=False)
     except RegexError as exc:
         raise ValueError(f"Check the pattern argument in '{pattern}':\n{exc}") from exc
 
@@ -202,6 +203,48 @@ def text_search(
     patterns = [pattern] if isinstance(pattern, str) else list(pattern)
     # R checks each pattern before it builds the table to search for it
     _check_pattern(patterns[0], ignore_case, perl, fixed)
+    if _is_papers(paper) and not exclude:
+        docs = Docs.of(paper)
+        if len(docs) > 0:
+            for src in patterns[1:]:
+                _check_pattern(src, ignore_case, perl, fixed)
+            pats = [
+                Pat.from_r(src, perl=perl, fixed=fixed, ignore_case=ignore_case) for src in patterns
+            ]
+            if return_ == "match":
+                frames: list[pd.DataFrame] = []
+                for p in pats:
+                    for d in docs:
+                        within = d.all if include_refs else d.body
+                        m = d.mask(p, 0, within)
+                        if search_header:
+                            m |= d.header_mask(p, within)
+                        if m:
+                            part = _Search(d, False, include_refs, True).search(
+                                p, "match", False, search_header
+                            )
+                            if len(part):
+                                frames.append(part)
+                template = docs.template()
+                if not frames:
+                    out = template if template is not None else docs[0].take([])
+                    out = out.copy(deep=False)
+                    out["text"] = pd.Series([], dtype=pd.StringDtype())
+                    return _drop_text(out, docs)
+                if template is not None:
+                    if "text" in template.columns:
+                        template = template.copy(deep=False)
+                        template["text"] = pd.Series([], dtype=pd.StringDtype())
+                    frames = [template, *frames]
+                out = frames[0] if len(frames) == 1 else bind_rows(frames)
+                if len(pats) > 1:
+                    out = out.drop_duplicates()
+                return _drop_text(out.reset_index(drop=True), docs)
+            ps: Pat | PatternSet = pats[0] if len(pats) == 1 else PatternSet("", tuple(pats))
+            hits = Hits.first(docs, ps, include_refs=include_refs, header=search_header)
+            if return_ != "sentence":
+                hits = hits.group(return_)
+            return hits.table()
     doc, is_vector = search_doc(paper)
     for src in patterns[1:]:
         _check_pattern(src, ignore_case, perl, fixed)

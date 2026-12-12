@@ -158,8 +158,13 @@ dev = [
 ]
 
 [tool.uv]
-# rebuild the editable install (and its C reader) when the C source changes
-cache-keys = [{ file = "pyproject.toml" }, { file = "hatch_build.py" }, { file = "src/metacheck/datacheck/_rdata_c.c" }]
+# rebuild the editable install (and its C extensions) when C sources change
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "hatch_build.py" },
+    { file = "src/metacheck/datacheck/_rdata_c.c" },
+    { file = "src/metacheck/codecheck/_rparse_c.c" },
+]
 constraint-dependencies = [
     "h2>=4.4.1",
     "idna>=3.15",

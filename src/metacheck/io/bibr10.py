@@ -76,8 +76,60 @@ def _na_if_empty(x: Sequence[Any]) -> list[str | None]:
     return out
 
 
+class _TableView:
+    """Uniform column reader over either a materialised DataFrame or raw JSON records."""
+
+    __slots__ = ("columns", "df", "nrows", "records")
+
+    def __init__(
+        self,
+        df: pd.DataFrame | None,
+        records: list[dict[str, Any]] | None,
+        columns: Sequence[str],
+    ) -> None:
+        self.df = df
+        self.records = records
+        self.columns = tuple(columns)
+        self.nrows = len(df) if df is not None else (len(records) if records is not None else 0)
+
+    def has_cols(self, *names: str) -> bool:
+        return all(c in self.columns for c in names)
+
+    def col(self, name: str) -> list[Any]:
+        if self.df is not None:
+            return _col(self.df, name)
+        if self.records is None or name not in self.columns:
+            return [None] * self.nrows
+        out: list[Any] = []
+        for r in self.records:
+            v = r.get(name)
+            out.append(None if not isinstance(v, list | dict) and is_missing(v) else v)
+        return out
+
+
+def _view(paper: Paper, name: str) -> _TableView | None:
+    """View table *name* without materialising raw JSON records into a DataFrame."""
+    raw = paper._raw_records(name)
+    if raw is not None:
+        records, columns = raw
+        return _TableView(None, records, columns)
+    val = paper._tables.get(name)
+    if isinstance(val, pd.DataFrame):
+        return _TableView(val, None, list(val.columns))
+    if val is None and name in paper._tables:
+        from metacheck.papers.schema import base_table_columns, table_names
+
+        if name in table_names():
+            cols = [c for c, _ in base_table_columns(name)]
+            return _TableView(None, [], cols)
+        return None
+    return None
+
+
 def _col(df: Any, name: str) -> list[Any]:
     """``df[[name]] %||% rep(NA, NROW(df))`` as a list (``None`` for missing values)."""
+    if isinstance(df, _TableView):
+        return df.col(name)
     if not isinstance(df, pd.DataFrame):
         return []
     if name not in df.columns:
@@ -152,13 +204,13 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
 
     if file_name is None:
         file_name = str(paper.paper_id)
-    tx = paper.get("text")
-    sec = paper.get("section")
+    tx = _view(paper, "text")
+    sec = _view(paper, "section")
     known = (
-        isinstance(tx, pd.DataFrame)
-        and all(c in tx.columns for c in ("text", "text_id", "section_id"))
-        and isinstance(sec, pd.DataFrame)
-        and all(c in sec.columns for c in ("section_id", "section_type"))
+        tx is not None
+        and tx.has_cols("text", "text_id", "section_id")
+        and sec is not None
+        and sec.has_cols("section_id", "section_type")
     )
     info = paper.get("info")
     if not known:
@@ -170,7 +222,7 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
             f"reads (bibr {'?' if is_missing(version) else version}); convert the paper "
             "again with convert()"
         )
-    assert isinstance(tx, pd.DataFrame) and isinstance(sec, pd.DataFrame)
+    assert tx is not None and sec is not None
 
     # sections: the float sections go, the others are numbered from 1 ----
     sec_id = _col(sec, "section_id")
@@ -195,11 +247,25 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
     tx_text = _col(tx, "text")
     text_section = [None if s is None else kept_ids.get(_key(s)) for s in tx_sid]
 
+    # Pre-index text rows and sections by section_id key for O(1) lookup per float.
+    tx_rows_by_key: dict[Any, list[int]] = {}
+    for i, s in enumerate(tx_sid):
+        if s is not None:
+            tx_rows_by_key.setdefault(_key(s), []).append(i)
+    sec_first_by_key: dict[Any, int] = {}
+    for i, x in enumerate(sec_id):
+        if x is not None:
+            sec_first_by_key.setdefault(_key(x), i)
+
     # figures, tables and footnotes point at their text ----
     def rows_of(section_ids: Sequence[Any]) -> list[int]:
         # a float without a section has no rows of its own (U261: metacheck's %in%
         # matches NA to NA and gives it every text row without a section)
         wanted = {_key(s) for s in section_ids if s is not None}
+        if not wanted:
+            return []
+        if len(wanted) == 1:
+            return tx_rows_by_key.get(next(iter(wanted)), [])
         return [i for i, s in enumerate(tx_sid) if s is not None and _key(s) in wanted]
 
     def float_cols(df: Any) -> dict[str, list[Any]]:
@@ -209,11 +275,12 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
         said: list[str] = []
         head: list[Any] = []
         for s in sid:
-            rows = rows_of([s])
+            k = None if s is None else _key(s)
+            rows = tx_rows_by_key.get(k, ()) if k is not None else ()
             tid.append(as_int(tx_tid[rows[0]]) if rows else None)
             said.append(" ".join("NA" if tx_text[r] is None else str(tx_text[r]) for r in rows))
-            match = [i for i, x in enumerate(sec_id) if s is not None and _key(x) == _key(s)]
-            head.append(sec_header[match[0]] if match else None)
+            mi = sec_first_by_key.get(k) if k is not None else None
+            head.append(sec_header[mi] if mi is not None else None)
         caption = _na_if_empty(_col(df, "caption"))
         said_na = _na_if_empty(said)
         caption = [c if c is not None else s for c, s in zip(caption, said_na, strict=True)]
@@ -231,7 +298,7 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
             "page_number": _ints(_col(df, "page_number")),
         }
 
-    fig_df = paper.get("figure")
+    fig_df = _view(paper, "figure")
     fig = float_cols(fig_df)
     figure = {
         "figure_id": fig["id"],
@@ -241,7 +308,7 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
         "caption": fig["caption"],
         "page_number": fig["page_number"],
     }
-    tab_df = paper.get("table")
+    tab_df = _view(paper, "table")
     tab = float_cols(tab_df)
     table = {
         "table_id": tab["id"],
@@ -260,7 +327,7 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
     }
 
     # references ----
-    bib = paper.get("bib")
+    bib = _view(paper, "bib")
     bib_ids = _ints(_col(bib, "bib_id"))
     year = _ints(_col(bib, "year"))
     n_bib = len(bib_ids)
@@ -288,10 +355,11 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
     zero_based = n_bib > 0 and 0 in bib_ids
 
     # cross-references: xref_id was the row cited ----
-    xr = paper.get("xref")
+    xr = _view(paper, "xref")
     xr_type = _col(xr, "xref_type")
     rows = [i for i, t in enumerate(xr_type) if t in _XREF_TYPES]
-    target = [as_int(v) for v in (_col(xr, "xref_id")[i] for i in rows)]
+    xr_ids_all = _col(xr, "xref_id")
+    target = [as_int(xr_ids_all[i]) for i in rows]
     # the rows of the older form were numbered from 0 in document order
     if zero_based or 0 in target:
         target = [None if t is None else t + 1 for t in target]
@@ -306,19 +374,25 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
     }
 
     # authors and their affiliations ----
-    au = paper.get("author")
-    n_au = len(au) if isinstance(au, pd.DataFrame) else 0
+    from metacheck.papers.schema import _r_as_logical
+
+    au = _view(paper, "author")
+    n_au = au.nrows if au is not None else 0
     affs = [
         [a for a in _cell_strings(v) if a != "NA" and trimws(a) != ""]
         for v in _col(au, "affiliation")
     ]
     aff_text = list(dict.fromkeys(a for x in affs for a in x))
+    corr_vals = _col(au, "corresponding")
     author: dict[str, list[Any]] = {
         "author_id": list(range(1, n_au + 1)),
         "given": _na_if_empty(_col(au, "given")),
         "family": _na_if_empty(_col(au, "family")),
         "email": _na_if_empty(_col(au, "email")),
-        "corresponding": [is_true(v) for v in _col(au, "corresponding")],
+        "corresponding": [
+            is_true(v) if au is not None and au.df is not None else _r_as_logical(v) is True
+            for v in corr_vals
+        ],
         "orcid": _na_if_empty(_col(au, "orcid")),
         "role": [_cell_strings(v) for v in _col(au, "role")],
         "credit_roles": [[] for _ in range(n_au)],
@@ -330,9 +404,9 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
     }
 
     # the Crossref matches add_bib_match() stored ----
-    bm = paper.get("bib_match")
+    bm = _view(paper, "bib_match")
     bib_match: dict[str, list[Any]] | None = None
-    if isinstance(bm, pd.DataFrame) and len(bm):
+    if bm is not None and bm.nrows:
         bib_match = {c: _col(bm, c) for c in bm.columns if c in BIBR12_COLS["bib_match"]}
         ids = _ints(_col(bm, "bib_id"))
         bib_match["bib_id"] = [None if i is None else i + 1 for i in ids] if zero_based else ids
@@ -378,10 +452,10 @@ def _bibr10_to_bibr12(paper: Paper, file_name: str | None = None) -> Paper:
         "warnings": [{"code": "METACHECK_FROM_OLDER_FORM", "message": _WARNING}],
     }
 
-    url = paper.get("url")
-    eq = paper.get("eq")
-    n_url = len(url) if isinstance(url, pd.DataFrame) else 0
-    n_eq = len(eq) if isinstance(eq, pd.DataFrame) else 0
+    url = _view(paper, "url")
+    eq = _view(paper, "eq")
+    n_url = url.nrows if url is not None else 0
+    n_eq = eq.nrows if eq is not None else 0
     columns: dict[str, dict[str, list[Any]] | None] = {
         "author": author,
         "affiliation": affiliation,

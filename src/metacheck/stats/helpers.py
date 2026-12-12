@@ -18,7 +18,6 @@ import re
 from types import SimpleNamespace
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from metacheck._r.base import as_character, r_round
@@ -189,6 +188,11 @@ def _stat_chi_join_text(x: Any) -> Any:
     return out
 
 
+@functools.lru_cache(maxsize=64)
+def _quick_regex(pattern: str) -> re.Pattern[str]:
+    return re.compile(pattern)
+
+
 def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     """Apply *fix* to the text of a paper, a paper list or a text table (``.stat_text_apply()``).
 
@@ -197,15 +201,33 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     as it is otherwise. *quick* is a pattern that every text *fix* changes contains, so that
     only those texts go through *fix*.
     """
-    from metacheck.text.search import sentence_table
+    from metacheck.core.doc import Doc, Docs
+    from metacheck.papers.model import Paper
+    from metacheck.text.search import _is_papers, sentence_table
 
     if isinstance(paper, str) or paper is None:
         return paper
+    quick_rx = _quick_regex(quick) if quick is not None else None
     if isinstance(paper, pd.DataFrame):
         if "text" not in paper.columns:
             return paper
         table = paper
     else:
+        if quick_rx is not None:
+            if isinstance(paper, Paper):
+                doc = Doc.of(paper)
+                if "text" not in doc.columns or not any(
+                    s is not None and quick_rx.search(s) is not None for s in doc.text
+                ):
+                    return paper
+            elif _is_papers(paper):
+                docs = Docs.of(paper)
+                if not any(
+                    "text" in d.columns
+                    and any(s is not None and quick_rx.search(s) is not None for s in d.text)
+                    for d in docs
+                ):
+                    return paper
         try:
             table, is_strings = sentence_table(paper)
         except Exception:  # not a paper: left to the search to complain
@@ -215,14 +237,24 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     if "text" not in table.columns:
         return paper
     texts = table["text"]
-    if quick is not None:
-        hit = texts.astype("string").str.contains(quick, regex=True, na=False).to_numpy(bool)
+    values = texts.tolist()
+    if quick_rx is not None:
+        idx = [
+            i
+            for i, v in enumerate(values)
+            if (type(v) is str and quick_rx.search(v) is not None)
+            or (isinstance(v, str) and quick_rx.search(v) is not None)
+            or (
+                not isinstance(v, str)
+                and v is not None
+                and not is_missing(v)
+                and quick_rx.search(str(v)) is not None
+            )
+        ]
     else:
-        hit = ~texts.isna().to_numpy(bool)
-    if not hit.any():
+        idx = [i for i, v in enumerate(values) if type(v) is str or not is_missing(v)]
+    if not idx:
         return paper
-    idx = np.flatnonzero(hit)
-    values = list(texts.to_numpy(dtype=object))
     fixed = fix([values[i] for i in idx])
     if all(a == b for a, b in zip(fixed, (values[i] for i in idx), strict=True)):
         return paper

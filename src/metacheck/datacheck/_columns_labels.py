@@ -40,7 +40,7 @@ def _na(x: Any) -> bool:
     if x is None:
         return True
     tx = type(x)
-    if tx is str or tx is int or tx is bool:
+    if tx is str or tx is int or tx is bool or tx is dt.date or tx is dt.datetime:
         return False
     if tx is float:
         return bool(x != x)

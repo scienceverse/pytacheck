@@ -35,6 +35,7 @@ part twice.
 
 from __future__ import annotations
 
+import threading
 from bisect import bisect_right
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
@@ -228,17 +229,33 @@ def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
     return sub
 
 
+_DERIVED_LOCK = threading.RLock()
+
+
+def _paper_lock(paper: Paper) -> threading.RLock:
+    derived = _derived(paper)
+    lock = derived.get("_lock")
+    if lock is None:
+        with _DERIVED_LOCK:
+            lock = derived.get("_lock")
+            if lock is None:
+                lock = threading.RLock()
+                derived["_lock"] = lock
+    return lock  # type: ignore[no-any-return]
+
+
 def _typed_columns(paper: Paper, name: str) -> dict[str, pd.Series]:
     """The typed columns of *paper*'s JSON records of table *name*, kept on the paper."""
     derived = _derived(paper)
-    token = paper._lazy.get(name)
-    hit = derived.get(("columns", name))
-    if hit is not None and token is not None and hit[0] is token:
-        return hit[1]  # type: ignore[no-any-return]
-    cols: dict[str, pd.Series] = {}
-    if token is not None:
-        derived[("columns", name)] = (token, cols)
-    return cols
+    with _DERIVED_LOCK:
+        token = paper._lazy.get(name)
+        hit = derived.get(("columns", name))
+        if hit is not None and token is not None and hit[0] is token:
+            return hit[1]  # type: ignore[no-any-return]
+        cols: dict[str, pd.Series] = {}
+        if token is not None:
+            derived[("columns", name)] = (token, cols)
+        return cols
 
 
 # -- the columns backing ----------------------------------------------------------------
@@ -252,7 +269,7 @@ class _Table:
     columns but is inserted at *at* when the frame is built.
     """
 
-    __slots__ = ("_cols", "at", "base", "n", "name", "records", "wanted")
+    __slots__ = ("_cols", "_lock", "at", "base", "n", "name", "records", "wanted")
 
     def __init__(
         self,
@@ -270,6 +287,7 @@ class _Table:
         self.base = base
         self.n = len(records) if records is not None else len(base)  # type: ignore[arg-type]
         self._cols: dict[str, pd.Series] = {} if cols is None else cols
+        self._lock = threading.Lock()
 
     @classmethod
     def of(cls, paper: Paper, name: str, columns: list[str] | None = None) -> _Table | None:
@@ -307,12 +325,15 @@ class _Table:
         """Column *c*, typed (from all of its values, on its own)."""
         s = self._cols.get(c)
         if s is None:
-            if self.base is not None:
-                s = self.base[c]
-            else:
-                assert self.records is not None
-                s = records_to_columns(self.name, self.records, [c])[c]
-            self._cols[c] = s
+            with self._lock:
+                s = self._cols.get(c)
+                if s is None:
+                    if self.base is not None:
+                        s = self.base[c]
+                    else:
+                        assert self.records is not None
+                        s = records_to_columns(self.name, self.records, [c])[c]
+                    self._cols[c] = s
         return s
 
     def frame(self, paper_id: Any) -> pd.DataFrame:
@@ -417,6 +438,7 @@ class Doc:
         "_hdr_groups",
         "_join",
         "_lit",
+        "_lock",
         "_stages",
         "_state",
         "_uniq",
@@ -442,6 +464,7 @@ class Doc:
         self._hdr_groups: dict[str, int] | None = None
         self._join: _Joined | None = None
         self._lit: dict[str, int] = {}
+        self._lock = threading.RLock()
         self._stages: tuple[list[str | None], ...] = ()
         self._state: dict[tuple[Pat, int], tuple[int, int]] = {}
         self._uniq: bool | None = None
@@ -453,26 +476,32 @@ class Doc:
     @classmethod
     def of(cls, paper: Paper) -> Doc:
         """*paper*'s Doc: the cached one when it may be trusted, else a new one (kept)."""
-        derived = _derived(paper)
         token = trusted_token()
         held = cls.held(paper)
         if held is not None:
             if token is not None:
                 watch_paper(paper, False)  # the mutation check (CI), else nothing
             return held
-        doc = cls._build(paper)
-        count("doc_builds")
-        # what it was built from, read after the build (which may build a table).
-        # Kept only when a later call can be served from it: outside a trusted
-        # scope a DataFrame-backed Doc never is, and would keep old frames alive.
-        deps = _deps(paper)
-        if token is not None or _all_raw(deps):
-            derived["doc"] = (deps, token, doc)
-        else:
-            derived.pop("doc", None)
-        if token is not None:
-            watch_paper(paper, True)
-        return doc
+        with _paper_lock(paper):
+            held = cls.held(paper)
+            if held is not None:
+                if token is not None:
+                    watch_paper(paper, False)
+                return held
+            derived = _derived(paper)
+            doc = cls._build(paper)
+            count("doc_builds")
+            # what it was built from, read after the build (which may build a table).
+            # Kept only when a later call can be served from it: outside a trusted
+            # scope a DataFrame-backed Doc never is, and would keep old frames alive.
+            deps = _deps(paper)
+            if token is not None or _all_raw(deps):
+                derived["doc"] = (deps, token, doc)
+            else:
+                derived.pop("doc", None)
+            if token is not None:
+                watch_paper(paper, True)
+            return doc
 
     @classmethod
     def held(cls, paper: Paper) -> Doc | None:
@@ -633,26 +662,32 @@ class Doc:
         """Column *c*'s cells, as ``.tolist()`` gives them (``NA`` may be ``None``)."""
         vals = self._values.get(c)
         if vals is None:
-            join = self._join
-            if join is None:
-                vals = self.frame()[c].tolist()
-            elif c == "paper_id":
-                vals = [self.paper_id] * self.n
-            elif c == "header":
-                vals = self.header
-            elif c == "section_type":
-                vals = self.section_type
-            else:
-                vals = join.text.column(c).tolist()
-            self._values[c] = vals
+            with self._lock:
+                vals = self._values.get(c)
+                if vals is None:
+                    join = self._join
+                    if join is None:
+                        vals = self.frame()[c].tolist()
+                    elif c == "paper_id":
+                        vals = [self.paper_id] * self.n
+                    elif c == "header":
+                        vals = self.header
+                    elif c == "section_type":
+                        vals = self.section_type
+                    else:
+                        vals = join.text.column(c).tolist()
+                    self._values[c] = vals
         return vals
 
     def frame(self) -> pd.DataFrame:
         """The whole table, with its raw text (do not change it)."""
         frame = self._frame
         if frame is None:
-            assert self._join is not None
-            frame = self._frame = self._join.frame()
+            with self._lock:
+                frame = self._frame
+                if frame is None:
+                    assert self._join is not None
+                    frame = self._frame = self._join.frame()
         return frame
 
     def base_frame(self) -> pd.DataFrame:
@@ -707,7 +742,9 @@ class Doc:
     def unique(self) -> bool:
         """Whether no two rows of the table can be identical (V7)."""
         if self._uniq is None:
-            self._uniq = self.distinct(range(self.n))
+            with self._lock:
+                if self._uniq is None:
+                    self._uniq = self.distinct(range(self.n))
         return self._uniq
 
     def first_rows(self, rows: Sequence[int], stage: int) -> list[int]:
@@ -743,19 +780,26 @@ class Doc:
         stages = self._stages
         if len(stages) >= stage:
             return stages[stage - 1]
-        out = list(stages)
-        while len(out) < stage:
-            prev = out[-1] if out else self.text
-            first = not out
-            out.append([clean(s, first) for s in prev])
-        self._stages = tuple(out)
-        return out[stage - 1]
+        with self._lock:
+            stages = self._stages
+            if len(stages) >= stage:
+                return stages[stage - 1]
+            out = list(stages)
+            while len(out) < stage:
+                prev = out[-1] if out else self.text
+                first = not out
+                out.append([clean(s, first) for s in prev])
+            self._stages = tuple(out)
+            return out[stage - 1]
 
     def fold(self) -> list[str]:
         """The stage-0 text casefolded (what the literal prefilter scans)."""
         folded = self._fold
         if folded is None:
-            folded = self._fold = ["" if s is None else fold(s) for s in self.text]
+            with self._lock:
+                folded = self._fold
+                if folded is None:
+                    folded = self._fold = ["" if s is None else fold(s) for s in self.text]
         return folded
 
     def _literal_rows(self, piece: str) -> int:
@@ -765,13 +809,16 @@ class Doc:
             return hit
         blob = self._blob
         if blob is None:
-            folded = self.fold()
-            starts = []
-            pos = 0
-            for s in folded:
-                starts.append(pos)
-                pos += len(s) + 1
-            blob = self._blob = ("\0".join(folded), starts)
+            with self._lock:
+                blob = self._blob
+                if blob is None:
+                    folded = self.fold()
+                    starts = []
+                    pos = 0
+                    for s in folded:
+                        starts.append(pos)
+                        pos += len(s) + 1
+                    blob = self._blob = ("\0".join(folded), starts)
         text, starts = blob
         out = 0
         pos = text.find(piece)
@@ -781,7 +828,8 @@ class Doc:
             if row + 1 >= len(starts):
                 break
             pos = text.find(piece, starts[row + 1])
-        self._lit[piece] = out
+        with self._lock:
+            self._lit[piece] = out
         return out
 
     def candidates(self, p: Pat) -> int | None:
@@ -835,8 +883,9 @@ class Doc:
                         s = texts[i]
                         if s is not None and det(s):
                             hits |= 1 << i
-            now = self._state.get(key, (0, 0))
-            self._state[key] = (now[0] | known | todo, now[1] | true | hits)
+            with self._lock:
+                now = self._state.get(key, (0, 0))
+                self._state[key] = (now[0] | known | todo, now[1] | true | hits)
             true |= hits
         return true & want
 
@@ -846,17 +895,21 @@ class Doc:
         if rows is None:
             groups = self._hdr_groups
             if groups is None:
-                groups = {}
-                for i, h in enumerate(self.header):
-                    if h is not None:
-                        groups[h] = groups.get(h, 0) | (1 << i)
-                self._hdr_groups = groups
+                with self._lock:
+                    groups = self._hdr_groups
+                    if groups is None:
+                        groups = {}
+                        for i, h in enumerate(self.header):
+                            if h is not None:
+                                groups[h] = groups.get(h, 0) | (1 << i)
+                        self._hdr_groups = groups
             det = p.detector()
             rows = 0
             for h, r in groups.items():
                 if det(h):
                     rows |= r
-            self._hdr[p] = rows
+            with self._lock:
+                self._hdr[p] = rows
         return rows & within
 
     def any(
@@ -895,9 +948,12 @@ class Doc:
         key = (level, stage, tuple(rows))
         hit = self._groups.get(key)
         if hit is None:
-            hit = build_groups(self, level, rows, stage)
-            count("group_builds")
-            self._groups[key] = hit
+            with self._lock:
+                hit = self._groups.get(key)
+                if hit is None:
+                    hit = build_groups(self, level, rows, stage)
+                    count("group_builds")
+                    self._groups[key] = hit
         return hit
 
     def key_values(self, c: str) -> list[Any]:
@@ -911,8 +967,11 @@ class Doc:
 def _derived(paper: Paper) -> dict[Any, Any]:
     d = getattr(paper, "_derived", None)
     if d is None:  # a paper unpickled or copied with copy.copy()
-        d = {}
-        object.__setattr__(paper, "_derived", d)
+        with _DERIVED_LOCK:
+            d = getattr(paper, "_derived", None)
+            if d is None:
+                d = {}
+                object.__setattr__(paper, "_derived", d)
     return d  # type: ignore[no-any-return]
 
 

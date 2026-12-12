@@ -19,6 +19,7 @@ with ``perl = TRUE``); the comments on each say what it stands for.
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -26,6 +27,8 @@ import numpy as np
 import pandas as pd
 
 from metacheck._r import grepl
+from metacheck._r.regex import detector, fold, required_literals
+from metacheck.core.doc import bits
 
 __all__: list[str] = []
 
@@ -383,6 +386,143 @@ _DS_SIGN_WORDS = {
 }
 
 
+class _SentenceIndex:
+    """Literal-prefiltered PCRE matcher over a fixed sentence list (mirrors ``Doc``)."""
+
+    __slots__ = ("_blob", "_folded", "_lit", "_n", "_starts", "texts")
+
+    def __init__(self, texts: list[str]) -> None:
+        self.texts = texts
+        self._n = len(texts)
+        self._folded: list[str] | None = None
+        self._blob: str | None = None
+        self._starts: list[int] | None = None
+        self._lit: dict[str, int] = {}
+
+    def _fold(self) -> list[str]:
+        folded = self._folded
+        if folded is None:
+            folded = self._folded = [fold(s) for s in self.texts]
+        return folded
+
+    def _literal_rows(self, piece: str) -> int:
+        hit = self._lit.get(piece)
+        if hit is not None:
+            return hit
+        blob = self._blob
+        starts = self._starts
+        if blob is None or starts is None:
+            folded = self._fold()
+            starts = []
+            pos = 0
+            for s in folded:
+                starts.append(pos)
+                pos += len(s) + 1
+            blob = self._blob = "\0".join(folded)
+            self._starts = starts
+        out = 0
+        pos = blob.find(piece)
+        n = len(starts)
+        while pos != -1:
+            row = bisect_right(starts, pos) - 1
+            out |= 1 << row
+            if row + 1 >= n:
+                break
+            pos = blob.find(piece, starts[row + 1])
+        self._lit[piece] = out
+        return out
+
+    def _candidates(self, pattern: str, ignore_case: bool) -> int | None:
+        cnf = required_literals(pattern, True, ignore_case)
+        if not cnf:
+            return None
+        out = (1 << self._n) - 1
+        for clause in cnf:
+            rows = 0
+            for piece in clause:
+                rows |= self._literal_rows(piece)
+            out &= rows
+            if not out:
+                break
+        return out
+
+    def match(
+        self,
+        pattern: str,
+        ignore_case: bool = True,
+        subset: np.ndarray | None = None,
+    ) -> np.ndarray:
+        # Always construct the cached Detector so pattern recording sees every rule.
+        det = detector(pattern, ignore_case, True, False)
+        n = self._n
+        out = np.zeros(n, dtype=bool)
+        if n == 0:
+            return out
+        texts = self.texts
+        if subset is not None:
+            rows = np.flatnonzero(subset)
+            if rows.size == 0:
+                return out
+            if rows.size > 64:
+                cand = self._candidates(pattern, ignore_case)
+                if cand is not None:
+                    if not cand:
+                        return out
+                    rows = np.array([i for i in rows.tolist() if (cand >> i) & 1], dtype=np.intp)
+                    if rows.size == 0:
+                        return out
+            if det.folds:
+                folded = self._fold()
+                for i in rows.tolist():
+                    if det(texts[i], folded[i]):
+                        out[i] = True
+            else:
+                for i in rows.tolist():
+                    if det(texts[i]):
+                        out[i] = True
+            return out
+        cand = self._candidates(pattern, ignore_case)
+        if cand is None:
+            if det.folds:
+                folded = self._fold()
+                for i in range(n):
+                    if det(texts[i], folded[i]):
+                        out[i] = True
+            else:
+                for i in range(n):
+                    if det(texts[i]):
+                        out[i] = True
+            return out
+        if not cand:
+            return out
+        if det.folds:
+            folded = self._fold()
+            for i in bits(cand):
+                if det(texts[i], folded[i]):
+                    out[i] = True
+        else:
+            for i in bits(cand):
+                if det(texts[i]):
+                    out[i] = True
+        return out
+
+
+def _ds_has_unique(pattern: str, x: Sequence[str], ignore_case: bool = True) -> np.ndarray:
+    """``_ds_has`` testing each distinct string in *x* once (for repeated headers)."""
+    det = detector(pattern, ignore_case, True, False)
+    n = len(x)
+    if n == 0:
+        return np.zeros(0, dtype=bool)
+    cache: dict[str, bool] = {}
+    out = np.empty(n, dtype=bool)
+    for i, s in enumerate(x):
+        hit = cache.get(s)
+        if hit is None:
+            hit = cache[s] = bool(det(s))
+        out[i] = hit
+    return out
+
+
 def _ds_has(pattern: str, x: Sequence[Any], ignore_case: bool = True) -> np.ndarray:
     """``grepl(pattern, x, perl = TRUE)`` that keeps going when one text cannot be searched
     (R's ``.ds_has()``/``.search_kept()``); a missing text is searched as ""."""
@@ -564,12 +704,17 @@ def _data_source(
     forced_none = forced_none or {}
     ids = list(ids)
     n_ids = len(ids)
+    id_set = set(ids)
     pid_all = (
         [None if pd.isna(p) else str(p) for p in sent["paper_id"].tolist()] if len(sent) else []
     )
-    keep_rows = [i for i, p in enumerate(pid_all) if p in set(ids)]
-    sent = sent.iloc[keep_rows].reset_index(drop=True)
-    pid = [pid_all[i] for i in keep_rows]
+    if len(pid_all) == len(sent) and all(p in id_set for p in pid_all):
+        sent = sent.reset_index(drop=True)
+        pid = pid_all
+    else:
+        keep_rows = [i for i, p in enumerate(pid_all) if p in id_set]
+        sent = sent.iloc[keep_rows].reset_index(drop=True)
+        pid = [pid_all[i] for i in keep_rows]
 
     title = dict.fromkeys(ids, "")
     if isinstance(info, pd.DataFrame) and "title" in info.columns and len(info):
@@ -594,25 +739,53 @@ def _data_source(
         dtype=bool,
     )
 
+    pos_map = {p: i for i, p in enumerate(ids)}
+    pid_idx = (
+        np.array([pos_map[p] for p in pid if p is not None], dtype=np.intp)
+        if pid
+        else np.zeros(0, dtype=np.intp)
+    )
+
     def cnt(flag: Any) -> np.ndarray:
-        return _ds_count(flag, pid, ids)
+        if pid_idx.size == 0:
+            return np.zeros(n_ids, dtype=int)
+        arr = np.asarray(flag)
+        if arr.dtype == np.bool_:
+            return np.bincount(pid_idx[arr], minlength=n_ids).astype(int, copy=False)
+        return np.bincount(pid_idx, weights=arr, minlength=n_ids).astype(int, copy=False)
+
+    idx = _SentenceIndex(txt)
+    n_txt = len(txt)
 
     # each sentence: whose study, and when
-    first = _ds_has(_DS_FIRST, txt)
-    others = _ds_has(_DS_OTHERS, txt, ignore_case=False)
-    named = _ds_has(_DS_NAMED, txt, ignore_case=False)
-    future = _ds_has(_DS_FUTURE, txt)
-    no_recruit = _ds_has(_DS_NO_RECRUIT, txt)
-    cohort = _ds_has(_DS_COHORT, txt)
-    meth_head = _ds_has(_DS_HEAD_METHOD, header)
+    future = idx.match(_DS_FUTURE)
+    no_recruit = idx.match(_DS_NO_RECRUIT)
+    named = idx.match(_DS_NAMED, ignore_case=False)
+    meth_head = _ds_has_unique(_DS_HEAD_METHOD, header)
     # a part about the data or the method; open-resource wording also counts in the abstract
-    src_head = _ds_has(_DS_HEAD_SOURCE, header)
+    src_head = _ds_has_unique(_DS_HEAD_SOURCE, header)
     src_abs = src_head | is_abstract
 
-    own_rows = np.zeros(len(txt), dtype=bool)
-    f: dict[str, np.ndarray] = {}
+    kind_hits: dict[str, np.ndarray] = {}
+    any_kind = np.zeros(n_txt, dtype=bool)
     for k, pat in _DS_KINDS.items():
-        hit = _ds_has(pat, txt) & ~no_recruit
+        h_k = idx.match(pat) & ~no_recruit
+        kind_hits[k] = h_k
+        any_kind |= h_k
+
+    existing_raw = idx.match(_DS_EXISTING)
+    individual_raw = idx.match(_DS_INDIVIDUAL)
+
+    # first, cohort and others are only ever combined with these masks
+    first = idx.match(_DS_FIRST, subset=any_kind)
+    cohort = idx.match(_DS_COHORT, subset=kind_hits["recruit"] & ~first)
+    others_need = any_kind | existing_raw | individual_raw | (named & src_head)
+    others = idx.match(_DS_OTHERS, ignore_case=False, subset=others_need)
+
+    own_rows = np.zeros(n_txt, dtype=bool)
+    f: dict[str, np.ndarray] = {}
+    for k in _DS_KINDS:
+        hit = kind_hits[k]
         oth = hit & (others | ((k == "recruit") & cohort & ~first) | (named & ~first))
         fut = hit & ~oth & future
         own = hit & ~oth & ~fut
@@ -622,14 +795,14 @@ def _data_source(
         f[f"{k}_fut"] = cnt(fut)
         if k in _DS_PEOPLE_KINDS:
             own_rows = own_rows | own
-    open_hit = _ds_has(_DS_OPEN_PATTERN, txt, ignore_case=False)
-    public_hit = _ds_has(_DS_PUBLIC, txt)
-    records_hit = _ds_has(_DS_RECORDS, txt)
-    existing_hit = _ds_has(_DS_EXISTING, txt) & ~others
-    earlier_hit = _ds_has(_DS_EARLIER, txt)
-    aggregate_hit = _ds_has(_DS_AGGREGATE, txt)
-    no_data_hit = _ds_has(_DS_NO_DATA, txt)
-    individual_hit = _ds_has(_DS_INDIVIDUAL, txt) & ~others
+    open_hit = idx.match(_DS_OPEN_PATTERN, ignore_case=False)
+    public_hit = idx.match(_DS_PUBLIC)
+    records_hit = idx.match(_DS_RECORDS)
+    existing_hit = existing_raw & ~others
+    earlier_hit = idx.match(_DS_EARLIER)
+    aggregate_hit = idx.match(_DS_AGGREGATE)
+    no_data_hit = idx.match(_DS_NO_DATA)
+    individual_hit = individual_raw & ~others
     f["future"] = cnt(future)
     f["aggregate"] = cnt(aggregate_hit)
     f["individual"] = cnt(individual_hit)
@@ -645,27 +818,25 @@ def _data_source(
     f["existing_src"] = cnt(existing_hit & src_head)
     f["named_src"] = cnt(named & ~others & src_head)
     for k, pat in _DS_BODY.items():
-        f[f"{k}_body"] = cnt(_ds_has(pat, txt))
+        f[f"{k}_body"] = cnt(idx.match(pat))
     f["n_chars"] = cnt([len(t) for t in txt])
 
-    # title and abstract, and the headings
-    abstract = [
-        " ".join(t for t, p, a in zip(txt, pid, is_abstract, strict=True) if p == one and a)
-        for one in ids
-    ]
+    # title and abstract, and the headings (single pass over sentences)
+    abs_parts: list[list[str]] = [[] for _ in range(n_ids)]
+    head_sets: list[dict[str, None]] = [{} for _ in range(n_ids)]
+    for t, h, pi, a in zip(txt, header, pid_idx.tolist(), is_abstract.tolist(), strict=True):
+        if a:
+            abs_parts[pi].append(t)
+        if h:
+            head_sets[pi][h] = None
+    abstract = [" ".join(parts) for parts in abs_parts]
     ta = [f"{t} . {a}" for t, a in zip(title_v, abstract, strict=True)]
     for k, pat in _DS_TYPE.items():
         f[f"{k}_ta"] = _ds_has(pat, ta).astype(int)
     f["comment_title"] = _ds_has(_DS_COMMENT_TITLE, title_v).astype(int)
     f["existing_ta"] = _ds_has(_DS_EXISTING, ta).astype(int)
     f["named_ta"] = _ds_has(_DS_NAMED, ta, ignore_case=False).astype(int)
-    heads: list[list[str]] = []
-    for one in ids:
-        seen: dict[str, None] = {}
-        for h, p in zip(header, pid, strict=True):
-            if p == one and h:
-                seen[h] = None
-        heads.append(list(seen))
+    heads = [list(seen) for seen in head_sets]
     f["head_participants"] = np.array(
         [int(_ds_has(_DS_HEAD_PARTICIPANTS, h).sum()) for h in heads], dtype=int
     )
@@ -875,9 +1046,9 @@ def _data_source(
     sign[(cls == "existing_records") & records_hit] = "records"
     sign[(cls == "open_resource") & (open_hit | (public_hit & src_abs))] = "open"
     type4 = "|".join(list(_DS_TYPE.values())[:4])
-    sign[(cls == "none") & (no_data_hit | aggregate_hit | (is_abstract & _ds_has(type4, txt)))] = (
-        "none"
-    )
+    type4_need = (cls == "none") & is_abstract & ~no_data_hit & ~aggregate_hit
+    type4_hit = idx.match(type4, subset=type4_need)
+    sign[(cls == "none") & (no_data_hit | aggregate_hit | type4_hit)] = "none"
     keep = np.array([s is not None for s in sign], dtype=bool)
     evidence = sent.loc[keep].reset_index(drop=True)
     evidence["sign"] = pd.Series([s for s in sign if s is not None], dtype="string")

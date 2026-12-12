@@ -211,6 +211,8 @@ def _trim(s: str) -> str:
 
 
 def _atoi(s: str) -> int:
+    if s.isascii() and s.isdigit():
+        return int(s)
     m = _rx(r"\s*([+-]?[0-9]+)").match(s)
     return int(m.group(1)) if m else 0
 
@@ -221,8 +223,11 @@ _PLAIN_DECIMAL = re.compile(
 
 
 def _atof(s: str) -> float:
-    if _PLAIN_DECIMAL.fullmatch(s):  # what Excel writes: the whole string is the number
-        return float(s)
+    if "_" not in s:
+        try:
+            return float(s)
+        except ValueError:
+            pass
     m = _rx(
         r"\s*([+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|[+-]?(?:inf|nan))", True
     ).match(s)
@@ -300,14 +305,16 @@ class _Cell:
     def as_double(self, xls: bool) -> float | None:
         k = self.kind
         if k in (CELL_LOGICAL, CELL_DATE, CELL_NUMERIC):
-            return float(self.value) if xls else _atof(str(self.raw))
+            if xls or k != CELL_LOGICAL:
+                return float(self.value)
+            return _atof(str(self.raw))
         if k == CELL_TEXT:
             return _strtod_full(_trim(str(self.value)))
         return None
 
-    def as_date(self, xls: bool, is1904: bool) -> float | None:
+    def as_date(self, _xls: bool, is1904: bool) -> float | None:
         if self.kind in (CELL_DATE, CELL_NUMERIC):
-            v = float(self.value) if xls else _atof(str(self.raw))
+            v = float(self.value)
             return _posixct_from_serial(v, is1904)
         return None
 
@@ -325,16 +332,27 @@ _COLS: dict[str, int] = {}
 
 
 def _col_ref(ref: str) -> tuple[int, int]:
-    m = _COL_REF.fullmatch(ref)
-    if m is not None:  # the usual "AB12": letters, then digits
-        letters, digits = m.groups()
-        col = _COLS.get(letters)
-        if col is None:
-            col = 0
-            for ch in letters:
-                col = 26 * col + ord(ch) - 64
-            _COLS[letters] = col
-        return int(digits) - 1, col - 1
+    # Fast scan of the common Excel ref "A1".."XFD1048576" without regex overhead.
+    n = len(ref)
+    if 2 <= n <= 10:
+        c0 = ref[0]
+        if "A" <= c0 <= "Z":
+            if "0" <= ref[1] <= "9":
+                letters, digits = c0, ref[1:]
+            elif n >= 3 and "A" <= ref[1] <= "Z" and "0" <= ref[2] <= "9":
+                letters, digits = ref[:2], ref[2:]
+            elif n >= 4 and "A" <= ref[1] <= "Z" and "A" <= ref[2] <= "Z" and "0" <= ref[3] <= "9":
+                letters, digits = ref[:3], ref[3:]
+            else:
+                letters = digits = ""
+            if digits and digits.isdigit():
+                col = _COLS.get(letters)
+                if col is None:
+                    col = 0
+                    for ch in letters:
+                        col = 26 * col + ord(ch) - 64
+                    _COLS[letters] = col
+                return int(digits) - 1, col - 1
     return _col_ref_slow(ref)
 
 
@@ -462,6 +480,9 @@ class _XlsxBook:
                         if _is_date_time(_atoi(xf.get("numFmtId")), custom):
                             self.date_styles.add(i)
 
+    def close(self) -> None:
+        self.zf.close()
+
     def _parse(self, name: str) -> Any:
         return self.etree.fromstring(self.zf.read(name))
 
@@ -485,18 +506,23 @@ class _XlsxBook:
         stop: float | None = None
         if not math.isfinite(n_read):
             skip = 2**62  # a full read: never set a stop row
+        c_tag: str | None = None
+        v_tag: str | None = None
+        is_tag: str | None = None
         with self.zf.open(target) as fh:
             i = 0
-            for _event, node in etree.iterparse(fh, events=("end",), huge_tree=True):
-                name = _local(node.tag)
-                if name != "row":
-                    continue
+            for _event, node in etree.iterparse(fh, events=("end",), tag="{*}row", huge_tree=True):
+                if c_tag is None:
+                    ns = node.tag[:-3]
+                    c_tag = ns + "c"
+                    v_tag = ns + "v"
+                    is_tag = ns + "is"
                 r = node.get("r")
                 if r:
-                    i = _atoi(r) - 1
+                    i = int(r) - 1 if r.isascii() and r.isdigit() else _atoi(r) - 1
                 j = 0
                 for c in node:
-                    if _local(c.tag) != "c":
+                    if c.tag != c_tag and _local(c.tag) != "c":
                         continue
                     ref = c.get("r")
                     if ref:
@@ -506,22 +532,30 @@ class _XlsxBook:
                             stop = i + n_read - 1
                         elif stop is not None and i > stop:
                             return cells
-                        cells.append(self._cell(c, i, j))
+                        cells.append(self._cell(c, i, j, v_tag, is_tag))
                     j += 1
                 i += 1
                 node.clear()
         return cells
 
-    def _cell(self, c: Any, i: int, j: int) -> _Cell:
+    def _cell(
+        self, c: Any, i: int, j: int, v_tag: str | None = None, is_tag: str | None = None
+    ) -> _Cell:
         t = c.get("t")
         v_node = None
         is_node = None
         for ch in c:
-            nm = _local(ch.tag)
-            if nm == "v":
+            tag = ch.tag
+            if tag == v_tag or (v_tag is None and _local(tag) == "v"):
                 v_node = ch
-            elif nm == "is":
+            elif tag == is_tag or (is_tag is None and _local(tag) == "is"):
                 is_node = ch
+            elif tag != v_tag and tag != is_tag:
+                nm = _local(tag)
+                if nm == "v":
+                    v_node = ch
+                elif nm == "is":
+                    is_node = ch
         v = None if v_node is None else (v_node.text or "")
         if t is not None and t.startswith("inlineStr"):
             s = _xml_string(is_node) if is_node is not None else None
@@ -537,7 +571,8 @@ class _XlsxBook:
         if v is None or _trim(v) == "":
             return _Cell(i, j, CELL_BLANK, None, None)
         if t is None or t == "n":
-            style = _atoi(c.get("s")) if c.get("s") is not None else -1
+            s_attr = c.get("s")
+            style = _atoi(s_attr) if s_attr is not None else -1
             kind = CELL_DATE if style in self.date_styles else CELL_NUMERIC
             return _Cell(i, j, kind, v, _atof(v))
         if t == "b":
@@ -609,6 +644,58 @@ def _sheet_index(names: list[str], sheet: str | int | None) -> int:
     return math.floor(sheet) - 1
 
 
+_EXCEL_CACHE: Any = None
+
+
+def _get_excel_cache() -> Any:
+    global _EXCEL_CACHE
+    if _EXCEL_CACHE is None:
+        from contextvars import ContextVar
+
+        _EXCEL_CACHE = ContextVar("metacheck_excel_book_cache", default=None)
+    return _EXCEL_CACHE
+
+
+def excel_book_cache() -> Any:
+    """Context manager caching open Excel workbooks (shared strings & styles) across reads."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def _scope() -> Any:
+        cv = _get_excel_cache()
+        if cv.get() is not None:
+            yield
+            return
+        books: dict[str, _XlsBook | _XlsxBook] = {}
+        token = cv.set(books)
+        try:
+            yield
+        finally:
+            cv.reset(token)
+            for b in books.values():
+                if isinstance(b, _XlsxBook):
+                    b.close()
+                elif isinstance(b, _XlsBook):
+                    b.book.release_resources()
+
+    return _scope()
+
+
+def _open_excel_book(path: str) -> tuple[_XlsBook | _XlsxBook, bool]:
+    """Open *path*, reusing a cached workbook inside :func:`excel_book_cache`."""
+    cache = _get_excel_cache().get()
+    if cache is not None:
+        hit = cache.get(path)
+        if hit is not None:
+            return hit, False
+    xls = path.lower().endswith(".xls")
+    book: _XlsBook | _XlsxBook = _XlsBook(path) if xls else _XlsxBook(path)
+    if cache is not None:
+        cache[path] = book
+        return book, False
+    return book, True
+
+
 def read_excel(
     path: str | os.PathLike[str],
     sheet: str | int | None = None,
@@ -625,14 +712,18 @@ def read_excel(
     """
     path = str(path)
     xls = path.lower().endswith(".xls")
-    book: _XlsBook | _XlsxBook = _XlsBook(path) if xls else _XlsxBook(path)
-    index = _sheet_index(book.sheet_names, sheet)
-    n_read0 = n_max + 1 if col_names else n_max
-    all_cells = (
-        book.sheet_cells(index, skip=skip, n_read=n_read0)
-        if isinstance(book, _XlsxBook) and n_read0 > 0
-        else book.sheet_cells(index)
-    )
+    book, close_after = _open_excel_book(path)
+    try:
+        index = _sheet_index(book.sheet_names, sheet)
+        n_read0 = n_max + 1 if col_names else n_max
+        all_cells = (
+            book.sheet_cells(index, skip=skip, n_read=n_read0)
+            if isinstance(book, _XlsxBook) and n_read0 > 0
+            else book.sheet_cells(index)
+        )
+    finally:
+        if close_after and isinstance(book, _XlsxBook):
+            book.close()
 
     # limits (0-based rows); n_max counts data rows after the header
     n_read = n_max + 1 if col_names else n_max

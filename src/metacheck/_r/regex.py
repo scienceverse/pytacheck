@@ -865,6 +865,191 @@ def _replacement(repl: str, perl: bool) -> str | Callable[[Any], str]:
 
 # a pattern that can match the empty string somewhere (true when unsure)
 _NULLABLE = regex.compile(r"[*?^$]|\{0?[,}]|\\[bBAZzGK<>]|\(\)|(?:^|[|(])\||\|(?:$|\))")
+_NON_CONSUMING_ESC = frozenset("bBAZzGK<>0123456789QE")
+
+
+def _skip_bracket(pat: str, i: int) -> int:
+    """Index after the closing ``]`` of a ``[...]`` class starting at *i*, or -1."""
+    n = len(pat)
+    j = i + 1
+    if j < n and pat[j] == "^":
+        j += 1
+    if j < n and pat[j] == "]":
+        j += 1
+    while j < n:
+        c = pat[j]
+        if c == "\\":
+            j += 2
+            continue
+        if c == "[" and j + 1 < n and pat[j + 1] in (":", ".", "="):
+            mark = pat[j + 1]
+            end = pat.find(mark + "]", j + 2)
+            if end == -1:
+                return -1
+            j = end + 2
+            continue
+        if c == "]":
+            return j + 1
+        j += 1
+    return -1
+
+
+def _quantifier_nullable(pat: str, j: int) -> tuple[bool, int]:
+    """Return ``(allows_zero, next_index)`` for any quantifier starting at *j*."""
+    n = len(pat)
+    if j >= n:
+        return False, j
+    c = pat[j]
+    if c in ("*", "?"):
+        j += 1
+        if j < n and pat[j] in ("?", "+"):
+            j += 1
+        return True, j
+    if c == "+":
+        j += 1
+        if j < n and pat[j] in ("?", "+"):
+            j += 1
+        return False, j
+    if c == "{":
+        close = pat.find("}", j + 1)
+        if close != -1:
+            body = pat[j + 1 : close]
+            first = body.split(",", 1)[0]
+            if first == "" or (first.isdigit() and int(first) == 0):
+                end = close + 1
+                if end < n and pat[end] in ("?", "+"):
+                    end += 1
+                return True, end
+            if first.isdigit() and int(first) >= 1:
+                end = close + 1
+                if end < n and pat[end] in ("?", "+"):
+                    end += 1
+                return False, end
+    return False, j
+
+
+def _seq_nullable(pat: str, start: int, end: int) -> bool:
+    """Conservatively whether *pat[start:end]* can match an empty string."""
+    # Split into top-level alternation branches; nullable if ANY branch is nullable.
+    branches: list[tuple[int, int]] = []
+    depth = 0
+    bstart = start
+    i = start
+    while i < end:
+        c = pat[i]
+        if c == "\\":
+            if i + 1 >= end:
+                return True
+            if pat[i + 1] in ("K", "Q"):
+                return True
+            i += 2
+            continue
+        if c == "[":
+            nxt = _skip_bracket(pat, i)
+            if nxt == -1 or nxt > end:
+                return True
+            i = nxt
+            continue
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth < 0:
+                return True
+        elif c == "|" and depth == 0:
+            branches.append((bstart, i))
+            bstart = i + 1
+        i += 1
+    if depth != 0:
+        return True
+    branches.append((bstart, end))
+
+    for bs, be in branches:
+        if bs >= be:
+            return True
+        branch_nullable = True
+        k = bs
+        while k < be:
+            c = pat[k]
+            if c in ("^", "$"):
+                k += 1
+                continue
+            if c == "\\":
+                if k + 1 >= be:
+                    return True
+                nxt_ch = pat[k + 1]
+                if nxt_ch in _NON_CONSUMING_ESC:
+                    k += 2
+                    continue
+                if nxt_ch in ("p", "P") and k + 2 < be and pat[k + 2] == "{":
+                    close = pat.find("}", k + 3, be)
+                    if close == -1:
+                        return True
+                    k = close + 1
+                else:
+                    k += 2
+                atom_nullable = False
+            elif c == "[":
+                nxt = _skip_bracket(pat, k)
+                if nxt == -1 or nxt > be:
+                    return True
+                k = nxt
+                atom_nullable = False
+            elif c == "(":
+                # find matching ')'
+                gdepth = 1
+                g = k + 1
+                while g < be and gdepth > 0:
+                    gc = pat[g]
+                    if gc == "\\":
+                        g += 2
+                        continue
+                    if gc == "[":
+                        nxt = _skip_bracket(pat, g)
+                        if nxt == -1 or nxt > be:
+                            return True
+                        g = nxt
+                        continue
+                    if gc == "(":
+                        gdepth += 1
+                    elif gc == ")":
+                        gdepth -= 1
+                    g += 1
+                if gdepth != 0:
+                    return True
+                inner_start = k + 1
+                inner_end = g - 1
+                if pat[inner_start : inner_start + 1] == "?":
+                    if pat[inner_start : inner_start + 2] == "?:":
+                        atom_nullable = _seq_nullable(pat, inner_start + 2, inner_end)
+                    elif (
+                        pat[inner_start + 1 : inner_end].isalpha()
+                        and "x" not in pat[inner_start + 1 : inner_end]
+                    ):
+                        atom_nullable = True  # inline flag like (?i), non-consuming
+                    else:
+                        return True  # lookaround, (?x), (?P<...>), etc.: conservative
+                else:
+                    atom_nullable = _seq_nullable(pat, inner_start, inner_end)
+                k = g
+            elif c in ("*", "+", "?", "{"):
+                return True  # unexpected quantifier
+            else:
+                k += 1
+                atom_nullable = False
+            q_null, k = _quantifier_nullable(pat, k)
+            if not atom_nullable and not q_null:
+                branch_nullable = False
+        if branch_nullable:
+            return True
+    return False
+
+
+@functools.lru_cache(maxsize=4096)
+def _is_nullable(pattern: str) -> bool:
+    if not _NULLABLE.search(pattern):
+        return False
+    return _seq_nullable(pattern, 0, len(pattern))
 
 
 def _substitute(
@@ -877,7 +1062,7 @@ def _substitute(
         )
     rx = _compile(pattern, ignore_case, perl, False, True)
     r = _replacement(repl, perl)
-    if count == 1 or not _NULLABLE.search(pattern):
+    if count == 1 or not _is_nullable(pattern):
         template = r.replace("\\", "\\\\") if isinstance(r, str) else r
         return _vectorize(
             x, lambda v: None if (s := _as_str(v)) is None else rx.sub(template, s, count=count)

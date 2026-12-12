@@ -275,10 +275,43 @@ def _scale_block_range(block: Any) -> str:
         cols = list(block)
     else:
         cols = [block]
-    v = [f for c in cols for s in as_text(c) if (f := as_float(s)) is not None and f == f]
-    if not v:
+    import numpy as np
+
+    lo: float | None = None
+    hi: float | None = None
+    for c in cols:
+        if (
+            isinstance(c, pd.Series)
+            and c.dtype != bool
+            and not isinstance(c.dtype, pd.BooleanDtype)
+        ):
+            if pd.api.types.is_float_dtype(c.dtype):
+                arr = c.to_numpy(dtype=np.float64, na_value=np.nan)
+                valid = arr[~np.isnan(arr)]
+                if valid.size:
+                    cmin, cmax = float(valid.min()), float(valid.max())
+                    lo = cmin if lo is None or cmin < lo else lo
+                    hi = cmax if hi is None or cmax > hi else hi
+                continue
+            if pd.api.types.is_integer_dtype(c.dtype):
+                valid = (
+                    c.dropna().to_numpy(dtype=np.float64)
+                    if isinstance(c.dtype, pd.api.extensions.ExtensionDtype)
+                    else c.to_numpy(dtype=np.float64)
+                )
+                if valid.size:
+                    cmin, cmax = float(valid.min()), float(valid.max())
+                    lo = cmin if lo is None or cmin < lo else lo
+                    hi = cmax if hi is None or cmax > hi else hi
+                continue
+        for s in as_text(c):
+            f = as_float(s)
+            if f is not None and f == f:
+                lo = f if lo is None or f < lo else lo
+                hi = f if hi is None or f > hi else hi
+    if lo is None or hi is None:
         return "?"
-    return f"{as_str(min(v))}-{as_str(max(v))}"
+    return f"{as_str(lo)}-{as_str(hi)}"
 
 
 def _detect_scale_blocks(df: Any, min_items: int = _SCALE_MIN_ITEMS) -> list[list[int]]:

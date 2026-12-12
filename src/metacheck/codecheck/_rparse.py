@@ -33,6 +33,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import typing
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -1590,7 +1591,60 @@ def parse_exprs(lines: Sequence[str | None], filename: str = "<text>") -> list[A
     return _Parser(_source_bytes(lines), filename).parse_all()
 
 
+_C_VALIDATOR: Any = False
+_C_VALIDATOR_LOCK = threading.Lock()
+
+
+def _c_validator() -> Any:
+    """Return the initialised ``_rparse_c`` module when compiled, else ``None``."""
+    global _C_VALIDATOR
+    if _C_VALIDATOR is not False:
+        return _C_VALIDATOR
+    with _C_VALIDATOR_LOCK:
+        if _C_VALIDATOR is not False:
+            return _C_VALIDATOR
+        if os.environ.get("METACHECK_PURE_PYTHON", "").strip() not in ("", "0"):
+            _C_VALIDATOR = None
+            return None
+        try:
+            from metacheck.codecheck import _rparse_c as mod  # type: ignore[attr-defined]
+
+            mod.setup(
+                T.YYTRANSLATE,
+                T.YYPACT,
+                T.YYDEFACT,
+                T.YYPGOTO,
+                T.YYDEFGOTO,
+                T.YYTABLE,
+                T.YYCHECK,
+                T.YYR1,
+                T.YYR2,
+                T.YYFINAL,
+                T.YYLAST,
+                T.YYNTOKENS,
+                T.YYMAXUTOK,
+                T.YYPACT_NINF,
+                T.YYTABLE_NINF,
+            )
+            _C_VALIDATOR = mod
+        except Exception:
+            _C_VALIDATOR = None
+        return _C_VALIDATOR
+
+
 def _parse_error_py(lines: Sequence[str | None]) -> str | None:
+    if not lines:
+        return None
+    cmod = _c_validator()
+    if cmod is not None:
+        raw = _source_bytes(lines)
+        if cmod.is_valid(raw):
+            return None
+        try:
+            _Parser(raw).parse_all()
+        except RParseError as exc:
+            return str(exc)
+        return None
     try:
         parse_exprs(lines)
     except RParseError as exc:

@@ -76,7 +76,33 @@ def text_expand(
     if expand_to not in ("sentence", "paragraph", "div", "section"):
         raise ValueError("'arg' should be one of 'sentence', 'paragraph', 'div', 'section'")
 
+    by = list(
+        _BY[:4] if expand_to == "sentence" else (_BY[:2] if expand_to == "section" else _BY[:3])
+    )
+    if len(results_table) == 0:
+        if (minus > 0 or plus > 0) and expand_to != "sentence":
+            print("Plus and minus only work when expand_to == 'sentence'")
+        join_by = [c for c in by if c in results_table.columns]
+        if len(join_by) == len(by):
+            out: pd.DataFrame = results_table.copy()
+            out["expanded"] = pd.Series([], dtype=pd.StringDtype())
+            return out
+
     ft = text_search(paper).loc[:, _BY]
+    if len(results_table) > 0:
+        # Filter ft to only the groups referenced by results_table before collapsing
+        filter_by = [c for c in by if c in results_table.columns]
+        if expand_to == "sentence" and (minus > 0 or plus > 0):
+            filter_by = [c for c in _BY[:3] if c in results_table.columns]
+        if filter_by:
+            mask = pd.Series(True, index=ft.index)
+            for c in filter_by:
+                vals = results_table[c].dropna().unique()
+                if results_table[c].isna().any():
+                    mask &= ft[c].isna() | ft[c].isin(vals)
+                else:
+                    mask &= ft[c].isin(vals)
+            ft = ft.loc[mask].reset_index(drop=True)
     by = list(_BY)
     if expand_to == "sentence":
         by = by[:4]

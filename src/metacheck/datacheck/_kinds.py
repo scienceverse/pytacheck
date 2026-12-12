@@ -13,11 +13,13 @@ see in messages and sample values; :func:`as_numbers` is ``as.numeric()``.
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import math
 from collections import Counter
-from collections.abc import Iterable, Mapping
-from typing import Any
+from collections.abc import Iterable, Iterator, Mapping
+from contextvars import ContextVar
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -36,11 +38,50 @@ __all__ = [
     "as_numbers",
     "as_text",
     "column",
+    "column_cache",
     "is_integer",
     "kind",
     "row_texts",
     "trimmed_counts",
 ]
+
+_COL_CACHE: ContextVar[dict[Any, tuple[Any, Any]] | None] = ContextVar(
+    "metacheck_column_cache", default=None
+)
+
+
+@contextlib.contextmanager
+def column_cache() -> Iterator[None]:
+    """Memoise per-column ``as_text``, ``trimmed_counts`` and ``as_numbers`` within a block.
+
+    Used by ``data_check()`` where each read-only DataFrame column is inspected by
+    many independent checks (facets, stats, quality, PII). Keys pin the underlying
+    backing buffer for the duration of the block so addresses cannot be reused.
+    """
+    if _COL_CACHE.get() is not None:
+        yield
+        return
+    token = _COL_CACHE.set({})
+    try:
+        yield
+    finally:
+        _COL_CACHE.reset(token)
+
+
+def _cache_key(tag: str, col: pd.Series) -> tuple[Any, Any] | None:
+    vals = col._values
+    if isinstance(vals, np.ndarray):
+        owner = vals.base if vals.base is not None else vals
+        key: Any = (
+            tag,
+            vals.__array_interface__["data"][0],
+            vals.shape,
+            vals.strides,
+            str(vals.dtype),
+        )
+        return key, owner
+    return (tag, id(vals)), vals
+
 
 NUMERIC, LOGICAL, TEXT, CATEGORICAL, DATETIME = (
     "numeric", "logical", "text", "categorical", "datetime",
@@ -104,7 +145,21 @@ def is_integer(x: Any) -> bool:
 
 def as_text(x: Any) -> list[str | None]:
     """``as.character(x)``: ``None`` for a missing value; numbers as R prints them."""
-    col = column(x)
+    cache = _COL_CACHE.get()
+    if cache is not None and isinstance(x, pd.Series):
+        ck = _cache_key("text", x)
+        if ck is not None:
+            key, owner = ck
+            hit = cache.get(key)
+            if hit is not None:
+                return list(hit[1])
+            res = _as_text_uncached(x)
+            cache[key] = (owner, res)
+            return list(res)
+    return _as_text_uncached(column(x))
+
+
+def _as_text_uncached(col: pd.Series) -> list[str | None]:
     if isinstance(col.dtype, pd.StringDtype):
         return _values(col)
     if isinstance(col.dtype, pd.CategoricalDtype):
@@ -256,7 +311,21 @@ def _text(v: Any) -> str:
 
 def as_numbers(x: Any) -> np.ndarray:
     """``as.numeric(x)`` as a float64 array (NaN for NA); a categorical gives its codes."""
-    col = column(x)
+    cache = _COL_CACHE.get()
+    if cache is not None and isinstance(x, pd.Series):
+        ck = _cache_key("nums", x)
+        if ck is not None:
+            key, owner = ck
+            hit = cache.get(key)
+            if hit is not None:
+                return cast(np.ndarray, hit[1].copy())
+            res = _as_numbers_uncached(x)
+            cache[key] = (owner, res)
+            return res.copy()
+    return _as_numbers_uncached(column(x))
+
+
+def _as_numbers_uncached(col: pd.Series) -> np.ndarray:
     k = kind(col)
     if k in (NUMERIC, LOGICAL):
         return _floats(col)
@@ -270,6 +339,17 @@ def as_numbers(x: Any) -> np.ndarray:
 
 def trimmed_counts(x: Any) -> Counter[str]:
     """``table(trimws(as.character(x)))`` without NA and blanks, in first-appearance order."""
+    cache = _COL_CACHE.get()
+    if cache is not None and isinstance(x, pd.Series):
+        ck = _cache_key("tcounts", x)
+        if ck is not None:
+            key, owner = ck
+            hit = cache.get(key)
+            if hit is not None:
+                return cast(Counter[str], hit[1].copy())
+            res = Counter(t for s in as_text(x) if s is not None and (t := s.strip(WS)))
+            cache[key] = (owner, res)
+            return res.copy()
     return Counter(t for s in as_text(x) if s is not None and (t := s.strip(WS)))
 
 

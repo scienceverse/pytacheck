@@ -460,22 +460,81 @@ def _typed_column(cells: np.ndarray, dec: str) -> tuple[pd.Series, dict[str, Any
     """One column of strings as the lowest of R's types that reads all of it.
 
     The type is decided on the distinct values, which a survey column has few of."""
+    n = len(cells)
     quoted_na = cells == _QUOTED_NA
     gap = quoted_na | (cells == "NA") | (cells == "")
     values = cells[~gap]
     if not len(values):
-        return pd.Series([None] * len(cells), dtype="boolean"), None
-    kinds = pd.unique(values)
+        return pd.Series(
+            pd.arrays.BooleanArray(np.zeros(n, dtype=np.bool_), np.ones(n, dtype=np.bool_))
+        ), None
 
     def spread(found: Any, dtype: Any) -> pd.Series:
-        out = np.full(len(cells), None, dtype=object)
+        out = np.full(n, None, dtype=object)
         out[~gap] = found
         typed: pd.Series = pd.Series(out, dtype=dtype)
         return typed
 
+    def spread_int(ints: np.ndarray) -> pd.Series:
+        data = np.zeros(n, dtype=np.int64)
+        data[~gap] = ints
+        return pd.Series(pd.arrays.IntegerArray(data, gap.copy()))
+
+    def spread_bool(mask_vals: np.ndarray) -> pd.Series:
+        data = np.zeros(n, dtype=np.bool_)
+        data[~gap] = mask_vals
+        return pd.Series(pd.arrays.BooleanArray(data, gap.copy()))
+
+    # Fast C-level path for large numeric columns: avoids hashing 100k unique floats
+    # into pd.unique() and running a Python regex per unique value.
+    if len(values) > 512:
+        first = values[0]
+        if first not in _BOOLS:
+            is_int_first = _INTEGER.fullmatch(first) is not None
+            is_dbl_first = dec == "." and (
+                is_int_first or _DOUBLE["."].fullmatch(first) is not None
+            )
+            if is_int_first or is_dbl_first:
+                joined = "\0".join(values)
+                clean_ascii = (
+                    joined.isascii()
+                    and "_" not in joined
+                    and " " not in joined
+                    and "\t" not in joined
+                    and "\n" not in joined
+                    and "\r" not in joined
+                    and "\f" not in joined
+                    and "\v" not in joined
+                )
+                if clean_ascii:
+                    if is_int_first:
+                        try:
+                            ints = values.astype("int64")
+                        except (ValueError, OverflowError):
+                            ints = None
+                        if ints is not None:
+                            big = bool(np.abs(ints).max() > _INT32_MAX)
+                            return spread_int(ints), ({"class": "integer64"} if big else None)
+                    if is_dbl_first and "e" not in joined and "E" not in joined:
+                        try:
+                            nums = values.astype("float64")
+                        except ValueError:
+                            nums = None
+                        if (
+                            nums is not None
+                            and not np.isnan(nums).any()
+                            and not np.isinf(nums).any()
+                            and float(np.max(np.abs(nums))) < 1e18
+                        ):
+                            full = np.full(n, np.nan)
+                            full[~gap] = nums
+                            return pd.Series(full), None
+
+    kinds = pd.unique(values)
+
     for yes, no in _LOGICAL:
         if set(kinds) <= {yes, no}:
-            return spread(values == yes, "boolean"), None
+            return spread_bool(values == yes), None
     if _all_match(kinds, _INTEGER):
         try:
             ints = values.astype("int64")
@@ -483,11 +542,11 @@ def _typed_column(cells: np.ndarray, dec: str) -> tuple[pd.Series, dict[str, Any
             ints = None
         if ints is not None:
             big = bool(np.abs(ints).max() > _INT32_MAX)
-            return spread(ints, "Int64"), ({"class": "integer64"} if big else None)
+            return spread_int(ints), ({"class": "integer64"} if big else None)
     if _all_match(kinds, _DOUBLE[dec]):
         found = _doubles(values, kinds, dec)
         if found is not None:
-            nums = np.full(len(cells), np.nan)
+            nums = np.full(n, np.nan)
             nums[~gap] = found
             return pd.Series(nums), None
     if _all_match(kinds, _DATE):
@@ -507,7 +566,7 @@ def _typed_column(cells: np.ndarray, dec: str) -> tuple[pd.Series, dict[str, Any
                 v: (t if t.tzinfo else t.replace(tzinfo=dt.UTC)).timestamp()
                 for v, t in stamps.items()
             }
-            full = np.full(len(cells), np.nan)
+            full = np.full(n, np.nan)
             full[~gap] = [seconds[v] for v in values]
             return posixct_series(full), {"class": ["POSIXct", "POSIXt"], "tzone": "UTC"}
     text = cells.copy()

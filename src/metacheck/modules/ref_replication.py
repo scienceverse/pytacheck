@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import threading
 from typing import Any
+from urllib.parse import unquote
 
 import pandas as pd
 import regex
 
 from metacheck._r.base import plural, trimws
-from metacheck._r.regex import grepl, gsub, sub
+from metacheck._r.regex import grepl, gsub
 from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.report import link, scroll_table
@@ -44,26 +46,50 @@ def _with_doi(refs: pd.DataFrame) -> pd.DataFrame:
 
 
 _RESOLVER = r"^(https?://(dx\.)?doi\.org/|doi:\s*)"
+_RESOLVER_RE = regex.compile(_RESOLVER, regex.IGNORECASE)
 _NON_WORD = regex.compile(r"[^\p{L}\p{N}]+")
 _FIRST_PART = regex.compile(r"^\s*([^,(]+).*$", regex.DOTALL)
 _REPORT_AT = r"available at:?\s+https?://"
 _REPORT_AT_RE = regex.compile(_REPORT_AT, regex.IGNORECASE)
+
+_FLORA_CACHE_LOCK = threading.Lock()
+_FLORA_CACHE: tuple[Any, int, pd.DataFrame, list[str | None], dict[str, list[int]]] | None = None
 
 
 def _no_prefix(x: Any) -> str | None:
     """A DOI without a resolver address or ``doi:`` before it."""
     if is_missing(x):
         return None
-    return str(sub(_RESOLVER, "", str(x).strip(), ignore_case=True))
+    return _RESOLVER_RE.sub("", str(x).strip(), count=1)
 
 
 def _doi_key(x: Any) -> str | None:
     """A DOI as it is compared: without a resolver prefix, with percent-encoding undone
     (``%3c`` for ``<``), in lower case."""
-    from urllib.parse import unquote
-
     d = _no_prefix(x)
     return None if d is None else unquote(d).lower()
+
+
+def _flora_index(
+    raw: pd.DataFrame,
+) -> tuple[pd.DataFrame, list[str | None], dict[str, list[int]]]:
+    global _FLORA_CACHE
+    doi_arr = raw["doi_o"].array
+    n = len(raw)
+    with _FLORA_CACHE_LOCK:
+        cached = _FLORA_CACHE
+        if cached is not None and cached[0] is doi_arr and cached[1] == n:
+            return cached[2], cached[3], cached[4]
+    flora = raw.loc[:, list(_FLORA_COLS)].rename(columns=_FLORA_COLS)
+    keys = [_doi_key(d) for d in flora["doi"].tolist()]
+    by_doi: dict[str, list[int]] = {}
+    for i, k in enumerate(keys):
+        if k is not None:
+            by_doi.setdefault(k, []).append(i)
+    flora_nodoi = flora.drop(columns="doi")
+    with _FLORA_CACHE_LOCK:
+        _FLORA_CACHE = (doi_arr, n, flora_nodoi, keys, by_doi)
+    return flora_nodoi, keys, by_doi
 
 
 def _words(x: Any) -> str:
@@ -223,25 +249,23 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     if len(bib) == 0:
         return dict(_NO_REFS)
 
-    flora = FLoRA().loc[:, list(_FLORA_COLS)].rename(columns=_FLORA_COLS)
+    flora_nodoi, flora_keys, flora_by_doi = _flora_index(FLoRA())
 
     # DOIs compared without a resolver prefix, with percent-encoding undone and in lower
     # case, as DOIs are (U157); the reference keeps its own DOI. A paper can cite an
     # original twice, and FLoRA lists several replications (many-to-many)
     bib_keys = [_doi_key(d) for d in bib["doi"].tolist()]
-    flora_keys = [_doi_key(d) for d in flora["doi"].tolist()]
     wanted = {k for k in bib_keys if k is not None}
-    keep = [k in wanted for k in flora_keys]
-    flora = (
-        flora.loc[keep]
-        .drop(columns="doi")
-        .assign(
-            _key=pd.array([k for k, w in zip(flora_keys, keep, strict=True) if w], dtype="string")
+    keep_idx = sorted({idx for k in wanted for idx in flora_by_doi.get(k, ())})
+    if not keep_idx:
+        flora_sub = flora_nodoi.iloc[0:0].assign(_key=pd.array([], dtype=pd.StringDtype()))
+    else:
+        flora_sub = flora_nodoi.iloc[keep_idx].assign(
+            _key=pd.array([flora_keys[i] for i in keep_idx], dtype=pd.StringDtype())
         )
-    )
     table = (
-        bib.assign(_key=pd.array(bib_keys, dtype="string"))
-        .merge(flora, on="_key", how="inner", sort=False)
+        bib.assign(_key=pd.array(bib_keys, dtype=pd.StringDtype()))
+        .merge(flora_sub, on="_key", how="inner", sort=False)
         .drop(columns="_key")
         .reset_index(drop=True)
     )

@@ -480,6 +480,19 @@ def _careless_available() -> bool:
     return bool(get_option("metacheck.careless", True))
 
 
+def _as_num_array(x: Any) -> Any:
+    """Column as a 1D float64 numpy array (``NaN`` for missing), matching :func:`_as_num_chr`."""
+    import numpy as np
+
+    if isinstance(x, pd.Series) and x.dtype != bool and not isinstance(x.dtype, pd.BooleanDtype):
+        if pd.api.types.is_float_dtype(x.dtype):
+            return x.to_numpy(dtype=np.float64, na_value=np.nan)
+        if pd.api.types.is_integer_dtype(x.dtype):
+            return x.to_numpy(dtype=np.float64, na_value=np.nan)
+    vals = _as_num_chr(x)
+    return np.array([math.nan if v is None else v for v in vals], dtype=np.float64)
+
+
 def _as_num_chr(x: Any) -> list[float | None]:
     """``suppressWarnings(as.numeric(as.character(x)))``."""
     from metacheck.datacheck._kinds import integer_numbers
@@ -487,11 +500,34 @@ def _as_num_chr(x: Any) -> list[float | None]:
     ints = integer_numbers(x)
     if ints is not None:
         return ints
+    if (
+        isinstance(x, pd.Series)
+        and x.dtype != bool
+        and not isinstance(x.dtype, pd.BooleanDtype)
+        and pd.api.types.is_float_dtype(x.dtype)
+    ):
+        return [None if (v is None or v != v) else float(v) for v in x.tolist()]
     out: list[float | None] = []
     for s in _chr(x):
         f = as_float(s)
         out.append(None if f is None or f != f else f)
     return out
+
+
+def _longstring_2d(mat: Any) -> Any:
+    """Vectorised :func:`_longstring` over a 2D float64 array (``NaN`` breaks runs)."""
+    import numpy as np
+
+    n_rows, n_cols = mat.shape
+    if n_rows == 0 or n_cols == 0:
+        return np.zeros(n_rows, dtype=np.float64)
+    run = np.ones(n_rows, dtype=np.int64)
+    best = run.copy()
+    for j in range(1, n_cols):
+        same = mat[:, j] == mat[:, j - 1]
+        run = np.where(same, run + 1, 1)
+        np.maximum(best, run, out=best)
+    return best.astype(np.float64)
 
 
 def dv_careless_block(
@@ -502,9 +538,12 @@ def dv_careless_block(
     A respondent is flagged when the same answer runs for at least 80% of the
     block's items (and at least 5); the IRV is returned for context only.
     """
-    cols = [_as_num_chr(block.iloc[:, j]) for j in range(block.shape[1])]
-    n_items = len(cols)
-    rows = [[c[i] for c in cols] for i in range(len(block))]
+    import numpy as np
+
+    n_rows, n_items = block.shape
+    if n_rows == 0 or n_items == 0:
+        return None
+    mat = np.column_stack([_as_num_array(block.iloc[:, j]) for j in range(n_items)])
     # a respondent without an id is named by the row (#758): rows without one were dropped
     # when the flags were counted per respondent
     ids = [
@@ -515,24 +554,29 @@ def dv_careless_block(
     # the questionnaire on each) holds one response: each copy was flagged, so one person was
     # "flagged in 20 blocks" (#648, 5b3xh_v3: 5,085 rows for 255 ids). Rows that repeat an id
     # and its answers are left out.
-    seen: set[tuple[Any, ...]] = set()
-    first: list[int] = []
-    for i, r in enumerate(rows):
-        key = (None if ids[i] is None else str(ids[i]), *r)
-        if key in seen:
-            continue
-        seen.add(key)
-        first.append(i)
-    if len(first) < len(rows):
-        rows = [rows[i] for i in first]
-        ids = [ids[i] for i in first]
-    ls = _longstring(rows)
+    # Fast path: when all ids are unique, no (id, answers) key can repeat.
+    if len(set(ids)) < len(ids):
+        seen: set[tuple[str, bytes]] = set()
+        first: list[int] = []
+        # Canonicalize NaN bit patterns so equal-None rows deduplicate like Python's None keys.
+        norm = np.where(np.isnan(mat), np.nan, np.where(mat == 0.0, 0.0, mat))
+        for i in range(n_rows):
+            key = (ids[i], norm[i].tobytes())
+            if key in seen:
+                continue
+            seen.add(key)
+            first.append(i)
+        if len(first) < n_rows:
+            mat = mat[first]
+            ids = [ids[i] for i in first]
+    ls = _longstring_2d(mat)
     straight_cut = max(5, math.ceil(0.8 * n_items))
-    flagged = [i for i, v in enumerate(ls) if v >= straight_cut]
+    flagged = np.flatnonzero(ls >= straight_cut).tolist()
     if not flagged:
         return None
     # the IRV is reported for the flagged respondents only, so only theirs is computed
-    iv = dict(zip(flagged, _irv([rows[i] for i in flagged]), strict=True))
+    flagged_rows = [[None if math.isnan(v) else float(v) for v in mat[i].tolist()] for i in flagged]
+    iv = dict(zip(flagged, _irv(flagged_rows), strict=True))
     n = len(flagged)
     label = f"{_dquote_free(prefix)} ({scale}, {n_items} items)"
     return pd.DataFrame(
@@ -1546,6 +1590,10 @@ def dv_excel_inspect_sheet(
 
     Port of ``.dv_excel_inspect_sheet()``.
     """
+    import io
+
+    from lxml import etree
+
     blank: dict[str, Any] = {
         "name": name,
         "color_cells": 0,
@@ -1555,34 +1603,112 @@ def dv_excel_inspect_sheet(
     }
     if sheet is None:
         return blank
+    styles = set(colored_styles) if colored_styles else None
+    color_cells = 0
+    merges: list[str] = []
+    all_cols_set: set[str | None] = set()
+    populated_rows: set[int] = set()
+    has_val = False
+    any_none_row = False
+    hdr_row: int | None = None
+    col_min_row: dict[str | None, int] = {}
+    col_max_row: dict[str | None, int] = {}
+    v_tag: str | None = None
+    is_tag: str | None = None
+    c_tag: str | None = None
+
+    def _fast_int(s: str | None) -> int | None:
+        if s is None:
+            return None
+        if s.isascii() and s.isdigit():
+            val = int(s)
+            return val if val < 2**31 else None
+        return _as_integer(s)
+
     try:
-        sh = _xml(sheet)
+        for _ev, node in etree.iterparse(
+            io.BytesIO(sheet),
+            events=("end",),
+            tag=("{*}c", "{*}mergeCell"),
+            resolve_entities=False,
+            huge_tree=True,
+            no_network=True,
+        ):
+            tag = node.tag
+            if c_tag is None and (tag == "c" or tag.endswith("}c")):
+                ns = tag[:-1]
+                c_tag = tag
+                v_tag = ns + "v"
+                is_tag = ns + "is"
+            if tag == c_tag or tag == "c" or tag.endswith("}c"):
+                attrib = node.attrib
+                ref = attrib.get("r")
+                if ref is None and attrib:
+                    ref = _attr(node, "r")
+                if ref is None:
+                    col: str | None = None
+                    rownum: int | None = None
+                else:
+                    col = ref.rstrip("0123456789")
+                    rownum = _fast_int(ref.lstrip(_ASCII_LETTERS))
+                all_cols_set.add(col)
+                if styles is not None:
+                    s_attr = attrib.get("s")
+                    if s_attr is None and attrib:
+                        s_attr = _attr(node, "s")
+                    if _fast_int(s_attr) in styles:
+                        color_cells += 1
+                is_val = False
+                for ch in node:
+                    ct = ch.tag
+                    if ct in (v_tag, is_tag):
+                        is_val = True
+                        break
+                    if ct != v_tag and ct != is_tag:
+                        loc = ct.rsplit("}", 1)[-1] if isinstance(ct, str) else ""
+                        if loc in ("v", "is"):
+                            is_val = True
+                            break
+                if is_val:
+                    has_val = True
+                    if rownum is None:
+                        any_none_row = True
+                    else:
+                        populated_rows.add(rownum)
+                        if hdr_row is None or rownum < hdr_row:
+                            hdr_row = rownum
+                        prev_min = col_min_row.get(col)
+                        if prev_min is None or rownum < prev_min:
+                            col_min_row[col] = rownum
+                        prev_max = col_max_row.get(col)
+                        if prev_max is None or rownum > prev_max:
+                            col_max_row[col] = rownum
+                node.clear()
+            else:
+                m = node.attrib.get("ref")
+                if m is None and node.attrib:
+                    m = _attr(node, "ref")
+                if m is not None:
+                    merges.append(str(m))
+                node.clear()
     except Exception:
         return blank
-    cells = sh.xpath(".//*[local-name()='c']")
-    cell_ref = [_attr(c, "r") for c in cells]
-    val_cells = sh.xpath(".//*[local-name()='c'][*[local-name()='v'] or *[local-name()='is']]")
-    val_ref = [_attr(c, "r") for c in val_cells]
-    color_cells = 0
-    if colored_styles and cells:
-        styles = set(colored_styles)
-        color_cells = sum(1 for c in cells if _as_integer(_attr(c, "s")) in styles)
-    merges = [
-        m
-        for m in (_attr(x, "ref") for x in sh.xpath(".//*[local-name()='mergeCell']"))
-        if m is not None
-    ]
 
-    def ref_col(ref: str | None) -> str | None:  # sub("[0-9]+$", "", ref)
-        return None if ref is None else ref.rstrip("0123456789")
-
-    def ref_row(ref: str | None) -> int | None:  # as.integer(sub("^[A-Za-z]+", "", ref))
-        return None if ref is None else _as_integer(ref.lstrip(_ASCII_LETTERS))
-
-    val_col = [ref_col(r) for r in val_ref]
-    val_rownum = [ref_row(r) for r in val_ref]
-    all_cols = _unique([ref_col(r) for r in cell_ref])
-    empty_rows, empty_cols = _empty_rows_cols(val_rownum, val_col, all_cols)
+    empty_rows = 0
+    if len(populated_rows) > 1:
+        empty_rows = (max(populated_rows) - min(populated_rows) + 1) - len(populated_rows)
+    empty_cols = 0
+    if has_val:
+        if any_none_row or hdr_row is None:
+            # min() of a vector with NA is NA: hdr_cols = [None]*n, body_cols = [None]
+            blank_header = [c for c in all_cols_set if c is not None]
+            empty_cols = len(blank_header)
+        else:
+            hdr_cols = {c for c, r in col_min_row.items() if r == hdr_row}
+            body_cols = {c for c, r in col_max_row.items() if r > hdr_row}
+            blank_header_set = all_cols_set - hdr_cols
+            header_no_body_set = hdr_cols - body_cols
+            empty_cols = len(blank_header_set | header_no_body_set)
     return {
         "name": name,
         "color_cells": color_cells,

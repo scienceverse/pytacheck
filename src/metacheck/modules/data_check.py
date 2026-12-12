@@ -482,6 +482,57 @@ def data_check(
     stays classified but unread (no columns), and its download failure says
     that a key is missing (``HTTP 401 (Dryad requires an API key ...)``).
     """
+    from metacheck.datacheck._files_readers import excel_book_cache
+    from metacheck.datacheck._kinds import column_cache
+
+    with column_cache(), excel_book_cache():
+        return _data_check_body(
+            paper,
+            local_path=local_path,
+            local_only=local_only,
+            download=download,
+            skip_types=skip_types,
+            peek_zips=peek_zips,
+            max_file_size=max_file_size,
+            max_download_size=max_download_size,
+            max_files_per_repo=max_files_per_repo,
+            max_previews_size=max_previews_size,
+            osf_max_requests=osf_max_requests,
+            cache=cache,
+            skip_on_api_limit=skip_on_api_limit,
+            manifest=manifest,
+            plot_distributions=plot_distributions,
+            max_facets=max_facets,
+            describe_only=describe_only,
+            model=model,
+            params=params,
+            concepts=concepts,
+        )
+
+
+def _data_check_body(
+    paper: Any,
+    local_path: str | os.PathLike[str] | None = None,
+    local_only: bool = False,
+    download: Any = "data",
+    skip_types: Sequence[str] | str | None = None,
+    peek_zips: bool = True,
+    max_file_size: float = 100,
+    max_download_size: float = 500,
+    max_files_per_repo: float = 100000,
+    max_previews_size: float = 1000,
+    osf_max_requests: float = 50,
+    cache: Any = False,
+    skip_on_api_limit: bool = False,
+    manifest: str | os.PathLike[str] | None = None,
+    plot_distributions: bool = False,
+    max_facets: int = h.DV_MAX_FACETS,
+    describe_only: bool = False,
+    model: str | None = None,
+    params: Mapping[str, Any] | None = None,
+    *,
+    concepts: str | None = None,
+) -> dict[str, Any]:
     from metacheck.datacheck.concepts import concept_mode
     from metacheck.llm.core import llm_use
     from metacheck.module import get_prev_outputs
@@ -1736,8 +1787,12 @@ def _excel_sheets(path: str) -> list[str]:
     from metacheck.datacheck import _files_readers as readers
 
     try:
-        book = readers._XlsBook(path) if path.lower().endswith(".xls") else readers._XlsxBook(path)
-        return [str(s) for s in book.sheet_names]
+        book, close_after = readers._open_excel_book(path)
+        try:
+            return [str(s) for s in book.sheet_names]
+        finally:
+            if close_after and isinstance(book, readers._XlsxBook):
+                book.close()
     except Exception:
         return []
 

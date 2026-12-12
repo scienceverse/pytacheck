@@ -15,6 +15,7 @@ Use these instead of private ``_is_na``/``_is_true``/``_chr``/``_dollar``/
 from __future__ import annotations
 
 import cmath
+import datetime as dt
 import functools
 import math
 import numbers
@@ -39,8 +40,13 @@ def is_missing(x: Any) -> bool:
     NaN counts in any numeric type (float, numpy, complex, ``Decimal``), as in
     ``pd.isna()``. A container (list, dict, array, Series) is never missing itself.
     """
+    t = type(x)
+    if t is str or t is int or t is bool or t is dt.date or t is dt.datetime:
+        return False
     if x is None or x is _NA or x is _NAT:
         return True
+    if t is float:
+        return bool(x != x)
     if isinstance(x, float | np.floating):
         return math.isnan(x)
     if isinstance(x, complex | np.complexfloating):
@@ -71,11 +77,14 @@ _C_SPACE = " \t\n\v\f\r"
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 _HEX = re.compile(r"[+-]?0[xX](?:[0-9a-fA-F]+\.?[0-9a-fA-F]*|\.[0-9a-fA-F]+)(?:[pP][+-]?[0-9]+)?")
 _SPECIAL = {"nan": math.nan, "inf": math.inf, "infinity": math.inf}
+_FLOAT_START = frozenset("0123456789+-.iInN \t\n\v\f\r")
 
 
 @functools.lru_cache(maxsize=65536)
 def _parse_float(text: str) -> float | None:
     body = text.strip(_C_SPACE)
+    if not body or body[0] not in "0123456789+-.iInN":
+        return None
     if _DECIMAL.fullmatch(body):
         return float(body)
     if _HEX.fullmatch(body):
@@ -104,8 +113,15 @@ def as_float(x: Any) -> float | None:
     is 1 or 0, a number is itself as a float (NaN stays NaN, a number beyond
     the double range is an infinity), and anything else is ``None``.
     """
+    if type(x) is str:
+        if not x or x[0] not in _FLOAT_START:
+            return None
+        return _parse_float(x)
     if isinstance(x, str):
-        return _parse_float(str(x))
+        s = str(x)
+        if not s or s[0] not in _FLOAT_START:
+            return None
+        return _parse_float(s)
     if isinstance(x, bool | np.bool_):
         return 1.0 if x else 0.0
     if isinstance(x, numbers.Rational):  # an int or a Fraction may be beyond the double range

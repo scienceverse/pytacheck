@@ -142,6 +142,15 @@ def _scan_links(
         folded = texts[i].casefold()
         if any(lit in folded for lit in lits):
             keep.append(i)
+    if not keep:
+        from metacheck._r.regex import detector
+
+        detector(pattern, True, True, False)
+        cols = [c for c in ("text_id", "paper_id") if c in frame.columns]
+        data: dict[str, Any] = {"href": pd.Series([], dtype=pd.StringDtype())}
+        for c in cols:
+            data[c] = frame[c].iloc[0:0].reset_index(drop=True)
+        return pd.DataFrame(data)
     found: pd.DataFrame = text_search(frame.iloc[keep], pattern, return_="match", perl=True)
     cols = ["text"] + [c for c in ("text_id", "paper_id") if c in found.columns]
     return found.loc[:, cols].rename(columns={"text": "href"})

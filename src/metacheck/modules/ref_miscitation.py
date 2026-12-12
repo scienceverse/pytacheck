@@ -166,7 +166,6 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     )
 
     # consolidate xrefs, filter, and expand
-    text = table_of("text")
     xref = table_of("xref")
     # bibr 12.x papers cite a reference with a "bib" xref whose target_id is
     # the bib_id (their xref_id is the row's own key)
@@ -188,21 +187,52 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     if "xref_id" not in xref.columns:
         # R: dplyr::filter(!is.na(xref_id)) on an xref table without xref_id
         raise ValueError("In argument: `!is.na(xref_id)`.")
-    keep = xref["xref_id"].notna().to_numpy(dtype=bool)
-    if "xref_type" in xref.columns and "paper_id" in xref.columns:
-        # only citations of references: metacheck also counted footnote, figure and
-        # table xrefs whose xref_id equals a bib_id (U117). Grobid uses "bibr", older
-        # bibr exports "bib"; bibr 12.x papers already have NA for their non-"bib" xrefs
-        is_v12 = xref["paper_id"].isin(_bibr12_ids).to_numpy(dtype=bool)
-        is_bibr = xref["xref_type"].isin(["bibr", "bib"]).to_numpy(dtype=bool)
-        keep = keep & (is_v12 | is_bibr)
-    xref = xref.loc[keep]
-    joined = xref.merge(
-        text, on=["paper_id", "text_id"], how="left", sort=False, suffixes=(".x", ".y")
-    )
-    cited = joined.loc[:, ["paper_id", "xref_id", "text"]].set_axis(
-        ["paper_id", "bib_id", "citation"], axis=1
-    )
+    if len(bibs) == 0:
+        cited = pd.DataFrame(
+            {
+                "paper_id": pd.Series([], dtype=pd.StringDtype()),
+                "bib_id": pd.Series([], dtype=xref["xref_id"].dtype),
+                "citation": pd.Series([], dtype=pd.StringDtype()),
+            }
+        )
+    else:
+        keep = xref["xref_id"].notna().to_numpy(dtype=bool)
+        if "xref_type" in xref.columns and "paper_id" in xref.columns:
+            # only citations of references: metacheck also counted footnote, figure and
+            # table xrefs whose xref_id equals a bib_id (U117). Grobid uses "bibr", older
+            # bibr exports "bib"; bibr 12.x papers already have NA for their non-"bib" xrefs
+            is_v12 = xref["paper_id"].isin(_bibr12_ids).to_numpy(dtype=bool)
+            is_bibr = xref["xref_type"].isin(["bibr", "bib"]).to_numpy(dtype=bool)
+            keep = keep & (is_v12 | is_bibr)
+        # Only xrefs for papers/bib_ids that matched a miscited DOI can survive _right_join.
+        wanted_pids = set(bibs["paper_id"].dropna().tolist())
+        if "paper_id" in xref.columns:
+            keep = keep & xref["paper_id"].isin(wanted_pids).to_numpy(dtype=bool)
+        xref = xref.loc[keep]
+        if len(xref) == 0:
+            cited = pd.DataFrame(
+                {
+                    "paper_id": pd.Series([], dtype=pd.StringDtype()),
+                    "bib_id": pd.Series([], dtype=xref["xref_id"].dtype),
+                    "citation": pd.Series([], dtype=pd.StringDtype()),
+                }
+            )
+        else:
+            text = table_of("text", ["paper_id", "text_id", "text"])
+            wanted_tids = (
+                set(xref["text_id"].dropna().tolist()) if "text_id" in xref.columns else set()
+            )
+            if wanted_tids and "text_id" in text.columns:
+                text = text.loc[
+                    text["paper_id"].isin(wanted_pids).to_numpy(dtype=bool)
+                    & text["text_id"].isin(wanted_tids).to_numpy(dtype=bool)
+                ]
+            joined = xref.merge(
+                text, on=["paper_id", "text_id"], how="left", sort=False, suffixes=(".x", ".y")
+            )
+            cited = joined.loc[:, ["paper_id", "xref_id", "text"]].set_axis(
+                ["paper_id", "bib_id", "citation"], axis=1
+            )
     xrefs = _right_join(cited, bibs, ["paper_id", "bib_id"]).drop_duplicates()
     xrefs = xrefs.reset_index(drop=True)
 

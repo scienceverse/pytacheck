@@ -227,8 +227,36 @@ def _parse_frac(v: Any, fmts: tuple[str, ...] | list[str]) -> float:
 # -- concept detectors ------------------------------------------------------------
 
 
+def _float_array(x: Any) -> Any:
+    """Non-missing float64 ndarray when *x* is already a numeric Series/ndarray, else ``None``."""
+    import numpy as np
+    import pandas as pd
+
+    if isinstance(x, pd.Series):
+        dt = x.dtype
+        if isinstance(dt, pd.BooleanDtype) or dt == np.dtype(bool):
+            return None
+        if pd.api.types.is_float_dtype(dt):
+            arr = x.to_numpy(dtype=np.float64, na_value=np.nan)
+            return arr[~np.isnan(arr)]
+        if pd.api.types.is_integer_dtype(dt):
+            if isinstance(dt, pd.api.extensions.ExtensionDtype):
+                return x.dropna().to_numpy(dtype=np.float64)
+            return x.to_numpy(dtype=np.float64)
+    elif isinstance(x, np.ndarray) and x.dtype != np.bool_:
+        if np.issubdtype(x.dtype, np.floating):
+            arr = x.astype(np.float64, copy=False)
+            return arr[~np.isnan(arr)]
+        if np.issubdtype(x.dtype, np.integer):
+            return x.astype(np.float64)
+    return None
+
+
 def _numbers(x: Any) -> list[float]:
     """``as.numeric(gsub(",", ".", as.character(x), fixed = TRUE))`` without NA."""
+    arr = _float_array(x)
+    if arr is not None:
+        return [float(v) for v in arr.tolist()]
     ints = integer_numbers(x)
     if ints is not None:  # an integer's text has no comma
         return [f for f in ints if f is not None]
@@ -260,6 +288,13 @@ def _concept_is_rt(col_name: Any, x: Any) -> bool:
     """
     if not grepl(_RT_NAME_RE, _lower_name(col_name), perl=True):
         return False
+    arr = _float_array(x)
+    if arr is not None:
+        if arr.size < 3:
+            return True
+        import numpy as np
+
+        return bool(float(np.count_nonzero(arr >= 0)) / arr.size >= 0.95)
     vals = _numbers(x)
     if len(vals) < 3:
         return True
@@ -278,6 +313,13 @@ def _concept_is_accuracy(col_name: Any, x: Any) -> bool:
     """
     if not grepl(_ACC_NAME_RE, _lower_name(col_name), perl=True):
         return False
+    arr = _float_array(x)
+    if arr is not None:
+        if arr.size < 3:
+            return True
+        import numpy as np
+
+        return bool(np.all((arr == 0) | (arr == 1)))
     v = [t for s in as_text(x) if s is not None and (t := s.strip(WS).lower()) != ""]
     if len(v) < 3:
         return True

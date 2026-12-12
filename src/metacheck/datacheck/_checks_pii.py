@@ -234,6 +234,42 @@ def _pii_ip_ok(value: str) -> bool:
 _VALIDATORS = {"_pii_card_ok": _pii_card_ok, "_pii_ip_ok": _pii_ip_ok}
 
 
+def _numeric_cannot_be_pii(x: Any) -> bool:
+    """True when *x* is a boolean or numeric vector whose R text cannot match any PII rule.
+
+    Every rule in :data:`_PII_VALUE_PATTERNS` requires ``@`` (email), three
+    dots (IPv4), ``NNN-NN-NNNN`` (SSN) or 13-16 uninterrupted digits (card).
+    Booleans format as ``"TRUE"``/``"FALSE"`` and finite numbers with
+    ``|v| < 1e12`` have at most 12 integer digits, at most one dot and no ``@``.
+    """
+    import numpy as np
+    import pandas as pd
+
+    if isinstance(x, pd.Series):
+        dt = x.dtype
+        if isinstance(dt, pd.BooleanDtype) or dt == np.dtype(bool):
+            return True
+        if pd.api.types.is_float_dtype(dt):
+            arr = x.to_numpy(dtype=np.float64, na_value=np.nan)
+            finite = arr[np.isfinite(arr)]
+            return finite.size == 0 or bool(np.max(np.abs(finite)) < 1e12)
+        if pd.api.types.is_integer_dtype(dt):
+            if isinstance(dt, pd.api.extensions.ExtensionDtype):
+                vals = x.dropna().to_numpy(dtype=np.float64)
+            else:
+                vals = x.to_numpy(dtype=np.float64)
+            return vals.size == 0 or bool(np.max(np.abs(vals)) < 1e12)
+    elif isinstance(x, np.ndarray):
+        if x.dtype == np.bool_:
+            return True
+        if np.issubdtype(x.dtype, np.floating):
+            finite = x[np.isfinite(x)]
+            return finite.size == 0 or bool(np.max(np.abs(finite)) < 1e12)
+        if np.issubdtype(x.dtype, np.integer):
+            return x.size == 0 or bool(np.max(np.abs(x.astype(np.float64))) < 1e12)
+    return False
+
+
 def data_check_pii_values(x: Any, broad_min_frac: float = 0.30) -> dict[str, Any]:
     """Flag values that match a personal-information pattern.
 
@@ -242,6 +278,8 @@ def data_check_pii_values(x: Any, broad_min_frac: float = 0.30) -> dict[str, Any
     ``values`` holds the matched pattern names, never the data.
     """
     none: dict[str, Any] = {"problem": False, "message": "", "values": None}
+    if _numeric_cannot_be_pii(x):
+        return none
     counts = trimmed_counts(x)  # each distinct value is matched once
     n_total = counts.total()
     if n_total < 3:

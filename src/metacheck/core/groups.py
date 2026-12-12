@@ -77,7 +77,10 @@ class GroupDoc(Doc):
         """The table the call returns for every group (text at stage 1)."""
         frame = self._frame
         if frame is None:
-            frame = self._frame = self.rows(range(self.n), 1)
+            with self._lock:
+                frame = self._frame
+                if frame is None:
+                    frame = self._frame = self.rows(range(self.n), 1)
         return frame
 
     def take(self, idx: Sequence[int]) -> pd.DataFrame:

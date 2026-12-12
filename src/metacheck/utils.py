@@ -888,11 +888,12 @@ _TOKEN = re.compile(r":([A-Za-z_]\w*)")
 _progress_lock = threading.RLock()
 _progress: Any = None  # the shared rich.progress.Progress while a bar is open
 _open_bars = 0
+_progress_atexit = False
 
 
 def _shared_progress() -> Any:
     """The one live display on stderr, started for the first bar (rich allows only one)."""
-    global _progress
+    global _progress, _progress_atexit
     if _progress is None:
         import atexit
         import sys
@@ -931,7 +932,9 @@ def _shared_progress() -> Any:
             transient=True,
         )
         _progress.start()
-        atexit.register(_stop_progress)
+        if not _progress_atexit:
+            atexit.register(_stop_progress)
+            _progress_atexit = True
     return _progress
 
 

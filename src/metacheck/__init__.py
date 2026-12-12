@@ -20,7 +20,7 @@ from __future__ import annotations
 import importlib
 from typing import TYPE_CHECKING, Any
 
-from metacheck._version import UPSTREAM, __version__
+from metacheck._version import UPSTREAM
 
 # name -> module that defines it. Keep sorted by module.
 _EXPORTS: dict[str, str] = {
@@ -453,6 +453,11 @@ __all__ = ["UPSTREAM", "__version__", *sorted(_EXPORTS)]
 
 
 def __getattr__(name: str) -> Any:
+    if name == "__version__":
+        from metacheck._version import __version__ as value
+
+        globals()["__version__"] = value
+        return value
     target = _EXPORTS.get(name)
     if target is None:
         raise AttributeError(f"module 'metacheck' has no attribute {name!r}")
@@ -483,10 +488,11 @@ def _warn_deprecated(name: str) -> None:
 
 
 def __dir__() -> list[str]:
-    return sorted(set(globals()) | set(_EXPORTS))
+    return sorted(set(globals()) | set(_EXPORTS) | {"__version__"})
 
 
 if TYPE_CHECKING:  # pragma: no cover
+    from metacheck._version import __version__
     from metacheck.config import cache_dir, email, verbose
     from metacheck.datacheck.psychds import psychds_file_plan
     from metacheck.datacheck.scales import scales

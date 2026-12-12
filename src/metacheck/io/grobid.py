@@ -932,7 +932,40 @@ def _join_doi(text: str, doi: Any) -> str:
     """
     if not text or _na(doi) or not doi or " " not in text:
         return text
-    pattern = r"\s*".join(regex.escape(c) for c in str(doi))
+    d = str(doi)
+    if (
+        d.isascii()
+        and text.isascii()
+        and not any(c.isspace() for c in d)
+        and "\t" not in text
+        and "\n" not in text
+        and "\r" not in text
+        and "\f" not in text
+        and "\v" not in text
+    ):
+        tl = text.lower()
+        dl = d.lower()
+        compact = tl.replace(" ", "")
+        pos = compact.find(dl)
+        if pos == -1:
+            return text
+        end_c = pos + len(dl) - 1
+        non_space = 0
+        start = -1
+        end = -1
+        for i, ch in enumerate(text):
+            if ch != " ":
+                if non_space == pos:
+                    start = i
+                if non_space == end_c:
+                    end = i + 1
+                    break
+                non_space += 1
+        part = text[start:end]
+        if " " not in part:
+            return text
+        return text[:start] + part.replace(" ", "") + text[end:]
+    pattern = r"\s*".join(regex.escape(c) for c in d)
     m = regex.search(pattern, text, flags=regex.IGNORECASE)
     if m is None or " " not in m.group():
         return text

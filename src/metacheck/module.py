@@ -1119,12 +1119,32 @@ def module_run(
             # dplyr::left_join() (e.g. after a failed module in a paper-list report)
             raise ValueError("Join columns in `x` must be present in the data.")
         suffix = "." + (Path(spec.path).stem if spec.path else spec.name)
-        mod_summary = mod_summary.copy()
-        mod_summary["paper_id"] = mod_summary["paper_id"].astype("string")
         before = set(summary_table.columns)
-        summary_table = summary_table.merge(
-            mod_summary, on="paper_id", how="left", suffixes=("", suffix)
-        )
+        # Fast path for single-paper runs (99% of report calls): avoid pandas merge overhead.
+        if (
+            len(summary_table) == 1
+            and len(mod_summary) == 1
+            and summary_table.index.equals(mod_summary.index)
+            and (
+                (lp := summary_table["paper_id"].iloc[0]) is not pd.NA
+                and (rp := mod_summary["paper_id"].iloc[0]) is not pd.NA
+                and lp is not None
+                and rp is not None
+                and str(lp) == str(rp)
+            )
+        ):
+            summary_table = summary_table.copy(deep=False)
+            for col in mod_summary.columns:
+                if col == "paper_id":
+                    continue
+                target_col = f"{col}{suffix}" if col in before else col
+                summary_table[target_col] = mod_summary[col]
+        else:
+            mod_summary = mod_summary.copy()
+            mod_summary["paper_id"] = mod_summary["paper_id"].astype(pd.StringDtype())
+            summary_table = summary_table.merge(
+                mod_summary, on="paper_id", how="left", suffixes=("", suffix)
+            )
         if na_replace is not None:
             own = [c for c in summary_table.columns if c not in before]
             summary_table = _apply_na_replace(summary_table, na_replace, own, suffix)
