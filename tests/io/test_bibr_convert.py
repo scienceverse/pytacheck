@@ -1337,3 +1337,208 @@ def test_format_bib_authors() -> None:
         "DeBruine, L; Lakens, D",
         "Werner, J",
     ]
+
+
+# Wave 1: serve extraction options and unified env vars ------------------------------
+
+
+@pytest.mark.parametrize("backend", ["bibr", "selfhosted"])
+def test_convert_bibr_forwards_serve_extraction_options(
+    pdf: Path, tmp_path: Path, backend: str
+) -> None:
+    rec = Recorder()
+    local = re.compile(r"http://localhost:8000/.*")
+    with api("apis", routes={("GET", local): rec, ("POST", local): rec}):
+        out = convert_bibr(
+            pdf,
+            tmp_path,
+            backend=backend,
+            crossref=True,
+            consolidate="fill",
+            mode="standard",
+            refs="ner",
+            ref_seg="crf",
+            include_region_meta=True,
+            include_diagnostics=False,
+        )
+    assert Path(out).exists()
+    assert rec.fields is not None
+    expected = {
+        "crossref": "true",
+        "consolidate": "fill",
+        "mode": "standard",
+        "refs": "ner",
+        "ref_seg": "crf",
+        "include_region_meta": "true",
+        "include_diagnostics": "false",
+    }
+    for key, val in expected.items():
+        assert rec.fields.get(key) == val, (backend, key, rec.fields)
+
+
+def test_convert_forwards_crossref_lookup_and_metacheck_bibr_url(
+    pdf: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import metacheck.io.convert as conv
+    from metacheck.io.convert import convert
+
+    monkeypatch.setattr(conv, "_BIBR_WORKING", True)
+    monkeypatch.setenv("METACHECK_BIBR_URL", "https://custom.bibr.test")
+    rec = Recorder()
+    routes = {
+        ("GET", re.compile(r"https://custom\.bibr\.test/.*")): rec,
+        ("POST", re.compile(r"https://custom\.bibr\.test/.*")): rec,
+    }
+    with api("apis", routes=routes):
+        out = convert(pdf, tmp_path, crossref_lookup=True)
+    assert Path(out).exists()
+    assert rec.posts and rec.posts[0].startswith("https://custom.bibr.test/")
+    assert rec.fields is not None
+    assert rec.fields.get("crossref") == "true"
+
+
+# Wave 2: Zstd responses, ?tables= projection, DELETE cancel, bulk status/results ------
+
+
+@pytest.mark.parametrize("backend", ["bibr", "selfhosted"])
+def test_convert_bibr_zstd_and_tables_projection(pdf: Path, tmp_path: Path, backend: str) -> None:
+    from metacheck.io.bibr_corpus import zstd_compress
+
+    seen: list[httpx.Request] = []
+    zstd_body = zstd_compress(json.dumps(PAPER).encode("utf-8"))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        if request.method == "POST" and request.url.path == "/papers/jobs":
+            return httpx.Response(202, json={"job_id": "j-z", "status": "queued"})
+        if request.method == "GET" and request.url.path == "/papers/jobs/j-z":
+            return httpx.Response(200, json={"job_id": "j-z", "status": "succeeded"})
+        if request.url.path in ("/papers/jobs/j-z/result", "/papers/extract"):
+            return httpx.Response(
+                200,
+                content=zstd_body,
+                headers={"Content-Type": "application/json", "Content-Encoding": "zstd"},
+            )
+        return httpx.Response(404)
+
+    local = re.compile(r"http://localhost:8000/.*")
+    with api("apis", routes={("GET", local): handler, ("POST", local): handler}):
+        out = convert_bibr(
+            pdf,
+            tmp_path,
+            backend=backend,
+            tables=["metadata", "text", "stat"],
+        )
+    assert json.loads(Path(out).read_bytes()) == PAPER
+    result_req = next(
+        r for r in seen if r.url.path in ("/papers/jobs/j-z/result", "/papers/extract")
+    )
+    assert "zstd" in result_req.headers.get("accept-encoding", "")
+    assert result_req.url.params.get("tables") == "metadata,text,stat"
+
+
+def test_convert_bibr_sends_delete_cancel_on_timeout(
+    pdf: Path, tmp_path: Path, sleeps: list[float]
+) -> None:
+    deleted: list[str] = []
+
+    def on_delete(request: httpx.Request) -> httpx.Response:
+        deleted.append(str(request.url))
+        return httpx.Response(200, json={"job_id": "job-1", "status": "failed"})
+
+    rec = Recorder(states=("queued",))
+    with api(
+        routes={
+            ("GET", re.compile(".*")): rec,
+            ("POST", re.compile(".*")): rec,
+            ("DELETE", re.compile(".*")): on_delete,
+        }
+    ):
+        with pytest.raises(TimeoutError):
+            _bibr(pdf, tmp_path, api_key=None, poll_interval=2, timeout=4)
+    assert deleted == [f"{HOSTED_URL}/papers/jobs/job-1"]
+
+
+def test_convert_bibr_batch_uses_bulk_status_and_results_and_falls_back(
+    pdf: Path, tmp_path: Path
+) -> None:
+    import shutil
+
+    from metacheck.io.bibr_corpus import zstd_compress
+
+    a, b = tmp_path / "a.pdf", tmp_path / "b.pdf"
+    shutil.copy(pdf, a)
+    shutil.copy(pdf, b)
+    out_bulk = tmp_path / "bulk"
+    out_legacy = tmp_path / "legacy"
+
+    # 1. Modern server with bulk /papers/jobs/status + /papers/jobs/results (jsonl-zst)
+    counter = 0
+    bulk_calls: list[str] = []
+    bulk_results_req: dict[str, Any] = {}
+
+    def modern(request: httpx.Request) -> httpx.Response:
+        nonlocal counter
+        path = request.url.path
+        if request.method == "POST" and path == "/papers/jobs":
+            counter += 1
+            return httpx.Response(202, json={"job_id": f"j{counter}", "status": "queued"})
+        if request.method == "POST" and path == "/papers/jobs/status":
+            bulk_calls.append("status")
+            jids = json.loads(request.content)["job_ids"]
+            return httpx.Response(
+                200,
+                json={
+                    "jobs": {j: {"job_id": j, "status": "succeeded"} for j in jids},
+                    "missing": [],
+                },
+            )
+        if request.method == "POST" and path == "/papers/jobs/results":
+            bulk_calls.append("results")
+            body = json.loads(request.content)
+            bulk_results_req.update(body)
+            lines = [json.dumps({**PAPER, "paper_id": j}).encode() for j in body["job_ids"]]
+            return httpx.Response(
+                200,
+                content=zstd_compress(b"\n".join(lines) + b"\n"),
+                headers={"Content-Type": "application/x-ndjson", "Content-Encoding": "zstd"},
+            )
+        return httpx.Response(404)
+
+    with api(routes={("GET", re.compile(".*")): modern, ("POST", re.compile(".*")): modern}):
+        res = _bibr([a, b], out_bulk, api_key=None, tables=["metadata", "stat"])
+    assert res == [f"{out_bulk}/a.json", f"{out_bulk}/b.json"]
+    assert bulk_calls == ["status", "results"]
+    assert bulk_results_req["format"] == "jsonl-zst"
+    assert bulk_results_req["tables"] == ["metadata", "stat"]
+    assert json.loads(Path(res[0]).read_bytes())["paper_id"] == "j1"
+    assert json.loads(Path(res[1]).read_bytes())["paper_id"] == "j2"
+
+    # 2. Older server answering 404 on bulk endpoints falls back transparently per-job
+    counter = 0
+    legacy_paths: list[str] = []
+
+    def legacy(request: httpx.Request) -> httpx.Response:
+        nonlocal counter
+        path = request.url.path
+        legacy_paths.append(f"{request.method} {path}")
+        if request.method == "POST" and path == "/papers/jobs":
+            counter += 1
+            return httpx.Response(202, json={"job_id": f"old-{counter}", "status": "queued"})
+        if path in ("/papers/jobs/status", "/papers/jobs/results"):
+            return httpx.Response(404)
+        if request.method == "GET" and path.endswith("/result"):
+            jid = path.split("/")[-2]
+            return httpx.Response(200, json={**PAPER, "paper_id": jid})
+        if request.method == "GET" and path.startswith("/papers/jobs/"):
+            jid = path.rsplit("/", 1)[-1]
+            return httpx.Response(200, json={"job_id": jid, "status": "succeeded"})
+        return httpx.Response(404)
+
+    with api(routes={("GET", re.compile(".*")): legacy, ("POST", re.compile(".*")): legacy}):
+        res_old = _bibr([a, b], out_legacy, api_key=None)
+    assert res_old == [f"{out_legacy}/a.json", f"{out_legacy}/b.json"]
+    assert "POST /papers/jobs/status" in legacy_paths
+    assert "POST /papers/jobs/results" in legacy_paths
+    assert "GET /papers/jobs/old-1/result" in legacy_paths
+    assert "GET /papers/jobs/old-2/result" in legacy_paths

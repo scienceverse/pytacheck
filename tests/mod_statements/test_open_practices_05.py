@@ -72,6 +72,8 @@ def test_a_badge_wins_over_a_search_that_finds_nothing() -> None:
     jats.section = se
     info = jats.info.copy()
     info["data_availability"] = pd.array([None], dtype="string")
+    if "open_practices_statement" in info.columns:
+        info["open_practices_statement"] = pd.array([None], dtype="string")
     jats.info = info
     mo = run(jats)
     st = mo.summary_table

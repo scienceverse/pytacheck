@@ -205,14 +205,37 @@ def _own_paper_facts(paper: Any) -> dict[str, Any]:
     for a in _col(au, "affiliation"):
         if a is not None:
             aff.extend(_split(str(a), r"[;\n\t]+"))
+    # Include ROR / normalized organization names from affiliation_match and affiliation.ror
+    am = getattr(paper, "affiliation_match", None)
+    if isinstance(am, pd.DataFrame) and len(am):
+        for col_name in ("name", "service_id"):
+            if col_name in am.columns:
+                aff.extend(
+                    str(v).strip()
+                    for v in am[col_name].tolist()
+                    if isinstance(v, str) and v.strip()
+                )
+    at_raw = getattr(paper, "affiliation", None)
+    if isinstance(at_raw, pd.DataFrame) and "ror" in at_raw.columns:
+        aff.extend(
+            str(v).strip() for v in at_raw["ror"].tolist() if isinstance(v, str) and v.strip()
+        )
     aff = [a for a in _unique([str(trimws(a)) for a in aff]) if len(a) > 2]
-    b = getattr(paper, "bib", None)
-    yr: list[float] = []
-    if isinstance(b, pd.DataFrame) and "year" in b.columns:
-        this_year = dt.date.today().year
-        yr = [y for y in (_num(v) for v in b["year"].tolist()) if y is not None]
-        yr = [y for y in yr if 1900 <= y <= this_year]
-    year = max(yr) if yr else None
+
+    # Prefer declared publication/acceptance/submission date (info / info_match) over
+    # fabricating a year from max(bib["year"]) + July 1.
+    pub_date = _own_declared_date(paper)
+    year: float | None = float(pub_date.year) if pub_date is not None else None
+    if year is None:
+        b = getattr(paper, "bib", None)
+        yr: list[float] = []
+        if isinstance(b, pd.DataFrame) and "year" in b.columns:
+            this_year = dt.date.today().year
+            yr = [y for y in (_num(v) for v in b["year"].tolist()) if y is not None]
+            yr = [y for y in yr if 1900 <= y <= this_year]
+        year = max(yr) if yr else None
+        if year is not None:
+            pub_date = dt.date(int(year), 7, 1)
     tx = getattr(paper, "text", None)
     se = getattr(paper, "section", None)
     abstract = ""
@@ -232,22 +255,47 @@ def _own_paper_facts(paper: Any) -> dict[str, Any]:
             if types.get(s) == "abstract"
         ]
         abstract = " ".join(texts)
+    if not abstract:
+        from metacheck.papers.tables import _paper_abstract
+
+        abstract = _paper_abstract(paper)
+
+    from metacheck.papers.tables import _best_info_match_row, _paper_info_fallback
 
     def one(name: str) -> str | None:
         info = getattr(paper, "info", None)
-        if not isinstance(info, pd.DataFrame) or name not in info.columns or not len(info):
-            return None
-        v = info[name].tolist()[0]
-        if isinstance(v, list | tuple):
-            v = v[0] if v else None
-        s = _chr(v)
+        if isinstance(info, pd.DataFrame) and name in info.columns and len(info):
+            v = info[name].tolist()[0]
+            if isinstance(v, list | tuple):
+                v = v[0] if v else None
+            s = _chr(v)
+            if s is not None and str(trimws(s)) != "":
+                return s
+        fb = _paper_info_fallback(paper, name)
+        s = _chr(fb)
         return s if s is not None and str(trimws(s)) != "" else None
 
     full = ["NA" if n is None else str(n) for n in _col(au, "name") if n != ""]
     title = one("title")
     # a paper whose author table is empty (53 of 13,706 papers in 17 corpora) still names its
     # authors in the text, in 25 of them: the byline after the title, or "Correspondence ...
-    # should be addressed to <name>"
+    # should be addressed to <name>" — or in info_match.author (Crossref/OpenAlex self-match)
+    if not fam:
+        match = _best_info_match_row(paper)
+        m_auth = match.get("author") if match else None
+        if isinstance(m_auth, list | tuple):
+            for person in m_auth:
+                if not isinstance(person, dict):
+                    continue
+                f_val = _chr(person.get("family"))
+                g_val = _chr(person.get("given"))
+                l_val = _chr(person.get("literal"))
+                if f_val:
+                    fam.append(f_val)
+                    full.append(f"{g_val} {f_val}".strip() if g_val else f_val)
+                elif l_val:
+                    full.append(l_val)
+            fam = [f for f in _own_fam_clean(fam) if f]
     if not fam:
         ta = _own_text_authors(paper, title)
         fam = ta["family"]
@@ -261,9 +309,52 @@ def _own_paper_facts(paper: Any) -> dict[str, Any]:
         "orcids": _unique(orc),
         "affiliations": aff,
         "year": year,
-        "date": None if year is None else dt.date(int(year), 7, 1),
+        "date": pub_date,
         "abstract": abstract,
     }
+
+
+_ISO_DATE_RX = re.compile(r"^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?")
+
+
+def _parse_iso_date(val: Any) -> dt.date | None:
+    if val is None or _na(val):
+        return None
+    if isinstance(val, dt.date):
+        return val
+    s = str(val).strip()
+    m = _ISO_DATE_RX.match(s)
+    if not m:
+        return None
+    yr = int(m.group(1))
+    if not (1900 <= yr <= dt.date.today().year + 1):
+        return None
+    mo = int(m.group(2)) if m.group(2) else 7
+    day = int(m.group(3)) if m.group(3) else (15 if m.group(2) else 1)
+    try:
+        return dt.date(yr, mo, day)
+    except ValueError:
+        return dt.date(yr, 7, 1)
+
+
+def _own_declared_date(paper: Any) -> dt.date | None:
+    """Read publication/acceptance/submission date from ``info`` or ``info_match``."""
+    from metacheck.papers.tables import _best_info_match_row
+
+    info = getattr(paper, "info", None)
+    if isinstance(info, pd.DataFrame) and len(info):
+        for col in ("published_date", "accepted_date", "received_date"):
+            if col in info.columns:
+                parsed = _parse_iso_date(info[col].iloc[0])
+                if parsed is not None:
+                    return parsed
+    match = _best_info_match_row(paper)
+    if match:
+        for key in ("published_date", "year"):
+            parsed = _parse_iso_date(match.get(key))
+            if parsed is not None:
+                return parsed
+    return None
 
 
 _NAME = r"\p{Lu}[\p{L}'.-]+(?:\s+\p{Lu}[\p{L}'.-]*){1,3}"
@@ -453,6 +544,38 @@ def _own_text_context(paper: Any, urls: Sequence[Any]) -> pd.DataFrame:
         x = _own_citations(paper)
         x_bib, x_tid = x["bib_id"].tolist(), x["text_id"].tolist()
         needles = _own_needle(urls)
+        # Map url.href -> text_id (including table-cell links via url.table_id -> table.text_id)
+        # so anchor-text links ("here") and table links get proper sentence & section context.
+        url_tids: list[tuple[str, Any]] = []
+        u_tbl = getattr(paper, "url", None)
+        if isinstance(u_tbl, pd.DataFrame) and len(u_tbl) and "href" in u_tbl.columns:
+            tbl_tid_map: dict[Any, Any] = {}
+            tb_df = getattr(paper, "table", None)
+            if isinstance(tb_df, pd.DataFrame) and {"table_id", "text_id"} <= set(tb_df.columns):
+                for tb_id, tb_tid in zip(tb_df["table_id"], tb_df["text_id"], strict=True):
+                    if not _na(tb_id) and not _na(tb_tid):
+                        tbl_tid_map.setdefault(tb_id, tb_tid)
+            u_hrefs = _col(u_tbl, "href", len(u_tbl))
+            u_links = _col(u_tbl, "link_text", len(u_tbl))
+            u_text_ids = _col(u_tbl, "text_id", len(u_tbl))
+            u_table_ids = _col(u_tbl, "table_id", len(u_tbl))
+            for uh, ulink, utid, utblid in zip(
+                u_hrefs, u_links, u_text_ids, u_table_ids, strict=True
+            ):
+                if uh is None:
+                    continue
+                if utid is None and utblid is not None:
+                    resolved_tid = tbl_tid_map.get(utblid)
+                elif utid is not None and isinstance(ulink, str) and ulink.strip():
+                    resolved_tid = utid
+                else:
+                    resolved_tid = None
+                if resolved_tid is not None:
+                    url_tids.append((re.sub(r"\s", "", str(uh)).lower(), resolved_tid))
+        tid_to_rows: dict[Any, list[int]] = {}
+        for row_idx, tid_val in enumerate(text_ids):
+            if tid_val is not None:
+                tid_to_rows.setdefault(tid_val, []).append(row_idx)
         for i in range(n):
             nd = needles[i]
             if nd is None:
@@ -462,6 +585,14 @@ def _own_text_context(paper: Any, urls: Sequence[Any]) -> pd.DataFrame:
                 for j in range(len(texts))
                 if texts[j] is not None and nd in (squeezed[j] or "") and not refs[j]
             ]
+            if not hit and url_tids:
+                matched_tids = [utid for uh, utid in url_tids if nd in uh]
+                hit = [
+                    j
+                    for utid in matched_tids
+                    for j in tid_to_rows.get(utid, ())
+                    if texts[j] is not None and not refs[j]
+                ]
             if not hit:
                 continue
             ut = _unique([texts[j] for j in hit])
@@ -547,8 +678,30 @@ def _own_reference_links(paper: Any, exclude: Sequence[Any] = ()) -> pd.DataFram
         j = pos.get(t)
         s.append("" if j is None or tx_text[j] is None else str(tx_text[j]))
     dois = _col(b, "doi", len(b))
-    d = [f" https://doi.org/{x} " if x is not None and str(x) != "" else "" for x in dois]
-    q_text = [a + c for a, c in zip(s, d, strict=True)]
+    urls_b = _col(b, "url", len(b))
+    # Also consult bib_match (doi and url) for references without printed DOIs/URLs
+    bm = getattr(paper, "bib_match", None)
+    bm_extra: dict[Any, list[str]] = {}
+    if isinstance(bm, pd.DataFrame) and len(bm) and "bib_id" in bm.columns:
+        bm_dois = _col(bm, "doi", len(bm))
+        bm_urls = _col(bm, "url", len(bm))
+        for b_id, m_d, m_u in zip(_col(bm, "bib_id", len(bm)), bm_dois, bm_urls, strict=True):
+            if b_id is None:
+                continue
+            if m_d is not None and str(m_d).strip():
+                bm_extra.setdefault(b_id, []).append(f"https://doi.org/{m_d}")
+            if m_u is not None and str(m_u).strip():
+                bm_extra.setdefault(b_id, []).append(str(m_u))
+    bib_ids_b = _col(b, "bib_id", len(b))
+    q_text = []
+    for base_s, x_doi, x_url, b_id in zip(s, dois, urls_b, bib_ids_b, strict=True):
+        parts = [base_s]
+        if x_doi is not None and str(x_doi) != "":
+            parts.append(f"https://doi.org/{x_doi}")
+        if x_url is not None and str(x_url) != "":
+            parts.append(str(x_url))
+        parts.extend(extra for extra in bm_extra.get(b_id, ()) if extra not in base_s)
+        q_text.append(" ".join(parts) + (" " if len(parts) > 1 else ""))
     q = _own_reference_paper(pid, q_text)
     finders = {
         **_repo_link_finders(),

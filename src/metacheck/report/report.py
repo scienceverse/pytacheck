@@ -515,6 +515,7 @@ def _emit_report_progress(event: dict[str, Any]) -> None:
 #: Any module not listed here (packs, local files, callables) acts as a barrier
 #: waiting for all earlier modules.
 _BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
+    "ai_disclosure_check": frozenset(),
     "all_p_values": frozenset(),
     "all_urls": frozenset(),
     "author_check": frozenset(),
@@ -964,13 +965,19 @@ def _prefetch_pubpeer(
                 if "doi" in bib.columns:
                     dois.extend(str(d) for d in bib["doi"].dropna().tolist() if str(d))
         if want_pr:
+            from metacheck.papers.tables import _paper_doi
+
             papers = list(paper) if is_list else [paper]
             for p in papers:
-                info = getattr(p, "info", None)
-                if info is not None and "doi" in info.columns and len(info) > 0:
-                    d = info["doi"].iloc[0]
-                    if d is not None and not _is_na(d) and str(d):
-                        dois.append(str(d))
+                d = _paper_doi(p)
+                if not d:
+                    info = getattr(p, "info", None)
+                    if info is not None and "doi" in info.columns and len(info) > 0:
+                        raw = info["doi"].iloc[0]
+                        if raw is not None and not _is_na(raw) and str(raw):
+                            d = str(raw)
+                if d:
+                    dois.append(d)
         uniq = list(dict.fromkeys(d.lower() for d in dois if d))
         if uniq:
             pubpeer_comments(uniq)
@@ -1297,6 +1304,7 @@ class _ReportParts:
     doi_text: str
     rows: list[_SummaryRow]
     body: list[Any]  # section titles and module report blocks (tables as blocks)
+    extraction_banner: str = ""
 
     @property
     def brief(self) -> bool:
@@ -1369,7 +1377,10 @@ class _ReportParts:
         return head.replace("toc: true", "toc: false", 1)
 
     def text(self, table: Callable[[ReportTable], str]) -> str:
-        parts = [self.head(), self.summary(rendered=False), self.body_text(table)]
+        parts = [self.head()]
+        if self.extraction_banner:
+            parts.append(self.extraction_banner)
+        parts.extend([self.summary(rendered=False), self.body_text(table)])
         # R pastes its closing div (empty unless the template is static) and a last
         # newline, each after a blank line
         closing_div = "\n\n</div>\n" if self.static else ""  # closes <div class="mc-page">
@@ -1385,15 +1396,24 @@ def _report_parts(
     # metacheck's default `paper = list()` always failed (`nrow(paper$author) > 0`),
     # and a paper whose info lacks a title or DOI lost the report header
     # (`ifelse(logical(0), ...)`); here they are just left out (U128)
+    from metacheck.papers.extraction import extraction_banner_md
+    from metacheck.papers.tables import _paper_doi, _paper_info_fallback
     from metacheck.report.brief import FEEDBACK, FLAGGED_LIGHTS, validation_table
 
     outputs = _module_output_list(module_output)
     brief = _report_is_brief(report_type)
     titles = _info_values(paper, "title")
     subtitle = ("" if _is_na(titles[0]) else str(titles[0])) if titles else ""
+    if not subtitle:
+        fb_title = _paper_info_fallback(paper, "title")
+        if fb_title is not None:
+            subtitle = str(fb_title)
     dois = _info_values(paper, "doi")
     doi = dois[0] if dois else None
+    if _is_na(doi) or doi == "":
+        doi = _paper_doi(paper)
     doi_text = "" if _is_na(doi) or doi == "" else f"DOI: [{doi}](https://doi.org/{doi})"
+    banner = extraction_banner_md(paper)
 
     # a brief report lists only what needs attention, and has no module sections
     # (and a module that asks to stay, whatever its light: ``brief=True`` in its output,
@@ -1429,6 +1449,7 @@ def _report_parts(
         doi_text=doi_text,
         rows=rows,
         body=body,
+        extraction_banner=banner,
     )
 
 
@@ -1507,7 +1528,11 @@ def _simple_html(parts: _ReportParts) -> str:
     intro = head.split("</style>", 1)[-1]
     toc = "" if parts.brief else "<!-- TOC -->"
     slots = TableSlots(static=True)
-    body = "\n\n".join([intro, toc, parts.summary(), parts.body_text(slots), "</div>"])
+    body_parts = [intro, toc]
+    if parts.extraction_banner:
+        body_parts.append(parts.extraction_banner)
+    body_parts.extend([parts.summary(), parts.body_text(slots), "</div>"])
+    body = "\n\n".join(body_parts)
     title = f"MetaCheck Report – {parts.subtitle}" if parts.subtitle else "MetaCheck Report"
     return simple_page(
         title=title, css=css, body_md=body, tables=slots, generator=f"pytacheck {__version__}"
@@ -1520,12 +1545,17 @@ def report_html(
     report_type: str | Sequence[str] | None = None,
     *,
     version: str | None = None,
+    include_highlights: bool = False,
 ) -> str:
     """The report as a self-contained HTML page (no R or Quarto needed).
 
     A simple report (``report_type="simple"`` or ``"simple_brief"``) is a
     static page with no script at all, safe to send by email. So is a checklist
     report (``report_type="checklist"``, :func:`~metacheck.report.checklist.checklist_html`).
+    With ``include_highlights=True``, embeds a JSON script block
+    (``<script type="application/json" id="mc-pdf-highlights">``) holding page
+    numbers and PDF bounding boxes (from bibr's ``include_region_meta=True``)
+    for interactive PDF viewers.
     """
     from metacheck._version import __version__
 
@@ -1538,8 +1568,10 @@ def report_html(
     if parts.static:
         return _simple_html(parts)
     slots = TableSlots()
-    body = "\n\n".join([parts.summary(), parts.body_text(slots)])
-    return html_page(
+    body_parts = [parts.extraction_banner] if parts.extraction_banner else []
+    body_parts.extend([parts.summary(), parts.body_text(slots)])
+    body = "\n\n".join(body_parts)
+    page = html_page(
         title="MetaCheck Report",
         subtitle=parts.subtitle,
         intro_md=_intro_markdown(parts),
@@ -1548,6 +1580,21 @@ def report_html(
         generator=f"pytacheck {__version__}",
         toc=not parts.brief,
     )
+    if include_highlights and paper is not None:
+        import json
+
+        from metacheck.papers.locations import pdf_highlights
+
+        hl = pdf_highlights(module_output, paper)
+        if hl:
+            payload = json.dumps(hl, ensure_ascii=False).replace("</", "<\\/")
+            tag = f'<script type="application/json" id="mc-pdf-highlights">{payload}</script>\n'
+            page = (
+                page.replace("</body>", f"{tag}</body>", 1)
+                if "</body>" in page
+                else page + "\n" + tag
+            )
+    return page
 
 
 def report_markdown(
@@ -1568,7 +1615,11 @@ def report_markdown(
     title = "# MetaCheck Report\n\n"
     if parts.subtitle:
         title += f"**{parts.subtitle}**\n\n"
-    text = "\n\n".join([title + intro, parts.summary_gfm(), parts.body_text(table_gfm)])
+    md_parts = [title + intro]
+    if parts.extraction_banner:
+        md_parts.append(parts.extraction_banner)
+    md_parts.extend([parts.summary_gfm(), parts.body_text(table_gfm)])
+    text = "\n\n".join(md_parts)
     return markdown_to_gfm(text).strip() + "\n"
 
 

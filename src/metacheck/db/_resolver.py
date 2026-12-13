@@ -24,9 +24,12 @@ from metacheck._env import env_get
 
 __all__ = [
     "RESOLVER_CROSSREF_FIELDS",
+    "RESOLVER_OPENALEX_FIELDS",
     "can_satisfy_crossref",
+    "can_satisfy_openalex",
     "candidate_to_crossref_item",
     "candidate_to_csl",
+    "candidate_to_openalex_work",
     "resolver_search",
     "resolver_url",
     "resolver_works",
@@ -50,6 +53,23 @@ RESOLVER_CROSSREF_FIELDS: frozenset[str] = frozenset(
         "type",
         "volume",
         "year",
+    }
+)
+
+#: OpenAlex work fields that ``bibr-resolver``'s ``Candidate`` schema provides.
+RESOLVER_OPENALEX_FIELDS: frozenset[str] = frozenset(
+    {
+        "authorships",
+        "biblio",
+        "display_name",
+        "doi",
+        "id",
+        "primary_location",
+        "publication_date",
+        "publication_year",
+        "relevance_score",
+        "title",
+        "type",
     }
 )
 
@@ -77,9 +97,21 @@ def resolver_url() -> str | None:
     return cleaned or None
 
 
-def can_satisfy_crossref(select: Sequence[str]) -> bool:
+def can_satisfy_crossref(select: Sequence[str], *, allow_optional_abstract: bool = False) -> bool:
     """Whether every requested Crossref field in *select* is covered by ``Candidate``."""
-    return all(field_name in RESOLVER_CROSSREF_FIELDS for field_name in select)
+    allowed = (
+        RESOLVER_CROSSREF_FIELDS | {"abstract"}
+        if allow_optional_abstract
+        else RESOLVER_CROSSREF_FIELDS
+    )
+    return all(field_name in allowed for field_name in select)
+
+
+def can_satisfy_openalex(select: Sequence[str] | None) -> bool:
+    """Whether every requested OpenAlex field in *select* is covered by ``Candidate``."""
+    if select is None:
+        return False
+    return all(field_name in RESOLVER_OPENALEX_FIELDS for field_name in select)
 
 
 def _reset_capabilities() -> None:
@@ -180,13 +212,29 @@ def candidate_to_crossref_item(
     elif isinstance(doi, str) and doi:
         item["URL"] = f"https://doi.org/{doi}"
 
-    year = cand.get("year")
-    if year is not None:
-        try:
-            y_int = int(year)
-            item["published"] = {"date-parts": [[y_int]]}
-        except (TypeError, ValueError):
-            pass
+    abstract = cand.get("abstract")
+    if isinstance(abstract, str) and abstract:
+        item["abstract"] = abstract
+
+    license_url = cand.get("license_url")
+    if isinstance(license_url, str) and license_url:
+        item["license"] = [{"URL": license_url}]
+
+    date_parts: list[int] | None = None
+    raw_date = cand.get("published_date") or cand.get("date")
+    if isinstance(raw_date, str) and raw_date.strip():
+        parts = raw_date.strip().split("-")
+        if 1 <= len(parts) <= 3 and all(p.isdigit() for p in parts):
+            date_parts = [int(p) for p in parts]
+    if date_parts is None:
+        year = cand.get("year")
+        if year is not None:
+            try:
+                date_parts = [int(year)]
+            except (TypeError, ValueError):
+                pass
+    if date_parts is not None:
+        item["published"] = {"date-parts": [date_parts]}
 
     eff_score = score if score is not None else cand.get("score")
     if eff_score is not None:
@@ -195,6 +243,113 @@ def candidate_to_crossref_item(
         except (TypeError, ValueError):
             pass
     return item
+
+
+def _person_display_name(person: Mapping[str, Any]) -> str | None:
+    given = str(person.get("given") or "").strip()
+    family = str(person.get("family") or "").strip()
+    if given and family:
+        return f"{given} {family}"
+    if family:
+        return family
+    if given:
+        return given
+    for key in ("literal", "name"):
+        val = person.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
+
+
+def candidate_to_openalex_work(
+    cand: Mapping[str, Any], *, score: float | None = None
+) -> dict[str, Any]:
+    """Convert a ``bibr-resolver`` ``Candidate`` dict into an OpenAlex work dict."""
+    work: dict[str, Any] = {}
+    doi = cand.get("doi")
+    doi_str = str(doi).strip() if isinstance(doi, str) and doi.strip() else None
+    doi_url = (
+        doi_str
+        if (doi_str and doi_str.lower().startswith("http"))
+        else (f"https://doi.org/{doi_str}" if doi_str else None)
+    )
+
+    raw_id = cand.get("id")
+    if isinstance(raw_id, str) and raw_id.strip():
+        rid = raw_id.strip()
+        if rid.startswith("W") and rid[1:].isdigit():
+            work["id"] = f"https://openalex.org/{rid}"
+        elif rid.lower().startswith("http"):
+            work["id"] = rid
+        elif doi_url:
+            work["id"] = doi_url
+        else:
+            work["id"] = rid
+    elif doi_url:
+        work["id"] = doi_url
+
+    if doi_url:
+        work["doi"] = doi_url
+
+    title = cand.get("title")
+    if isinstance(title, str) and title:
+        work["title"] = title
+        work["display_name"] = title
+    elif isinstance(title, list) and title and isinstance(title[0], str):
+        work["title"] = title[0]
+        work["display_name"] = title[0]
+
+    year = cand.get("year")
+    if year is not None:
+        try:
+            work["publication_year"] = int(year)
+        except (TypeError, ValueError):
+            pass
+
+    pub_date = cand.get("published_date") or cand.get("date")
+    if isinstance(pub_date, str) and pub_date.strip():
+        work["publication_date"] = pub_date.strip()
+
+    work_type = cand.get("type")
+    if isinstance(work_type, str) and work_type:
+        work["type"] = work_type
+
+    container = cand.get("container")
+    if isinstance(container, list) and container:
+        container = container[0]
+    if isinstance(container, str) and container:
+        work["primary_location"] = {"source": {"display_name": container}}
+    else:
+        work["primary_location"] = {"source": None}
+
+    authorships: list[dict[str, Any]] = []
+    for p in cand.get("authors") or []:
+        if not isinstance(p, Mapping):
+            continue
+        name = _person_display_name(p)
+        if name:
+            authorships.append({"raw_author_name": name, "author": {"display_name": name}})
+    work["authorships"] = authorships
+
+    biblio: dict[str, str] = {}
+    for key in ("volume", "issue", "first_page", "last_page"):
+        val = cand.get(key)
+        if val is not None and str(val).strip():
+            biblio[key] = str(val).strip()
+    work["biblio"] = biblio
+
+    abstract = cand.get("abstract")
+    if isinstance(abstract, str) and abstract:
+        work["abstract"] = abstract
+
+    eff_score = score if score is not None else cand.get("score")
+    if eff_score is not None:
+        try:
+            work["relevance_score"] = float(eff_score)
+        except (TypeError, ValueError):
+            pass
+
+    return work
 
 
 def candidate_to_csl(cand: Mapping[str, Any]) -> dict[str, Any]:
@@ -325,7 +480,7 @@ def resolver_works(
     from metacheck import http
 
     client = http.client()
-    preferred = "crossref" if (sources is None or "crossref" in sources) else None
+    preferred = sources.split(",")[0].strip().lower() if sources else "crossref"
     found: dict[str, dict[str, Any]] = {}
 
     with _CAPS_LOCK:

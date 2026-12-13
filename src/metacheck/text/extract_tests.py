@@ -396,6 +396,27 @@ def extract_tests(paper: Any) -> pd.DataFrame:
         if isinstance(stat, pd.DataFrame) and len(stat) > 0
         else (paper.get("eq") if is_paper else None)
     )
+    if isinstance(eq, pd.DataFrame) and len(eq) > 0:
+        needs_grp = "group_id" in eq.columns and "grp_id" not in eq.columns
+        needs_df = "df" in eq.columns and any(
+            isinstance(v, str) and v and not (v.startswith("(") and v.endswith(")"))
+            for v in eq["df"].tolist()
+        )
+        if needs_grp or needs_df:
+            eq = eq.copy()
+            if needs_grp:
+                eq["grp_id"] = eq["group_id"]
+            if needs_df:
+                eq["df"] = pd.Series(
+                    [
+                        f"({v})"
+                        if isinstance(v, str) and v and not (v.startswith("(") and v.endswith(")"))
+                        else v
+                        for v in eq["df"].tolist()
+                    ],
+                    index=eq.index,
+                    dtype="string",
+                )
     if not isinstance(eq, pd.DataFrame) or len(eq) == 0:
         try:
             eq = extract_eq(paper)
@@ -413,12 +434,40 @@ def extract_tests(paper: Any) -> pd.DataFrame:
         pid = [None]
     lookup = _FirstRows(txt)
 
+    # Exclude equations/stats located in the bibliography (section_type == "references")
+    ref_sids: set[Any] = set()
+    if is_paper:
+        sec = paper.get("section")
+        if isinstance(sec, pd.DataFrame) and {"section_id", "section_type"} <= set(sec.columns):
+            ref_sids = {
+                _scalar(sid)
+                for sid, stype in zip(sec["section_id"], sec["section_type"], strict=True)
+                if isinstance(stype, str) and stype.lower() == "references"
+            }
+
     text_ids = [_scalar(v) for v in eq["text_id"].tolist()]
+    grp_col = (
+        "grp_id" if "grp_id" in eq.columns else "group_id" if "group_id" in eq.columns else None
+    )
+    grp_ids = (
+        [_scalar(v) for v in eq[grp_col].tolist()] if grp_col is not None else [None] * len(eq)
+    )
+
+    # Group by text_id; if a sentence carries multiple distinct non-null grp_id values,
+    # respect bibr's explicit grouping while keeping legacy single-group sentences unchanged.
+    per_tid_grps: dict[Any, set[Any]] = {}
+    for tid, gid in zip(text_ids, grp_ids, strict=True):
+        if tid is not None and gid is not None:
+            per_tid_grps.setdefault(tid, set()).add(gid)
+
     groups: dict[Any, list[int]] = {}
-    for i, tid in enumerate(text_ids):
+    for i, (tid, gid) in enumerate(zip(text_ids, grp_ids, strict=True)):
         if tid is None:
             continue  # R compares with NA: no anchors can survive
-        groups.setdefault(tid, []).append(i)
+        if ref_sids and txt is not None and lookup.value("section_id", tid) in ref_sids:
+            continue
+        key = (tid, gid) if len(per_tid_grps.get(tid, ())) > 1 else tid
+        groups.setdefault(key, []).append(i)
 
     # R: list(name = sub$lhs[i], comp = sub$comp[i], value = sub$rhs[i], df = sub$df[i]);
     # a missing eq column gives a NULL element: an absent key while splitting and
@@ -429,7 +478,8 @@ def extract_tests(paper: Any) -> pd.DataFrame:
 
     rows: list[dict[str, Any]] = []
     test_no = 0
-    for tid, idx in groups.items():
+    for grp_key, idx in groups.items():
+        tid = grp_key[0] if isinstance(grp_key, tuple) else grp_key
         names = [lhs[i] for i in idx]
         if not any(_is_anchor(nm) for nm in names):
             continue  # no anchor survives the filter: .split_into_tests() gives nothing

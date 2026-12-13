@@ -652,6 +652,8 @@ def _rocrate_paper(
     title: Any,
     funding: Mapping[str, Any] | None,
     references: Mapping[str, Any] | None = None,
+    *,
+    paper: Any = None,
 ) -> dict[str, Any]:
     """What a paper tells about the data, as RO-Crate entities (``.rocrate_paper()``).
 
@@ -702,6 +704,30 @@ def _rocrate_paper(
         pe: dict[str, Any] = {"@id": paper_id, "@type": "ScholarlyArticle"}
         if title is not None:
             pe["name"] = title
+        if paper is not None:
+            from metacheck.fair.metadata import _FAIR_repo_info
+
+            pub_date = _FAIR_repo_info(paper, "published_date")
+            if _has(pub_date):
+                pe["datePublished"] = _text(pub_date)
+            lang = _FAIR_repo_info(paper, "language")
+            if _has(lang):
+                pe["inLanguage"] = _text(lang)
+            lic = _FAIR_repo_info(paper, "license_url") or _FAIR_repo_info(paper, "license_spdx")
+            if _has(lic):
+                pe["license"] = _text(lic)
+            same_as: list[str] = []
+            pmid = _FAIR_repo_info(paper, "pmid")
+            if _has(pmid):
+                same_as.append(f"https://pubmed.ncbi.nlm.nih.gov/{_text(pmid)}/")
+            pmcid = _FAIR_repo_info(paper, "pmcid")
+            if _has(pmcid):
+                same_as.append(f"https://pmc.ncbi.nlm.nih.gov/articles/{_text(pmcid)}/")
+            arxiv = _FAIR_repo_info(paper, "arxiv")
+            if _has(arxiv):
+                same_as.append(f"https://arxiv.org/abs/{_text(arxiv)}")
+            if same_as:
+                pe["sameAs"] = same_as[0] if len(same_as) == 1 else _RList(same_as)
         if refs["ids"]:
             pe["citation"] = _rocrate_ref(refs["ids"])
         paper_entity = [pe]
@@ -710,9 +736,13 @@ def _rocrate_paper(
     if funding is not None:
         fnames = list(funding.get("funders") or [])
         awards = list(funding.get("awards") or [])
+        raw_fids = list(funding.get("funder_ids") or [])
+        funder_ids = [
+            raw_fids[k] if k < len(raw_fids) and _has(raw_fids[k]) else f"#funder-{k + 1}"
+            for k in range(len(fnames))
+        ]
         funders = [
-            {"@id": f"#funder-{k + 1}", "@type": "Organization", "name": f}
-            for k, f in enumerate(fnames)
+            {"@id": funder_ids[k], "@type": "Organization", "name": f} for k, f in enumerate(fnames)
         ]
         g: dict[str, Any] = {"@id": "#funding", "@type": "Grant", "name": "Funding"}
         if funding.get("statement") is not None:
@@ -720,7 +750,7 @@ def _rocrate_paper(
         if awards:
             g["identifier"] = _RList(awards)
         if funders:
-            g["funder"] = _rocrate_ref([f"#funder-{k + 1}" for k in range(len(fnames))])
+            g["funder"] = _rocrate_ref(funder_ids)
         grant = [g]
     return {
         "paper_entity": paper_entity,
@@ -778,9 +808,13 @@ def _author_names(au: Any) -> list[str]:
         for r in rows:
             fam = _plain(r.get("family"))
             given = _plain(r.get("given"))
+            lit = _plain(r.get("literal"))
             fam_t = "" if fam is None else str(fam)
             tail = "" if given is None or str(given) == "" else f", {given}"
-            names.append(f"{fam_t}{tail}".strip())
+            joined = f"{fam_t}{tail}".strip()
+            if not joined and lit is not None and str(lit).strip():
+                joined = str(lit).strip()
+            names.append(joined)
     elif _has(au):
         names = [p.strip() for p in str(_plain(au)).split(";")]
     else:
@@ -888,7 +922,20 @@ def _rocrate_references(paper: Any, own_doi: str | None = None) -> dict[str, Any
             e["metacheck:issue"] = _text(issue)
         if doi is None and _has(url):
             e["url"] = _text(url)
-        e["metacheck:referenceSource"] = "Crossref" if m is not None else "the paper"
+        if m is not None:
+            svc = val(match, m, "service")
+            svc_map = {
+                "crossref": "Crossref",
+                "datacite": "DataCite",
+                "openalex": "OpenAlex",
+                "pubmed": "PubMed",
+                "europepmc": "Europe PMC",
+            }
+            e["metacheck:referenceSource"] = (
+                svc_map.get(str(svc).strip().lower(), str(svc).strip()) if _has(svc) else "Crossref"
+            )
+        else:
+            e["metacheck:referenceSource"] = "the paper"
         if _has(raw):
             e["metacheck:referenceText"] = str(raw)
         entities.append(e)

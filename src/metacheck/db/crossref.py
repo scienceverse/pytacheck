@@ -888,6 +888,7 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
         if all(is_missing(v) for v in values):
             return records_frame([{"DOI": None} for _ in values])
 
+    is_default_select = select is CROSSREF_DOI_SELECT
     select = list(select)
 
     from metacheck import http
@@ -901,7 +902,16 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
     from metacheck.db.doi import doi_clean, doi_valid_format
 
     r_url = resolver_url()
-    use_resolver = bool(r_url and can_satisfy_crossref(select))
+    use_resolver = bool(
+        r_url
+        and (
+            can_satisfy_crossref(select, allow_optional_abstract=is_default_select)
+            or (
+                can_satisfy_crossref(select, allow_optional_abstract=True)
+                and not _utils.online("api.crossref.org")
+            )
+        )
+    )
     if not use_resolver and not _utils.online("api.crossref.org"):
         return records_frame([{"DOI": v, "error": "offline"} for v in values])
 
@@ -931,7 +941,8 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
                 if cand is not None:
                     rec = candidate_to_crossref_item(cand)
                     found_items[d.lower()] = rec
-                    doi_cache_put("crossref", d.lower(), rec, fields=select)
+                    cached_fields = [f for f in select if f != "abstract" or "abstract" in rec]
+                    doi_cache_put("crossref", d.lower(), rec, fields=cached_fields)
                 else:
                     still_todo.append(d)
             todo = still_todo
@@ -1549,12 +1560,23 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
         if all(is_missing(v) for v in values):
             return {"DOI": values if len(values) != 1 else values[0]}
 
-    if not _utils.online("api.openalex.org"):
-        return {"DOI": values if len(values) != 1 else values[0], "error": "offline"}
-
     from metacheck import http
     from metacheck.db._cache import doi_cache_get, doi_cache_put
+    from metacheck.db._resolver import (
+        can_satisfy_openalex,
+        candidate_to_openalex_work,
+        resolver_url,
+        resolver_works,
+    )
     from metacheck.db.doi import doi_clean, doi_valid_format
+
+    keep = None if select is None else list(as_vector(select))
+    r_url = resolver_url()
+    use_resolver = bool(
+        r_url and (can_satisfy_openalex(keep) or not _utils.online("api.openalex.org"))
+    )
+    if not use_resolver and not _utils.online("api.openalex.org"):
+        return {"DOI": values if len(values) != 1 else values[0], "error": "offline"}
 
     cleaned = doi_clean(list(values))
     fmt = doi_valid_format(cleaned)
@@ -1567,7 +1589,6 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
             oa[i] = {"DOI": None}
         elif not valid[i]:
             oa[i] = {"DOI": v, "error": "malformed"}
-    keep = None if select is None else list(as_vector(select))
 
     if valid_idx:
         email = default_email()
@@ -1580,6 +1601,27 @@ def openalex_doi(doi: Any, select: Sequence[str] | None = None) -> Any:
                 found_works[d.lower()] = cached
             else:
                 todo.append(d)
+
+        if use_resolver and todo:
+            resolved = resolver_works(todo, sources="openalex,crossref", base_url=r_url)
+            still_todo: list[str] = []
+            for d in todo:
+                cand = resolved.get(d.lower())
+                if cand is not None:
+                    found_works[d.lower()] = candidate_to_openalex_work(cand)
+                else:
+                    still_todo.append(d)
+            todo = still_todo
+
+        if todo and use_resolver and not _utils.online("api.openalex.org"):
+            for i in valid_idx:
+                key = str(cleaned[i]).lower()
+                work = found_works.get(key)
+                if work is not None:
+                    oa[i] = work if keep is None else {k: work[k] for k in keep if k in work}
+                else:
+                    oa[i] = {"DOI": values[i], "error": "offline"}
+            return oa
 
         # OpenAlex officially supports up to 50 pipe-delimited DOIs per filter request
         # (1 credit / $0.0001 per batched call vs 0 credits for single-DOI lookups).
@@ -1793,32 +1835,52 @@ def openalex_query(
     import pandas as pd
 
     del authors  # TODO upstream: fuzzy match authors
-    fields = ",".join(
-        [
-            "id",
-            "doi",
-            "relevance_score",
-            "display_name",
-            "publication_year",
-            "primary_location",
-            "authorships",
-            "type",
-            "biblio",
-        ]
+    from metacheck.db._resolver import (
+        candidate_to_openalex_work,
+        resolver_search,
+        resolver_url,
+        score_candidate,
     )
-    url = (
-        "https://api.openalex.org/works?filter=title.search:"
-        + url_encode(title.replace(",", ""))
-        + "&mailto="
-        + default_email()
-        + "&select="
-        + fields
-    )
-    j = _openalex_request(url)
-    if isinstance(j, str):
-        return None
 
-    results = field(j, "results")
+    results: Any = None
+    r_url = resolver_url()
+    if r_url:
+        r_res = resolver_search(
+            [{"title": title}], limit=10, sources="openalex,crossref", base_url=r_url
+        )
+        if r_res is not None and r_res[0]:
+            results = [
+                candidate_to_openalex_work(cand, score=score_candidate(title, cand))
+                for cand in r_res[0]
+            ]
+
+    if results is None:
+        fields = ",".join(
+            [
+                "id",
+                "doi",
+                "relevance_score",
+                "display_name",
+                "publication_year",
+                "primary_location",
+                "authorships",
+                "type",
+                "biblio",
+            ]
+        )
+        url = (
+            "https://api.openalex.org/works?filter=title.search:"
+            + url_encode(title.replace(",", ""))
+            + "&mailto="
+            + default_email()
+            + "&select="
+            + fields
+        )
+        j = _openalex_request(url)
+        if isinstance(j, str):
+            return None
+
+        results = field(j, "results")
     if results is None or len(results) == 0:
         if ":" in title:
             maintitle = title.split(":", 1)[0]

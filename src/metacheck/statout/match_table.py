@@ -22,6 +22,7 @@ Column indices (``col``, :func:`_table_matrix_cols`) are 1-based, as in R.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import numpy as np
@@ -146,7 +147,71 @@ def _last_segment(h: Any, trim: bool = False) -> str | None:
     return parts[-1] if parts else ""
 
 
-def _table_typed_cells(content: Any, caption: Any) -> list[list[dict[str, Any]]]:
+_THEAD_RX = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.IGNORECASE | re.DOTALL)
+_TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
+
+
+def _header_row_count(n_rows: int, header_rows: Any = None, html: Any = None) -> int:
+    """How many leading rows of *rows* form the table header (default 1)."""
+    if n_rows < 2:
+        return 1
+    if header_rows is not None and not isinstance(header_rows, bool):
+        try:
+            if not pd.isna(header_rows):
+                n = int(header_rows)
+                if 1 <= n < n_rows:
+                    return n
+        except (TypeError, ValueError):
+            pass
+    if isinstance(html, str) and "<thead" in html.lower():
+        m = _THEAD_RX.search(html)
+        if m is not None:
+            n = len(_TR_RX.findall(m.group(1)))
+            if 1 <= n < n_rows:
+                return n
+    return 1
+
+
+def _split_table_header(
+    rows: list[list[Any]], header_rows: Any = None, html: Any = None
+) -> tuple[list[Any], list[list[Any]]]:
+    """Split *rows* into ``(combined_header, data_rows)`` honoring multi-row headers.
+
+    When *header_rows* (or ``<thead>`` in *html*) indicates 2+ header rows, each
+    column combines its non-empty labels across those rows with ``" / "`` (dropping
+    adjacent duplicate spanners), matching the existing ``_last_segment()`` format.
+    """
+    n_hdr = _header_row_count(len(rows), header_rows=header_rows, html=html)
+    if n_hdr <= 1:
+        return rows[0], rows[1:]
+    hdr_block = rows[:n_hdr]
+    w = max((len(r) for r in hdr_block), default=0)
+    combined: list[Any] = []
+    for col in range(w):
+        parts: list[str] = []
+        for r in hdr_block:
+            if col >= len(r):
+                continue
+            raw = as_str(r[col])
+            if raw is None:
+                continue
+            s = trimws(raw)
+            if not s:
+                continue
+            if parts and parts[-1].lower() == s.lower():
+                continue
+            parts.append(s)
+        combined.append(" / ".join(parts) if parts else None)
+    return combined, rows[n_hdr:]
+
+
+def _table_typed_cells(
+    content: Any,
+    caption: Any,
+    *,
+    header_rows: Any = None,
+    html: Any = None,
+) -> list[list[dict[str, Any]]]:
     """Type every cell in a table's data rows (tiers 1-3).
 
     Port of ``R/match-table.R::.table_typed_cells()``. Returns one list per
@@ -163,8 +228,9 @@ def _table_typed_cells(content: Any, caption: Any) -> list[list[dict[str, Any]]]
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    header = rows[0]
-    data_rows = rows[1:]
+    header, data_rows = _split_table_header(rows, header_rows=header_rows, html=html)
+    if not data_rows:
+        return []
     w = len(header)
 
     hdr_last = [_last_segment(h) for h in header]
@@ -245,7 +311,7 @@ def _table_typed_cells(content: Any, caption: Any) -> list[list[dict[str, Any]]]
     return out_rows
 
 
-def _table_matrix_cols(content: Any) -> list[int]:
+def _table_matrix_cols(content: Any, *, header_rows: Any = None, html: Any = None) -> list[int]:
     """Column indices (1-based) of a symmetric-matrix-shaped table.
 
     Port of ``R/match-table.R::.table_matrix_cols()``: the header columns
@@ -255,7 +321,7 @@ def _table_matrix_cols(content: Any) -> list[int]:
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    header = rows[0]
+    header, _ = _split_table_header(rows, header_rows=header_rows, html=html)
     last_seg = [_last_segment(h, trim=True) for h in header]
     num_cols = [i + 1 for i, s in enumerate(last_seg) if s is not None and grepl(r"^[0-9]+\.?$", s)]
     if len(num_cols) < 2:
@@ -272,7 +338,14 @@ def _neg_id(x: Any) -> Any:
     return -x
 
 
-def _table_tests_one(table_id: Any, content: Any, caption: Any) -> list[dict[str, Any]]:
+def _table_tests_one(
+    table_id: Any,
+    content: Any,
+    caption: Any,
+    *,
+    header_rows: Any = None,
+    html: Any = None,
+) -> list[dict[str, Any]]:
     """Build ``match_reported_output()``'s test shape from ONE table.
 
     Port of ``R/match-table.R::.table_tests_one()``: tier 4 (a data row's
@@ -283,8 +356,8 @@ def _table_tests_one(table_id: Any, content: Any, caption: Any) -> list[dict[str
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
         return []
-    matrix_cols = set(_table_matrix_cols(rows))
-    typed = _table_typed_cells(rows, caption)
+    matrix_cols = set(_table_matrix_cols(rows, header_rows=header_rows, html=html))
+    typed = _table_typed_cells(rows, caption, header_rows=header_rows, html=html)
     tid_base = _scalar(table_id)
     tests: list[dict[str, Any]] = []
     for ri, comps in enumerate(typed, start=1):
@@ -345,6 +418,10 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
     # caption is unknown (R fails, dropping every table test; U142).
     v12 = is_bibr12(paper)
     captions = tab["caption"].tolist() if "caption" in tab.columns else [None] * len(tab)
+    header_rows_col = (
+        tab["header_rows"].tolist() if "header_rows" in tab.columns else [None] * len(tab)
+    )
+    html_col = tab["html"].tolist() if "html" in tab.columns else [None] * len(tab)
     out: list[dict[str, Any]] = []
     for i in range(len(tab)):
         content = contents[i]
@@ -353,5 +430,13 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
         caption = _scalar(captions[i])
         if not v12 and (caption is None or caption == "") and has_sid:
             caption = _table_caption(paper, _scalar(section_ids[i]))
-        out.extend(_table_tests_one(table_ids[i], content, caption))
+        out.extend(
+            _table_tests_one(
+                table_ids[i],
+                content,
+                caption,
+                header_rows=_scalar(header_rows_col[i]),
+                html=_scalar(html_col[i]),
+            )
+        )
     return out

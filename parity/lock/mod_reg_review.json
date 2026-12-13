@@ -1,0 +1,4 @@
+{
+"reg_check.review.fulltext.demo": {"r": "6372acd948970248", "py": "fd738f1d40841fcf", "diff": ["table.paper_summary[]"]},
+"reg_check.review.fulltext.psychsci_demo": {"r": "272066725f12be33", "py": "98a5d9cf135a5ccf", "diff": ["table.paper_summary[]"]}
+}

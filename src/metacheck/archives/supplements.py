@@ -60,12 +60,24 @@ def supplement_links(paper: Any) -> pd.DataFrame:
     if not isinstance(supp, pd.DataFrame) or not len(supp) or "paper_id" not in supp.columns:
         return empty
     info = _table(paper, "info")
-    if not isinstance(info, pd.DataFrame) or "doi" not in info.columns:
-        return empty
+    from metacheck.papers.tables import _paper_doi, as_paper_list
+
     ids = list(dict.fromkeys(_s(x) for x in supp["paper_id"].tolist()))
     doi_of: dict[str | None, str | None] = {}
-    for pid, d in zip(info["paper_id"].tolist(), info["doi"].tolist(), strict=True):
-        doi_of.setdefault(_s(pid), _s(d))
+    if isinstance(info, pd.DataFrame) and "doi" in info.columns:
+        for pid, d in zip(info["paper_id"].tolist(), info["doi"].tolist(), strict=True):
+            doi_of.setdefault(_s(pid), _s(d))
+    # Fallback to info_match.doi when info.doi is absent
+    try:
+        papers: list[Any] = list(as_paper_list(paper))
+    except (TypeError, ValueError):
+        papers = []
+    for p in papers:
+        pid_s = _s(p.paper_id)
+        if not doi_of.get(pid_s):
+            fb = _paper_doi(p)
+            if fb:
+                doi_of[pid_s] = fb
     keep = [(i, doi_of.get(i)) for i in ids if doi_of.get(i)]
     return pd.DataFrame(
         {

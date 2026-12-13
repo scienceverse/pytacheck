@@ -5,6 +5,7 @@
   "note": "Provisional. pytacheck built this file from the <validation> blocks of metacheck 0.3.1, because the metacheck team's registry does not exist yet (docs/design/ECOSYSTEM.md, section 2.3). The team has not certified these entries. Its first registry commit replaces this file.",
   "team_packs": ["metacheck"],
   "modules": {
+    "metacheck::ai_disclosure_check": {"provisional": true},
     "metacheck::all_p_values": {"provisional": true},
     "metacheck::all_urls": {"provisional": true},
     "metacheck::author_check": {"provisional": true},

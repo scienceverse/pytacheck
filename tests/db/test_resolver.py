@@ -9,7 +9,13 @@ import respx
 
 from metacheck import Paper
 from metacheck.db import _resolver, _utils
-from metacheck.db.crossref import add_bib_match, crossref_doi, crossref_query
+from metacheck.db.crossref import (
+    add_bib_match,
+    crossref_doi,
+    crossref_query,
+    openalex_doi,
+    openalex_query,
+)
 from metacheck.db.doi import doi_lookup, doi_resolves
 from metacheck.utils import local_options
 
@@ -240,3 +246,60 @@ def test_doi_resolves_and_doi_lookup_use_resolver_with_fallback() -> None:
     assert looked["last_page"].iloc[0] == "114"
     assert looked["author"].iloc[0] == "Smith, Alice; Jones, Bob"
     assert pd.isna(looked["title"].iloc[1])
+
+
+def test_default_crossref_doi_uses_resolver_instead_of_bypassing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_utils, "online", lambda host: False)
+    cand_with_abs = {**_CAND_A, "abstract": "<p>Resolver abstract</p>"}
+    with respx.mock(assert_all_called=True) as mock:
+        route = mock.get(f"{_BASE}/works/10.1038/nphys1170?sources=crossref").mock(
+            return_value=httpx.Response(200, json=[cand_with_abs])
+        )
+        with local_options({"metacheck.resolver.url": _BASE}):
+            # Default select=CROSSREF_DOI_SELECT now uses bibr-resolver
+            df = crossref_doi("10.1038/nphys1170")
+    assert route.call_count == 1
+    assert df["DOI"].iloc[0] == "10.1038/nphys1170"
+    assert df["title"].iloc[0] == _CAND_A["title"]
+    assert df["abstract"].iloc[0] == "<p>Resolver abstract</p>"
+
+
+def test_openalex_doi_and_openalex_query_use_resolver(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_utils, "online", lambda host: False)
+    oa_cand = {
+        **_CAND_A,
+        "source": "openalex",
+        "id": "W2091234567",
+    }
+    with respx.mock(assert_all_called=True) as mock:
+        works_route = mock.post(f"{_BASE}/works/batch").mock(
+            return_value=httpx.Response(200, json={"results": {"10.1038/nphys1170": [oa_cand]}})
+        )
+        search_route = mock.post(f"{_BASE}/search").mock(
+            return_value=httpx.Response(200, json=[oa_cand])
+        )
+        with local_options({"metacheck.resolver.url": _BASE}):
+            oa_res = openalex_doi(
+                ["10.1038/nphys1170", "10.9999/missing"],
+                select=("id", "doi", "display_name", "publication_year", "primary_location"),
+            )
+            q_res = openalex_query(
+                "Measured measurement of quantum entanglement", source="Nature Physics"
+            )
+    assert works_route.call_count == 1
+    assert search_route.call_count == 1
+    assert oa_res[0]["id"] == "https://openalex.org/W2091234567"
+    assert oa_res[0]["doi"] == "https://doi.org/10.1038/nphys1170"
+    assert oa_res[0]["display_name"] == _CAND_A["title"]
+    assert oa_res[0]["publication_year"] == 2009
+    assert oa_res[1]["error"] == "offline"
+    assert q_res is not None
+    assert len(q_res) == 1
+    assert q_res["doi"].iloc[0] == "https://doi.org/10.1038/nphys1170"
+    assert q_res["source"].iloc[0] == "Nature Physics"
+    assert bool(q_res["title_match"].iloc[0]) is True
+    assert bool(q_res["source_match"].iloc[0]) is True

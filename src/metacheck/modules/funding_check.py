@@ -145,6 +145,38 @@ def _funding_declared(paper: Any) -> pd.DataFrame:
     dois = f["funder_doi"].tolist() if "funder_doi" in f.columns else [None] * n
     awards = f["award_ids"].tolist() if "award_ids" in f.columns else [[]] * n
 
+    # Enrich missing funder_doi from bibr's funding_match (funder_doi or ROR service_id)
+    fm_doi: dict[tuple[str, Any], str] = {}
+    if "funding_id" in f.columns:
+        try:
+            fm = paper_table(paper, "funding_match")
+        except (TypeError, ValueError, KeyError):
+            fm = None
+        if (
+            isinstance(fm, pd.DataFrame)
+            and len(fm)
+            and {"paper_id", "funding_id"} <= set(fm.columns)
+        ):
+            fm_fdois = fm["funder_doi"].tolist() if "funder_doi" in fm.columns else [None] * len(fm)
+            fm_sids = fm["service_id"].tolist() if "service_id" in fm.columns else [None] * len(fm)
+            for pid_m, fid_m, fd_m, sid_m in zip(
+                fm["paper_id"].tolist(), fm["funding_id"].tolist(), fm_fdois, fm_sids, strict=True
+            ):
+                key = (str(pid_m), fid_m)
+                if key in fm_doi:
+                    continue
+                if isinstance(fd_m, str) and fd_m.strip():
+                    fm_doi[key] = fd_m.strip()
+                elif isinstance(sid_m, str) and sid_m.strip():
+                    fm_doi[key] = sid_m.strip()
+        if fm_doi:
+            dois = [
+                d if isinstance(d, str) and d.strip() else fm_doi.get((str(pid_v), fid_v))
+                for pid_v, fid_v, d in zip(
+                    f["paper_id"].tolist(), f["funding_id"].tolist(), dois, strict=True
+                )
+            ]
+
     def _ids(a: Any) -> list[str]:
         if a is None or isinstance(a, float):
             return []
@@ -197,6 +229,122 @@ def _funding_declared_statement(paper: Any) -> pd.DataFrame:
         {
             "paper_id": pd.Series(out_pids, dtype="string"),
             "text": pd.Series(out_texts, dtype="string"),
+        }
+    )
+
+
+def _funding_from_info_match(paper: Any, skip: set[str]) -> pd.DataFrame:
+    """Fallback funders from ``info_match.funder`` for papers not already in *skip*."""
+    from collections.abc import Mapping
+
+    from metacheck.papers.tables import _best_info_match_row, as_paper_list
+
+    rows: list[dict[str, Any]] = []
+    for p in as_paper_list(paper):
+        pid = str(p.paper_id)
+        if pid in skip:
+            continue
+        match = _best_info_match_row(p)
+        if not match:
+            continue
+        raw = match.get("funder")
+        if not isinstance(raw, list | tuple):
+            continue
+        for item in raw:
+            if not isinstance(item, Mapping):
+                continue
+            name = item.get("name")
+            if not isinstance(name, str) or not name.strip():
+                continue
+            doi_v = item.get("doi")
+            aw_v = item.get("award") or item.get("award_ids") or []
+            if isinstance(aw_v, str):
+                aw_list = [aw_v] if aw_v.strip() else []
+            elif isinstance(aw_v, list | tuple):
+                aw_list = [
+                    str(a).strip() for a in aw_v if isinstance(a, str | int) and str(a).strip()
+                ]
+            else:
+                aw_list = []
+            rows.append(
+                {
+                    "paper_id": pid,
+                    "funder": name.strip(),
+                    "funder_doi": doi_v.strip()
+                    if isinstance(doi_v, str) and doi_v.strip()
+                    else None,
+                    "award_ids": aw_list,
+                }
+            )
+    if not rows:
+        return pd.DataFrame(
+            {
+                "paper_id": pd.Series([], dtype="string"),
+                "funder": pd.Series([], dtype="string"),
+                "funder_doi": pd.Series([], dtype="string"),
+                "award_ids": pd.Series([], dtype=object),
+            }
+        )
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r["paper_id"] for r in rows], dtype="string"),
+            "funder": pd.Series([r["funder"] for r in rows], dtype="string"),
+            "funder_doi": pd.Series([r["funder_doi"] for r in rows], dtype="string"),
+            "award_ids": pd.Series([r["award_ids"] for r in rows], dtype=object),
+        }
+    )
+
+
+def _funding_section_fallback(paper: Any, skip: set[str]) -> pd.DataFrame:
+    """Fallback sentences from ``section.section_type == 'funding'`` for papers in neither text nor metadata."""
+    from metacheck.papers.tables import paper_table
+
+    empty = pd.DataFrame(
+        {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+    )
+    try:
+        sec = paper_table(paper, "section")
+    except (TypeError, ValueError, KeyError):
+        return empty
+    if (
+        not isinstance(sec, pd.DataFrame)
+        or not len(sec)
+        or not {"paper_id", "section_id", "section_type"} <= set(sec.columns)
+    ):
+        return empty
+    is_fund = (
+        (sec["section_type"].astype("string").str.lower() == "funding")
+        & (~sec["paper_id"].astype(str).isin(skip))
+    ).fillna(False)
+    fund_sec = sec.loc[is_fund.to_numpy(dtype=bool)]
+    if not len(fund_sec):
+        return empty
+    try:
+        tx = paper_table(paper, "text")
+    except (TypeError, ValueError, KeyError):
+        return empty
+    if (
+        not isinstance(tx, pd.DataFrame)
+        or not len(tx)
+        or not {"paper_id", "section_id", "text"} <= set(tx.columns)
+    ):
+        return empty
+    sids_by_pid: dict[str, set[Any]] = {}
+    for pid, sid in zip(
+        fund_sec["paper_id"].tolist(), fund_sec["section_id"].tolist(), strict=True
+    ):
+        sids_by_pid.setdefault(str(pid), set()).add(sid)
+    rows: list[tuple[str, str]] = []
+    for pid, sids in sids_by_pid.items():
+        mask = ((tx["paper_id"].astype(str) == pid) & tx["section_id"].isin(sids)).fillna(False)
+        hit = tx.loc[mask.to_numpy(dtype=bool), "text"]
+        parts = [str(t).strip() for t in hit.tolist() if isinstance(t, str) and t.strip()]
+        if parts:
+            rows.append((pid, " ".join(parts)))
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r[0] for r in rows], dtype="string"),
+            "text": pd.Series([r[1] for r in rows], dtype="string"),
         }
     )
 
@@ -437,6 +585,8 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
             "Funder Registry": [
                 ""
                 if not isinstance(d, str)
+                else f"<a href='{d}' target='_blank'>{d}</a>"
+                if d.startswith(("http://", "https://"))
                 else f"<a href='https://doi.org/{d}' target='_blank'>{d}</a>"
                 for d in funders["funder_doi"].tolist()
             ],
@@ -558,9 +708,18 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
     # the funders the article declares (a paper read from a publisher's XML or converted
     # by bibr): they count as a funding statement
     funders = _funding_declared(paper)
+    # fallback to info_match.funder when funding table has no funders for a paper
+    matched_funders = _funding_from_info_match(paper, skip=set(funders["paper_id"].astype(str)))
+    if len(matched_funders):
+        funders = bind_rows([funders, matched_funders]).reset_index(drop=True)
+    # bibr section_type == "funding" fallback when text search + metadata found nothing
+    have_any = set(table["paper_id"].dropna().astype(str)) | set(funders["paper_id"].astype(str))
+    sec_fb = _funding_section_fallback(paper, skip=have_any)
+    if len(sec_fb):
+        table = bind_rows([table, sec_fb]).reset_index(drop=True)
 
     ids = [str(i) for i in paper_id(paper)]
-    in_text = from_text
+    in_text = from_text | set(sec_fb["paper_id"].dropna().astype(str))
     in_meta = set(funders["paper_id"].astype(str)) | set(declared["paper_id"].astype(str))
     fid = funders["paper_id"].astype(str).tolist()
     awards = funders["award_ids"].tolist()

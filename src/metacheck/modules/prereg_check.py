@@ -775,6 +775,26 @@ def _prereg_statements(paper: Any) -> dict[str, Any]:
     stid = (
         [_paste1(t) for t in sent["text_id"].tolist()] if "text_id" in sent else ["NA"] * len(text)
     )
+    if isinstance(paper, Paper):
+        papers: list[Any] = [paper]
+    elif is_paper_list(paper):
+        papers = list(paper.values()) if isinstance(paper, Mapping) else list(paper)
+    else:
+        papers = []
+    # Also scan bibr declared open_practices_statement & data_availability for prereg statements
+    for p in papers:
+        info = p.get("info") if isinstance(p, Paper) else None
+        if not isinstance(info, pd.DataFrame) or not len(info):
+            continue
+        pid_str = _paste1(p.paper_id)
+        for col in ("open_practices_statement", "data_availability"):
+            if col not in info.columns:
+                continue
+            val = info[col].iloc[0]
+            if isinstance(val, str) and "regist" in val.lower():
+                text.append(val)
+                spid.append(pid_str)
+                stid.append("NA")
     denied = [bool(x) for x in grepl(_DENIED, text, ignore_case=True, perl=True)] if text else []
     prereg = [bool(x) for x in grepl("pre-?regist", text, ignore_case=True)] if text else []
     not_reg = [bool(x) for x in grepl(_NOT_REGISTERED, text, ignore_case=True)] if text else []
@@ -783,20 +803,28 @@ def _prereg_statements(paper: Any) -> dict[str, Any]:
     claim = [not d and (p or c) for d, p, c in zip(denied, prereg, claim_rx, strict=True)]
     prereg_claim = []
     not_preregistered: list[str | None] = []
+    # Also recognize publisher open-science preregistration badge in subject table
+    badge_prereg: set[str] = set()
+    for p in papers:
+        subj = p.get("subject") if isinstance(p, Paper) else None
+        if isinstance(subj, pd.DataFrame) and {"scheme", "term"} <= set(subj.columns):
+            codes = subj["code"].tolist() if "code" in subj.columns else [""] * len(subj)
+            for sc, tm, cd in zip(subj["scheme"], subj["term"], codes, strict=True):
+                if (
+                    isinstance(sc, str)
+                    and sc == "open-science-badge"
+                    and "prereg" in f"{tm or ''} {cd or ''}".lower()
+                ):
+                    badge_prereg.add(_paste1(p.paper_id))
+                    break
     for i in ids:
         rows = [k for k, p in enumerate(spid) if p == i]
-        has_claim = any(prereg[k] and not denied[k] for k in rows)
+        has_claim = any(prereg[k] and not denied[k] for k in rows) or i in badge_prereg
         prereg_claim.append(has_claim)
         first = next((text[k] for k in rows if not_prereg[k]), None)
         # "These analyses were not preregistered" in an article that elsewhere says the study
         # was preregistered denies a part, not the study
         not_preregistered.append(None if has_claim else first)
-    if isinstance(paper, Paper):
-        papers: list[Any] = [paper]
-    elif is_paper_list(paper):
-        papers = list(paper.values()) if isinstance(paper, Mapping) else list(paper)
-    else:
-        papers = []
     registered_report = []
     for p in papers:
         info = p.get("info") if isinstance(p, Paper) else None
@@ -808,6 +836,9 @@ def _prereg_statements(paper: Any) -> dict[str, Any]:
                 else None
             )
             vals.append(_paste1(v))
+        subj = p.get("subject") if isinstance(p, Paper) else None
+        if isinstance(subj, pd.DataFrame) and "term" in subj.columns:
+            vals.extend(str(t) for t in subj["term"].dropna().tolist())
         registered_report.append(bool(grepl("registered report", " ".join(vals), ignore_case=True)))
     registered_report = (registered_report + [False] * len(ids))[: len(ids)]
     return {

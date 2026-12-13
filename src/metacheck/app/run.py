@@ -275,6 +275,7 @@ def _read(
     *,
     pdf: str = "grobid",
     bibr_key: str = "",
+    crossref: bool = False,
     progress: Progress | None = None,
 ) -> tuple[Any, Path]:
     """:func:`read_paper`, and the file the paper was read from (a PDF's extracted text, in
@@ -289,7 +290,8 @@ def _read(
     from_bibr = suffix == ".pdf" and pdf == "bibr"
     tick(0.0, "Reading the PDF" if suffix == ".pdf" else "Reading the paper")
     if from_bibr:
-        source = bibr.convert_pdf(source, workdir, bibr_key, progress)
+        extra = {"crossref": True} if crossref else {}
+        source = bibr.convert_pdf(source, workdir, bibr_key, progress, **extra)
     elif suffix == ".pdf":
         tick(0.0, "Extracting with GROBID (it does not report how far it is)")
         source = _convert_pdf(source, workdir)
@@ -645,7 +647,9 @@ def begin(
     tick = progress or (lambda _fraction, _text: None)
     start = time.perf_counter()
     source = Path(path)
-    paper, read_from = _read(source, workdir, pdf=pdf, bibr_key=bibr_key, progress=tick)
+    paper, read_from = _read(
+        source, workdir, pdf=pdf, bibr_key=bibr_key, crossref=online, progress=tick
+    )
     if checks is None:
         names = selected_checks(online)
     else:

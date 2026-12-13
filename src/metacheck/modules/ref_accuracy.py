@@ -246,12 +246,25 @@ def _is_frame_like(a: Any) -> bool:
 
 
 def _families(a: Any) -> list[Any] | None:
-    """``a$family`` of a data-frame cell (``None`` when there is no family column)."""
+    """``a$family`` of a data-frame cell, falling back to ``literal`` (group authors)."""
     if isinstance(a, pd.DataFrame):
-        return None if "family" not in a.columns else a["family"].tolist()
-    if not any("family" in r for r in a):
+        has_fam = "family" in a.columns
+        has_lit = "literal" in a.columns
+        if not has_fam and not has_lit:
+            return None
+        fams = a["family"].tolist() if has_fam else [None] * len(a)
+        lits = a["literal"].tolist() if has_lit else [None] * len(a)
+        return [
+            fam_v if not _na(fam_v) and str(fam_v).strip() else lit_v
+            for fam_v, lit_v in zip(fams, lits, strict=True)
+        ]
+    if not any("family" in r or "literal" in r for r in a):
         return None
-    return [r.get("family") for r in a]
+    out: list[Any] = []
+    for r in a:
+        f = r.get("family")
+        out.append(f if not _na(f) and str(f).strip() else r.get("literal"))
+    return out
 
 
 def _last_names(a: Any) -> list[str | None]:
@@ -501,12 +514,37 @@ def ref_accuracy(
     # for a reference with k bib_match rows (ref_table() repeats it too, U114)
     refs = ref_table(paper).drop(columns="doi")
     refs = refs.loc[~refs.duplicated(subset=_KEYS).to_numpy(dtype=bool)]
+    # When multiple bib_match rows exist for one reference (e.g. Crossref + OpenAlex),
+    # prefer Crossref, then highest score, before deduplicating.
+    if bib_match.duplicated(subset=_KEYS).any():
+        svc_col = (
+            bib_match["service"].tolist()
+            if "service" in bib_match.columns
+            else [None] * len(bib_match)
+        )
+        score_col = (
+            bib_match["score"].tolist() if "score" in bib_match.columns else [None] * len(bib_match)
+        )
+        rank = [
+            (
+                0 if isinstance(s, str) and s.lower() == "crossref" else 1,
+                -(float(sc) if isinstance(sc, int | float) and not _na(sc) else -1.0),
+                idx_pos,
+            )
+            for idx_pos, (s, sc) in enumerate(zip(svc_col, score_col, strict=True))
+        ]
+        order = sorted(range(len(bib_match)), key=rank.__getitem__)
+        bib_match = bib_match.iloc[order]
     bib_match = bib_match.loc[~bib_match.duplicated(subset=_KEYS).to_numpy(dtype=bool)]
     # left join so every reference is kept, including those with no CrossRef record
     table = _left_join(bib.loc[:, _COLS], bib_match.loc[:, _COLS], (".orig", ".match"))
     table = _left_join(table, refs)
     # carry the CrossRef relevance score (to decide whether to suggest a DOI)
     table = _left_join(table, bib_match.loc[:, ["paper_id", "bib_id", "score"]])
+    # bibr 13.0 structured cited authors (bib_author) and in-press flag
+    bib_author_map = _bib_author_names(paper)
+    in_press_keys = _in_press_keys(bib)
+    service_map = _bib_match_services(bib_match)
     # an unmatched list-column cell is NULL in R, not NaN
     auth_cells = np.empty(len(table), dtype=object)
     for i, a in enumerate(table["authors.match"].tolist()):
@@ -540,9 +578,18 @@ def ref_accuracy(
             doi_mismatch.append(None if co is None or cm is None else co.lower() != cm.lower())
     table["doi_mismatch"] = _lgl(doi_mismatch, idx)
 
-    # year: only flag when more than `year_tolerance` years apart
+    # year: only flag when more than `year_tolerance` years apart (skip in-press references)
     year_mismatch: list[bool] = []
-    for yo, ym in zip(table["year.orig"].tolist(), table["year.match"].tolist(), strict=True):
+    for pid_v, bid_v, yo, ym in zip(
+        table["paper_id"].tolist(),
+        table["bib_id"].tolist(),
+        table["year.orig"].tolist(),
+        table["year.match"].tolist(),
+        strict=True,
+    ):
+        if (str(pid_v), bid_v) in in_press_keys:
+            year_mismatch.append(False)
+            continue
         a, b = _as_numeric(yo), _as_numeric(ym)
         diff = None if a is None or b is None else abs(a - b)
         year_mismatch.append(diff is not None and not math.isnan(diff) and diff > year_tolerance)
@@ -577,6 +624,22 @@ def ref_accuracy(
     table["title_mismatch"] = _lgl(title_mismatch, idx)
 
     # authors: are the leading surnames of the record in the cited author list?
+    # When bibr 13.0 bib_author rows are available, combine them with bib.authors
+    # so structured parsed surnames are not lost when bib.authors is sparse.
+    if bib_author_map:
+        auth_o = [
+            f"{o}; {extra}" if o and extra else (o or extra)
+            for o, extra in zip(
+                auth_o,
+                [
+                    bib_author_map.get((str(p_v), b_v))
+                    for p_v, b_v in zip(
+                        table["paper_id"].tolist(), table["bib_id"].tolist(), strict=True
+                    )
+                ],
+                strict=True,
+            )
+        ]
     last_names = [_last_names(a) for a in auth_m]
     wanted: list[list[str]] = []
     for names in last_names:
@@ -648,7 +711,10 @@ def ref_accuracy(
 
     guidance = _GUIDANCE if n_inc else ""
     report: list[Any] = [guidance]
-    inc_report = _incoherent_report(table, max_authors)
+    diag_notes = _bibr_ref_diagnostics_notes(paper)
+    if diag_notes:
+        report.extend(diag_notes)
+    inc_report = _incoherent_report(table, max_authors, service_map=service_map)
     if inc_report is not None:
         report += [_INC_HEAD, _INC_TEXT, inc_report]
     nodoi_report = _nodoi_report(table, suggest_score, paper)
@@ -671,10 +737,192 @@ def _na_cell(a: Any) -> bool:
     return a is None or a is pd.NA or (isinstance(a, float) and math.isnan(a))
 
 
-def _discrepancies(r: dict[str, Any], max_authors: int) -> str:
+_SERVICE_DISPLAY = {
+    "crossref": "CrossRef",
+    "datacite": "DataCite",
+    "openalex": "OpenAlex",
+    "pubmed": "PubMed",
+    "europepmc": "Europe PMC",
+}
+
+
+def _bib_author_names(paper: Any) -> dict[tuple[str, Any], str]:
+    """Build ``(paper_id, bib_id) -> '; '.join(names)`` from bibr 13.0 ``bib_author``."""
+    from metacheck.papers.tables import as_paper_list
+
+    out: dict[tuple[str, Any], list[str]] = {}
+    for p in as_paper_list(paper):
+        ba = p.get("bib_author")
+        if not isinstance(ba, pd.DataFrame) or not len(ba) or "bib_id" not in ba.columns:
+            continue
+        pid = str(p.paper_id)
+        fams = ba["family"].tolist() if "family" in ba.columns else [None] * len(ba)
+        lits = ba["literal"].tolist() if "literal" in ba.columns else [None] * len(ba)
+        for bid, fam, lit in zip(ba["bib_id"].tolist(), fams, lits, strict=True):
+            if _na(bid):
+                continue
+            name = (
+                str(fam).strip()
+                if not _na(fam) and str(fam).strip()
+                else str(lit).strip()
+                if not _na(lit) and str(lit).strip()
+                else ""
+            )
+            if name:
+                out.setdefault((pid, bid), []).append(name)
+    return {k: "; ".join(v) for k, v in out.items()}
+
+
+def _in_press_keys(bib: pd.DataFrame) -> set[tuple[str, Any]]:
+    """``(paper_id, bib_id)`` keys whose ``bib.is_in_press`` flag is True."""
+    if "is_in_press" not in bib.columns or not {"paper_id", "bib_id"} <= set(bib.columns):
+        return set()
+    return {
+        (str(p), b)
+        for p, b, ip in zip(
+            bib["paper_id"].tolist(),
+            bib["bib_id"].tolist(),
+            bib["is_in_press"].tolist(),
+            strict=True,
+        )
+        if ip is True
+    }
+
+
+def _bib_match_services(bib_match: pd.DataFrame) -> dict[tuple[str, Any], str]:
+    """Map ``(paper_id, bib_id)`` -> display name of ``bib_match.service`` when non-Crossref."""
+    if "service" not in bib_match.columns or not {"paper_id", "bib_id"} <= set(bib_match.columns):
+        return {}
+    out: dict[tuple[str, Any], str] = {}
+    for p, b, s in zip(
+        bib_match["paper_id"].tolist(),
+        bib_match["bib_id"].tolist(),
+        bib_match["service"].tolist(),
+        strict=True,
+    ):
+        if isinstance(s, str) and s.strip():
+            low = s.strip().lower()
+            out[(str(p), b)] = _SERVICE_DISPLAY.get(low, s.strip())
+    return out
+
+
+def _bibr_check_bibs(paper: Any) -> list[Mapping[str, Any]]:
+    """Run ``bibr.enrich.check.check_bibs`` if installed and *paper* carries lookup/verification
+    receipts, or return an existing ``paper["bib_check"]`` list. Returns ``[]`` otherwise."""
+    existing = paper.get("bib_check")
+    if isinstance(existing, list):
+        return [r for r in existing if isinstance(r, Mapping)]
+    ext = paper.get("extraction")
+    if not isinstance(ext, Mapping):
+        return []
+    enr = ext.get("enrichment")
+    diag = ext.get("diagnostics")
+    has_lookups = isinstance(enr, Mapping) and bool(enr.get("lookups"))
+    has_verif = isinstance(diag, Mapping) and bool(diag.get("verification"))
+    if not (has_lookups or has_verif):
+        return []
+    try:
+        from bibr.enrich.check import check_bibs  # type: ignore[import-not-found]
+    except ImportError:
+        return []
+    bib_df = paper.get("bib")
+    bm_df = paper.get("bib_match")
+    tx_df = paper.get("text")
+    payload: dict[str, Any] = {
+        "bib": bib_df.to_dict("records") if isinstance(bib_df, pd.DataFrame) else [],
+        "bib_match": bm_df.to_dict("records") if isinstance(bm_df, pd.DataFrame) else [],
+        "text": tx_df.to_dict("records") if isinstance(tx_df, pd.DataFrame) else [],
+        "extraction": dict(ext),
+    }
+    try:
+        check_bibs(payload)
+    except Exception:
+        return []
+    rows = payload.get("bib_check")
+    return [r for r in rows if isinstance(r, Mapping)] if isinstance(rows, list) else []
+
+
+def _bibr_ref_diagnostics_notes(paper: Any) -> list[str]:
+    """Summarize bibr enrichment/verification diagnostics (partial enrichment, unregistered/rejected
+    DOIs, locator disagreements, or ``bibr.enrich.check`` findings) for the report."""
+    from metacheck.papers.extraction import enrichment_incomplete, extraction_meta
+    from metacheck.papers.tables import as_paper_list
+
+    notes: list[str] = []
+    for p in as_paper_list(paper):
+        ext = extraction_meta(p)
+        if not ext:
+            continue
+        if enrichment_incomplete(p):
+            enr = ext.get("enrichment")
+            detail = ""
+            if (
+                isinstance(enr, Mapping)
+                and isinstance(enr.get("refs_enriched"), int)
+                and isinstance(enr.get("refs_total"), int)
+            ):
+                detail = f" ({enr['refs_enriched']}/{enr['refs_total']} matched)"
+            notes.append(
+                f"**Note:** Reference enrichment did not complete{detail}; unmatched references "
+                "may reflect a lookup timeout rather than missing records."
+            )
+        check_rows = _bibr_check_bibs(p)
+        unreg = 0
+        rejected = 0
+        if check_rows:
+            unreg = sum(1 for r in check_rows if r.get("status") == "doi_unregistered")
+            rejected = sum(
+                1
+                for r in check_rows
+                if r.get("status") == "fields_disagree"
+                and any(
+                    isinstance(n, Mapping) and n.get("field") == "doi"
+                    for n in (r.get("notes") or [])
+                )
+            )
+        else:
+            enr = ext.get("enrichment")
+            lookups = enr.get("lookups") if isinstance(enr, Mapping) else None
+            if isinstance(lookups, list):
+                for lk in lookups:
+                    if not isinstance(lk, Mapping):
+                        continue
+                    if lk.get("outcome") == "doi_404" and lk.get("registration_agency") == "none":
+                        unreg += 1
+                    elif lk.get("outcome") == "doi_rejected":
+                        rejected += 1
+        if unreg:
+            notes.append(
+                f"**Unregistered DOIs:** doi.org confirmed {unreg} cited DOI(s) do not exist."
+            )
+        if rejected:
+            notes.append(
+                f"**Mismatched DOIs:** {rejected} cited DOI(s) resolved to a different work or year."
+            )
+        diag = ext.get("diagnostics")
+        verif = diag.get("verification") if isinstance(diag, Mapping) else None
+        if isinstance(verif, list):
+            disagree = sum(
+                1
+                for row in verif
+                if isinstance(row, Mapping)
+                and any(
+                    row.get(f) == "disagree" for f in ("volume", "issue", "first_page", "last_page")
+                )
+            )
+            if disagree:
+                notes.append(
+                    f"**Locator verification:** {disagree} matched reference(s) have a printed "
+                    "volume, issue, or page number that disagrees with the registry record."
+                )
+    return notes
+
+
+def _discrepancies(r: dict[str, Any], max_authors: int, service: str | None = None) -> str:
     """The "what is wrong" cell of one incoherent reference."""
     if r["tier"] == "unresolved":
-        return f"<b>DOI:</b> the cited DOI {_strike(r['doi.orig'])} could not be found in CrossRef"
+        src = service or "CrossRef"
+        return f"<b>DOI:</b> the cited DOI {_strike(r['doi.orig'])} could not be found in {src}"
     parts = []
     if r["title_mismatch"] is True:
         parts.append(_correction("title", r["title.orig"], r["title.match"]))
@@ -702,7 +950,12 @@ def _records(df: pd.DataFrame) -> list[dict[str, Any]]:
     ]
 
 
-def _incoherent_report(table: pd.DataFrame, max_authors: int) -> Any:
+def _incoherent_report(
+    table: pd.DataFrame,
+    max_authors: int,
+    *,
+    service_map: Mapping[tuple[str, Any], str] | None = None,
+) -> Any:
     from metacheck.report import link, scroll_table
 
     mask = table["incoherent"].fillna(False).to_numpy(dtype=bool)
@@ -717,11 +970,18 @@ def _incoherent_report(table: pd.DataFrame, max_authors: int) -> Any:
     ]
     urls = ["https://doi.org/" + _as_text(d) for d in rec_doi]
     texts = [None if _na(d) else d for d in rec_doi]
+    svcs = service_map or {}
     out = pd.DataFrame(
         {
             "Reference": pd.Series(_chr(inc["text"]), dtype="string"),
             "What is wrong (cited → record)": pd.Series(
-                [_discrepancies(r, max_authors) for r in rows], dtype="string"
+                [
+                    _discrepancies(
+                        r, max_authors, service=svcs.get((str(r["paper_id"]), r["bib_id"]))
+                    )
+                    for r in rows
+                ],
+                dtype="string",
             ),
             "Record": pd.Series(link(urls, texts), dtype="string"),
         }

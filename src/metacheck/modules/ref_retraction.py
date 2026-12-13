@@ -147,6 +147,33 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
     ## capitals, about a fifth of them (U157)
     table = _join_doi(bib, _rw_entries(bib["doi"]))
 
+    # Exclude target DOIs that this paper itself is a notice for (related table:
+    # retracts / corrects / expression_of_concern_for).
+    from metacheck.papers.extraction import enrichment_incomplete
+    from metacheck.papers.tables import as_paper_list
+
+    notice_targets: dict[str, set[str]] = {}
+    partial_enrichment = False
+    for p in as_paper_list(paper):
+        if enrichment_incomplete(p):
+            partial_enrichment = True
+        rel = p.get("related")
+        if isinstance(rel, pd.DataFrame) and {"relation", "doi"} <= set(rel.columns):
+            for r_kind, r_doi in zip(rel["relation"].tolist(), rel["doi"].tolist(), strict=True):
+                if (
+                    isinstance(r_kind, str)
+                    and r_kind.lower() in ("retracts", "corrects", "expression_of_concern_for")
+                    and isinstance(r_doi, str)
+                    and r_doi.strip()
+                ):
+                    notice_targets.setdefault(str(p.paper_id), set()).add(r_doi.strip().lower())
+    if notice_targets and len(table):
+        keep = [
+            not (isinstance(d, str) and d.strip().lower() in notice_targets.get(str(pid), ()))
+            for pid, d in zip(table["paper_id"].tolist(), table["doi"].tolist(), strict=True)
+        ]
+        table = table.loc[keep].reset_index(drop=True)
+
     # whether every notice of a reference is dated after the paper's own
     # publication date, so that the authors could not have known of it; NA when
     # the paper has no publication date (a manuscript) or a notice has no date.
@@ -162,7 +189,12 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
             own_date_map[pid] = None if is_missing(pd_val) else str(pd_val)
 
     notice_after: list[bool | None] = []
-    for pid, rd in zip(table["paper_id"].tolist(), table["retraction_date"].tolist(), strict=True):
+    rd_vals = (
+        table["retraction_date"].tolist()
+        if "retraction_date" in table.columns
+        else [None] * len(table)
+    )
+    for pid, rd in zip(table["paper_id"].tolist(), rd_vals, strict=True):
         od = own_date_map.get(pid)
         if od is None or not od or is_missing(rd):
             notice_after.append(None)
@@ -183,18 +215,26 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
 
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
+    enr_note = (
+        "\n\n**Note:** External reference enrichment was incomplete; references without DOIs "
+        "could not be checked against RetractionWatch."
+        if partial_enrichment
+        else ""
+    )
     report: Any
     if len(table) == 0:
         summary_text = "No citations to articles in the RetractionWatch database were found."
         # plural() as in the other branch (metacheck: "1 references", U82)
-        report = f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}"
+        report = (
+            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}{enr_note}"
+        )
     else:
         n = len(table)
         summary_text = f"You cited {n:d} article{plural(n)} in the RetractionWatch database."
         report_text = (
             f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}\n\n"
             "Check if you are aware of the retraction, correction, or expression of concern "
-            "for each reference, and consider whether it still supports your claims."
+            f"for each reference, and consider whether it still supports your claims.{enr_note}"
         )
         n_after = int(table["notice_after_paper"].fillna(False).sum())
         if n_after > 0:

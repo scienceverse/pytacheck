@@ -158,7 +158,7 @@ __all__ = [
 
 LOG = get_logger("api")
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
-_SOURCE_SUFFIXES = (".pdf", ".docx", ".doc", ".html", ".htm", ".epub")
+_SOURCE_SUFFIXES = (".pdf", ".docx", ".doc", ".html", ".htm", ".xhtml", ".epub", ".nxml")
 #: the variables read for the API key, in order; ``API_KEY_ENV`` is the old name
 API_KEY_ENVS = env_names("API_KEY")
 API_KEY_ENV = API_KEY_ENVS[-1]
@@ -592,6 +592,40 @@ class _BearerAuth:
             await send({"type": "websocket.close", "code": 1008})
 
 
+def _safe_upload_name(filename: str, suffix: str) -> str:
+    """Sanitize an uploaded filename while preserving its stem for ``paper_id`` / ``file_name``."""
+    base = Path((filename or "").replace("\\", "/")).name
+    stem = Path(base).stem if base else ""
+    clean = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._-")
+    if not clean:
+        clean = "upload"
+    return f"{clean[:120]}{suffix}"
+
+
+def _convert_remote_bibr(paths: Sequence[Path]) -> list[Any]:
+    """Extract source document(s) via a configured remote ``bibr serve`` URL."""
+    from metacheck.io.bibr_convert import _bibr_steering_url, convert_bibr
+    from metacheck.papers.io import read_bibr
+
+    if _bibr_steering_url() is None:
+        raise ApiError(400, "This server cannot extract documents; upload bibr JSON instead.")
+    papers: list[Any] = []
+    with tempfile.TemporaryDirectory() as out_dir:
+        for idx, path in enumerate(paths):
+            sub_out = Path(out_dir) / str(idx)
+            sub_out.mkdir()
+            try:
+                written = convert_bibr(path, save_path=sub_out, backend="bibr")
+            except Exception as exc:
+                raise ApiError(502, f"Document extraction service failed: {exc}") from exc
+            if not isinstance(written, str | Path) or not Path(written).exists():
+                raise ApiError(
+                    502, f"Document extraction service did not return a result for {path.name}."
+                )
+            papers.append(read_bibr(written))
+    return papers
+
+
 def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
     """``read_paper()``: parse an uploaded bibr JSON (or a document via bibr)."""
     import orjson
@@ -603,16 +637,64 @@ def _read_upload(data: bytes, filename: str, request_id: str) -> Any:
     if suffix in _SOURCE_SUFFIXES:
         from metacheck.io.bibr import bibr_available, chew
 
-        if not bibr_available():
-            raise ApiError(400, "This server cannot extract documents; upload bibr JSON instead.")
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / f"upload{suffix}"
+            path = Path(tmp) / _safe_upload_name(filename, suffix)
             path.write_bytes(data)
-            return chew(path)
+            if bibr_available():
+                return chew(path)
+            return _convert_remote_bibr([path])[0]
     try:
         return from_bibr(orjson.loads(data))
     except (orjson.JSONDecodeError, TypeError, ValueError, AttributeError) as exc:
         raise ApiError(400, str(exc)) from exc
+
+
+def _read_uploads(uploads: Sequence[tuple[bytes, str]], request_id: str) -> list[Any]:
+    """Parse a batch of uploads, batching source documents into one bibr extraction call."""
+    import orjson
+
+    from metacheck.papers.io import from_bibr
+
+    source_items: list[tuple[int, bytes, str, str]] = []
+    results: list[Any] = [None] * len(uploads)
+
+    for idx, (data, filename) in enumerate(uploads):
+        LOG.info("Reading paper: %s[%d]", request_id, idx)
+        suffix = Path(filename or "").suffix.lower()
+        if suffix in _SOURCE_SUFFIXES:
+            source_items.append((idx, data, filename, suffix))
+        else:
+            try:
+                results[idx] = from_bibr(orjson.loads(data))
+            except (orjson.JSONDecodeError, TypeError, ValueError, AttributeError) as exc:
+                raise ApiError(400, str(exc)) from exc
+
+    if source_items:
+        from metacheck.io.bibr import _chew_batch, bibr_available
+
+        with tempfile.TemporaryDirectory() as tmp:
+            paths: list[Path] = []
+            for idx, data, filename, suffix in source_items:
+                # Per-index subdirectory keeps original stems even when two uploads share a name.
+                subdir = Path(tmp) / str(idx)
+                subdir.mkdir()
+                path = subdir / _safe_upload_name(filename, suffix)
+                path.write_bytes(data)
+                paths.append(path)
+
+            if bibr_available():
+                outcomes = _chew_batch(paths)
+                for (idx, _, filename, _), (_, outcome) in zip(source_items, outcomes, strict=True):
+                    if isinstance(outcome, Exception):
+                        label = filename or f"file #{idx + 1}"
+                        raise ApiError(400, f"Could not extract {label}: {outcome}") from outcome
+                    results[idx] = outcome
+            else:
+                extracted = _convert_remote_bibr(paths)
+                for (idx, _, _, _), paper in zip(source_items, extracted, strict=True):
+                    results[idx] = paper
+
+    return results
 
 
 #: the upload a request's handler works on, as sent: ``(bytes, file name)``
@@ -1497,6 +1579,7 @@ def create_app() -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         from metacheck import config as _config
+        from metacheck.io.bibr import close_chewer, open_chewer
 
         # the keys of a server are shared by its visitors: messages about them say so
         # (plumber sets this for each /module request). Silence Rich progress bars
@@ -1506,6 +1589,7 @@ def create_app() -> FastAPI:
         prev_verbose = _config._state.get("verbose")
         if env_get("VERBOSE") is None:
             _config.verbose(False)
+        open_chewer()
         rengine.allow_runs()
         # a run user belongs to one server: this one holds those no other process holds (each
         # one's lock, until it stops), and runs R, sweeps and removes run folders only for them
@@ -1527,6 +1611,7 @@ def create_app() -> FastAPI:
                 # process of a run user outlives the server
                 await run_in_threadpool(rengine.shutdown)
         finally:
+            await run_in_threadpool(close_chewer)
             # the server is done: its run users go to the next server, and this process may run
             # R again (another app, a caller of metacheck.rengine); uvicorn ends the lifespan only
             # once no request is left
@@ -2208,12 +2293,10 @@ def create_app() -> FastAPI:
                     entries = _check_selection(fields)
                 except ModuleError as exc:
                     return _error(400, f"Invalid preset: {exc}")
-                papers = []
-                for idx, (data, filename) in enumerate(raw_uploads):
-                    try:
-                        papers.append(_read_upload(data, filename, f"{request_id}[{idx}]"))
-                    except ApiError as exc:
-                        return _error(exc.status, exc.message)
+                try:
+                    papers = _read_uploads(raw_uploads, request_id)
+                except ApiError as exc:
+                    return _error(exc.status, exc.message, exc.code)
                 paper_list = PaperList(papers)
                 names = [str(ref) for ref, _ in entries]
                 full = _run_modules(paper_list, entries)

@@ -723,3 +723,100 @@ def test_a_bibr12x_export_without_the_12_6_tables_has_them_empty(f12) -> None:
     p = pc.read(f12("full"))
     for table in ("supplement", "subject", "related", "contributor", "review", "review_text"):
         assert len(p[table]) == 0, table
+
+
+def test_paper_write_auto_supports_bibr_12_6(f12, tmp_path: Path) -> None:
+    """Default schema_version='auto' writes bibr 12.6 exports; explicit '12.0' still refuses."""
+    p = pc.read(f12("publisher_xml_12_6"))
+    with pytest.raises(ValueError, match="cannot rewrite"):
+        pc.paper_write(p, save_path=tmp_path, schema_version="12.0")
+
+    out_path = pc.paper_write(p, save_path=tmp_path)
+    raw = read_json(out_path)
+    assert raw["schema_version"] == "12.6"
+    assert raw["supplement"][0]["file_name"] == "s1_data.csv"
+    assert "table_id" in raw["url"][0] if raw["url"] else True
+
+    again = pc.read(out_path)
+    assert _col(again, "info", "schema_version") == ["12.6"]
+    assert _col(again, "supplement", "file_name") == ["s1_data.csv"]
+    assert _col(again, "subject", "code")[1] == "open-data"
+
+
+def test_warm_chewer_progress_and_batch_read(
+    f12, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """warm_chewer() reuses one Chewer; progress forwards; read() batches multiple PDFs."""
+    import copy
+    import sys
+    import types
+
+    from metacheck.io import bibr as bibr_io
+
+    base_data = read_json(f12("full"))
+    created: list[Any] = []
+    calls: list[tuple[Any, dict[str, Any]]] = []
+
+    class FakeResult:
+        ok = True
+
+        def __init__(self, path: str) -> None:
+            self.path = path
+            d = copy.deepcopy(base_data)
+            d["paper_id"] = Path(path).stem
+            self.data = d
+
+    class FakeChewer:
+        def __init__(self, **opts: Any) -> None:
+            self.opts = opts
+            self.closed = False
+            created.append(self)
+
+        def chew(self, target: Any, **call_opts: Any) -> Any:
+            calls.append((target, call_opts))
+            if isinstance(target, list):
+                return [FakeResult(t) for t in target]
+            return FakeResult(target)
+
+        def close(self) -> None:
+            self.closed = True
+
+        def __enter__(self) -> FakeChewer:
+            return self
+
+        def __exit__(self, *exc: object) -> None:
+            self.close()
+
+    fake = types.ModuleType("bibr")
+    fake.Chewer = FakeChewer  # type: ignore[attr-defined]
+    fake.chew = lambda target, **opts: FakeChewer(**opts).chew(target)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "bibr", fake)
+    bibr_io.bibr_available.cache_clear()
+    try:
+        # warm_chewer reuses one Chewer across calls and closes it on exit
+        with bibr_io.warm_chewer():
+            p1 = bibr_io.chew("first.pdf")
+            p2 = bibr_io.chew("second.pdf", progress="tracker")
+        assert len(created) == 1
+        assert created[0].closed is True
+        assert p1.paper_id == "first" and p2.paper_id == "second"
+        assert calls[1][1] == {"progress": "tracker"}
+
+        # pc.read() batches multiple PDFs into ONE chew call and preserves input order
+        calls.clear()
+        pdf1 = tmp_path / "alpha.pdf"
+        pdf2 = tmp_path / "gamma.pdf"
+        pdf1.write_bytes(b"%PDF")
+        pdf2.write_bytes(b"%PDF")
+        jdata = copy.deepcopy(base_data)
+        jdata["paper_id"] = "beta"
+        json_file = tmp_path / "beta.json"
+        json_file.write_bytes(orjson.dumps(jdata))
+
+        plist = pc.read([pdf1, json_file, pdf2])
+        assert len(calls) == 1
+        assert calls[0][0] == [str(pdf1), str(pdf2)]
+        assert [p.paper_id for p in plist] == ["alpha", "beta", "gamma"]
+    finally:
+        bibr_io.close_chewer(force=True)
+        bibr_io.bibr_available.cache_clear()

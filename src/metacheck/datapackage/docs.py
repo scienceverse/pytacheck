@@ -300,17 +300,40 @@ def _mentioned(readme: str, names: Iterable[str]) -> bool:
 _TRUE = frozenset({"true", "yes", "y", "1"})
 _FALSE = frozenset({"false", "no", "n", "0"})
 
+_ANIMAL_ONLY_RX = re.compile(
+    r"\b(?:mice|mouse|rats?|monkeys?|macaques?|zebrafish|rodents?|murine|drosophila|"
+    r"canine|feline|porcine|bovine|rabbits?|guinea pigs?|hamsters?|ferrets?|"
+    r"iacuc|arrive guidelines|animal care|animal welfare|animal ethics|animal experiments?|"
+    r"sacrificed|euthaniz\w+|perfused|housed in cages)\b",
+    re.IGNORECASE,
+)
+_HUMAN_CUE_RX = re.compile(
+    r"\b(?:participants?|human subjects?|human participants?|volunteers?|patients?|"
+    r"respondents?|informed consent|written consent|verbal consent|"
+    r"institutional review board|\birb\b|declaration of helsinki|"
+    r"questionnaire|survey|interview\w*|prolific|mturk|mechanical turk|"
+    r"undergraduates?|students?|older adults?|young adults?|adults|children|infants?|adolescents?|"
+    r"recruited|compensated|course credit|debriefed|human)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_animal_only_text(text: str) -> bool:
+    """Whether *text* mentions animal-research cues without human-participant cues."""
+    return bool(_ANIMAL_ONLY_RX.search(text)) and not bool(_HUMAN_CUE_RX.search(text))
+
 
 def resolve_human_participants(value: Any = None, paper: Any = None) -> tuple[bool | None, str]:
     """Whether the research involved people: ``(answer, where it comes from)``.
 
     A given *value* (``True``/``False``, or text such as ``"yes"``/``"no"``)
-    wins, with the source ``"given"``. Otherwise the paper, when it has text,
-    is searched for sentences about recruiting participants, informed consent
-    and the like (the live-data detection that ``ethics_check`` uses): a hit
-    gives ``True`` with the source ``"paper"``. Anything else, including any
-    problem with the paper, gives ``None`` (source ``"unknown"``): a person
-    has to decide.
+    wins, with the source ``"given"``. Otherwise the paper, when it has
+    structured bibr metadata or text, is checked: non-empirical paper types
+    (``review``, ``meta_analysis``, ``commentary``, notices) give ``False``;
+    ``info.ethics_statement`` and ``section.section_type == "ethics"`` are
+    checked for human vs animal-only ethics; then live-data sentences (and
+    ``info.abstract``) are filtered so animal-only studies are not mistaken for
+    human-participant research. Anything else gives ``None`` (source ``"unknown"``).
     """
     if isinstance(value, str):
         low = value.strip().lower()
@@ -323,10 +346,71 @@ def resolve_human_participants(value: Any = None, paper: Any = None) -> tuple[bo
 
     # a paper that cannot be searched leaves the question open
     with contextlib.suppress(Exception):
+        from metacheck.modules._paper_type import NO_LIVE_DATA, skipped_type
+        from metacheck.papers.model import Paper
+        from metacheck.papers.tables import _paper_abstract, _paper_notice
         from metacheck.text.extract import _detect_live_data
 
-        if len(_detect_live_data(paper)) > 0:
-            return True, "paper"
+        if isinstance(paper, Paper):
+            if skipped_type(paper, NO_LIVE_DATA) is not None:
+                return False, "paper"
+            notices = _paper_notice(paper)
+            if notices.get(str(paper.paper_id)) is not None:
+                return False, "paper"
+
+            # Check bibr ethics_statement and ethics section directly
+            ethics_texts: list[str] = []
+            info = paper.get("info")
+            if info is not None and "ethics_statement" in info.columns and len(info):
+                es = info["ethics_statement"].iloc[0]
+                if isinstance(es, str) and es.strip():
+                    ethics_texts.append(es.strip())
+            sec = paper.get("section")
+            tx = paper.get("text")
+            if (
+                sec is not None
+                and tx is not None
+                and {"section_id", "section_type"} <= set(sec.columns)
+                and {"section_id", "text"} <= set(tx.columns)
+            ):
+                sids = set(
+                    sec.loc[
+                        sec["section_type"].astype("string").str.lower() == "ethics", "section_id"
+                    ].tolist()
+                )
+                if sids:
+                    hit_tx = tx.loc[
+                        tx["section_id"].isin(sids).fillna(False).to_numpy(dtype=bool), "text"
+                    ]
+                    ethics_texts.extend(
+                        str(t).strip() for t in hit_tx.tolist() if isinstance(t, str) and t.strip()
+                    )
+            if ethics_texts:
+                joined_ethics = " ".join(ethics_texts)
+                if _HUMAN_CUE_RX.search(joined_ethics):
+                    return True, "paper"
+                if _is_animal_only_text(joined_ethics):
+                    return False, "paper"
+
+        live = _detect_live_data(paper)
+        if len(live) > 0:
+            texts = [str(t) for t in live["text"].dropna().tolist()]
+            if any(not _is_animal_only_text(t) for t in texts):
+                return True, "paper"
+            # Every live-data match was animal-only (mice/rats/zebrafish/...): not human participants
+            return False, "paper"
+
+        # Fallback: check bibr info.abstract when body text didn't trigger
+        if isinstance(paper, Paper):
+            abs_text = _paper_abstract(paper)
+            if abs_text:
+                from metacheck.papers.io import test_paper
+
+                abs_live = _detect_live_data(test_paper([abs_text]))
+                if len(abs_live) > 0:
+                    if not _is_animal_only_text(abs_text):
+                        return True, "paper"
+                    return False, "paper"
     return None, "unknown"
 
 

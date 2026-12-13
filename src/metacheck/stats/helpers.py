@@ -13,6 +13,7 @@ in ``R/stat-output.R``, ``R/stat-tables.R``, ``R/match-reported.R``,
 from __future__ import annotations
 
 import functools
+import html as _html
 import math
 import re
 from types import SimpleNamespace
@@ -167,6 +168,165 @@ _DECIMAL_POINT = "(?<=\\d)[\u00b7\u2022\u2219](?=\\d)"
 _CHI_JOIN = "\u03c7\\s+([\u00b22\u2082])(?=\\s*[([=<>\u2264\u2265])"
 _X_JOIN = "(?<![\\w\u0370-\u03ff])X\\s+([\u00b22])(?=\\s*[([=<>\u2264\u2265])"
 _DECIMAL_ANY = re.compile("[\u00b7\u2022\u2219]|\u03c7|X")
+
+
+_FMT_TAG_HINT = re.compile(r"<(?:sup|sub)\b", re.IGNORECASE)
+_FMT_TEN_SUP = re.compile(
+    r"(?<!\d)10\s*<sup>\s*([−–\u2212\u2013+-]?\s*\d+)\s*</sup>", re.IGNORECASE
+)
+_FMT_STAT_SQ = re.compile(
+    r"([ηΗχΧRrωΩεΕ])(?:\s*<sub>\s*([A-Za-z0-9.,+-]{1,6})\s*</sub>)?\s*<sup>\s*2\s*</sup>"
+)
+_FMT_ES_SUB = re.compile(
+    r"(?<![A-Za-z])([gdGD])\s*<sub>\s*(av|rm|z|s|p|w|g)\s*</sub>", re.IGNORECASE
+)
+_FMT_P_SUB = re.compile(r"(?<![A-Za-z])([pP])\s*<sub>\s*([A-Za-z0-9]{1,8})\s*</sub>")
+_FMT_STYLE_TAGS = re.compile(r"</?(?:i|b|em|strong)>", re.IGNORECASE)
+_FMT_STRIP_TAGS = re.compile(r"</?(?:i|b|sup|sub|em|strong)>", re.IGNORECASE)
+
+
+def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
+    """Repair statistical notation flattened from ``text.formatted`` (``<sup>``/``<sub>``).
+
+    Preserves scientific exponents (``10<sup>-4</sup>`` -> ``10^-4``), squared
+    statistic/effect-size symbols (``η<sub>p</sub><sup>2</sup>`` -> ``ηp²``,
+    ``χ<sup>2</sup>`` -> ``χ²``, ``R<sup>2</sup>`` -> ``R²``), and subscripted
+    effect sizes / adjusted p-values (``g<sub>av</sub>`` -> ``g_av``,
+    ``p<sub>adj</sub>`` -> ``p_adj``). Leaves *plain* unchanged when *formatted*
+    contains none of those statistical markup patterns (e.g. footnote markers).
+    """
+    if not _FMT_TAG_HINT.search(formatted):
+        return plain
+    # Strip italic/bold wrappers first so e.g. <i>R</i><sup>2</sup> and <i>g</i><sub>av</sub>
+    # expose the bare symbol right before <sup>/<sub>.
+    s = _FMT_STYLE_TAGS.sub("", _html.unescape(formatted))
+    changed = False
+
+    def _ten_repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        exp = re.sub(r"\s+", "", m.group(1)).replace("\u2212", "-").replace("\u2013", "-")
+        return f"10^{exp}"
+
+    def _sq_repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        sym, sub_txt = m.group(1), m.group(2)
+        if not sub_txt:
+            return f"{sym}\u00b2"
+        low = sub_txt.lower()
+        if sym in ("η", "Η") and low == "p":
+            return f"{sym}p\u00b2"
+        return f"{sym}_{sub_txt}\u00b2"
+
+    def _es_repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        return f"{m.group(1)}_{m.group(2)}"
+
+    def _p_repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        return f"{m.group(1)}_{m.group(2)}"
+
+    s = _FMT_TEN_SUP.sub(_ten_repl, s)
+    s = _FMT_STAT_SQ.sub(_sq_repl, s)
+    s = _FMT_ES_SUB.sub(_es_repl, s)
+    s = _FMT_P_SUB.sub(_p_repl, s)
+    if not changed:
+        return plain
+    return _FMT_STRIP_TAGS.sub("", s)
+
+
+def _stat_formatted_text(paper: Any) -> Any:
+    """Repair statistical superscripts/subscripts using bibr's ``text.formatted`` column.
+
+    Returns *paper* untouched (zero copy) unless it carries a ``formatted`` column
+    with ``<sup>`` or ``<sub>`` statistical markup.
+    """
+    from metacheck.papers.model import Paper
+    from metacheck.text.search import _is_papers, sentence_table
+
+    if isinstance(paper, str) or paper is None:
+        return paper
+    if isinstance(paper, pd.DataFrame):
+        if "text" not in paper.columns or "formatted" not in paper.columns:
+            return paper
+        fmts = paper["formatted"].tolist()
+        if not any(isinstance(f, str) and _FMT_TAG_HINT.search(f) for f in fmts):
+            return paper
+        table = paper
+    elif isinstance(paper, Paper) or _is_papers(paper):
+        from collections.abc import Mapping
+
+        papers = (
+            [paper]
+            if isinstance(paper, Paper)
+            else list(paper.values())
+            if isinstance(paper, Mapping)
+            else list(paper)
+        )
+        has_fmt = False
+        for p in papers:
+            # Inspect lazy schema first so we never materialize paper.text when it has no
+            # "formatted" column (preserving Doc.of() cache hits in parallel runs).
+            raw = p._raw_records("text") if hasattr(p, "_raw_records") else None
+            if raw is not None:
+                if "formatted" not in raw[1]:
+                    continue
+                if any(
+                    isinstance(val := row.get("formatted"), str) and _FMT_TAG_HINT.search(val)
+                    for row in raw[0]
+                ):
+                    has_fmt = True
+                    break
+                continue
+            tx = p.get("text")
+            if (
+                isinstance(tx, pd.DataFrame)
+                and "formatted" in tx.columns
+                and any(isinstance(f, str) and _FMT_TAG_HINT.search(f) for f in tx["formatted"])
+            ):
+                has_fmt = True
+                break
+        if not has_fmt:
+            return paper
+        table, _ = sentence_table(paper)
+        if "formatted" not in table.columns:
+            # sentence_table() drops extra columns; pull formatted by (paper_id, text_id)
+            fmt_map: dict[tuple[Any, Any], str] = {}
+            for p in papers:
+                tx = p.get("text")
+                if not isinstance(tx, pd.DataFrame) or "formatted" not in tx.columns:
+                    continue
+                tids = tx["text_id"].tolist() if "text_id" in tx.columns else list(range(len(tx)))
+                for tid, fmt in zip(tids, tx["formatted"].tolist(), strict=True):
+                    if isinstance(fmt, str) and _FMT_TAG_HINT.search(fmt):
+                        fmt_map[(str(p.paper_id), tid)] = fmt
+            if not fmt_map:
+                return paper
+            pids = (
+                table["paper_id"].tolist() if "paper_id" in table.columns else [None] * len(table)
+            )
+            tids = (
+                table["text_id"].tolist() if "text_id" in table.columns else list(range(len(table)))
+            )
+            fmts = [fmt_map.get((str(pid), tid)) for pid, tid in zip(pids, tids, strict=True)]
+        else:
+            fmts = table["formatted"].tolist()
+    else:
+        return paper
+
+    texts = table["text"].tolist()
+    updated = [
+        _normalize_formatted_stat_str(t, f) if isinstance(t, str) and isinstance(f, str) else t
+        for t, f in zip(texts, fmts, strict=True)
+    ]
+    if updated == texts:
+        return paper
+    out = table.copy(deep=False)
+    out["text"] = pd.Series(updated, index=out.index, dtype=table["text"].dtype)
+    return out
 
 
 def _stat_decimal_point_text(x: Any) -> Any:
@@ -732,9 +892,9 @@ def _p_not_test(p: pd.DataFrame) -> list[str | None]:
     ]
     ptexts = [("" if is_missing(t) else str(t)).strip(" \t\r\n") for t in p["text"]]
     ctx_before, ctx_after = _p_clause_lists(p)
-    # where the p-value stands: a table note or a figure caption has legends of its own
+    # where the p-value stands: a table note, figure caption or footnote has legends of its own
     places = list(p["place"]) if "place" in p.columns else ["body"] * n
-    in_note = [pl in ("table_note", "figure_caption") for pl in places]
+    in_note = [pl in ("table_note", "figure_caption", "footnote") for pl in places]
 
     r = _pnt()
     for i in range(n):

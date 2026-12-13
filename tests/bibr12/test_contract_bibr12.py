@@ -166,16 +166,29 @@ def test_values_12x_lists_are_not_logged(log_entries, fixtures_dir: Path) -> Non
 # -- saving a paper (docs/BIBR.md) ------------------------------------------------------
 
 
-def test_a_12_1_paper_is_saved_as_a_paper_object(tmp_path: Path) -> None:
+def test_a_12_1_paper_writes_with_auto_and_refuses_strict_12_0(tmp_path: Path) -> None:
     paper = pc.read(V12_1)
+    # Explicit schema_version="12.0" still refuses rewriting a 12.1 paper
     with pytest.raises(ValueError, match="cannot rewrite"):
-        pc.paper_write(paper, save_path=tmp_path)
-    path = pc.paper_write(paper, save_path=tmp_path, schema_version=None)
+        pc.paper_write(paper, save_path=tmp_path, schema_version="12.0")
+
+    # Default schema_version="auto" writes a native 12.1 bibr JSON preserving extraction.fields
+    auto_dir = tmp_path / "auto"
+    auto_path = pc.paper_write(paper, save_path=auto_dir)
+    raw = orjson.loads(auto_path.read_bytes())
+    assert raw["schema_version"] == "12.1"
+    assert raw["extraction"]["fields"] == paper.extraction["fields"]
+    roundtrip = pc.read(auto_path)
+    assert roundtrip.text.equals(paper.text)
+    assert roundtrip.info["schema_version"].tolist() == ["12.1"]
+    assert roundtrip.extraction["fields"] == paper.extraction["fields"]
+
+    # Explicit schema_version=None still saves as a paper object verbatim
+    obj_dir = tmp_path / "obj"
+    path = pc.paper_write(paper, save_path=obj_dir, schema_version=None)
     again = pc.read(path)
     assert again.text.equals(paper.text)
     assert again.info["schema_version"].tolist() == ["12.1"]
-    # nothing is lost on the way back (metacheck converts it again as its older form
-    # and loses the extraction block, the abstract and more; U259)
     assert again.extraction == paper.extraction
     pd.testing.assert_frame_equal(again.info, paper.info)
     for table in ("affiliation", "funding", "footnote", "xref", "figure", "table"):
@@ -280,3 +293,262 @@ def test_read_warns_why_it_skipped_a_file(tmp_path: Path) -> None:
     # one file on its own raises its error
     with pytest.raises(ValueError, match=r"schema 14\.0 is not supported"):
         pc.read(path)
+
+
+def test_bibr_13_0_export_reads_validates_and_writes(tmp_path: Path, log_entries) -> None:
+    v13 = {
+        "paper_id": "v13_demo",
+        "schema_version": "13.0",
+        "source": {"file_name": "v13_demo.pdf", "sha256": "a" * 64, "input_format": "pdf"},
+        "metadata": {
+            "title": "A Schema v13 Paper",
+            "title_formatted": "A Schema <i>v13</i> Paper",
+            "abstract": "We report a test.",
+            "abstract_formatted": None,
+            "keywords": ["schema", "v13"],
+            "doi": "10.1234/v13",
+            "pmid": None,
+            "pmcid": None,
+            "arxiv": None,
+            "language": "en",
+            "paper_type": "empirical",
+            "article_type": "research-article",
+            "oecd_l1": "Social Sciences",
+            "oecd_l2": "Psychology and Cognitive Sciences",
+            "journal": "Journal of v13",
+            "volume": "1",
+            "issue": "2",
+            "first_page": "10",
+            "last_page": "20",
+            "issn": "1234-5678",
+            "publisher": "Example Press",
+            "published": "2026-06-01",
+            "published_date": "2026-06-01",
+            "license": "CC-BY-4.0",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/",
+            "license_spdx": "CC-BY-4.0",
+            "funding_statement": None,
+            "coi_statement": None,
+            "ethics_statement": None,
+            "data_availability": None,
+        },
+        "author": [
+            {
+                "author_id": 1,
+                "given": "Jane",
+                "family": "Smith",
+                "suffix": None,
+                "literal": None,
+                "email": "jane@example.org",
+                "corresponding": True,
+                "orcid": None,
+                "role": [],
+                "credit_roles": [],
+            }
+        ],
+        "affiliation": [],
+        "funding": [],
+        "section": [
+            {
+                "section_id": 1,
+                "header": "Results",
+                "level": 1,
+                "parent_section_id": None,
+                "section_type": "results",
+            }
+        ],
+        "text": [
+            {
+                "text_id": 1,
+                "paragraph_id": 1,
+                "section_id": 1,
+                "page_number": 1,
+                "kind": "body",
+                "text": "The effect was significant, t(28) = 2.10, p = .045 [1].",
+                "formatted": "The effect was significant, <i>t</i>(28) = 2.10, <i>p</i> = .045 [1].",
+            },
+            {
+                "text_id": 2,
+                "paragraph_id": 2,
+                "section_id": None,
+                "page_number": 1,
+                "kind": "footnote",
+                "text": "* Note on analysis.",
+                "formatted": None,
+            },
+        ],
+        "bib": [
+            {
+                "bib_id": 1,
+                "text_id": None,
+                "bib_type": "journal_article",
+                "doi": "10.1000/ref1",
+                "title": "Prior Work",
+                "authors": "Doe, J.",
+                "editors": None,
+                "publisher": None,
+                "year": 2020,
+                "year_suffix": None,
+                "date": None,
+                "published_date": "2020",
+                "container": "J",
+                "volume": None,
+                "issue": None,
+                "first_page": None,
+                "last_page": None,
+                "edition": None,
+                "version": None,
+                "url": None,
+                "is_in_press": False,
+                "arxiv": None,
+                "pmid": None,
+                "series": None,
+                "access_date": None,
+                "note": None,
+            }
+        ],
+        "bib_author": [
+            {
+                "bib_author_id": 1,
+                "bib_id": 1,
+                "position": 1,
+                "given": "J.",
+                "family": "Doe",
+                "suffix": None,
+                "literal": None,
+            }
+        ],
+        "xref": [
+            {
+                "xref_id": 1,
+                "target_id": 1,
+                "xref_type": "bib",
+                "contents": "[1]",
+                "text_id": 1,
+                "start": 51,
+                "end": 54,
+            },
+            {
+                "xref_id": 2,
+                "target_id": 1,
+                "xref_type": "footnote",
+                "contents": "*",
+                "text_id": 1,
+                "start": None,
+                "end": None,
+            },
+            {
+                "xref_id": 3,
+                "target_id": 1,
+                "xref_type": "equation",
+                "contents": "Eq. 1",
+                "text_id": 1,
+                "start": None,
+                "end": None,
+            },
+            {
+                "xref_id": 4,
+                "target_id": 1,
+                "xref_type": "supplement",
+                "contents": "S1",
+                "text_id": 1,
+                "start": None,
+                "end": None,
+            },
+        ],
+        "url": [],
+        "figure": [],
+        "table": [],
+        "footnote": [{"footnote_id": 1, "label": "*", "text_id": 2}],
+        "equation": [
+            {
+                "equation_id": 1,
+                "label": "1",
+                "latex": r"E = mc^2",
+                "section_id": 1,
+                "paragraph_id": 3,
+                "text_id": None,
+                "page_number": 1,
+            }
+        ],
+        "stat": [
+            {
+                "stat_id": 1,
+                "text_id": 1,
+                "start": 28,
+                "end": 40,
+                "grp_id": 1,
+                "verbatim": "t(28) = 2.10",
+                "lhs": "t",
+                "df": "28",
+                "comp": "=",
+                "rhs": "2.10",
+            }
+        ],
+        "supplement": [
+            {
+                "supplement_id": 1,
+                "label": "S1",
+                "text_id": None,
+                "caption": "Extra data",
+                "doi": None,
+                "url": None,
+                "file_name": "s1.csv",
+                "media_type": "text/csv",
+            }
+        ],
+        "subject": [],
+        "contributor": [],
+        "review": [],
+        "review_text": [],
+        "metadata_match": [],
+        "affiliation_match": [],
+        "funding_match": [],
+        "bib_match": [],
+        "extraction": {
+            "producer": {"name": "bibr", "version": "1.0.0", "build_sha": None},
+            "converter": None,
+            "completed_at": "2026-12-13T12:00:00Z",
+            "ocr": None,
+            "llm": None,
+            "warnings": [],
+            "fields": {"title": {"state": "extracted", "source": "local", "issues": []}},
+        },
+    }
+    p_path = tmp_path / "v13_demo.json"
+    p_path.write_bytes(orjson.dumps(v13))
+
+    paper = pc.read(p_path)
+    assert pc.paper_validate(paper)
+    assert bibr12.is_bibr12(paper)
+    assert bibr12.is_bibr13(paper)
+    assert log_entries() == []
+
+    assert paper.text["kind"].tolist() == ["body", "footnote"]
+    assert paper["stat"]["df"].tolist() == ["(28)"]
+    assert paper["eq"]["df"].tolist() == ["(28)"]  # backwards-compat mirror
+    assert paper["equation"]["latex"].tolist() == [r"E = mc^2"]
+    assert paper["bib_author"]["family"].tolist() == ["Doe"]
+    assert paper.xref["xref_type"].tolist() == ["bib", "footnote", "equation", "supplement"]
+
+    # Existing modules work seamlessly on v13 papers
+    assert pc.module_run(paper, "stat_check").traffic_light == "green"
+    assert pc.module_run(paper, "ref_consistency").summary_table["n_xrefs"].tolist() == [1]
+
+    # Explicit 12.0 write still refuses; default auto writes v13 cleanly and round-trips
+    with pytest.raises(ValueError, match="cannot rewrite"):
+        pc.paper_write(paper, save_path=tmp_path / "strict", schema_version="12.0")
+    out_path = pc.paper_write(paper, save_path=tmp_path / "auto")
+    raw = orjson.loads(out_path.read_bytes())
+    assert raw["schema_version"] == "13.0"
+    assert "stat" in raw and "equation" in raw and "bib_author" in raw
+    assert "eq" not in raw and "related" not in raw
+    assert raw["stat"][0]["df"] == "28"
+    assert raw["text"][0]["kind"] == "body"
+    assert next(iter(raw["text"][0])) == "text_id"
+
+    again = pc.read(out_path)
+    assert pc.paper_validate(again)
+    assert again["equation"]["latex"].tolist() == [r"E = mc^2"]
+    assert again["bib_author"]["family"].tolist() == ["Doe"]
+    assert again["stat"]["df"].tolist() == ["(28)"]

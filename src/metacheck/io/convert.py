@@ -272,5 +272,7 @@ def convert(
     # themselves are passed here.
     import inspect
 
+    if crossref_lookup and "crossref" not in args:
+        args["crossref"] = True
     bibr_args = inspect.signature(convert_bibr).parameters
     return convert_bibr(**{k: v for k, v in args.items() if k in bibr_args})

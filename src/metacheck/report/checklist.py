@@ -480,17 +480,25 @@ def checklist_qmd(
     if title is None:
         own = _field(outputs[0], "title") if len(outputs) == 1 else None
         title = "MetaCheck Report" if own is None else str(own)
+    from metacheck.papers.extraction import extraction_banner_md
+    from metacheck.papers.tables import _paper_doi, _paper_info_fallback
+
     if subtitle is None:
         titles = _paper_values(paper, "title")
         subtitle = "" if not titles or _is_na(titles[0]) else str(titles[0])
+        if not subtitle:
+            fb_title = _paper_info_fallback(paper, "title")
+            if fb_title is not None:
+                subtitle = str(fb_title)
 
     # date, metacheck version, DOI and the commits of installed modules
     dois = _paper_values(paper, "doi")
+    doi_val = dois[0] if dois and not _is_na(dois[0]) and str(dois[0]) != "" else _paper_doi(paper)
     meta = [
         _dt.date.today().isoformat(),
         f"Metacheck {version or _report_version()}",
         *_module_commits(outputs),
-        *([f"DOI {dois[0]}"] if dois and not _is_na(dois[0]) and str(dois[0]) != "" else []),
+        *([f"DOI {doi_val}"] if doi_val else []),
     ]
 
     # metacheck's logo, and any logo a module gives (`logo`, a file path)
@@ -528,6 +536,9 @@ def checklist_qmd(
         for j, c in enumerate(records)
     ]
     intro = [p for mo in outputs for p in _plain(_field(mo, "intro"), table)]
+    banner = extraction_banner_md(paper)
+    if banner:
+        intro = [banner, *intro]
     sections = []
     for status, heading, _, _ in CHECKLIST_RESULTS:
         rows = [j for j, c in enumerate(records) if c["status"] == status]

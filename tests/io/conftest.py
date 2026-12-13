@@ -49,7 +49,13 @@ def json_response(body: Any, status: int = 200) -> Callable[[httpx.Request], htt
 @pytest.fixture(autouse=True)
 def _no_bibr_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """The bibr server variables of the developer's shell must not steer these tests."""
-    for name in ("BIBR_URL", "BIBR_API_URL", "BIBR_API_KEY"):
+    for name in (
+        "BIBR_URL",
+        "BIBR_API_URL",
+        "BIBR_API_KEY",
+        "METACHECK_BIBR_URL",
+        "PYTACHECK_BIBR_URL",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 

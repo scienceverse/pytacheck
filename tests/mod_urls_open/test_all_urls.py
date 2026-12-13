@@ -304,3 +304,43 @@ def test_all_urls_link_with_text_glued_after_a_bracket_is_one_link() -> None:
     )
     table = pc.module_run(paper, MODULE).table
     assert table["text"].tolist() == ["AsPredicted.org", "https://aspredicted.org/i9vw6.pdf"]
+
+
+def test_all_urls_keeps_table_cell_links() -> None:
+    paper = pc.test_paper(["See Table 1 for the datasets."])
+    paper["section"] = pd.DataFrame(
+        {
+            "section_id": pd.array([1], dtype="Int64"),
+            "header": pd.array(["Methods"], dtype="string"),
+            "section_type": pd.array(["method"], dtype="string"),
+        }
+    )
+    paper["table"] = pd.DataFrame(
+        {
+            "table_id": pd.array([1], dtype="Int64"),
+            "label": pd.array(["Table 1"], dtype="string"),
+            "section_id": pd.array([1], dtype="Int64"),
+            "page_number": pd.array([3], dtype="Int64"),
+        }
+    )
+    paper["url"] = pd.DataFrame(
+        {
+            "url_id": pd.array([1], dtype="Int64"),
+            "href": pd.array(["https://osf.io/tbl99/"], dtype="string"),
+            "link_text": pd.array(["OSF Table Link"], dtype="string"),
+            "text_id": pd.array([pd.NA], dtype="Int64"),
+            "table_id": pd.array([1], dtype="Int64"),
+            "start": pd.array([pd.NA], dtype="Int64"),
+            "end": pd.array([pd.NA], dtype="Int64"),
+        }
+    )
+    out = pc.module_run(paper, MODULE)
+    assert out.traffic_light == "info"
+    assert out.summary_table["urls"].tolist() == [1]
+    assert out.table["url"].tolist() == ["https://osf.io/tbl99/"]
+    assert out.table["domain"].tolist() == ["osf.io"]
+    assert out.table["link_text"].tolist() == ["OSF Table Link"]
+    assert out.table["source"].tolist() == ["link"]
+    assert out.table["header"].tolist() == ["Methods"]
+    assert out.table["section_type"].tolist() == ["method"]
+    assert pd.isna(out.table["text_id"].iloc[0])

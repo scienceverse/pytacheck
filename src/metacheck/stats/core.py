@@ -25,6 +25,8 @@ def stats(
     pZeroError: bool = True,
     OneTailedTxt: bool = False,
     AllPValues: bool = False,
+    *,
+    include_tables: bool = False,
 ) -> pd.DataFrame:
     """Check the statistics in a paper, paper list, text table or strings (``stats()``).
 
@@ -44,9 +46,12 @@ def stats(
     or abbreviated name raises :class:`TypeError` (R matched unique prefixes)
     and invalid values :class:`ValueError`.
     """
+    from metacheck.papers.model import Paper, PaperList
+    from metacheck.stats.helpers import _stat_formatted_text
     from metacheck.stats.statcheck import _statcheck_quiet
     from metacheck.text.search import text_search
 
+    orig_input = text
     # a character vector is searched as a text table, one row per string
     # (metacheck 0.4.3.7; it stopped with "argument is of length zero", U4)
     if isinstance(text, str):
@@ -56,8 +61,19 @@ def stats(
             {"text": pd.Series(list(text), dtype="object"), "text_id": range(1, len(text) + 1)}
         )
 
+    # repair statistical superscripts/subscripts from bibr's text.formatted when present
+    text = _stat_formatted_text(text)
+
     # lines with stats must have at least one number
     table: pd.DataFrame = text_search(text, "[0-9]")
+
+    # Optionally scan inline reported tests inside bibr table.contents cells
+    if include_tables and isinstance(orig_input, Paper | PaperList):
+        cell_rows = _table_cell_stat_rows(orig_input)
+        if cell_rows is not None and len(cell_rows):
+            from metacheck._r.frames import bind_rows
+
+            table = bind_rows([table, cell_rows]).reset_index(drop=True)
 
     texts = [None if pd.isna(t) else str(t) for t in table["text"].tolist()]
     sources, columns = _statcheck_quiet(
@@ -75,6 +91,51 @@ def stats(
         left = left.rename(columns={c: f"{c}.x" for c in dupes})
         right = right.rename(columns={c: f"{c}.y" for c in dupes})
     return pd.concat([left, right], axis=1)
+
+
+_INLINE_STAT_CELL = re.compile(r"[=<>\u2264\u2265]")
+
+
+def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
+    """Extract table cells that contain digits and a comparator for statcheck scanning."""
+    from metacheck._values import is_missing
+    from metacheck.papers.tables import paper_table
+    from metacheck.statout.match_table import _split_table_header
+    from metacheck.text.extract import _cells
+
+    tb = paper_table(paper, "table")
+    if not len(tb) or "contents" not in tb.columns:
+        return None
+    pids = tb["paper_id"].tolist()
+    sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
+    tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
+    hdrs = tb["header_rows"].tolist() if "header_rows" in tb.columns else [None] * len(tb)
+    htmls = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
+    rows: list[tuple[Any, Any, Any, str]] = []
+    for pid, sid, tid, ct, hdr_n, tbl_html in zip(
+        pids, sids, tids, tb["contents"].tolist(), hdrs, htmls, strict=True
+    ):
+        if not isinstance(ct, list | tuple) or len(ct) < 2:
+            continue
+        raw_rows = [_cells(r) for r in ct]
+        _, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
+        for row in data_rows:
+            for val in row:
+                if is_missing(val):
+                    continue
+                s = str(val).strip()
+                if len(s) >= 8 and any(ch.isdigit() for ch in s) and _INLINE_STAT_CELL.search(s):
+                    rows.append((pid, sid, tid, s))
+    if not rows:
+        return None
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r[0] for r in rows], dtype="string"),
+            "section_id": pd.Series([r[1] for r in rows], dtype="Int64"),
+            "text_id": pd.Series([r[2] for r in rows], dtype="Int64"),
+            "text": pd.Series([r[3] for r in rows], dtype="string"),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -265,24 +326,43 @@ def _paper_says_one_sided(paper: Any) -> pd.Series:
                 if doc.n == 0:
                     return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
                 cand = scanner.row_hits(doc.text)
+                sec_types = doc.section_type
                 hit = any(
-                    rx.search(doc.text[i]) is not None for i in cand if doc.text[i] is not None
+                    rx.search(doc.text[i]) is not None
+                    for i in cand
+                    if doc.text[i] is not None and sec_types[i] != "references"
                 )
                 pid = doc.paper_id
                 if pid is None or pd.isna(pid):
                     return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
                 return pd.Series([hit], index=pd.Index([pid], name="paper_id"), dtype=bool)
-    tx = paper_table(paper, "text", cols=["text"])
+    tx = paper_table(paper, "text", cols=["text", "section_id"])
     if len(tx) == 0:
         return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
     raw_texts = [None if pd.isna(t) else str(t) for t in tx["text"].tolist()]
     cand = scanner.row_hits(raw_texts)
+    ref_sections: set[tuple[Any, Any]] = set()
+    if cand and "section_id" in tx.columns:
+        sec = paper_table(paper, "section", cols=["section_id", "section_type"])
+        if len(sec) and {"paper_id", "section_id", "section_type"} <= set(sec.columns):
+            is_ref = (sec["section_type"].astype("string") == "references").fillna(False)
+            for pid, sid in zip(
+                sec.loc[is_ref, "paper_id"].tolist(),
+                sec.loc[is_ref, "section_id"].tolist(),
+                strict=True,
+            ):
+                if not pd.isna(pid) and not pd.isna(sid):
+                    ref_sections.add((pid, sid))
+    pids = tx["paper_id"].tolist()
+    sids = tx["section_id"].tolist() if "section_id" in tx.columns else None
     says = [False] * len(raw_texts)
     for i in cand:
+        if ref_sections and sids is not None and (pids[i], sids[i]) in ref_sections:
+            continue
         t = raw_texts[i]
         if t is not None and rx.search(t) is not None:
             says[i] = True
-    frame = pd.DataFrame({"paper_id": tx["paper_id"].tolist(), "says": says})
+    frame = pd.DataFrame({"paper_id": pids, "says": says})
     out = frame.groupby("paper_id", sort=True, dropna=True)["says"].any()
     return out.astype(bool)
 

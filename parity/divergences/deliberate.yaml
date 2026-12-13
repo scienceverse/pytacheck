@@ -114,3 +114,42 @@
   reason: extraction.producer names pytacheck, the software that made the paper; metacheck names itself (its version is ignored by the case)
 "core/test_paper.urls": *d163
 "core/paper.empty": *d163
+# reg_check excludes section_type == "references" from the full text sent to RegCheck (D174)
+"mod_reg/reg_check.echo.demo": &d174
+  kind: deliberate
+  ref: D174
+  reason: reg_check omits the references section (section_type == "references") from the paper text sent to RegCheck; metacheck sends the bibliography along with the body text
+"mod_reg/reg_check.tables.echo": *d174
+"mod_reg_review/reg_check.review.fulltext.demo": *d174
+"mod_reg_review/reg_check.review.fulltext.psychsci_demo": *d174
+# funding_check enriches missing funder_doi from bibr funding_match (D175)
+"bibr12/module.funding_check.full": &d175
+  kind: deliberate
+  ref: D175
+  reason: funding_check enriches missing funding.funder_doi from bibr funding_match (Crossref Funder Registry DOI / ROR ID); metacheck leaves funder_doi empty
+"bibr12/module.funding_check.mixed": *d175
+"bibr12/module.funding_check.overinclusive.full": *d175
+"bibr12/module.funding_check.overinclusive.mixed": *d175
+"mod_funding/funding_check.bibr12_full": *d175
+"mod_funding/funding_check_oi.bibr12_full": *d175
+# stat_effect_size consumes bibr structured eq/stat rows alongside extract_eq() (D176)
+"bibr12/module.stat_effect_size.preprint": &d176
+  kind: deliberate
+  ref: D176
+  reason: stat_effect_size supplements extract_eq() with bibr structured stat/eq rows in sentence order, recovering t-tests split by whitespace after a minus sign; metacheck misses them
+"bibr12/module.stat_effect_size.mixed": *d176
+# ref_consistency surfaces bibr citation_linking diagnostics and extraction quality notes (D177)
+"bibr12/module.ref_consistency.preprint": &d177
+  kind: deliberate
+  ref: D177
+  reason: ref_consistency surfaces bibr extraction.diagnostics.citation_linking rejection counts in its report; metacheck ignores extraction diagnostics
+"bibr12/module.ref_consistency.PMC4383902": *d177
+"bibr12/module.ref_consistency.list": *d177
+"bibr12/module.ref_consistency.mixed": *d177
+# figure_table_refs adds page_number, has_alt_text, extra_elements, and completeness (D178)
+"mod_bibr_extras/figure_table_refs.demo": &d178
+  kind: deliberate
+  ref: D178
+  reason: figure_table_refs adds page_number and has_alt_text columns plus extra_elements and completeness checks from bibr metadata; metacheck returns only basic float reference counts
+"mod_bibr_extras/figure_table_refs.psychsci": *d178
+"mod_bibr_extras/figure_table_refs.test_paper": *d178

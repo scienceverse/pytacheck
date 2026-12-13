@@ -705,6 +705,22 @@ def test_ref_replication_year_reads_dates_and_references() -> None:
     ) == [2014, 2015, None]
 
 
+def test_ref_miscitation_uses_bib_match_doi() -> None:
+    db = pd.DataFrame({"doi": ["10.1000/matched"], "reftext": ["Ref"], "warning": ["Careful"]})
+    paper = ref_paper([None], cites=[0])
+    paper["bib_match"] = pd.DataFrame(
+        {
+            "bib_id": pd.array([0], dtype="Int64"),
+            "doi": pd.array(["10.1000/matched"], dtype="string"),
+        }
+    )
+    out = module_run(paper, "ref_miscitation", db=db)
+    assert out.traffic_light == "yellow"
+    assert out.table["doi"].tolist() == ["10.1000/matched"]
+    assert len(out.table) == 1
+    assert pd.notna(out.table["citation"].iloc[0])
+
+
 # -- empty paper lists (U79) --------------------------------------------------------
 
 

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Any
+
 import orjson
 import pytest
 
@@ -346,3 +349,93 @@ def test_paper_check_batch(client: TestClient, demo_json: bytes) -> None:
     assert set(body["results"]) == {"stat_check", "funding_check"}
     assert body["report_html"] == ""
     assert body["report_style_used"] is None
+
+
+def test_api_upload_preserves_filename_batches_chew_and_remote_fallback(
+    client: TestClient, demo_json: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import copy
+    import sys
+    import types
+
+    from metacheck.io import bibr as bibr_io
+    from metacheck.io import bibr_convert
+
+    base = orjson.loads(demo_json)
+    # Build a minimal valid bibr 12.1 export from demo_json via Paper roundtrip
+    sample = pc.from_bibr(base)
+    seen_targets: list[Any] = []
+
+    class FakeResult:
+        ok = True
+
+        def __init__(self, path: str) -> None:
+            self.path = path
+            d = copy.deepcopy(base)
+            d["paper_id"] = Path(path).stem
+            self.data = d
+
+    fake = types.ModuleType("bibr")
+    fake.chew = lambda target, **opts: (  # type: ignore[attr-defined]
+        seen_targets.append(target)
+        or ([FakeResult(t) for t in target] if isinstance(target, list) else FakeResult(target))
+    )
+    monkeypatch.setitem(sys.modules, "bibr", fake)
+    bibr_io.bibr_available.cache_clear()
+    try:
+        # 1. Single PDF preserves uploaded filename stem (not "upload.pdf")
+        r1 = client.post(
+            "/paper/info",
+            files={"file": ("smith_2024.pdf", b"%PDF-1.4")},
+        )
+        assert r1.status_code == 200, r1.text
+        assert isinstance(seen_targets[0], str)
+        assert Path(seen_targets[0]).name == "smith_2024.pdf"
+
+        # 2. Batch with 2 PDFs (same filename!) + 1 JSON invokes bibr ONCE in upload order
+        seen_targets.clear()
+        r2 = client.post(
+            "/paper/check/batch",
+            files=[
+                ("file", ("dup.pdf", b"%PDF-1")),
+                ("file", ("mid.json", demo_json)),
+                ("file", ("dup.pdf", b"%PDF-2")),
+            ],
+            data={"modules": "stat_check", "report": "false"},
+        )
+        assert r2.status_code == 200, r2.text
+        assert len(seen_targets) == 1
+        assert isinstance(seen_targets[0], list) and len(seen_targets[0]) == 2
+        assert [Path(p).name for p in seen_targets[0]] == ["dup.pdf", "dup.pdf"]
+        assert seen_targets[0][0] != seen_targets[0][1]
+        body = r2.json()
+        assert body["paper_count"] == 3
+        assert body["papers"][0]["paper_id"] == "dup"
+        assert body["papers"][1]["paper_id"] == sample.paper_id
+        assert body["papers"][2]["paper_id"] == "dup"
+    finally:
+        bibr_io.bibr_available.cache_clear()
+
+    # 3. Remote BIBR_URL fallback when local bibr is unavailable
+    monkeypatch.setattr(bibr_io, "bibr_available", lambda: False)
+    monkeypatch.setenv("BIBR_URL", "https://remote.bibr.test")
+    remote_calls: list[Path] = []
+
+    def fake_convert(file_path: Any, save_path: Any = None, **kwargs: Any) -> str:
+        p = Path(file_path)
+        remote_calls.append(p)
+        out = Path(save_path)
+        d = copy.deepcopy(base)
+        d["paper_id"] = p.stem
+        dst = out / f"{p.stem}.json"
+        dst.write_bytes(orjson.dumps(d))
+        return str(dst)
+
+    monkeypatch.setattr(bibr_convert, "convert_bibr", fake_convert)
+    r3 = client.post(
+        "/paper/info",
+        files={"file": ("remote_doc.pdf", b"%PDF-1.4")},
+    )
+    assert r3.status_code == 200, r3.text
+    assert len(remote_calls) == 1
+    assert remote_calls[0].name == "remote_doc.pdf"

@@ -128,9 +128,8 @@ def convert_pdf(pdf: Path, workdir: Path, crossref: bool, report: Report) -> tup
     """Turn a PDF into bibr JSON. Returns the file and what converted it, ``bibr`` or ``grobid``.
 
     bibr is tried first when this server has one (``METACHECK_BIBR_URL``); when it does not
-    answer or cannot read the PDF, a GROBID server converts it. ``crossref`` has the
-    references completed at Crossref when GROBID converts; bibr's own conversion is not asked
-    (pytacheck's bibr client has no such option).
+    answer or cannot read the PDF, a GROBID server converts it. ``crossref`` asks the
+    converter (both bibr and GROBID) to complete the references at Crossref.
     """
     from metacheck._logging import get_logger
     from metacheck.app import bibr
@@ -144,7 +143,10 @@ def convert_pdf(pdf: Path, workdir: Path, crossref: bool, report: Report) -> tup
         report(-1.0, "converting the PDF with bibr")
         try:
             key = bibr.resolve_key(None, remembered=False)
-            json_path = bibr.convert_pdf(pdf, workdir, key, lambda _f, text: report(-1.0, text))
+            extra = {"crossref": True} if crossref else {}
+            json_path = bibr.convert_pdf(
+                pdf, workdir, key, lambda _f, text: report(-1.0, text), **extra
+            )
             return json_path, "bibr"
         except UserError as exc:
             get_logger("web").info("bibr did not convert the PDF (%s), trying GROBID", exc)

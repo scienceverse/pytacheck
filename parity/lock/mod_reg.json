@@ -1,0 +1,4 @@
+{
+"reg_check.echo.demo": {"r": "6ce02f4945395686", "py": "641d3d5f8b855b15", "diff": ["table.prereg_summary[]"]},
+"reg_check.tables.echo": {"r": "90165b352122c2ad", "py": "12632f6778069841", "diff": ["[].prereg_summary[]"]}
+}

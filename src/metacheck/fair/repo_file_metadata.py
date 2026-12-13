@@ -764,6 +764,7 @@ def _repo_metadata_write(
         title,
         funding,
         references=_rocrate_references(paper, doi_url),
+        paper=paper,
     )
     pid = None
     if paper is not None:

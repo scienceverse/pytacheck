@@ -16,7 +16,7 @@ import pandas as pd
 
 from metacheck._values import is_missing
 from metacheck.papers.model import Paper
-from metacheck.papers.schema import load_schema_bibr12, load_schema_bibr13, table_columns
+from metacheck.papers.schema import _def_columns, load_schema_bibr12, load_schema_bibr13
 
 __all__ = ["PaperValidationError", "paper_validate"]
 
@@ -106,12 +106,13 @@ def paper_validate(paper: Paper) -> bool:
         miss = [c for c in req_cols if c not in cols]
         if miss:
             errors.append(f"The {tbl} table is missing required columns:\n " + ", ".join(miss))
-        ok = {c for c, _ in table_columns(tbl)}
+        tbl_cols = _def_columns(schema, tbl)
+        ok = {c for c, _ in tbl_cols}
         extra_cols = [c for c in cols if c not in ok]
         if extra_cols:
             notes.append(f"The {tbl} table has extra columns:\n " + ", ".join(extra_cols))
         # R: for (col in intersect(cols, ok)), in the table's column order
-        types = dict(table_columns(tbl))
+        types = dict(tbl_cols)
         for col in dict.fromkeys(c for c in cols if c in ok):
             col_type = _r_typeof(frame[col])
             if col_type != _R_TYPE[types[col]]:

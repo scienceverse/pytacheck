@@ -318,6 +318,33 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     ref_words: dict[Any, list[str]] = {}
     for pid, txt in zip(refs["paper_id"].tolist(), refs["text"].tolist(), strict=True):
         ref_words.setdefault(pid, []).append(_words(txt))
+    # Also include structured bib / bib_match title+authors so truncated reference lines still match.
+    # Use paper_table() (not p.get()) so lazy paper tables stay unmaterialized and ref_table() cache hits.
+    from metacheck.papers.tables import (
+        _paper_doi,
+        _paper_info_fallback,
+        as_paper_list,
+    )
+
+    for tbl_name in ("bib", "bib_match"):
+        tbl = paper_table(paper, tbl_name)
+        if not isinstance(tbl, pd.DataFrame) or not len(tbl) or "title" not in tbl.columns:
+            continue
+        t_pids = tbl["paper_id"].tolist()
+        auths = tbl["authors"].tolist() if "authors" in tbl.columns else [None] * len(tbl)
+        for pid, t_val, a_val in zip(t_pids, tbl["title"].tolist(), auths, strict=True):
+            if is_missing(t_val):
+                continue
+            if isinstance(a_val, list | tuple):
+                a_str = " ".join(
+                    str(x.get("family") or x.get("literal") or "")
+                    if isinstance(x, dict)
+                    else str(x)
+                    for x in a_val
+                )
+            else:
+                a_str = "" if is_missing(a_val) else str(a_val)
+            ref_words.setdefault(pid, []).append(_words(f"{a_str} {t_val}"))
     rep_title = [_words(t) for t in table["replication_title"].tolist()]
     rep_author = [f" {_first_author(r)} " for r in table["replication_ref"].tolist()]
     # a title of 20+ characters and a surname
@@ -338,7 +365,8 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
 
     ## remove rows whose replication is the citing paper itself: a replication report cites
     ## the original it replicates, and was told to cite itself (#695). FLoRA can list only
-    ## the preprint or thesis of a published paper, so the paper's own title counts as well
+    ## the preprint or thesis of a published paper, so the paper's own title, info_match,
+    ## and related preprint/companion DOIs count as well.
     own = paper_table(paper, "info", ["doi", "title", "published_date"])
     own_doi = dict(zip(own["paper_id"].tolist(), own["doi"].tolist(), strict=True))
     titles = own["title"].tolist() if "title" in own.columns else [None] * len(own)
@@ -350,11 +378,31 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     for pid, pd_val in zip(own["paper_id"].tolist(), pub_dates, strict=True):
         if pid not in own_pub_date:
             own_pub_date[pid] = pd_val
+    related_self_dois: dict[Any, set[str]] = {}
+    for p in as_paper_list(paper):
+        pid = str(p.paper_id)
+        if is_missing(own_doi.get(pid)):
+            fb_doi = _paper_doi(p)
+            if fb_doi:
+                own_doi[pid] = fb_doi
+        if is_missing(own_title.get(pid)):
+            fb_title = _paper_info_fallback(p, "title")
+            if isinstance(fb_title, str) and fb_title.strip():
+                own_title[pid] = fb_title
+        rel = p.get("related")
+        if isinstance(rel, pd.DataFrame) and {"relation", "doi"} <= set(rel.columns):
+            for r_kind, r_doi in zip(rel["relation"].tolist(), rel["doi"].tolist(), strict=True):
+                if isinstance(r_kind, str) and r_kind.lower() in ("preprint", "companion"):
+                    rk = _doi_key(r_doi)
+                    if rk:
+                        related_self_dois.setdefault(pid, set()).add(rk)
     is_self = []
     for i, pid in enumerate(table["paper_id"].tolist()):
         od = _doi_key(own_doi.get(pid))
+        rel_keys = related_self_dois.get(pid, ())
         is_self.append(
             (od is not None and od != "" and od in rep_ids[i])
+            or any(rk in rep_ids[i] for rk in rel_keys)
             or (by_title[i] and _words(own_title.get(pid)) == rep_title[i])
         )
     table = table.loc[[not x for x in is_self]].reset_index(drop=True)

@@ -385,7 +385,7 @@ def test_buttons_return_the_page_parts(tmp_path: Path) -> None:
     assert results["visible"] is True
     assert status == "" and stop["visible"] is False
     assert checklist["visible"] is False  # the checklist is a data package's
-    assert "Ran 18 checks" in summary
+    assert "Ran 19 checks" in summary
     assert list(table.data["Status"]).count("Validated") == 5
     assert frame.startswith('<iframe title="Report" sandbox="allow-scripts')
     assert "srcdoc=" in frame

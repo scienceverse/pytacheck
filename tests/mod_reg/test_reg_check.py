@@ -492,3 +492,18 @@ def test_full_texts_are_sent() -> None:
     sent = mo.table["paper_summary"].tolist()[0]
     assert sent == "We preregistered this study. It had 120 participants."
     assert mo.table["prereg_summary"].tolist()[0].startswith("template_name\n")
+
+
+def test_full_text_excludes_references_section() -> None:
+    from metacheck.modules.reg_check import _full_text
+
+    paper = pc.test_paper(["We preregistered N = 100.", "Smith (2020) One-sided reference title."])
+    paper["section"] = pd.DataFrame(
+        {
+            "section_id": pd.array([1, 2], dtype="Int64"),
+            "header": pd.array(["Methods", "References"], dtype="string"),
+            "section_type": pd.array(["method", "references"], dtype="string"),
+        }
+    )
+    paper["text"] = paper["text"].assign(section_id=pd.array([1, 2], dtype="Int64"))
+    assert _full_text(paper) == "We preregistered N = 100."

@@ -150,6 +150,22 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
         raise ValueError("Join columns in `y` must be present in the data.\n✖ Problem with `doi`.")
     if "doi" not in bibs.columns:  # e.g. a CERMINE paper's bib table has no doi
         raise ValueError("Join columns in `x` must be present in the data.\n✖ Problem with `doi`.")
+    # Enrich references with matched DOIs from bib_match (e.g. bibr --crossref or
+    # add_bib_match()) when bib_match carries a DOI for a reference, matching ref_table()
+    # without dropping printed DOIs when a bib_match row has no DOI.
+    bib_match = table_of("bib_match", ["paper_id", "bib_id", "doi"])
+    if len(bib_match) > 0 and {"paper_id", "bib_id", "doi"} <= set(bib_match.columns):
+        has_match_doi = (
+            bib_match["doi"].notna() & (bib_match["doi"].astype("string") != "")
+        ).fillna(False)
+        bm = bib_match.loc[has_match_doi.to_numpy(dtype=bool), ["paper_id", "bib_id", "doi"]]
+        if len(bm) > 0:
+            keys = ["paper_id", "bib_id"]
+            matched = bm[keys].drop_duplicates()
+            anti = bibs.merge(matched, on=keys, how="left", indicator=True)
+            anti = anti[anti["_merge"] == "left_only"].drop(columns="_merge")
+            bibs = bind_rows([anti, bm])
+            bibs = bibs.sort_values(keys, kind="stable", na_position="last").reset_index(drop=True)
     db = db.assign(
         doi=db["doi"]
         .map(lambda v: v if isinstance(v, str) or is_missing(v) else as_character(v))

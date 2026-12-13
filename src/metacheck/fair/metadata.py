@@ -757,6 +757,16 @@ def _FAIR_repo_info(paper: Any, field: str) -> Any:
                 return None
         return v
     if is_missing(v) or v == "":
+        # Fallback to bibr info_match (Crossref/OpenAlex self-match) when info lacks the field
+        from metacheck.papers.tables import _best_info_match_row
+
+        match = _best_info_match_row(paper)
+        if match is not None and field in match:
+            mv = match[field]
+            if isinstance(mv, np.generic):
+                mv = mv.item()
+            if not is_missing(mv) and mv != "":
+                return mv
         return None
     return v
 
@@ -851,24 +861,31 @@ def _FAIR_repo_abstract_text(paper: Any, max_chars: int = 1500) -> str:
     except Exception:
         se = None
     if (
-        not isinstance(tx, pd.DataFrame)
-        or not len(tx)
-        or not {"text", "section_id"} <= set(tx.columns)
-        or not isinstance(se, pd.DataFrame)
-        or not {"section_id", "section_type"} <= set(se.columns)
+        isinstance(tx, pd.DataFrame)
+        and len(tx)
+        and {"text", "section_id"} <= set(tx.columns)
+        and isinstance(se, pd.DataFrame)
+        and {"section_id", "section_type"} <= set(se.columns)
     ):
-        return ""
-    ids = se.loc[se["section_type"] == "abstract", "section_id"].tolist()
-    at = tx[tx["section_id"].isin(ids)]
-    if not len(at):
-        return ""
-    if "text_id" in at.columns:
-        at = at.sort_values("text_id", kind="stable", na_position="last")
-    texts = [t for t in _col(at, "text") if isinstance(t, str) and trimws(t) != ""]
-    txt = str(trimws(" ".join(texts)))
-    if len(txt) > max_chars:
-        txt = txt[:max_chars] + "…"
-    return txt
+        ids = se.loc[se["section_type"] == "abstract", "section_id"].tolist()
+        at = tx[tx["section_id"].isin(ids)]
+        if len(at):
+            if "text_id" in at.columns:
+                at = at.sort_values("text_id", kind="stable", na_position="last")
+            texts = [t for t in _col(at, "text") if isinstance(t, str) and trimws(t) != ""]
+            txt = str(trimws(" ".join(texts)))
+            if txt:
+                if len(txt) > max_chars:
+                    txt = txt[:max_chars] + "…"
+                return txt
+    # Fallback to bibr info.abstract when no section_type == "abstract" sentences exist
+    declared = _FAIR_repo_info(paper, "abstract")
+    if isinstance(declared, str) and trimws(declared) != "":
+        txt = str(trimws(" ".join(declared.split())))
+        if len(txt) > max_chars:
+            txt = txt[:max_chars] + "…"
+        return txt
+    return ""
 
 
 def _FAIR_repo_ddi_array(x: Any) -> _RList:
@@ -1063,7 +1080,11 @@ def _FAIR_repo_authors(paper: Any) -> pd.DataFrame:
 
     given = chr_("given")
     family = chr_("family")
-    name = [trimws(f"{g or ''} {f or ''}") for g, f in zip(given, family, strict=True)]
+    literal = chr_("literal")
+    name = [
+        trimws(f"{g or ''} {f or ''}") or (lit or "")
+        for g, f, lit in zip(given, family, literal, strict=True)
+    ]
     orcid = [
         o if o is None or grepl(r"^https?://", o) else f"https://orcid.org/{o}"
         for o in chr_("orcid")
@@ -1106,6 +1127,11 @@ def _FAIR_repo_authors(paper: Any) -> pd.DataFrame:
             [c for c in (_chr(v) for v in _flatten(x)) if c is not None]
             for x in au["credit_roles"].tolist()
         ]
+    elif "role" in au.columns:
+        credit = [
+            [c for c in (_chr(v) for v in _flatten(x)) if c is not None]
+            for x in au["role"].tolist()
+        ]
     else:
         credit = [[] for _ in range(n)]
     corresponding = (
@@ -1145,17 +1171,69 @@ def _FAIR_repo_funding(paper: Any, ops: Any) -> dict[str, Any] | None:
         if texts:
             statement = " ".join(texts)
     fu = getattr(paper, "funding", None) if paper is not None else None
+    fm = getattr(paper, "funding_match", None) if paper is not None else None
     funders: list[str] = []
     awards: list[str] = []
+    funder_id_map: dict[str, str] = {}
     if isinstance(fu, pd.DataFrame) and "funder" in fu.columns:
         funders = _unique([c for c in (_chr(v) for v in fu["funder"].tolist()) if c is not None])
+        # Map funding_id -> ROR / Crossref funder DOI URI from funding_match
+        fm_by_id: dict[Any, str] = {}
+        if isinstance(fm, pd.DataFrame) and len(fm) and "funding_id" in fm.columns:
+            fm_fdois = fm["funder_doi"].tolist() if "funder_doi" in fm.columns else [None] * len(fm)
+            fm_sids = fm["service_id"].tolist() if "service_id" in fm.columns else [None] * len(fm)
+            for fid_m, fd_m, sid_m in zip(
+                fm["funding_id"].tolist(), fm_fdois, fm_sids, strict=True
+            ):
+                if fid_m in fm_by_id:
+                    continue
+                if isinstance(sid_m, str) and sid_m.strip():
+                    fm_by_id[fid_m] = sid_m.strip()
+                elif isinstance(fd_m, str) and fd_m.strip():
+                    d = fd_m.strip()
+                    fm_by_id[fid_m] = d if d.startswith("http") else f"https://doi.org/{d}"
+        fdois = fu["funder_doi"].tolist() if "funder_doi" in fu.columns else [None] * len(fu)
+        fids = fu["funding_id"].tolist() if "funding_id" in fu.columns else [None] * len(fu)
+        for fname_raw, fd_raw, fid_raw in zip(fu["funder"].tolist(), fdois, fids, strict=True):
+            fname = _chr(fname_raw)
+            if fname is None or fname in funder_id_map:
+                continue
+            if fid_raw in fm_by_id:
+                funder_id_map[fname] = fm_by_id[fid_raw]
+            elif isinstance(fd_raw, str) and fd_raw.strip():
+                d = fd_raw.strip()
+                funder_id_map[fname] = d if d.startswith("http") else f"https://doi.org/{d}"
     if isinstance(fu, pd.DataFrame) and "award_ids" in fu.columns:
         awards = _unique(
             [c for c in (_chr(v) for v in _flatten(fu["award_ids"].tolist())) if c is not None]
         )
+    if not funders and paper is not None:
+        # Fallback to info_match.funder when funding table is empty
+        from metacheck.papers.tables import _best_info_match_row
+
+        match = _best_info_match_row(paper)
+        raw_m = match.get("funder") if match else None
+        if isinstance(raw_m, list | tuple):
+            for item in raw_m:
+                if not isinstance(item, Mapping):
+                    continue
+                fn = _chr(item.get("name"))
+                if fn and fn not in funders:
+                    funders.append(fn)
+                    fd = _chr(item.get("doi"))
+                    if fd:
+                        funder_id_map[fn] = fd if fd.startswith("http") else f"https://doi.org/{fd}"
+                aw = item.get("award") or item.get("award_ids") or []
+                for a in _flatten(aw):
+                    ac = _chr(a)
+                    if ac and ac not in awards:
+                        awards.append(ac)
     if statement is None and not funders:
         return None
-    return {"statement": statement, "funders": funders, "awards": awards}
+    out: dict[str, Any] = {"statement": statement, "funders": funders, "awards": awards}
+    if funder_id_map:
+        out["funder_ids"] = [funder_id_map.get(f) for f in funders]
+    return out
 
 
 def _FAIR_repo_formats(plan: pd.DataFrame, output_dir: str) -> pd.DataFrame:  # noqa: ARG001
@@ -1429,6 +1507,7 @@ def _FAIR_repo_collect(
         "doi_url": _FAIR_repo_doi_url(paper),
         # the works the paper cites (see _rocrate_references())
         "references": _rocrate_references(paper, _FAIR_repo_doi_url(paper)),
+        "paper": paper,
         "authors": _FAIR_repo_authors(paper),
         "funding": _FAIR_repo_funding(paper, ops),
         "licence": licence[0] if licence else None,
@@ -1849,6 +1928,7 @@ def _FAIR_repo_rocrate_json(
         info["title"],
         info.get("funding"),
         references=info.get("references"),
+        paper=info.get("paper"),
     )
     author_entities = pl["author_entities"]
     contacts = pl["contacts"]

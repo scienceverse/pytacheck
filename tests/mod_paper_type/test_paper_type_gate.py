@@ -64,3 +64,31 @@ def test_open_practices_paper_list_counts_them() -> None:
         "0 papers shared both data and code, 0 only data, 0 only code, and 2 neither; "
         "1 paper is not research (a commentary, correction or retraction)."
     )
+
+
+def test_paper_type_confidence_from_extraction_diagnostics_and_meta_analysis() -> None:
+    from metacheck.modules._paper_type import NO_LIVE_DATA, type_name
+
+    # Real bibr 12.x papers store paper_type_confidence in extraction.diagnostics
+    low_conf = pc.test_paper([LIVE])
+    info = low_conf["info"].copy()
+    info["paper_type"] = pd.array(["review"], dtype="string")
+    low_conf["info"] = info
+    low_conf["extraction"] = {
+        "diagnostics": {"paper_classification": {"paper_type_confidence": 0.42}}
+    }
+    assert paper_type(low_conf) == ("review", 0.42)
+    assert skipped_type(low_conf, NO_LIVE_DATA) is None
+    assert pc.module_run(low_conf, "ethics_check").traffic_light == "yellow"
+
+    high_conf = pc.test_paper([LIVE])
+    hinfo = high_conf["info"].copy()
+    hinfo["paper_type"] = pd.array(["meta-analysis"], dtype="string")
+    high_conf["info"] = hinfo
+    high_conf["extraction"] = {
+        "diagnostics": {"paper_classification": {"paper_type_confidence": 0.91}}
+    }
+    assert paper_type(high_conf) == ("meta-analysis", 0.91)
+    assert skipped_type(high_conf, NO_LIVE_DATA) == "meta-analysis"
+    assert type_name("meta-analysis") == "a meta-analysis"
+    assert pc.module_run(high_conf, "ethics_check").traffic_light == "na"

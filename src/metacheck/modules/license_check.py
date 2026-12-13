@@ -87,6 +87,7 @@ def _info(paper: Paper, field: str) -> str | None:
 
 
 def _paper_row(paper: Paper) -> dict[str, Any]:
+    from metacheck.papers.tables import _best_info_match_row
     from metacheck.text.search import text_search
 
     url, text = _info(paper, "license_url"), _info(paper, "license")
@@ -95,6 +96,39 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
         spdx = next((f for f in (_from_text(c) for c in (url, text) if c) if f), None)
     found_by: str | None = "bibr"
     statement = text or url or spdx
+    if spdx is None:
+        # bibr 12.6 copyright_statement (e.g. "All rights reserved" or CC notice)
+        cp = _info(paper, "copyright_statement")
+        if cp:
+            spdx = _from_text(cp)
+            if spdx:
+                statement = cp
+    if spdx is None:
+        # Crossref / OpenAlex self-match license metadata (info_match)
+        match = _best_info_match_row(paper)
+        if match:
+            m_url = match.get("license_url")
+            m_spdx = match.get("license_spdx")
+            m_url_s = m_url.strip() if isinstance(m_url, str) and m_url.strip() else None
+            m_spdx_s = m_spdx.strip() if isinstance(m_spdx, str) and m_spdx.strip() else None
+            cand = m_spdx_s or (_from_text(m_url_s) if m_url_s else None)
+            if cand:
+                spdx = cand
+                url = url or m_url_s
+                found_by = "info_match"
+                statement = m_url_s or m_spdx_s
+    if spdx is None:
+        # Hyperlinked Creative Commons badge / icon in the url table
+        u = paper.get("url")
+        if isinstance(u, pd.DataFrame) and "href" in u.columns:
+            for href in u["href"].dropna().astype(str):
+                cand = _from_text(href) if "creativecommons.org" in href.lower() else None
+                if cand:
+                    spdx = cand
+                    url = url or href
+                    found_by = "url"
+                    statement = href
+                    break
     if spdx is None:
         # cascade: bibr found no license, so look for one in the text
         found_by = statement = None

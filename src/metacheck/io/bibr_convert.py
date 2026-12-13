@@ -28,6 +28,7 @@ import re
 import time
 import warnings
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from os import PathLike
 from pathlib import Path
@@ -186,18 +187,27 @@ def _env(name: str) -> str:
 
 
 def _bibr_env_url() -> str:
-    """The server named in ``BIBR_URL`` (or ``BIBR_API_URL``); ``""`` when neither is set."""
-    for name in BIBR_URL_ENV:
-        value = _env(name)
-        if value:
-            return value
+    """The server named in ``BIBR_URL``, ``METACHECK_BIBR_URL``/``PYTACHECK_BIBR_URL``,
+    or ``BIBR_API_URL``; ``""`` when none is set."""
+    from metacheck._env import env_get
+
+    for candidate in (
+        _env(BIBR_URL_ENV[0]),
+        (env_get("BIBR_URL") or "").strip(),
+        _env(BIBR_URL_ENV[1]),
+    ):
+        if candidate:
+            return candidate
     return ""
 
 
 def _bibr_steering_url() -> str:
-    """The server named in ``BIBR_URL``: the only address that picks the ``"bibr"`` backend
-    for ``backend="auto"`` and ``convert()`` (``BIBR_API_URL`` does not); ``""`` when unset."""
-    return _env(BIBR_URL_ENV[0])
+    """The server named in ``BIBR_URL`` (or ``METACHECK_BIBR_URL`` / ``PYTACHECK_BIBR_URL``):
+    the address that picks the ``"bibr"`` backend for ``backend="auto"`` and ``convert()``
+    (``BIBR_API_URL`` does not); ``""`` when unset."""
+    from metacheck._env import env_get
+
+    return _env(BIBR_URL_ENV[0]) or (env_get("BIBR_URL") or "").strip()
 
 
 def _is_loopback(host: str) -> bool:
@@ -372,22 +382,51 @@ def _decode_response_bytes(resp: Any) -> bytes:
     return body
 
 
+def _normalize_tables(tables: Sequence[str] | str | None) -> list[str] | None:
+    """Normalize *tables* into a list of table names, or ``None``."""
+    if tables is None:
+        return None
+    if isinstance(tables, str):
+        parts = [p.strip() for p in tables.split(",") if p.strip()]
+    else:
+        parts = [str(p).strip() for p in tables if str(p).strip()]
+    return parts or None
+
+
 def _result_query_url(
     base_url: str,
     *,
-    tables: Sequence[str] | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> str:
     """Append ``?tables=...`` and/or ``?format=parquet`` query parameters when requested."""
     params: list[str] = []
-    if tables:
-        params.append("tables=" + quote(",".join(tables), safe=","))
+    tbls = _normalize_tables(tables)
+    if tbls:
+        params.append("tables=" + quote(",".join(tbls), safe=","))
     if output_format == "parquet":
         params.append("format=parquet")
     if not params:
         return base_url
     sep = "&" if "?" in base_url else "?"
     return f"{base_url}{sep}{'&'.join(params)}"
+
+
+def _bibr_cancel(sess: _Session, job_id: str) -> None:
+    """Best-effort ``DELETE /papers/jobs/{id}`` so an abandoned job releases its queue slot."""
+    from metacheck import http
+
+    url = _url_append(sess.api_url, "papers", "jobs", quote(job_id, safe=""))
+    with contextlib.suppress(Exception):
+        http.request(
+            "DELETE",
+            url,
+            max_tries=1,
+            retry_statuses=(),
+            headers=sess.headers,
+            follow_redirects=sess.follow_redirects,
+            timeout=5.0,
+        )
 
 
 @dataclass
@@ -521,7 +560,13 @@ def _bibr_submit(
     start_page: float | None,
     end_page: float | None,
     *,
-    include_diagnostics: bool = False,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
 ) -> str:
     """``POST /papers/jobs``: 202 ``{job_id, status, status_url}``. Returns the job id."""
     resp = _bibr_call(
@@ -534,6 +579,12 @@ def _bibr_submit(
             include_figures,
             start_page,
             end_page,
+            crossref=crossref,
+            consolidate=consolidate,
+            mode=mode,
+            refs=refs,
+            ref_seg=ref_seg,
+            include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
         ),
         timeout=60,
@@ -593,14 +644,15 @@ def _bibr_await_result(
     poll_interval: float,
     on_status: Callable[[str], None] | None = None,
     *,
-    tables: Sequence[str] | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> bytes:
     """Poll ``GET /papers/jobs/{id}`` (queued, running, succeeded or failed) with a growing
     delay, then fetch ``/result``. A 409 from ``/result`` means not finished yet: keep
     polling. A status poll or a result fetch that gets no answer, or a 502, 503 or 504, is
     tolerated a few times in a row (the job is done on the server: giving up on one hiccup
-    would lose a paper that already counted against a quota).
+    would lose a paper that already counted against a quota). On timeout or interrupt, sends
+    a best-effort ``DELETE /papers/jobs/{id}`` to release a still-queued slot.
 
     The job path is built from the job id and the configured address; the ``status_url`` in
     the server's answer is not followed, which keeps the token on the host it was meant for.
@@ -626,58 +678,65 @@ def _bibr_await_result(
                 raise ConnectionError(f"Failed to perform HTTP request to {sess.api_url}")
             raise _bibr_error(resp, what, sess.api_key)
 
-    while True:
-        resp = _bibr_call(sess, "GET", job_url, doing, allow_no_response=True, timeout=30)
-        if _unavailable(resp):
-            outage(resp, doing)
-        elif resp.status_code >= 400:
-            raise _bibr_error(resp, doing, sess.api_key)
-        else:
-            status = _json_object(resp)
-            state = status.get("status")
-            if on_status is not None and isinstance(state, str) and state != told:
-                told = state
-                with contextlib.suppress(Exception):  # a display must not lose the job
-                    on_status(state)
-            if state == "failed":
-                error = _job_error(status)
-                logger("convert_bibr", {"job_id": shown, "error": error})
-                raise RuntimeError(f"Job {shown} failed: {error}")
-            if state == "succeeded":
-                result_url = _result_query_url(
-                    _url_append(job_url, "result"),
-                    tables=tables,
-                    output_format=output_format,
-                )
-                rresp = _bibr_call(
-                    sess,
-                    "GET",
-                    result_url,
-                    fetching,
-                    allow_no_response=True,
-                    timeout=300,
-                )
-                if rresp is not None and rresp.status_code == 200:
-                    return _bibr_result(rresp, output_format=output_format)
-                if _unavailable(rresp):
-                    outage(rresp, fetching)  # the failures of the polls in between do not reset it
-                elif rresp.status_code != 409:
-                    raise _bibr_error(rresp, fetching, sess.api_key)
+    try:
+        while True:
+            resp = _bibr_call(sess, "GET", job_url, doing, allow_no_response=True, timeout=30)
+            if _unavailable(resp):
+                outage(resp, doing)
+            elif resp.status_code >= 400:
+                raise _bibr_error(resp, doing, sess.api_key)
+            else:
+                status = _json_object(resp)
+                state = status.get("status")
+                if on_status is not None and isinstance(state, str) and state != told:
+                    told = state
+                    with contextlib.suppress(Exception):  # a display must not lose the job
+                        on_status(state)
+                if state == "failed":
+                    error = _job_error(status)
+                    logger("convert_bibr", {"job_id": shown, "error": error})
+                    raise RuntimeError(f"Job {shown} failed: {error}")
+                if state == "succeeded":
+                    result_url = _result_query_url(
+                        _url_append(job_url, "result"),
+                        tables=tables,
+                        output_format=output_format,
+                    )
+                    rresp = _bibr_call(
+                        sess,
+                        "GET",
+                        result_url,
+                        fetching,
+                        allow_no_response=True,
+                        timeout=300,
+                    )
+                    if rresp is not None and rresp.status_code == 200:
+                        return _bibr_result(rresp, output_format=output_format)
+                    if _unavailable(rresp):
+                        outage(
+                            rresp, fetching
+                        )  # the failures of the polls in between do not reset it
+                    elif rresp.status_code != 409:
+                        raise _bibr_error(rresp, fetching, sess.api_key)
+                    else:
+                        failures = 0
                 else:
                     failures = 0
-            else:
-                failures = 0
-        if sess.elapsed >= sess.timeout:
-            logger("convert_bibr", {"job_id": shown, "error": "timeout"})
-            raise TimeoutError(
-                f"Job {shown} timed out after {as_character(sess.timeout)}s "
-                f"(last status: {as_character(state) if state is not None else ''}); "
-                "it may still finish on the server, and counts against your limit on active "
-                "jobs there until it does"
-            )
-        # the last wait ends at the deadline, so that one final poll can still see the job done
-        sess.sleep(min(delay, max(sess.timeout - sess.elapsed, 0.0)))
-        delay = min(delay * 1.5, max(poll_interval, 10.0))
+            if sess.elapsed >= sess.timeout:
+                _bibr_cancel(sess, job_id)
+                logger("convert_bibr", {"job_id": shown, "error": "timeout"})
+                raise TimeoutError(
+                    f"Job {shown} timed out after {as_character(sess.timeout)}s "
+                    f"(last status: {as_character(state) if state is not None else ''}); "
+                    "it may still finish on the server, and counts against your limit on active "
+                    "jobs there until it does"
+                )
+            # the last wait ends at the deadline, so that one final poll can still see the job done
+            sess.sleep(min(delay, max(sess.timeout - sess.elapsed, 0.0)))
+            delay = min(delay * 1.5, max(poll_interval, 10.0))
+    except KeyboardInterrupt:
+        _bibr_cancel(sess, job_id)
+        raise
 
 
 def _bibr_request_bibr(
@@ -693,8 +752,14 @@ def _bibr_request_bibr(
     max_retry_wait: float = 120,
     on_status: Callable[[str], None] | None = None,
     *,
-    include_diagnostics: bool = False,
-    tables: Sequence[str] | None = None,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> bytes:
     """The ``"bibr"`` backend: submit a job to ``bibr serve`` (or bibr-gate), poll it, get the
@@ -714,6 +779,12 @@ def _bibr_request_bibr(
         include_figures,
         start_page,
         end_page,
+        crossref=crossref,
+        consolidate=consolidate,
+        mode=mode,
+        refs=refs,
+        ref_seg=ref_seg,
+        include_region_meta=include_region_meta,
         include_diagnostics=include_diagnostics,
     )
     return _bibr_await_result(
@@ -739,15 +810,21 @@ def _bibr_bulk_convert(
     max_retries: int,
     max_retry_wait: float,
     *,
-    include_diagnostics: bool = False,
-    tables: Sequence[str] | None = None,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
-) -> list[str | None] | None:
+    concurrency: int = 4,
+) -> list[str | None]:
     """Submit multiple files to ``bibr serve`` and poll/fetch via v13 bulk endpoints.
 
-    Uses ``POST /papers/jobs/status`` and ``POST /papers/jobs/results``. Returns
-    ``None`` if the server does not implement the bulk status endpoint (HTTP
-    404/405), signalling the caller to fall back to per-job polling.
+    Uses ``POST /papers/jobs/status`` and ``POST /papers/jobs/results``, falling
+    back transparently to per-job polling/fetches when a server returns 404/405.
     """
     sess = _Session(
         api_url,
@@ -758,75 +835,129 @@ def _bibr_bulk_convert(
         follow_redirects=False,
         output_format=output_format,
     )
-    job_ids: list[str | None] = []
-    for fp in paths:
+    tables_list = _normalize_tables(tables)
+
+    def _submit_one(fp: str) -> tuple[str | None, Exception | None]:
+        file_sess = _Session(
+            api_url,
+            api_key or None,
+            timeout,
+            max_retries,
+            max_retry_wait,
+            follow_redirects=False,
+            output_format=output_format,
+        )
         try:
-            job_ids.append(
-                _bibr_submit(
-                    sess,
-                    fp,
-                    include_figures,
-                    start_page,
-                    end_page,
-                    include_diagnostics=include_diagnostics,
-                )
+            jid = _bibr_submit(
+                file_sess,
+                fp,
+                include_figures,
+                start_page,
+                end_page,
+                crossref=crossref,
+                consolidate=consolidate,
+                mode=mode,
+                refs=refs,
+                ref_seg=ref_seg,
+                include_region_meta=include_region_meta,
+                include_diagnostics=include_diagnostics,
             )
-        except BibrRequestError as exc:
-            if exc.status_code in (401, 403):
-                raise
-            logger("convert_bibr", str(exc))
-            job_ids.append(None)
+            return jid, None
         except Exception as exc:
-            logger("convert_bibr", str(exc))
-            job_ids.append(None)
+            return None, exc
+
+    job_ids: list[str | None] = [None] * len(paths)
+    # Submit the first file synchronously so a bad token (401/403) fails after one request.
+    first_jid, first_exc = _submit_one(paths[0])
+    if isinstance(first_exc, BibrRequestError) and first_exc.status_code in (401, 403):
+        raise first_exc
+    if first_exc is not None:
+        logger("convert_bibr", str(first_exc))
+    else:
+        job_ids[0] = first_jid
+
+    if len(paths) > 1:
+        max_workers = max(1, min(int(concurrency), len(paths) - 1))
+        if max_workers == 1:
+            for idx in range(1, len(paths)):
+                jid, exc = _submit_one(paths[idx])
+                if isinstance(exc, BibrRequestError) and exc.status_code in (401, 403):
+                    raise exc
+                if exc is not None:
+                    logger("convert_bibr", str(exc))
+                else:
+                    job_ids[idx] = jid
+        else:
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futs = {pool.submit(_submit_one, paths[idx]): idx for idx in range(1, len(paths))}
+                auth_exc: BibrRequestError | None = None
+                for fut, idx in futs.items():
+                    jid, exc = fut.result()
+                    if isinstance(exc, BibrRequestError) and exc.status_code in (401, 403):
+                        auth_exc = auth_exc or exc
+                    elif exc is not None:
+                        logger("convert_bibr", str(exc))
+                    else:
+                        job_ids[idx] = jid
+                if auth_exc is not None:
+                    raise auth_exc
 
     pending = [jid for jid in job_ids if jid is not None]
     statuses: dict[str, dict[str, Any]] = {}
     delay = poll_interval
     status_url = _url_append(api_url, "papers", "jobs", "status")
-    use_bulk_status = True
+    use_bulk_status = len(pending) > 1
 
-    while pending:
-        if use_bulk_status:
-            resp = _bibr_call(
-                sess,
-                "POST",
-                status_url,
-                "polling bulk job statuses",
-                allow_no_response=True,
-                json={"job_ids": pending[:500]},
-                timeout=30,
-            )
-            if resp is not None and resp.status_code in (404, 405):
-                use_bulk_status = False
-            elif resp is not None and resp.status_code == 200:
-                jobs_map = _json_object(resp).get("jobs") or {}
-                statuses.update({jid: st for jid, st in jobs_map.items() if isinstance(st, dict)})
-            elif resp is not None and resp.status_code >= 400 and not _unavailable(resp):
-                raise _bibr_error(resp, "polling bulk job statuses", sess.api_key)
-        if not use_bulk_status:
-            for jid in list(pending):
+    try:
+        while pending:
+            if use_bulk_status:
                 resp = _bibr_call(
                     sess,
-                    "GET",
-                    _url_append(api_url, "papers", "jobs", quote(jid, safe="")),
-                    f"checking job {jid}",
+                    "POST",
+                    status_url,
+                    "polling bulk job statuses",
                     allow_no_response=True,
+                    json={"job_ids": pending[:500]},
                     timeout=30,
                 )
-                if resp is not None and resp.status_code == 200:
-                    statuses[jid] = _json_object(resp)
-        pending = [
-            jid
-            for jid in pending
-            if statuses.get(jid, {}).get("status") not in ("succeeded", "failed", "missing")
-        ]
-        if not pending:
-            break
-        if sess.elapsed >= sess.timeout:
-            break
-        sess.sleep(min(delay, max(sess.timeout - sess.elapsed, 0.0)))
-        delay = min(delay * 1.5, max(poll_interval, 10.0))
+                if resp is not None and resp.status_code in (404, 405):
+                    use_bulk_status = False
+                elif resp is not None and resp.status_code == 200:
+                    jobs_map = _json_object(resp).get("jobs") or {}
+                    statuses.update(
+                        {jid: st for jid, st in jobs_map.items() if isinstance(st, dict)}
+                    )
+                elif resp is not None and resp.status_code >= 400 and not _unavailable(resp):
+                    raise _bibr_error(resp, "polling bulk job statuses", sess.api_key)
+            if not use_bulk_status:
+                for jid in list(pending):
+                    resp = _bibr_call(
+                        sess,
+                        "GET",
+                        _url_append(api_url, "papers", "jobs", quote(jid, safe="")),
+                        f"checking job {jid}",
+                        allow_no_response=True,
+                        timeout=30,
+                    )
+                    if resp is not None and resp.status_code == 200:
+                        statuses[jid] = _json_object(resp)
+            pending = [
+                jid
+                for jid in pending
+                if statuses.get(jid, {}).get("status") not in ("succeeded", "failed", "missing")
+            ]
+            if not pending:
+                break
+            if sess.elapsed >= sess.timeout:
+                for jid in pending:
+                    _bibr_cancel(sess, jid)
+                break
+            sess.sleep(min(delay, max(sess.timeout - sess.elapsed, 0.0)))
+            delay = min(delay * 1.5, max(poll_interval, 10.0))
+    except KeyboardInterrupt:
+        for jid in pending:
+            _bibr_cancel(sess, jid)
+        raise
 
     succeeded = [
         jid
@@ -834,7 +965,7 @@ def _bibr_bulk_convert(
         if jid is not None and statuses.get(jid, {}).get("status") == "succeeded"
     ]
     fetched: dict[str, bytes] = {}
-    if succeeded and output_format == "json":
+    if len(succeeded) > 1 and output_format == "json":
         results_url = _url_append(api_url, "papers", "jobs", "results")
         for i in range(0, len(succeeded), 500):
             chunk = succeeded[i : i + 500]
@@ -842,8 +973,8 @@ def _bibr_bulk_convert(
                 "job_ids": chunk,
                 "format": "jsonl-zst" if _zstd_available() else "jsonl",
             }
-            if tables:
-                body["tables"] = list(tables)
+            if tables_list:
+                body["tables"] = tables_list
             rresp = _bibr_call(
                 sess,
                 "POST",
@@ -855,14 +986,13 @@ def _bibr_bulk_convert(
             )
             if rresp is not None and rresp.status_code == 200:
                 raw = _decode_response_bytes(rresp)
-                for line in raw.splitlines():
-                    if not line.strip():
-                        continue
+                non_empty = [line for line in raw.splitlines() if line.strip()]
+                for idx, line in enumerate(non_empty):
                     rec = orjson.loads(line)
                     if isinstance(rec, dict) and "job_id" in rec and "result" in rec:
                         fetched[str(rec["job_id"])] = orjson.dumps(rec["result"])
-                    elif len(chunk) == 1:
-                        fetched[chunk[0]] = line
+                    elif isinstance(rec, dict) and idx < len(chunk):
+                        fetched[chunk[idx]] = line
 
     out: list[str | None] = []
     for fp, opt_jid in zip(paths, job_ids, strict=True):
@@ -905,10 +1035,17 @@ def convert_bibr(
     max_retry_wait: float = 120,
     on_status: Callable[[str], None] | None = None,
     *,
-    include_diagnostics: bool = False,
-    tables: Sequence[str] | None = None,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
-    bulk: bool = False,
+    bulk: bool = True,
+    concurrency: int = 4,
 ) -> Any:
     """Port of ``R/import-bibr.R::convert_bibr()``: convert documents with a bibr server.
 
@@ -1006,7 +1143,7 @@ def convert_bibr(
         zb_start_b: float | None = start_page - 1 if start_page > 1 else None
         zb_end_b: float | None = end_page - 1 if math.isfinite(end_page) else None
         if bulk and backend == "bibr":
-            bulk_res = _bibr_bulk_convert(
+            return _bibr_bulk_convert(
                 paths,
                 save_path,
                 api_url,
@@ -1018,12 +1155,17 @@ def convert_bibr(
                 timeout,
                 max_retries,
                 max_retry_wait,
+                crossref=crossref,
+                consolidate=consolidate,
+                mode=mode,
+                refs=refs,
+                ref_seg=ref_seg,
+                include_region_meta=include_region_meta,
                 include_diagnostics=include_diagnostics,
                 tables=tables,
                 output_format=output_format,
+                concurrency=concurrency,
             )
-            if bulk_res is not None:
-                return bulk_res
         out: list[Any] = []
         for fp in paths:
             try:
@@ -1042,9 +1184,17 @@ def convert_bibr(
                         max_retries=max_retries,
                         max_retry_wait=max_retry_wait,
                         on_status=on_status,
+                        crossref=crossref,
+                        consolidate=consolidate,
+                        mode=mode,
+                        refs=refs,
+                        ref_seg=ref_seg,
+                        include_region_meta=include_region_meta,
                         include_diagnostics=include_diagnostics,
                         tables=tables,
                         output_format=output_format,
+                        bulk=bulk,
+                        concurrency=concurrency,
                     )
                 )
             except BibrRequestError as exc:
@@ -1087,6 +1237,12 @@ def convert_bibr(
             max_retries,
             max_retry_wait,
             on_status,
+            crossref=crossref,
+            consolidate=consolidate,
+            mode=mode,
+            refs=refs,
+            ref_seg=ref_seg,
+            include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
             tables=tables,
             output_format=output_format,
@@ -1102,6 +1258,12 @@ def convert_bibr(
             timeout=timeout,
             max_retries=max_retries,
             max_retry_wait=max_retry_wait,
+            crossref=crossref,
+            consolidate=consolidate,
+            mode=mode,
+            refs=refs,
+            ref_seg=ref_seg,
+            include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
             tables=tables,
             output_format=output_format,
@@ -1130,7 +1292,13 @@ def _form(
     start_page: float | None,
     end_page: float | None,
     *,
-    include_diagnostics: bool = False,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
 ) -> list[tuple[str, Any]]:
     fields: list[tuple[str, Any]] = [
         ("file", (Path(file_path).name, Path(file_path).read_bytes())),
@@ -1140,8 +1308,20 @@ def _form(
         fields.append(("start_page", (None, as_character(start_page))))
     if end_page is not None:
         fields.append(("end_page", (None, as_character(end_page))))
-    if include_diagnostics:
-        fields.append(("include_diagnostics", (None, "true")))
+    if crossref is not None:
+        fields.append(("crossref", (None, str(bool(crossref)).lower())))
+    if consolidate is not None:
+        fields.append(("consolidate", (None, str(consolidate))))
+    if mode is not None:
+        fields.append(("mode", (None, str(mode))))
+    if refs is not None:
+        fields.append(("refs", (None, str(refs))))
+    if ref_seg is not None:
+        fields.append(("ref_seg", (None, str(ref_seg))))
+    if include_region_meta is not None:
+        fields.append(("include_region_meta", (None, str(bool(include_region_meta)).lower())))
+    if include_diagnostics is not None:
+        fields.append(("include_diagnostics", (None, str(bool(include_diagnostics)).lower())))
     return fields
 
 
@@ -1231,8 +1411,14 @@ def _bibr_request_selfhosted(
     timeout: float = 600,
     max_retries: int = 5,
     max_retry_wait: float = 120,
-    include_diagnostics: bool = False,
-    tables: Sequence[str] | None = None,
+    crossref: bool | None = None,
+    consolidate: str | None = None,
+    mode: str | None = None,
+    refs: str | None = None,
+    ref_seg: str | None = None,
+    include_region_meta: bool | None = None,
+    include_diagnostics: bool | None = None,
+    tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> bytes:
     """Port of ``R/import-bibr.R::.bibr_request_selfhosted()``: one direct extraction.
@@ -1264,6 +1450,12 @@ def _bibr_request_selfhosted(
             include_figures,
             start_page,
             end_page,
+            crossref=crossref,
+            consolidate=consolidate,
+            mode=mode,
+            refs=refs,
+            ref_seg=ref_seg,
+            include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
         ),
         timeout=300,

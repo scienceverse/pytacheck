@@ -91,11 +91,25 @@ class _Failure(Exception):
     """A command failed for a reason worth one line (``main`` prints it, exit 1)."""
 
 
-def _read(paths: Sequence[str]) -> Any:
-    from metacheck.io.read import read
+def _read(
+    paths: Sequence[str],
+    *,
+    bibr_options: dict[str, Any] | None = None,
+    show_progress: bool = True,
+) -> Any:
+    from metacheck.io.bibr import CliBibrProgress
+    from metacheck.io.read import SOURCE_EXTENSIONS, read
 
+    opts = dict(bibr_options or {})
+    if (
+        show_progress
+        and "progress" not in opts
+        and sys.stderr.isatty()
+        and any(Path(p).suffix.lower() in SOURCE_EXTENSIONS for p in paths)
+    ):
+        opts["progress"] = CliBibrProgress()
     try:
-        return read(paths[0] if len(paths) == 1 else list(paths))
+        return read(paths[0] if len(paths) == 1 else list(paths), bibr_options=opts or None)
     except (OSError, ValueError) as exc:
         raise _Failure(f"Cannot read {', '.join(paths)}: {exc}") from exc
 
@@ -588,7 +602,10 @@ def cmd_read(ns: argparse.Namespace) -> int:
     from metacheck.papers.io import paper_write
     from metacheck.papers.model import PaperList
 
-    papers = _read(ns.papers)
+    bibr_opts: dict[str, Any] = {}
+    if getattr(ns, "include_region_meta", False):
+        bibr_opts["include_region_meta"] = True
+    papers = _read(ns.papers, bibr_options=bibr_opts or None)
     out = Path(ns.output) if ns.output else Path(".")
     if isinstance(papers, PaperList):
         paths = paper_write(papers, save_path=out)
@@ -597,6 +614,23 @@ def cmd_read(ns: argparse.Namespace) -> int:
         target_dir = out.parent if out.suffix == ".json" else out
         name = out.stem if out.suffix == ".json" else None
         print(paper_write(papers, name, target_dir))
+    return 0
+
+
+def cmd_refs(ns: argparse.Namespace) -> int:
+    from metacheck.papers.citations import export_references
+
+    papers = _read(ns.papers, show_progress=ns.output is not None)
+    text = export_references(
+        papers,
+        fmt=ns.format,
+        path=ns.output,
+        prefer=ns.prefer,
+    )
+    if ns.output:
+        print(ns.output)
+    else:
+        sys.stdout.write(text)
     return 0
 
 
@@ -1301,7 +1335,30 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("read", help="read/extract papers and save bibr JSON")
     p.add_argument("papers", nargs="+")
     p.add_argument("-o", "--output", default=None, help="output file or directory")
+    p.add_argument(
+        "--include-region-meta",
+        action="store_true",
+        help="request PDF layout/bounding-box metadata (bibr include_region_meta=True)",
+    )
     p.set_defaults(func=cmd_read)
+
+    p = sub.add_parser("refs", help="export paper references to BibTeX, RIS, or CSL-JSON")
+    p.add_argument("papers", nargs="+")
+    p.add_argument(
+        "-f",
+        "--format",
+        default="auto",
+        choices=["auto", "bibtex", "bib", "ris", "csl-json", "csl", "json"],
+        help="output format (default: infer from -o extension, else bibtex)",
+    )
+    p.add_argument(
+        "--prefer",
+        default="printed",
+        choices=["printed", "record"],
+        help="use printed reference fields (default) or matched registry records",
+    )
+    p.add_argument("-o", "--output", default=None, help="output file (default: stdout)")
+    p.set_defaults(func=cmd_refs)
 
     p = sub.add_parser(
         "serve",

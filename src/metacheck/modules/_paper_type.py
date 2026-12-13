@@ -9,6 +9,7 @@ classifies as another type, unless bibr was unsure.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import pandas as pd
@@ -28,12 +29,24 @@ __all__ = [
 MIN_CONFIDENCE = 0.7
 #: paper types that collect no data from participants: no ethics approval needed
 NO_LIVE_DATA = frozenset(
-    {"review", "meta_analysis", "commentary", "corrigendum", "erratum", "retraction"}
+    {
+        "review",
+        "meta_analysis",
+        "meta-analysis",
+        "commentary",
+        "corrigendum",
+        "erratum",
+        "retraction",
+    }
 )
 #: paper types that report no research of their own: no data or code to share
 NO_RESEARCH = frozenset({"commentary", "corrigendum", "erratum", "retraction"})
 
-_NAMES = {"meta_analysis": "a meta-analysis", "erratum": "an erratum"}
+_NAMES = {
+    "meta_analysis": "a meta-analysis",
+    "meta-analysis": "a meta-analysis",
+    "erratum": "an erratum",
+}
 
 
 def paper_type(paper: Any) -> tuple[str | None, float | None]:
@@ -45,6 +58,15 @@ def paper_type(paper: Any) -> tuple[str | None, float | None]:
     conf = (
         info["paper_type_confidence"].iloc[0] if "paper_type_confidence" in info.columns else None
     )
+    if conf is None or pd.isna(conf):
+        # bibr 12.x exports store classifier confidence under extraction.diagnostics
+        ext = paper.get("extraction")
+        if isinstance(ext, Mapping):
+            diag = ext.get("diagnostics")
+            if isinstance(diag, Mapping):
+                clf = diag.get("paper_classification")
+                if isinstance(clf, Mapping):
+                    conf = clf.get("paper_type_confidence")
     kind = kind if isinstance(kind, str) and kind else None
     conf = None if conf is None or pd.isna(conf) else float(conf)
     return kind, conf

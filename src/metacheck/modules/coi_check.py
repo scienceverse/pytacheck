@@ -449,9 +449,12 @@ def _coi_section_statement(paper: Any) -> pd.DataFrame:
     if sec is None or len(sec) == 0 or not {"header", "section_id"} <= set(sec.columns):
         return none
     flat = [_flat_heading(h) for h in sec["header"].tolist()]
+    sec_types = sec["section_type"].tolist() if "section_type" in sec.columns else [None] * len(sec)
+    # bibr's dedicated "coi" section type (distinct from legacy Grobid's noisy "conflict")
     named = [
-        f is not None and _COI_HEADING.search(f) is not None and "financialdisclosure" not in f
-        for f in flat
+        (isinstance(st, str) and st.lower() == "coi")
+        or (f is not None and _COI_HEADING.search(f) is not None and "financialdisclosure" not in f)
+        for f, st in zip(flat, sec_types, strict=True)
     ]
     sec = sec[named]
     if len(sec) == 0:

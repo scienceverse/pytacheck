@@ -29,6 +29,7 @@ __all__ = [
     "Background",
     "Step",
     "Steps",
+    "bibr_progress_tracker",
     "package_steps",
     "paper_steps",
     "stage_of",
@@ -238,7 +239,10 @@ def _detail(key: str, fraction: float, text: str) -> tuple[str, float | None]:
         if text.startswith("Extracting with bibr: "):
             rest = text.removeprefix("Extracting with bibr: ")
             rest = re.sub(r"\s*\(it does not report how far it is\)", "", rest).strip()
-            return rest[:1].upper() + rest[1:], None
+            detail = rest[:1].upper() + rest[1:]
+            # Local bibr ProgressTracker (and progress-reporting servers) pass fraction > 0;
+            # remote status polling passes 0.0 so the moving bar stays honest.
+            return detail, (min(max(fraction, 0.0), 1.0) if fraction > 0 else None)
         if text.startswith("Reading the extracted text"):
             return "Reading the extracted text", None
     if key == "fetch":
@@ -254,6 +258,17 @@ def _detail(key: str, fraction: float, text: str) -> tuple[str, float | None]:
         total = int(count.group(2)) if count else 0
         return rest, (min(int(count.group(1)), total) / total if count and total else None)
     return ("" if stage_of(text) else text), None
+
+
+def bibr_progress_tracker(
+    progress: Callable[[float, str], None],
+    *,
+    stages: list[str] | tuple[str, ...] | None = None,
+) -> Any:
+    """Return a bibr-compatible ``ProgressTracker`` forwarding live stage/OCR updates to *progress*."""
+    from metacheck.io.bibr import CallbackProgress
+
+    return CallbackProgress(progress, stages=stages)
 
 
 def _row(step: Step, now: float) -> str:

@@ -196,12 +196,14 @@ class _Builder:
         readme_text: str | None,
         licences: Any,
         limits: dict[str, Any],
+        paper: Any = None,
     ) -> None:
         self.pkg = pkg
         self.template = template
         self.readme_text = readme_text
         self.licences = licences
         self.limits = limits
+        self.paper_facts = _paper_readme_facts(paper)
         self.files = pkg.files()
         self.dirs = pkg.dirs()
         self.listed = candidate_files(self.files, readmes)
@@ -240,6 +242,10 @@ class _Builder:
             block = self.variables_block(spec)
         elif kind == "licence":
             block = self.licence_block(spec)
+        elif kind == "description" and self.paper_facts.get("description"):
+            block = self.description_block(spec)
+        elif kind == "contact" and self.paper_facts.get("authors"):
+            block = self.contact_block(spec)
         else:
             block = self.placeholder_block(spec)
         if block is not None:
@@ -399,6 +405,36 @@ class _Builder:
             listing = ", ".join(named) + f" and {_n(more, 'more file')}"
         return f"{listing} have the same {n_vars}."
 
+    # -- paper metadata (when a real Paper is passed alongside the package) --------------------
+
+    def description_block(self, spec: SectionSpec) -> _Block:
+        desc = self.paper_facts.get("description")
+        if not desc:
+            return self.placeholder_block(spec)
+        lines = [str(desc)]
+        cite = self.paper_facts.get("citation")
+        if cite:
+            lines.extend(["", f"Associated paper: {cite}"])
+        return _Block(lines, rules=True)
+
+    def contact_block(self, spec: SectionSpec) -> _Block:
+        authors = self.paper_facts.get("authors")
+        if not authors:
+            return self.placeholder_block(spec)
+        lines = [f"- {a}" for a in authors]
+        email = self.paper_facts.get("contact_email")
+        if spec.fields:
+            lines.append("")
+            for fld in spec.fields:
+                label = fld.label or fld.id
+                if fld.id == "email" and email:
+                    lines.append(f"- {label}: {email}")
+                else:
+                    lines.append(f"- {label}: {self.ph(f'Give the {label.lower()}')}")
+        elif email:
+            lines.extend(["", f"- Contact e-mail address: {email}"])
+        return _Block(lines, rules=True)
+
     # -- licence -------------------------------------------------------------------------------
 
     def licence_block(self, spec: SectionSpec) -> _Block:
@@ -412,6 +448,10 @@ class _Builder:
         if facts.named_in_readme:
             add = self.ph(self.prompts("licence_file", "Add a LICENSE file with the full text"))
             return _Block([f"Licence: {', '.join(facts.named_in_readme)}. {add}"], rules=True)
+        paper_lic = self.paper_facts.get("licence")
+        if paper_lic:
+            add = self.ph(self.prompts("licence_file", "Add a LICENSE file with the full text"))
+            return _Block([f"Article licence: {paper_lic}. {add}"], rules=True)
         return self.placeholder_block(spec)
 
 
@@ -509,9 +549,113 @@ def _read_readme(pkg: Any, row: Any) -> str | None:
     return read_readme_text(path)
 
 
+def _paper_readme_facts(paper: Any) -> dict[str, Any]:
+    """Extract reusable README facts from a real ``Paper`` (ignores stand-in papers)."""
+    from metacheck.papers.model import Paper
+    from metacheck.papers.tables import _paper_abstract, _paper_doi, _paper_info_fallback
+
+    if not isinstance(paper, Paper):
+        return {}
+    abstract = _paper_abstract(paper)
+    doi = _paper_doi(paper)
+    journal = _paper_info_fallback(paper, "journal")
+    pub_date = _paper_info_fallback(paper, "published_date")
+    lic_spdx = _paper_info_fallback(paper, "license_spdx")
+    lic_url = _paper_info_fallback(paper, "license_url")
+    title = _paper_info_fallback(paper, "title")
+
+    import pandas as pd
+
+    authors_out: list[str] = []
+    contact_email: str | None = None
+    au = paper.get("author")
+    if isinstance(au, pd.DataFrame) and len(au):
+        affs = paper.get("affiliation")
+        aff_map: dict[Any, list[str]] = {}
+        if isinstance(affs, pd.DataFrame) and len(affs) and "author_ids" in affs.columns:
+            inst_col = (
+                "institution"
+                if "institution" in affs.columns
+                else "text"
+                if "text" in affs.columns
+                else None
+            )
+            if inst_col is not None:
+                for ids, inst in zip(
+                    affs["author_ids"].tolist(), affs[inst_col].tolist(), strict=True
+                ):
+                    if not isinstance(inst, str) or not inst.strip():
+                        continue
+                    id_list = (
+                        list(ids)
+                        if isinstance(ids, list | tuple)
+                        else ([ids] if ids is not None else [])
+                    )
+                    for aid in id_list:
+                        aff_map.setdefault(aid, []).append(inst.strip())
+        for r in au.to_dict("records"):
+            lit = r.get("literal")
+            g, f = r.get("given"), r.get("family")
+            if isinstance(lit, str) and lit.strip():
+                nm = lit.strip()
+            else:
+                parts = [str(x).strip() for x in (g, f) if isinstance(x, str) and x.strip()]
+                nm = " ".join(parts)
+            if not nm:
+                continue
+            extras: list[str] = []
+            a_affs = aff_map.get(r.get("author_id"), [])
+            if a_affs:
+                extras.append("; ".join(dict.fromkeys(a_affs)))
+            orcid = r.get("orcid")
+            if isinstance(orcid, str) and orcid.strip():
+                extras.append(f"ORCID: {orcid.strip()}")
+            email = r.get("email")
+            if (
+                isinstance(email, str)
+                and email.strip()
+                and (contact_email is None or r.get("corresponding") is True)
+            ):
+                contact_email = email.strip()
+            authors_out.append(f"{nm} ({', '.join(extras)})" if extras else nm)
+
+    # Stand-in papers only set info.title with no abstract, authors, DOI, journal or license
+    if not any([abstract, authors_out, doi, journal, pub_date, lic_spdx, lic_url]):
+        return {}
+
+    cite_parts: list[str] = []
+    if isinstance(journal, str) and journal.strip():
+        cite_parts.append(journal.strip())
+    if isinstance(pub_date, str) and pub_date.strip():
+        cite_parts.append(pub_date.strip())
+    if doi:
+        cite_parts.append(f"https://doi.org/{doi}")
+    lic = (
+        f"{lic_spdx} ({lic_url})"
+        if isinstance(lic_spdx, str)
+        and lic_spdx.strip()
+        and isinstance(lic_url, str)
+        and lic_url.strip()
+        else str(lic_spdx).strip()
+        if isinstance(lic_spdx, str) and lic_spdx.strip()
+        else str(lic_url).strip()
+        if isinstance(lic_url, str) and lic_url.strip()
+        else None
+    )
+    return {
+        "title": str(title).strip() if isinstance(title, str) and title.strip() else None,
+        "description": abstract or None,
+        "citation": " · ".join(cite_parts) if cite_parts else None,
+        "authors": authors_out,
+        "contact_email": contact_email,
+        "licence": lic,
+    }
+
+
 def draft_readme(
     pkg: Any,
     *,
+    paper: Any = None,
     readme: Any = None,
     licences: Any = None,
     max_rows: int = 100_000,
@@ -566,7 +710,9 @@ def draft_readme(
     # its text the description, so that is how the README is looked at here.
     probe = text + _PROBE if keep and _lone_title(text) else text
     sections, _fields = match_sections(probe, template)
-    builder = _Builder(pkg, template, readmes, text if keep else None, licence_table, limits)
+    builder = _Builder(
+        pkg, template, readmes, text if keep else None, licence_table, limits, paper=paper
+    )
 
     inserts: list[tuple[int, list[str]]] = []
     additions: list[tuple[SectionSpec, _Block]] = []
@@ -624,10 +770,14 @@ def draft_readme(
                 lines.pop()  # the newline at the end of the file, put back below
             make = _heading_maker(text, sections)
         else:
-            title = _placeholder(
-                builder.prompts("title", "Give the title of the study or dataset"), template
-            )
-            builder.placeholders += 1
+            paper_title = builder.paper_facts.get("title")
+            if paper_title:
+                title = str(paper_title)
+            else:
+                title = _placeholder(
+                    builder.prompts("title", "Give the title of the study or dataset"), template
+                )
+                builder.placeholders += 1
             lines = [f"# {title}", ""]
             make = _markdown_heading
         for spec, block in additions:

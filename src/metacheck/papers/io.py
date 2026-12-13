@@ -514,18 +514,20 @@ def paper_write(
             name = name.removesuffix(suffix)
             break
     path = save_dir / f"{name}.json"
+    allow_minor = False
     if schema_version == "auto":
         from metacheck.io.bibr12 import is_bibr12
 
         if is_bibr12(p):
             sv = str(p.info["schema_version"].iloc[0])
             schema_version = "13.0" if sv.startswith("13.") else "12.0"
+            allow_minor = True
         else:
             schema_version = None
     if schema_version is not None:
         from metacheck.io.bibr12 import write_bibr12
 
-        return write_bibr12(p, path, target_version=schema_version)
+        return write_bibr12(p, path, target_version=schema_version, allow_minor=allow_minor)
     payload = orjson.dumps(
         paper_to_json(p),
         default=_json_default,

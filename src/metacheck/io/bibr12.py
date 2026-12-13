@@ -59,8 +59,11 @@ from metacheck.papers.schema import (
 __all__ = [
     "BIBR12_COLS",
     "BIBR12_TABLES",
+    "BIBR13_COLS",
+    "BIBR13_TABLES",
     "bibr12_json",
     "is_bibr12",
+    "is_bibr13",
     "paper_to_bibr12",
     "read_bibr12",
     "write_bibr12",
@@ -404,6 +407,10 @@ _WRITE_ORDER = (
     "bib_match",
 )
 
+# 12.5 added url.table_id (links printed in table cells).
+_V125_COLS: dict[str, tuple[str, ...]] = {
+    "url": ("table_id",),
+}
 # What bibr export schema 12.6 added to 12.0: the columns of existing tables (and of the
 # metadata), and the new tables. A 12.0 export leaves all of them out; a 12.6 export writes
 # them all, so a paper read from a publisher's XML, written and read back, keeps everything.
@@ -678,6 +685,15 @@ def _paper_schema_bibr12() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # which papers are 12.x papers
 # ---------------------------------------------------------------------------
+
+
+def is_bibr13(paper: Any) -> bool:
+    """Whether *paper* is in bibr export schema 13.x form."""
+    info = paper.get("info") if isinstance(paper, Paper) else None
+    if not isinstance(info, pd.DataFrame) or "schema_version" not in info.columns or not len(info):
+        return False
+    version = as_character(info["schema_version"].iloc[0])
+    return version is not None and version.startswith("13.")
 
 
 def is_bibr12(paper: Any) -> bool:
@@ -1635,8 +1651,18 @@ def _fill_v13_text_kind(tables: Mapping[str, dict[str, Any]]) -> list[str]:
     return out
 
 
+def _version_tuple(version: Any) -> tuple[int, int]:
+    """Parse ``"12.6"`` -> ``(12, 6)``; falls back to ``(12, 0)``."""
+    m = re.match(r"^\s*(\d+)\.(\d+)", str(version)) if version is not None else None
+    return (int(m.group(1)), int(m.group(2))) if m else (12, 0)
+
+
 def paper_to_bibr12(
-    paper: Paper, target_version: str | None = None, *, allow_downgrade: bool = False
+    paper: Paper,
+    target_version: str | None = None,
+    *,
+    allow_downgrade: bool = False,
+    allow_minor: bool = False,
 ) -> dict[str, Any]:
     """Port of ``R/import-bibr12.R::.paper_to_bibr12()``: a paper as a bibr 12.0/12.6/13.0 export.
 
@@ -1669,21 +1695,32 @@ def paper_to_bibr12(
     converted = _field(_field(ext_in, "producer"), "name") != "bibr"
     write_v13 = target_version == "13.0"
     if write_v13:
-        if source_version not in ("13.0", "12.0") and not (source_version == "12.6" and converted):
+        allow_v13_minor = (
+            allow_minor and isinstance(source_version, str) and source_version.startswith("13.")
+        )
+        if (
+            source_version not in ("13.0", "12.0")
+            and not (source_version == "12.6" and converted)
+            and not allow_v13_minor
+        ):
             raise ValueError(
                 f"paper_write(schema_version = \"13.0\") cannot rewrite '{pid}': it was read from "
                 f"bibr export schema {source_version}, and a rewrite keeps every key, including those "
                 "metacheck does not know"
             )
-        version = "13.0"
+        version = source_version if allow_v13_minor else "13.0"
     else:
         can_downgrade = (
             allow_downgrade and isinstance(source_version, str) and source_version.startswith("13.")
+        )
+        allow_v12_minor = (
+            allow_minor and isinstance(source_version, str) and source_version.startswith("12.")
         )
         if (
             source_version != "12.0"
             and not (source_version == "12.6" and converted)
             and not can_downgrade
+            and not allow_v12_minor
         ):
             raise ValueError(
                 f"paper_write(schema_version = \"12.0\") cannot rewrite '{pid}': it was read from "
@@ -1770,7 +1807,9 @@ def paper_to_bibr12(
         rows["bib_type"] = _bibr12_bib_type(rows["bib_type"])
         rows["doi"] = _bibr12_doi(rows["doi"])
 
-    v126 = version == "12.6"
+    ver = _version_tuple(version)
+    v125 = ver >= (12, 5)
+    v126 = ver >= (12, 6)
     write_order = _WRITE_ORDER_13 if write_v13 else (_WRITE_ORDER_126 if v126 else _WRITE_ORDER)
     out_tables: dict[str, list[dict[str, Any]]] = {}
     for tbl in write_order:
@@ -1781,7 +1820,11 @@ def paper_to_bibr12(
             if tbl == "text":
                 cols = {c: cols[c] for c in _V13_TEXT_ORDER if c in cols}
         elif not v126:
-            cols = {c: t for c, t in cols.items() if c not in _V126_COLS.get(tbl, ())}
+            drop_12 = set(_V126_COLS.get(tbl, ()))
+            if v125:
+                drop_12.difference_update(_V125_COLS.get(tbl, ()))
+            if drop_12:
+                cols = {c: t for c, t in cols.items() if c not in drop_12}
         out_tables[tbl] = _rows_out(tables[tbl], cols)
 
     info = paper.info
@@ -1919,14 +1962,18 @@ def write_bibr12(
     target_version: str | None = None,
     *,
     allow_downgrade: bool = False,
+    allow_minor: bool = False,
 ) -> Path:
-    """Write *paper* as a bibr 12.0/12.6/13.0 file (``write_json()`` of ``.paper_to_bibr12()``)."""
+    """Write *paper* as a bibr 12.x/13.x file (``write_json()`` of ``.paper_to_bibr12()``)."""
     path = Path(json_path)
     path.write_bytes(
         (
             bibr12_json(
                 paper_to_bibr12(
-                    paper, target_version=target_version, allow_downgrade=allow_downgrade
+                    paper,
+                    target_version=target_version,
+                    allow_downgrade=allow_downgrade,
+                    allow_minor=allow_minor,
                 )
             )
             + "\n"

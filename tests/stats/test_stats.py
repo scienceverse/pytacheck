@@ -256,3 +256,36 @@ def test_stat_check_reads_a_bound_and_a_variance_tests_two_sided_p() -> None:
         pc.test_paper("There was no effect, F(1, 104) < 0.01, p = .939."), "stat_check"
     )
     assert green.traffic_light == "green"
+
+
+def test_paper_says_one_sided_excludes_references_section() -> None:
+    from metacheck.stats.core import _paper_says_one_sided
+
+    def make(pid: str, body: str, ref: str) -> pc.Paper:
+        p = pc.test_paper([body, ref])
+        p.paper_id = pid
+        p["section"] = pd.DataFrame(
+            {
+                "section_id": pd.array([1, 2], dtype="Int64"),
+                "header": pd.array(["Methods", "References"], dtype="string"),
+                "section_type": pd.array(["method", "references"], dtype="string"),
+            }
+        )
+        p["text"] = p["text"].assign(section_id=pd.array([1, 2], dtype="Int64"))
+        return p
+
+    ref_only = make(
+        "p_ref",
+        "We ran a t-test.",
+        "Cho, H. C. (2013). Is a two-tailed or one-tailed test appropriate?",
+    )
+    body_hit = make("p_body", "All hypotheses were tested using one-tailed tests.", "Other ref.")
+
+    # Single-paper Doc path
+    assert bool(_paper_says_one_sided(ref_only).loc["p_ref"]) is False
+    assert bool(_paper_says_one_sided(body_hit).loc["p_body"]) is True
+
+    # PaperList fallback path
+    both = _paper_says_one_sided(pc.PaperList([ref_only, body_hit]))
+    assert bool(both.loc["p_ref"]) is False
+    assert bool(both.loc["p_body"]) is True

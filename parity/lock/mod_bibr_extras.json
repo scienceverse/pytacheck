@@ -1,0 +1,5 @@
+{
+"figure_table_refs.demo": {"r": "09341e7039dfd94c", "py": "244fb4c2547ff6d5", "diff": ["completeness", "extra_elements", "table"]},
+"figure_table_refs.psychsci": {"r": "59fbf118e2046cd2", "py": "9869e918d3d7e73a", "diff": ["completeness", "extra_elements", "table"]},
+"figure_table_refs.test_paper": {"r": "91cc09bd41802fc2", "py": "648f92c5e474087d", "diff": ["completeness", "extra_elements", "table"]}
+}

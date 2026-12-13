@@ -72,6 +72,11 @@ def _paper_rows(paper: Paper) -> pd.DataFrame:
         ror = matches.get("service")
         rows = matches if ror is None else matches.loc[ror.astype("string") == "ror"]
         matched = set(rows["affiliation_id"].tolist())
+    # bibr 12.6+ / 13.0: affiliations can declare a ROR URI directly on affiliation.ror
+    if isinstance(affs, pd.DataFrame) and {"affiliation_id", "ror"} <= set(affs.columns):
+        for aff_id, ror_val in zip(affs["affiliation_id"], affs["ror"], strict=True):
+            if not _missing(ror_val):
+                matched.add(aff_id)
     of_author: dict[Any, list[Any]] = {}
     if isinstance(affs, pd.DataFrame) and "author_ids" in affs.columns:
         for aff_id, ids in zip(affs["affiliation_id"], affs["author_ids"], strict=True):
@@ -84,6 +89,17 @@ def _paper_rows(paper: Paper) -> pd.DataFrame:
         orcid = r.get("orcid")
         has_orcid = not _missing(orcid)
         roles = r.get("credit_roles")
+        if isinstance(roles, list | tuple) and len(roles):
+            n_roles = len(roles)
+        else:
+            # base schema fallback: author.role (list or delimited string)
+            alt_role = r.get("role")
+            if isinstance(alt_role, list | tuple):
+                n_roles = sum(1 for x in alt_role if not _missing(x))
+            elif not _missing(alt_role):
+                n_roles = len([x for x in str(alt_role).split(";") if x.strip()])
+            else:
+                n_roles = 0
         aff_ids = of_author.get(r.get("author_id"), [])
         out.append(
             {
@@ -99,7 +115,7 @@ def _paper_rows(paper: Paper) -> pd.DataFrame:
                 "email": None if _missing(r.get("email")) else r.get("email"),
                 "affiliations": len(aff_ids) if linked else None,
                 "ror_matched": sum(a in matched for a in aff_ids) if linked else None,
-                "credit_roles": len(roles) if isinstance(roles, list | tuple) else 0,
+                "credit_roles": n_roles,
             }
         )
     return pd.DataFrame(out, columns=cols)
@@ -194,22 +210,39 @@ def author_check(paper: Any) -> dict[str, Any]:
         }
     )
 
+    from metacheck.papers.extraction import field_state, field_unreliable
+
     report: Any = ""
     if len(papers) > 1:
         tl = "info" if len(table) else "na"
         flagged = sum(bool(len(groups[i])) and bool(_problems(groups[i])) for i in ids)
         summary_text = f"{flagged} of {len(ids)} papers lack some author information."
     elif not len(table):
-        tl, summary_text = "na", "No authors were found."
+        if len(papers) == 1 and field_unreliable(papers[0], "author"):
+            st = field_state(papers[0], "author")
+            tl = "na"
+            summary_text = f"Author extraction was {st}; author information could not be checked."
+            report = summary_text
+        else:
+            tl, summary_text = "na", "No authors were found."
     else:
         problems = _problems(table)
         if problems:
-            tl = "yellow"
-            summary_text = " ".join(problems)
-            report = summary_text + (
-                " ORCIDs and affiliations (ideally with a ROR identifier) let readers and "
-                "indexing services tell authors apart and credit their work."
-            )
+            if len(papers) == 1 and field_unreliable(papers[0], "author"):
+                st = field_state(papers[0], "author")
+                tl = "info"
+                summary_text = (
+                    f"Author extraction was {st}; gaps may reflect extraction limits. "
+                    + " ".join(problems)
+                )
+                report = summary_text
+            else:
+                tl = "yellow"
+                summary_text = " ".join(problems)
+                report = summary_text + (
+                    " ORCIDs and affiliations (ideally with a ROR identifier) let readers and "
+                    "indexing services tell authors apart and credit their work."
+                )
         else:
             tl = "green"
             summary_text = (

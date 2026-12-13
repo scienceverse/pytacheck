@@ -40,7 +40,7 @@
     "stat_p_nonsig",
     "tortured_phrases"
   ],
-  "pytacheck_modules": [],
+  "pytacheck_modules": ["ai_disclosure_check"],
   "presets": {
     "default": {
       "description": "metacheck's report() defaults",

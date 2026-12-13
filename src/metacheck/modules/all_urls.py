@@ -153,15 +153,94 @@ def _link_target(href: str, link_text: Any) -> str | None:
     return url
 
 
+def _table_link_rows(
+    paper: Any, table_links: pd.DataFrame, sentences: pd.DataFrame
+) -> pd.DataFrame:
+    """Table-cell links (bibr 12.5+ ``url.table_id`` with ``text_id`` NA) in sentence-table shape."""
+    from metacheck.papers.tables import paper_table
+
+    if not len(table_links):
+        return pd.DataFrame()
+    out = pd.DataFrame(index=table_links.index)
+    for col in sentences.columns:
+        out[col] = pd.Series(pd.NA, index=table_links.index, dtype=sentences[col].dtype)
+    out["paper_id"] = table_links["paper_id"].astype("string")
+    out["text"] = table_links["url"].astype("string")
+    out["section_type"] = pd.Series("table", index=table_links.index, dtype="string")
+
+    tables = paper_table(paper, "table")
+    if len(tables) and "table_id" in tables.columns:
+        tcols = [
+            c
+            for c in ("paper_id", "table_id", "section_id", "page_number", "label")
+            if c in tables.columns
+        ]
+        meta = table_links.loc[:, ["paper_id", "table_id"]].merge(
+            tables.loc[:, tcols].drop_duplicates(["paper_id", "table_id"]),
+            on=["paper_id", "table_id"],
+            how="left",
+        )
+        meta.index = table_links.index
+        if "section_id" in meta.columns and "section_id" in out.columns:
+            out["section_id"] = meta["section_id"].astype(out["section_id"].dtype)
+        if "page_number" in meta.columns and "page_number" in out.columns:
+            out["page_number"] = meta["page_number"].astype(out["page_number"].dtype)
+        if "label" in meta.columns and "header" in out.columns:
+            out["header"] = meta["label"].astype("string")
+
+        sections = paper_table(paper, "section")
+        if (
+            "section_id" in meta.columns
+            and len(sections)
+            and {"paper_id", "section_id"}.issubset(sections.columns)
+        ):
+            scols = [
+                c
+                for c in ("paper_id", "section_id", "header", "section_type")
+                if c in sections.columns
+            ]
+            sec = meta.loc[:, ["paper_id", "section_id"]].merge(
+                sections.loc[:, scols].drop_duplicates(["paper_id", "section_id"]),
+                on=["paper_id", "section_id"],
+                how="left",
+            )
+            sec.index = table_links.index
+            if "header" in sec.columns and "header" in out.columns:
+                out["header"] = sec["header"].astype("string").combine_first(out["header"])
+            if "section_type" in sec.columns and "section_type" in out.columns:
+                out["section_type"] = (
+                    sec["section_type"].astype("string").combine_first(out["section_type"])
+                )
+
+    return out.assign(
+        url=table_links["url"],
+        link_text=table_links["link_text"],
+        start=table_links["start"],
+        source="link",
+    )
+
+
 def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
-    """bibr's links (the paper's ``url`` table) on the main-text sentences that hold them."""
+    """bibr's links (the paper's ``url`` table) on main-text sentences and table cells."""
     from metacheck.papers.tables import paper_table
 
     links = paper_table(paper, "url")
-    if not len(links) or "href" not in links.columns or not len(sentences):
+    if not len(links) or "href" not in links.columns:
         return pd.DataFrame()
-    links = links.loc[links["href"].notna() & links["text_id"].notna()]
-    for col in ("link_text", "start"):
+    has_text = (
+        links["text_id"].notna()
+        if "text_id" in links.columns
+        else pd.Series(False, index=links.index)
+    )
+    has_table = (
+        links["table_id"].notna()
+        if "table_id" in links.columns
+        else pd.Series(False, index=links.index)
+    )
+    links = links.loc[links["href"].notna() & (has_text | has_table)]
+    if not len(links):
+        return pd.DataFrame()
+    for col in ("link_text", "start", "end"):
         if col not in links.columns:
             links = links.assign(**{col: pd.Series(pd.NA, index=links.index, dtype="object")})
     url = [
@@ -171,12 +250,30 @@ def _link_rows(paper: Any, sentences: pd.DataFrame) -> pd.DataFrame:
     links = links.assign(url=pd.Series(url, index=links.index, dtype="object")).loc[
         [u is not None for u in url]
     ]
-    if "end" not in links.columns:
-        links = links.assign(end=pd.Series(pd.NA, index=links.index, dtype="object"))
-    keep = ["paper_id", "text_id", "url", "link_text", "start", "end"]
-    rows = links.loc[:, keep].merge(sentences, on=["paper_id", "text_id"], how="inner")
-    rows = _whole_links(rows).drop(columns="end")
-    return rows.assign(text=rows["url"], source="link")
+    if not len(links):
+        return pd.DataFrame()
+
+    parts: list[pd.DataFrame] = []
+    text_mask = (
+        links["text_id"].notna()
+        if "text_id" in links.columns
+        else pd.Series(False, index=links.index)
+    )
+    if text_mask.any() and len(sentences):
+        keep = ["paper_id", "text_id", "url", "link_text", "start", "end"]
+        rows = links.loc[text_mask, keep].merge(sentences, on=["paper_id", "text_id"], how="inner")
+        if len(rows):
+            rows = _whole_links(rows).drop(columns="end")
+            parts.append(rows.assign(text=rows["url"], source="link"))
+
+    if "table_id" in links.columns:
+        table_mask = ~text_mask & links["table_id"].notna()
+        if table_mask.any():
+            parts.append(_table_link_rows(paper, links.loc[table_mask], sentences))
+
+    if not parts:
+        return pd.DataFrame()
+    return parts[0] if len(parts) == 1 else pd.concat(parts, ignore_index=True)
 
 
 def _whole_links(rows: pd.DataFrame) -> pd.DataFrame:
@@ -245,7 +342,8 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
     shown = links["link_text"].astype("object").tolist()
     by_sentence: dict[tuple[Any, Any], list[int]] = {}
     for i, (pid, tid) in enumerate(zip(links["paper_id"], links["text_id"], strict=True)):
-        by_sentence.setdefault((pid, tid), []).append(i)
+        if not pd.isna(tid):
+            by_sentence.setdefault((pid, tid), []).append(i)
     for j, row in enumerate(found.itertuples(index=False)):
         written = str(row.text)
         k = _key(written)
@@ -337,6 +435,8 @@ def all_urls(paper: Any) -> dict[str, Any]:
     def _at(r: Any) -> int:
         if not pd.isna(r.start):
             return int(r.start)
+        if pd.isna(r.text_id):
+            return 0
         s = str(context.get((r.paper_id, r.text_id), ""))
         at = s.find(str(r.link_text if isinstance(r.link_text, str) else r.text))
         return at if at >= 0 else len(s)

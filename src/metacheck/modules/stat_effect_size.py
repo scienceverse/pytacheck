@@ -1272,6 +1272,7 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
     text_tbl = text_search(paper, "[0-9]").loc[:, [*by, "text"]]
 
     eq = extract_eq(paper)
+    eq = _merge_structured_stats(paper, eq, text_tbl)
 
     table: pd.DataFrame
     if len(eq) == 0:
@@ -1529,3 +1530,162 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
         "summary_text": summary_text,
         "report": report,
     }
+
+
+def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
+    """Supplement ``extract_eq(paper)`` with bibr's structured ``stat`` / ``eq`` rows.
+
+    Deduplicates against ``eq`` on ``(paper_id, text_id, lhs, comp, rhs)`` and skips
+    rows outside ``text_tbl`` (which already excludes ``section_type == "references"``).
+    """
+    from metacheck._r.frames import bind_rows
+    from metacheck.papers.model import Paper, PaperList
+
+    if not isinstance(paper, Paper | PaperList):
+        return eq
+    papers = [paper] if isinstance(paper, Paper) else list(paper)
+    valid_tids = {
+        (_key(pid), _key(tid))
+        for pid, tid in zip(text_tbl["paper_id"], text_tbl["text_id"], strict=True)
+    }
+    seen: set[tuple[Any, Any, str, str, str]] = set()
+    if len(eq):
+        for pid, tid, l_v, c_v, r_v in zip(
+            eq["paper_id"], eq["text_id"], eq["lhs"], eq["comp"], eq["rhs"], strict=True
+        ):
+            seen.add(
+                (
+                    _key(pid),
+                    _key(tid),
+                    "" if is_missing(l_v) else str(l_v).strip().lower(),
+                    "" if is_missing(c_v) else str(c_v).strip(),
+                    "" if is_missing(r_v) else str(r_v).strip(),
+                )
+            )
+    extra_rows: list[dict[str, Any]] = []
+    for p in papers:
+        src = p.get("stat")
+        if not isinstance(src, pd.DataFrame) or len(src) == 0:
+            src = p.get("eq")
+        if not isinstance(src, pd.DataFrame) or len(src) == 0:
+            continue
+        if not {"text_id", "lhs", "comp", "rhs"} <= set(src.columns):
+            continue
+        pid = str(p.paper_id)
+        grp_col = (
+            "grp_id"
+            if "grp_id" in src.columns
+            else "group_id"
+            if "group_id" in src.columns
+            else None
+        )
+        dfs = src["df"].tolist() if "df" in src.columns else [None] * len(src)
+        grps = src[grp_col].tolist() if grp_col is not None else [1] * len(src)
+        starts = src["start"].tolist() if "start" in src.columns else [None] * len(src)
+        for tid, l_v, d_v, c_v, r_v, g_v, st_v in zip(
+            src["text_id"].tolist(),
+            src["lhs"].tolist(),
+            dfs,
+            src["comp"].tolist(),
+            src["rhs"].tolist(),
+            grps,
+            starts,
+            strict=True,
+        ):
+            if is_missing(tid) or is_missing(l_v) or is_missing(c_v) or is_missing(r_v):
+                continue
+            if (_key(pid), _key(tid)) not in valid_tids:
+                continue
+            # Clean PDF line-wrap whitespace inside numbers (e.g. "-\r\n3.37" -> "-3.37")
+            rhs_clean = re.sub(r"^\s*([-+\u2212\u2013])\s+", r"\1", str(r_v).strip())
+            rhs_clean = re.sub(r"\s+", " ", rhs_clean)
+            sig = (
+                _key(pid),
+                _key(tid),
+                str(l_v).strip().lower(),
+                str(c_v).strip(),
+                rhs_clean,
+            )
+            if sig in seen:
+                continue
+            seen.add(sig)
+            df_str: Any = None
+            if not is_missing(d_v):
+                ds = str(d_v).strip()
+                df_str = ds if (ds.startswith("(") and ds.endswith(")")) else f"({ds})"
+            extra_rows.append(
+                {
+                    "text_id": tid,
+                    "grp_id": 1 if is_missing(g_v) else g_v,
+                    "lhs": str(l_v),
+                    "df": df_str,
+                    "comp": str(c_v),
+                    "rhs": rhs_clean,
+                    "paper_id": pid,
+                    "_start": None if is_missing(st_v) else int(st_v),
+                }
+            )
+    if not extra_rows:
+        return eq
+    add_df = pd.DataFrame(
+        {
+            "text_id": pd.Series([r["text_id"] for r in extra_rows], dtype="Int64"),
+            "grp_id": pd.Series([r["grp_id"] for r in extra_rows], dtype="Int64"),
+            "lhs": pd.Series([r["lhs"] for r in extra_rows], dtype="string"),
+            "df": pd.Series([r["df"] for r in extra_rows], dtype="string"),
+            "comp": pd.Series([r["comp"] for r in extra_rows], dtype="string"),
+            "rhs": pd.Series([r["rhs"] for r in extra_rows], dtype="string"),
+            "paper_id": pd.Series([r["paper_id"] for r in extra_rows], dtype="string"),
+        }
+    )
+    if len(eq) == 0:
+        return add_df
+    # Order merged rows within each sentence by character offset in the sentence so
+    # recovered tests pair with the right adjacent effect size (not appended out of order).
+    sent_map: dict[tuple[Any, Any], str] = {}
+    for pid, tid, txt in zip(
+        text_tbl["paper_id"], text_tbl["text_id"], text_tbl["text"], strict=True
+    ):
+        if isinstance(txt, str):
+            sent_map.setdefault((_key(pid), _key(tid)), txt)
+
+    merged = bind_rows([eq, add_df]).reset_index(drop=True)
+    extra_starts = [None] * len(eq) + [r["_start"] for r in extra_rows]
+    # Only re-order sentences that actually gained an extra row
+    touched = {(_key(r["paper_id"]), _key(r["text_id"])) for r in extra_rows}
+    pos_keys: list[tuple[int, int]] = []
+    # Track last matched offset per (paper_id, text_id, needle) so repeated fragments keep order
+    cursor: dict[tuple[Any, Any, str], int] = {}
+    for idx_i in range(len(merged)):
+        k = (_key(merged["paper_id"].iloc[idx_i]), _key(merged["text_id"].iloc[idx_i]))
+        if k not in touched:
+            pos_keys.append((0, idx_i))
+            continue
+        st = extra_starts[idx_i]
+        if st is None:
+            sent = sent_map.get(k, "")
+            l_s = "" if is_missing(merged["lhs"].iloc[idx_i]) else str(merged["lhs"].iloc[idx_i])
+            r_s = "" if is_missing(merged["rhs"].iloc[idx_i]) else str(merged["rhs"].iloc[idx_i])
+            needle = r_s if r_s else l_s
+            prev = cursor.get((*k, needle), 0)
+            at = sent.find(needle, prev) if needle else -1
+            if at >= 0:
+                cursor[(*k, needle)] = at + len(needle)
+                st = at
+            else:
+                st = 10**9 + idx_i
+        pos_keys.append((1, st))
+
+    # Re-sort only within each touched sentence, preserving cross-sentence order
+    indices = list(range(len(merged)))
+    by_sent: dict[tuple[Any, Any], list[int]] = {}
+    for i in indices:
+        k = (_key(merged["paper_id"].iloc[i]), _key(merged["text_id"].iloc[i]))
+        if k in touched:
+            by_sent.setdefault(k, []).append(i)
+    new_order = list(indices)
+    for idxs in by_sent.values():
+        sorted_idxs = sorted(idxs, key=lambda i: (pos_keys[i][1], i))
+        for slot, src_i in zip(idxs, sorted_idxs, strict=True):
+            new_order[slot] = src_i
+    return merged.iloc[new_order].reset_index(drop=True)

@@ -26,10 +26,12 @@ __all__ = [
     "BACKEND_ENV",
     "BACKEND_ENVS",
     "KEY_ENV",
+    "KEY_ENVS",
     "URL_ENV",
     "URL_ENVS",
     "bibr_service",
     "convert_pdf",
+    "env_key",
     "forget_key",
     "key_path",
     "load_key",
@@ -42,6 +44,8 @@ __all__ = [
 
 #: the environment variable R metacheck reads for the same key
 KEY_ENV = "SCIVRS_API_KEY"
+#: environment variables checked for a bibr API key, in priority order
+KEY_ENVS: tuple[str, ...] = ("BIBR_API_KEY", KEY_ENV)
 #: the variables read for the service's address, in order; ``URL_ENV`` is the old name
 URL_ENVS = env_names("BIBR_URL")
 URL_ENV = URL_ENVS[-1]
@@ -136,16 +140,26 @@ def show_key(key: str) -> str:
     return f"…{key[-4:]}" if len(key) > 8 else "…"
 
 
+def env_key_name() -> str | None:
+    """First variable in :data:`KEY_ENVS` carrying a non-blank key, or ``None``."""
+    for name in KEY_ENVS:
+        if os.environ.get(name, "").strip():
+            return name
+    return None
+
+
+def env_key() -> str:
+    """The API key from the environment (``BIBR_API_KEY``, else ``SCIVRS_API_KEY``), or ``""``."""
+    name = env_key_name()
+    return os.environ.get(name, "").strip() if name else ""
+
+
 def resolve_key(typed: str | None, *, remembered: bool = True) -> str:
     """The key to use: the environment's, else the typed one, else the remembered one.
 
     ``remembered=False`` never reads the saved key: a server shared by several people has none.
     """
-    return (
-        os.environ.get(KEY_ENV, "").strip()
-        or (typed or "").strip()
-        or (load_key() if remembered else "")
-    )
+    return env_key() or (typed or "").strip() or (load_key() if remembered else "")
 
 
 def _entry_backend(entry: dict[str, Any]) -> str | None:
@@ -234,12 +248,24 @@ def settings_problem() -> str | None:
 def bibr_service() -> tuple[str, str] | None:
     """Where the service is and how to talk to it, as (address, backend):
     ``METACHECK_BIBR_URL`` (or ``PYTACHECK_BIBR_URL``) with ``METACHECK_BIBR_BACKEND`` (or
-    ``PYTACHECK_BIBR_BACKEND``), else the first bibr entry in the public list that a key may
-    go to (read once). A wrong setting raises ``ValueError``."""
+    ``PYTACHECK_BIBR_BACKEND``), else ``BIBR_URL``, else the first bibr entry in the public
+    list that a key may go to (read once). A wrong setting raises ``ValueError``."""
     global _servers
     configured = _configured()
     if configured is not None:
         return configured
+    direct = os.environ.get("BIBR_URL", "").strip().rstrip("/")
+    if direct:
+        try:
+            parts = urlsplit(direct)
+            usable = parts.scheme in ("http", "https") and bool(parts.hostname)
+        except ValueError:
+            usable = False
+        if not usable:
+            raise ValueError(_BAD_URL.format(name="BIBR_URL"))
+        if not _safe(direct):
+            raise ValueError(_PLAIN_HTTP.format(name="BIBR_URL"))
+        return direct, "bibr"
     with _list_lock:
         cached = _servers
     if cached is None:
@@ -267,11 +293,16 @@ def convert_pdf(
     workdir: Path,
     key: str,
     progress: Callable[[float, str], None] | None = None,
+    *,
+    crossref: bool = False,
+    **options: Any,
 ) -> Path:
     """Turn a PDF into bibr JSON with the bibr service; the paper's file is in ``workdir``.
 
     ``progress`` is told ``(0.0, text)`` as the job goes from sent to queued to running: the
-    fraction is 0.0 because bibr says no more than that (see :data:`WORKING`).
+    fraction is 0.0 because bibr says no more than that (see :data:`WORKING`). When
+    ``crossref=True`` and talking to a ``bibr`` backend, asks ``bibr serve`` for Crossref/ROR
+    enrichment in the same extraction pass.
     """
     import httpx
 
@@ -282,6 +313,7 @@ def convert_pdf(
         service = bibr_service()
     except ValueError as exc:
         raise UserError(str(exc)) from None
+    key = (key or "").strip() or env_key()
     # bibr on this computer needs no key
     if not key and not (service and _local(service[0])):
         raise UserError(NO_KEY)
@@ -295,15 +327,21 @@ def convert_pdf(
 
     if progress is not None:
         progress(0.0, SUBMITTED)
+    extra: dict[str, Any] = {}
+    if backend == "bibr":
+        extra.update(options)
+        if crossref and "crossref" not in extra:
+            extra["crossref"] = True
     try:
         out = pc.convert(
             path,
             save_path=workdir,
             method="bibr",
             api_url=url,
-            api_key=key,
+            api_key=key or None,
             backend=backend,
             on_status=working,
+            **extra,
         )
     except RuntimeError as exc:
         status = _status(exc)
@@ -322,6 +360,34 @@ def convert_pdf(
         raise UserError(BAD_PDF) from None
     if not out:
         raise UserError(BAD_PDF)
+    return Path(str(out[0] if isinstance(out, list | tuple) else out))
+
+
+def chew_pdf(
+    path: Path,
+    workdir: Path,
+    progress: Callable[[float, str], None] | None = None,
+    *,
+    crossref: bool = False,
+    **options: Any,
+) -> Path:
+    """Extract a PDF locally with in-process ``bibr`` and live ``ProgressTracker`` updates."""
+    from metacheck.app.run import UserError
+    from metacheck.io.bibr import BibrNotInstalledError, CallbackProgress, chew
+    from metacheck.papers.io import paper_write
+
+    call_opts: dict[str, Any] = dict(options)
+    if crossref and "crossref" not in call_opts:
+        call_opts["crossref"] = True
+    if progress is not None and "progress" not in call_opts:
+        call_opts["progress"] = CallbackProgress(progress)
+    try:
+        paper = chew(path, **call_opts)
+    except BibrNotInstalledError as exc:
+        raise UserError(str(exc)) from None
+    except Exception as exc:
+        raise UserError(BAD_PDF) from exc
+    out = paper_write(paper, save_path=workdir)
     return Path(str(out[0] if isinstance(out, list | tuple) else out))
 
 

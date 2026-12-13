@@ -264,12 +264,18 @@ def ref_consistency(paper: Any) -> dict[str, Any]:
         summary_table[name] = _flag_counts(table, flag, summary_table["paper_id"])
 
     # traffic light ----
+    from collections.abc import Mapping
+
+    from metacheck.papers.extraction import extraction_meta, references_incomplete
+
+    papers_list = list(as_paper_list(paper))
+    single_incomplete = len(papers_list) == 1 and references_incomplete(papers_list[0])
     if len(bibs) == 0:
         tl = "na"
     elif len(table) > 0:
         # yellow, not red: in the Meta-Psychology run it was red for 146 of 149 papers, mostly
         # for faults of the PDF conversion (#695, point 2)
-        tl = "yellow"
+        tl = "info" if single_incomplete else "yellow"
     else:
         tl = "green"
 
@@ -286,7 +292,55 @@ def ref_consistency(paper: Any) -> dict[str, Any]:
             "reference": table["reference"].where(table["reference"].notna(), table["text"]),
         }
     )
-    report_text = [_CAVEAT, scroll_table(report_table)]
+    notes: list[str] = []
+    for p in papers_list:
+        if references_incomplete(p):
+            notes.append(
+                "**Extraction note:** Reference extraction was flagged as incomplete; "
+                "missing or uncited references may reflect extraction limits."
+            )
+        # Check declared info.ref_count against extracted bib rows
+        info = p.get("info")
+        if isinstance(info, pd.DataFrame) and "ref_count" in info.columns and len(info):
+            rc = info["ref_count"].iloc[0]
+            if rc is not None and not pd.isna(rc):
+                declared_n = int(rc)
+                extracted_n = int((bibs["paper_id"].astype(str) == str(p.paper_id)).sum())
+                if declared_n > 0 and extracted_n < declared_n:
+                    notes.append(
+                        f"**Completeness note:** Document metadata declares {declared_n} "
+                        f"references, but {extracted_n} were extracted."
+                    )
+        # Surface citation_linking diagnostics receipt when present (opt-in include_diagnostics)
+        ext = extraction_meta(p)
+        diag = ext.get("diagnostics")
+        cl = diag.get("citation_linking") if isinstance(diag, Mapping) else None
+        if isinstance(cl, Mapping):
+            cands = cl.get("candidates")
+            if isinstance(cands, list) and cands:
+                rejected = [
+                    c for c in cands if isinstance(c, Mapping) and c.get("accepted") is False
+                ]
+                if rejected:
+                    reasons: dict[str, int] = {}
+                    for c in rejected:
+                        for r in c.get("rejection_reasons") or []:
+                            reasons[str(r)] = reasons.get(str(r), 0) + 1
+                    top = ", ".join(
+                        f"{k} ({v})" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])[:3]
+                    )
+                    detail = f" (reasons: {top})" if top else ""
+                    notes.append(
+                        f"**Citation linking diagnostics:** {len(rejected)} of {len(cands)} "
+                        f"inline citation candidate(s) were not linked to a reference{detail}."
+                    )
+
+    report_text: list[Any] = [_CAVEAT, *notes, scroll_table(report_table)]
+    summary_text = (
+        "Reference extraction was incomplete; consistency mismatches may reflect extraction limits."
+        if single_incomplete and tl == "info"
+        else _REPORT[tl]
+    )
 
     return {
         "table": table,
@@ -294,5 +348,5 @@ def ref_consistency(paper: Any) -> dict[str, Any]:
         "na_replace": 0,
         "traffic_light": tl,
         "report": report_text,
-        "summary_text": _REPORT[tl],
+        "summary_text": summary_text,
     }

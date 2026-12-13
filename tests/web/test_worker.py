@@ -71,6 +71,22 @@ def test_a_pdf_goes_to_bibr_when_there_is_one(
     assert (path.name, converter) == ("a.json", "bibr")
 
 
+def test_worker_forwards_crossref_to_bibr(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.app import bibr
+
+    seen: list[bool] = []
+    monkeypatch.setattr(bibr, "_configured", lambda: "https://bibr.example.org")
+    monkeypatch.setattr(bibr, "resolve_key", lambda *a, **k: "key")
+    monkeypatch.setattr(
+        bibr,
+        "convert_pdf",
+        lambda pdf, wd, key, progress, *, crossref=False: seen.append(crossref) or wd / "a.json",
+    )
+    monkeypatch.setattr(worker, "_grobid", lambda *a: pytest.fail("GROBID was not needed"))
+    path, converter = worker.convert_pdf(tmp_path / "a.pdf", tmp_path, True, lambda f, t: None)
+    assert (path.name, converter, seen) == ("a.json", "bibr", [True])
+
+
 def test_a_pdf_goes_to_grobid_without_bibr_or_when_bibr_fails(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

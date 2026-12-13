@@ -179,13 +179,35 @@ def _summary(paper: Any, value: float) -> pd.DataFrame:
 
 
 def _full_text(paper: Any) -> str:
-    """``paste(p$text$text, collapse = " ")``."""
+    """``paste(p$text$text, collapse = " ")``, excluding the references section."""
     if paper is None:
         return ""
     text = paper.get("text")  # R: p$text is NULL when absent
     if text is None or "text" not in text.columns:
         return ""
-    return " ".join("NA" if is_missing(t) else str(t) for t in text["text"].tolist())
+    rows = text
+    sec = paper.get("section") if hasattr(paper, "get") else None
+    if (
+        isinstance(sec, pd.DataFrame)
+        and "section_id" in rows.columns
+        and {"section_id", "section_type"} <= set(sec.columns)
+    ):
+        ref_ids = set(
+            sec.loc[sec["section_type"].astype("string") == "references", "section_id"]
+            .dropna()
+            .tolist()
+        )
+        if ref_ids:
+            keep = ~rows["section_id"].isin(ref_ids).fillna(False).to_numpy(dtype=bool)
+            rows = rows.loc[keep]
+    elif "section_type" in rows.columns:
+        keep = (
+            (rows["section_type"].astype("string") != "references")
+            .fillna(True)
+            .to_numpy(dtype=bool)
+        )
+        rows = rows.loc[keep]
+    return " ".join("NA" if is_missing(t) else str(t) for t in rows["text"].tolist())
 
 
 def _count(j: Sequence[str | None], value: str) -> int:

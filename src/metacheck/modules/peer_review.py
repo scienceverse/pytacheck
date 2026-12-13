@@ -190,6 +190,41 @@ def _peer_review_of(
                 if d["where"] is None and d["key"] in keys:
                     d["where"] = "in the article's XML"
 
+    # 1b. bibr 12.6+ related table entries with relation == "peer_review"
+    rel = p.get("related")
+    if isinstance(rel, pd.DataFrame) and len(rel) and "relation" in rel.columns:
+        rel_dois = rel["doi"].tolist() if "doi" in rel.columns else [None] * len(rel)
+        rel_urls = rel["url"].tolist() if "url" in rel.columns else [None] * len(rel)
+        rel_titles = rel["title"].tolist() if "title" in rel.columns else [None] * len(rel)
+        seen_where = {
+            re.sub("/+$", "", d["where"]).lower() for d in docs if d.get("where") is not None
+        }
+        for r_kind, r_doi, r_url, r_title in zip(
+            rel["relation"].tolist(), rel_dois, rel_urls, rel_titles, strict=True
+        ):
+            if not isinstance(r_kind, str) or r_kind.lower() != "peer_review":
+                continue
+            rd = _str(r_doi)
+            ru = _str(r_url)
+            where = f"https://doi.org/{rd}" if rd else ru
+            if where is None:
+                continue
+            wkey = re.sub("/+$", "", where).lower()
+            if wkey in seen_where:
+                continue
+            seen_where.add(wkey)
+            docs.append(
+                {
+                    "review_type": "report",
+                    "stage": "pre-publication",
+                    "title": _str(r_title),
+                    "doi": rd,
+                    "where": where,
+                    "source": "related",
+                    "key": next_key(),
+                }
+            )
+
     # 2. a sentence of the paper that says where the reviews are
     def norm(x: str) -> str:
         return re.sub("/+$", "", x).lower()
@@ -208,10 +243,13 @@ def _peer_review_of(
         for j, link in enumerate(said)
     )
 
-    info = p.get("info")
-    article_doi = None
-    if isinstance(info, pd.DataFrame) and "doi" in info.columns and len(info):
-        article_doi = _str(info["doi"].iloc[0])
+    from metacheck.papers.tables import _paper_doi
+
+    article_doi = _paper_doi(p)
+    if not article_doi:
+        info = p.get("info")
+        if isinstance(info, pd.DataFrame) and "doi" in info.columns and len(info):
+            article_doi = _str(info["doi"].iloc[0])
     pubpeer: dict[str, Any] = {"n": None, "url": None}
     if lookup is True and article_doi:
         from concurrent.futures import Future, ThreadPoolExecutor

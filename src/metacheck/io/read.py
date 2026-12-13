@@ -59,6 +59,32 @@ def _read_xml_fulltext(path: str) -> Paper:
     return _grobid_to_bibr(path)
 
 
+def _is_corpus_archive(path: str) -> bool:
+    """Whether *path* is a multi-paper bibr corpus archive (``.jsonl``, ``.jsonl.zst``, ``.parquet``)."""
+    low = os.path.basename(path).lower()
+    return low.endswith((".jsonl", ".jsonl.zst", ".parquet"))
+
+
+def _read_corpus_file(path: str, include_images: bool) -> PaperList:
+    from metacheck.io.bibr_corpus import read_jsonl, read_nested_parquet
+
+    if path.lower().endswith(".parquet"):
+        return read_nested_parquet(path, include_images=include_images)
+    return read_jsonl(path, include_images=include_images)
+
+
+def _is_bibr_source(path: str) -> bool:
+    """Whether *path* is routed to :func:`metacheck.io.bibr.chew`."""
+    name = os.path.basename(path).lower()
+    if name.endswith((".json", ".xml")):
+        return False
+    if name.endswith(".docx"):
+        formats = _publisher_readers()
+        if formats is not None and hasattr(formats, "docx_to_bibr12"):
+            return False
+    return os.path.splitext(name)[1] in SOURCE_EXTENSIONS
+
+
 def _read_one(path: str, include_images: bool, bibr_options: dict[str, Any]) -> Paper:
     # *path* is used as given (R keeps "./p.xml" or "dir//p.xml" as the XML
     # paper's file_name), so it is not normalised through pathlib here.
@@ -158,18 +184,28 @@ def read(
         names = [os.fspath(p) for p in file_path]
 
     if len(names) == 1 and os.path.isdir(os.path.expanduser(names[0])):
-        root_dir = Path(os.path.expanduser(names[0]))
-        if (root_dir / "paper.parquet").is_file() or (root_dir / "paper").is_dir():
-            from metacheck.papers.io import read_bibr_parquet_dir
+        expanded = os.path.expanduser(names[0])
+        from metacheck.io.bibr_corpus import (
+            is_jsonl_shard_dir,
+            is_parquet_corpus_dir,
+            read_jsonl,
+            read_parquet_corpus,
+        )
 
-            return read_bibr_parquet_dir(root_dir, include_images)
-        if (root_dir / "tables").is_dir() and (
-            (root_dir / "tables" / "paper.parquet").is_file()
-            or (root_dir / "tables" / "paper").is_dir()
-        ):
-            from metacheck.papers.io import read_bibr_parquet_dir
+        if is_parquet_corpus_dir(expanded):
+            plist = read_parquet_corpus(expanded, include_images=include_images)
+            if len(plist) > 1:
+                from metacheck.papers.ids import resolve
 
-            return read_bibr_parquet_dir(root_dir / "tables", include_images)
+                plist = resolve(plist)
+            return plist[0] if len(plist) == 1 else plist
+        if is_jsonl_shard_dir(expanded):
+            plist = read_jsonl(expanded, include_images=include_images)
+            if len(plist) > 1:
+                from metacheck.papers.ids import resolve
+
+                plist = resolve(plist)
+            return plist[0] if len(plist) == 1 else plist
         names = _list_papers(names[0], recursive)
     if len(names) == 1 and names[0].lower().endswith(".jsonl.zst"):
         from metacheck.papers.io import read_bibr_jsonl_zst
@@ -192,10 +228,38 @@ def read(
             kept.setdefault(name)
     paths = list(kept)  # as given: R stores an XML's path verbatim as its file_name
 
-    papers: list[Paper] = []
-    for p in paths:
+    # Batch multiple bibr source documents into one chew() call so models load once,
+    # while keeping exact input order and per-file log/warning semantics.
+    bibr_indices = [idx for idx, p in enumerate(paths) if _is_bibr_source(p)]
+    batched: dict[int, Paper | Exception] = {}
+    if len(bibr_indices) > 1:
+        from metacheck.io.bibr import _chew_batch
+
+        bibr_paths = [paths[idx] for idx in bibr_indices]
         try:
-            papers.append(_read_one(p, include_images, bibr_options))
+            outcomes = _chew_batch(bibr_paths, include_images=include_images, **bibr_options)
+        except Exception as exc:
+            for idx in bibr_indices:
+                batched[idx] = exc
+        else:
+            for idx, (_, result) in zip(bibr_indices, outcomes, strict=True):
+                batched[idx] = result
+
+    papers: list[Paper] = []
+    for idx, p in enumerate(paths):
+        if idx in batched:
+            outcome = batched[idx]
+            if isinstance(outcome, Exception):
+                logger("read", {"file": p, "error": str(outcome)})
+                warnings.warn(f"Could not read {os.path.basename(p)}: {outcome}", stacklevel=2)
+            else:
+                papers.append(outcome)
+            continue
+        try:
+            if _is_corpus_archive(p):
+                papers.extend(_read_corpus_file(p, include_images))
+            else:
+                papers.append(_read_one(p, include_images, bibr_options))
         except Exception as exc:  # R: tryCatch(error = ...) around every file
             logger("read", {"file": p, "error": str(exc)})
             if len(paths) == 1:

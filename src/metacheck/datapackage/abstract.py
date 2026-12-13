@@ -308,7 +308,8 @@ def _fetch(doi: str) -> tuple[str, str, str]:
 
 
 def _hits(text: str) -> str | None:
-    """The first sentence of *text* about recruiting people, as ``ethics_check`` finds them."""
+    """The first sentence of *text* about recruiting people, excluding animal-only matches."""
+    from metacheck.datapackage.docs import _is_animal_only_text
     from metacheck.io.grobid import _tokenize_sentences
     from metacheck.papers.io import test_paper
     from metacheck.text.extract import _detect_live_data
@@ -317,7 +318,13 @@ def _hits(text: str) -> str | None:
     if not sentences:
         return None
     found = _detect_live_data(test_paper(sentences))
-    return str(found["text"].iloc[0]) if len(found) else None
+    if not len(found):
+        return None
+    for s in found["text"].dropna().tolist():
+        st = str(s)
+        if not _is_animal_only_text(st):
+            return st
+    return None
 
 
 def _cut(sentence: str, limit: int = TRIGGER_CHARS) -> str:

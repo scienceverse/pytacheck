@@ -337,6 +337,7 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         _reports_test,
         _sci_text,
         _stat_decimal_point,
+        _stat_formatted_text,
     )
 
     cache_key: tuple[str, bool] | None = None
@@ -348,8 +349,8 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
             return hit[2].copy(deep=False)  # type: ignore[no-any-return]
 
     table = _strings_table(paper)
-    # "p = 0·0079" in the style of The Lancet (#648)
-    table = _stat_decimal_point(table)
+    # "p = 0·0079" in the style of The Lancet (#648), plus bibr text.formatted superscripts
+    table = _stat_decimal_point(_stat_formatted_text(table))
     pattern = _P_PATTERN_NEGATIVE if negative else _P_PATTERN
     p = text_search(table, pattern, return_="match", perl=True, ignore_case=False)
     if not isinstance(p, pd.DataFrame):  # pragma: no cover - strings became a table
@@ -360,10 +361,9 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     # where each p-value stands, and the p-values in the cells of the tables, which are no
     # sentence of the text (metacheck #736)
     p["place"] = pd.Series(_p_place(p, paper), index=p.index, dtype=_STRING_DTYPE)
-    if not negative:
-        cells = _p_table_cells(paper, pattern)
-        if cells is not None:
-            p = _bind_cells(p, cells)
+    cells = _p_table_cells(paper, pattern, negative=negative)
+    if cells is not None:
+        p = _bind_cells(p, cells)
     p = p.reset_index(drop=True)
     texts = [None if pd.isna(t) else str(t) for t in p["text"].tolist()]
     comps = list(regextract(_OP_RUN, texts, perl=True))
@@ -557,6 +557,15 @@ def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
 
     mark(paper_table(paper, "table"), "table_note")
     mark(paper_table(paper, "figure"), "figure_caption")
+    # bibr 12.x footnote table and v13 text.kind == "footnote"
+    fn = paper_table(paper, "footnote")
+    if len(fn):
+        mark(fn, "footnote")
+    tx = paper_table(paper, "text")
+    if len(tx) and "kind" in tx.columns:
+        fn_tx = tx.loc[tx["kind"].astype("string") == "footnote"]
+        if len(fn_tx):
+            mark(fn_tx, "footnote")
     return place
 
 
@@ -574,18 +583,23 @@ _CELL_NUMBER = (
 _CELL_VALUE = f"^\\s*({_CELL_COMP})?\\s*({_CELL_NUMBER})\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
 
 
-def _p_table_cells(paper: Any, pattern: str) -> pd.DataFrame | None:
+_CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
+
+
+def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.DataFrame | None:
     """The p-values in the cells of a paper's tables (port of ``.p_table_cells()``, #736).
 
     A p-value written out in a cell ("p = .03"), found with *pattern*, and the value in a column
     whose header names a p-value (a header of the family "p", as the readers of statistical
     output type it), written as "p = .03" or "p < .001" with the cell's own comparison. A bare 0
     or 1 is left out: in a p column it is as often a count. Each row stands at its table's line
-    in the text (``text_id``, the caption) with place "table_cell".
+    in the text (``text_id``, the caption) with place "table_cell". Honors ``table.header_rows``
+    and ``table.html`` ``<thead>`` for multi-row headers.
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
     from metacheck.statout.match_reported import _stat_family
+    from metacheck.statout.match_table import _split_table_header
 
     if not isinstance(paper, Paper | PaperList):
         return None
@@ -593,19 +607,31 @@ def _p_table_cells(paper: Any, pattern: str) -> pd.DataFrame | None:
     # (a paper read before 12.x has no contents or no line for its tables)
     if not len(tb) or not {"contents", "text_id"} <= set(tb.columns):
         return None
-    cell_rx = compile_r(_CELL_VALUE, perl=True)
+    cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
     hit_rx = compile_r(pattern, perl=True)
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
+    hdr_rows_col = tb["header_rows"].tolist() if "header_rows" in tb.columns else [None] * len(tb)
+    html_col = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
     rows: list[tuple[Any, Any, Any, str]] = []
-    for ct, tid, sid, pid in zip(
-        tb["contents"].tolist(), tb["text_id"].tolist(), sids, tb["paper_id"].tolist(), strict=True
+    for ct, tid, sid, pid, hdr_n, tbl_html in zip(
+        tb["contents"].tolist(),
+        tb["text_id"].tolist(),
+        sids,
+        tb["paper_id"].tolist(),
+        hdr_rows_col,
+        html_col,
+        strict=True,
     ):
         if not isinstance(ct, list | tuple) or len(ct) < 2 or is_missing(tid):
             continue
-        header = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in _cells(ct[0])]
+        raw_rows = [_cells(r) for r in ct]
+        hdr_cells, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
+        if not data_rows:
+            continue
+        header = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
         p_col = {k for k, fam in enumerate(_stat_family(header)) if fam == "p"}
-        for row in ct[1:]:
-            for k, value in enumerate(_cells(row)):
+        for row in data_rows:
+            for k, value in enumerate(row):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
                 if not cell:
                     continue
@@ -699,13 +725,19 @@ def extract_eq(paper: Any) -> pd.DataFrame:
     ``text_id`` 1, 2, ...; ``text_id`` and ``paper_id`` are ``NA`` when a table
     has none).
     """
-    from metacheck.stats.helpers import _stat_chi_join, _stat_decimal_point, _stat_eta_lookalike
+    from metacheck.stats.helpers import (
+        _stat_chi_join,
+        _stat_decimal_point,
+        _stat_eta_lookalike,
+        _stat_formatted_text,
+    )
 
     table = _strings_table(paper)
     # "p = 0·0079" in the style of The Lancet (#648), and "χ 2 (10) = 9.61": the chi joined to
     # its 2 (#351)
     # "ƞp2 = .03": a letter that looks like eta read as eta (#748)
-    table = _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(table)))
+    # plus bibr text.formatted superscripts/subscripts (10^-4, ηp², R², g_av)
+    table = _stat_eta_lookalike(_stat_chi_join(_stat_decimal_point(_stat_formatted_text(table))))
     if isinstance(table, pd.DataFrame):
         doc = Doc.from_frame(table.copy(deep=False))
     else:

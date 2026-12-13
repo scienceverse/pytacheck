@@ -400,15 +400,24 @@ def ethics_check(paper: Any) -> dict[str, Any]:
             "ownership": get_prev_outputs(m, "ownership"),
         }
     # D85: a paper bibr classifies as a review, commentary, erratum, ... collects no data from
-    # participants, whatever its sentences about participants say
+    # participants, whatever its sentences about participants say; publisher/related notices too
+    from metacheck.papers.tables import _paper_notice
+
     skipped = _skipped_types(paper)
+    notices = _paper_notice(paper)
+    forced: dict[str, str] = {}
+    for p in paper_ids:
+        if p in skipped:
+            forced[p] = type_name(skipped[p])
+        elif notices.get(p) is not None:
+            forced[p] = str(notices[p])
     ds = _data_source(
         text_search(doc),
         paper_ids,
         info=_titles(paper, paper_ids),
         prev=prev,
         paper=paper,
-        forced_none={p: type_name(k) for p, k in skipped.items() if p in paper_ids},
+        forced_none=forced,
     )
     source_table = ds["evidence"]
     # the sentences that show the authors' own data collection, under the name the run scripts
@@ -653,21 +662,61 @@ def _titles(paper: Any, ids: Sequence[str]) -> pd.DataFrame | None:
 
 def _ethics_declared(paper: Any) -> dict[str, str]:
     """Port of ``inst/modules/ethics_check.R::.ethics_declared()``: the ethics statement each
-    paper declares (``info.ethics_statement``, a paper read from a publisher's XML), by ID."""
+    paper declares (``info.ethics_statement``, or ``section.section_type == 'ethics'`` in bibr),
+    by ID."""
     from metacheck.papers.tables import paper_table
 
+    out: dict[str, str] = {}
     try:
         info = paper_table(paper, "info")
     except (TypeError, ValueError, KeyError):
-        return {}
-    if not isinstance(info, pd.DataFrame) or not {"paper_id", "ethics_statement"} <= set(
-        info.columns
+        info = None
+    if isinstance(info, pd.DataFrame) and {"paper_id", "ethics_statement"} <= set(info.columns):
+        for pid, s in zip(
+            info["paper_id"].tolist(), info["ethics_statement"].tolist(), strict=True
+        ):
+            if isinstance(s, str) and s != "":
+                out.setdefault(str(pid), s)
+    # bibr section_type == "ethics" fallback when info.ethics_statement is absent
+    try:
+        sec = paper_table(paper, "section")
+    except (TypeError, ValueError, KeyError):
+        sec = None
+    if (
+        isinstance(sec, pd.DataFrame)
+        and len(sec)
+        and {"paper_id", "section_id", "section_type"} <= set(sec.columns)
     ):
-        return {}
-    out: dict[str, str] = {}
-    for pid, s in zip(info["paper_id"].tolist(), info["ethics_statement"].tolist(), strict=True):
-        if isinstance(s, str) and s != "":
-            out.setdefault(str(pid), s)
+        is_eth = (
+            (sec["section_type"].astype("string").str.lower() == "ethics")
+            & (~sec["paper_id"].astype(str).isin(out))
+        ).fillna(False)
+        eth_sec = sec.loc[is_eth.to_numpy(dtype=bool)]
+        if len(eth_sec):
+            try:
+                tx = paper_table(paper, "text")
+            except (TypeError, ValueError, KeyError):
+                tx = None
+            if (
+                isinstance(tx, pd.DataFrame)
+                and len(tx)
+                and {"paper_id", "section_id", "text"} <= set(tx.columns)
+            ):
+                sids_by_pid: dict[str, set[Any]] = {}
+                for pid, sid in zip(
+                    eth_sec["paper_id"].tolist(), eth_sec["section_id"].tolist(), strict=True
+                ):
+                    sids_by_pid.setdefault(str(pid), set()).add(sid)
+                for pid, sids in sids_by_pid.items():
+                    mask = (
+                        (tx["paper_id"].astype(str) == pid) & tx["section_id"].isin(sids)
+                    ).fillna(False)
+                    hit = tx.loc[mask.to_numpy(dtype=bool), "text"]
+                    parts = [
+                        str(t).strip() for t in hit.tolist() if isinstance(t, str) and t.strip()
+                    ]
+                    if parts:
+                        out[pid] = " ".join(parts)
     return out
 
 

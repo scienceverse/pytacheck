@@ -28,6 +28,7 @@ FAST_OFFLINE: dict[str, str] = {
     "figure_table_refs": "every figure and table is referred to in the text",
     "author_check": "ORCIDs, affiliations and a corresponding author",
     "license_check": "the license the paper is published under",
+    "ai_disclosure_check": "declared or mentioned use of generative AI",
     "ref_summary": "summarises the reference checks above (runs last)",
 }
 

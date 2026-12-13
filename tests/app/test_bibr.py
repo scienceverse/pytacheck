@@ -704,3 +704,23 @@ def test_the_page_links_scienceverse_and_the_three_repositories() -> None:
         "https://github.com/scienceverse/bibr",
     ):
         assert f'href="{url}"' in top
+
+
+def test_bibr_api_key_and_bibr_url_env_vars(
+    router: respx.MockRouter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("BIBR_API_KEY", "bibr-env-key-9876")
+    assert bibr.env_key() == "bibr-env-key-9876"
+    assert bibr.resolve_key("") == "bibr-env-key-9876"
+    assert ui.default_reader() == "bibr"
+    assert "BIBR_API_KEY" in ui.key_note()
+
+    monkeypatch.setenv("BIBR_URL", BIBR)
+    assert bibr.bibr_service() == (BIBR, "bibr")
+
+    fake = FakeBibr(router, protocol="bibr")
+    run.check_paper(_pdf(tmp_path), workdir=tmp_path, pdf="bibr", online=True)
+    submit = fake.requests[0]
+    assert submit.headers["authorization"] == "Bearer bibr-env-key-9876"
+    body = submit.read()
+    assert b'name="crossref"' in body and b"true" in body

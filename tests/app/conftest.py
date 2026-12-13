@@ -43,7 +43,6 @@ def bibr_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     """No key, address or backend from the environment, and the server list is read again."""
     from metacheck.app import bibr
 
-    monkeypatch.delenv(bibr.KEY_ENV, raising=False)
-    for name in (*bibr.URL_ENVS, *bibr.BACKEND_ENVS):
+    for name in (*bibr.KEY_ENVS, *bibr.URL_ENVS, *bibr.BACKEND_ENVS, "BIBR_URL"):
         monkeypatch.delenv(name, raising=False)
     bibr._forget_list()

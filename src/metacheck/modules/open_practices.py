@@ -394,7 +394,7 @@ def _data_statement(paper: Any) -> pd.DataFrame:
             sids = {
                 s
                 for s, t, h in zip(se["section_id"], se["section_type"], se["header"], strict=True)
-                if (isinstance(t, str) and t == "data_availability")
+                if (isinstance(t, str) and t in ("data_availability", "open_data"))
                 or _jats_extra_statement(None if _missing(h) else str(h)) == "open_practices"
             }
             hit = tx[tx["section_id"].isin(sids).fillna(False).to_numpy(dtype=bool)]
@@ -405,16 +405,19 @@ def _data_statement(paper: Any) -> pd.DataFrame:
                 )
                 continue
         info = p.get("info")
-        declared = (
-            info["data_availability"].iloc[0]
-            if isinstance(info, pd.DataFrame) and "data_availability" in info.columns and len(info)
-            else None
-        )
-        if _missing(declared) or not str(declared).strip():
+        declared_parts: list[str] = []
+        if isinstance(info, pd.DataFrame) and len(info):
+            for col in ("data_availability", "open_practices_statement"):
+                if col in info.columns:
+                    val = info[col].iloc[0]
+                    if not _missing(val) and str(val).strip():
+                        s_val = str(val).strip()
+                        if s_val not in declared_parts:
+                            declared_parts.append(s_val)
+        if not declared_parts:
             continue
-        sentences = [
-            s.strip() for s in strsplit(str(declared), r"(?<=[.!?])\s+(?=[A-Z])", perl=True)
-        ]
+        declared = " ".join(declared_parts)
+        sentences = [s.strip() for s in strsplit(declared, r"(?<=[.!?])\s+(?=[A-Z])", perl=True)]
         rows.extend({"paper_id": str(pid), "text_id": None, "text": s} for s in sentences if s)
     return pd.DataFrame(
         {
@@ -532,19 +535,27 @@ def _badges(paper: Any) -> pd.DataFrame:
 def _article_license(p: Paper) -> dict[str, Any]:
     """Port of ``.article_license()``: the licence an article declares (``url``, ``name``,
     ``open``)."""
-    info = p.get("info")
-    url = (
-        info["license_url"].iloc[0]
-        if isinstance(info, pd.DataFrame) and "license_url" in info.columns and len(info)
-        else None
-    )
+    from metacheck.papers.tables import _paper_info_fallback
+
+    url = _paper_info_fallback(p, "license_url")
+    spdx = _paper_info_fallback(p, "license_spdx")
     if _missing(url) or not str(url):
+        if not _missing(spdx) and str(spdx).strip():
+            s = str(spdx).strip()
+            up = s.upper()
+            is_open = up.startswith(("CC-BY", "CC0")) or up in ("PDDL", "ODC-BY", "CC-PDM-1.0")
+            return {"url": None, "name": s, "open": is_open}
         return {"url": None, "name": None, "open": None}
     url = str(url)
     cc = regexec(
         r"creativecommons\.org/(licenses|publicdomain)/([a-z-]+)(/([0-9.]+))?", url.lower()
     )
     if not cc:
+        if not _missing(spdx) and str(spdx).strip():
+            s = str(spdx).strip()
+            up = s.upper()
+            is_open = up.startswith(("CC-BY", "CC0")) or up in ("PDDL", "ODC-BY", "CC-PDM-1.0")
+            return {"url": url, "name": s, "open": is_open}
         return {"url": url, "name": None, "open": False}
     if cc[1] == "publicdomain":
         kind = "CC0" if cc[2] == "zero" else "Public Domain Mark"
@@ -559,10 +570,19 @@ def _contributions_declared(p: Paper) -> dict[str, bool]:
     from metacheck.io.jats import _statement_heading
 
     au = p.get("author")
-    meta = (
-        isinstance(au, pd.DataFrame)
-        and "credit_roles" in au.columns
-        and any(isinstance(r, list | tuple) and len(r) > 0 for r in au["credit_roles"])
+    meta = isinstance(au, pd.DataFrame) and (
+        (
+            "credit_roles" in au.columns
+            and any(isinstance(r, list | tuple) and len(r) > 0 for r in au["credit_roles"])
+        )
+        or (
+            "role" in au.columns
+            and any(
+                (isinstance(r, list | tuple) and len(r) > 0)
+                or (isinstance(r, str) and bool(r.strip()))
+                for r in au["role"]
+            )
+        )
     )
     text = credit_text = False
     se, tx = _table(p, "section"), _table(p, "text")

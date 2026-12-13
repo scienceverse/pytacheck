@@ -235,19 +235,37 @@ def _paper_links(paper: Any) -> pd.DataFrame:
 _NOTICE_KINDS = (
     (re.compile(r"^(correction|corrigend|errat)"), "a correction notice"),
     (re.compile(r"^addend"), "an addendum"),
-    (re.compile(r"^(partial-)?retraction"), "a retraction notice"),
-    (re.compile(r"^expression-of-concern"), "an expression of concern"),
+    (re.compile(r"^(partial[-_])?retraction"), "a retraction notice"),
+    (re.compile(r"^expression[-_]of[-_]concern"), "an expression of concern"),
 )
+
+_RELATED_NOTICE_KINDS = {
+    "corrects": "a correction notice",
+    "retracts": "a retraction notice",
+    "expression_of_concern_for": "an expression of concern",
+}
+
+
+def _match_notice_kind(value: Any) -> str | None:
+    if value is None or value is pd.NA or (isinstance(value, float) and value != value):
+        return None
+    t = str(value).strip().lower()
+    if not t:
+        return None
+    for rx, kind in _NOTICE_KINDS:
+        if rx.search(t):
+            return kind
+    return None
 
 
 def _paper_notice(paper: Any) -> dict[str, str | None]:
     """Port of ``R/paper.R::.paper_notice()``: what kind of notice each paper is.
 
-    From the article type a publisher declares (``info.article_type``): "a correction
-    notice" (correction, corrigendum, erratum), "an addendum", "a retraction notice"
-    or "an expression of concern"; ``None`` for an article or a paper without a
-    declared type. One value per paper, keyed by paper id. Such a notice reports no
-    study, so a module asking for a statement should not count its absence against it.
+    Checks ``info.article_type`` (publisher XML) first, then ``related``
+    (``corrects``/``retracts``/``expression_of_concern_for``) when
+    ``article_type`` is absent. Returns "a correction notice", "an addendum",
+    "a retraction notice", "an expression of concern", or ``None`` per paper ID.
+    notice", "an expression of concern", or ``None`` per paper ID.
     """
     from metacheck.core.scope import derived_cache
 
@@ -255,11 +273,25 @@ def _paper_notice(paper: Any) -> dict[str, str | None]:
     nkey: Any = None
     if cache is not None:
         if isinstance(paper, Paper):
-            nkey = ("_paper_notice", id(paper), paper._generation, id(paper._tables.get("info")))
+            nkey = (
+                "_paper_notice",
+                id(paper),
+                paper._generation,
+                id(paper._tables.get("info")),
+                id(paper._tables.get("related")),
+            )
         elif isinstance(paper, PaperList):
             nkey = (
                 "_paper_notice",
-                tuple((id(p), p._generation, id(p._tables.get("info"))) for p in paper),
+                tuple(
+                    (
+                        id(p),
+                        p._generation,
+                        id(p._tables.get("info")),
+                        id(p._tables.get("related")),
+                    )
+                    for p in paper
+                ),
             )
         if nkey is not None:
             hit = cache.get(nkey)
@@ -272,22 +304,118 @@ def _paper_notice(paper: Any) -> dict[str, str | None]:
         info = paper_table(paper, "info")
     except (TypeError, ValueError, KeyError):
         return out
-    if not {"paper_id", "article_type"} <= set(info.columns):
-        if cache is not None and nkey is not None:
-            cache[nkey] = dict(out)
-        return out
-    types = dict(zip(info["paper_id"].tolist(), info["article_type"].tolist(), strict=True))
-    for pid in out:
-        t = types.get(pid)
-        if t is None or t is pd.NA or (isinstance(t, float) and t != t):
-            continue
-        t = str(t).lower()
-        for rx, kind in _NOTICE_KINDS:
-            if rx.search(t):
+    if {"paper_id", "article_type"} <= set(info.columns):
+        types = dict(zip(info["paper_id"].tolist(), info["article_type"].tolist(), strict=True))
+        for pid in out:
+            kind = _match_notice_kind(types.get(pid))
+            if kind is not None:
                 out[pid] = kind
+
+    # Fallback for PDFs / bibr papers without publisher article_type:
+    # check related(corrects/retracts/expression_of_concern_for). Note: bibr's
+    # classifier info.paper_type is handled separately by modules._paper_type (D85)
+    # so open_practices/ethics_check keep distinct wording for non-research paper types.
+    if any(v is None for v in out.values()):
+        for p in as_paper_list(paper):
+            pid = str(p.paper_id)
+            if pid not in out or out[pid] is not None:
+                continue
+            rel = p.get("related")
+            if isinstance(rel, pd.DataFrame) and "relation" in rel.columns and len(rel):
+                for r in rel["relation"].tolist():
+                    if isinstance(r, str) and r.lower() in _RELATED_NOTICE_KINDS:
+                        out[pid] = _RELATED_NOTICE_KINDS[r.lower()]
+                        break
+
     if cache is not None and nkey is not None:
         cache[nkey] = dict(out)
     return out
+
+
+def _best_info_match_row(paper: Any) -> dict[str, Any] | None:
+    """Return the best ``info_match`` row of a single ``Paper``, or ``None``.
+
+    Prefers ``service == "crossref"`` when present, then highest ``score``.
+    """
+    if not isinstance(paper, Paper):
+        return None
+    im = paper.get("info_match")
+    if not isinstance(im, pd.DataFrame) or len(im) == 0:
+        return None
+    rows = im.to_dict("records")
+
+    def _rank(row: dict[Any, Any]) -> tuple[int, float]:
+        svc = row.get("service")
+        is_cr = 1 if isinstance(svc, str) and svc.lower() == "crossref" else 0
+        sc = row.get("score")
+        score = float(sc) if isinstance(sc, int | float) and not pd.isna(sc) else -1.0
+        return (is_cr, score)
+
+    best = max(rows, key=_rank)
+    return {str(k): v for k, v in best.items()}
+
+
+def _is_nonempty_scalar(value: Any) -> bool:
+    if value is None or value is pd.NA:
+        return False
+    if isinstance(value, float) and value != value:
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, list | tuple):
+        return len(value) > 0
+    return True
+
+
+def _paper_info_fallback(paper: Any, field: str) -> Any:
+    """Read ``info.<field>`` of *paper*, falling back to ``info_match.<field>`` when absent."""
+    if not isinstance(paper, Paper):
+        return None
+    info = paper.get("info")
+    if isinstance(info, pd.DataFrame) and field in info.columns and len(info):
+        val = info[field].iloc[0]
+        if _is_nonempty_scalar(val):
+            return val
+    match = _best_info_match_row(paper)
+    if match is not None and field in match and _is_nonempty_scalar(match[field]):
+        return match[field]
+    return None
+
+
+def _paper_doi(paper: Any) -> str | None:
+    """Paper DOI from ``info.doi`` or ``info_match.doi``, stripped, or ``None``."""
+    val = _paper_info_fallback(paper, "doi")
+    return str(val).strip() if isinstance(val, str) and val.strip() else None
+
+
+def _paper_abstract(paper: Any) -> str:
+    """Paper abstract from ``info.abstract`` or ``section_type == 'abstract'`` sentences."""
+    if not isinstance(paper, Paper):
+        return ""
+    info = paper.get("info")
+    if isinstance(info, pd.DataFrame) and "abstract" in info.columns and len(info):
+        val = info["abstract"].iloc[0]
+        if isinstance(val, str) and val.strip():
+            return " ".join(val.split())
+    tx = paper.get("text")
+    se = paper.get("section")
+    if (
+        isinstance(tx, pd.DataFrame)
+        and len(tx)
+        and {"text", "section_id"} <= set(tx.columns)
+        and isinstance(se, pd.DataFrame)
+        and {"section_id", "section_type"} <= set(se.columns)
+    ):
+        ids = se.loc[se["section_type"] == "abstract", "section_id"].tolist()
+        at = tx[tx["section_id"].isin(ids)]
+        if len(at):
+            if "text_id" in at.columns:
+                at = at.sort_values("text_id", kind="stable", na_position="last")
+            parts = [
+                str(t).strip() for t in at["text"].tolist() if isinstance(t, str) and t.strip()
+            ]
+            return " ".join(parts)
+    return ""
 
 
 def _valid_id(value: Any) -> bool:

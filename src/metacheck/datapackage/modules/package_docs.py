@@ -73,8 +73,13 @@ def package_docs(
     note: str | None = None
     decision = None
     if asked and people is None:
+        doi_arg = paper_doi
+        if doi_arg is None or not str(doi_arg).strip():
+            from metacheck.papers.tables import _paper_doi
+
+            doi_arg = _paper_doi(paper)
         decision = decide_from_abstract(
-            pkg, paper_doi, readme=readme, offline=bool(use_setting("offline", False))
+            pkg, doi_arg, readme=readme, offline=bool(use_setting("offline", False))
         )
         people, source, note = decision.people, decision.source, decision.note
     elif asked:

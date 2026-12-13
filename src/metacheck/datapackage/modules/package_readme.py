@@ -53,6 +53,7 @@ def package_readme(
         return no_package()
     draft = draft_readme(
         pkg,
+        paper=paper,
         readme=readme,
         max_rows=int(max_rows),
         max_file_size=float(max_file_size),

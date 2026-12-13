@@ -577,9 +577,9 @@ def r_engine_offered(hosted: bool) -> bool:
 
 def default_reader(remembered: bool = False) -> str:
     """The reader a page starts with: bibr where this computer supplies the bibr key
-    (``SCIVRS_API_KEY``, as a hosted server does) or the setup saved a key or chose bibr on
-    this computer, else GROBID, which needs no key."""
-    if os.environ.get(bibr.KEY_ENV, "").strip() or (remembered and bibr.setup_chose_bibr()):
+    (``BIBR_API_KEY`` or ``SCIVRS_API_KEY``, as a hosted server does) or the setup saved a key
+    or chose bibr on this computer, else GROBID, which needs no key."""
+    if bibr.env_key() or (remembered and bibr.setup_chose_bibr()):
         return "bibr"
     return "grobid"
 
@@ -598,8 +598,14 @@ def privacy_text(reader: str, hosted: bool = False) -> str:
 
 def key_note(remembered: bool = True, hosted: bool = False) -> str:
     """What to say under the key field."""
-    if os.environ.get(bibr.KEY_ENV, "").strip():
-        return here(KEY_ENV_NOTE, hosted)
+    env_name = bibr.env_key_name()
+    if env_name:
+        if env_name == bibr.KEY_ENV:
+            return here(KEY_ENV_NOTE, hosted)
+        return here(
+            f"This computer supplies the key ({env_name}). You do not need to enter one.",
+            hosted,
+        )
     saved = bibr.load_key() if remembered else ""
     if saved:
         return f"A key is saved on this computer ({bibr.show_key(saved)}). {KEY_ONLY_BIBR}"
@@ -907,7 +913,7 @@ def build_app(
 
         started: Run = yield from watch(steps, work, FAILED)
         # only a key that just worked for a PDF is saved; the key from the settings never is
-        env_key = os.environ.get(bibr.KEY_ENV, "").strip()
+        env_key = bibr.env_key()
         if (
             remember_keys
             and use_bibr
