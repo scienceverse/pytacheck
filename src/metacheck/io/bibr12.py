@@ -372,6 +372,7 @@ _EXTRACTION_KEYS = (
     "usage",
     "identity",
     "enrichment",
+    "fields",
     "diagnostics",
     "validation",
     "qualification",
@@ -443,6 +444,125 @@ _WRITE_ORDER_126 = (
     "review",
     "review_text",
     *_WRITE_ORDER[12:],
+)
+
+# bibr export schema 13.0 additions (kept separate from BIBR12_COLS/BIBR12_TABLES so
+# 12.x papers keep their exact columns and table order for R parity).
+BIBR13_COLS: dict[str, dict[str, str]] = {
+    **BIBR12_COLS,
+    "text": {**BIBR12_COLS["text"], "kind": "chr"},
+    "bib_author": {
+        "bib_author_id": "int",
+        "bib_id": "int",
+        "position": "int",
+        "given": "chr",
+        "family": "chr",
+        "suffix": "chr",
+        "literal": "chr",
+    },
+    "equation": {
+        "equation_id": "int",
+        "label": "chr",
+        "latex": "chr",
+        "section_id": "int",
+        "paragraph_id": "int",
+        "text_id": "int",
+        "page_number": "int",
+    },
+    "stat": {
+        "stat_id": "int",
+        "text_id": "int",
+        "start": "int",
+        "end": "int",
+        "grp_id": "int",
+        "verbatim": "chr",
+        "lhs": "chr",
+        "df": "chr",
+        "comp": "chr",
+        "rhs": "chr",
+    },
+}
+
+BIBR13_TABLES: dict[str, str] = {
+    **BIBR12_TABLES,
+    "bib_author": "bib_author",
+    "equation": "equation",
+    "stat": "stat",
+}
+
+_WRITE_ORDER_13 = (
+    "author",
+    "affiliation",
+    "funding",
+    "text",
+    "section",
+    "url",
+    "bib",
+    "bib_author",
+    "xref",
+    "figure",
+    "table",
+    "footnote",
+    "equation",
+    "stat",
+    "supplement",
+    "subject",
+    "contributor",
+    "review",
+    "review_text",
+    "metadata_match",
+    "affiliation_match",
+    "funding_match",
+    "bib_match",
+)
+
+_V13_DROP_126: dict[str, tuple[str, ...]] = {
+    "funding": ("recipients",),
+    "bib": ("relation",),
+    "figure": ("alt_text", "image_file"),
+}
+
+_V13_METADATA_COLS = (
+    "title",
+    "title_formatted",
+    "abstract",
+    "abstract_formatted",
+    "keywords",
+    "doi",
+    "pmid",
+    "pmcid",
+    "arxiv",
+    "language",
+    "paper_type",
+    "article_type",
+    "oecd_l1",
+    "oecd_l2",
+    "journal",
+    "volume",
+    "issue",
+    "first_page",
+    "last_page",
+    "issn",
+    "publisher",
+    "published",
+    "published_date",
+    "license",
+    "license_url",
+    "license_spdx",
+    "funding_statement",
+    "coi_statement",
+    "ethics_statement",
+    "data_availability",
+)
+
+_V13_TEXT_ORDER = (
+    "text_id",
+    "text",
+    "kind",
+    "paragraph_id",
+    "section_id",
+    "page_number",
+    "formatted",
 )
 
 _SCALAR_SCHEMA = {"chr": "string", "int": "integer", "num": "number", "lgl": "boolean"}
@@ -527,6 +647,21 @@ _BIBR12_VOCAB: dict[str, dict[str, frozenset[str]]] = {
     "bib_match": {"bib_type": _BIB_TYPE_SET, "service": _SERVICES},
 }
 
+_BIBR13_VOCAB: dict[str, dict[str, frozenset[str]]] = {
+    **_BIBR12_VOCAB,
+    "text": {"kind": frozenset(["body", "abstract", "caption", "footnote", "reference"])},
+    "section": {
+        "section_type": _BIBR12_VOCAB["section"]["section_type"]
+        - frozenset(["footnote", "table", "figure"])
+    },
+    "xref": {
+        "xref_type": frozenset(
+            ["bib", "table", "figure", "footnote", "supplement", "equation", "section"]
+        )
+    },
+    "stat": {"comp": _BIBR12_VOCAB["eq"]["comp"]},
+}
+
 # values already logged in this process: (table, column, value). The values come
 # from the input (a server reads uploads), so the set and each log entry stay small.
 _LOGGED_VALUES: set[tuple[str, str, str]] = set()
@@ -548,14 +683,14 @@ def _paper_schema_bibr12() -> dict[str, Any]:
 def is_bibr12(paper: Any) -> bool:
     """Port of ``R/import-bibr12.R::.is_bibr12()``.
 
-    Whether *paper* is in bibr export schema 12.x form: its ``info`` table's
-    ``schema_version`` starts with ``12.``.
+    Whether *paper* is in bibr export schema 12.x or 13.x form: its ``info``
+    table's ``schema_version`` starts with ``12.`` or ``13.``.
     """
     info = paper.get("info") if isinstance(paper, Paper) else None
     if not isinstance(info, pd.DataFrame) or "schema_version" not in info.columns or not len(info):
         return False
     version = as_character(info["schema_version"].iloc[0])
-    return version is not None and version.startswith("12.")
+    return version is not None and version.startswith(("12.", "13."))
 
 
 _is_bibr12 = is_bibr12
@@ -1089,10 +1224,12 @@ def _bibr12_paper(
     info: pd.DataFrame,
     tables: Mapping[str, list[dict[str, Any]]],
     extraction: Any,
+    *,
+    is_v13: bool = False,
 ) -> Paper:
-    """Port of ``R/import-bibr12.R::.bibr12_paper()``: assemble a paper from 12.x parts.
+    """Port of ``R/import-bibr12.R::.bibr12_paper()``: assemble a paper from 12.x/13.x parts.
 
-    *tables* maps 12.0 table names to their normalised records (see
+    *tables* maps export table names to their normalised records (see
     :func:`_bibr12_records`); they are materialised as data frames on first
     use, like every table read from JSON.
     """
@@ -1103,6 +1240,8 @@ def _bibr12_paper(
         pid = ids[0] if ids else None  # R keeps a character(0) or longer vector
     p = Paper(None if pid is None else as_str(_jnum(pid)))
     p.info = info
+    table_map = BIBR13_TABLES if is_v13 else BIBR12_TABLES
+    col_map = BIBR13_COLS if is_v13 else BIBR12_COLS
     # the older given/family columns metacheck's modules read (ref_accuracy),
     # made in R's order: bib_match, then info_match; authors, then editors
     names: dict[str, dict[str, list[Any]]] = {}
@@ -1112,9 +1251,9 @@ def _bibr12_paper(
             "authors": [_names_records(r.get("author")) for r in records],
             "editors": [_names_records(r.get("editor")) for r in records],
         }
-    for tbl, name in BIBR12_TABLES.items():
+    for tbl, name in table_map.items():
         records = list(tables.get(tbl) or [])
-        columns = list(BIBR12_COLS[tbl])
+        columns = list(col_map[tbl])
         if tbl in names:
             records = [
                 {**r, "authors": a, "editors": e}
@@ -1126,8 +1265,8 @@ def _bibr12_paper(
         p._set_raw(name, records, columns)
     if extraction is not None:
         p["extraction"] = extraction
-    # the elements in R's order: paper_id, info, the 12.x tables, extraction
-    order = ["info", *BIBR12_TABLES.values(), "extraction"]
+    # the elements in R's order: paper_id, info, the 12.x/13.x tables, extraction
+    order = ["info", *table_map.values(), "extraction"]
     tables_now = p._tables
     object.__setattr__(
         p,
@@ -1166,17 +1305,22 @@ def _schema_version(x: Mapping[str, Any]) -> str:
 
 
 def _other_schema_advice(version: str) -> str:
-    """What to do about an export in a schema other than 12.x."""
+    """What to do about an export in a schema other than 12.x or 13.x."""
     major = re.match(r"\s*(\d+)", version)
-    if major is not None and int(major.group(1)) > 12:
-        return "Update pytacheck, or extract the paper again with a bibr version that writes schema 12.x."
-    return "Extract the paper again with a bibr version that writes schema 12.x."
+    if major is not None and int(major.group(1)) > 13:
+        return "Update pytacheck, or extract the paper again with a bibr version that writes schema 12.x or 13.x."
+    return "Extract the paper again with a bibr version that writes schema 12.x or 13.x."
 
 
-def _log_new_values(records: Mapping[str, Sequence[Any]], version: str, file_name: str) -> None:
-    """Log the enum values of *records* that 12.x does not list, each once per process.
+def _log_new_values(
+    records: Mapping[str, Sequence[Any]],
+    version: str,
+    file_name: str,
+    vocab: Mapping[str, Mapping[str, frozenset[str]]] = _BIBR12_VOCAB,
+) -> None:
+    """Log the enum values of *records* that the schema does not list, each once per process.
 
-    The values stay in the paper as they are: bibr's policy for 12.x is that a
+    The values stay in the paper as they are: bibr's policy for 12.x/13.x is that a
     reader accepts enum values it does not know. Only strings are checked. A
     value is cut to 64 characters, an entry lists at most 10 values per column
     (``left_out`` counts the others), and a process remembers at most 500 values.
@@ -1184,7 +1328,7 @@ def _log_new_values(records: Mapping[str, Sequence[Any]], version: str, file_nam
     """
     new: dict[str, list[str]] = {}
     left_out = 0
-    for table, columns in _BIBR12_VOCAB.items():
+    for table, columns in vocab.items():
         for row in records.get(table, ()):
             if not isinstance(row, Mapping):
                 continue
@@ -1225,14 +1369,18 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
     array keeps its first value (see :func:`_bibr12_records`).
     """
     version = _schema_version(x)
-    if not grepl(r"^12\.", version):
+    if not grepl(r"^1[23]\.", version):
         raise ValueError(
-            f"bibr export schema {version} is not supported: metacheck reads schema 12.x "
+            f"bibr export schema {version} is not supported: metacheck reads schema 12.x and 13.x "
             f"and the older files without a root schema_version ({file_name}). "
             + _other_schema_advice(version)
         )
 
-    raw = {tbl: _as_rows(x.get(tbl)) for tbl in BIBR12_TABLES}
+    is_v13 = version.startswith("13.")
+    table_map = BIBR13_TABLES if is_v13 else BIBR12_TABLES
+    col_map = BIBR13_COLS if is_v13 else BIBR12_COLS
+
+    raw = {tbl: _as_rows(x.get(tbl)) for tbl in table_map}
     for rows in raw.values():
         for row in rows:
             if type(row) is not dict:
@@ -1241,6 +1389,7 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
         {**raw, "source": [_field(x, "source")], "metadata": [_field(x, "metadata")]},
         version,
         file_name,
+        _BIBR13_VOCAB if is_v13 else _BIBR12_VOCAB,
     )
 
     # metacheck keeps degrees of freedom in parentheses, as printed: "(28)"
@@ -1248,6 +1397,21 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
         {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
         for r in raw["eq"]
     ]
+    if is_v13:
+        raw["stat"] = [
+            {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
+            for r in raw["stat"]
+        ]
+        # Mirror v13 stat[] into eq[] (stat_id -> eq_id) so existing checks reading paper.eq work
+        if not raw["eq"] and raw["stat"]:
+            raw["eq"] = [
+                {
+                    **{k: v for k, v in r.items() if k != "stat_id"},
+                    "eq_id": r.get("stat_id"),
+                }
+                for r in raw["stat"]
+                if isinstance(r, dict)
+            ]
 
     # exact keys (metacheck's `$` also matches a prefix: metadata_match stands
     # in for a missing metadata object; U25)
@@ -1255,14 +1419,14 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
     info = _bibr12_info(_field(x, "metadata"), _field(x, "source"), version, extraction)
 
     tables: dict[str, list[dict[str, Any]]] = {}
-    for tbl in BIBR12_TABLES:
+    for tbl in table_map:
         drop = ("image",) if tbl == "figure" and not include_images else ()
-        tables[tbl] = _bibr12_records(raw[tbl], BIBR12_COLS[tbl], drop, _validated=True)
-    return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction)
+        tables[tbl] = _bibr12_records(raw[tbl], col_map[tbl], drop, _validated=True)
+    return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction, is_v13=is_v13)
 
 
 def _written_paper_version(x: Mapping[str, Any]) -> str | None:
-    """The 12.x schema version of a paper object ``paper_write(schema_version = NULL)`` saved.
+    """The 12.x/13.x schema version of a paper object ``paper_write(schema_version = NULL)`` saved.
 
     Such a file has no root ``schema_version``; its ``info`` (one row) names the
     form of the paper it holds. ``None`` for any other file (metacheck's older form,
@@ -1271,11 +1435,11 @@ def _written_paper_version(x: Mapping[str, Any]) -> str | None:
     info = _field(x, "info")
     row = info[0] if isinstance(info, list) and info else info
     version = _chr_first(_field(row, "schema_version")) if isinstance(row, Mapping) else None
-    return version if version is not None and version.startswith("12.") else None
+    return version if version is not None and version.startswith(("12.", "13.")) else None
 
 
 def _bibr12_from_paper_object(x: Mapping[str, Any], include_images: bool) -> Paper:
-    """A 12.x paper saved as a paper object (``paper_write(schema_version = NULL)``), as it was.
+    """A 12.x/13.x paper saved as a paper object (``paper_write(schema_version = NULL)``), as it was.
 
     metacheck reads such a file as its older form and converts it again
     (``.bibr10_to_bibr12()``), which loses what the 12.x paper had: cross-references
@@ -1288,15 +1452,18 @@ def _bibr12_from_paper_object(x: Mapping[str, Any], include_images: bool) -> Pap
     row = row if isinstance(row, Mapping) else {}
     extraction = _field(x, "extraction")
     version = _written_paper_version(x) or "12.0"
+    is_v13 = version.startswith("13.")
+    table_map = BIBR13_TABLES if is_v13 else BIBR12_TABLES
+    col_map = BIBR13_COLS if is_v13 else BIBR12_COLS
     info = _bibr12_info(row, row, version, extraction)
     for col in ("file_hash", "bibr_version"):
         if col in row:
             info[col] = pd.Series([_chr_first(row[col])], dtype=info[col].dtype)
     tables: dict[str, list[dict[str, Any]]] = {}
-    for tbl, name in BIBR12_TABLES.items():
+    for tbl, name in table_map.items():
         drop = ("image",) if tbl == "figure" and not include_images else ()
-        tables[tbl] = _bibr12_records(_as_rows(x.get(name)), BIBR12_COLS[tbl], drop)
-    return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction)
+        tables[tbl] = _bibr12_records(_as_rows(x.get(name)), col_map[tbl], drop)
+    return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction, is_v13=is_v13)
 
 
 def _paren_df(df: Any) -> str | None:
@@ -1437,15 +1604,47 @@ def _converter() -> dict[str, Any]:
     return {"name": "pytacheck", "version": __version__, "build_sha": None}
 
 
-def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
-    """Port of ``R/import-bibr12.R::.paper_to_bibr12()``: a paper as a bibr 12.0 export.
+def _fill_v13_text_kind(tables: Mapping[str, dict[str, Any]]) -> list[str]:
+    """Derive missing ``text.kind`` values when upgrading a 12.x paper to 13.0."""
+    text_tbl = tables["text"]
+    tids = text_tbl["text_id"]
+    kinds = list(text_tbl["kind"])
+    sec_tbl = tables["section"]
+    sec_type_by_id = dict(zip(sec_tbl["section_id"], sec_tbl["section_type"], strict=True))
+    ref_ids = {t for t in tables["bib"]["text_id"] if t is not None}
+    cap_ids = {t for t in tables["figure"]["text_id"] if t is not None} | {
+        t for t in tables["table"]["text_id"] if t is not None
+    }
+    fn_ids = {t for t in tables["footnote"]["text_id"] if t is not None}
+    out: list[str] = []
+    for tid, sid, existing in zip(tids, text_tbl["section_id"], kinds, strict=True):
+        if existing is not None:
+            out.append(existing)
+            continue
+        stype = sec_type_by_id.get(sid)
+        if tid in fn_ids:
+            out.append("footnote")
+        elif tid in cap_ids:
+            out.append("caption")
+        elif tid in ref_ids or stype == "references":
+            out.append("reference")
+        elif stype == "abstract":
+            out.append("abstract")
+        else:
+            out.append("body")
+    return out
 
-    Called by ``paper_write(schema_version="12.0")``. Keeps the extraction
+
+def paper_to_bibr12(paper: Paper, target_version: str | None = None) -> dict[str, Any]:
+    """Port of ``R/import-bibr12.R::.paper_to_bibr12()``: a paper as a bibr 12.0/12.6/13.0 export.
+
+    Called by ``paper_write(schema_version="12.0" | "13.0")``. Keeps the extraction
     block of the paper (a bibr export keeps bibr as its producer and the time
-    bibr extracted it) and names the converter. A paper read from a later 12.x
-    file is not rewritten, since the rewrite would have to keep keys it does
-    not know. Match rows made by ``add_bib_match()`` are converted to the 12.0
-    columns; a score off the 0-1 scale is written as null with a
+    bibr extracted it) and names the converter. A paper read from a later minor
+    file (e.g. 12.1 when writing 12.0, or 13.1 when writing 13.0) is not
+    rewritten, since the rewrite would have to keep keys it does not know.
+    Match rows made by ``add_bib_match()`` are converted to the export columns;
+    a score off the 0-1 scale is written as null with a
     ``METACHECK_MATCH_SCORE_NOT_0_1`` warning.
 
     Deliberate difference: ``extraction.converter`` names pytacheck and its
@@ -1455,45 +1654,77 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
     ``_Array`` tuples).
     """
     pid = as_str(paper.paper_id)
+    req_ver = target_version or "12.0"
     if not is_bibr12(paper):
         raise ValueError(
-            'paper_write(schema_version = "12.0") writes papers read from a bibr 12.x '
-            'export, or converted from Grobid TEI with grobid_to_bibr(schema_version = "12.0"); '
+            f'paper_write(schema_version = "{req_ver}") writes papers read from a bibr 12.x '
+            'or 13.x export, or converted from Grobid TEI with grobid_to_bibr(schema_version = "12.0"); '
             f"'{'NA' if pid is None else pid}' is in metacheck's older format"
         )
-    version = paper.info["schema_version"].iloc[0]
+    source_version = paper.info["schema_version"].iloc[0]
     ext_in = paper.get("extraction")
     ext_in = ext_in if isinstance(ext_in, Mapping) else {}
-    # a 12.6 paper pytacheck converted itself (from a publisher's XML) is written as 12.6
     converted = _field(_field(ext_in, "producer"), "name") != "bibr"
-    if version != "12.0" and not (version == "12.6" and converted):
-        raise ValueError(
-            f"paper_write(schema_version = \"12.0\") cannot rewrite '{pid}': it was read from "
-            f"bibr export schema {version}, and a rewrite keeps every key, including those "
-            "metacheck does not know"
-        )
+    write_v13 = target_version == "13.0"
+    if write_v13:
+        if source_version not in ("13.0", "12.0") and not (source_version == "12.6" and converted):
+            raise ValueError(
+                f"paper_write(schema_version = \"13.0\") cannot rewrite '{pid}': it was read from "
+                f"bibr export schema {source_version}, and a rewrite keeps every key, including those "
+                "metacheck does not know"
+            )
+        version = "13.0"
+    else:
+        if source_version != "12.0" and not (source_version == "12.6" and converted):
+            raise ValueError(
+                f"paper_write(schema_version = \"12.0\") cannot rewrite '{pid}': it was read from "
+                f"bibr export schema {source_version}, and a rewrite keeps every key, including those "
+                "metacheck does not know"
+            )
+        version = source_version
 
     warns = ext_in.get("warnings")
     warnings_out: list[Any] = (
         list(warns) if isinstance(warns, list) else [] if warns is None else [warns]
     )
 
+    table_map = BIBR13_TABLES if write_v13 else BIBR12_TABLES
+    col_map = BIBR13_COLS if write_v13 else BIBR12_COLS
+
     tables: dict[str, dict[str, Any]] = {}
-    for tbl, name in BIBR12_TABLES.items():
+    for tbl, name in table_map.items():
         df = paper.get(name)
         columns: dict[str, Any] = {}
         n = 0
         if isinstance(df, pd.DataFrame):
-            columns = {c: df[c] for c in BIBR12_COLS[tbl] if c in df.columns}
+            columns = {c: df[c] for c in col_map[tbl] if c in df.columns}
             n = len(df)
-        tables[tbl] = _bibr12_columns(columns, BIBR12_COLS[tbl], n)
+        tables[tbl] = _bibr12_columns(columns, col_map[tbl], n)
 
-    # 12.x writes degrees of freedom bare: "28"
+    # 12.x/13.x write degrees of freedom bare: "28"
     tables["eq"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["eq"]["df"]))
+    if write_v13:
+        tables["stat"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["stat"]["df"]))
+        if not tables["stat"]["stat_id"] and tables["eq"]["eq_id"]:
+            tables["stat"] = {
+                ("stat_id" if k == "eq_id" else k): v for k, v in tables["eq"].items()
+            }
+        if any(k is None for k in tables["text"]["kind"]):
+            tables["text"]["kind"] = _fill_v13_text_kind(tables)
+        if tables["xref"]["xref_type"]:
+            tables["xref"]["xref_type"] = [
+                "footnote" if t == "foot" else "supplement" if t == "supplementary" else t
+                for t in tables["xref"]["xref_type"]
+            ]
+        if tables["section"]["section_type"]:
+            tables["section"]["section_type"] = [
+                "unknown" if t in ("footnote", "figure", "table") else t
+                for t in tables["section"]["section_type"]
+            ]
 
     # match rows made by metacheck's add_bib_match() have the older columns
     for tbl in ("bib_match", "metadata_match"):
-        df = paper.get(BIBR12_TABLES[tbl])
+        df = paper.get(table_map[tbl])
         rows = tables[tbl]
         if not isinstance(df, pd.DataFrame) or not len(df):
             continue
@@ -1525,12 +1756,17 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
         rows["bib_type"] = _bibr12_bib_type(rows["bib_type"])
         rows["doi"] = _bibr12_doi(rows["doi"])
 
-    # a 12.0 export has none of the 12.6 columns and tables: its strict schema rejects them
     v126 = version == "12.6"
+    write_order = _WRITE_ORDER_13 if write_v13 else (_WRITE_ORDER_126 if v126 else _WRITE_ORDER)
     out_tables: dict[str, list[dict[str, Any]]] = {}
-    for tbl in _WRITE_ORDER_126 if v126 else _WRITE_ORDER:
-        cols = BIBR12_COLS[tbl]
-        if not v126:
+    for tbl in write_order:
+        cols = col_map[tbl]
+        if write_v13:
+            drop = _V13_DROP_126.get(tbl, ())
+            cols = {c: t for c, t in cols.items() if c not in drop}
+            if tbl == "text":
+                cols = {c: cols[c] for c in _V13_TEXT_ORDER if c in cols}
+        elif not v126:
             cols = {c: t for c, t in cols.items() if c not in _V126_COLS.get(tbl, ())}
         out_tables[tbl] = _rows_out(tables[tbl], cols)
 
@@ -1541,8 +1777,13 @@ def paper_to_bibr12(paper: Paper) -> dict[str, Any]:
         1,
     )
     metadata: dict[str, Any] = {}
-    for col, typ in BIBR12_COLS["metadata"].items():
-        if not v126 and col in _V126_COLS["metadata"]:
+    meta_iter = (
+        [(c, BIBR12_COLS["metadata"][c]) for c in _V13_METADATA_COLS]
+        if write_v13
+        else list(BIBR12_COLS["metadata"].items())
+    )
+    for col, typ in meta_iter:
+        if not write_v13 and not v126 and col in _V126_COLS["metadata"]:
             continue
         v = meta_cols[col]
         if typ in _SCALAR_SCHEMA:
@@ -1658,8 +1899,12 @@ def bibr12_json(x: Any) -> str:
 _bibr12_json = bibr12_json
 
 
-def write_bibr12(paper: Paper, json_path: str | PathLike[str]) -> Path:
-    """Write *paper* as a bibr 12.0 file (``write_json()`` of ``.paper_to_bibr12()``)."""
+def write_bibr12(
+    paper: Paper, json_path: str | PathLike[str], target_version: str | None = None
+) -> Path:
+    """Write *paper* as a bibr 12.0/12.6/13.0 file (``write_json()`` of ``.paper_to_bibr12()``)."""
     path = Path(json_path)
-    path.write_bytes((bibr12_json(paper_to_bibr12(paper)) + "\n").encode("utf-8"))
+    path.write_bytes(
+        (bibr12_json(paper_to_bibr12(paper, target_version=target_version)) + "\n").encode("utf-8")
+    )
     return path

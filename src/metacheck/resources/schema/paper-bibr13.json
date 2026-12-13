@@ -1,0 +1,210 @@
+{
+  "description": "What a paper read from a bibr export schema 13.x file adds to paper-bibr12.json: bib_author, equation, stat, text.kind, and xref_type footnote/supplement. Merged onto load_schema_bibr12() by load_schema_bibr13().",
+  "properties": {
+    "bib_author": {
+      "description": "bibr 13.x: structured reference authors (one row per author per bib entry)",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bib_author_row"
+      }
+    },
+    "equation": {
+      "description": "bibr 13.x: display and inline LaTeX formulas",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/equation"
+      }
+    },
+    "stat": {
+      "description": "bibr 13.x: inline statistical comparisons (replaces eq in 13.x)",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stat"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "properties": {
+        "kind": {
+          "description": "bibr 13.x: role of the text row (body, abstract, caption, footnote, or reference)",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "body",
+            "abstract",
+            "caption",
+            "footnote",
+            "reference"
+          ]
+        }
+      }
+    },
+    "xref": {
+      "properties": {
+        "xref_type": {
+          "enum": [
+            "footnote",
+            "supplement"
+          ]
+        }
+      }
+    },
+    "bib_author_row": {
+      "type": "object",
+      "required": [
+        "bib_author_id",
+        "bib_id",
+        "position"
+      ],
+      "properties": {
+        "bib_author_id": {
+          "description": "1-based position across all reference authors",
+          "type": "integer"
+        },
+        "bib_id": {
+          "description": "The bib entry the author belongs to",
+          "type": "integer"
+        },
+        "position": {
+          "description": "1-based position within the reference's author list",
+          "type": "integer"
+        },
+        "given": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "family": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "suffix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "literal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "equation": {
+      "type": "object",
+      "required": [
+        "equation_id",
+        "latex"
+      ],
+      "properties": {
+        "equation_id": {
+          "description": "1-based position",
+          "type": "integer"
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latex": {
+          "type": "string"
+        },
+        "section_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paragraph_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "page_number": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "stat": {
+      "type": "object",
+      "required": [
+        "stat_id",
+        "text_id",
+        "grp_id"
+      ],
+      "properties": {
+        "stat_id": {
+          "description": "1-based position",
+          "type": "integer"
+        },
+        "text_id": {
+          "type": "integer"
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "grp_id": {
+          "type": "integer"
+        },
+        "verbatim": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lhs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "df": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "comp": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rhs": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -56,15 +56,15 @@ def test_an_older_schema_says_what_to_do(tmp_path: Path, version: str) -> None:
             read()
         message = str(err.value)
         assert f"bibr export schema {version} is not supported" in message
-        assert "reads schema 12.x" in message
+        assert "reads schema 12.x and 13.x" in message
         assert message.endswith(
-            "Extract the paper again with a bibr version that writes schema 12.x."
+            "Extract the paper again with a bibr version that writes schema 12.x or 13.x."
         )
 
 
 def test_a_newer_schema_says_to_update(tmp_path: Path) -> None:
-    path = with_changes(V12_1, tmp_path, schema_version="13.0")
-    with pytest.raises(ValueError, match=r"schema 13\.0 is not supported.*Update pytacheck"):
+    path = with_changes(V12_1, tmp_path, schema_version="14.0")
+    with pytest.raises(ValueError, match=r"schema 14\.0 is not supported.*Update pytacheck"):
         pc.read(path)
 
 
@@ -270,13 +270,13 @@ def test_a_folder_reads_both_formats(tmp_path: Path) -> None:
 
 
 def test_read_warns_why_it_skipped_a_file(tmp_path: Path) -> None:
-    path = with_changes(PLATFORM, tmp_path, schema_version="13.0")
+    path = with_changes(PLATFORM, tmp_path, schema_version="14.0")
     (tmp_path / "platform.json").write_bytes(PLATFORM.read_bytes())
     with pytest.warns(
-        UserWarning, match=r"^Could not read changed\.json: bibr export schema 13\.0 is not"
+        UserWarning, match=r"^Could not read changed\.json: bibr export schema 14\.0 is not"
     ):
         paper = pc.read(tmp_path)
     assert paper.info["schema_version"].tolist() == ["12.1"]
     # one file on its own raises its error
-    with pytest.raises(ValueError, match=r"schema 13\.0 is not supported"):
+    with pytest.raises(ValueError, match=r"schema 14\.0 is not supported"):
         pc.read(path)

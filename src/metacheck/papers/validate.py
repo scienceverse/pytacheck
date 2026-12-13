@@ -16,7 +16,7 @@ import pandas as pd
 
 from metacheck._values import is_missing
 from metacheck.papers.model import Paper
-from metacheck.papers.schema import load_schema_bibr12, table_columns
+from metacheck.papers.schema import load_schema_bibr12, load_schema_bibr13, table_columns
 
 __all__ = ["PaperValidationError", "paper_validate"]
 
@@ -72,7 +72,14 @@ def paper_validate(paper: Paper) -> bool:
     """Return ``True`` or raise :class:`PaperValidationError`; warns on extras."""
     if not isinstance(paper, Paper):
         raise PaperValidationError("The following tables are missing:\n info, author, text")
-    schema = load_schema_bibr12()
+    info = paper.get("info")
+    is_v13 = False
+    if isinstance(info, pd.DataFrame) and "schema_version" in info.columns and len(info):
+        sv = info["schema_version"].iloc[0]
+        is_v13 = isinstance(sv, str) and sv.startswith("13.")
+    if not is_v13 and any(t in paper for t in ("stat", "equation", "bib_author")):
+        is_v13 = True
+    schema = load_schema_bibr13() if is_v13 else load_schema_bibr12()
     errors: list[str] = []
     notes: list[str] = []
     required = [t for t in schema["required"] if t != "paper_id"]

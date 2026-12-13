@@ -97,6 +97,10 @@
 "bibr12/module.all_urls.PMC4383902": *d82
 "bibr12/module.all_urls.full": *d82
 "bibr12_review/module.all_urls.edge_types": *d82
+"bibr12/.read_bibr.error.v13":
+  kind: deliberate
+  ref: D173
+  reason: pytacheck (and metacheck 0.5.2.40) now reads bibr export schema 13.x natively; the pinned 0.5.2.26 R golden predates v13 support
 "grobid12/module.all_urls.0956797615569889": *d82
 "grobid12/module.all_urls.debruine": *d82
 # (D83, open_practices' own reading of bibr's data availability statement, is superseded: metacheck

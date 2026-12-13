@@ -390,7 +390,12 @@ def extract_tests(paper: Any) -> pd.DataFrame:
         return bind_rows(parts).reset_index(drop=True) if parts else _empty_tests()
 
     is_paper = isinstance(paper, Paper)
-    eq = paper.get("eq") if is_paper else None
+    stat = paper.get("stat") if is_paper else None
+    eq = (
+        stat
+        if isinstance(stat, pd.DataFrame) and len(stat) > 0
+        else (paper.get("eq") if is_paper else None)
+    )
     if not isinstance(eq, pd.DataFrame) or len(eq) == 0:
         try:
             eq = extract_eq(paper)
