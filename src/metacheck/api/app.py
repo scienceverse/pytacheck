@@ -885,11 +885,15 @@ def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
 
 def _r_paper(paper: Any, folder: str) -> Path:
     """The paper as R reads it: the uploaded bibr JSON itself, or (a document bibr extracted
-    here) the paper written as bibr 12.0 JSON."""
-    from metacheck.rengine import paper_file
+    here, or a v13 paper handed to an older R metacheck < 0.5.2.40) written via ``paper_file()``."""
+    from metacheck.rengine import _is_v13_paper, _r_supports_v13, paper_file
 
     data, filename = _UPLOAD.get((b"", ""))
-    if data and Path(filename or "").suffix.lower() not in _SOURCE_SUFFIXES:
+    if (
+        data
+        and Path(filename or "").suffix.lower() not in _SOURCE_SUFFIXES
+        and not (_is_v13_paper(paper) and not _r_supports_v13())
+    ):
         path = Path(folder) / "paper.json"
         path.write_bytes(data)
         return path

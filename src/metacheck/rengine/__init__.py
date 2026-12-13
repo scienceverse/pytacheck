@@ -820,16 +820,48 @@ def report_version(metacheck_version: str, r_version: str) -> str:
     return f"{metacheck_version} (R metacheck on R {r_version}; report by pytacheck {__version__})"
 
 
-def paper_file(paper: Any, folder: str | os.PathLike[str]) -> Path:
-    """*paper* written as a JSON file in *folder*, for R to read: a bibr 12.0 export for a
+def _r_supports_v13(exe: str | None = None) -> bool:
+    """Whether the installed R metacheck natively reads bibr export schema 13.x (>= 0.5.2.40)."""
+    try:
+        ver_str = info(exe).metacheck_version
+    except Exception:
+        return False
+    parts = [int(p) for p in re.findall(r"\d+", ver_str or "")]
+    while len(parts) < 4:
+        parts.append(0)
+    return tuple(parts[:4]) >= (0, 5, 2, 40)
+
+
+def _is_v13_paper(paper: Any) -> bool:
+    info_tbl = paper.get("info") if hasattr(paper, "get") else None
+    if (
+        info_tbl is None
+        or "schema_version" not in getattr(info_tbl, "columns", ())
+        or not len(info_tbl)
+    ):
+        return False
+    sv = info_tbl["schema_version"].iloc[0]
+    return isinstance(sv, str) and sv.startswith("13.")
+
+
+def paper_file(paper: Any, folder: str | os.PathLike[str], *, exe: str | None = None) -> Path:
+    """*paper* written as a JSON file in *folder*, for R to read: a bibr 12.0/13.0 export for a
     paper read from one, else the paper as metacheck's ``paper_write()`` saves it.
 
-    Only needed when the paper did not come from a file R reads (a bibr JSON or a GROBID
-    XML file): R reads those files themselves.
+    When *paper* uses bibr schema 13.x and the installed R metacheck predates 0.5.2.40,
+    writes a 12.0 compatibility export (preserving mirrored ``eq`` statistics and v12
+    ``xref_type`` names) so older R engines can still check v13 papers.
     """
+    from metacheck.io.bibr12 import write_bibr12
     from metacheck.papers.io import paper_write
 
     try:
+        if _is_v13_paper(paper) and not _r_supports_v13(exe):
+            save_dir = Path(folder).resolve()
+            save_dir.mkdir(parents=True, exist_ok=True)
+            return write_bibr12(
+                paper, save_dir / "paper.json", target_version="12.0", allow_downgrade=True
+            )
         return Path(str(paper_write(paper, "paper", folder)))
     except ValueError as exc:
         raise REngineError(f"This paper cannot be handed to R: {exc}") from exc

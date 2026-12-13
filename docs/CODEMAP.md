@@ -722,7 +722,7 @@ Python: [papers/io.py](../src/metacheck/papers/io.py), [io/read.py](../src/metac
 | R function | Python | Parity | Differences | Notes |
 |---|---|---|---|---|
 | `read()` | [`metacheck.io.read:read`](../src/metacheck/io/read.py) | yes | U24, U28, U249, U261 |  |
-| `.read_bibr()` | [`metacheck.papers.io:read_bibr`](../src/metacheck/papers/io.py) | yes | — | Python name differs: `read_bibr`. |
+| `.read_bibr()` | [`metacheck.papers.io:read_bibr`](../src/metacheck/papers/io.py) | yes | D173 | Python name differs: `read_bibr`. |
 
 ### `R/jasp.R`
 

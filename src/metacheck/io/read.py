@@ -66,6 +66,10 @@ def _read_one(path: str, include_images: bool, bibr_options: dict[str, Any]) -> 
     name = base.lower()
     if name.endswith(".json"):
         return read_bibr(path, include_images)
+    if name.endswith(".parquet"):
+        from metacheck.papers.io import read_bibr_parquet
+
+        return read_bibr_parquet(path, include_images)
     if name.endswith(".xml"):
         return _read_xml_fulltext(path)
     if name.endswith(".docx"):
@@ -154,7 +158,23 @@ def read(
         names = [os.fspath(p) for p in file_path]
 
     if len(names) == 1 and os.path.isdir(os.path.expanduser(names[0])):
+        root_dir = Path(os.path.expanduser(names[0]))
+        if (root_dir / "paper.parquet").is_file() or (root_dir / "paper").is_dir():
+            from metacheck.papers.io import read_bibr_parquet_dir
+
+            return read_bibr_parquet_dir(root_dir, include_images)
+        if (root_dir / "tables").is_dir() and (
+            (root_dir / "tables" / "paper.parquet").is_file()
+            or (root_dir / "tables" / "paper").is_dir()
+        ):
+            from metacheck.papers.io import read_bibr_parquet_dir
+
+            return read_bibr_parquet_dir(root_dir / "tables", include_images)
         names = _list_papers(names[0], recursive)
+    if len(names) == 1 and names[0].lower().endswith(".jsonl.zst"):
+        from metacheck.papers.io import read_bibr_jsonl_zst
+
+        return read_bibr_jsonl_zst(names[0], include_images)
     if not names:
         from metacheck.utils import message
 
@@ -748,7 +768,7 @@ def _paper_repair_text(paper: Any) -> Any:
     text.set("text", new)
     if not has_id:
         return paper
-    for tbl in ("url", "xref", "eq"):
+    for tbl in ("url", "xref", "eq", "stat"):
         df = _Column(paper, tbl)
         if df.n == 0 or not df.has("text_id", "start", "end"):
             continue

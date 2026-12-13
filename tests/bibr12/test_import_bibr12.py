@@ -221,7 +221,7 @@ def test_a_later_bibr12_file_reads_ignoring_unknown_keys(f12, tmp_path: Path) ->
     assert paper.extraction["new_block"] == {"new_field": "new"}
 
 
-@pytest.mark.parametrize("version", ["11.0", "13.0", 12])
+@pytest.mark.parametrize("version", ["11.0", "14.0", 12])
 def test_only_bibr_schema_12x_is_read(f12, tmp_path: Path, version: Any) -> None:
     json = read_json(f12("probe_html"))
     json["schema_version"] = version
@@ -290,7 +290,9 @@ def test_paper_write_default_output(f12, tmp_path: Path) -> None:
     older.info["schema_version"] = pd.Series([None], dtype="string")
     with pytest.raises(ValueError, match="metacheck's older format"):
         pc.paper_write(older, save_path=tmp_path, schema_version="12.0")
-    with pytest.raises(ValueError, match=r'schema_version must be "auto", None or "12\.0"'):
+    with pytest.raises(
+        ValueError, match=r'schema_version must be "auto", None, "12\.0", or "13\.0"'
+    ):
         pc.paper_write(paper, save_path=tmp_path, schema_version="11.0")
 
     # a paper read from a later 12.x file is not rewritten

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import math
 import os
 from collections.abc import Mapping, Sequence
@@ -269,6 +270,94 @@ def read_bibr(file_path: str | PathLike[str], include_images: bool = False) -> P
     return _from_bibr_legacy(data, include_images, os.path.basename(file_path))
 
 
+def _decompress_zstd_bytes(data: bytes) -> bytes:
+    """Decompress Zstandard bytes using stdlib 3.14, ``zstandard``, or ``pyarrow``."""
+    try:
+        stdlib_zstd = importlib.import_module("compression.zstd")
+
+        return bytes(stdlib_zstd.decompress(data))
+    except ImportError:
+        pass
+    try:
+        zstandard = importlib.import_module("zstandard")
+
+        return bytes(zstandard.ZstdDecompressor().decompress(data))
+    except ImportError:
+        pass
+    try:
+        pa = importlib.import_module("pyarrow")
+
+        return bytes(pa.Codec("zstd").decompress(data))
+    except ImportError as exc:
+        raise ImportError(
+            "Reading .zst / zstd-compressed bibr exports requires Python 3.14+, "
+            "pyarrow, or zstandard."
+        ) from exc
+
+
+def read_bibr_parquet(file_path: str | PathLike[str], include_images: bool = False) -> Paper:
+    """Read a single-paper nested bibr v13 Parquet export (``?format=parquet`` or ``write_nested_parquet``)."""
+    try:
+        corpus_mod = importlib.import_module("bibr.export.corpus")
+        read_nested_parquet = getattr(corpus_mod, "read_nested_parquet", None)
+        if callable(read_nested_parquet):
+            payload = read_nested_parquet(file_path)
+            return from_bibr(payload, include_images=include_images)
+    except ImportError:
+        pass
+    try:
+        pq = importlib.import_module("pyarrow.parquet")
+    except ImportError as exc:
+        raise ImportError("Reading bibr Parquet files requires pyarrow.") from exc
+
+    table = pq.read_table(file_path)
+    if table.num_rows == 0:
+        raise ValueError(f"{os.path.basename(file_path)} contains no paper rows")
+    row = table.to_pylist()[0]
+    for json_col in ("source", "metadata", "extraction"):
+        val = row.get(json_col)
+        if isinstance(val, str | bytes):
+            row[json_col] = orjson.loads(val)
+    return from_bibr(row, include_images=include_images)
+
+
+def read_bibr_parquet_dir(
+    dir_path: str | PathLike[str], include_images: bool = False
+) -> Paper | PaperList:
+    """Read a bibr v13 relational Parquet directory (``<out>/tables/``)."""
+    try:
+        tables_mod = importlib.import_module("bibr.export.tables")
+        iter_papers_from_tables = getattr(tables_mod, "iter_papers_from_tables", None)
+    except ImportError:
+        iter_papers_from_tables = None
+    if not callable(iter_papers_from_tables):
+        raise ImportError(
+            "Reading bibr relational Parquet table directories requires bibr>=0.9 (with pyarrow)."
+        )
+
+    papers = [
+        from_bibr(p, include_images=include_images) for p in iter_papers_from_tables(dir_path)
+    ]
+    if len(papers) == 1:
+        return papers[0]
+    return PaperList(papers)
+
+
+def read_bibr_jsonl_zst(
+    file_path: str | PathLike[str], include_images: bool = False
+) -> Paper | PaperList:
+    """Read a bibr v13 ``.jsonl.zst`` shard into a :class:`Paper` or :class:`PaperList`."""
+    raw = _decompress_zstd_bytes(Path(file_path).read_bytes())
+    papers = [
+        from_bibr(orjson.loads(line), include_images=include_images)
+        for line in raw.splitlines()
+        if line.strip()
+    ]
+    if len(papers) == 1:
+        return papers[0]
+    return PaperList(papers)
+
+
 def test_paper(text: Sequence[str] | None = None, url: Sequence[str] = ()) -> Paper:
     """``test_paper()``: a paper with the given sentences (default A-Z).
 
@@ -398,8 +487,8 @@ def paper_write(
     (one name writes every paper to the same file, as in metacheck). One
     ``.json`` or ``.zip`` suffix is dropped from a file name.
     """
-    if schema_version not in ("auto", None, "12.0"):
-        raise ValueError('schema_version must be "auto", None or "12.0"')
+    if schema_version not in ("auto", None, "12.0", "13.0"):
+        raise ValueError('schema_version must be "auto", None, "12.0", or "13.0"')
     require_save_path(save_path)  # there is no default folder
     save_dir = Path(save_path).resolve()
     save_dir.mkdir(parents=True, exist_ok=True)
@@ -428,11 +517,15 @@ def paper_write(
     if schema_version == "auto":
         from metacheck.io.bibr12 import is_bibr12
 
-        schema_version = "12.0" if is_bibr12(p) else None
+        if is_bibr12(p):
+            sv = str(p.info["schema_version"].iloc[0])
+            schema_version = "13.0" if sv.startswith("13.") else "12.0"
+        else:
+            schema_version = None
     if schema_version is not None:
         from metacheck.io.bibr12 import write_bibr12
 
-        return write_bibr12(p, path)
+        return write_bibr12(p, path, target_version=schema_version)
     payload = orjson.dumps(
         paper_to_json(p),
         default=_json_default,

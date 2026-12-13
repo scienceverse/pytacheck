@@ -59,6 +59,7 @@ __all__ = [
     "infer_column",
     "load_schema",
     "load_schema_bibr12",
+    "load_schema_bibr13",
     "table_columns",
     "table_names",
 ]
@@ -117,9 +118,17 @@ def load_schema_bibr12() -> dict[str, Any]:
 
 
 @functools.cache
+def load_schema_bibr13() -> dict[str, Any]:
+    """``load_schema_bibr12()`` merged with ``paper-bibr13.json`` (bibr 13.x tables and columns)."""
+    add = dict(_read_schema("paper-bibr13.json"))
+    add.pop("description", None)
+    return _schema_merge(load_schema_bibr12(), add)
+
+
+@functools.cache
 def table_names() -> tuple[str, ...]:
     """Every table the (merged) schema defines (``properties`` minus ``paper_id``)."""
-    return tuple(k for k in load_schema_bibr12()["properties"] if k != "paper_id")
+    return tuple(k for k in load_schema_bibr13()["properties"] if k != "paper_id")
 
 
 @functools.cache
@@ -149,12 +158,12 @@ def _def_columns(schema: Mapping[str, Any], table: str) -> tuple[tuple[str, str]
 def table_columns(table: str) -> tuple[tuple[str, str], ...]:
     """``(column, schema type)`` pairs for *table*, in schema order.
 
-    From the merged schema (:func:`load_schema_bibr12`), which
+    From the merged schema (:func:`load_schema_bibr13`), which
     ``.paper_coerce()`` and ``paper_validate()`` use. The schema type is the
     *first* listed type (``["integer", "null"]`` -> ``"integer"``), exactly
     like ``.paper_coerce()``.
     """
-    return _def_columns(load_schema_bibr12(), table)
+    return _def_columns(load_schema_bibr13(), table)
 
 
 @functools.cache
