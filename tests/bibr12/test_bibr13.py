@@ -220,3 +220,28 @@ def test_convert_bibr_v13_tables_diagnostics_and_bulk(
     urls = [u for _, u, _ in calls]
     assert any(u.endswith("/papers/jobs/status") for u in urls)
     assert any(u.endswith("/papers/jobs/results") for u in urls)
+
+
+def test_rengine_paper_file_downgrades_v13_for_older_r(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck import rengine
+
+    paper = pc.read(V13_FULL)
+
+    # Older R metacheck (< 0.5.2.40): downgrades v13 -> strict 12.0 with eq & foot/supplementary
+    monkeypatch.setattr(rengine, "_r_supports_v13", lambda _exe=None: False)
+    p12_path = rengine.paper_file(paper, tmp_path / "old_r")
+    d12 = orjson.loads(p12_path.read_bytes())
+    assert d12["schema_version"] == "12.0"
+    assert "eq" in d12 and len(d12["eq"]) == len(paper.stat)
+    assert "stat" not in d12
+    assert all("kind" not in row for row in d12["text"])
+    assert all(row["xref_type"] not in {"footnote", "supplement"} for row in d12["xref"])
+
+    # Newer R metacheck (>= 0.5.2.40): writes native 13.0
+    monkeypatch.setattr(rengine, "_r_supports_v13", lambda _exe=None: True)
+    p13_path = rengine.paper_file(paper, tmp_path / "new_r")
+    d13 = orjson.loads(p13_path.read_bytes())
+    assert d13["schema_version"] == "13.0"
+    assert "stat" in d13 and "eq" not in d13

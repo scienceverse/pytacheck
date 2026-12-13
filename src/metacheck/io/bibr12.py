@@ -1635,7 +1635,9 @@ def _fill_v13_text_kind(tables: Mapping[str, dict[str, Any]]) -> list[str]:
     return out
 
 
-def paper_to_bibr12(paper: Paper, target_version: str | None = None) -> dict[str, Any]:
+def paper_to_bibr12(
+    paper: Paper, target_version: str | None = None, *, allow_downgrade: bool = False
+) -> dict[str, Any]:
     """Port of ``R/import-bibr12.R::.paper_to_bibr12()``: a paper as a bibr 12.0/12.6/13.0 export.
 
     Called by ``paper_write(schema_version="12.0" | "13.0")``. Keeps the extraction
@@ -1675,13 +1677,20 @@ def paper_to_bibr12(paper: Paper, target_version: str | None = None) -> dict[str
             )
         version = "13.0"
     else:
-        if source_version != "12.0" and not (source_version == "12.6" and converted):
+        can_downgrade = (
+            allow_downgrade and isinstance(source_version, str) and source_version.startswith("13.")
+        )
+        if (
+            source_version != "12.0"
+            and not (source_version == "12.6" and converted)
+            and not can_downgrade
+        ):
             raise ValueError(
                 f"paper_write(schema_version = \"12.0\") cannot rewrite '{pid}': it was read from "
                 f"bibr export schema {source_version}, and a rewrite keeps every key, including those "
                 "metacheck does not know"
             )
-        version = source_version
+        version = "12.0" if can_downgrade else source_version
 
     warns = ext_in.get("warnings")
     warnings_out: list[Any] = (
@@ -1703,6 +1712,11 @@ def paper_to_bibr12(paper: Paper, target_version: str | None = None) -> dict[str
 
     # 12.x/13.x write degrees of freedom bare: "28"
     tables["eq"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["eq"]["df"]))
+    if not write_v13 and allow_downgrade and tables["xref"]["xref_type"]:
+        tables["xref"]["xref_type"] = [
+            "foot" if t == "footnote" else "supplementary" if t == "supplement" else t
+            for t in tables["xref"]["xref_type"]
+        ]
     if write_v13:
         tables["stat"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["stat"]["df"]))
         if not tables["stat"]["stat_id"] and tables["eq"]["eq_id"]:
@@ -1900,11 +1914,22 @@ _bibr12_json = bibr12_json
 
 
 def write_bibr12(
-    paper: Paper, json_path: str | PathLike[str], target_version: str | None = None
+    paper: Paper,
+    json_path: str | PathLike[str],
+    target_version: str | None = None,
+    *,
+    allow_downgrade: bool = False,
 ) -> Path:
     """Write *paper* as a bibr 12.0/12.6/13.0 file (``write_json()`` of ``.paper_to_bibr12()``)."""
     path = Path(json_path)
     path.write_bytes(
-        (bibr12_json(paper_to_bibr12(paper, target_version=target_version)) + "\n").encode("utf-8")
+        (
+            bibr12_json(
+                paper_to_bibr12(
+                    paper, target_version=target_version, allow_downgrade=allow_downgrade
+                )
+            )
+            + "\n"
+        ).encode("utf-8")
     )
     return path
