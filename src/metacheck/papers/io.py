@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import math
 import os
 from collections.abc import Mapping, Sequence
@@ -272,19 +273,19 @@ def read_bibr(file_path: str | PathLike[str], include_images: bool = False) -> P
 def _decompress_zstd_bytes(data: bytes) -> bytes:
     """Decompress Zstandard bytes using stdlib 3.14, ``zstandard``, or ``pyarrow``."""
     try:
-        from compression import zstd as stdlib_zstd  # type: ignore[import-not-found]
+        stdlib_zstd = importlib.import_module("compression.zstd")
 
         return bytes(stdlib_zstd.decompress(data))
     except ImportError:
         pass
     try:
-        import zstandard  # type: ignore[import-not-found]
+        zstandard = importlib.import_module("zstandard")
 
         return bytes(zstandard.ZstdDecompressor().decompress(data))
     except ImportError:
         pass
     try:
-        import pyarrow as pa  # type: ignore[import-not-found]
+        pa = importlib.import_module("pyarrow")
 
         return bytes(pa.Codec("zstd").decompress(data))
     except ImportError as exc:
@@ -297,14 +298,15 @@ def _decompress_zstd_bytes(data: bytes) -> bytes:
 def read_bibr_parquet(file_path: str | PathLike[str], include_images: bool = False) -> Paper:
     """Read a single-paper nested bibr v13 Parquet export (``?format=parquet`` or ``write_nested_parquet``)."""
     try:
-        from bibr.export.corpus import read_nested_parquet  # type: ignore[import-not-found]
-
-        payload = read_nested_parquet(file_path)
-        return from_bibr(payload, include_images=include_images)
+        corpus_mod = importlib.import_module("bibr.export.corpus")
+        read_nested_parquet = getattr(corpus_mod, "read_nested_parquet", None)
+        if callable(read_nested_parquet):
+            payload = read_nested_parquet(file_path)
+            return from_bibr(payload, include_images=include_images)
     except ImportError:
         pass
     try:
-        import pyarrow.parquet as pq  # type: ignore[import-not-found]
+        pq = importlib.import_module("pyarrow.parquet")
     except ImportError as exc:
         raise ImportError("Reading bibr Parquet files requires pyarrow.") from exc
 
@@ -324,11 +326,14 @@ def read_bibr_parquet_dir(
 ) -> Paper | PaperList:
     """Read a bibr v13 relational Parquet directory (``<out>/tables/``)."""
     try:
-        from bibr.export.tables import iter_papers_from_tables  # type: ignore[import-not-found]
-    except ImportError as exc:
+        tables_mod = importlib.import_module("bibr.export.tables")
+        iter_papers_from_tables = getattr(tables_mod, "iter_papers_from_tables", None)
+    except ImportError:
+        iter_papers_from_tables = None
+    if not callable(iter_papers_from_tables):
         raise ImportError(
             "Reading bibr relational Parquet table directories requires bibr>=0.9 (with pyarrow)."
-        ) from exc
+        )
 
     papers = [
         from_bibr(p, include_images=include_images) for p in iter_papers_from_tables(dir_path)

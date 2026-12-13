@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import contextlib
 import email.utils
+import importlib
 import math
 import os
 import re
@@ -348,24 +349,13 @@ def _retry_after(resp: Any) -> float | None:
 
 def _zstd_available() -> bool:
     """Whether Zstandard decompression is available (stdlib 3.14, zstandard, or pyarrow)."""
-    try:
-        from compression import zstd as _stdlib_zstd  # type: ignore[import-not-found]  # noqa: F401
-
-        return True
-    except ImportError:
-        pass
-    try:
-        import zstandard as _zstandard  # type: ignore[import-not-found]  # noqa: F401
-
-        return True
-    except ImportError:
-        pass
-    try:
-        import pyarrow as _pa  # type: ignore[import-not-found]  # noqa: F401
-
-        return True
-    except ImportError:
-        return False
+    for mod_name in ("compression.zstd", "zstandard", "pyarrow"):
+        try:
+            importlib.import_module(mod_name)
+            return True
+        except ImportError:
+            continue
+    return False
 
 
 def _decode_response_bytes(resp: Any) -> bytes:
