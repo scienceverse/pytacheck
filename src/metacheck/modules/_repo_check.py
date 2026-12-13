@@ -495,6 +495,171 @@ def _repository_finders() -> dict[str, Callable[[Any], pd.DataFrame]]:
     }
 
 
+_EMPTY_LINK_SPEC = (("paper_id", "string"), ("href", "string"), ("repo_type", "string"))
+_EMPTY_REPO_LINKS_SPEC = (
+    ("paper_id", "string"),
+    ("repo_url", "string"),
+    ("repo_type", "string"),
+    ("repo_error", "string"),
+)
+
+# Master C Aho-Corasick prefilter for _repository_links(): maps each finder name to
+# a lossless tuple of required ASCII substrings (case-insensitive). A finder whose
+# group ID does not hit in the paper's text or URLs is guaranteed to find 0 links.
+_REPO_MASTER_PREFILTER: tuple[Any, dict[str, int], dict[str, Any]] | None = None
+_REPO_EMPTY_SCHEMAS: dict[str, tuple[tuple[str, Any], ...]] = {}
+_REPO_ALWAYS_RUN = frozenset({"seq", "handle", "registry"})
+
+
+def _get_repo_master_prefilter() -> tuple[Any, dict[str, int], dict[str, Any]]:
+    global _REPO_MASTER_PREFILTER
+    if _REPO_MASTER_PREFILTER is not None:
+        return _REPO_MASTER_PREFILTER
+
+    from metacheck._scan import MultiScanner
+    from metacheck.archives import _repo_tables as _tables
+    from metacheck.archives.ckan import CKAN_HOSTS, _ckan_doi_prefixes_all, ckan_links
+    from metacheck.archives.cran import cran_links
+    from metacheck.archives.dataone import DATAONE_HOSTS, dataone_links
+    from metacheck.archives.dataverse import (
+        DATAVERSE_DOI_PREFIX_HOSTS,
+        DATAVERSE_HOSTS,
+        dataverse_links,
+    )
+    from metacheck.archives.dryad import DRYAD_DOI_PREFIXES, dryad_links
+    from metacheck.archives.dspace7 import DSPACE7_HOSTS, _dspace7_doi_prefixes, dspace7_links
+    from metacheck.archives.figshare import (
+        FIGSHARE_DOI_PREFIX_HOSTS,
+        FIGSHARE_VANITY_HOSTS,
+        figshare_links,
+    )
+    from metacheck.archives.fourtu import researchdata4tu_links
+    from metacheck.archives.github import github_links
+    from metacheck.archives.gitlab import gitlab_links
+    from metacheck.archives.icpsr import icpsr_links
+    from metacheck.archives.ldbase import ldbase_links
+    from metacheck.archives.mendeley import mendeley_links
+    from metacheck.archives.osf import osf_links
+    from metacheck.archives.psycharchives import DSPACE_LEGACY_HOSTS, dspace_links
+    from metacheck.archives.researchbox import rbox_links
+    from metacheck.archives.reshare import EPRINTS_HOSTS, _eprints_doi_prefixes, eprints_links
+    from metacheck.archives.zenodo import INVENIO_HOSTS, invenio_links
+
+    by_finder: dict[str, tuple[str, ...]] = {
+        "osf": ("osf.io",),
+        "github": ("github",),
+        "gitlab": ("gitlab",),
+        "researchbox": ("researchbox.org",),
+        "dspace": (*DSPACE_LEGACY_HOSTS, "20.500.12034/", "10.23668/"),
+        "dspace7": (*DSPACE7_HOSTS, *(f"{p}/" for p in _dspace7_doi_prefixes())),
+        "zenodo": (
+            *INVENIO_HOSTS,
+            "10.5281/",
+            "10.25592/",
+            *(f"{p}/" for p in _tables.invenio_doi_prefixes),
+        ),
+        "dataverse": (
+            *DATAVERSE_HOSTS,
+            *(f"{p}/" for ps in DATAVERSE_DOI_PREFIX_HOSTS.values() for p in ps),
+        ),
+        "figshare": (
+            "figshare.com",
+            "figsh.com",
+            *FIGSHARE_VANITY_HOSTS,
+            "10.6084",
+            *FIGSHARE_DOI_PREFIX_HOSTS,
+        ),
+        "dryad": ("datadryad.org", *(f"{p}/" for p in DRYAD_DOI_PREFIXES)),
+        "reshare": (*EPRINTS_HOSTS, "10.5255/ukda-sn", *(f"{p}/" for p in _eprints_doi_prefixes())),
+        "researchdata4tu": ("data.4tu.nl", "10.4121/"),
+        "mendeley": ("data.mendeley.com", "10.17632/"),
+        "dataone": (
+            *(str(h["host"]) for h in DATAONE_HOSTS),
+            *(f"{h['doi_prefix']}/" for h in DATAONE_HOSTS if h["doi_prefix"]),
+            "knb.",
+        ),
+        "ldbase": ("ldbase.org", "10.33009/"),
+        "ckan": (*CKAN_HOSTS, *(f"{p}/" for p in _ckan_doi_prefixes_all())),
+        "cran": ("cran.r-project.org/", "10.32614/cran.package."),
+        "icpsr": ("10.3886/", "openicpsr.org/", "icpsr.umich.edu/"),
+    }
+    orig_fns: dict[str, Any] = {
+        "osf": osf_links,
+        "github": github_links,
+        "gitlab": gitlab_links,
+        "researchbox": rbox_links,
+        "dspace": dspace_links,
+        "dspace7": dspace7_links,
+        "zenodo": invenio_links,
+        "dataverse": dataverse_links,
+        "figshare": figshare_links,
+        "dryad": dryad_links,
+        "reshare": eprints_links,
+        "researchdata4tu": researchdata4tu_links,
+        "mendeley": mendeley_links,
+        "dataone": dataone_links,
+        "ldbase": ldbase_links,
+        "ckan": ckan_links,
+        "cran": cran_links,
+        "icpsr": icpsr_links,
+    }
+    patterns: list[str] = []
+    groups: list[int] = []
+    name_to_gid: dict[str, int] = {}
+    for gid, (fname, lits) in enumerate(by_finder.items()):
+        name_to_gid[fname] = gid
+        for lit in dict.fromkeys(pat.casefold() for pat in lits if pat):
+            patterns.append(lit)
+            groups.append(gid)
+    scanner = MultiScanner(patterns, ignore_case=True, groups=groups)
+    _REPO_MASTER_PREFILTER = (scanner, name_to_gid, orig_fns)
+    return _REPO_MASTER_PREFILTER
+
+
+def _scan_active_repo_finders(paper: Any) -> tuple[set[int], dict[str, int], dict[str, Any]] | None:
+    """Single-pass C Aho-Corasick scan over *paper*'s text and URLs for all finders.
+
+    Returns ``None`` when the prefilter cannot be safely applied (non-Paper input,
+    duplicate text columns, missing url href column, or pure-Python fallback disabled).
+    """
+    from metacheck._r.regex import fold
+    from metacheck._scan import c_scanner_enabled
+    from metacheck.archives import _paper_urls
+    from metacheck.core.doc import Doc
+    from metacheck.papers.model import Paper
+
+    if not c_scanner_enabled() or not isinstance(paper, Paper):
+        return None
+    raw_text = paper._tables.get("text")
+    if isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1:
+        return None
+    doc = Doc.of(paper)
+    if "text" in doc.missing:
+        return None
+    urls = _paper_urls(paper)
+    if "href" not in urls.columns:
+        return None
+    scanner, name_to_gid, orig_fns = _get_repo_master_prefilter()
+    scan_inputs: list[str | None] = [t if (t is None or t.isascii()) else fold(t) for t in doc.text]
+    if len(urls):
+        for h in urls["href"].tolist():
+            if isinstance(h, str) and h:
+                cleaned = re.sub(r"\s", "", h) if any(c.isspace() for c in h) else h
+                scan_inputs.append(cleaned if cleaned.isascii() else fold(cleaned))
+    active = set(scanner.find_any(scan_inputs, use_groups=True))
+    return active, name_to_gid, orig_fns
+
+
+def _paper_link_cache_key(paper: Any, except_: frozenset[str]) -> Any:
+    from metacheck.papers.model import Paper, PaperList
+
+    if isinstance(paper, Paper):
+        return ("_repository_links", id(paper), paper._generation, except_)
+    if isinstance(paper, PaperList):
+        return ("_repository_links", tuple((id(p), p._generation) for p in paper), except_)
+    return None
+
+
 def _repository_links(paper: Any, except_: Sequence[str] = ()) -> dict[str, pd.DataFrame]:
     """Port of ``.repository_links()`` (R/repository-links.R): the repository links of a paper,
     one table per finder (at least ``paper_id``, ``href`` and ``repo_type``).
@@ -503,26 +668,67 @@ def _repository_links(paper: Any, except_: Sequence[str] = ()) -> dict[str, pd.D
     link another finder found is that finder's, not the registry's: the registry leaves out the
     hosts the other finders read, but a repository can register more than one address.
     """
-    empty = pd.DataFrame(
-        {
-            "paper_id": pd.Series([], dtype="string"),
-            "href": pd.Series([], dtype="string"),
-            "repo_type": pd.Series([], dtype="string"),
-        }
-    )
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
+    from metacheck.archives import osf as _osf_mod
+    from metacheck.core.scope import derived_cache
+
+    exc_set = frozenset(except_)
+    cache = derived_cache()
+    cache_key = _paper_link_cache_key(paper, exc_set) if cache is not None else None
+    if cache is not None and cache_key is not None:
+        hit = cache.get(cache_key)
+        if hit is not None:
+            return {k: df.copy(deep=False) for k, df in hit.items()}  # type: ignore[attr-defined]
+
+    prefilter = _scan_active_repo_finders(paper)
     out: dict[str, pd.DataFrame] = {}
     for name, finder in _repository_finders().items():
-        if name in except_:
+        if name in exc_set:
             continue
+        if prefilter is not None and name not in _REPO_ALWAYS_RUN:
+            active, name_to_gid, orig_fns = prefilter
+            gid = name_to_gid.get(name)
+            is_unpatched = (
+                (_osf_mod.osf_links is orig_fns["osf"])
+                if name == "osf"
+                else (finder is orig_fns.get(name))
+            )
+            if (
+                gid is not None
+                and gid not in active
+                and is_unpatched
+                and name in _REPO_EMPTY_SCHEMAS
+            ):
+                out[name] = empty_frame(_REPO_EMPTY_SCHEMAS[name])
+                continue
         if name in _OWN_TYPE:
             try:
                 out[name] = finder(paper)
             except Exception:  # R: tryCatch(..., error = \(e) empty)
-                out[name] = empty
+                out[name] = empty_frame(_EMPTY_LINK_SPEC)
         else:
-            found = finder(paper).copy()
-            found["repo_type"] = pd.Series([name] * len(found), index=found.index, dtype="string")
+            found = finder(paper).copy(deep=False)
+            if found.columns.is_unique and "repo_type" not in found.columns:
+                cols = {c: found[c] for c in found.columns}
+                cols["repo_type"] = pd.Series(
+                    [name] * len(found), index=found.index, dtype=_STRING_DTYPE
+                )
+                found = pd.DataFrame(cols, index=found.index)
+            else:
+                found["repo_type"] = pd.Series(
+                    [name] * len(found), index=found.index, dtype=_STRING_DTYPE
+                )
             out[name] = found
+        if (
+            prefilter is not None
+            and name not in _REPO_ALWAYS_RUN
+            and name not in _REPO_EMPTY_SCHEMAS
+            and isinstance(out[name], pd.DataFrame)
+            and len(out[name]) == 0
+            and out[name].columns.is_unique
+        ):
+            _REPO_EMPTY_SCHEMAS[name] = tuple((str(c), d) for c, d in out[name].dtypes.items())
     reg = out.get("registry")
     if isinstance(reg, pd.DataFrame) and len(reg):
         others = {
@@ -539,6 +745,9 @@ def _repository_links(paper: Any, except_: Sequence[str] = ()) -> dict[str, pd.D
             for pid, h in zip(vals(reg["paper_id"]), vals(reg["href"]), strict=True)
         ]
         out["registry"] = take(reg, keep)
+    if cache is not None and cache_key is not None:
+        cache[cache_key] = out
+        return {k: df.copy(deep=False) for k, df in out.items()}
     return out
 
 
@@ -548,6 +757,7 @@ def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.
     Also returns ``figshare_links()`` (its ``figshare_unsupported`` flags private share
     links) and every finder's table (:func:`_repository_links`).
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
     from metacheck._r import bind_rows
 
     found = _repository_links(paper)
@@ -557,10 +767,12 @@ def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.
         missing = [c for c in ("paper_id", "href") if c not in df.columns]
         if missing:
             raise RError("undefined columns selected")
+        if len(df) == 0:
+            continue
         types = (
             _chr(vals(df["repo_type"]))
             if repo_type in _OWN_TYPE
-            else pd.Series([repo_type] * len(df), dtype="string")
+            else pd.Series([repo_type] * len(df), dtype=_STRING_DTYPE)
         )
         parts.append(
             pd.DataFrame(
@@ -571,27 +783,26 @@ def collect_links(paper: Any) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.
                 }
             )
         )
+    if not parts:
+        return empty_links(), found["figshare"], found
     repos = bind_rows(parts).drop_duplicates().reset_index(drop=True)
     repos = repos.rename(columns={"href": "repo_url"})
     # The punctuation that ends a sentence is not part of an address: taken along
     # ("https://doi.org/10.5063/f1mc8x92."), it made one repository into two, each
     # listing the same files, or one that could not be found.
-    repos["repo_url"] = pd.Series(sub(r"[.,;:]+$", "", vals(repos["repo_url"])), dtype="string")
+    repos["repo_url"] = pd.Series(
+        sub(r"[.,;:]+$", "", vals(repos["repo_url"])), dtype=_STRING_DTYPE
+    )
     repos = repos.drop_duplicates().reset_index(drop=True)
-    repos["repo_error"] = pd.Series([None] * len(repos), dtype="string")
+    repos["repo_error"] = pd.Series([None] * len(repos), dtype=_STRING_DTYPE)
     return repos, found["figshare"], found
 
 
 def empty_links() -> pd.DataFrame:
     """The ``repos`` table of ``local_only = TRUE`` (no online links)."""
-    return pd.DataFrame(
-        {
-            "paper_id": pd.Series([], dtype="string"),
-            "repo_url": pd.Series([], dtype="string"),
-            "repo_type": pd.Series([], dtype="string"),
-            "repo_error": pd.Series([], dtype="string"),
-        }
-    )
+    from metacheck._dtypes import empty_frame
+
+    return empty_frame(_EMPTY_REPO_LINKS_SPEC)
 
 
 def flag_figshare_share_links(repos: Repos, fs_links: pd.DataFrame | None) -> None:

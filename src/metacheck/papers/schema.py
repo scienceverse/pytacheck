@@ -43,6 +43,11 @@ import numpy as np
 import orjson
 import pandas as pd
 
+from metacheck._dtypes import BOOL as _BOOL_DTYPE
+from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+from metacheck._dtypes import INT64 as _INT64_DTYPE
+from metacheck._dtypes import STRING as _STRING_DTYPE
+from metacheck._dtypes import empty_frame as _empty_frame
 from metacheck._r.base import as_character
 from metacheck._values import is_missing
 
@@ -57,11 +62,6 @@ __all__ = [
     "table_columns",
     "table_names",
 ]
-
-_STRING_DTYPE = pd.StringDtype()
-_INT64_DTYPE = pd.Int64Dtype()
-_FLOAT64_DTYPE = np.dtype("float64")
-_BOOL_DTYPE = pd.BooleanDtype()
 
 SCHEMA_DTYPES: dict[str, Any] = {
     "string": _STRING_DTYPE,
@@ -170,11 +170,8 @@ def _column_types(table: str) -> dict[str, str]:
 
 def empty_table(table: str) -> pd.DataFrame:
     """A zero-row table with every ``paper.json`` column, as ``paper()`` builds them."""
-    return pd.DataFrame(
-        {
-            name: pd.Series([], dtype=SCHEMA_DTYPES.get(typ, object))
-            for name, typ in base_table_columns(table)
-        }
+    return _empty_frame(
+        tuple((name, SCHEMA_DTYPES.get(typ, object)) for name, typ in base_table_columns(table))
     )
 
 
@@ -332,14 +329,14 @@ def infer_column(values: Sequence[Any]) -> pd.Series:
         else:
             kinds.add("list")
     if not kinds or kinds == {"lgl"}:
-        return pd.Series(values, dtype="boolean")
+        return pd.Series(values, dtype=_BOOL_DTYPE)
     if "list" in kinds:
         return pd.Series(values, dtype=object)
     if "chr" in kinds:
-        return pd.Series([as_character(v) for v in values], dtype="string")
+        return pd.Series([as_character(v) for v in values], dtype=_STRING_DTYPE)
     if kinds == {"int"} and all(v is None or abs(v) <= _INT32 for v in values):
-        return pd.Series(values, dtype="Int64")
-    return pd.Series([math.nan if v is None else float(v) for v in values], dtype="float64")
+        return pd.Series(values, dtype=_INT64_DTYPE)
+    return pd.Series([math.nan if v is None else float(v) for v in values], dtype=_FLOAT64_DTYPE)
 
 
 def coerce_table(table: str, df: pd.DataFrame) -> pd.DataFrame:

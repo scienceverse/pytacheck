@@ -75,8 +75,9 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
         uniq = list(dict.fromkeys(d for d in lower if d is not None))
         need = [d for d in uniq if http._session_pubpeer_get(d) is None]
         if need:
-            for start in range(0, len(need), 200):
-                chunk = need[start : start + 200]
+            chunks = [need[start : start + 200] for start in range(0, len(need), 200)]
+
+            def _fetch_chunk(chunk: list[str]) -> tuple[list[str], Any]:
                 body = _request_body(chunk)
                 resp = http.request(
                     "POST",
@@ -87,6 +88,16 @@ def pubpeer_comments(doi: Any) -> pd.DataFrame | None:
                     retry_statuses=_TRANSIENT,
                     retry_on_failure=True,
                 )
+                return chunk, resp
+
+            if len(chunks) > 1:
+                from metacheck.archives._parallel import map_ordered
+
+                fetched = map_ordered(_fetch_chunk, chunks, workers=min(4, len(chunks)))
+            else:
+                fetched = [_fetch_chunk(chunks[0])]
+
+            for chunk, resp in fetched:
                 if resp is None or resp.status_code != 200:
                     return None
                 data = resp_body_json(resp)

@@ -16,6 +16,8 @@ Routes, parameters and status codes follow the plumber API:
                            own keys, used for this request instead of the server's
 ``POST /paper/check``      metadata + several modules (``modules``, ``report``, ``engine``,
                            ``chain``, ``report_style``)
+``POST /paper/check/batch`` batch check of multiple papers (up to 64 ``file`` uploads) run
+                           as a single ``PaperList`` on the Python engine
 ``POST /package/check``    a data package: ``file`` (a zip or tar) or ``link`` (a repository,
                            unless ``METACHECK_PACKAGE_LINKS=off``), ``engine`` (``python`` | ``r``,
                            default ``python``), ``deadline_seconds``
@@ -410,43 +412,85 @@ def _configure_llm() -> None:
     LOG.info("LLM enabled: %s", llm_model())
 
 
+_PLAIN_MODS: tuple[Any, Any, Any] | None = None
+
+
+def _plain_mods() -> tuple[Any, Any, Any]:
+    global _PLAIN_MODS
+    if _PLAIN_MODS is None:
+        import numpy as np
+        import pandas as pd
+
+        from metacheck.papers.model import Paper
+
+        _PLAIN_MODS = (np, pd, Paper)
+    return _PLAIN_MODS
+
+
+def _plain_column(series: Any, pd: Any, plain_fn: Callable[[Any], Any]) -> list[Any]:
+    """Convert one DataFrame column to plain JSON values without per-cell type dispatch."""
+    dtype = series.dtype
+    vals = series.tolist()
+    if isinstance(dtype, pd.StringDtype):
+        return [v if type(v) is str else None for v in vals]
+    if pd.api.types.is_bool_dtype(dtype):
+        return [v if type(v) is bool else None for v in vals]
+    if pd.api.types.is_integer_dtype(dtype):
+        return [v if type(v) is int else None for v in vals]
+    if pd.api.types.is_float_dtype(dtype):
+        isfinite = math.isfinite
+        return [v if (type(v) is float and isfinite(v)) else None for v in vals]
+    return [plain_fn(v) for v in vals]
+
+
 def _plain(x: Any) -> Any:
     """*x* as plain JSON values: tables become lists of row objects with every
     column, missing values and non-finite numbers ``None``."""
-    import numpy as np
-    import pandas as pd
+    np, pd, Paper = _plain_mods()
+    return _plain_val(x, np, pd, Paper)
 
-    from metacheck.papers.model import Paper
 
-    if x is None or isinstance(x, str | bool):
+def _plain_val(x: Any, np: Any, pd: Any, Paper: Any) -> Any:
+    if x is None or type(x) is str or type(x) is bool:
+        return x
+    if type(x) is int:
+        return x if -(2**63) <= x < 2**64 else float(x)  # orjson's integer range
+    if type(x) is float:
+        return x if math.isfinite(x) else None
+    if isinstance(x, str | bool):
         return x
     if isinstance(x, np.generic):
-        return _plain(x.item())
+        return _plain_val(x.item(), np, pd, Paper)
     if isinstance(x, int):
-        return x if -(2**63) <= x < 2**64 else float(x)  # orjson's integer range
+        return x if -(2**63) <= x < 2**64 else float(x)
     if isinstance(x, float):
         return x if math.isfinite(x) else None
     if isinstance(x, pd.DataFrame):
+        if len(x) == 0:
+            return []
         cols = [str(c) for c in x.columns]
-        return [
-            {c: _plain(v) for c, v in zip(cols, row, strict=True)}
-            for row in x.itertuples(index=False, name=None)
-        ]
+        # Preserve dict-comprehension duplicate-column semantics (last column wins).
+        last_pos = {name: idx for idx, name in enumerate(cols)}
+        uniq_cols = list(last_pos.keys())
+        uniq_idx = list(last_pos.values())
+        plain_one = lambda v: _plain_val(v, np, pd, Paper)  # noqa: E731
+        col_lists = [_plain_column(x.iloc[:, idx], pd, plain_one) for idx in uniq_idx]
+        return [dict(zip(uniq_cols, row, strict=True)) for row in zip(*col_lists, strict=True)]
     if isinstance(x, Paper):
-        return _plain(x.to_dict())
+        return _plain_val(x.to_dict(), np, pd, Paper)
     if isinstance(x, Mapping):
-        return {str(k): _plain(v) for k, v in x.items()}
+        return {str(k): _plain_val(v, np, pd, Paper) for k, v in x.items()}
     if isinstance(x, pd.Series | np.ndarray):
-        return [_plain(v) for v in x.tolist()]
+        return [_plain_val(v, np, pd, Paper) for v in x.tolist()]
     if isinstance(x, list | tuple | set | frozenset):
-        return [_plain(v) for v in x]
+        return [_plain_val(v, np, pd, Paper) for v in x]
     if x is pd.NA or x is pd.NaT:
         return None
     if isinstance(x, dt.date | dt.time):
         return x.isoformat()
     data = getattr(x, "data", None)  # a report table block
     if isinstance(data, pd.DataFrame):
-        return _plain(data)
+        return _plain_val(data, np, pd, Paper)
     return str(x)
 
 
@@ -1426,9 +1470,16 @@ def create_app() -> FastAPI:
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        from metacheck import config as _config
+
         # the keys of a server are shared by its visitors: messages about them say so
-        # (plumber sets this for each /module request)
+        # (plumber sets this for each /module request). Silence Rich progress bars
+        # inside API workers unless the operator explicitly configured VERBOSE.
         old = options({"metacheck.keys.shared": True})
+        had_verbose = "verbose" in _config._state
+        prev_verbose = _config._state.get("verbose")
+        if env_get("VERBOSE") is None:
+            _config.verbose(False)
         rengine.allow_runs()
         # a run user belongs to one server: this one holds those no other process holds (each
         # one's lock, until it stops), and runs R, sweeps and removes run folders only for them
@@ -1456,6 +1507,11 @@ def create_app() -> FastAPI:
             await run_in_threadpool(rengine.release_run_users)
             rengine.allow_runs()
             options(old)
+            if env_get("VERBOSE") is None:
+                if had_verbose:
+                    _config._state["verbose"] = prev_verbose
+                else:
+                    _config._state.pop("verbose", None)
 
     app = FastAPI(
         lifespan=lifespan,
@@ -2074,6 +2130,116 @@ def create_app() -> FastAPI:
         finally:
             if not handed_off:
                 await cleanup()
+
+    @app.post("/paper/check/batch")
+    async def check_batch(request: Request) -> Any:
+        from metacheck._version import UPSTREAM
+        from metacheck.module import ModuleError
+        from metacheck.papers.model import PaperList
+        from metacheck.papers.tables import paper_table
+
+        max_batch_files = 64
+        request_id = str(uuid.uuid4())
+        LOG.info("Request started (check/batch): %s", request_id)
+        try:
+            form = await request.form()
+        except Exception:
+            return _error(400, "No file uploaded. Please use the 'file' field.")
+        files = form.getlist("file")
+        fields = {k: v for k, v in form.items() if isinstance(v, str)}
+        uploads = [f for f in files if not isinstance(f, str)]
+        if not uploads:
+            return _error(400, "No file uploaded. Please use the 'file' field.")
+        if len(uploads) > max_batch_files:
+            return _error(400, f"Too many files in one batch (maximum is {max_batch_files}).")
+        raw_uploads: list[tuple[bytes, str]] = []
+        for upload in uploads:
+            data = await upload.read()  # type: ignore[union-attr]
+            if len(data) > MAX_UPLOAD_BYTES:
+                return _error(
+                    413,
+                    f"File too large. Maximum size is {MAX_UPLOAD_BYTES // (1024 * 1024)}MB.",
+                )
+            raw_uploads.append((data, getattr(upload, "filename", "") or ""))
+
+        def work() -> Any:
+            with gate.shared(), use(allow_local=False), run_session():
+                try:
+                    engine = _engine(fields, engine_default)
+                except ApiError as exc:
+                    return _error(exc.status, exc.message, exc.code)
+                if engine != "python":
+                    return _error(400, "Batch checking is only supported with engine=python.")
+                mods = available_modules()
+                invalid = [m for m in parse_modules(fields.get("modules")) if m not in mods]
+                if invalid:
+                    return _error(
+                        400,
+                        f"Invalid modules: {', '.join(invalid)}. "
+                        f"Available modules: {', '.join(mods)}",
+                    )
+                try:
+                    entries = _check_selection(fields)
+                except ModuleError as exc:
+                    return _error(400, f"Invalid preset: {exc}")
+                papers = []
+                for idx, (data, filename) in enumerate(raw_uploads):
+                    try:
+                        papers.append(_read_upload(data, filename, f"{request_id}[{idx}]"))
+                    except ApiError as exc:
+                        return _error(exc.status, exc.message)
+                paper_list = PaperList(papers)
+                names = [str(ref) for ref, _ in entries]
+                full = _run_modules(paper_list, entries)
+                results = {
+                    name: {
+                        "module": o.module,
+                        "title": o.title,
+                        "table": o.table,
+                        "summary_table": o.summary_table,
+                        "summary_text": o.summary_text,
+                        "report": _report_text(o.report),
+                        "traffic_light": o.traffic_light,
+                    }
+                    for name, o in full.items()
+                }
+                include_report = parse_bool(fields.get("report"), default=True)
+                if include_report:
+                    report_html = _render_report_html(
+                        list(full.values()), paper_list, request_id, None
+                    )
+                    report_style_used: str | None = _report_style({}, "python", True)
+                else:
+                    report_html = ""
+                    report_style_used = None
+                paper_entries = [
+                    {
+                        "paper_id": p.paper_id,
+                        "paper_info": info_fields(
+                            p, ["title", "keywords", "doi", "submission", "received", "accepted"]
+                        ),
+                        "authors": paper_table(p, "author"),
+                        "references": _table(p.bib),
+                        "cross_references": _table(p.xref),
+                    }
+                    for p in papers
+                ]
+                return _json(
+                    {
+                        "metacheck_version": UPSTREAM["version"],
+                        "engine": "python",
+                        "engine_build": _python_build(),
+                        "paper_count": len(papers),
+                        "papers": paper_entries,
+                        "modules_run": names,
+                        "results": results,
+                        "report_html": report_html,
+                        "report_style_used": report_style_used,
+                    }
+                )
+
+        async with semaphore():
+            return await run_in_threadpool(work)
 
     @app.post("/package/check")
     async def package_check(request: Request) -> Any:

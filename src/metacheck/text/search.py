@@ -90,7 +90,9 @@ def sentence_table(paper: Any) -> tuple[pd.DataFrame, bool]:
     strings = _strings(paper)
     if strings is None:
         raise _not_a_paper()
-    return pd.DataFrame({"text": pd.Series(strings, dtype="string")}), True
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
+    return pd.DataFrame({"text": pd.Series(strings, dtype=_STRING_DTYPE)}), True
 
 
 class _Search:
@@ -147,8 +149,10 @@ class _Search:
                 found = d.first_rows(found, 0)
             texts = d.text
             hits = regextract_all(p.src, [texts[i] for i in found], p.icase, p.perl, p.fixed)
+            from metacheck._dtypes import STRING as _STRING_DTYPE
+
             result = d.take([i for i, h in zip(found, hits, strict=True) for _ in h])
-            result["text"] = pd.Series([h for each in hits for h in each], dtype="string")
+            result["text"] = pd.Series([h for each in hits for h in each], dtype=_STRING_DTYPE)
             return result
         # the grouped modes (V5): the groups of the searched rows with a match
         g = d.groups(return_, self.searched(), 0)

@@ -249,3 +249,30 @@ def test_plain_json_values() -> None:
         "scalar": 2.5,
         "big": 1e300,
     }
+
+
+def test_paper_check_batch(client: TestClient, demo_json: bytes) -> None:
+    # Missing files -> 400
+    assert client.post("/paper/check/batch").status_code == 400
+    # engine=r -> 400
+    r_eng = client.post(
+        "/paper/check/batch",
+        files=[("file", ("a.json", demo_json))],
+        data={"modules": "stat_check", "engine": "r"},
+    )
+    assert r_eng.status_code == 400
+    # Valid 2-paper batch on Python engine
+    r = client.post(
+        "/paper/check/batch",
+        files=[("file", ("a.json", demo_json)), ("file", ("b.json", demo_json))],
+        data={"modules": "stat_check,funding_check", "report": "false"},
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["engine"] == "python"
+    assert body["paper_count"] == 2
+    assert len(body["papers"]) == 2
+    assert body["modules_run"] == ["stat_check", "funding_check"]
+    assert set(body["results"]) == {"stat_check", "funding_check"}
+    assert body["report_html"] == ""
+    assert body["report_style_used"] is None

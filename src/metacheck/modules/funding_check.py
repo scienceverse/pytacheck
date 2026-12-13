@@ -250,11 +250,15 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
     fid = funders["paper_id"].astype(str).tolist()
     awards = funders["award_ids"].tolist()
     notice = _paper_notice(paper)
+    from metacheck._dtypes import BOOL as _BOOL_DTYPE
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     summary_table = pd.DataFrame(
         {
-            "paper_id": pd.Series(ids, dtype="string"),
+            "paper_id": pd.Series(ids, dtype=_STRING_DTYPE),
             "funding_found": pd.Series(
-                [i in in_text or i in in_meta for i in ids], dtype="boolean"
+                [i in in_text or i in in_meta for i in ids], dtype=_BOOL_DTYPE
             ),
             # where the answer is from: the sentence found ("text"), the funders the
             # article declares ("metadata"), or "both"; NA when neither
@@ -269,14 +273,14 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
                     else None
                     for i in ids
                 ],
-                dtype="string",
+                dtype=_STRING_DTYPE,
             ),
-            "funder_n": pd.Series([fid.count(i) for i in ids], dtype="Int64"),
+            "funder_n": pd.Series([fid.count(i) for i in ids], dtype=_INT64_DTYPE),
             "award_n": pd.Series(
                 [sum(len(a) for p, a in zip(fid, awards, strict=True) if p == i) for i in ids],
-                dtype="Int64",
+                dtype=_INT64_DTYPE,
             ),
-            "notice": pd.Series([notice.get(i) for i in ids], dtype="string"),
+            "notice": pd.Series([notice.get(i) for i in ids], dtype=_STRING_DTYPE),
         }
     )
 

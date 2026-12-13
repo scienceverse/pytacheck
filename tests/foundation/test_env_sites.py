@@ -849,12 +849,28 @@ SITES: dict[str, Site] = {
         expect=lambda ctx, name: 0.5,
         spaces=lambda ctx: 0.92,
     ),
+    "CONCEPT_DEVICE": Site(
+        value="CUDA ",
+        other="",
+        read=lambda ctx: _concepts("concept_device"),
+        expect=lambda ctx, name: "cuda",
+        spaces=lambda ctx: "auto",
+    ),
     "RDS_READER": Site(
         value="Python ",
         other="",
         read=lambda ctx: _rdata().rds_reader(),
         expect=lambda ctx, name: "python",
         spaces=lambda ctx: "python" if _rdata()._rdata_c is None else "c",
+    ),
+    "SCANNER": Site(
+        value="Python ",
+        other="",
+        read=lambda ctx: __import__("metacheck._scan", fromlist=["scanner_mode"]).scanner_mode(),
+        expect=lambda ctx, name: "python",
+        spaces=lambda ctx: (
+            "python" if __import__("metacheck._scan", fromlist=["_C"])._C is None else "c"
+        ),
     ),
     "R_ENGINE_RSCRIPT": Site(
         value="<tmp>/r/Rscript",
@@ -946,6 +962,15 @@ SITES: dict[str, Site] = {
         read=_read_psyarxiv_api,
         expect=lambda ctx, name: "https://staging.example.org/api/v1",
         spaces=lambda ctx: "https://next.psyarxiv.org/api/v1",
+    ),
+    "RESOLVER_URL": Site(
+        value=" http://resolver.internal:8000/ ",
+        other="",  # no other name
+        read=lambda ctx: __import__(
+            "metacheck.db._resolver", fromlist=["resolver_url"]
+        ).resolver_url(),
+        expect=lambda ctx, name: "http://resolver.internal:8000",
+        spaces=lambda ctx: None,
     ),
 }
 

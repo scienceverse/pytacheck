@@ -314,10 +314,17 @@ def _info_loop(
             check(valid)
         nv = len(valid)
         _tick(bar, f"Starting {label} retrieval for {nv} {noun}{'' if nv == 1 else 's'}...")
-        id_info = []
-        for v in valid:
+
+        def _fetch_one(v: Any) -> pd.DataFrame:
             key = v if isinstance(v, str) else as_character(v)
-            id_info.append(_cached(cache_ns, key, cache, lambda v=v: one(v)))
+            return cast("pd.DataFrame", _cached(cache_ns, key, cache, lambda v=v: one(v)))
+
+        if nv > 1:
+            from metacheck.archives._parallel import map_ordered
+
+            id_info = map_ordered(_fetch_one, valid, workers=min(4, nv))
+        else:
+            id_info = [_fetch_one(valid[0])]
 
         info = bind_rows(id_info)
         if after is not None:

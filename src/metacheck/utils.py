@@ -17,6 +17,7 @@ import os
 import re
 import socket
 import threading
+import time
 import warnings
 from collections.abc import Iterator, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
@@ -679,21 +680,42 @@ def rep_if(x: Any, y: Any, replace: Any = None) -> Any:
     return out
 
 
+_DNS_CACHE_LOCK = threading.Lock()
+_DNS_CACHE: dict[str, float] = {}
+_DNS_CACHE_TTL_S = 60.0
+_ORIG_GETADDRINFO = socket.getaddrinfo
+
+
 def online(url: str = "google.com", tries: int = 3, wait: float = 1) -> bool:
     """Port of R/svutils-utils.R::online(): does the URL's host resolve in DNS?
 
     A missing scheme is fine; the lookup is retried *tries* times, *wait*
-    seconds apart, before reporting the host as unreachable.
+    seconds apart, before reporting the host as unreachable. Positive results
+    are cached briefly when using the real system resolver (bypassed whenever
+    ``socket.getaddrinfo`` is monkeypatched in tests).
     """
     from metacheck import http
-    from metacheck._r import grepl
 
-    if not grepl("^[a-zA-Z]+://", url):
-        url = "http://" + url
-    host = sub("^[a-zA-Z]+://([^/]+).*", r"\1", url)
+    s = str(url)
+    host = s.split("://", 1)[1] if "://" in s else s
+    host = host.split("/", 1)[0]
+    getaddrinfo = socket.getaddrinfo
+    use_cache = getaddrinfo is _ORIG_GETADDRINFO
+    cache_key = host.lower()
+    if use_cache:
+        now = time.monotonic()
+        with _DNS_CACHE_LOCK:
+            exp = _DNS_CACHE.get(cache_key)
+            if exp is not None and exp > now:
+                return True
     for i in range(1, tries + 1):
         try:
-            if socket.getaddrinfo(host, None):
+            if getaddrinfo(host, None):
+                if use_cache:
+                    with _DNS_CACHE_LOCK:
+                        if len(_DNS_CACHE) > 256:
+                            _DNS_CACHE.clear()
+                        _DNS_CACHE[cache_key] = time.monotonic() + _DNS_CACHE_TTL_S
                 return True
         except (OSError, UnicodeError):
             pass
@@ -797,14 +819,16 @@ def _norm_key(v: Any) -> Any:
 def _nullable_dtype(dtype: Any) -> Any:
     import pandas as pd
 
+    from metacheck._dtypes import BOOL, FLOAT64, INT64, STRING
+
     if pd.api.types.is_bool_dtype(dtype):
-        return "boolean"
+        return BOOL
     if pd.api.types.is_integer_dtype(dtype):
-        return "Int64"
+        return INT64
     if pd.api.types.is_float_dtype(dtype):
-        return "float64"
+        return FLOAT64
     if pd.api.types.is_string_dtype(dtype) and not pd.api.types.is_object_dtype(dtype):
-        return "string"
+        return STRING
     return object
 
 
@@ -891,9 +915,18 @@ _open_bars = 0
 _progress_atexit = False
 
 
-def _shared_progress() -> Any:
-    """The one live display on stderr, started for the first bar (rich allows only one)."""
-    global _progress, _progress_atexit
+_PROGRESS_REFRESH_INTERVAL = 0.1
+_progress_last_refresh: float = 0.0
+
+
+def _shared_progress(*, auto_refresh: bool = False) -> Any:
+    """The one live display on stderr, started for the first bar (rich allows only one).
+
+    Deterministic bars drive refreshes on ``tick()`` (throttled to 10 Hz) without
+    spawning Rich's background refresh thread, avoiding ~150+ ms of thread start/join
+    teardown overhead on fast runs. Indeterminate spinners keep ``auto_refresh=True``.
+    """
+    global _progress, _progress_atexit, _progress_last_refresh
     if _progress is None:
         import atexit
         import sys
@@ -930,8 +963,10 @@ def _shared_progress() -> Any:
             Only(TimeElapsedColumn(), True),
             console=Console(file=sys.stderr, force_jupyter=False),
             transient=True,
+            auto_refresh=auto_refresh,
         )
         _progress.start()
+        _progress_last_refresh = time.monotonic()
         if not _progress_atexit:
             atexit.register(_stop_progress)
             _progress_atexit = True
@@ -981,7 +1016,9 @@ class ProgressBar:
                 except (AttributeError, ValueError):
                     interactive = False
                 if interactive:
-                    self._task = _shared_progress().add_task(self._text(), total=self.total)
+                    self._task = _shared_progress(auto_refresh=self.total is None).add_task(
+                        self._text(), total=self.total
+                    )
                     _open_bars += 1
 
     def _text(self) -> str:
@@ -989,6 +1026,7 @@ class ProgressBar:
 
     def tick(self, len: float = 1, tokens: Mapping[str, Any] | None = None) -> None:
         """Advance the bar by *len* ticks (0 just redraws, e.g. with new *tokens*)."""
+        global _progress_last_refresh
         if self.finished:
             return
         if tokens:
@@ -996,7 +1034,13 @@ class ProgressBar:
         self.current += len
         if self._task is not None:
             with _progress_lock:
-                _progress.update(self._task, completed=self.current, description=self._text())
+                _progress.update(
+                    self._task, completed=self.current, description=self._text(), refresh=False
+                )
+                now = time.monotonic()
+                if now - _progress_last_refresh >= _PROGRESS_REFRESH_INTERVAL:
+                    _progress.refresh()
+                    _progress_last_refresh = now
         if self.total is not None and self.current >= self.total:
             self.terminate()
 

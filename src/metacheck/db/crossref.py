@@ -889,12 +889,21 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
             return records_frame([{"DOI": None} for _ in values])
 
     select = list(select)
-    if not _utils.online("api.crossref.org"):
-        return records_frame([{"DOI": v, "error": "offline"} for v in values])
 
     from metacheck import http
     from metacheck.db._cache import doi_cache_get, doi_cache_put
+    from metacheck.db._resolver import (
+        can_satisfy_crossref,
+        candidate_to_crossref_item,
+        resolver_url,
+        resolver_works,
+    )
     from metacheck.db.doi import doi_clean, doi_valid_format
+
+    r_url = resolver_url()
+    use_resolver = bool(r_url and can_satisfy_crossref(select))
+    if not use_resolver and not _utils.online("api.crossref.org"):
+        return records_frame([{"DOI": v, "error": "offline"} for v in values])
 
     cleaned = doi_clean(list(values))
     valid = doi_valid_format(cleaned)
@@ -913,6 +922,35 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
                 found_items[d.lower()] = cached
             else:
                 todo.append(d)
+
+        if use_resolver and todo:
+            resolved = resolver_works(todo, sources="crossref", base_url=r_url)
+            still_todo: list[str] = []
+            for d in todo:
+                cand = resolved.get(d.lower())
+                if cand is not None:
+                    rec = candidate_to_crossref_item(cand)
+                    found_items[d.lower()] = rec
+                    doi_cache_put("crossref", d.lower(), rec, fields=select)
+                else:
+                    still_todo.append(d)
+            todo = still_todo
+
+        if todo and use_resolver and not _utils.online("api.crossref.org"):
+            for i in valid_idx:
+                key = str(cleaned[i]).lower()
+                item = found_items.get(key)
+                if item is not None:
+                    try:
+                        results[i] = _frame_record(_parse_item(item, select))
+                    except Exception as exc:
+                        results[i] = {"DOI": values[i], "error": str(exc)}
+                else:
+                    results[i] = {"DOI": values[i], "error": "offline"}
+            for i, v in enumerate(values):
+                if is_missing(v):
+                    results[i] = {"DOI": NA_character}
+            return records_frame([r for r in results if r is not None])
 
         # Crossref's /works?filter=doi:d1,doi:d2,... endpoint returns up to 40 works
         # per request with the exact same schema as /works/<doi>. Any DOI not found
@@ -1139,8 +1177,53 @@ def crossref_query(
             return pd.DataFrame()
 
     texts = [_ref_text(r) if isinstance(r, Mapping) else r for r in refs]
-    if not _utils.online("api.crossref.org"):
-        # one row per reference; text references keep their text in `ref`, as when online
+    select_list = list(select)
+
+    from metacheck.db._resolver import (
+        can_satisfy_crossref,
+        candidate_to_crossref_item,
+        resolver_search,
+        resolver_url,
+        score_candidate,
+    )
+
+    r_url = resolver_url()
+    use_resolver = bool(r_url and can_satisfy_crossref(select_list))
+    asked = [i for i, t in enumerate(texts) if not (is_missing(t) or t == "")]
+    resolver_hits: dict[int, list[dict[str, Any]]] = {}
+    if use_resolver and asked:
+        q_inputs = [refs[i] for i in asked]
+        r_res = resolver_search(q_inputs, limit=max(5, int(rows)), base_url=r_url)
+        if r_res is not None:
+            for orig_i, cands in zip(asked, r_res, strict=True):
+                if cands is None:
+                    continue
+                scored_items: list[dict[str, Any]] = []
+                for cand in cands:
+                    sc = score_candidate(refs[orig_i], cand)
+                    scored_items.append(candidate_to_crossref_item(cand, score=sc))
+                scored_items.sort(key=lambda it: float(it.get("score") or 0.0), reverse=True)
+                top = [it for it in scored_items if float(it.get("score") or 0.0) >= min_score]
+                if top:
+                    resolver_hits[orig_i] = top[: max(1, int(rows))]
+
+    remaining_asked = [i for i in asked if i not in resolver_hits]
+    if remaining_asked and not _utils.online("api.crossref.org"):
+        if not resolver_hits:
+            # one row per reference; text references keep their text in `ref`, as when online
+            if isinstance(ref, pd.DataFrame):
+                return records_frame([{"DOI": NA_character, "error": "offline"} for _ in texts])
+            return records_frame(
+                [
+                    {
+                        "ref": None if is_missing(t) else _paste_chr(t),
+                        "DOI": NA_character,
+                        "error": "offline",
+                    }
+                    for t in texts
+                ]
+            )
+    elif not asked and not use_resolver and not _utils.online("api.crossref.org"):
         if isinstance(ref, pd.DataFrame):
             return records_frame([{"DOI": NA_character, "error": "offline"} for _ in texts])
         return records_frame(
@@ -1156,8 +1239,8 @@ def crossref_query(
 
     email = default_email()
     # a reference without text is not searched (metacheck searched "NA")
-    asked = [i for i, t in enumerate(texts) if not (is_missing(t) or t == "")]
-    urls = [_query_url(refs[i], rows, email) for i in asked]
+    is_cr_online = _utils.online("api.crossref.org") if remaining_asked else False
+    urls = [_query_url(refs[i], rows, email) for i in remaining_asked] if is_cr_online else []
     # api.crossref.org list/search (query.*) endpoint: polite pool allows only 3 req/s
     got = (
         _batch_unique(urls, msg="Querying CrossRef", throttle_capacity=3, throttle_fill_time_s=1)
@@ -1165,7 +1248,7 @@ def crossref_query(
         else []
     )
     resps: list[Any] = [None] * len(texts)
-    for i, r in zip(asked, got, strict=True):
+    for i, r in zip(remaining_asked, got, strict=True):
         resps[i] = r
     skipped = set(range(len(texts))) - set(asked)
 
@@ -1174,6 +1257,13 @@ def crossref_query(
         base = {"ref": NA_character if is_missing(text) else as_character(text)}
         if k in skipped:
             records.append({**base, "DOI": NA_character})
+            continue
+        if k in resolver_hits:
+            parsed = _query_parse_records(resolver_hits[k], min_score, select_list)
+            records.extend({**p, "ref": base["ref"]} for p in parsed)
+            continue
+        if not is_cr_online:
+            records.append({**base, "DOI": NA_character, "error": "offline"})
             continue
         try:
             if resp is None or resp.status_code >= 400:
@@ -1190,7 +1280,7 @@ def crossref_query(
                 )
                 continue
             parsed = _query_parse_records(
-                field(field(j, "message"), "items"), min_score, list(select)
+                field(field(j, "message"), "items"), min_score, select_list
             )
             if not parsed:  # `x$ref <- r$ref` on a 0-row table
                 raise ValueError("replacement has 1 row, data has 0")
@@ -1257,7 +1347,14 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
     no_mask = [not h for h in has_doi] if need_query else []
 
     def _run_doi() -> pd.DataFrame:
-        cr_doi = crossref_doi(doi_vals).copy()
+        from metacheck.db._resolver import resolver_url
+
+        if resolver_url():
+            # add_bib_match() never uses abstract; omitting it lets bibr-resolver serve 100% of DOI hits.
+            doi_select = tuple(f for f in CROSSREF_DOI_SELECT if f != "abstract")
+            cr_doi = crossref_doi(doi_vals, select=doi_select).copy()
+        else:
+            cr_doi = crossref_doi(doi_vals).copy()
         cr_doi["paper_id"] = [p for p, h in zip(paper_ids, has_doi, strict=True) if h]
         cr_doi["bib_id"] = [b for b, h in zip(bib_ids, has_doi, strict=True) if h]
         return cr_doi
@@ -1331,34 +1428,38 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         recs = list(a) if isinstance(a, list | tuple) else a.to_dict("records")
         authors.append([{"given": r.get("given"), "family": r.get("family")} for r in recs])
 
+    from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     types = get("type")
     years = get("year")
     scores = get("score")
     bib_match = pd.DataFrame(
         {
-            "paper_id": pd.array(get("paper_id"), dtype="string"),
-            "bib_id": pd.array(get("bib_id"), dtype="Int64"),
-            "service": pd.array(["crossref"] * n, dtype="string"),
-            "service_id": pd.array([None] * n, dtype="string"),
+            "paper_id": pd.array(get("paper_id"), dtype=_STRING_DTYPE),
+            "bib_id": pd.array(get("bib_id"), dtype=_INT64_DTYPE),
+            "service": pd.array(["crossref"] * n, dtype=_STRING_DTYPE),
+            "service_id": pd.array([None] * n, dtype=_STRING_DTYPE),
             "score": pd.array(
-                [float("nan") if s is None else float(s) for s in scores], dtype="float64"
+                [float("nan") if s is None else float(s) for s in scores], dtype=_FLOAT64_DTYPE
             ),
-            "bib_type": pd.array(_bibtype_convert(types), dtype="string"),
-            "doi": pd.array(_str_list(get("DOI")), dtype="string"),
-            "title": pd.array(_str_list(get("title")), dtype="string"),
+            "bib_type": pd.array(_bibtype_convert(types), dtype=_STRING_DTYPE),
+            "doi": pd.array(_str_list(get("DOI")), dtype=_STRING_DTYPE),
+            "title": pd.array(_str_list(get("title")), dtype=_STRING_DTYPE),
             "authors": pd.Series(authors, dtype=object).array,
             "editors": pd.Series([[] for _ in range(n)], dtype=object).array,
-            "publisher": pd.array(_str_list(get("publisher")), dtype="string"),
-            "year": pd.array([None if y is None else int(y) for y in years], dtype="Int64"),
-            "date": pd.array([None] * n, dtype="string"),
-            "container": pd.array(_str_list(get("container-title")), dtype="string"),
-            "volume": pd.array(_str_list(get("volume")), dtype="string"),
-            "issue": pd.array(_str_list(get("issue")), dtype="string"),
-            "first_page": pd.array(_str_list(first_page), dtype="string"),
-            "last_page": pd.array(_str_list(last_page), dtype="string"),
-            "edition": pd.array([None] * n, dtype="string"),
-            "version": pd.array([None] * n, dtype="string"),
-            "url": pd.array(_str_list(get("URL")), dtype="string"),
+            "publisher": pd.array(_str_list(get("publisher")), dtype=_STRING_DTYPE),
+            "year": pd.array([None if y is None else int(y) for y in years], dtype=_INT64_DTYPE),
+            "date": pd.array([None] * n, dtype=_STRING_DTYPE),
+            "container": pd.array(_str_list(get("container-title")), dtype=_STRING_DTYPE),
+            "volume": pd.array(_str_list(get("volume")), dtype=_STRING_DTYPE),
+            "issue": pd.array(_str_list(get("issue")), dtype=_STRING_DTYPE),
+            "first_page": pd.array(_str_list(first_page), dtype=_STRING_DTYPE),
+            "last_page": pd.array(_str_list(last_page), dtype=_STRING_DTYPE),
+            "edition": pd.array([None] * n, dtype=_STRING_DTYPE),
+            "version": pd.array([None] * n, dtype=_STRING_DTYPE),
+            "url": pd.array(_str_list(get("URL")), dtype=_STRING_DTYPE),
         },
         index=pd.RangeIndex(n),
     )

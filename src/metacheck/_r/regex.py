@@ -358,7 +358,18 @@ class Detector:
     folds each string once and passes it in.
     """
 
-    __slots__ = ("_search", "fixed", "folds", "ignore_case", "literals", "pattern", "perl")
+    __slots__ = (
+        "_ic_scanner",
+        "_lit0",
+        "_scanner",
+        "_search",
+        "fixed",
+        "folds",
+        "ignore_case",
+        "literals",
+        "pattern",
+        "perl",
+    )
 
     def __init__(self, pattern: str, ignore_case: bool, perl: bool, fixed: bool) -> None:
         self.pattern = pattern
@@ -366,6 +377,11 @@ class Detector:
         self.perl = perl
         self.fixed = fixed
         self.literals = None if fixed else _prefilter(pattern, ignore_case)
+        self._lit0: str | None = (
+            self.literals[0] if self.literals is not None and len(self.literals) == 1 else None
+        )
+        self._scanner: Any = None
+        self._ic_scanner: Any = None
         #: whether :attr:`literals` are looked for in the folded string
         self.folds = ignore_case and self.literals is not None
         self._search: Callable[[str], Any] | None = None
@@ -377,16 +393,105 @@ class Detector:
             self._search = _compile(*args).search
         return self._search
 
+    def _get_scanner(self, *, ignore_case: bool) -> Any:
+        if ignore_case:
+            sc = self._ic_scanner
+            if sc is None:
+                from metacheck._scan import MultiScanner
+
+                sc = self._ic_scanner = MultiScanner(self.literals or (), ignore_case=True)
+            return sc
+        sc = self._scanner
+        if sc is None:
+            from metacheck._scan import MultiScanner
+
+            sc = self._scanner = MultiScanner(self.literals or (), ignore_case=False)
+        return sc
+
+    def filter_rows(self, hays: Sequence[str | None], rows: Sequence[int]) -> list[int]:
+        """Row indices from *rows* whose text in *hays* passes :attr:`literals`."""
+        lits = self.literals
+        if lits is None:
+            return list(rows)
+        lit0 = self._lit0
+        if lit0 is not None:
+            return [i for i in rows if (h := hays[i]) is not None and lit0 in h]
+        if len(lits) >= 2 and len(rows) >= 8:
+            return self._get_scanner(ignore_case=False).row_hits(hays, rows)  # type: ignore[no-any-return]
+        out: list[int] = []
+        for i in rows:
+            h = hays[i]
+            if h is None:
+                continue
+            for lit in lits:
+                if lit in h:
+                    out.append(i)
+                    break
+        return out
+
+    def match_many(self, strs: list[str | None]) -> list[bool]:
+        """Batch ``grepl`` over pre-converted strings, using C Aho-Corasick prefiltering."""
+        n = len(strs)
+        if not n:
+            return []
+        if self.fixed:
+            pat = self.pattern
+            return [s is not None and pat in s for s in strs]
+        lits = self.literals
+        search = self._search or self.compile()
+        if lits is None:
+            return [s is not None and search(s) is not None for s in strs]
+        if len(lits) >= 2 and n >= 8:
+            if self.folds:
+                scan_texts: list[str | None] = [
+                    s if (s is None or s.isascii()) else fold(s) for s in strs
+                ]
+                cand = self._get_scanner(ignore_case=True).row_hits(scan_texts)
+            else:
+                cand = self._get_scanner(ignore_case=False).row_hits(strs)
+            out = [False] * n
+            for i in cand:
+                s = strs[i]
+                if s is not None and search(s) is not None:
+                    out[i] = True
+            return out
+        lit0 = self._lit0
+        if lit0 is not None:
+            if self.folds:
+                return [s is not None and lit0 in fold(s) and search(s) is not None for s in strs]
+            return [s is not None and lit0 in s and search(s) is not None for s in strs]
+        out = [False] * n
+        folds = self.folds
+        for i, s in enumerate(strs):
+            if s is None:
+                continue
+            hay = fold(s) if folds else s
+            for lit in lits:
+                if lit in hay:
+                    if search(s) is not None:
+                        out[i] = True
+                    break
+        return out
+
     def __call__(self, s: str | None, folded: str | None = None) -> bool:
         """Whether *s* contains a match (never ``None``); *folded* is ``fold(s)``, if known."""
         if s is None:
             return False
         if self.fixed:
             return self.pattern in s
-        if self.literals is not None:
+        lits = self.literals
+        if lits is not None:
             hay = (fold(s) if folded is None else folded) if self.folds else s
-            if not any(lit in hay for lit in self.literals):
-                return False
+            lit0 = self._lit0
+            if lit0 is not None:
+                if lit0 not in hay:
+                    return False
+            else:
+                for lit in lits:
+                    if lit in hay:
+                        break
+                else:
+                    return False
         return (self._search or self.compile())(s) is not None
 
 
@@ -804,6 +909,24 @@ def grepl(
     match = detector(pattern, ignore_case, perl, fixed)
     if not fixed:
         match.compile()  # an invalid pattern fails whatever x is, as in R
+    if isinstance(x, list):
+        if len(x) >= 8 and match.literals is not None:
+            strs = [v if type(v) is str else _as_str(v) for v in x]
+            return match.match_many(strs)
+        return [match(_as_str(v)) for v in x]
+    if isinstance(x, pd.Series):
+        vals = x.tolist()
+        if len(vals) >= 8 and match.literals is not None:
+            strs = [v if type(v) is str else _as_str(v) for v in vals]
+            res = match.match_many(strs)
+        else:
+            res = [match(_as_str(v)) for v in vals]
+        return pd.Series(res, index=x.index, dtype=bool)
+    if isinstance(x, tuple):
+        if len(x) >= 8 and match.literals is not None:
+            strs = [v if type(v) is str else _as_str(v) for v in x]
+            return match.match_many(strs)
+        return [match(_as_str(v)) for v in x]
     return _vectorize(x, lambda v: match(_as_str(v)))
 
 

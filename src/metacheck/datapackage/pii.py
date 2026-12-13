@@ -24,6 +24,7 @@ import csv
 import itertools
 import os
 import re
+import threading
 import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -148,8 +149,27 @@ def _csv_rows(path: Path, sep: str, limit: int, encoding: str) -> list[list[str]
         return list(itertools.islice(reader, limit))
 
 
+_DELIM_CACHE_LOCK = threading.Lock()
+_DELIM_CACHE_MAX_ENTRIES = 128
+
+
 def _read_delimited(path: Path, ext: str, max_rows: int) -> list[_Table]:
+    from metacheck.core.scope import derived_cache
     from metacheck.datacheck.files import _delimiter, _detect_header
+
+    run_cache = derived_cache()
+    cache_key: tuple[str, int, int, str, int] | None = None
+    if run_cache is not None:
+        try:
+            st = os.stat(path)
+            cache_key = (os.path.realpath(path), st.st_mtime_ns, st.st_size, ext, max_rows)
+        except OSError:
+            cache_key = None
+        if cache_key is not None:
+            with _DELIM_CACHE_LOCK:
+                raw_bucket = run_cache.get("_pii_delimited")
+                if isinstance(raw_bucket, dict) and cache_key in raw_bucket:
+                    return list(raw_bucket[cache_key])
 
     try:
         sep = _delimiter(path, ext)
@@ -164,19 +184,26 @@ def _read_delimited(path: Path, ext: str, max_rows: int) -> list[_Table]:
     except (OSError, csv.Error, ValueError) as exc:
         raise _Unreadable(type(exc).__name__) from exc
     if not rows:
-        return []
-    width = max(len(r) for r in rows)
-    if header:
-        names, body = [c.strip() for c in rows[0]], rows[1:]
-        names += [""] * (width - len(names))
+        result: list[_Table] = []
     else:
-        names, body = [""] * width, rows
-    capped = len(body) > max_rows
-    body = body[:max_rows]
-    columns: list[list[str | None]] = [
-        [r[j] if j < len(r) else None for r in body] for j in range(width)
-    ]
-    return [_Table("", names, columns, len(body), capped)]
+        width = max(len(r) for r in rows)
+        if header:
+            names, body = [c.strip() for c in rows[0]], rows[1:]
+            names += [""] * (width - len(names))
+        else:
+            names, body = [""] * width, rows
+        capped = len(body) > max_rows
+        body = body[:max_rows]
+        columns: list[list[str | None]] = [
+            [r[j] if j < len(r) else None for r in body] for j in range(width)
+        ]
+        result = [_Table("", names, columns, len(body), capped)]
+    if run_cache is not None and cache_key is not None:
+        with _DELIM_CACHE_LOCK:
+            bucket_out = run_cache.setdefault("_pii_delimited", {})
+            if isinstance(bucket_out, dict) and len(bucket_out) < _DELIM_CACHE_MAX_ENTRIES:
+                bucket_out[cache_key] = result
+    return list(result)
 
 
 def _cell(value: Any) -> str | None:
@@ -206,7 +233,22 @@ def _frame_table(df: Any, sheet: str, max_rows: int) -> _Table | None:
 
 
 def _sheet_names(path: Path) -> list[str]:
+    from metacheck.core.scope import derived_cache
     from metacheck.datacheck import _files_readers as readers
+
+    run_cache = derived_cache()
+    cache_key: tuple[str, int, int] | None = None
+    if run_cache is not None:
+        try:
+            st = os.stat(path)
+            cache_key = (os.path.realpath(path), st.st_mtime_ns, st.st_size)
+        except OSError:
+            cache_key = None
+        if cache_key is not None:
+            with _DELIM_CACHE_LOCK:
+                raw_sheets = run_cache.get("_pii_sheet_names")
+                if isinstance(raw_sheets, dict) and cache_key in raw_sheets:
+                    return list(raw_sheets[cache_key])
 
     try:
         book = (
@@ -214,9 +256,15 @@ def _sheet_names(path: Path) -> list[str]:
             if path.suffix.lower() == ".xls"
             else readers._XlsxBook(str(path))
         )
-        return [str(s) for s in book.sheet_names]
+        names = [str(s) for s in book.sheet_names]
     except Exception:
         return []
+    if run_cache is not None and cache_key is not None:
+        with _DELIM_CACHE_LOCK:
+            bucket_out = run_cache.setdefault("_pii_sheet_names", {})
+            if isinstance(bucket_out, dict) and len(bucket_out) < 512:
+                bucket_out[cache_key] = names
+    return list(names)
 
 
 def _read_with_reader(path: Path, ext: str, max_rows: int) -> list[_Table]:

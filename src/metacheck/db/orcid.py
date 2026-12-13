@@ -205,19 +205,41 @@ def orcid_person(orcid: Any) -> pd.DataFrame:
     from metacheck._r.frames import bind_rows
     from metacheck.db._utils import as_vector, records_frame
 
-    rows = []
-    for x in as_vector(orcid):
-        # file.path() pastes a missing ORCiD as "NA"
-        path = f"https://pub.orcid.org/v3.0/{'NA' if is_missing(x) else as_character(x)}/person"
+    items = as_vector(orcid)
+    paths = [
+        f"https://pub.orcid.org/v3.0/{'NA' if is_missing(x) else as_character(x)}/person"
+        for x in items
+    ]
+    unique_paths = list(dict.fromkeys(paths))
+
+    def _fetch_one(path: str) -> tuple[Any, str | None]:
         try:
-            root = _read_xml(path)
+            return _read_xml(path), None
         except Exception as exc:
-            rows.append(records_frame([{"orcid": x, "error": str(exc)}]))
+            return None, str(exc)
+
+    if len(unique_paths) > 1:
+        from metacheck.archives._parallel import map_ordered
+
+        fetched = dict(
+            zip(
+                unique_paths,
+                map_ordered(_fetch_one, unique_paths, workers=min(4, len(unique_paths))),
+                strict=True,
+            )
+        )
+    else:
+        fetched = {p: _fetch_one(p) for p in unique_paths}
+
+    def as_list(v: Any) -> list[str]:
+        return v if isinstance(v, list) else [v]
+
+    rows = []
+    for x, path in zip(items, paths, strict=True):
+        root, err = fetched[path]
+        if err is not None:
+            rows.append(records_frame([{"orcid": x, "error": err}]))
             continue
-
-        def as_list(v: Any) -> list[str]:
-            return v if isinstance(v, list) else [v]
-
         rows.append(
             records_frame(
                 [

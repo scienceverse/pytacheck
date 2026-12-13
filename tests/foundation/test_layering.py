@@ -102,7 +102,17 @@ def _names(*relative: str) -> tuple[str, ...]:
 
 
 FOUNDATION = _names(
-    "_r", "_values", "_json", "_env", "_logging", "papers.model", "papers.schema", "papers.ids"
+    "_r",
+    "_values",
+    "_json",
+    "_env",
+    "_logging",
+    "_dtypes",
+    "_scan",
+    "_scan_c",
+    "papers.model",
+    "papers.schema",
+    "papers.ids",
 )
 CORE = _names("core")
 LOWER = FOUNDATION + CORE
@@ -487,7 +497,10 @@ def test_named_layers_exist() -> None:
 def _exists(root: Path, name: str) -> bool:
     rel = Path(*name.split(".")[1:])
     return (
-        (root / rel).is_dir() or (root / rel.with_suffix(".py")).is_file() or _is_symbol(root, name)
+        (root / rel).is_dir()
+        or (root / rel.with_suffix(".py")).is_file()
+        or (root / rel.with_suffix(".c")).is_file()
+        or _is_symbol(root, name)
     )
 
 

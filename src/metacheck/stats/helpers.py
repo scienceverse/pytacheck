@@ -208,6 +208,12 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
     if isinstance(paper, str) or paper is None:
         return paper
     quick_rx = _quick_regex(quick) if quick is not None else None
+    non_ascii_only = (
+        isinstance(quick, str)
+        and quick.startswith("[")
+        and quick.endswith("]")
+        and not any(ord(c) < 128 for c in quick[1:-1])
+    )
     if isinstance(paper, pd.DataFrame):
         if "text" not in paper.columns:
             return paper
@@ -216,13 +222,37 @@ def _stat_text_apply(paper: Any, fix: Any, quick: Any = None) -> Any:
         if quick_rx is not None:
             if isinstance(paper, Paper):
                 doc = Doc.of(paper)
-                if "text" not in doc.columns or not any(
-                    s is not None and quick_rx.search(s) is not None for s in doc.text
-                ):
+                if "text" not in doc.columns:
+                    return paper
+                if non_ascii_only:
+                    if not any(
+                        s is not None and not s.isascii() and quick_rx.search(s) is not None
+                        for s in doc.text
+                    ):
+                        return paper
+                elif quick == "\u03c7\\s|X\\s":
+                    if not any(
+                        s is not None
+                        and ("X" in s or (not s.isascii() and "\u03c7" in s))
+                        and quick_rx.search(s) is not None
+                        for s in doc.text
+                    ):
+                        return paper
+                elif not any(s is not None and quick_rx.search(s) is not None for s in doc.text):
                     return paper
             elif _is_papers(paper):
                 docs = Docs.of(paper)
-                if not any(
+                if non_ascii_only:
+                    if not any(
+                        "text" in d.columns
+                        and any(
+                            s is not None and not s.isascii() and quick_rx.search(s) is not None
+                            for s in d.text
+                        )
+                        for d in docs
+                    ):
+                        return paper
+                elif not any(
                     "text" in d.columns
                     and any(s is not None and quick_rx.search(s) is not None for s in d.text)
                     for d in docs

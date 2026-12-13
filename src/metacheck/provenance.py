@@ -797,7 +797,7 @@ def run_modules(
     )
     from metacheck.module import ModuleOutput, module_run, run_session
     from metacheck.presets import label as label_of
-    from metacheck.report.report import _resolve_workers
+    from metacheck.report.report import _prefetch_pubpeer, _resolve_workers
 
     entries = _entries(selection)
     refs = [ref for ref, _ in entries]
@@ -816,6 +816,7 @@ def run_modules(
     # its papers, so each paper's Doc is built once for all the modules;
     # a request session coalesces identical metadata GET/HEAD calls across modules
     with run_session(), trusted_scope(), http._request_session():
+        _prefetch_pubpeer(paper, refs, args_map)
         if use_parallel:
             outputs = _run_entries_parallel(paper, entries, labels, workers)
         else:

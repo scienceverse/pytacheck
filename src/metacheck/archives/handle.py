@@ -124,18 +124,21 @@ def handle_links(paper: Any) -> pd.DataFrame:
     ``repo_type`` (the repository type, as repo_check names it), ``handle`` (the link the paper
     gave), and ``text_id`` / ``paper_id``.
     """
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
     from metacheck.archives import _paper_urls
     from metacheck.papers.io import test_paper
     from metacheck.text.search import text_search
 
-    none = pd.DataFrame(
-        {
-            "paper_id": pd.Series([], dtype="string"),
-            "href": pd.Series([], dtype="string"),
-            "repo_type": pd.Series([], dtype="string"),
-            "handle": pd.Series([], dtype="string"),
-            "text_id": pd.Series([], dtype="Int64"),
-        }
+    none = empty_frame(
+        (
+            ("paper_id", _STRING_DTYPE),
+            ("href", _STRING_DTYPE),
+            ("repo_type", _STRING_DTYPE),
+            ("handle", _STRING_DTYPE),
+            ("text_id", _INT64_DTYPE),
+        )
     )
     rx = re.compile(_HANDLE_RX)
     found_href = _paper_urls(paper)
@@ -183,11 +186,28 @@ def handle_links(paper: Any) -> pd.DataFrame:
                 "text_id": None if is_missing(tid) else tid,
             }
         )
-    for r in rows:
+    uniq_handles = list(dict.fromkeys(r["handle"] for r in rows))
+
+    def _safe_resolve(h: str) -> str | None:
         try:
-            r["resolved"] = _handle_resolve(r["handle"])
+            return _handle_resolve(h)
         except Exception:
-            r["resolved"] = None
+            return None
+
+    if len(uniq_handles) > 1:
+        from metacheck.archives._parallel import map_ordered
+
+        resolved_map = dict(
+            zip(
+                uniq_handles,
+                map_ordered(_safe_resolve, uniq_handles, workers=min(6, len(uniq_handles))),
+                strict=True,
+            )
+        )
+    else:
+        resolved_map = {h: _safe_resolve(h) for h in uniq_handles}
+    for r in rows:
+        r["resolved"] = resolved_map[r["handle"]]
     rows = [r for r in rows if r["resolved"]]
     if not rows:
         return none

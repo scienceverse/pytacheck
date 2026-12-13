@@ -468,14 +468,28 @@ def _repair_line_numbers(text: list[Any]) -> list[Any]:
         offsets.append(offsets[-1] + len(x) + 1)
     pos = [offsets[sent[k]] + start[k] for k in range(n_tok)]
     ws = " \t\r\n"
-    before = [t[sent[k]][: start[k] - 1].rstrip(ws) for k in range(n_tok)]
-    after = [t[sent[k]][start[k] - 1 + length[k] :].lstrip(ws) for k in range(n_tok)]
-    stand = [
-        (not before[k] or before[k][-1] not in _LINE_NO_PREV)
-        and (not after[k] or after[k][0] not in _LINE_NO_NEXT)
-        and label_rx.search(before[k][max(0, len(before[k]) - 15) :]) is None
-        for k in range(n_tok)
-    ]
+    stand: list[bool] = [False] * n_tok
+    for k in range(n_tok):
+        s_txt = t[sent[k]]
+        s_start = start[k] - 1
+        s_end = s_start + length[k]
+        # Walk past whitespace immediately before/after the token instead of slicing full sentences.
+        bi = s_start - 1
+        while bi >= 0 and s_txt[bi] in ws:
+            bi -= 1
+        if bi >= 0 and s_txt[bi] in _LINE_NO_PREV:
+            continue
+        ai = s_end
+        slen = len(s_txt)
+        while ai < slen and s_txt[ai] in ws:
+            ai += 1
+        if ai < slen and s_txt[ai] in _LINE_NO_NEXT:
+            continue
+        if bi >= 0:
+            win = s_txt[max(0, bi - 14) : bi + 1]
+            if label_rx.search(win) is not None:
+                continue
+        stand[k] = True
     remove = [False] * n_tok
 
     # runs of 5 or more numbers adding one each, from 30 up, in one sentence
@@ -555,8 +569,24 @@ def _repair_line_numbers(text: list[Any]) -> list[Any]:
     amount = []
     in_row = []
     for k in range(n_tok):
-        prev_word = re.sub(r"^.*\s", "", before[k], flags=re.DOTALL)
-        next_word = re.sub(r"\s.*$", "", after[k], flags=re.DOTALL)
+        s_txt = t[sent[k]]
+        s_start = start[k] - 1
+        s_end = s_start + length[k]
+        slen = len(s_txt)
+        bi = s_start - 1
+        while bi >= 0 and s_txt[bi].isspace():
+            bi -= 1
+        b_end = bi + 1
+        while bi >= 0 and not s_txt[bi].isspace():
+            bi -= 1
+        prev_word = s_txt[bi + 1 : b_end]
+        ai = s_end
+        while ai < slen and s_txt[ai].isspace():
+            ai += 1
+        a_start = ai
+        while ai < slen and not s_txt[ai].isspace():
+            ai += 1
+        next_word = s_txt[a_start:ai]
         amount.append(amount_rx.search(next_word) is not None)
         in_row.append(
             row_prev.search(prev_word) is not None and row_next.search(next_word) is not None

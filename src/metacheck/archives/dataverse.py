@@ -484,7 +484,9 @@ def _chr_values(x: Any) -> tuple[list[str | None], bool]:
 
 def _string_series(values: Sequence[Any]) -> pd.Series:
     """A character column (``string`` dtype) from strings / ``None``."""
-    return pd.Series(list(values), dtype="string")
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
+    return pd.Series(list(values), dtype=_STRING_DTYPE)
 
 
 def _cell(value: Any) -> pd.Series:
@@ -494,8 +496,10 @@ def _cell(value: Any) -> pd.Series:
     object column. The Dryad/Figshare/Dataverse metadata fields use
     :func:`_field_cell`, which follows R's replacement rules instead.
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     if value is None or isinstance(value, str):
-        return pd.Series([value], dtype="string")
+        return pd.Series([value], dtype=_STRING_DTYPE)
     if isinstance(value, list | dict):
         return pd.Series([value], dtype=object)
     return pd.Series([value])
@@ -637,10 +641,44 @@ def _link_matches(
     result, without running an expensive pattern over every sentence.
     *frame* is *paper*'s :func:`_search_frame`, when already built.
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
+    from metacheck.core.doc import Doc
+    from metacheck.papers.model import Paper
     from metacheck.text.search import text_search
 
     target = paper
     if prefilter is not None:
+        if frame is None and isinstance(paper, Paper):
+            raw_text = paper._tables.get("text")
+            if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
+                doc = Doc.of(paper)
+                if "text" not in doc.missing:
+                    keep = grepl(prefilter, doc.text, ignore_case=True, perl=True)
+                    keep_idx = [i for i, k in enumerate(keep) if k]
+                    if not keep_idx:
+                        from metacheck._r.regex import detector
+
+                        detector(pattern, True, True, False)
+                        ids = [c for c in ("text_id", "paper_id") if c in doc.columns]
+                        spec: list[tuple[str, Any]] = [("href", _STRING_DTYPE)]
+                        for c in ids:
+                            if c == "paper_id":
+                                spec.append((c, _STRING_DTYPE))
+                            elif doc._join is not None and doc._frame is None:
+                                spec.append((c, doc._join.text.column(c).dtype))
+                            else:
+                                spec.append((c, doc.frame()[c].dtype))
+                        return empty_frame(tuple(spec))
+                    found = text_search(doc.take(keep_idx), pattern, return_="match", perl=True)
+                    ids = [c for c in ("text_id", "paper_id") if c in found.columns]
+                    if "text" not in found.columns:
+                        res_empty: pd.DataFrame = found.loc[:, ids]
+                        return res_empty
+                    res_df: pd.DataFrame = found.loc[:, ["text", *ids]].rename(
+                        columns={"text": "href"}
+                    )
+                    return res_df
         if frame is None:
             frame = _search_frame(paper)
         if frame is not None:
@@ -650,22 +688,23 @@ def _link_matches(
 
                 detector(pattern, True, True, False)
                 ids = [c for c in ("text_id", "paper_id") if c in frame.columns]
-                data: dict[str, Any] = {"href": pd.Series([], dtype=pd.StringDtype())}
-                for c in ids:
-                    data[c] = frame[c].iloc[0:0].reset_index(drop=True)
-                return pd.DataFrame(data)
+                spec = [("href", _STRING_DTYPE), *((c, frame[c].dtype) for c in ids)]
+                return empty_frame(tuple(spec))
             target = frame.loc[[bool(k) for k in keep]]
-    found: pd.DataFrame = text_search(target, pattern, return_="match", perl=True)
+    found = text_search(target, pattern, return_="match", perl=True)
     ids = [c for c in ("text_id", "paper_id") if c in found.columns]
     if "text" not in found.columns:
         # an empty paper list: R's `href = text` then names the (NULL) local
         # variable `text`, which selects nothing
-        return found.loc[:, ids]
-    return found.loc[:, ["text", *ids]].rename(columns={"text": "href"})
+        res_empty2: pd.DataFrame = found.loc[:, ids]
+        return res_empty2
+    res_df2: pd.DataFrame = found.loc[:, ["text", *ids]].rename(columns={"text": "href"})
+    return res_df2
 
 
 def _collect_links(parts: Sequence[pd.DataFrame]) -> pd.DataFrame:
     """``bind_rows(...) |> mutate(href = sub("/+$", "", href)) |> unique()``."""
+    from metacheck._dtypes import STRING as _STRING_DTYPE
     from metacheck._r import bind_rows
 
     links = bind_rows(parts)
@@ -674,9 +713,14 @@ def _collect_links(parts: Sequence[pd.DataFrame]) -> pd.DataFrame:
         # character(0) column -- which only fits a table without rows
         if len(links) > 0:
             raise ValueError(f"`href` must be size {len(links)} or 1, not 0.")
-        links["href"] = pd.Series([], dtype="string", index=links.index)
+        links["href"] = pd.Series([], dtype=_STRING_DTYPE, index=links.index)
         return links.reset_index(drop=True)
-    links["href"] = pd.Series(sub("/+$", "", links["href"]), index=links.index, dtype="string")
+    if len(links) == 0:
+        if links["href"].dtype != _STRING_DTYPE:
+            links = links.copy(deep=False)
+            links["href"] = pd.Series([], dtype=_STRING_DTYPE, index=links.index)
+        return links.reset_index(drop=True)
+    links["href"] = pd.Series(sub("/+$", "", links["href"]), index=links.index, dtype=_STRING_DTYPE)
     return links.drop_duplicates().reset_index(drop=True)
 
 
@@ -691,7 +735,11 @@ def _url_rows(paper: Any, pattern: str, ignore_case: bool = True) -> pd.DataFram
         if len(urls) > 0:
             raise ValueError(f"`..1` must be of size {len(urls)} or 1, not size 0.")
         return urls
+    if len(urls) == 0:
+        return urls
     keep = [bool(v) for v in grepl(pattern, urls["href"], ignore_case=ignore_case)]
+    if not any(keep):
+        return urls.iloc[0:0]
     return urls[pd.Series(keep, index=urls.index, dtype=bool)]
 
 
@@ -1352,6 +1400,18 @@ def _dataverse_doi_prefilter() -> str:
     return f"10\\.(?:{digits})/[A-Za-z0-9/._-]"
 
 
+@functools.cache
+def _dataverse_host_literals() -> tuple[str, ...]:
+    """Literal ``<host>/`` prefixes required by every bare Dataverse host mention."""
+    return tuple(f"{h}/" for h in DATAVERSE_HOSTS)
+
+
+@functools.cache
+def _dataverse_doi_literals() -> tuple[str, ...]:
+    """Literal ``<prefix>/`` prefixes required by every bare Dataverse DOI mention."""
+    return tuple(dict.fromkeys(f"{p}/" for ps in DATAVERSE_DOI_PREFIX_HOSTS.values() for p in ps))
+
+
 def dataverse_links(paper: Any) -> pd.DataFrame:
     """Port of R/archive-dataverse.R::dataverse_links(): Dataverse links in papers.
 
@@ -1361,23 +1421,31 @@ def dataverse_links(paper: Any) -> pd.DataFrame:
     duplicate rows dropped; ``dataverse_url``, ``dataverse_host`` and
     ``dataverse_doi`` columns are added.
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck.archives.dataone import _scan_links
+
     host_regex = _dataverse_host_regex()
     found_href = _url_rows(paper, host_regex)
-    frame = _search_frame(paper)  # built once for both searches
     dv_bare_regex = f"(?:https?://)?(?:www\\.)?(?:{host_regex})/[A-Za-z0-9/danddoi:._?=&%-]*"
-    other_dv = _link_matches(paper, dv_bare_regex, _dataverse_prefilter(), frame)
+    other_dv = _scan_links(paper, dv_bare_regex, _dataverse_host_literals())
     dv_doi_regex = (
         f"(?:https?://)?(?:doi\\.org/)?(?:{_dataverse_doi_prefix_regex()})/[A-Za-z0-9/._-]+"
     )
-    other_dv_doi = _link_matches(paper, dv_doi_regex, _dataverse_doi_prefilter(), frame)
+    other_dv_doi = _scan_links(paper, dv_doi_regex, _dataverse_doi_literals())
 
     links = _collect_links([found_href, other_dv, other_dv_doi])
     links["dataverse_url"] = links["href"]
+    if len(links) == 0:
+        links["dataverse_host"] = pd.Series([], dtype=_STRING_DTYPE, index=links.index)
+        links["dataverse_doi"] = pd.Series([], dtype=_STRING_DTYPE, index=links.index)
+        return links
     parsed = _dataverse_parse(links["dataverse_url"])
-    links["dataverse_host"] = parsed["host"].to_numpy()
-    links["dataverse_doi"] = parsed["doi"].to_numpy()
-    links["dataverse_host"] = links["dataverse_host"].astype("string")
-    links["dataverse_doi"] = links["dataverse_doi"].astype("string")
+    links["dataverse_host"] = pd.Series(
+        parsed["host"].tolist(), index=links.index, dtype=_STRING_DTYPE
+    )
+    links["dataverse_doi"] = pd.Series(
+        parsed["doi"].tolist(), index=links.index, dtype=_STRING_DTYPE
+    )
     return links
 
 

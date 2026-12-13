@@ -244,6 +244,29 @@ def test_concept_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
     assert concepts.concept_threshold() == concepts.DEFAULT_THRESHOLD
 
 
+def test_concept_device_and_provider_selection(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("METACHECK_CONCEPT_DEVICE", raising=False)
+    assert concepts.concept_device() == "auto"
+    monkeypatch.setenv("METACHECK_CONCEPT_DEVICE", "CUDA ")
+    assert concepts.concept_device() == "cuda"
+    with local_options({"metacheck.concepts.device": "cpu"}):
+        assert concepts.concept_device() == "cpu"
+        assert concepts.concept_device("auto") == "auto"
+    with pytest.raises(ValueError, match="`device` must be one of"):
+        concepts.concept_device("tpu")
+    assert concepts._select_providers(["CPUExecutionProvider"], "auto") == ["CPUExecutionProvider"]
+    assert concepts._select_providers(
+        ["CUDAExecutionProvider", "CPUExecutionProvider"], "auto"
+    ) == ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    assert concepts._select_providers(["CUDAExecutionProvider", "CPUExecutionProvider"], "cpu") == [
+        "CPUExecutionProvider"
+    ]
+    assert concepts._select_providers(["CPUExecutionProvider"], "cuda") == [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider",
+    ]
+
+
 def test_without_the_extra_there_is_no_classifier(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(concepts, "classifier_available", lambda: False)
     monkeypatch.setattr(concepts, "_unavailable_notice", concepts._Once())

@@ -26,6 +26,7 @@ from typing import Any
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 EXTENSIONS = (
+    ("metacheck._scan_c", "src/metacheck/_scan_c.c", "metacheck"),
     ("metacheck.datacheck._rdata_c", "src/metacheck/datacheck/_rdata_c.c", "metacheck/datacheck"),
     ("metacheck.codecheck._rparse_c", "src/metacheck/codecheck/_rparse_c.c", "metacheck/codecheck"),
 )

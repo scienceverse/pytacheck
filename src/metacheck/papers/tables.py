@@ -78,16 +78,53 @@ def paper_table(paper: Any, table: str, cols: Sequence[str] | None = None) -> pd
         and all(p._raw_records(table) is not None or table not in p for p in papers)
     )
     if len(papers) == 1:
-        merged = _one_table(papers[0], table)
+        p0 = papers[0]
+        from metacheck.core.scope import derived_cache
+
+        cache = derived_cache()
+        ckey = None
+        if cache is not None and not no_papers:
+            ckey = (
+                "_paper_table",
+                id(p0),
+                p0._generation,
+                p0.paper_id,
+                table,
+                id(p0._tables.get(table)),
+                p0._lazy.get(table),
+            )
+            hit = cache.get(ckey)
+            if isinstance(hit, pd.DataFrame):
+                merged = hit.copy(deep=False)
+                if cols is not None:
+                    wanted = [*cols, "paper_id"]
+                    keep = [c for c in dict.fromkeys(wanted) if c in merged.columns]
+                    merged = merged.loc[:, keep]
+                return merged.reset_index(drop=True)
+        merged = _one_table(p0, table)
+        if table == "text" and "text" in merged.columns:
+            merged = _unbreak_known_hosts(merged)
+        if cache is not None and ckey is not None:
+            cache[ckey] = merged
+            merged = merged.copy(deep=False)
+        if no_papers:
+            merged = merged.iloc[0:0]
+        if cols is not None:
+            wanted = [*cols, "paper_id"]
+            keep = [c for c in dict.fromkeys(wanted) if c in merged.columns]
+            merged = merged.loc[:, keep]
+        return merged.reset_index(drop=True)
     elif fast and any(p._raw_records(table) is not None for p in papers):
         merged = _fast_concat(papers, table)
     else:
+        from metacheck._dtypes import STRING as _STRING_DTYPE
+
         frames = []
         for p in papers:
             x = p.get(table)
             if isinstance(x, pd.DataFrame):
                 x = x.copy(deep=False)
-                x["paper_id"] = pd.Series([p.paper_id] * len(x), index=x.index, dtype="string")
+                x["paper_id"] = pd.Series([p.paper_id] * len(x), index=x.index, dtype=_STRING_DTYPE)
                 frames.append(x)
         merged = bind_rows(frames) if frames else pd.DataFrame()
 
@@ -107,6 +144,7 @@ def _one_table(p: Paper, table: str) -> pd.DataFrame:
     """*table* of one paper plus ``paper_id``: from the typed columns of its JSON
     records while it has them (its table is not built), else its own table as a
     copy-on-write view."""
+    from metacheck._dtypes import STRING as _STRING_DTYPE
     from metacheck.core.doc import table_frame  # the core imports papers.model
 
     fast = table_frame(p, table)
@@ -115,8 +153,12 @@ def _one_table(p: Paper, table: str) -> pd.DataFrame:
     x = p.get(table)
     if not isinstance(x, pd.DataFrame):
         return pd.DataFrame()
+    if x.columns.is_unique:
+        cols: dict[str, Any] = {c: x[c] for c in x.columns if c != "paper_id"}
+        cols["paper_id"] = pd.Series([p.paper_id] * len(x), index=x.index, dtype=_STRING_DTYPE)
+        return pd.DataFrame(cols, index=x.index)
     x = x.copy(deep=False)
-    x["paper_id"] = pd.Series([p.paper_id] * len(x), index=x.index, dtype="string")
+    x["paper_id"] = pd.Series([p.paper_id] * len(x), index=x.index, dtype=_STRING_DTYPE)
     return x
 
 
@@ -144,11 +186,15 @@ def _fast_concat(papers: PaperList, table: str) -> pd.DataFrame:
             row["paper_id"] = pid
             records.append(row)
     if not records and empty_schema:
+        from metacheck._dtypes import STRING as _STRING_DTYPE
+
         frame = empty_table(table)
-        frame["paper_id"] = pd.Series([], dtype="string")
+        frame["paper_id"] = pd.Series([], dtype=_STRING_DTYPE)
         return frame.loc[:, list(order)]
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     frame = records_to_frame(table, records, list(order))
-    frame["paper_id"] = frame["paper_id"].astype("string")
+    frame["paper_id"] = frame["paper_id"].astype(_STRING_DTYPE)
     return frame
 
 
@@ -203,6 +249,23 @@ def _paper_notice(paper: Any) -> dict[str, str | None]:
     declared type. One value per paper, keyed by paper id. Such a notice reports no
     study, so a module asking for a statement should not count its absence against it.
     """
+    from metacheck.core.scope import derived_cache
+
+    cache = derived_cache()
+    nkey: Any = None
+    if cache is not None:
+        if isinstance(paper, Paper):
+            nkey = ("_paper_notice", id(paper), paper._generation, id(paper._tables.get("info")))
+        elif isinstance(paper, PaperList):
+            nkey = (
+                "_paper_notice",
+                tuple((id(p), p._generation, id(p._tables.get("info"))) for p in paper),
+            )
+        if nkey is not None:
+            hit = cache.get(nkey)
+            if isinstance(hit, dict):
+                return dict(hit)
+
     ids = paper_id(paper)
     out: dict[str, str | None] = dict.fromkeys(ids)
     try:
@@ -210,16 +273,20 @@ def _paper_notice(paper: Any) -> dict[str, str | None]:
     except (TypeError, ValueError, KeyError):
         return out
     if not {"paper_id", "article_type"} <= set(info.columns):
+        if cache is not None and nkey is not None:
+            cache[nkey] = dict(out)
         return out
-    types = dict(zip(info["paper_id"], info["article_type"], strict=True))
+    types = dict(zip(info["paper_id"].tolist(), info["article_type"].tolist(), strict=True))
     for pid in out:
         t = types.get(pid)
-        if t is None or (isinstance(t, float) and t != t):
+        if t is None or t is pd.NA or (isinstance(t, float) and t != t):
             continue
         t = str(t).lower()
         for rx, kind in _NOTICE_KINDS:
             if rx.search(t):
                 out[pid] = kind
+    if cache is not None and nkey is not None:
+        cache[nkey] = dict(out)
     return out
 
 
@@ -255,10 +322,12 @@ def empty_paper_table(table: str) -> pd.DataFrame:
 
 def _empty_ref_table() -> pd.DataFrame:
     """The columns and types of ``ref_table()`` with no rows."""
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     bib = empty_table("bib")
     return pd.DataFrame(
         {
-            "paper_id": pd.Series([], dtype="string"),
+            "paper_id": pd.Series([], dtype=_STRING_DTYPE),
             "bib_id": bib["bib_id"],
             "doi": bib["doi"],
             "text": empty_table("text")["text"],
@@ -349,6 +418,63 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
             raise ValueError(
                 f"Join columns in `{side}` must be present in the data.\n✖ Problem with {problem}."
             )
+    # Fast direct lookup when bib_match is empty and (paper_id, bib_id) keys are unique
+    # and compatible dtypes — avoids two full pandas merges.
+    if (
+        len(bib_match) == 0
+        and {"paper_id", "bib_id", "doi"} <= set(bib_orig.columns)
+        and bib_all["text_id"].dtype == text_all["text_id"].dtype
+        and bib_all["paper_id"].dtype == text_all["paper_id"].dtype
+        and "text" in text_all.columns
+    ):
+        b_pids = bib_all["paper_id"].tolist()
+        b_bids = bib_all["bib_id"].tolist()
+        b_tids = bib_all["text_id"].tolist()
+        b_dois = bib_all["doi"].tolist()
+        if not any(
+            v is pd.NA or v is None or (isinstance(v, float) and v != v) for v in (*b_pids, *b_bids)
+        ):
+            seen_bib = set(zip(b_pids, b_bids, strict=True))
+            if len(seen_bib) == len(b_pids):
+                text_map: dict[tuple[Any, Any], list[Any]] = {}
+                for tp, tt, tx in zip(
+                    text_all["paper_id"].tolist(),
+                    text_all["text_id"].tolist(),
+                    text_all["text"].tolist(),
+                    strict=True,
+                ):
+                    if (
+                        tp is pd.NA
+                        or tt is pd.NA
+                        or tp is None
+                        or tt is None
+                        or (isinstance(tt, float) and tt != tt)
+                    ):
+                        continue
+                    text_map.setdefault((tp, tt), []).append(tx)
+                out_p: list[Any] = []
+                out_b: list[Any] = []
+                out_d: list[Any] = []
+                out_t: list[Any] = []
+                for p_v, b_v, t_v, d_v in zip(b_pids, b_bids, b_tids, b_dois, strict=True):
+                    if t_v is pd.NA or t_v is None or (isinstance(t_v, float) and t_v != t_v):
+                        continue
+                    matches = text_map.get((p_v, t_v))
+                    if not matches:
+                        continue
+                    for tx in matches:
+                        out_p.append(p_v)
+                        out_b.append(b_v)
+                        out_d.append(d_v)
+                        out_t.append(tx)
+                return pd.DataFrame(
+                    {
+                        "paper_id": pd.Series(out_p, dtype=bib_orig["paper_id"].dtype),
+                        "bib_id": pd.Series(out_b, dtype=bib_orig["bib_id"].dtype),
+                        "doi": pd.Series(out_d, dtype=bib_orig["doi"].dtype),
+                        "text": pd.Series(out_t, dtype=text_all["text"].dtype),
+                    }
+                )
     ref_text = bib_all.merge(
         text_all, on=["paper_id", "text_id"], how="inner", suffixes=(".x", ".y")
     )

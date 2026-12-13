@@ -181,32 +181,46 @@ def osf_links(paper: Any) -> pd.DataFrame:
     slashes are stripped and duplicate rows dropped. The OSF URL is in the
     first (``href``) column.
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
     from metacheck.archives import _paper_urls
+    from metacheck.archives.dataone import _scan_links
+    from metacheck.papers.model import Paper, PaperList
     from metacheck.text.search import text_search
 
-    urls = _paper_urls(paper).copy()
+    urls = _paper_urls(paper).copy(deep=False)
     href: pd.Series[Any] | list[Any]
     if "href" in urls.columns:
         href = urls["href"]
     else:  # R: `urls$href` on the 0 x 0 url table of an empty paper list is NULL
         warnings.warn("Unknown or uninitialised column: `href`.", stacklevel=2)
         href = []
-    urls["href"] = pd.Series(gsub(r"\s", "", href), index=urls.index, dtype="string")
-    osf = pd.Series(grepl(r"osf\.io", urls["href"], ignore_case=True), index=urls.index)
-    found_href = urls[osf.astype(bool)]
+    if len(urls):
+        urls["href"] = pd.Series(gsub(r"\s", "", href), index=urls.index, dtype=_STRING_DTYPE)
+        osf = grepl(r"osf\.io", urls["href"], ignore_case=True)
+        found_href = urls.loc[osf] if any(osf) else urls.iloc[0:0]
+    else:
+        urls["href"] = pd.Series([], index=urls.index, dtype=_STRING_DTYPE)
+        found_href = urls
 
-    other = text_search(paper, _OSF_BARE_REGEX, return_="match", perl=True)
-    # R: select(href = text, any_of(...)); an empty search result has no `text`
-    keep = [c for c in ("text", "text_id", "paper_id") if c in other.columns]
-    other_osf = other.loc[:, keep].rename(columns={"text": "href"})
+    if isinstance(paper, Paper | PaperList):
+        other_osf = _scan_links(paper, _OSF_BARE_REGEX, ("osf.io/",))
+    else:
+        other = text_search(paper, _OSF_BARE_REGEX, return_="match", perl=True)
+        # R: select(href = text, any_of(...)); an empty search result has no `text`
+        keep = [c for c in ("text", "text_id", "paper_id") if c in other.columns]
+        other_osf = other.loc[:, keep].rename(columns={"text": "href"})
     if "href" in other_osf.columns and len(other_osf):
         page = sub(r"^(?:https?://)?osf\.io/([^/?]+)/?$", r"\1", other_osf["href"], perl=True)
         page_only = grepl(_OSF_PAGES, page, ignore_case=True)
         other_osf = other_osf.loc[[not p for p in page_only]]
 
     out = bind_rows([found_href, other_osf])
-    out["href"] = pd.Series(sub("/+$", "", out["href"]), index=out.index, dtype="string")
-    return out.drop_duplicates().reset_index(drop=True)
+    if len(out):
+        out["href"] = pd.Series(sub("/+$", "", out["href"]), index=out.index, dtype=_STRING_DTYPE)
+        return out.drop_duplicates().reset_index(drop=True)
+    if "href" in out.columns and out["href"].dtype != _STRING_DTYPE:
+        out["href"] = pd.Series([], index=out.index, dtype=_STRING_DTYPE)
+    return out.reset_index(drop=True)
 
 
 class _UrlParseError(ValueError):

@@ -178,6 +178,21 @@ def doi_resolves(doi: Any, timeout: float = 10) -> Any:
     ]
     needs = [i for i, (na, ok) in enumerate(zip(na_or_empty, valid, strict=True)) if not na and ok]
     if needs:
+        from metacheck.db._resolver import resolver_url, resolver_works
+
+        r_url = resolver_url()
+        if r_url:
+            found = resolver_works(
+                [str(cleaned[i]) for i in needs], timeout=timeout, base_url=r_url
+            )
+            still: list[int] = []
+            for i in needs:
+                if str(cleaned[i]).lower() in found:
+                    res[i] = True
+                else:
+                    still.append(i)
+            needs = still
+    if needs:
         urls = [
             "https://doi.org/api/handles/" + url_encode(cleaned[i], reserved=True) + "?type=URL"
             for i in needs
@@ -325,41 +340,79 @@ def doi_lookup(doi: Any) -> pd.DataFrame | None:
     import pandas as pd
 
     from metacheck import http
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
+    from metacheck.db._resolver import candidate_to_csl, resolver_url, resolver_works
 
     values = as_vector(doi)
     if len(values) == 0:
-        return pd.DataFrame({"doi": pd.Series([], dtype="string")})
+        from metacheck._dtypes import STRING as _STRING_DTYPE
+
+        return pd.DataFrame({"doi": pd.Series([], dtype=_STRING_DTYPE)})
 
     cleaned = _clean(_chr_values(values))
     is_valid = [not is_missing(v) for v in values]
     valid_idx = [i for i, ok in enumerate(is_valid) if ok]
-    urls = ["https://doi.org/" + url_encode(cleaned[i], reserved=True) for i in valid_idx]
-    unique_urls = list(dict.fromkeys(urls))
-    # polite sliding-window throttle because most lookups use crossref without email
-    unique_resps = http.batch_query(
-        unique_urls,
-        batch_size=3,
-        msg="DOI Lookup",
-        throttle_capacity=5,
-        throttle_fill_time_s=1,
-    )
-    by_url = dict(zip(unique_urls, unique_resps, strict=True))
-    resps = [by_url[u] for u in urls]
 
     bibdata: list[Any] = [None] * len(values)
     for i, ok in enumerate(is_valid):
         if not ok:
             bibdata[i] = {"doi": None}
-    for j, i in enumerate(valid_idx):
-        resp = resps[j]
-        value = None
-        if resp is not None and resp.status_code < 400:
-            try:
-                value = resp_body_json(resp)
-            except Exception:  # not JSON: no information for this DOI
-                value = None
+
+    resolved_csl: dict[str, dict[str, Any]] = {}
+    todo_idx: list[int] = []
+    for i in valid_idx:
+        key = str(cleaned[i]).lower()
+        cached = doi_cache_get("csl", key)
+        if cached is not None:
+            resolved_csl[key] = cached
+        else:
+            todo_idx.append(i)
+
+    r_url = resolver_url()
+    if r_url and todo_idx:
+        r_hits = resolver_works([str(cleaned[i]) for i in todo_idx], base_url=r_url)
+        still_idx: list[int] = []
+        for i in todo_idx:
+            key = str(cleaned[i]).lower()
+            cand = r_hits.get(key)
+            if cand is not None:
+                csl = candidate_to_csl(cand)
+                resolved_csl[key] = csl
+                doi_cache_put("csl", key, csl)
+            else:
+                still_idx.append(i)
+        todo_idx = still_idx
+
+    if todo_idx:
+        urls = ["https://doi.org/" + url_encode(cleaned[i], reserved=True) for i in todo_idx]
+        unique_urls = list(dict.fromkeys(urls))
+        # polite sliding-window throttle because most lookups use crossref without email
+        unique_resps = http.batch_query(
+            unique_urls,
+            batch_size=3,
+            msg="DOI Lookup",
+            throttle_capacity=5,
+            throttle_fill_time_s=1,
+        )
+        by_url = dict(zip(unique_urls, unique_resps, strict=True))
+        for i, url in zip(todo_idx, urls, strict=True):
+            resp = by_url[url]
+            value = None
+            if resp is not None and resp.status_code < 400:
+                try:
+                    value = resp_body_json(resp)
+                except Exception:  # not JSON: no information for this DOI
+                    value = None
+            if isinstance(value, Mapping):
+                rec = dict(value)
+                resolved_csl[str(cleaned[i]).lower()] = rec
+                doi_cache_put("csl", str(cleaned[i]).lower(), rec)
+
+    for i in valid_idx:
+        key = str(cleaned[i]).lower()
+        found_rec = resolved_csl.get(key)
         # a failed lookup keeps its DOI (metacheck 0.5.2: C-9)
-        bibdata[i] = value if isinstance(value, Mapping) else {"doi": values[i]}
+        bibdata[i] = found_rec if isinstance(found_rec, Mapping) else {"doi": values[i]}
 
     rows = []
     for bd in bibdata:

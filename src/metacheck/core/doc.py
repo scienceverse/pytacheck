@@ -42,6 +42,9 @@ from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
+from metacheck._dtypes import INT64 as _INT64_DTYPE
+from metacheck._dtypes import STRING as _STRING_DTYPE
+from metacheck._dtypes import empty_frame as _empty_frame
 from metacheck._r.regex import _as_str, _compile, fold
 from metacheck._values import is_missing
 from metacheck.core.known_hosts import known_host_unbroken, unbreak_known_hosts
@@ -121,19 +124,20 @@ def _hashable(v: Any) -> Any:
     return v
 
 
+_EMPTY_TEXT_SPEC = (
+    ("text", _STRING_DTYPE),
+    ("text_id", _INT64_DTYPE),
+    ("section_id", _INT64_DTYPE),
+    ("paragraph_id", _INT64_DTYPE),
+    ("paper_id", _STRING_DTYPE),
+    ("header", _STRING_DTYPE),
+    ("section_type", _STRING_DTYPE),
+)
+
+
 def empty_text_frame() -> pd.DataFrame:
     """A zero-row text table with the columns ``text_search()`` returns for papers."""
-    return pd.DataFrame(
-        {
-            "text": pd.Series([], dtype="string"),
-            "text_id": pd.Series([], dtype="Int64"),
-            "section_id": pd.Series([], dtype="Int64"),
-            "paragraph_id": pd.Series([], dtype="Int64"),
-            "paper_id": pd.Series([], dtype="string"),
-            "header": pd.Series([], dtype="string"),
-            "section_type": pd.Series([], dtype="string"),
-        }
-    )
+    return _empty_frame(_EMPTY_TEXT_SPEC)
 
 
 def merge_sections(text: pd.DataFrame, sections: Callable[[], pd.DataFrame]) -> pd.DataFrame:
@@ -162,8 +166,12 @@ def _paper_table(paper: Paper, name: str) -> pd.DataFrame:
     x = paper.get(name)
     if not isinstance(x, pd.DataFrame):
         return pd.DataFrame()
+    if x.columns.is_unique:
+        cols = {c: x[c] for c in x.columns if c != "paper_id"}
+        cols["paper_id"] = pd.Series([paper.paper_id] * len(x), index=x.index, dtype=_STRING_DTYPE)
+        return pd.DataFrame(cols, index=pd.RangeIndex(len(x)))
     x = x.copy(deep=False)
-    x["paper_id"] = pd.Series([paper.paper_id] * len(x), index=x.index, dtype="string")
+    x["paper_id"] = pd.Series([paper.paper_id] * len(x), index=x.index, dtype=_STRING_DTYPE)
     return x.reset_index(drop=True)
 
 
@@ -191,10 +199,22 @@ def table_frame(paper: Paper, name: str) -> pd.DataFrame | None:
     records, own = raw
     if len(set(own)) != len(own):
         return None
+    token = paper._lazy.get(name)
+    pid = paper.paper_id
+    derived = _derived(paper)
+    cache_key = ("table_frame", name)
+    if token is not None:
+        hit = derived.get(cache_key)
+        if hit is not None and hit[0] is token and hit[1] == pid:
+            return hit[2].copy(deep=False)  # type: ignore[no-any-return]
     wanted = [c for c in own if c != "paper_id"]
     at = own.index("paper_id") if "paper_id" in own else len(wanted)
     table = _Table(name, wanted, at, records, None, _typed_columns(paper, name))
-    return table.frame(paper.paper_id)
+    frame = table.frame(pid)
+    if token is not None:
+        with _DERIVED_LOCK:
+            derived[cache_key] = (token, pid, frame)
+    return frame.copy(deep=False)
 
 
 def sentence_subset(paper: Paper, text_ids: Sequence[Any]) -> Paper | None:
@@ -338,14 +358,24 @@ class _Table:
 
     def frame(self, paper_id: Any) -> pd.DataFrame:
         """The table with ``paper_id`` inserted (a new frame each time)."""
+        ids = pd.Series([paper_id] * self.n, dtype=_STRING_DTYPE)
         if self.base is not None:
-            frame = self.base.copy(deep=False)
-        else:
-            data = {c: self.column(c) for c in self.wanted}
-            frame = pd.DataFrame(data) if data else pd.DataFrame(index=range(self.n))
-        ids = pd.Series([paper_id] * len(frame), index=frame.index, dtype="string")
-        frame.insert(self.at, "paper_id", ids)
-        return frame
+            cols: dict[str, Any] = {}
+            for i, c in enumerate(self.wanted):
+                if i == self.at:
+                    cols["paper_id"] = ids
+                cols[c] = self.base[c]
+            if self.at >= len(self.wanted):
+                cols["paper_id"] = ids
+            return pd.DataFrame(cols, index=self.base.index)
+        data: dict[str, Any] = {}
+        for i, c in enumerate(self.wanted):
+            if i == self.at:
+                data["paper_id"] = ids
+            data[c] = self.column(c)
+        if self.at >= len(self.wanted):
+            data["paper_id"] = ids
+        return pd.DataFrame(data, index=pd.RangeIndex(self.n))
 
     def columns(self) -> list[str]:
         """The frame's column names."""
@@ -611,7 +641,7 @@ class Doc:
     @classmethod
     def from_strings(cls, xs: Sequence[str]) -> Doc:
         """The Doc of character strings (a one-column ``text`` table)."""
-        return cls.from_frame(pd.DataFrame({"text": pd.Series(list(xs), dtype="string")}))
+        return cls.from_frame(pd.DataFrame({"text": pd.Series(list(xs), dtype=_STRING_DTYPE)}))
 
     @classmethod
     def attach(cls, paper: Paper, doc: Doc) -> bool:
@@ -704,7 +734,7 @@ class Doc:
         join = self._join
         if join is not None and self._frame is None:
             if c == "paper_id":
-                return pd.Series([self.paper_id] * len(idx), dtype="string")
+                return pd.Series([self.paper_id] * len(idx), dtype=_STRING_DTYPE)
             if c not in ("header", "section_type"):
                 return join.text.column(c).take(idx).reset_index(drop=True)
         return self.frame()[c].take(idx).reset_index(drop=True)
@@ -712,7 +742,7 @@ class Doc:
     def rows(self, idx: Sequence[int], stage: int = 1) -> pd.DataFrame:
         """Rows *idx* as a search returns them: the text cleaned *stage* times."""
         out = self.take(idx)
-        out["text"] = pd.Series(self.stage_text(idx, stage), dtype="string")
+        out["text"] = pd.Series(self.stage_text(idx, stage), dtype=_STRING_DTYPE)
         return out
 
     def stage_text(self, idx: Sequence[int], stage: int) -> list[str | None]:
@@ -874,10 +904,21 @@ class Doc:
                 texts = self.field(stage)
                 if stage == 0 and det.folds:
                     folded = self.fold()
-                    for i in bits(ev):
-                        s = texts[i]
-                        if s is not None and det(s, folded[i]):
-                            hits |= 1 << i
+                    rows = det.filter_rows(folded, list(bits(ev)))
+                    if rows:
+                        search = det.compile()
+                        for i in rows:
+                            s = texts[i]
+                            if s is not None and search(s) is not None:
+                                hits |= 1 << i
+                elif not det.fixed and not det.folds and det.literals is not None:
+                    rows = det.filter_rows(texts, list(bits(ev)))
+                    if rows:
+                        search = det.compile()
+                        for i in rows:
+                            s = texts[i]
+                            if s is not None and search(s) is not None:
+                                hits |= 1 << i
                 else:
                     for i in bits(ev):
                         s = texts[i]

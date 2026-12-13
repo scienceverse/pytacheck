@@ -109,7 +109,9 @@ ENV_VARS: dict[str, EnvVar] = {
     "CONCEPT_MODEL": EnvVar(("METACHECK_CONCEPT_MODEL",)),
     "CONCEPT_THREADS": EnvVar(("METACHECK_CONCEPT_THREADS",)),
     "CONCEPT_THRESHOLD": EnvVar(("METACHECK_CONCEPT_THRESHOLD",)),
+    "CONCEPT_DEVICE": EnvVar(("METACHECK_CONCEPT_DEVICE",)),
     "RDS_READER": EnvVar(("METACHECK_RDS_READER",)),
+    "SCANNER": EnvVar(("METACHECK_SCANNER",)),
     # the R engine (metacheck.rengine): new, so no old names
     "R_ENGINE_RSCRIPT": EnvVar(("METACHECK_R_ENGINE_RSCRIPT",)),
     "API_ENGINE": EnvVar(("METACHECK_API_ENGINE",)),
@@ -128,6 +130,8 @@ ENV_VARS: dict[str, EnvVar] = {
     "BUILD_COMMIT": EnvVar(("METACHECK_BUILD_COMMIT", "PYTACHECK_BUILD_COMMIT")),
     # the demo site (pytacheck site): the PsyArXiv API it fetches preprints from. New, so no old name.
     "PSYARXIV_API": EnvVar(("METACHECK_PSYARXIV_API",)),
+    # optional local/internal bibr-resolver service for fast DOI and bibliography lookups. New, so no old name.
+    "RESOLVER_URL": EnvVar(("METACHECK_RESOLVER_URL",)),
 }
 
 #: the keys whose clash was logged (once per process and key), and what guards it

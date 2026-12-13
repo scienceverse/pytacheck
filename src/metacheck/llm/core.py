@@ -23,6 +23,7 @@ import itertools
 import math
 import re
 import sys
+import threading
 import time
 import unicodedata
 import warnings
@@ -1079,8 +1080,27 @@ def llm(
     label = f"{label} ({model})"
     started = time.monotonic()
     use_cache = _llm_cache_enabled()
+    # Circuit breaker: if an endpoint fails systemically (401/403/5xx/unreachable)
+    # three times in a row without a single success in this call, short-circuit the
+    # remaining uncached prompts instead of burning timeouts across a large batch.
+    breaker_lock = threading.Lock()
+    consec_systemic = 0
+    any_success = False
+    tripped_msg: str | None = None
+
+    def _error_row(i: int, msg: str) -> Any:
+        if structured:
+            return pd.DataFrame(
+                {
+                    ".error": pd.Series([True], dtype="boolean"),
+                    ".error_msg": pd.Series([msg], dtype="string"),
+                    _ROW_KEY: pd.Series([i], dtype="Int64"),
+                }
+            )
+        return {"answer": pd.NA, "error": True, "error_msg": msg}
 
     def one(i: int, ut: str | None) -> Any:
+        nonlocal consec_systemic, any_success, tripped_msg
         key = (
             _llm_cache_key(ut, system, type_obj, model, params_list, api_args)
             if use_cache
@@ -1093,8 +1113,15 @@ def llm(
                 if not structured:
                     return {"answer": trimws(reply)}
                 return _keyed(_unnest_result(_as_rlists(convert_from_type(reply, type_obj))), i)
+            with breaker_lock:
+                short_msg = tripped_msg
+            if short_msg is not None:
+                return _error_row(i, short_msg)
             if not structured:
                 reply = backend.complete(model, system, cast(str, ut), None, params_list, api_args)
+                with breaker_lock:
+                    any_success = True
+                    consec_systemic = 0
                 if key is not None:
                     _llm_cache_put(key, reply)
                 return {"answer": trimws(reply)}
@@ -1110,6 +1137,9 @@ def llm(
                 except Exception as e:
                     if attempt == 5 or not _llm_json_retryable(e):
                         raise
+            with breaker_lock:
+                any_success = True
+                consec_systemic = 0
             if key is not None:
                 _llm_cache_put(key, reply)
             return _keyed(_unnest_result(_as_rlists(result)), i)
@@ -1121,17 +1151,13 @@ def llm(
                     "RULES ONLY (no LLM inference). Check the endpoint and API key "
                     '(vllm reads Sys.getenv("VLLM_API_KEY")).\n  First error: ' + msg
                 )
-            if structured:
-                return pd.DataFrame(
-                    {
-                        ".error": pd.Series([True], dtype="boolean"),
-                        ".error_msg": pd.Series([msg], dtype="string"),
-                        _ROW_KEY: pd.Series([i], dtype="Int64"),
-                    }
-                )
-            return {"answer": pd.NA, "error": True, "error_msg": msg}
+                with breaker_lock:
+                    consec_systemic += 1
+                    if not any_success and consec_systemic >= 3 and tripped_msg is None:
+                        tripped_msg = msg
+            return _error_row(i, msg)
 
-    workers = _llm_workers()
+    workers = _llm_workers(model)
     if workers > 1 and ncalls > 1:
         from concurrent.futures import ThreadPoolExecutor
         from contextvars import copy_context
@@ -1231,16 +1257,30 @@ def _keyed(df: pd.DataFrame, i: int) -> pd.DataFrame:
     return df
 
 
-def _llm_workers() -> int:
+def _llm_workers(model: str | None = None) -> int:
     """Concurrent LLM requests per ``llm()`` call (pytacheck extension; default 1).
 
     Set the ``metacheck.llm.workers`` option (the old spelling
-    ``pytacheck.llm.workers`` also works) or ``PYTACHECK_LLM_WORKERS`` to
-    send several texts at once; results, caching and errors are unchanged.
+    ``pytacheck.llm.workers`` also works) or ``METACHECK_LLM_WORKERS`` to a
+    positive integer or ``"auto"`` (16 for ``vllm``, 4 for ``ollama`` /
+    ``lmstudio``, 8 for cloud providers) to send several texts at once;
+    results, caching and errors are unchanged.
     """
     from metacheck.utils import get_option
 
-    value = get_option("metacheck.llm.workers") or env_get("LLM_WORKERS") or 1
+    value = get_option("metacheck.llm.workers")
+    if value is None:
+        value = env_get("LLM_WORKERS")
+    if value is None:
+        return 1
+    if isinstance(value, str) and value.strip().lower() == "auto":
+        m = model if isinstance(model, str) and model else llm_model()
+        provider = m.split("/", 1)[0].strip().lower() if isinstance(m, str) and m else ""
+        if provider == "vllm":
+            return 16
+        if provider in ("ollama", "lmstudio"):
+            return 4
+        return 8
     try:
         return max(1, int(value))
     except (TypeError, ValueError):

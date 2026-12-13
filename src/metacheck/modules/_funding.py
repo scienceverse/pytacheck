@@ -117,24 +117,23 @@ class _Article:
     def __len__(self) -> int:
         return self.stop - self.start
 
-    def _vocabulary(self) -> tuple[str, list[int], list[list[int]]]:
+    def _vocabulary(self) -> tuple[str, list[int], list[int]]:
         """An index of the column's casefolded words (whitespace-separated chunks).
 
         Returns the distinct words joined by NULs, where each word starts in
-        that string, and the rows each word occurs in.
+        that string, and a row bitmask (Python int) for each word.
         """
         vocab: Any = self._cache.get("vocabulary")
         if vocab is None:
-            index: dict[str, list[int]] = {}
+            index: dict[str, int] = {}
             for row, text in enumerate(self._texts):
                 if text is None:
                     continue
-                for word in set(casefold(text).split()):
-                    rows = index.get(word)
-                    if rows is None:
-                        index[word] = [row]
-                    else:
-                        rows.append(row)
+                bit = 1 << row
+                folded = text.casefold() if text.isascii() else casefold(text)
+                for word in folded.split():
+                    prev = index.get(word)
+                    index[word] = bit if prev is None else (prev | bit)
             starts: list[int] = []
             pos = 0
             for word in index:
@@ -144,38 +143,39 @@ class _Article:
             self._cache["vocabulary"] = vocab
         return vocab  # type: ignore[no-any-return]
 
-    def _literal_mask(self, piece: str) -> np.ndarray:
-        """Which texts contain *piece* (casefolded, no whitespace) once casefolded.
-
-        A whitespace-free string lies within one whitespace-separated word, so
-        the words of the vocabulary that contain it give the rows.
-        """
-        key = ("literal", piece)
-        mask = self._cache.get(key)
-        if mask is None:
+    def _literal_bits(self, piece: str) -> int:
+        """Row bitmask of texts containing *piece* (casefolded, no whitespace)."""
+        key = ("literal_bits", piece)
+        bits_val: Any = self._cache.get(key)
+        if bits_val is None:
             joined, starts, postings = self._vocabulary()
             n = len(starts)
-            mask = np.zeros(len(self._texts), dtype=bool)
+            bits_val = 0
             pos = joined.find(piece)
             while pos != -1:
                 k = bisect_right(starts, pos) - 1
-                mask[postings[k]] = True
+                bits_val |= postings[k]
                 if k + 1 >= n:
                     break
                 pos = joined.find(piece, starts[k + 1])
-            self._cache[key] = mask
-        return mask
+            self._cache[key] = bits_val
+        return int(bits_val)
 
-    def _candidates(self, pattern: str, ignore_case: bool, perl: bool) -> np.ndarray | None:
-        """Rows that can match *pattern* (``None``: all rows)."""
+    def _candidates(self, pattern: str, ignore_case: bool, perl: bool) -> int | None:
+        """Row bitmask that can match *pattern* (``None``: all rows)."""
         if not perl:  # the two TRE patterns are run on every row, as before
             return None
-        cand: np.ndarray | None = None
-        for pieces in required_literals(pattern, perl, ignore_case):
-            m = self._literal_mask(pieces[0])
+        clauses = required_literals(pattern, perl, ignore_case)
+        if not clauses:
+            return None
+        cand: int | None = None
+        for pieces in clauses:
+            m = self._literal_bits(pieces[0])
             for piece in pieces[1:]:
-                m = m | self._literal_mask(piece)
-            cand = m if cand is None else cand & m
+                m |= self._literal_bits(piece)
+            cand = m if cand is None else (cand & m)
+            if cand == 0:
+                return 0
         return cand
 
     def _column_mask(self, pattern: str, ignore_case: bool, perl: bool) -> np.ndarray:
@@ -187,14 +187,23 @@ class _Article:
             if cand is None:
                 hits = grepl(pattern, texts, ignore_case=ignore_case, perl=perl)
                 mask = np.fromiter(hits, dtype=bool, count=len(texts))
+            elif cand == 0:
+                mask = self._cache.get("_empty_mask")
+                if mask is None:
+                    mask = np.zeros(len(texts), dtype=bool)
+                    self._cache["_empty_mask"] = mask
             else:
                 mask = np.zeros(len(texts), dtype=bool)
-                rows = np.flatnonzero(cand)
-                if len(rows):
-                    hits = grepl(
-                        pattern, [texts[i] for i in rows], ignore_case=ignore_case, perl=perl
-                    )
-                    mask[rows] = np.fromiter(hits, dtype=bool, count=len(rows))
+                rows: list[int] = []
+                x = cand
+                while x:
+                    lsb = x & -x
+                    rows.append(lsb.bit_length() - 1)
+                    x ^= lsb
+                hits = grepl(pattern, [texts[i] for i in rows], ignore_case=ignore_case, perl=perl)
+                for r, h in zip(rows, hits, strict=True):
+                    if h:
+                        mask[r] = True
             self._cache[key] = mask
         return mask
 

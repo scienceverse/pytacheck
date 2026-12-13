@@ -640,7 +640,11 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
     fetch_idx = [i for i, need in enumerate(need_fetch) if need]
     if fetch_idx:
         resps = http.batch_query(
-            [all_urls[i] for i in fetch_idx], msg="OSF Info", req_func=_osf_headers
+            [all_urls[i] for i in fetch_idx],
+            msg="OSF Info",
+            req_func=_osf_headers,
+            throttle_capacity=5,
+            throttle_fill_time_s=1,
         )
         # An OSF item without contributors (a single file) cannot have them added: the OSF
         # refuses the whole request (HTTP 400, "not embeddable"), and every link to a file was
@@ -655,6 +659,8 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
                 ],
                 msg="OSF Info",
                 req_func=_osf_headers,
+                throttle_capacity=5,
+                throttle_fill_time_s=1,
             )
             for k, r in zip(refused, again, strict=True):
                 resps[k] = r
@@ -1567,7 +1573,13 @@ def osf_user_projects(user_id: Any, pb: Any = None) -> pd.DataFrame:
     unnamed = [i for i, nm in enumerate(names) if nm is None]
     if unnamed:
         urls = [f"{osf_api}/nodes/{out_ids[i]}/" for i in unnamed]
-        resps = http.batch_query(urls, msg=None, req_func=_osf_headers)
+        resps = http.batch_query(
+            urls,
+            msg=None,
+            req_func=_osf_headers,
+            throttle_capacity=5,
+            throttle_fill_time_s=1,
+        )
         for i, resp in zip(unnamed, resps, strict=True):
             if resp is None:
                 continue

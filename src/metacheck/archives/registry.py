@@ -73,6 +73,23 @@ _HOST_RX = re.compile(r"^(?:https?://)?([^/?#]+).*$", re.DOTALL)
 _REST_RX = re.compile(r"^(?:https?://)?[^/?#]+")
 
 
+def _registry_hosts_index(
+    reg: pd.DataFrame,
+) -> tuple[list[str | None], list[str | None], dict[str, list[int]]]:
+    cached = _REGISTRY_CACHE.get("hosts_idx")
+    if cached is not None and cached[0] is reg:
+        return cached[1], cached[2], cached[3]
+    hosts = _col(reg, "host")
+    paths = _col(reg, "path")
+    by_host: dict[str, list[int]] = {}
+    for j, h in enumerate(hosts):
+        if h is not None:
+            by_host.setdefault(h, []).append(j)
+    if reg is _REGISTRY_CACHE.get("table"):
+        _REGISTRY_CACHE["hosts_idx"] = (reg, hosts, paths, by_host)
+    return hosts, paths, by_host
+
+
 def _registry_match_hosts(
     href: Sequence[str | None], registry: pd.DataFrame | None = None
 ) -> list[int | None]:
@@ -89,12 +106,7 @@ def _registry_match_hosts(
     out: list[int | None] = [None] * len(href)
     if not len(href) or not len(reg):
         return out
-    hosts = _col(reg, "host")
-    paths = _col(reg, "path")
-    by_host: dict[str, list[int]] = {}
-    for j, h in enumerate(hosts):
-        if h is not None:
-            by_host.setdefault(h, []).append(j)
+    hosts, paths, by_host = _registry_hosts_index(reg)
     for i, h in enumerate(href):
         if is_missing(h):
             continue
@@ -244,6 +256,39 @@ _REGISTRY_DEPOSIT_RX = (
     r"\s+(freely |publicly |openly )?(in|at|on|through|via|from|with)\b"
     r"|\b(are|is|were) (held |stored |archived )?(in|at|on|with) the\b|\baccession\b"
 )
+# Lossless ASCII literal prefilter covering every branch of _REGISTRY_DEPOSIT_RX
+# (none contains 'k', so ASCII case-folding is exact across all of Unicode).
+_DEPOSIT_LITERALS: tuple[str, ...] = (
+    "deposit",
+    "submitted to",
+    "uploaded to",
+    "added to",
+    "contributed to",
+    "available",
+    "accessible",
+    "archived",
+    "stored",
+    "hosted",
+    "released",
+    "published",
+    "found",
+    "in the",
+    "at the",
+    "on the",
+    "with the",
+    "accession",
+)
+_DEPOSIT_SCANNER: Any = None
+_SKIP_SECTIONS = frozenset({"references", "acknowledgement", "acknowledgements", "funding"})
+
+
+def _deposit_scanner() -> Any:
+    global _DEPOSIT_SCANNER
+    if _DEPOSIT_SCANNER is None:
+        from metacheck._scan import MultiScanner
+
+        _DEPOSIT_SCANNER = MultiScanner(_DEPOSIT_LITERALS, ignore_case=True)
+    return _DEPOSIT_SCANNER
 
 
 def _registry_text_kept(tx: pd.DataFrame, paper: Any) -> list[bool]:
@@ -272,22 +317,23 @@ def _registry_text_kept(tx: pd.DataFrame, paper: Any) -> list[bool]:
     ]
 
 
-def _none() -> pd.DataFrame:
-    import pandas as pd
+_NONE_SPEC = (
+    ("paper_id", "string"),
+    ("href", "string"),
+    ("repo_type", "string"),
+    ("registry_id", "string"),
+    ("registry_name", "string"),
+    ("access", "string"),
+    ("named", "boolean"),
+    ("link", "string"),
+    ("text_id", "Int64"),
+)
 
-    return pd.DataFrame(
-        {
-            "paper_id": pd.Series([], dtype="string"),
-            "href": pd.Series([], dtype="string"),
-            "repo_type": pd.Series([], dtype="string"),
-            "registry_id": pd.Series([], dtype="string"),
-            "registry_name": pd.Series([], dtype="string"),
-            "access": pd.Series([], dtype="string"),
-            "named": pd.Series([], dtype="boolean"),
-            "link": pd.Series([], dtype="string"),
-            "text_id": pd.Series([], dtype="Int64"),
-        }
-    )
+
+def _none() -> pd.DataFrame:
+    from metacheck._dtypes import empty_frame
+
+    return empty_frame(_NONE_SPEC)
 
 
 def registry_links(paper: Any) -> pd.DataFrame:
@@ -333,17 +379,56 @@ def registry_links(paper: Any) -> pd.DataFrame:
 
     # names, in the sentences of the text that put the data in the repository, not of the
     # references, acknowledgements or funding (a paper cited or a funder is no deposit)
-    tx = paper_table(paper, "text", ["text", "text_id", "section_id"])
-    if "paper_id" not in tx.columns:
-        tx = tx.assign(paper_id=first)
-    tx = tx[_registry_text_kept(tx, paper)]
+    from metacheck._dtypes import BOOL as _BOOL_DTYPE
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck.core.doc import Doc
+    from metacheck.papers.model import Paper
+
     deposit = detector(_REGISTRY_DEPOSIT_RX, True, True, False)
-    tx = tx[[not is_missing(s) and deposit(str(s)) for s in tx["text"]]]
-    texts = [None if is_missing(s) else str(s) for s in tx["text"]]
+    scanner = _deposit_scanner()
     urls = _col(reg, "url")
-    tpid, ttid = tx["paper_id"].tolist(), tx["text_id"].tolist()
-    for k, row, _name in _registry_match_names(texts, reg):
-        rows.append((tpid[k], urls[row], row, True, None, as_int(ttid[k])))
+
+    used_fast = False
+    if isinstance(paper, Paper):
+        raw_text = paper._tables.get("text")
+        if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
+            doc = Doc.of(paper)
+            if doc._join is not None and "text" not in doc.missing:
+                used_fast = True
+                all_texts = doc.text
+                sec_types = doc.section_type
+                kept_idx = [
+                    i
+                    for i, (t, st) in enumerate(zip(all_texts, sec_types, strict=True))
+                    if t is not None and st not in _SKIP_SECTIONS
+                ]
+                cand_idx = scanner.row_hits(all_texts, kept_idx) if kept_idx else []
+                hit_idx = [i for i in cand_idx if deposit(all_texts[i])]
+                if hit_idx:
+                    texts: list[str | None] = [all_texts[i] for i in hit_idx]
+                    tids = doc.values("text_id") if "text_id" in doc.columns else [None] * doc.n
+                    tpid = [doc.paper_id] * len(hit_idx)
+                    ttid = [tids[i] for i in hit_idx]
+                    for k, row, _name in _registry_match_names(texts, reg):
+                        rows.append((tpid[k], urls[row], row, True, None, as_int(ttid[k])))
+
+    if not used_fast:
+        tx = paper_table(paper, "text", ["text", "text_id", "section_id"])
+        if "paper_id" not in tx.columns:
+            tx = tx.assign(paper_id=first)
+        tx = tx[_registry_text_kept(tx, paper)]
+        raw_col = [None if is_missing(s) else str(s) for s in tx["text"].tolist()]
+        cand_idx = scanner.row_hits(raw_col) if raw_col else []
+        hit_idx = [i for i in cand_idx if deposit(raw_col[i])]
+        if hit_idx:
+            texts = [raw_col[i] for i in hit_idx]
+            all_pid = tx["paper_id"].tolist()
+            all_tid = tx["text_id"].tolist()
+            tpid = [all_pid[i] for i in hit_idx]
+            ttid = [all_tid[i] for i in hit_idx]
+            for k, row, _name in _registry_match_names(texts, reg):
+                rows.append((tpid[k], urls[row], row, True, None, as_int(ttid[k])))
     if not rows:
         return _none()
 
@@ -368,15 +453,15 @@ def registry_links(paper: Any) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "paper_id": pd.Series(
-                [None if is_missing(r[0]) else str(r[0]) for r in kept], dtype="string"
+                [None if is_missing(r[0]) else str(r[0]) for r in kept], dtype=_STRING_DTYPE
             ),
-            "href": pd.Series([r[1] for r in kept], dtype="string"),
-            "repo_type": pd.Series(["registry"] * len(kept), dtype="string"),
-            "registry_id": pd.Series([reg_id[r[2]] for r in kept], dtype="string"),
-            "registry_name": pd.Series([reg_name[r[2]] for r in kept], dtype="string"),
-            "access": pd.Series([access[r[2]] for r in kept], dtype="string"),
-            "named": pd.Series([r[3] for r in kept], dtype="boolean"),
-            "link": pd.Series([r[4] for r in kept], dtype="string"),
-            "text_id": pd.Series([r[5] for r in kept], dtype="Int64"),
+            "href": pd.Series([r[1] for r in kept], dtype=_STRING_DTYPE),
+            "repo_type": pd.Series(["registry"] * len(kept), dtype=_STRING_DTYPE),
+            "registry_id": pd.Series([reg_id[r[2]] for r in kept], dtype=_STRING_DTYPE),
+            "registry_name": pd.Series([reg_name[r[2]] for r in kept], dtype=_STRING_DTYPE),
+            "access": pd.Series([access[r[2]] for r in kept], dtype=_STRING_DTYPE),
+            "named": pd.Series([r[3] for r in kept], dtype=_BOOL_DTYPE),
+            "link": pd.Series([r[4] for r in kept], dtype=_STRING_DTYPE),
+            "text_id": pd.Series([r[5] for r in kept], dtype=_INT64_DTYPE),
         }
     )

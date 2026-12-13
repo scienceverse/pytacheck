@@ -288,6 +288,8 @@ def icpsr_info(
                 for i in todo
             ],
             msg=None,
+            throttle_capacity=3,
+            throttle_fill_time_s=1,
         )
         for k, i in enumerate(todo):
             rows[i] = one(urls[i], resps[k])

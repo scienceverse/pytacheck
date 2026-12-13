@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Mapping, Sequence
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -386,6 +387,77 @@ _DS_SIGN_WORDS = {
 }
 
 
+@lru_cache(maxsize=256)
+def _clause_scanner(clause: tuple[str, ...]) -> Any:
+    from metacheck._scan import MultiScanner
+
+    return MultiScanner(clause, ignore_case=False)
+
+
+# Exact case-sensitive ASCII literal prefilter for _DS_OPEN_PATTERN (91 branches,
+# ignore_case=False). Each branch in _DS_OPEN_RESOURCES literally requires its
+# extracted token (longest pure-letter/digit literal span outside optional groups).
+def _open_branch_literal(branch: str) -> str:
+    """Return a pure-ASCII case-sensitive literal required by every match of *branch*."""
+    # Remove optional/alternated sub-expressions and word boundaries, then pick the
+    # longest remaining literal run of [A-Za-z0-9]. Every branch in _DS_OPEN_RESOURCES
+    # has an unambiguous required proper noun or acronym (verified by construction).
+    import re as _re
+
+    # Strip parenthesized groups (which may contain alternations or be optional)
+    cleaned = _re.sub(r"\([^)]*\)\??", " ", branch)
+    # Strip escaped shorthands (\b, \s+, \d*, etc.) and char followed by ? or *
+    cleaned = _re.sub(r"\\[a-zA-Z][+*?]?", " ", cleaned)
+    cleaned = _re.sub(r"[A-Za-z0-9_.\-][?*]", " ", cleaned)
+    # Strip remaining metacharacters (., -, etc.)
+    tokens = _re.findall(r"[A-Za-z0-9]{2,}", cleaned)
+    return max(tokens, key=len) if tokens else ""
+
+
+_OPEN_CASE_LITERALS: tuple[str, ...] = tuple(
+    dict.fromkeys(_open_branch_literal(b) for b in _DS_OPEN_RESOURCES)
+)
+_OPEN_CASE_SCANNER: Any = None
+_NAMED_CASE_SCANNER: Any = None
+
+
+def _open_case_scanner() -> Any:
+    global _OPEN_CASE_SCANNER
+    if _OPEN_CASE_SCANNER is None and all(_OPEN_CASE_LITERALS):
+        from metacheck._scan import MultiScanner
+
+        _OPEN_CASE_SCANNER = MultiScanner(_OPEN_CASE_LITERALS, ignore_case=False)
+    return _OPEN_CASE_SCANNER
+
+
+def _named_case_scanner() -> Any:
+    global _NAMED_CASE_SCANNER
+    if _NAMED_CASE_SCANNER is None:
+        from metacheck._scan import MultiScanner
+
+        # Every match of _DS_NAMED ends in one of these exact case-sensitive words
+        _NAMED_CASE_SCANNER = MultiScanner(
+            (
+                "Study",
+                "Survey",
+                "Cohort",
+                "Biobank",
+                "Registry",
+                "Initiative",
+                "Consortium",
+                "study",
+                "cohort",
+                "release",
+                "wave",
+                "participants",
+                "data",
+                "dataset",
+            ),
+            ignore_case=False,
+        )
+    return _NAMED_CASE_SCANNER
+
+
 class _SentenceIndex:
     """Literal-prefiltered PCRE matcher over a fixed sentence list (mirrors ``Doc``)."""
 
@@ -402,7 +474,7 @@ class _SentenceIndex:
     def _fold(self) -> list[str]:
         folded = self._folded
         if folded is None:
-            folded = self._folded = [fold(s) for s in self.texts]
+            folded = self._folded = [s.casefold() if s.isascii() else fold(s) for s in self.texts]
         return folded
 
     def _literal_rows(self, piece: str) -> int:
@@ -433,14 +505,36 @@ class _SentenceIndex:
         return out
 
     def _candidates(self, pattern: str, ignore_case: bool) -> int | None:
+        from metacheck._scan import c_scanner_enabled
+
+        if not ignore_case and pattern == _DS_OPEN_PATTERN and c_scanner_enabled():
+            sc = _open_case_scanner()
+            if sc is not None:
+                out = 0
+                for r in sc.row_hits(self.texts):
+                    out |= 1 << r
+                return out
+        if not ignore_case and pattern == _DS_NAMED and c_scanner_enabled():
+            sc = _named_case_scanner()
+            out = 0
+            for r in sc.row_hits(self.texts):
+                out |= 1 << r
+            return out
         cnf = required_literals(pattern, True, ignore_case)
         if not cnf:
             return None
+        use_c = c_scanner_enabled()
+        folded = self._fold() if use_c else None
         out = (1 << self._n) - 1
         for clause in cnf:
-            rows = 0
-            for piece in clause:
-                rows |= self._literal_rows(piece)
+            if use_c and len(clause) >= 3 and folded is not None:
+                rows = 0
+                for r in _clause_scanner(clause).row_hits(folded):
+                    rows |= 1 << r
+            else:
+                rows = 0
+                for piece in clause:
+                    rows |= self._literal_rows(piece)
             out &= rows
             if not out:
                 break

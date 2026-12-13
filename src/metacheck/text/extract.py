@@ -325,7 +325,12 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     value of the number with its minus, and only those from -1 to 0 are kept, the numbers that
     are a p-value without it.
     """
+    from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
     from metacheck._values import as_float
+    from metacheck.core.doc import _DERIVED_LOCK, _derived
+    from metacheck.core.scope import trusted_token
+    from metacheck.papers.model import Paper
     from metacheck.stats.helpers import (
         _p_clause,
         _p_not_a_value,
@@ -333,6 +338,14 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         _sci_text,
         _stat_decimal_point,
     )
+
+    cache_key: tuple[str, bool] | None = None
+    tok = trusted_token() if isinstance(paper, Paper) else None
+    if tok is not None and isinstance(paper, Paper):
+        cache_key = ("p_extract", bool(negative))
+        hit = _derived(paper).get(cache_key)
+        if hit is not None and hit[0] is tok and hit[1] == paper._generation:
+            return hit[2].copy(deep=False)  # type: ignore[no-any-return]
 
     table = _strings_table(paper)
     # "p = 0·0079" in the style of The Lancet (#648)
@@ -346,7 +359,7 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
     p = p.loc[[not e for e in eta]].copy()
     # where each p-value stands, and the p-values in the cells of the tables, which are no
     # sentence of the text (metacheck #736)
-    p["place"] = pd.Series(_p_place(p, paper), index=p.index, dtype="string")
+    p["place"] = pd.Series(_p_place(p, paper), index=p.index, dtype=_STRING_DTYPE)
     if not negative:
         cells = _p_table_cells(paper, pattern)
         if cells is not None:
@@ -398,10 +411,10 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         values = _sci_text(
             [None if v is None else _decimal_comma(v) for v in values], ten_power=True
         )
-        p["p_value"] = pd.Series([as_float(v) for v in values], index=p.index, dtype="float64")
-    p["p_comp"] = pd.Series(comps, index=p.index, dtype="string")
+        p["p_value"] = pd.Series([as_float(v) for v in values], index=p.index, dtype=_FLOAT64_DTYPE)
+    p["p_comp"] = pd.Series(comps, index=p.index, dtype=_STRING_DTYPE)
     # the name after the p: a raw and a corrected p-value of one table are two rows
-    p["p_name"] = pd.Series(_p_name(texts), index=p.index, dtype="string")
+    p["p_name"] = pd.Series(_p_name(texts), index=p.index, dtype=_STRING_DTYPE)
     # the columns of the table as metacheck gives them: p_comp, p_value, p_name
     p = p[
         [c for c in p.columns if c not in ("p_comp", "p_value", "p_name")]
@@ -455,8 +468,12 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         keep = [i not in drop_rows for i in range(len(p))]
         p = p.loc[keep].reset_index(drop=True)
     if negative:
-        p = p.loc[p["p_value"].notna() & (p["p_value"] >= -1)]
-        return p.reset_index(drop=True)
+        p = p.loc[p["p_value"].notna() & (p["p_value"] >= -1)].reset_index(drop=True)
+        if cache_key is not None and isinstance(paper, Paper):
+            with _DERIVED_LOCK:
+                _derived(paper)[cache_key] = (tok, paper._generation, p)
+            return p.copy(deep=False)
+        return p
 
     # A whole 0 or 1 is a p-value only after "=", "≈" or "~" ("0 < p < 1" bounds a probability,
     # and "p < 1" says nothing), and only when its sentence reports a test: "p = 1" is
@@ -476,6 +493,10 @@ def _p_extract(paper: Any, negative: bool = False) -> pd.DataFrame:
         reports = _reports_test(sentence, zero)
         drop_idx = {i for i, k, r in zip(idx, ok, reports, strict=True) if not (k and r)}
         p = p.loc[[i not in drop_idx for i in range(len(p))]].reset_index(drop=True)
+    if cache_key is not None and isinstance(paper, Paper):
+        with _DERIVED_LOCK:
+            _derived(paper)[cache_key] = (tok, paper._generation, p)
+        return p.copy(deep=False)
     return p
 
 
@@ -704,9 +725,20 @@ def eq_table(doc: Doc) -> pd.DataFrame:
     duplicate. A sentence without a statistic gives no row, so the statistics
     are extracted without first detecting them (``text_search()`` did both).
     """
-    rank: dict[int, int] = {}
-    found = doc.any(_OPERATOR_PATS, 0, doc.mask(_OPS_ANY, 0, doc.body), False, rank)
-    rows = sorted(bits(found), key=lambda i: (rank[i], i))
+    texts = doc.text
+    by_op: list[list[int]] = [[] for _ in _OPERATORS]
+    ops = _OPERATORS
+    for i in bits(doc.body):
+        s = texts[i]
+        if not s:
+            continue
+        for op_idx, op in enumerate(ops):
+            if op in s:
+                by_op[op_idx].append(i)
+                break
+    rows = [i for bucket in by_op for i in bucket]
+    if not rows:
+        return _empty_eq()
     hits = regextract_all(_EQ_PATTERN, doc.stage_text(rows, 1), True, True)
     source = [i for i, h in zip(rows, hits, strict=True) for _ in h]
     if not source:
@@ -747,6 +779,14 @@ def _sub_ten(v: str) -> str:
     return "10" if _TEN_POWER.search(v) else v
 
 
+_DF_PAREN_RX = compile_r(r"(?:\([^)]*\))", perl=True)
+_WS_COLLAPSE_RX = re.compile(r"\s+")
+_IS_P_LHS_RX = compile_r(
+    f"^[pP](?:s|-?values?|['\u2019]s)?(?:[\\s_-]?{_P_SUBSCRIPTS})?$", perl=True
+)
+_SINGLE_DIGIT_RX = re.compile(r"^[0-9]$")
+
+
 def _eq_frame(
     texts: list[str],
     text_id: pd.Series,
@@ -754,15 +794,21 @@ def _eq_frame(
     paper_ids: list[Any],
 ) -> pd.DataFrame:
     """The eq table of the statistics *texts*, found in sentences *text_id* of papers *paper_ids*."""
-    df_rx = compile_r(r"(?:\([^)]*\))", perl=True)
+    from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
+    df_rx = _DF_PAREN_RX
     dfs: list[str | None] = []
     for i, t in enumerate(texts):
+        if "(" not in t:
+            dfs.append(None)
+            continue
         m = df_rx.search(t)
         if m is None:
             dfs.append(None)
             continue
         dfs.append(m.group(0))
-        texts[i] = gsub(r"\s+", " ", t.replace(m.group(0), "", 1))
+        texts[i] = _WS_COLLAPSE_RX.sub(" ", t.replace(m.group(0), "", 1))
 
     comps = regextract(_OP_RUN, texts, perl=True)
     if any(c is None for c in comps):
@@ -782,8 +828,11 @@ def _eq_frame(
     rhs = gsub(_MINUS_SIGN, "-", rhs, fixed=True)
     # "10 -15" is 10 to a power only for a p-value; for another statistic the value stays "10",
     # as before (#642)
-    is_p = grepl(f"^[pP](?:s|-?values?|['\u2019]s)?(?:[\\s_-]?{_P_SUBSCRIPTS})?$", lhs, perl=True)
-    rhs = [v if p_ else _sub_ten(v) for v, p_ in zip(rhs, is_p, strict=True)]
+    is_p_rx = _IS_P_LHS_RX
+    rhs = [
+        v if (isinstance(name, str) and is_p_rx.search(name) is not None) else _sub_ten(v)
+        for name, v in zip(lhs, rhs, strict=True)
+    ]
 
     # set group equal to sentence for now: each sentence is numbered within its
     # own paper, by the rank of its text_id among the paper's text_ids (a missing
@@ -805,16 +854,18 @@ def _eq_frame(
     out = pd.DataFrame(
         {
             "text_id": text_id,
-            "grp_id": pd.Series(grp, dtype="float64"),
-            "lhs": pd.Series(lhs, dtype="string"),
-            "df": pd.Series(dfs, dtype="string"),
-            "comp": pd.Series(comps, dtype="string"),
-            "rhs": pd.Series(rhs, dtype="string"),
+            "grp_id": pd.Series(grp, dtype=_FLOAT64_DTYPE),
+            "lhs": pd.Series(lhs, dtype=_STRING_DTYPE),
+            "df": pd.Series(dfs, dtype=_STRING_DTYPE),
+            "comp": pd.Series(comps, dtype=_STRING_DTYPE),
+            "rhs": pd.Series(rhs, dtype=_STRING_DTYPE),
             "paper_id": paper_id,
         }
     )
-    keep = [not v for v in grepl("^[0-9]$", lhs)]
-    out = out.loc[keep]
+    single_digit = _SINGLE_DIGIT_RX
+    keep = [not (isinstance(name, str) and single_digit.match(name) is not None) for name in lhs]
+    if not all(keep):
+        out = out.loc[keep]
     pids = out["paper_id"].tolist()
     tids = out["text_id"].tolist()
     gids = out["grp_id"].tolist()

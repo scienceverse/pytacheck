@@ -117,27 +117,38 @@ def stat_check(paper: Any) -> dict[str, Any]:
     # In a paper that says its tests are one-sided, anywhere in its text, a p that
     # fits a one-sided test in either direction is consistent (#695, point 5)
     if len(table):
-        one_sided = _paper_says_one_sided(paper)
-        in_paper = np.array(
-            [
-                (not pd.isna(pid)) and bool(one_sided.get(str(pid), False))
-                for pid in table["paper_id"]
-            ],
-            dtype=bool,
-        )
-        fits = np.array([f is True for f in _stat_one_sided_fits(table)], dtype=bool)
+        from metacheck._dtypes import BOOL as _BOOL_DTYPE
+        from metacheck._dtypes import INT64 as _INT64_DTYPE
+        from metacheck._dtypes import STRING as _STRING_DTYPE
+
         is_error = (table["error"] == True).to_numpy(dtype=bool)  # noqa: E712
-        fit = is_error & in_paper & fits
-        table["one_sided_fit"] = pd.array(fit, dtype="boolean")
-        table.loc[fit, ["error", "decision_error"]] = False
+        fit = np.zeros(len(table), dtype=bool)
+        if is_error.any():
+            one_sided = _paper_says_one_sided(paper)
+            in_paper = np.array(
+                [
+                    (not pd.isna(pid)) and bool(one_sided.get(str(pid), False))
+                    for pid in table["paper_id"].tolist()
+                ],
+                dtype=bool,
+            )
+            check_one = is_error & in_paper
+            if check_one.any():
+                sub_fits = _stat_one_sided_fits(table.loc[check_one])
+                fit[check_one] = [f is True for f in sub_fits]
+        table["one_sided_fit"] = pd.array(fit, dtype=_BOOL_DTYPE)
+        if fit.any():
+            table.loc[fit, ["error", "decision_error"]] = False
+            is_error = (table["error"] == True).to_numpy(dtype=bool)  # noqa: E712
         # a statistic written with "<" or ">" is a bound, and an F-test for equal
         # variances reports a two-sided p (#695, point 6)
-        is_error = (table["error"] == True).to_numpy(dtype=bool)  # noqa: E712
-        bfit = is_error & np.array(
-            [f is True for f in _stat_bound_or_variance_fits(table)], dtype=bool
-        )
-        table["bound_or_variance_fit"] = pd.array(bfit, dtype="boolean")
-        table.loc[bfit, ["error", "decision_error"]] = False
+        bfit = np.zeros(len(table), dtype=bool)
+        if is_error.any():
+            sub_bfits = _stat_bound_or_variance_fits(table.loc[is_error])
+            bfit[is_error] = [f is True for f in sub_bfits]
+        table["bound_or_variance_fit"] = pd.array(bfit, dtype=_BOOL_DTYPE)
+        if bfit.any():
+            table.loc[bfit, ["error", "decision_error"]] = False
 
     # no validated stats
     if len(table) == 0:
@@ -158,11 +169,11 @@ def stat_check(paper: Any) -> dict[str, Any]:
     sizes = groups.size()
     summary_table = pd.DataFrame(
         {
-            "paper_id": pd.Series(list(sizes.index), dtype="string"),
-            "statcheck_found": pd.array(sizes.to_numpy(), dtype="Int64"),
-            "statcheck_errors": pd.array(groups["error"].sum().to_numpy(), dtype="Int64"),
+            "paper_id": pd.Series(list(sizes.index), dtype=_STRING_DTYPE),
+            "statcheck_found": pd.array(sizes.to_numpy(), dtype=_INT64_DTYPE),
+            "statcheck_errors": pd.array(groups["error"].sum().to_numpy(), dtype=_INT64_DTYPE),
             "statcheck_decision_errors": pd.array(
-                groups["decision_error"].sum().to_numpy(), dtype="Int64"
+                groups["decision_error"].sum().to_numpy(), dtype=_INT64_DTYPE
             ),
         }
     )

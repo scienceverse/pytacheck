@@ -106,6 +106,13 @@ _KNB_DOCID = r"\bknb\.[0-9]+\.[0-9]+\b"
 _KNB_DOCID_ONLY = r"^knb\.[0-9]+\.[0-9]+$"
 
 
+@functools.lru_cache(maxsize=64)
+def _literal_scanner(lits: tuple[str, ...]) -> Any:
+    from metacheck._scan import MultiScanner
+
+    return MultiScanner(lits, ignore_case=True)
+
+
 def _scan_links(
     paper: Any, pattern: str, literals: Sequence[str], anchor: str | None = "/"
 ) -> pd.DataFrame:
@@ -118,7 +125,11 @@ def _scan_links(
     the regex engine: the same result as searching every row, without running
     the pattern over every sentence of a corpus.
     """
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
     from metacheck.archives.dataverse import _link_matches
+    from metacheck.core.doc import Doc
+    from metacheck.papers.model import Paper
 
     try:
         from metacheck.text.search import sentence_table, text_search
@@ -126,34 +137,83 @@ def _scan_links(
         return _link_matches(paper, pattern)
     if isinstance(paper, str | pd.DataFrame):
         return _link_matches(paper, pattern)
+
+    lits = tuple(dict.fromkeys(x.casefold() for x in literals))
+    scanner = _literal_scanner(lits)
+
+    # Fast path for a single Paper: scan Doc.text directly without copying the sentence frame.
+    from metacheck._r.regex import fold
+
+    if isinstance(paper, Paper):
+        raw_text = paper._tables.get("text")
+        if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
+            doc = Doc.of(paper)
+            if "text" not in doc.missing:
+                texts = doc.text
+                if anchor is not None:
+                    cand = [i for i, t in enumerate(texts) if t is not None and anchor in t]
+                    if cand:
+                        if any((t := texts[i]) is not None and not t.isascii() for i in cand):
+                            folded_map = [
+                                t if (t is None or t.isascii()) else fold(t) for t in texts
+                            ]
+                            keep = scanner.row_hits(folded_map, cand)
+                        else:
+                            keep = scanner.row_hits(texts, cand)
+                    else:
+                        keep = []
+                else:
+                    if any(t is not None and not t.isascii() for t in texts):
+                        folded_map = [t if (t is None or t.isascii()) else fold(t) for t in texts]
+                        keep = scanner.row_hits(folded_map)
+                    else:
+                        keep = scanner.row_hits(texts)
+                if not keep:
+                    from metacheck._r.regex import detector
+
+                    detector(pattern, True, True, False)
+                    cols = [c for c in ("text_id", "paper_id") if c in doc.columns]
+                    spec: list[tuple[str, Any]] = [("href", _STRING_DTYPE)]
+                    for c in cols:
+                        if c == "paper_id":
+                            spec.append((c, _STRING_DTYPE))
+                        elif doc._join is not None and doc._frame is None:
+                            spec.append((c, doc._join.text.column(c).dtype))
+                        else:
+                            spec.append((c, doc.frame()[c].dtype))
+                    return empty_frame(tuple(spec))
+                found: pd.DataFrame = text_search(
+                    doc.take(keep), pattern, return_="match", perl=True
+                )
+                sel_cols: list[str] = [
+                    "text",
+                    *(c for c in ("text_id", "paper_id") if c in found.columns),
+                ]
+                return found.loc[:, sel_cols].rename(columns={"text": "href"})
+
     frame, is_vector = sentence_table(paper)
     if is_vector or "text" not in frame.columns:
         return _link_matches(paper, pattern)
 
     texts = frame["text"].tolist()
-    lits = tuple(dict.fromkeys(x.casefold() for x in literals))
-    rows = (
-        (i for i, t in enumerate(texts) if isinstance(t, str) and anchor in t)
-        if anchor is not None
-        else (i for i, t in enumerate(texts) if isinstance(t, str))
-    )
-    keep = []
-    for i in rows:
-        folded = texts[i].casefold()
-        if any(lit in folded for lit in lits):
-            keep.append(i)
+    if anchor is not None:
+        cand = [i for i, t in enumerate(texts) if isinstance(t, str) and anchor in t]
+        keep = scanner.row_hits(texts, cand) if cand else []
+    else:
+        cand = [i for i, t in enumerate(texts) if isinstance(t, str)]
+        keep = scanner.row_hits(texts, cand) if cand else []
     if not keep:
         from metacheck._r.regex import detector
 
         detector(pattern, True, True, False)
         cols = [c for c in ("text_id", "paper_id") if c in frame.columns]
-        data: dict[str, Any] = {"href": pd.Series([], dtype=pd.StringDtype())}
+        data: dict[str, Any] = {"href": pd.Series([], dtype=_STRING_DTYPE)}
         for c in cols:
             data[c] = frame[c].iloc[0:0].reset_index(drop=True)
         return pd.DataFrame(data)
-    found: pd.DataFrame = text_search(frame.iloc[keep], pattern, return_="match", perl=True)
-    cols = ["text"] + [c for c in ("text_id", "paper_id") if c in found.columns]
-    return found.loc[:, cols].rename(columns={"text": "href"})
+    found = text_search(frame.iloc[keep], pattern, return_="match", perl=True)
+    sel_cols2: list[str] = ["text", *(c for c in ("text_id", "paper_id") if c in found.columns)]
+    return found.loc[:, sel_cols2].rename(columns={"text": "href"})
 
 
 def _clean_one(x: Any) -> str | None:

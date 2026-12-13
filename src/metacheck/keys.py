@@ -43,7 +43,10 @@ import orjson
 import pandas as pd
 import regex
 
+from metacheck._dtypes import INT64 as _INT64_DTYPE
+from metacheck._dtypes import STRING as _STRING_DTYPE
 from metacheck._r.regex import compile_r
+from metacheck._scan import MultiScanner, c_scanner_enabled
 
 __all__ = ["KeyHit", "KeySeen"]
 
@@ -114,6 +117,8 @@ class _Rules:
     source: dict[str, Any]
     keywords: list[str]
     kw_parts: list[list[str]]
+    scanner: MultiScanner
+    kw_to_rules: dict[str, tuple[_Rule, ...]]
 
 
 def _search(pattern: str, text: str) -> bool:
@@ -144,6 +149,10 @@ def _key_rules() -> _Rules:
         for p in obj["patterns"]
     ]
     keywords = list(dict.fromkeys(k for p in patterns for k in p.keywords))
+    kw_to_rules_mut: dict[str, list[_Rule]] = {}
+    for p in patterns:
+        for k in p.keywords:
+            kw_to_rules_mut.setdefault(k, []).append(p)
     return _Rules(
         patterns=patterns,
         ignore_patterns=tuple(obj["ignore"]["patterns"]),
@@ -151,6 +160,8 @@ def _key_rules() -> _Rules:
         source=obj["source"],
         keywords=keywords,
         kw_parts=[[p for p in _KEY_SPLIT.split(k) if p] for k in keywords],
+        scanner=MultiScanner(keywords, ignore_case=True),
+        kw_to_rules={k: tuple(rs) for k, rs in kw_to_rules_mut.items()},
     )
 
 
@@ -168,17 +179,24 @@ def _lower(text: str) -> str:
 _SKIP_PIECE = re.compile(r"[0-9.+-]+|[0-9]*[a-z][0-9]*")
 
 
+def _has_kelvin(texts: Sequence[str]) -> bool:
+    """True if any string contains U+212A (the only non-ASCII char that lowercases to ASCII)."""
+    return any(not t.isascii() and "\u212a" in t for t in texts)
+
+
 def _key_present(texts: Iterable[str]) -> list[str]:
     """The keywords that may be in *texts* (in lower case).
 
-    The texts are split at every character that is in no keyword, and each
-    keyword is looked for in the unique pieces, joined: a keyword can only be
-    inside one piece, and text repeats a lot, so this is much faster than
-    looking in the whole text. A keyword with such a character in it (a space:
-    ``"<add key="``) counts when each of its own pieces is there, which it must
-    be if the keyword is: no keyword is missed, and the rules are then tried on
-    the texts themselves.
+    Uses the C Aho-Corasick scanner when available (exact ASCII match in one pass);
+    falls back to splitting on non-keyword characters in pure Python.
     """
+    rules = _key_rules()
+    if c_scanner_enabled():
+        seq = texts if isinstance(texts, list | tuple) else list(texts)
+        if not seq:
+            return []
+        hits = rules.scanner.find_any(seq)
+        return [rules.keywords[i] for i in hits]
     joined_all = " ".join(texts)
     pieces = {
         p
@@ -188,7 +206,6 @@ def _key_present(texts: Iterable[str]) -> list[str]:
     if not pieces:
         return []
     joined = " ".join(pieces)
-    rules = _key_rules()
     return [
         k
         for k, parts in zip(rules.keywords, rules.kw_parts, strict=True)
@@ -445,29 +462,46 @@ class _Cleaner:
     """Replaces the keys in texts; each distinct text is looked at once."""
 
     def __init__(self, texts: list[str]) -> None:
-        self.present = _key_present([_lower(t) for t in texts])
-        pats = _key_rules().patterns
-        self.pats = [
-            p for p in pats if not p.keywords or any(k in self.present for k in p.keywords)
-        ]
+        rules = _key_rules()
+        use_c = c_scanner_enabled() and not _has_kelvin(texts)
+        if use_c:
+            hits = rules.scanner.find_any(texts)
+            self.present = [rules.keywords[i] for i in hits]
+        else:
+            self.present = _key_present([_lower(t) for t in texts])
+        self._kw_to_rules = rules.kw_to_rules
         self.looked: dict[str, str] = {}
+        self.removed_by_text: dict[str, int] = {}
         self.removed = 0
+        if self.present and use_c and len(texts) > 4:
+            # Mark strings containing zero keywords as already clean in one C pass.
+            hit_set = set(rules.scanner.row_hits(texts))
+            for i, t in enumerate(texts):
+                if i not in hit_set:
+                    self.looked[t] = t
+                    self.removed_by_text[t] = 0
 
     def clean(self, s: str) -> str:
         done = self.looked.get(s)
         if done is not None:
             return done
         out = s
+        n_rem = 0
         if s:
             lt = _lower(s)
-            kws = {k for k in self.present if k in lt}
+            kws = [k for k in self.present if k in lt]
             if kws:
-                rules = [p for p in self.pats if any(k in kws for k in p.keywords)]
-                found = _key_find(s, rules, checked=True)
+                seen_rules: dict[str, _Rule] = {}
+                for k in kws:
+                    for p in self._kw_to_rules.get(k, ()):
+                        seen_rules[p.name] = p
+                found = _key_find(s, list(seen_rules.values()), checked=True)
                 if found:
-                    self.removed += len(found)
+                    n_rem = len(found)
+                    self.removed += n_rem
                     out = _key_replace(s, found)
         self.looked[s] = out
+        self.removed_by_text[s] = n_rem
         return out
 
     def walk(self, x: Any) -> Any:
@@ -561,11 +595,53 @@ def _key_remove(x: Any) -> tuple[Any, int]:
     Returns the result and the number of keys removed; a result without a key
     comes back as the same object.
     """
+    from metacheck.core.scope import derived_cache
+
     texts: list[str] = []
     has_nested = _collect(x, texts)
     if not texts:
         return x, 0
     texts = list(dict.fromkeys(texts))
+    # Inside a trusted run (report/run_modules), modules frequently quote the same
+    # manuscript sentences and column names: memoize cleaned strings for the run.
+    scope_cache = derived_cache()
+    memo: dict[str, tuple[str, int]] | None = None
+    if scope_cache is not None and not has_nested:
+        memo = scope_cache.get("_key_clean_memo")  # type: ignore[assignment]
+        if memo is None:
+            memo = {}
+            scope_cache["_key_clean_memo"] = memo
+        unseen = [t for t in texts if t not in memo]
+        if not unseen:
+            dirty = [t for t in texts if memo[t][1] > 0]
+            if not dirty:
+                return x, 0
+            cleaner = _Cleaner([])
+            for t in texts:
+                cleaned, rem = memo[t]
+                cleaner.looked[t] = cleaned
+                cleaner.removed += rem
+            return cleaner.walk(x), cleaner.removed
+        cleaner = _Cleaner(unseen)
+        if cleaner.present:
+            for t in unseen:
+                c = cleaner.clean(t)
+                memo[t] = (c, cleaner.removed_by_text.get(t, 0))
+        else:
+            for t in unseen:
+                memo[t] = (t, 0)
+        any_dirty = cleaner.removed > 0
+        for t in texts:
+            if t not in cleaner.looked:
+                c, rem = memo[t]
+                cleaner.looked[t] = c
+                if rem > 0:
+                    cleaner.removed += rem
+                    any_dirty = True
+        if not any_dirty:
+            return x, 0
+        return cleaner.walk(x), cleaner.removed
+
     cleaner = _Cleaner(texts)
     if not cleaner.present:
         return x, 0
@@ -613,20 +689,20 @@ class KeySeen:
 _FILES = ["file", "line", "key", "rule", "shown"]
 
 
-def _frame(cols: Mapping[str, list[Any]], kinds: Mapping[str, str]) -> pd.DataFrame:
+def _frame(cols: Mapping[str, list[Any]], kinds: Mapping[str, Any]) -> pd.DataFrame:
     return pd.DataFrame(
         {c: pd.Series(cols.get(c, []), dtype=kinds[c]) for c in kinds}  # type: ignore[call-overload]
     )
 
 
-_FILE_KINDS = {
-    "file": "string",
-    "line": "Int64",
-    "key": "Int64",
-    "rule": "string",
-    "shown": "string",
+_FILE_KINDS: dict[str, Any] = {
+    "file": _STRING_DTYPE,
+    "line": _INT64_DTYPE,
+    "key": _INT64_DTYPE,
+    "rule": _STRING_DTYPE,
+    "shown": _STRING_DTYPE,
 }
-_SKIP_KINDS = {"file": "string", "reason": "string"}
+_SKIP_KINDS: dict[str, Any] = {"file": _STRING_DTYPE, "reason": _STRING_DTYPE}
 
 
 def _utf8_question(err: UnicodeDecodeError) -> tuple[str, int]:

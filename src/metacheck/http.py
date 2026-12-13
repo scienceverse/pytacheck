@@ -185,6 +185,7 @@ def _request_session() -> Iterator[None]:
 #: response returned for a successful 2xx GET/HEAD.
 _MEMO_IGNORED_KWARGS = frozenset(
     {
+        "cache",
         "throttle",
         "timeout",
         "max_tries",
@@ -222,6 +223,7 @@ def _memoize_requests(func: Callable[_P, _R]) -> Callable[_P, _R]:
         memo = _REQUEST_MEMO.get()
         if (
             memo is None
+            or kwargs.get("cache") is False
             or method.upper() not in ("GET", "HEAD")
             or kwargs.get("sink") is not None
             or kwargs.get("resend_headers")
@@ -610,6 +612,7 @@ def request(
     resend_headers: bool = False,
     raise_errors: bool = False,
     on_reset: Callable[[str, float], None] | None = None,
+    cache: bool = True,
     **kwargs: Any,
 ) -> httpx.Response | None:
     """Send a request with metacheck's retry policy.
@@ -649,6 +652,7 @@ def request(
     """
     import httpx
 
+    del cache  # consumed by _memoize_requests wrapper
     host = urlsplit(url).hostname or ""
     session = http or client_for(url)
     stream = sink is not None or resend_headers

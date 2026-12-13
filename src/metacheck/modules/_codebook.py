@@ -398,20 +398,36 @@ def codebook_parse_llm(
             )
         )
     )
+    from metacheck.archives._parallel import map_ordered
+    from metacheck.llm.core import _llm_workers
+
     out: list[pd.DataFrame] = []
     model_used: str | None = None
-    for ch in chunks:
-        txt = "\n".join(_pstr(x) for x in ch)
-        resp = _llm_try(
-            text=pd.DataFrame({"text": [txt]}),
-            text_col="text",
-            system_prompt=_PARSE_PROMPT,
-            type=type_spec,
-            model=_resolve_model(model),
-            params=dict(params or {}),
-            phase="Parsing codebook",
+    resolved_model = _resolve_model(model)
+    prm = dict(params or {})
+    chunk_texts = ["\n".join(_pstr(x) for x in ch) for ch in chunks]
+
+    def _parse_one(txt: str) -> Any:
+        return _strip(
+            _llm_try(
+                text=pd.DataFrame({"text": [txt]}),
+                text_col="text",
+                system_prompt=_PARSE_PROMPT,
+                type=type_spec,
+                model=resolved_model,
+                params=dict(prm),
+                phase="Parsing codebook",
+            ),
+            "variables",
         )
-        resp = _strip(resp, "variables")
+
+    w = _llm_workers(resolved_model)
+    resps = (
+        map_ordered(_parse_one, chunk_texts, workers=min(w, len(chunk_texts)))
+        if w > 1 and len(chunk_texts) > 1
+        else [_parse_one(t) for t in chunk_texts]
+    )
+    for resp in resps:
         if not isinstance(resp, pd.DataFrame) or len(resp) == 0:
             continue
         if model_used is None:
@@ -1952,10 +1968,15 @@ def _identify_scales_prefix_llm(
         )
     )
 
+    from metacheck.archives._parallel import map_ordered
+    from metacheck.llm.core import _llm_workers
+
     rows: list[dict[str, Any]] = []
     model_used: str | None = None
     n_calls = 0
     sg_index = _scale_group_index(labels_df)
+    entries: list[tuple[str, dict[str, Any], str | None]] = []
+    use_llm = _llm_use()
     for file, df in previews.items():
         if df is None or _ncol(df) == 0:
             continue
@@ -1965,26 +1986,49 @@ def _identify_scales_prefix_llm(
         )
         if not groups:
             continue
-
-        resp = None
-        if _llm_use() and n_calls < max_calls:
+        prompt: str | None = None
+        if use_llm and n_calls < max_calls:
             n_calls += 1
-            resp = _strip(
-                _llm_try(
-                    text=pd.DataFrame(
-                        {"text": [_prefix_llm_text(file, groups, pff(file), wording_of)]}
-                    ),
-                    text_col="text",
-                    system_prompt=_PREFIX_PROMPT,
-                    type=type_spec,
-                    model=_resolve_model(model),
-                    params=dict(params or {}),
-                    phase="Matching scales to text",
-                ),
-                "scales",
+            prompt = _prefix_llm_text(file, groups, pff(file), wording_of)
+        entries.append((file, groups, prompt))
+
+    resolved_model = _resolve_model(model)
+    prm = dict(params or {})
+
+    def _ask_prefix(prompt: str) -> Any:
+        return _strip(
+            _llm_try(
+                text=pd.DataFrame({"text": [prompt]}),
+                text_col="text",
+                system_prompt=_PREFIX_PROMPT,
+                type=type_spec,
+                model=resolved_model,
+                params=dict(prm),
+                phase="Matching scales to text",
+            ),
+            "scales",
+        )
+
+    call_indices = [idx for idx, (_, _, prompt) in enumerate(entries) if prompt is not None]
+    resp_by_idx: dict[int, Any] = {}
+    if call_indices:
+        prompts = [entries[idx][2] for idx in call_indices]
+        w = _llm_workers(resolved_model)
+        asked = (
+            map_ordered(
+                _ask_prefix,
+                [p for p in prompts if p is not None],
+                workers=min(w, len(call_indices)),
             )
-            if isinstance(resp, pd.DataFrame) and model_used is None:
-                model_used = _resp_model(resp)
+            if w > 1 and len(call_indices) > 1
+            else [_ask_prefix(p) for p in prompts if p is not None]
+        )
+        resp_by_idx = dict(zip(call_indices, asked, strict=True))
+
+    for idx, (file, groups, _) in enumerate(entries):
+        resp = resp_by_idx.get(idx)
+        if isinstance(resp, pd.DataFrame) and model_used is None:
+            model_used = _resp_model(resp)
 
         named: dict[str, Any] = dict.fromkeys(groups)
         conf: dict[str, Any] = dict.fromkeys(groups)
@@ -2794,6 +2838,13 @@ def codebook_match_llm(
     cbvar = _vals(df, "codebook_variable") or [None] * n
     lsource = _vals(df, "label_source") or [None] * n
 
+    from metacheck.archives._parallel import map_ordered
+    from metacheck.llm.core import _llm_workers
+
+    resolved_model = _resolve_model(model)
+    prm = dict(params or {})
+    w = _llm_workers(resolved_model)
+
     conflict_idx = [i for i, s in enumerate(status) if s == "conflicting_definition"]
     if conflict_idx:
         keys = [_key(pids[i], col_names[i]) for i in conflict_idx]
@@ -2801,6 +2852,7 @@ def codebook_match_llm(
             equivalent=type_boolean("Whether all labels describe the same construct"),
             canonical=type_string("Best single label if equivalent, else empty", required=False),
         )
+        conflict_items: list[tuple[list[int], str]] = []
         for key in _unique(keys):
             match_pos = [i for i, k in zip(conflict_idx, keys, strict=True) if k == key]
             idx1 = match_pos[0]
@@ -2808,15 +2860,29 @@ def codebook_match_llm(
             txt = f"Column: {_pstr(col_names[idx1])}\nCandidate labels:\n" + "\n".join(
                 f"- {x}" for x in labs
             )
-            resp = _llm_try(
+            conflict_items.append((match_pos, txt))
+
+        def _ask_merge(txt: str) -> Any:
+            return _llm_try(
                 text=pd.DataFrame({"text": [txt]}),
                 text_col="text",
                 system_prompt=_MERGE_PROMPT,
                 type=type_spec,
-                model=_resolve_model(model),
-                params=dict(params or {}),
+                model=resolved_model,
+                params=dict(prm),
                 phase="Matching codebook columns",
             )
+
+        merge_resps = (
+            map_ordered(
+                _ask_merge,
+                [txt for _, txt in conflict_items],
+                workers=min(w, len(conflict_items)),
+            )
+            if w > 1 and len(conflict_items) > 1
+            else [_ask_merge(txt) for _, txt in conflict_items]
+        )
+        for (match_pos, _), resp in zip(conflict_items, merge_resps, strict=True):
             if not isinstance(resp, pd.DataFrame) or len(resp) == 0:
                 continue
             if model_used is None:
@@ -2879,59 +2945,66 @@ def codebook_match_llm(
         col_batches = [unlab_cols[i : i + 50] for i in range(0, len(unlab_cols), 50)]
         var_batches = [un_vars[i : i + 50] for i in range(0, len(un_vars), 50)]
         norm_unlab = [norm_col[i] for i in unlabelled_idx]
-        for cols_b in col_batches:
-            for vars_b in var_batches:
-                txt = (
-                    "Data columns (unlabelled):\n"
-                    + "\n".join(f"{k}. {_pstr(c)}" for k, c in enumerate(cols_b, 1))
-                    + "\n\nCodebook variables (unmatched):\n"
-                    + "\n".join(f"{k}. {_pstr(v)}" for k, v in enumerate(vars_b, 1))
-                )
-                resp = _strip(
-                    _llm_try(
-                        text=pd.DataFrame({"text": [txt]}),
-                        text_col="text",
-                        system_prompt=_MATCH_PROMPT,
-                        type=match_type,
-                        model=_resolve_model(model),
-                        params=dict(params or {}),
-                        phase="Matching codebook columns",
-                    ),
-                    "matches",
-                )
-                if (
-                    not isinstance(resp, pd.DataFrame)
-                    or len(resp) == 0
-                    or not all(c in resp.columns for c in ("column_name", "codebook_variable"))
-                ):
+        pair_texts = [
+            "Data columns (unlabelled):\n"
+            + "\n".join(f"{k}. {_pstr(c)}" for k, c in enumerate(cols_b, 1))
+            + "\n\nCodebook variables (unmatched):\n"
+            + "\n".join(f"{k}. {_pstr(v)}" for k, v in enumerate(vars_b, 1))
+            for cols_b in col_batches
+            for vars_b in var_batches
+        ]
+
+        def _ask_match(txt: str) -> Any:
+            return _strip(
+                _llm_try(
+                    text=pd.DataFrame({"text": [txt]}),
+                    text_col="text",
+                    system_prompt=_MATCH_PROMPT,
+                    type=match_type,
+                    model=resolved_model,
+                    params=dict(prm),
+                    phase="Matching codebook columns",
+                ),
+                "matches",
+            )
+
+        match_resps = (
+            map_ordered(_ask_match, pair_texts, workers=min(w, len(pair_texts)))
+            if w > 1 and len(pair_texts) > 1
+            else [_ask_match(txt) for txt in pair_texts]
+        )
+        for resp in match_resps:
+            if (
+                not isinstance(resp, pd.DataFrame)
+                or len(resp) == 0
+                or not all(c in resp.columns for c in ("column_name", "codebook_variable"))
+            ):
+                continue
+            if model_used is None:
+                model_used = _resp_model(resp)
+            for rc, rv in zip(
+                resp["column_name"].tolist(), resp["codebook_variable"].tolist(), strict=True
+            ):
+                pnc = _nv(None if _na(rc) else rc)
+                pnv = _nv(None if _na(rv) else rv)
+                if pnc not in norm_unlab or pnv not in norm_unmatched:
                     continue
-                if model_used is None:
-                    model_used = _resp_model(resp)
-                for rc, rv in zip(
-                    resp["column_name"].tolist(), resp["codebook_variable"].tolist(), strict=True
-                ):
-                    pnc = _nv(None if _na(rc) else rc)
-                    pnv = _nv(None if _na(rv) else rv)
-                    if pnc not in norm_unlab or pnv not in norm_unmatched:
-                        continue
-                    var_row = norm_unmatched.index(pnv)
-                    # only the columns still without a label: a column matched in an
-                    # earlier batch was matched again, and counted twice
-                    rows = [
-                        i
-                        for i in unlabelled_idx
-                        if norm_col[i] == pnc and status[i] == "unlabelled"
-                    ]
-                    if not rows:
-                        continue
-                    j = unmatched[var_row]
-                    for i in rows:
-                        label[i] = cb_labels[j]
-                        cbvar[i] = cb_vars[j]
-                        lsource[i] = cb_src[j]
-                        status[i] = "llm"
-                        method[i] = "llm"
-                    n_matched += len(rows)
+                var_row = norm_unmatched.index(pnv)
+                # only the columns still without a label: a column matched in an
+                # earlier batch was matched again, and counted twice
+                rows = [
+                    i for i in unlabelled_idx if norm_col[i] == pnc and status[i] == "unlabelled"
+                ]
+                if not rows:
+                    continue
+                j = unmatched[var_row]
+                for i in rows:
+                    label[i] = cb_labels[j]
+                    cbvar[i] = cb_vars[j]
+                    lsource[i] = cb_src[j]
+                    status[i] = "llm"
+                    method[i] = "llm"
+                n_matched += len(rows)
 
     for col, values in (
         ("label", label),

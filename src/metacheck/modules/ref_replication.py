@@ -70,15 +70,31 @@ def _doi_key(x: Any) -> str | None:
     return None if d is None else unquote(d).lower()
 
 
+def _flora_backing_key(raw: pd.DataFrame) -> Any:
+    """Stable identity for the underlying ``doi_o`` buffer across pandas 3.0 shallow copies.
+
+    In pandas 3.0, ``FLoRA()`` returns ``.copy(deep=False)`` and ``raw["doi_o"].array``
+    allocates a fresh ``StringArray`` wrapper each time, while sharing the underlying
+    ``_ndarray`` (or Arrow chunked array). Keying on that backing buffer keeps the
+    cache warm across papers while invalidating immediately if a caller supplies a
+    different DataFrame or mutates ``doi_o``.
+    """
+    arr = raw["doi_o"].array
+    buf = getattr(arr, "_ndarray", None)
+    if buf is None:
+        buf = getattr(arr, "_pa_array", arr)
+    return buf
+
+
 def _flora_index(
     raw: pd.DataFrame,
 ) -> tuple[pd.DataFrame, list[str | None], dict[str, list[int]]]:
     global _FLORA_CACHE
-    doi_arr = raw["doi_o"].array
+    backing = _flora_backing_key(raw)
     n = len(raw)
     with _FLORA_CACHE_LOCK:
         cached = _FLORA_CACHE
-        if cached is not None and cached[0] is doi_arr and cached[1] == n:
+        if cached is not None and cached[0] is backing and cached[1] == n:
             return cached[2], cached[3], cached[4]
     flora = raw.loc[:, list(_FLORA_COLS)].rename(columns=_FLORA_COLS)
     keys = [_doi_key(d) for d in flora["doi"].tolist()]
@@ -88,7 +104,7 @@ def _flora_index(
             by_doi.setdefault(k, []).append(i)
     flora_nodoi = flora.drop(columns="doi")
     with _FLORA_CACHE_LOCK:
-        _FLORA_CACHE = (doi_arr, n, flora_nodoi, keys, by_doi)
+        _FLORA_CACHE = (backing, n, flora_nodoi, keys, by_doi)
     return flora_nodoi, keys, by_doi
 
 

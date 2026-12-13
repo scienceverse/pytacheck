@@ -43,6 +43,7 @@ The per-column Latin-1 repair counts of ``.utf8_repair_df()`` are in
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import functools
 import json
@@ -51,6 +52,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
@@ -1389,12 +1391,15 @@ def _llm_classify_batched(
         limit = own if own is not None else (llm_max_tokens() or 4096)
         raised = {**params, "max_tokens": limit * 4}
 
-        def ask(rows: list[int], prm: dict[str, Any]) -> tuple[list[int], bool]:
-            """Ask about one batch; the items left without a usable value, and whether
-            the answer was cut off at the length limit. llm()'s own note on a failed
-            answer is not shown: the item is asked again, and what is still unanswered
-            at the end is counted and reported once."""
-            nonlocal model_used
+        resolved_model = model if model is not None else _llm_model()
+
+        def ask(
+            rows: list[int], prm: dict[str, Any]
+        ) -> tuple[dict[int, str | None], list[int], bool, str | None]:
+            """Ask about one batch; the answered map, items left without a usable value,
+            whether the answer was cut off at the length limit, and model name. llm()'s own
+            note on a failed answer is not shown: the item is asked again, and what is still
+            unanswered at the end is counted and reported once."""
             listing = "\n".join(  # paste(): NA is "NA"
                 f"{k}. {'NA' if is_missing(items[r]) else _r_as_character(items[r])}"
                 for k, r in enumerate(rows, 1)
@@ -1407,7 +1412,7 @@ def _llm_classify_batched(
                         text_col="text",
                         system_prompt=system_prompt,
                         type=type_spec,
-                        model=model if model is not None else _llm_model(),
+                        model=resolved_model,
                         params=dict(prm),
                         phase=phase,
                     )
@@ -1424,37 +1429,70 @@ def _llm_classify_batched(
                 or len(resp) == 0
                 or not {"index", "value"} <= set(resp.columns)
             ):
-                return rows, cut
-            if model_used is None:
-                model_used = _llm_response_model(resp)
+                return {}, rows, cut, None
+            batch_model = _llm_response_model(resp)
             idx = [_as_integer(v) for v in resp["index"].tolist()]
             vals = [
                 None if is_missing(v) else _tolower(str(_r_as_character(v)).strip(" \t\r\n"))
                 for v in resp["value"].tolist()
             ]
             got: set[int] = set()
+            answers: dict[int, str | None] = {}
             for i, v in zip(idx, vals, strict=True):
                 good = i is not None and 1 <= i <= len(rows) and (v is None or v != "")
                 if valid is not None:
                     good = good and v in list(valid)
                 if good and i is not None:
-                    out[rows[i - 1]] = v
+                    answers[rows[i - 1]] = v
                     got.add(i)
-            return [r for k, r in enumerate(rows, 1) if k not in got], bool(cut)
+            return (
+                answers,
+                [r for k, r in enumerate(rows, 1) if k not in got],
+                bool(cut),
+                batch_model,
+            )
 
-        for start in range(0, n, batch_size):
-            rows = list(range(start, min(start + batch_size, n)))
-            left, cut = ask(rows, params)
+        def _run_batch(rows: list[int]) -> tuple[dict[int, str | None], list[int], str | None]:
+            ans, left, cut, bmodel = ask(rows, params)
             # cut off at the length limit: once more with the higher limit, unless the
             # caller set the limit itself
             if cut and left and own is None:
-                left, cut = ask(left, raised)
+                ans2, left, cut, bmodel2 = ask(left, raised)
+                ans.update(ans2)
+                if bmodel is None:
+                    bmodel = bmodel2
             # ONE retry at half the batch size, as .llm_assign_groups() does: a shorter
             # list is less to reason about and a shorter answer
             if len(left) > 1:
                 size = -(-len(left) // 2)
                 halves = [left[k : k + size] for k in range(0, len(left), size)]
-                left = [r for h in halves for r in ask(h, params)[0]]
+                new_left: list[int] = []
+                for h in halves:
+                    ans_h, left_h, _, bmodel_h = ask(h, params)
+                    ans.update(ans_h)
+                    if bmodel is None:
+                        bmodel = bmodel_h
+                    new_left.extend(left_h)
+                left = new_left
+            return ans, left, bmodel
+
+        from metacheck.archives._parallel import map_ordered
+        from metacheck.llm.core import _llm_workers
+
+        batches = [
+            list(range(start, min(start + batch_size, n))) for start in range(0, n, batch_size)
+        ]
+        w = _llm_workers(resolved_model)
+        batch_results = (
+            map_ordered(_run_batch, batches, workers=min(w, len(batches)))
+            if w > 1 and len(batches) > 1
+            else [_run_batch(b) for b in batches]
+        )
+        for ans, left, bmodel in batch_results:
+            for r_idx, v in ans.items():
+                out[r_idx] = v
+            if model_used is None and bmodel is not None:
+                model_used = bmodel
             unanswered.extend(left)
         if unanswered:
             k = len(unanswered)
@@ -1904,9 +1942,9 @@ def _data_group_llm_impl(
         "assignments", "The file's number in the list", "group", "Study group code: ex1/ex2a/pilot1"
     )
     used_model: str | None = None
+    resolved_model = model if model is not None else _llm_model()
 
-    def ask_batch(rows: list[int]) -> list[int]:
-        nonlocal used_model
+    def ask_batch(rows: list[int]) -> tuple[dict[int, str], list[int], str | None]:
         listing = "\n".join(
             f"{k}. {'NA' if paths[r] is None else paths[r]}" for k, r in enumerate(rows, 1)
         )
@@ -1916,7 +1954,7 @@ def _data_group_llm_impl(
                 text_col="text",
                 system_prompt=_GROUP_PROMPT,
                 type=type_spec,
-                model=model if model is not None else _llm_model(),
+                model=resolved_model,
                 params=params,
                 phase="Assigning study groups",
             )
@@ -1928,32 +1966,58 @@ def _data_group_llm_impl(
             or len(resp) == 0
             or not {"index", "group"} <= set(resp.columns)
         ):
-            return rows
+            return {}, rows, None
         idx = [_as_integer(v) for v in resp["index"].tolist()]
         grp = _data_group_normalize(resp["group"].tolist())
         ok_idx = []
+        updates: dict[int, str] = {}
         for i, g in zip(idx, grp, strict=True):
             if i is not None and 1 <= i <= len(rows) and g is not None:
-                group[rows[i - 1]] = g
+                updates[rows[i - 1]] = g
                 ok_idx.append(i)
-        if used_model is None:
-            used_model = _llm_response_model(resp)
+        bmodel = _llm_response_model(resp)
         answered = set(ok_idx)
-        return [rows[k - 1] for k in range(1, len(rows) + 1) if k not in answered]
+        return updates, [rows[k - 1] for k in range(1, len(rows) + 1) if k not in answered], bmodel
+
+    def _run_group_batch(rows: list[int]) -> tuple[dict[int, str], list[int], str | None]:
+        updates, left, bmodel = ask_batch(rows)
+        if len(left) > 1:
+            k = max(1, len(left) // 2)
+            chunks = [left[j : j + k] for j in range(0, len(left), k)]
+            new_left: list[int] = []
+            for chunk in chunks:
+                upd_c, left_c, bmodel_c = ask_batch(chunk)
+                updates.update(upd_c)
+                if bmodel is None:
+                    bmodel = bmodel_c
+                new_left.extend(left_c)
+            left = new_left
+        return updates, left, bmodel
 
     # With LLM use off, llm() refuses, and that refusal was caught above like a
     # failed request, so every file came back unanswered. Nothing is sent; the
     # files go straight to the fallback rules below (metacheck 98105f6; U241).
     send_rows = [i for i in range(n) if send[i]] if _llm_use() else []
     unresolved: list[int] = []
-    for start in range(0, len(send_rows), batch_size):
-        rows = send_rows[start : start + batch_size]
-        left = ask_batch(rows)
-        if len(left) > 1:
-            k = max(1, len(left) // 2)
-            chunks = [left[j : j + k] for j in range(0, len(left), k)]
-            left = [r for chunk in chunks for r in ask_batch(chunk)]
-        unresolved.extend(left)
+    if send_rows:
+        from metacheck.archives._parallel import map_ordered
+        from metacheck.llm.core import _llm_workers
+
+        batches = [
+            send_rows[start : start + batch_size] for start in range(0, len(send_rows), batch_size)
+        ]
+        w = _llm_workers(resolved_model)
+        batch_results = (
+            map_ordered(_run_group_batch, batches, workers=min(w, len(batches)))
+            if w > 1 and len(batches) > 1
+            else [_run_group_batch(b) for b in batches]
+        )
+        for updates, left, bmodel in batch_results:
+            for r_idx, g in updates.items():
+                group[r_idx] = g
+            if used_model is None and bmodel is not None:
+                used_model = bmodel
+            unresolved.extend(left)
 
     is_placeable = [d in _PLACEABLE for d in dtype]
     study_codes = list(
@@ -2581,6 +2645,23 @@ def _raw_rows(raw: pd.DataFrame) -> list[list[str | None]]:
     return row_texts(raw)
 
 
+_DATA_READ_CACHE_LOCK = threading.Lock()
+_DATA_READ_CACHE_MAX_BYTES = 128 * 1024 * 1024
+_BINARY_FULL_READ_EXTS = frozenset(
+    ("sav", "dta", "sas7bdat", "por", "rds", "rda", "rdata", "jasp", "omv")
+)
+
+
+def _clone_cached_df(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy(deep=True)
+    if df.attrs:
+        try:
+            out.attrs = copy.deepcopy(df.attrs)
+        except Exception:
+            out.attrs = dict(df.attrs)
+    return out
+
+
 def data_read_head(
     path: str | os.PathLike[str], n_rows: float = 5, sheet: str | int | None = None
 ) -> pd.DataFrame | None:
@@ -2593,9 +2674,31 @@ def data_read_head(
     Excel sheet (name or 1-based index). Returns ``None`` on failure or for an
     unsupported format (with a warning when reading failed).
     """
+    from metacheck.core.scope import derived_cache
+
     path = str(path)
     ext = _tolower(_file_ext(path) or "")
     from metacheck.datacheck import _files_readers as readers
+
+    run_cache = derived_cache()
+    cache_id: tuple[str, int, int, str | int | None] | None = None
+    if run_cache is not None:
+        try:
+            st = os.stat(path)
+            cache_id = (os.path.realpath(path), st.st_mtime_ns, st.st_size, sheet)
+        except OSError:
+            cache_id = None
+        if cache_id is not None:
+            with _DATA_READ_CACHE_LOCK:
+                raw_bucket = run_cache.get("_data_read_head")
+                if isinstance(raw_bucket, dict):
+                    hit = raw_bucket.get((*cache_id, n_rows))
+                    if isinstance(hit, pd.DataFrame):
+                        return _clone_cached_df(hit)
+                    if math.isfinite(n_rows) and ext in _BINARY_FULL_READ_EXTS:
+                        full_hit = raw_bucket.get((*cache_id, math.inf))
+                        if isinstance(full_hit, pd.DataFrame):
+                            return _clone_cached_df(full_hit.iloc[: int(n_rows)])
 
     try:
         df: pd.DataFrame | None
@@ -2651,6 +2754,19 @@ def data_read_head(
         # only on a whole file: the first rows alone cannot show a column is empty
         if df is not None and not math.isfinite(n_rows):
             df = _drop_trailing_blank_cols(df)
+        if df is not None and run_cache is not None and cache_id is not None:
+            try:
+                nbytes = int(df.memory_usage(index=True, deep=False).sum())
+            except Exception:
+                nbytes = 0
+            with _DATA_READ_CACHE_LOCK:
+                used_raw = run_cache.get("_data_read_head_bytes", 0)
+                used = used_raw if isinstance(used_raw, int) else 0
+                if used + nbytes <= _DATA_READ_CACHE_MAX_BYTES:
+                    bucket_out = run_cache.setdefault("_data_read_head", {})
+                    if isinstance(bucket_out, dict):
+                        bucket_out[(*cache_id, n_rows)] = _clone_cached_df(df)
+                        run_cache["_data_read_head_bytes"] = used + nbytes
         return df
     except Exception as exc:
         msg = str(exc)

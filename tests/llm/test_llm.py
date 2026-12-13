@@ -465,3 +465,31 @@ def test_llm_structured_recorded(llm_on: Path) -> None:
     assert out["variables.variable_name"].tolist()[:2] == ["dv", "iv"]
     assert isinstance(out["variables.kind"].dtype, pd.CategoricalDtype)
     assert bool(out[".error"].iloc[3]) is True
+
+
+def test_llm_workers_auto(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("METACHECK_LLM_WORKERS", "auto")
+    assert core._llm_workers("vllm/qwen3-8b") == 16
+    assert core._llm_workers("ollama/qwen3:8b") == 4
+    assert core._llm_workers("lmstudio/local") == 4
+    assert core._llm_workers("google_gemini/gemini-2.5-flash") == 8
+    assert core._llm_workers("openai/gpt-4o-mini") == 8
+
+
+def test_llm_systemic_circuit_breaker(llm_on: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.llm import _backend as backend
+
+    calls = 0
+
+    def fail_always(*args: object, **kwargs: object) -> str:
+        nonlocal calls
+        calls += 1
+        raise LLMError("HTTP 503 Service Unavailable", status=503)
+
+    monkeypatch.setattr(backend, "complete", fail_always)
+    core._llm_systemic_notice.reset()
+    with pytest.warns(UserWarning, match="There were errors in the following rows"):
+        out = L.llm(["p1", "p2", "p3", "p4", "p5", "p6"], "Sys", model="groq/test-model")
+    assert calls == 3
+    assert out["error"].tolist() == [True] * 6
+    assert all("503" in str(m) for m in out["error_msg"].tolist())

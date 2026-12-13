@@ -248,16 +248,29 @@ def _get(url: str) -> tuple[str, Any]:
         return "failed", None
 
 
-def _crossref_abstract(encoded: str) -> tuple[str, str]:
+def _crossref_abstract(encoded: str, doi_lower: str | None = None) -> tuple[str, str]:
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
+
+    if doi_lower is not None:
+        cached = doi_cache_get("crossref", doi_lower, required_fields=("abstract",))
+        if cached is not None:
+            return "ok", abstract_text(cached.get("abstract"))
     state, data = _get(f"https://api.crossref.org/works/{encoded}")
     message = data.get("message") if isinstance(data, Mapping) else None
+    if state == "ok" and isinstance(message, Mapping) and doi_lower is not None:
+        doi_cache_put("crossref", doi_lower, dict(message), fields=None)
     raw = message.get("abstract") if isinstance(message, Mapping) else None
     return state, abstract_text(raw)
 
 
-def _openalex_abstract(encoded: str) -> tuple[str, str]:
+def _openalex_abstract(encoded: str, doi_lower: str | None = None) -> tuple[str, str]:
+    from metacheck.db._cache import doi_cache_get, doi_cache_put
     from metacheck.db.crossref import _openalex_add_abstract
 
+    if doi_lower is not None:
+        cached = doi_cache_get("openalex", doi_lower)
+        if cached is not None:
+            return "ok", abstract_text(cached.get("abstract"))
     state, data = _get(
         f"https://api.openalex.org/works/https://doi.org/{encoded}?select=abstract_inverted_index"
     )
@@ -267,6 +280,8 @@ def _openalex_abstract(encoded: str) -> tuple[str, str]:
         work = _openalex_add_abstract(data)
     except Exception:  # a malformed index: the work has no usable abstract
         return "ok", ""
+    if isinstance(work, Mapping) and doi_lower is not None:
+        doi_cache_put("openalex", doi_lower, dict(work))
     return "ok", abstract_text(work.get("abstract") if isinstance(work, Mapping) else None)
 
 
@@ -282,8 +297,9 @@ def _fetch(doi: str) -> tuple[str, str, str]:
     )  # a validated DOI has no "%", so this encodes all of it
     said: list[str] = []
     answered = False
+    doi_lower = doi.lower()
     for service, ask in zip(_SERVICES, (_crossref_abstract, _openalex_abstract), strict=True):
-        state, text = ask(encoded)
+        state, text = ask(encoded, doi_lower)
         if text:
             return text, service, ""
         answered = answered or state != "failed"

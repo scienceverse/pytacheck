@@ -138,6 +138,33 @@ _VAR_SENTENCE = (
 )
 
 
+_ONE_SIDED_RX = (
+    r"\bone[- ]?(?:tailed|sided)\b|\bdirectional\s+(?:tests?|hypothes[ie]s|predictions?)\b|"
+    r"\b(?:tests?|hypothes[ie]s)\s+(?:were|was)\s+directional\b"
+)
+_ONE_SIDED_SCANNER: Any = None
+
+
+def _one_sided_scanner() -> Any:
+    global _ONE_SIDED_SCANNER
+    if _ONE_SIDED_SCANNER is None:
+        from metacheck._scan import MultiScanner
+
+        _ONE_SIDED_SCANNER = MultiScanner(
+            (
+                "one-tailed",
+                "one tailed",
+                "onetailed",
+                "one-sided",
+                "one sided",
+                "onesided",
+                "directional",
+            ),
+            ignore_case=True,
+        )
+    return _ONE_SIDED_SCANNER
+
+
 def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
     """Port of ``.stat_bound_or_variance_fits()`` of ``R/stats.R``.
 
@@ -152,12 +179,21 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
     if not n:
         return out
     rx = compile_r(_VAR_SENTENCE, ignore_case=True, perl=True)
+    tt_col = table["test_type"].tolist()
+    df1_col = table["df1"].tolist()
+    df2_col = table["df2"].tolist()
+    tv_col = table["test_value"].tolist()
+    rp_col = table["reported_p"].tolist()
+    tcomp_col = table["test_comp"].tolist() if "test_comp" in table.columns else ["="] * n
+    text_col = table["text"].tolist() if "text" in table.columns else [""] * n
+    raw_col = table["raw"].tolist()
+    pcomp_col = table["p_comp"].tolist()
     for i in range(n):
-        test_type = table["test_type"].iloc[i]
-        df1 = _num(table["df1"].iloc[i])
-        df2 = _num(table["df2"].iloc[i])
-        tv = abs(_num(table["test_value"].iloc[i]))
-        rp = _num(table["reported_p"].iloc[i])
+        test_type = tt_col[i]
+        df1 = _num(df1_col[i])
+        df2 = _num(df2_col[i])
+        tv = abs(_num(tv_col[i]))
+        rp = _num(rp_col[i])
         if (
             math.isnan(tv)
             or math.isnan(rp)
@@ -166,14 +202,26 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
             or (test_type == "F" and math.isnan(df1))
         ):
             continue
-        tcomp = table["test_comp"].iloc[i] if "test_comp" in table.columns else "="
-        tcomp = None if pd.isna(tcomp) else str(tcomp)
+        tcomp_raw = tcomp_col[i]
+        tcomp = (
+            None
+            if (tcomp_raw is None or tcomp_raw is pd.NA or pd.isna(tcomp_raw))
+            else str(tcomp_raw)
+        )
         bound = tcomp in ("<", ">")
-        text = table["text"].iloc[i] if "text" in table.columns else ""
-        variance = test_type == "F" and rx.search("NA" if pd.isna(text) else str(text)) is not None
+        text_raw = text_col[i]
+        variance = (
+            test_type == "F"
+            and rx.search(
+                "NA"
+                if (text_raw is None or text_raw is pd.NA or pd.isna(text_raw))
+                else str(text_raw)
+            )
+            is not None
+        )
         if not bound and not variance:
             continue
-        test_txt, p_txt = _raw_parts(table["raw"].iloc[i])
+        test_txt, p_txt = _raw_parts(raw_col[i])
         d_t, d_p = _decimals(test_txt), _decimals(p_txt)
         half_t = 0.5 * 10.0**-d_t
         # the statistic's possible values
@@ -187,8 +235,13 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
         p_rng = (min(ps), max(ps)) if not any(math.isnan(p) for p in ps) else (math.nan, math.nan)
         if variance:
             p_rng = (min(1.0, 2 * p_rng[0]), min(1.0, 2 * p_rng[1]))
-        comp = table["p_comp"].iloc[i]
-        out[i] = _fits_range(None if pd.isna(comp) else str(comp), rp, d_p, p_rng)
+        comp_raw = pcomp_col[i]
+        out[i] = _fits_range(
+            None if (comp_raw is None or comp_raw is pd.NA or pd.isna(comp_raw)) else str(comp_raw),
+            rp,
+            d_p,
+            p_rng,
+        )
     return out
 
 
@@ -198,18 +251,37 @@ def _paper_says_one_sided(paper: Any) -> pd.Series:
     Whether a paper says its tests are one-sided anywhere in its text, as a
     boolean Series by ``paper_id``: statcheck reads one sentence at a time.
     """
+    from metacheck.core.doc import Doc
+    from metacheck.papers.model import Paper
     from metacheck.papers.tables import paper_table
 
+    rx = compile_r(_ONE_SIDED_RX, ignore_case=True, perl=True)
+    scanner = _one_sided_scanner()
+    if isinstance(paper, Paper):
+        raw_text = paper._tables.get("text")
+        if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
+            doc = Doc.of(paper)
+            if "text" not in doc.missing:
+                if doc.n == 0:
+                    return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
+                cand = scanner.row_hits(doc.text)
+                hit = any(
+                    rx.search(doc.text[i]) is not None for i in cand if doc.text[i] is not None
+                )
+                pid = doc.paper_id
+                if pid is None or pd.isna(pid):
+                    return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
+                return pd.Series([hit], index=pd.Index([pid], name="paper_id"), dtype=bool)
     tx = paper_table(paper, "text", cols=["text"])
     if len(tx) == 0:
         return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
-    rx = compile_r(
-        r"\bone[- ]?(?:tailed|sided)\b|\bdirectional\s+(?:tests?|hypothes[ie]s|predictions?)\b|"
-        r"\b(?:tests?|hypothes[ie]s)\s+(?:were|was)\s+directional\b",
-        ignore_case=True,
-        perl=True,
-    )
-    says = [(not pd.isna(t)) and rx.search(str(t)) is not None for t in tx["text"]]
+    raw_texts = [None if pd.isna(t) else str(t) for t in tx["text"].tolist()]
+    cand = scanner.row_hits(raw_texts)
+    says = [False] * len(raw_texts)
+    for i in cand:
+        t = raw_texts[i]
+        if t is not None and rx.search(t) is not None:
+            says[i] = True
     frame = pd.DataFrame({"paper_id": tx["paper_id"].tolist(), "says": says})
     out = frame.groupby("paper_id", sort=True, dropna=True)["says"].any()
     return out.astype(bool)
@@ -226,12 +298,21 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
     """
     n = len(table)
     out: list[bool | None] = [None] * n
+    if not n:
+        return out
+    tt_col = table["test_type"].tolist()
+    df1_col = table["df1"].tolist()
+    df2_col = table["df2"].tolist()
+    tv_col = table["test_value"].tolist()
+    rp_col = table["reported_p"].tolist()
+    raw_col = table["raw"].tolist()
+    pcomp_col = table["p_comp"].tolist()
     for i in range(n):
-        test_type = table["test_type"].iloc[i]
-        df1 = _num(table["df1"].iloc[i])
-        df2 = _num(table["df2"].iloc[i])
-        tv = abs(_num(table["test_value"].iloc[i]))
-        rp = _num(table["reported_p"].iloc[i])
+        test_type = tt_col[i]
+        df1 = _num(df1_col[i])
+        df2 = _num(df2_col[i])
+        tv = abs(_num(tv_col[i]))
+        rp = _num(rp_col[i])
         if (
             math.isnan(tv)
             or math.isnan(rp)
@@ -239,15 +320,17 @@ def _stat_one_sided_fits(table: pd.DataFrame) -> list[bool | None]:
             or not (test_type == "t" or (test_type == "F" and df1 == 1))
         ):
             continue
-        test_txt, p_txt = _raw_parts(table["raw"].iloc[i])
+        test_txt, p_txt = _raw_parts(raw_col[i])
         d_t, d_p = _decimals(test_txt), _decimals(p_txt)
         # the statistic's possible values, given its rounding, and the two-sided p
         lo = max(0.0, tv - 0.5 * 10.0**-d_t)
         hi = tv + 0.5 * 10.0**-d_t
         p2 = [_p_of(test_type, 1.0, df2, v) for v in (hi, lo)]
         ranges = [(p2[0] / 2, p2[1] / 2), (1 - p2[1] / 2, 1 - p2[0] / 2)]
-        comp = table["p_comp"].iloc[i]
-        comp = None if pd.isna(comp) else str(comp)
+        comp_raw = pcomp_col[i]
+        comp = (
+            None if (comp_raw is None or comp_raw is pd.NA or pd.isna(comp_raw)) else str(comp_raw)
+        )
         fits = [_fits_range(comp, rp, d_p, r) for r in ranges]
         out[i] = _r_any(fits)
     return out

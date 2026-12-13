@@ -89,13 +89,33 @@ def _paper_urls(paper: Any) -> pd.DataFrame:
     Typed also for an empty paper list: metacheck 0.4.3.7 gives an empty paper
     list the same typed, empty tables as an empty paper (U79).
     """
+    import pandas as pd
+
+    from metacheck.core.scope import derived_cache
+    from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import empty_paper_table, paper_table
+
+    cache = derived_cache()
+    key: Any = None
+    if cache is not None:
+        if isinstance(paper, Paper):
+            key = ("_paper_urls", id(paper), paper._generation)
+        elif isinstance(paper, PaperList):
+            key = ("_paper_urls", tuple((id(p), p._generation) for p in paper))
+        if key is not None:
+            hit = cache.get(key)
+            if isinstance(hit, pd.DataFrame):
+                return hit.copy(deep=False)
 
     urls = paper_table(paper, "url")
     if "href" not in urls.columns and len(urls) == 0:
         urls = empty_paper_table("url")
     keep = [c for c in (*_PAPER_LINK_COLS, "paper_id") if c in urls.columns]
-    return urls.loc[:, keep]
+    out = urls.loc[:, keep]
+    if cache is not None and key is not None:
+        cache[key] = out
+        return out.copy(deep=False)
+    return out
 
 
 def _tick(pb: Any, what: str) -> None:

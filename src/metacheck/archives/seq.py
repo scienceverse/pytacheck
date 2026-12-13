@@ -104,18 +104,21 @@ def seq_archive_links(paper: Any, max_n: int = 25) -> pd.DataFrame:
     The table has a row for each deposit: ``href`` (the record's address), ``accession``,
     ``repo_type`` (``geo``, ``ena`` or ``arrayexpress``), and ``text_id`` / ``paper_id``.
     """
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
     from metacheck._r.base import r_sort_key
     from metacheck.text.search import text_search
 
     cols = ["paper_id", "href", "accession", "repo_type", "text_id"]
-    none = pd.DataFrame(
-        {
-            "paper_id": pd.Series([], dtype="string"),
-            "href": pd.Series([], dtype="string"),
-            "accession": pd.Series([], dtype="string"),
-            "repo_type": pd.Series([], dtype="string"),
-            "text_id": pd.Series([], dtype="Int64"),
-        }
+    none = empty_frame(
+        (
+            ("paper_id", _STRING_DTYPE),
+            ("href", _STRING_DTYPE),
+            ("accession", _STRING_DTYPE),
+            ("repo_type", _STRING_DTYPE),
+            ("text_id", _INT64_DTYPE),
+        )
     )
     hits = text_search(paper, _all_rx(), return_="sentence", perl=True, ignore_case=False)
     if not isinstance(hits, pd.DataFrame) or len(hits) == 0:
@@ -653,18 +656,23 @@ def seq_archive_size(info: Any) -> pd.DataFrame:
     ``seq_url`` with ``units`` (the number of runs, samples or files), ``unit`` ("runs",
     "samples" or "files") and ``bytes`` (NaN when the archive does not say).
     """
+    from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
+
     cols = ["seq_url", "units", "unit", "bytes"]
     if not isinstance(info, pd.DataFrame) or len(info) == 0:
-        return pd.DataFrame(
-            {
-                "seq_url": pd.Series([], dtype="string"),
-                "units": pd.Series([], dtype="Int64"),
-                "unit": pd.Series([], dtype="string"),
-                "bytes": pd.Series([], dtype="float64"),
-            }
+        return empty_frame(
+            (
+                ("seq_url", _STRING_DTYPE),
+                ("units", _INT64_DTYPE),
+                ("unit", _STRING_DTYPE),
+                ("bytes", _FLOAT64_DTYPE),
+            )
         )
-    out_rows: list[dict[str, Any]] = []
-    for i in range(len(info)):
+
+    def _size_one(i: int) -> dict[str, Any]:
         u = info["seq_url"].iloc[i]
         acc = info["accession"].iloc[i]
         type_ = info["repo_type"].iloc[i] if "repo_type" in info.columns else None
@@ -672,15 +680,22 @@ def seq_archive_size(info: Any) -> pd.DataFrame:
         # an answer that cannot be read gives NA for its record; the other records keep their
         # sizes (metacheck 0.5, E-10)
         try:
-            row = _seq_size_row(dict(unknown), type_, acc, info, i)
+            return _seq_size_row(dict(unknown), type_, acc, info, i)
         except Exception:
-            row = unknown
-        out_rows.append(row)
+            return unknown
+
+    n_rows = len(info)
+    if n_rows > 1:
+        from metacheck.archives._parallel import map_ordered
+
+        out_rows = map_ordered(_size_one, range(n_rows), workers=min(5, n_rows))
+    else:
+        out_rows = [_size_one(0)]
     return pd.DataFrame(
         {
-            "seq_url": pd.Series([r["seq_url"] for r in out_rows], dtype="string"),
-            "units": pd.Series([r["units"] for r in out_rows], dtype="Int64"),
-            "unit": pd.Series([r["unit"] for r in out_rows], dtype="string"),
-            "bytes": pd.Series([r["bytes"] for r in out_rows], dtype="float64"),
+            "seq_url": pd.Series([r["seq_url"] for r in out_rows], dtype=_STRING_DTYPE),
+            "units": pd.Series([r["units"] for r in out_rows], dtype=_INT64_DTYPE),
+            "unit": pd.Series([r["unit"] for r in out_rows], dtype=_STRING_DTYPE),
+            "bytes": pd.Series([r["bytes"] for r in out_rows], dtype=_FLOAT64_DTYPE),
         }
     ).loc[:, cols]

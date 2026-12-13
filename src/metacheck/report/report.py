@@ -1950,7 +1950,7 @@ def report_repository(
         args=new_args,
         renderer=renderer,
         report_type=report_type,
-        parallel=False if parallel is None else parallel,
+        parallel=parallel,
     )
     if default_file:
         _report_temp_message(getattr(res, "save_path", None))

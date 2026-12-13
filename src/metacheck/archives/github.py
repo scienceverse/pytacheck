@@ -387,8 +387,13 @@ def _links_in_text(
 
     x = text_search(paper, regex, return_="match", perl=True)
     x = x[["text", "text_id", "paper_id"]].rename(columns={"text": "href"})
+    if len(x) == 0:
+        out_empty: pd.DataFrame = x.reset_index(drop=True)
+        return out_empty
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     x = x.reset_index(drop=True)
-    x["href"] = pd.Series(sub(r"[.]+$", "", x["href"].tolist()), index=x.index, dtype="string")
+    x["href"] = pd.Series(sub(r"[.]+$", "", x["href"].tolist()), index=x.index, dtype=_STRING_DTYPE)
 
     def repo(hrefs: list[Any]) -> list[str]:
         out = []
@@ -426,12 +431,14 @@ def _host_links(
     accounts: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """The shared body of github_links() / gitlab_links()."""
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
     from metacheck._r import bind_rows, grepl
     from metacheck.archives import _paper_urls
+    from metacheck.core.doc import Doc, bits
+    from metacheck.papers.model import Paper
     from metacheck.text.search import text_search
-
-    # strip punctuation off the end of sentences to avoid weird matches
-    strip_text = text_search(paper, r".*[^\.$]", return_="match", perl=True)
 
     # Differs from metacheck (U196): the links are searched in `href`. metacheck
     # passes the url table to text_search(), which searches its first column:
@@ -440,28 +447,45 @@ def _host_links(
     # reads as 12.x) was found
     found = _paper_urls(paper)
     if "href" in found.columns:
-        found = found.loc[grepl(host_regex, found["href"], ignore_case=True, perl=True)]
+        if len(found):
+            keep_mask = grepl(host_regex, found["href"], ignore_case=True, perl=True)
+            found = found.loc[keep_mask] if any(keep_mask) else found.iloc[0:0]
     else:
         # an empty paper list has a url table without columns: its links are the
         # usual (empty) columns; R's result has no href (UPSTREAM_ISSUES U79),
         # so repo_check() and the modules that call it stop
-        found = pd.DataFrame(
-            {
-                "href": pd.Series([], dtype="string"),
-                "text_id": pd.Series([], dtype="Int64"),
-                "paper_id": pd.Series([], dtype="string"),
-            }
+        found = empty_frame(
+            (("href", _STRING_DTYPE), ("text_id", _INT64_DTYPE), ("paper_id", _STRING_DTYPE))
         )
     found = found[["href", "text_id", "paper_id"]]
     if accounts is not None and len(accounts):
         found = bind_rows([found, accounts])
+
+    # Fast check for a single Paper: both `_links_in_text` (matches `host.com/...`) and
+    # the bare-mention search (matches `host`) require `host` in the paper's text.
+    # Avoid scanning every sentence with `.*[^\.$]` when `host` never appears at all.
+    host_target: Any = paper
+    if isinstance(paper, Paper):
+        raw_text = paper._tables.get("text")
+        if not (isinstance(raw_text, pd.DataFrame) and (raw_text.columns == "text").sum() > 1):
+            doc = Doc.of(paper)
+            if "text" not in doc.missing:
+                host_mask = doc._literal_rows(host.casefold()) & doc.body
+                if not host_mask:
+                    return found.reset_index(drop=True)
+                host_target = doc.take(list(bits(host_mask)))
 
     # A full link written in the text that the PDF did not make clickable, so it is not in the
     # url table. A sentence with a full link was left out of the search below as well, so such
     # a link was never found (metacheck 0.4.4.2, #634). Kept only when the url table does not
     # have the repository already, also not written wrongly (see _links_in_text()).
     if repo_of is not None:
-        found = bind_rows([found, _links_in_text(paper, host_regex, found, repo_of)])
+        in_text = _links_in_text(paper, host_regex, found, repo_of)
+        if len(in_text):
+            found = bind_rows([found, in_text])
+
+    # strip punctuation off the end of sentences to avoid weird matches
+    strip_text = text_search(host_target, r".*[^\.$]", return_="match", perl=True)
 
     # repos referenced only by owner/repo near the host name (+-10 words)
     no_host_regex = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?"
@@ -473,6 +497,8 @@ def _host_links(
     other = other[["text", "text_id", "paper_id"]].rename(columns={"text": "href"})
     if bare_filter is not None:
         other = bare_filter(other)
+    if not len(other):
+        return found.reset_index(drop=True)
     return bind_rows([found, other])
 
 
@@ -523,19 +549,17 @@ def github_links(paper: Any) -> pd.DataFrame:
 
 def _account_links(paper: Any) -> pd.DataFrame:
     """The hyperlinks of the paper's ``url`` table that name a GitHub account."""
+    from metacheck._dtypes import INT64 as _INT64_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+    from metacheck._dtypes import empty_frame
     from metacheck._r import grepl
     from metacheck.archives import _paper_urls
 
     urls = _paper_urls(paper)
-    empty = pd.DataFrame(
-        {
-            "href": pd.Series([], dtype="string"),
-            "text_id": pd.Series([], dtype="Int64"),
-            "paper_id": pd.Series([], dtype="string"),
-        }
-    )
-    if "href" not in urls.columns:
-        return empty
+    if "href" not in urls.columns or len(urls) == 0:
+        return empty_frame(
+            (("href", _STRING_DTYPE), ("text_id", _INT64_DTYPE), ("paper_id", _STRING_DTYPE))
+        )
     pattern = r"^(?:https?://)?(?:www\.)?github\.com/(?:orgs/)?[A-Za-z0-9-]+/?[.,;:)]*$"
     hit = urls.loc[grepl(pattern, urls["href"], ignore_case=True, perl=True)]
     hit = hit.loc[[_github_account_name(u) is not None for u in hit["href"]]]
@@ -729,12 +753,15 @@ _GITHUB_OWNER_MEMO: dict[str, str | None] = {}
 
 def _github_owner_names(logins: Any, cache: bool = False) -> list[str | None]:
     """Port of ``.github_owner_names()``: the self-given name of each GitHub login."""
+    from metacheck.archives._parallel import map_ordered
     from metacheck.archives.info_cache import _repo_info_cache_get, _repo_info_cache_put
 
     values = [
         None if is_missing(x) else str(x) for x in (logins if _is_vector(logins) else [logins])
     ]
     out: list[str | None] = [None] * len(values)
+    resolved: dict[str, str | None] = {}
+    todo: list[tuple[str, str]] = []
     for lg in dict.fromkeys(v for v in values if v):
         key = lg.lower()
         found = key in _GITHUB_OWNER_MEMO
@@ -743,31 +770,49 @@ def _github_owner_names(logins: Any, cache: bool = False) -> list[str | None]:
             hit = _repo_info_cache_get("github_user", key)
             if isinstance(hit, dict) and "name" in hit:
                 nm, found = hit["name"], True
-        if not found:
+        if found:
+            resolved[lg] = nm
+        else:
+            todo.append((lg, key))
+
+    def _fetch_login(item: tuple[str, str]) -> tuple[str, str, str | None, bool]:
+        lg, key = item
+        try:
+            resp = _perform(
+                "GET",
+                f"https://api.github.com/users/{_url_encode(lg, reserved=True)}",
+                headers=_github_config(),
+            )
+        except Exception:
+            resp = None
+        if resp is not None and resp.status_code in (200, 404):
             try:
-                resp = _perform(
-                    "GET",
-                    f"https://api.github.com/users/{_url_encode(lg, reserved=True)}",
-                    headers=_github_config(),
-                )
+                body = _body_json(resp) if resp.status_code == 200 else {}
             except Exception:
-                resp = None
-            nm = None
-            if resp is not None and resp.status_code in (200, 404):
-                try:
-                    body = _body_json(resp) if resp.status_code == 200 else {}
-                except Exception:
-                    body = {}
-                v = field(body, "name")
-                if isinstance(v, list | tuple):
-                    v = v[0] if v else None
-                nm = None if is_missing(v) or not str(v).strip() else str(v)
+                body = {}
+            v = field(body, "name")
+            if isinstance(v, list | tuple):
+                v = v[0] if v else None
+            nm = None if is_missing(v) or not str(v).strip() else str(v)
+            return (lg, key, nm, True)
+        return (lg, key, None, False)
+
+    if todo:
+        fetched = (
+            map_ordered(_fetch_login, todo, workers=min(4, len(todo)))
+            if len(todo) > 1
+            else [_fetch_login(todo[0])]
+        )
+        for lg, key, nm, ok in fetched:
+            resolved[lg] = nm
+            if ok:
                 _GITHUB_OWNER_MEMO[key] = nm
                 if cache:
                     _repo_info_cache_put("github_user", key, {"name": nm})
-        for i, v in enumerate(values):
-            if v == lg:
-                out[i] = nm
+
+    for i, v in enumerate(values):
+        if v in resolved:
+            out[i] = resolved[v]
     return out
 
 
@@ -1323,10 +1368,19 @@ def github_info(repo: Any, recursive: bool = False) -> dict[str, Any] | None:
             "languages": github_languages(clean),
         }
     # `clean` was just checked, so the per-function existence checks
-    # (a HEAD request each in metacheck) are skipped
+    # (a HEAD request each in metacheck) are skipped; fetch the three
+    # independent endpoints concurrently.
+    from metacheck.archives._parallel import map_ordered
+
+    calls: list[Callable[[], Any]] = [
+        lambda: _github_readme(clean),
+        lambda: _github_files(clean, clean, "", recursive),
+        lambda: _github_languages(clean),
+    ]
+    readme, files, languages = map_ordered(lambda fn: fn(), calls, workers=3)
     return {
         "repo": clean,
-        "readme": _github_readme(clean),
-        "files": _github_files(clean, clean, "", recursive),
-        "languages": _github_languages(clean),
+        "readme": readme,
+        "files": files,
+        "languages": languages,
     }

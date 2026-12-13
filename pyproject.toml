@@ -162,6 +162,7 @@ dev = [
 cache-keys = [
     { file = "pyproject.toml" },
     { file = "hatch_build.py" },
+    { file = "src/metacheck/_scan_c.c" },
     { file = "src/metacheck/datacheck/_rdata_c.c" },
     { file = "src/metacheck/codecheck/_rparse_c.c" },
 ]

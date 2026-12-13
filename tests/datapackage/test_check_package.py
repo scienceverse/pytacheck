@@ -597,3 +597,51 @@ def test_the_package_command_is_listed_in_the_help(capsys: Any) -> None:
     out = capsys.readouterr().out
     for flag in ("--preset", "--offline", "--record", "--json", "--output", "--format"):
         assert flag in out
+
+
+def test_data_read_head_and_delimited_share_run_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import math
+
+    from metacheck.core.scope import trusted_scope
+    from metacheck.datacheck import files as dc_files
+    from metacheck.datapackage import pii
+
+    csv_path = tmp_path / "study.csv"
+    csv_path.write_text("id,score\n1,10\n2,20\n", encoding="utf-8")
+
+    read_calls = 0
+    real_delim = dc_files._read_delim_fast
+
+    def counting_delim(*args: Any, **kwargs: Any) -> Any:
+        nonlocal read_calls
+        read_calls += 1
+        return real_delim(*args, **kwargs)
+
+    csv_calls = 0
+    real_csv = pii._csv_rows
+
+    def counting_csv(*args: Any, **kwargs: Any) -> Any:
+        nonlocal csv_calls
+        csv_calls += 1
+        return real_csv(*args, **kwargs)
+
+    monkeypatch.setattr(dc_files, "_read_delim_fast", counting_delim)
+    monkeypatch.setattr(pii, "_csv_rows", counting_csv)
+
+    with trusted_scope():
+        df1 = dc_files.data_read_head(csv_path, n_rows=math.inf)
+        assert df1 is not None
+        first_calls = read_calls
+        df1["score"] = 999  # caller mutation must not poison the cached frame
+        df2 = dc_files.data_read_head(csv_path, n_rows=math.inf)
+        assert df2 is not None
+        assert read_calls == first_calls
+        assert df2["score"].tolist() == [10, 20]
+
+        t1 = pii._read_delimited(csv_path, "csv", 100)
+        assert csv_calls == 1
+        t2 = pii._read_delimited(csv_path, "csv", 100)
+        assert csv_calls == 1
+        assert t1[0].names == t2[0].names == ["id", "score"]

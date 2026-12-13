@@ -366,7 +366,16 @@ def _zenodo_info_table(zenodo_url: Any, id_col: int | str, pb: Any, cache: bool)
     # here in one polite batch instead (same requests, same results)
     todo = [zid for zid in valid_ids if cached_info[zid] is None]
     fetched = dict(
-        zip(todo, http.batch_query([_record_url(z) for z in todo], msg=None), strict=True)
+        zip(
+            todo,
+            http.batch_query(
+                [_record_url(z) for z in todo],
+                msg=None,
+                throttle_capacity=4,
+                throttle_fill_time_s=1,
+            ),
+            strict=True,
+        )
     )
     id_info: list[pd.DataFrame] = []
     for zid in valid_ids:

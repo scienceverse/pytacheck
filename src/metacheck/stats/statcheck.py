@@ -47,6 +47,9 @@ from typing import Any
 
 import pandas as pd
 
+from metacheck._dtypes import BOOL as _BOOL_DTYPE
+from metacheck._dtypes import FLOAT64 as _FLOAT64_DTYPE
+from metacheck._dtypes import STRING as _STRING_DTYPE
 from metacheck._r import r_round
 from metacheck._r.regex import compile_r, gsub, strsplit
 from metacheck._values import as_float
@@ -138,8 +141,33 @@ _TRE_DF1_I_L = compile_r(RGX_DF1_I_L, posix=False)
 _TRE_DEC = compile_r(RGX_DEC)
 
 _PCRE_NS_ICASE = compile_r(RGX_NS, True, True)
+_PCRE_P_NS_ICASE = compile_r(RGX_P_NS, True, True)
+_PCRE_TEST_TYPE = compile_r(RGX_TEST_TYPE, True, True)
+_PCRE_DF = compile_r(RGX_DF, True, True)
+_PCRE_TEST_VALUE = compile_r(RGX_TEST_VALUE, True, True)
+_PCRE_COMP = compile_r(RGX_COMP, True, True)
+_PCRE_1000_SEP = compile_r(RGX_1000_SEP, False, True)
+_PCRE_WEIRD_MINUS = compile_r(RGX_WEIRD_MINUS, False, True)
+_TRE_DF_CHI2 = compile_r(RGX_DF_CHI2)
+_TRE_COMP = compile_r(RGX_COMP)
 _TRE_1TAIL = compile_r("one.?sided|one.?tailed|directional", True, posix=False)
 _NHST = compile_r(RGX_NHST, False, True)
+# Every match of RGX_NHST ends with RGX_TEST_VALUE + optional space + RGX_P_NS.
+# Anchoring the prefilter on RGX_TEST_VALUE (`[<>=]...`) avoids RGX_CHI2 scanning every space.
+_NHST_TAIL = compile_r(rf"{RGX_TEST_VALUE}\s?{RGX_P_NS}", False, True)
+_SCIPY_SPECIAL: Any = None
+_NP: Any = None
+
+
+def _math_libs() -> tuple[Any, Any]:
+    global _NP, _SCIPY_SPECIAL
+    if _SCIPY_SPECIAL is None:
+        import numpy as np
+        from scipy import special
+
+        _NP = np
+        _SCIPY_SPECIAL = special
+    return _NP, _SCIPY_SPECIAL
 
 
 def _pcre(pattern: str, ignore_case: bool) -> Any:
@@ -307,16 +335,26 @@ class _P:
     dec: float | None
 
 
+def _extract_rx(txt: str | None, rx: Any) -> list[str] | None:
+    """Fast ``_extract`` with a precompiled pattern."""
+    if txt is None:
+        return None
+    found = [m.group(0) for m in _finditer(rx, txt)]
+    return found or None
+
+
 def _extract_p_value(raw: str | None) -> list[_P]:
+    if not raw or ("p" not in raw and "P" not in raw and "n" not in raw and "N" not in raw):
+        return []
     out = []
-    for pr in _extract(raw, RGX_P_NS) or []:
+    for pr in _extract_rx(raw, _PCRE_P_NS_ICASE) or []:
         # "ns" is tested with the engine that found it: statcheck's TRE test
         # disagreed with PCRE on case folding (a long s, "nſ"; U149)
         if _PCRE_NS_ICASE.search(pr):
             out.append(_P("ns", None, None))
             continue
-        comp = _extract(pr, RGX_COMP)
-        parts = strsplit(pr, RGX_COMP)
+        comp = _extract_rx(pr, _PCRE_COMP)
+        parts = _TRE_COMP.split(pr)
         value = parts[1].strip(_WS) if len(parts) > 1 else ""
         out.append(_P(comp[0] if comp else None, as_float(value), _decimals(value)))
     return out
@@ -395,12 +433,20 @@ def _extract_stats_rows(txt: str | None, stat: Sequence[str]) -> list[_Row] | No
     the case-sensitive NHST pattern accepted), which gave results each
     other's p-values.
     """
-    nhst_raw = _extract(txt, RGX_NHST, ignore_case=False)
+    if (
+        not txt
+        or "," not in txt
+        or ("=" not in txt and "<" not in txt and ">" not in txt)
+        or ("p" not in txt and "n" not in txt)
+        or _NHST_TAIL.search(txt) is None
+    ):
+        return None
+    nhst_raw = _extract_rx(txt, _NHST)
     if nhst_raw is None:
         return None
     rows: list[_Row] = []
     for raw in nhst_raw:
-        test_type = _test_type(_extract(raw, RGX_TEST_TYPE))
+        test_type = _test_type(_extract_rx(raw, _PCRE_TEST_TYPE))
         if test_type is None or _stat_family(test_type) not in stat:
             continue
         df = _extract_df(raw, test_type)
@@ -478,7 +524,7 @@ def _t_two_sided(x: Any, n: Any) -> Any:
     *n* the t distribution is the normal distribution (scipy's ``stdtr``
     gives the same limit).
     """
-    from scipy import special
+    _, special = _math_libs()
 
     x = abs(x)
     if not n > 0:
@@ -496,7 +542,7 @@ def _f_upper(x: Any, df1: Any, df2: Any) -> Any:
     NaN, as ``scipy.special.fdtrc`` gives, for zero or infinite degrees of
     freedom; 1 for a statistic below the distribution's support (``x <= 0``).
     """
-    from scipy import special
+    _, special = _math_libs()
 
     if not (0 < df1 < math.inf and 0 < df2 < math.inf):
         return math.nan
@@ -522,21 +568,31 @@ def compute_p(
     A t test (or correlation) with infinite degrees of freedom uses the
     normal distribution, and a chi-square or Q test gets its limit, 1 (D78).
     """
-    import numpy as np
-    from scipy import special
+    np, special = _math_libs()
 
     if test_type not in _TEST_TYPES:
         raise ValueError(f"`test_type` must be one of {', '.join(_TEST_TYPES)}, not {test_type!r}")
-    x, d1, d2 = (np.float64(_float(v)) for v in (test_stat, df1, df2))
-    with np.errstate(all="ignore"):
-        if test_type in ("t", "r"):
-            t = x if test_type == "t" else np.float64(r2t(x, d2))
-            p = _t_two_sided(t, d2) / 2
-        elif test_type == "F":
-            p = _f_upper(x, d1, d2)
-        elif test_type == "Z":
-            p = special.ndtr(-abs(x))
+    x = _float(test_stat)
+    d1 = _float(df1)
+    d2 = _float(df2)
+    if test_type in ("t", "r"):
+        if test_type == "r":
+            denom = (1.0 - x * x) / d2 if d2 != 0.0 else math.nan
+            if denom == 0.0:
+                t = math.copysign(math.inf, x) if x != 0.0 else math.nan
+            elif denom < 0.0 or math.isnan(denom):
+                t = math.nan
+            else:
+                t = x / math.sqrt(denom)
         else:
+            t = x
+        p = _t_two_sided(t, d2) / 2
+    elif test_type == "F":
+        p = _f_upper(x, d1, d2)
+    elif test_type == "Z":
+        p = special.ndtr(-abs(x))
+    else:
+        with np.errstate(all="ignore"):
             p = special.chdtrc(d1, np.maximum(x, 0.0))  # P(X >= x) = 1 below zero
     p = float(p)
     if math.isnan(p):
@@ -821,28 +877,28 @@ def _results_columns(results: list[_Result]) -> dict[str, pd.Series]:
     """statcheck's output columns (without ``source``), R's names and order."""
     rows = [r.row for r in results]
     return {
-        VAR_TYPE: pd.Series([r.statistic for r in rows], dtype="string"),
-        VAR_DF1: pd.Series([r.df1 for r in rows], dtype="float64"),
-        VAR_DF2: pd.Series([r.df2 for r in rows], dtype="float64"),
-        VAR_TEST_COMPARISON: pd.Series([r.test_comp for r in rows], dtype="string"),
-        VAR_TEST_VALUE: pd.Series([r.value for r in rows], dtype="float64"),
-        VAR_P_COMPARISON: pd.Series([r.p_comp for r in rows], dtype="string"),
-        VAR_REPORTED_P: pd.Series([r.p_value for r in rows], dtype="float64"),
-        VAR_COMPUTED_P: pd.Series([r.computed for r in results], dtype="float64"),
-        VAR_RAW: pd.Series([r.raw for r in rows], dtype="string"),
-        VAR_ERROR: pd.Series([r.error for r in results], dtype="boolean"),
-        VAR_DEC_ERROR: pd.Series([r.decision_error for r in results], dtype="boolean"),
-        VAR_1TAILTXT: pd.Series([r.one_tailed for r in results], dtype="boolean"),
-        VAR_APAFACTOR: pd.Series([r.apa for r in results], dtype="float64"),
+        VAR_TYPE: pd.Series([r.statistic for r in rows], dtype=_STRING_DTYPE),
+        VAR_DF1: pd.Series([r.df1 for r in rows], dtype=_FLOAT64_DTYPE),
+        VAR_DF2: pd.Series([r.df2 for r in rows], dtype=_FLOAT64_DTYPE),
+        VAR_TEST_COMPARISON: pd.Series([r.test_comp for r in rows], dtype=_STRING_DTYPE),
+        VAR_TEST_VALUE: pd.Series([r.value for r in rows], dtype=_FLOAT64_DTYPE),
+        VAR_P_COMPARISON: pd.Series([r.p_comp for r in rows], dtype=_STRING_DTYPE),
+        VAR_REPORTED_P: pd.Series([r.p_value for r in rows], dtype=_FLOAT64_DTYPE),
+        VAR_COMPUTED_P: pd.Series([r.computed for r in results], dtype=_FLOAT64_DTYPE),
+        VAR_RAW: pd.Series([r.raw for r in rows], dtype=_STRING_DTYPE),
+        VAR_ERROR: pd.Series([r.error for r in results], dtype=_BOOL_DTYPE),
+        VAR_DEC_ERROR: pd.Series([r.decision_error for r in results], dtype=_BOOL_DTYPE),
+        VAR_1TAILTXT: pd.Series([r.one_tailed for r in results], dtype=_BOOL_DTYPE),
+        VAR_APAFACTOR: pd.Series([r.apa for r in results], dtype=_FLOAT64_DTYPE),
     }
 
 
 def _pvalue_columns(pres: list[tuple[Any, _P]]) -> dict[str, pd.Series]:
     ps = [p for _, p in pres]
     return {
-        VAR_P_COMPARISON: pd.Series([p.comp for p in ps], dtype="string"),
-        VAR_REPORTED_P: pd.Series([p.value for p in ps], dtype="float64"),
-        VAR_P_DEC: pd.Series([p.dec for p in ps], dtype="float64"),
+        VAR_P_COMPARISON: pd.Series([p.comp for p in ps], dtype=_STRING_DTYPE),
+        VAR_REPORTED_P: pd.Series([p.value for p in ps], dtype=_FLOAT64_DTYPE),
+        VAR_P_DEC: pd.Series([p.dec for p in ps], dtype=_FLOAT64_DTYPE),
     }
 
 

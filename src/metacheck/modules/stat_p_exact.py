@@ -150,8 +150,11 @@ def stat_p_exact(paper: Any) -> dict[str, Any]:
     # significant"). Each p-value is judged in its own clause, and never when that
     # clause holds a statistic (metacheck 0.4.3.19, #604; before, only the starred
     # ".05", ".01" or ".001" was left out, U127).
+    from metacheck._dtypes import BOOL as _BOOL_DTYPE
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     p = p.copy()
-    p["imprecise"] = pd.Series(imprecise, index=p.index, dtype="boolean")
+    p["imprecise"] = pd.Series(imprecise, index=p.index, dtype=_BOOL_DTYPE)
     p["not_a_test"] = pd.Series(_p_not_test(p), index=p.index, dtype=object)
     # A p with a correction or test name ("pFWE < .05", "padj < 0.05") counts only when a test
     # statistic comes before it in its clause ("t(37) = 7.17, p FWE < .05"). Without one it is
@@ -181,7 +184,7 @@ def stat_p_exact(paper: Any) -> dict[str, Any]:
         & (value.fillna(1).to_numpy() == 0)
         & ~np.asarray(has_exponent, dtype=bool)
     )
-    zero = pd.array(is_zero, dtype="boolean")
+    zero = pd.array(is_zero, dtype=_BOOL_DTYPE)
 
     # Flag p-values that no p-value can be (#351): below 0 (a minus, often that of the statistic
     # before it, copied into the p-value), or above 1 after a test statistic in its clause ("Z
@@ -216,10 +219,10 @@ def stat_p_exact(paper: Any) -> dict[str, Any]:
     # an impossible p-value is listed once, as impossible
     imprecise = imprecise & ~impossible
 
-    p["imprecise"] = pd.Series(imprecise, index=p.index, dtype="boolean")
-    p["not_a_test"] = p["not_a_test"].astype("string")
-    p["zero"] = pd.Series(zero, index=p.index, dtype="boolean")
-    p["impossible"] = pd.Series(impossible, index=p.index, dtype="boolean")
+    p["imprecise"] = pd.Series(imprecise, index=p.index, dtype=_BOOL_DTYPE)
+    p["not_a_test"] = p["not_a_test"].astype(_STRING_DTYPE)
+    p["zero"] = pd.Series(zero, index=p.index, dtype=_BOOL_DTYPE)
+    p["impossible"] = pd.Series(impossible, index=p.index, dtype=_BOOL_DTYPE)
 
     imp_rows = imprecise
     zero_rows = np.asarray(p["zero"].fillna(False), dtype=bool)

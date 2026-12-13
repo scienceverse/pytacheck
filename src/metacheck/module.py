@@ -55,6 +55,7 @@ from typing import Any
 
 import pandas as pd
 
+from metacheck._dtypes import STRING as _STRING_DTYPE
 from metacheck._r.base import as_character, r_sort_key
 from metacheck.core.errors import StaleDocumentError
 from metacheck.papers.ids import resolve
@@ -1052,23 +1053,25 @@ def module_run(
         prev_outputs[prev.module] = stripped
     elif isinstance(paper, PaperList):
         paper = resolve(paper)  # F6: one rule for repeated IDs, so the join below is 1:1
-        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype="string")})
+        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
     elif isinstance(paper, Paper):
-        summary_table = pd.DataFrame({"paper_id": pd.Series([paper.paper_id], dtype="string")})
+        summary_table = pd.DataFrame({"paper_id": pd.Series([paper.paper_id], dtype=_STRING_DTYPE)})
     elif isinstance(paper, list | tuple) and all(isinstance(p, Paper) for p in paper):
         paper = resolve(PaperList(paper))
-        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype="string")})
+        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
     elif isinstance(paper, pd.DataFrame):
         # a text table: data.frame(paper_id = paper$paper_id) has one row per table
         # row, or no columns at all when the table has no paper_id column
         summary_table = (
-            pd.DataFrame({"paper_id": paper["paper_id"].astype("string").reset_index(drop=True)})
+            pd.DataFrame(
+                {"paper_id": paper["paper_id"].astype(_STRING_DTYPE).reset_index(drop=True)}
+            )
             if "paper_id" in paper.columns
             else pd.DataFrame()
         )
     else:
         summary_table = pd.DataFrame(
-            {"paper_id": pd.Series([getattr(paper, "paper_id", None)], dtype="string")}
+            {"paper_id": pd.Series([getattr(paper, "paper_id", None)], dtype=_STRING_DTYPE)}
         )
 
     token = _PREV_OUTPUTS.set(prev_outputs)
@@ -1125,6 +1128,8 @@ def module_run(
             len(summary_table) == 1
             and len(mod_summary) == 1
             and summary_table.index.equals(mod_summary.index)
+            and summary_table.columns.is_unique
+            and mod_summary.columns.is_unique
             and (
                 (lp := summary_table["paper_id"].iloc[0]) is not pd.NA
                 and (rp := mod_summary["paper_id"].iloc[0]) is not pd.NA
@@ -1133,15 +1138,16 @@ def module_run(
                 and str(lp) == str(rp)
             )
         ):
-            summary_table = summary_table.copy(deep=False)
+            cols: dict[Any, Any] = {c: summary_table[c] for c in summary_table.columns}
             for col in mod_summary.columns:
                 if col == "paper_id":
                     continue
                 target_col = f"{col}{suffix}" if col in before else col
-                summary_table[target_col] = mod_summary[col]
+                cols[target_col] = mod_summary[col]
+            summary_table = pd.DataFrame(cols, index=summary_table.index)
         else:
             mod_summary = mod_summary.copy()
-            mod_summary["paper_id"] = mod_summary["paper_id"].astype(pd.StringDtype())
+            mod_summary["paper_id"] = mod_summary["paper_id"].astype(_STRING_DTYPE)
             summary_table = summary_table.merge(
                 mod_summary, on="paper_id", how="left", suffixes=("", suffix)
             )

@@ -678,9 +678,11 @@ def _r_index(r: Any, col: str) -> Any:
 
     A scalar row (a string, number or boolean) stops, as in R.
     """
+    if type(r) is dict:
+        return r.get(col)
     if isinstance(r, Mapping):
         return r.get(col)
-    if r is None or isinstance(r, list):
+    if r is None or type(r) is list or isinstance(r, list):
         return None
     raise ValueError("subscript out of bounds")
 
@@ -924,7 +926,7 @@ def _bibr12_df(
 
 
 def _bibr12_records(
-    rows: Any, cols: Mapping[str, str], drop: Sequence[str] = ()
+    rows: Any, cols: Mapping[str, str], drop: Sequence[str] = (), *, _validated: bool = False
 ) -> list[dict[str, Any]]:
     """The rows of one 12.0 table as normalised records (for lazy materialisation).
 
@@ -940,34 +942,49 @@ def _bibr12_records(
     the rows after it to the rows before them, is recycled across the table,
     or fails the paper ("replacement has 2 rows, data has 3"; U24).
     """
-    records = _as_rows(rows)
+    records = rows if _validated else _as_rows(rows)
+    if not _validated:
+        for row in records:
+            if type(row) is not dict:
+                _r_index(row, "")  # a scalar row stops, as .bibr12_rows() does
+    drop_set = set(drop) if drop else None
+    scalar = tuple(
+        col
+        for col, typ in cols.items()
+        if typ in _SCALAR_SCHEMA and (drop_set is None or col not in drop_set)
+    )
+    special = tuple((col, typ) for col, typ in cols.items() if typ in ("chr[]", "int[]", "chr[][]"))
+    int_max = _INT_MAX
+    int_min = -_INT_MAX
+    out: list[dict[str, Any]] = []
+    append = out.append
     for row in records:
-        _r_index(row, "")  # a scalar row stops, as .bibr12_rows() does
-    scalar = [col for col, typ in cols.items() if typ in _SCALAR_SCHEMA and col not in drop]
-    special = [(col, typ) for col, typ in cols.items() if typ in ("chr[]", "int[]", "chr[][]")]
-    out = []
-    for row in records:
-        r: dict[str, Any] = row if isinstance(row, dict) else {}
+        r: dict[str, Any] = row if type(row) is dict or isinstance(row, dict) else {}
         rec: dict[str, Any] | None = None
+        r_get = r.get
         for col in scalar:
-            v: Any = r.get(col)
-            t = type(v)
-            if v is None or t is str or t is float or t is bool:
+            v: Any = r_get(col)
+            if v is None:
                 continue
-            if t is int and -_INT_MAX <= v <= _INT_MAX:
+            t = type(v)
+            if t is str or t is float or t is bool:
+                continue
+            if t is int and int_min <= v <= int_max:
                 continue
             if rec is None:
                 rec = dict(r)
             rec[col] = _first_value(v)
-        for col, typ in special:
+        if special:
             if rec is None:
                 rec = dict(r)
-            rec[col] = _cell(r.get(col), typ)
-        for col in drop:
+            for col, typ in special:
+                rec[col] = _cell(r_get(col), typ)
+        if drop:
             if rec is None:
                 rec = dict(r)
-            rec[col] = None
-        out.append(r if rec is None else rec)
+            for col in drop:
+                rec[col] = None
+        append(r if rec is None else rec)
     return out
 
 
@@ -1218,7 +1235,8 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
     raw = {tbl: _as_rows(x.get(tbl)) for tbl in BIBR12_TABLES}
     for rows in raw.values():
         for row in rows:
-            _r_index(row, "")  # .bibr12_rows(): a scalar row stops
+            if type(row) is not dict:
+                _r_index(row, "")  # .bibr12_rows(): a scalar row stops
     _log_new_values(
         {**raw, "source": [_field(x, "source")], "metadata": [_field(x, "metadata")]},
         version,
@@ -1227,7 +1245,8 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
 
     # metacheck keeps degrees of freedom in parentheses, as printed: "(28)"
     raw["eq"] = [
-        {**r, "df": _paren_df(r.get("df"))} if isinstance(r, dict) else r for r in raw["eq"]
+        {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
+        for r in raw["eq"]
     ]
 
     # exact keys (metacheck's `$` also matches a prefix: metadata_match stands
@@ -1238,7 +1257,7 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
     tables: dict[str, list[dict[str, Any]]] = {}
     for tbl in BIBR12_TABLES:
         drop = ("image",) if tbl == "figure" and not include_images else ()
-        tables[tbl] = _bibr12_records(raw[tbl], BIBR12_COLS[tbl], drop)
+        tables[tbl] = _bibr12_records(raw[tbl], BIBR12_COLS[tbl], drop, _validated=True)
     return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction)
 
 

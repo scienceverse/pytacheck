@@ -97,7 +97,10 @@ def _repo_doi_records(doi: Sequence[str]) -> list[dict[str, Any]]:
     todo = [d for d in dois if d not in _DOI_CACHE]
     if todo:
         resps = http.batch_query(
-            [f"https://api.datacite.org/dois/{url_encode(d)}" for d in todo], msg=None
+            [f"https://api.datacite.org/dois/{url_encode(d)}" for d in todo],
+            msg=None,
+            throttle_capacity=3,
+            throttle_fill_time_s=1,
         )
         for d, resp in zip(todo, resps, strict=True):
             status = None if resp is None else resp.status_code

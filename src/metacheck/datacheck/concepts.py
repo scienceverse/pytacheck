@@ -46,12 +46,14 @@ from typing import Any
 from metacheck._env import env_get
 
 MODES = ("classifier", "cascade", "llm", "rules")
+DEVICES = ("auto", "cpu", "cuda")
 MODEL = "scienceverse/datacheck-concepts@v1"
 DEFAULT_THRESHOLD = 0.92  # the cascade threshold chosen on ResearchBox dev (-> Muse)
 INSTALL_HINT = 'pip install "metacheck[concepts]"'
 _FILES = ("model.onnx", "tokenizer.json", "concept_model.json")
 _N_VALUES = 200  # values sampled per column
 _BATCH = 16
+_BATCH_GPU = 64
 
 
 def concept_mode(value: str | None = None) -> str:
@@ -88,6 +90,27 @@ def concept_threads() -> int | None:
     return int(value) if value is not None else None
 
 
+def concept_device(value: str | None = None) -> str:
+    """Execution device: *value*, else option, else ``METACHECK_CONCEPT_DEVICE``, else ``"auto"``."""
+    from metacheck.utils import get_option
+
+    device = value or get_option("metacheck.concepts.device") or env_get("CONCEPT_DEVICE")
+    device = str(device).strip().lower() if device else "auto"
+    if device not in DEVICES:
+        raise ValueError(f"`device` must be one of {', '.join(DEVICES)}, not {device!r}")
+    return device
+
+
+def _select_providers(available: Sequence[str], device: str) -> list[str]:
+    """Choose ONNX Runtime execution providers for *device*."""
+    has_cuda = "CUDAExecutionProvider" in available
+    if device == "cpu":
+        return ["CPUExecutionProvider"]
+    if device == "cuda" or (device == "auto" and has_cuda):
+        return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    return ["CPUExecutionProvider"]
+
+
 @functools.cache
 def classifier_available() -> bool:
     """Whether the ``concepts`` extra (onnxruntime, tokenizers, huggingface_hub) is installed."""
@@ -117,12 +140,25 @@ class ConceptClassifier:
         self._tok.no_padding()
         self._tok.enable_truncation(max_length=int(meta["max_len"]))
         so = ort.SessionOptions()
+        so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         threads = concept_threads()
         if threads:
             so.intra_op_num_threads = threads
-        self._sess = ort.InferenceSession(
-            str(path / "model.onnx"), so, providers=["CPUExecutionProvider"]
-        )
+        device = concept_device()
+        providers = _select_providers(ort.get_available_providers(), device)
+        model_path = str(path / "model.onnx")
+        try:
+            self._sess = ort.InferenceSession(model_path, so, providers=providers)
+        except Exception:
+            if device == "auto" and providers != ["CPUExecutionProvider"]:
+                self._sess = ort.InferenceSession(
+                    model_path, so, providers=["CPUExecutionProvider"]
+                )
+            else:
+                raise
+        active = self._sess.get_providers()
+        self.provider: str = active[0] if active else "CPUExecutionProvider"
+        self._batch_size: int = _BATCH_GPU if self.provider == "CUDAExecutionProvider" else _BATCH
 
     def predict(self, texts: Sequence[str]) -> list[tuple[str, float]]:
         """The most probable concept and its probability, per text."""
@@ -133,8 +169,9 @@ class ConceptClassifier:
         ids = [e.ids for e in self._tok.encode_batch(list(texts))]
         order = sorted(range(len(ids)), key=lambda i: len(ids[i]))
         out: list[tuple[str, float]] = [("other", 0.0)] * len(ids)
-        for start in range(0, len(order), _BATCH):
-            batch = order[start : start + _BATCH]
+        batch_size = getattr(self, "_batch_size", _BATCH)
+        for start in range(0, len(order), batch_size):
+            batch = order[start : start + batch_size]
             width = max(len(ids[i]) for i in batch)
             x = np.full((len(batch), width), self._pad, dtype=np.int64)
             mask = np.zeros((len(batch), width), dtype=np.int64)

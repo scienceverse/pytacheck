@@ -507,23 +507,21 @@ class _EtaStat(NamedTuple):
 
 
 def _hits(pattern: str, text: str | None) -> list[list[str]]:
-    """``regmatches(gregexpr())`` hits, each re-matched with ``regexec()`` (``perl = TRUE``).
+    """``regmatches(gregexpr())`` hits with their capture groups (``perl = TRUE``).
 
     Each hit is ``[match, group1, ...]`` (unmatched groups ``""``). The
     patterns cannot match the empty string, so R's ``gregexpr()`` hits are
-    exactly ``finditer()``'s, and a hit always re-matches itself at position 0.
+    exactly ``finditer()``'s.
     """
     from metacheck._r.regex import compile_r
 
     if is_missing(text) or text == "":
         return []
     rx = compile_r(pattern, perl=True)
-    out = []
-    for m in rx.finditer(cast(str, text)):
-        g = rx.search(m.group(0))
-        if g is not None:
-            out.append([g.group(0), *(x if x is not None else "" for x in g.groups())])
-    return out
+    return [
+        [m.group(0), *(x if x is not None else "" for x in m.groups())]
+        for m in rx.finditer(cast(str, text))
+    ]
 
 
 def _parse_t_stats(test_text: str | None) -> list[_TStat]:
@@ -1152,13 +1150,15 @@ def _build_rows(
 
     if len(out_pid) == 0:
         return None
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     return pd.DataFrame(
         {
             "paper_id": pd.Series(out_pid, dtype=eq["paper_id"].dtype),
             "text_id": pd.Series(out_tid, dtype=eq["text_id"].dtype),
-            "test": pd.Series(out_test, dtype="string"),
-            "test_text": pd.Series(out_text, dtype="string"),
-            "es": pd.Series(out_es, dtype="string"),
+            "test": pd.Series(out_test, dtype=_STRING_DTYPE),
+            "test_text": pd.Series(out_text, dtype=_STRING_DTYPE),
+            "es": pd.Series(out_es, dtype=_STRING_DTYPE),
         }
     )
 
@@ -1208,6 +1208,10 @@ def _word_before(
     """Whether *word* stands before "<lhs> <comp> <rhs>" in *sentence* ("partial η2 = .53")."""
     if sentence is None:
         return False
+    if word == "partial" and "partial" not in sentence.lower():
+        return False
+    if word.startswith("adj") and "adj" not in sentence.lower():
+        return False
     pattern = f"(?i)\\b{word}\\s+{re.escape(lhs)}\\s*{re.escape(comp or 'NA')}\\s*{re.escape(rhs or 'NA')}"
     return re.search(pattern, sentence) is not None
 
@@ -1222,8 +1226,10 @@ def _icu_rank(values: Sequence[Any]) -> list[int]:
 
 
 def _string_frame(rows: list[dict[str, str | None]], columns: Sequence[str]) -> pd.DataFrame:
+    from metacheck._dtypes import STRING as _STRING_DTYPE
+
     return pd.DataFrame(
-        {c: pd.Series([r[c] for r in rows], dtype="string") for c in columns},
+        {c: pd.Series([r[c] for r in rows], dtype=_STRING_DTYPE) for c in columns},
     )
 
 

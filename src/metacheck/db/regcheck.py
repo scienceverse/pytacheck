@@ -309,7 +309,11 @@ def _regcheck_poll(
     while True:
         http.sleep(poll_interval)
         resp = http.request(
-            "GET", status_url, headers={"Authorization": f"Bearer {api_token}"}, max_tries=1
+            "GET",
+            status_url,
+            headers={"Authorization": f"Bearer {api_token}"},
+            max_tries=1,
+            cache=False,
         )
         if resp is None:
             raise RegCheckError(f"Failed to perform HTTP request to {status_url}.")
