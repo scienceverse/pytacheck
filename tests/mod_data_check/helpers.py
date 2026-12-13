@@ -284,8 +284,8 @@ def dc_run(
 
     if prev is None:
         prev = dc_prev(name, paper=paper)
-    with local_options({"pytacheck.careless": careless}), _llm_mocked(llm):
-        out = module_run(prev, "data_check", **kwargs)
+    with local_options({"metacheck.careless": careless}), _llm_mocked(llm):
+        out = module_run(prev, "data_check", careless=careless, **kwargs)
     return norm_paths(out)
 
 

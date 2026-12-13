@@ -79,6 +79,8 @@
 ".repro_no_dependency_report" = "metacheck.modules._reproducibility_exec:_execution_report"
 ".repro_exec_table" = "metacheck.modules._reproducibility_exec:_execution_report"
 ".repro_output_blocks" = "metacheck.modules._reproducibility_exec:_execution_report"
+".repro_output_pre" = "metacheck.modules.reproducibility_check:_repro_output_pre"
+".repro_safe_title" = "metacheck.modules.reproducibility_check:_repro_safe_title"
 ".repro_rewrite_rows" = "metacheck.modules.reproducibility_check:_r_modifications"
 ".repro_setwd_rows" = "metacheck.modules.reproducibility_check:_r_modifications"
 ".repro_later_rows" = "metacheck.modules._reproducibility_exec:_mod_rows"

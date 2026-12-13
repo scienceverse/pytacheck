@@ -24,7 +24,7 @@
       {
         "t": "chr",
         "v": [
-          null,
+          "<TMP>/notes.txt",
           "<TMP>/empty.txt"
         ]
       },
@@ -38,19 +38,19 @@
       {
         "t": "lgl",
         "v": [
-          false,
+          true,
           true
         ]
       },
       {
         "t": "chr",
         "v": [
-          "short read (range request returned the wrong length)",
+          null,
           null
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

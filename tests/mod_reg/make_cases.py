@@ -205,17 +205,9 @@ def r_expr(spec: dict[str, Any], fakes: str = R_FAKES) -> str:
         steps.append("x$table <- x$table[0, ]")
     steps.append(f"mo <- {run}")
     if spec.get("tables"):
-        steps.append(
-            'chunks <- Filter(function(s) grepl("```{r}", s, fixed = TRUE), mo$report); '
-            "mo <- lapply(chunks, function(s) { "
-            'code <- sub("{r}", "", strsplit(s, "```", fixed = TRUE)[[1]][2], fixed = TRUE); '
-            "e <- new.env(); eval(parse(text = code)[[1]], e); as.data.frame(e$table) })"
-        )
+        steps.append("mo <- pc_report_tables(mo$report)")
     if spec.get("report"):
-        steps.append(
-            r'mo <- gsub("(?s)\n```\\{r\\}.*?\n```\n", "\n<R-CHUNK>\n", '
-            "module_report(mo), perl = TRUE)"
-        )
+        steps.append("mo <- pc_mask_report(module_report(mo))")
     envvars = {"TESTTHAT": "true", "REGCHECK_API_TOKEN": "", "REGCHECK_BASE_URL": ""}
     envvars.update(spec.get("envvars") or {})
     env = ", ".join(f"{k} = {rstr(v)}" for k, v in envvars.items())
@@ -503,11 +495,7 @@ ROW_TEXT = [
     ),
 ]
 
-SRC = (
-    '(function(row) { e <- new.env(parent = asNamespace("metacheck")); '
-    'source(system.file("modules", "reg_check.R", package = "metacheck"), local = e); '
-    "e$prereg_row_text(row) })"
-)
+SRC = "(function(row) metacheck:::prereg_row_text(row))"
 PYFN = '__import__("metacheck.modules.reg_check", fromlist=["_"]).prereg_row_text'
 
 

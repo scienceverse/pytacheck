@@ -305,7 +305,7 @@
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
           "For t-tests with a reported d, coherence checks yielded 1 match under assumptions.",
           "For F-tests with a reported eta-squared or R-squared effect size, coherence checks yielded 1 match under assumptions.",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"A was bigger than B, t(124) = 1.23, p 0.013, d = 0.34.\", \n\"We also ran an ANOVA, F(1, 13) = 2.34, p = .23, ηp² = 0.15.\"\n), \"Effect Size\" = c(\"d = 0.34\", \"ηp² = 0.15\"), \"Reported Test\" = c(\"t(124) = 1.23\", \n\"F(1, 13) = 2.34\"), \"Test Type\" = c(\"t-test\", \"F-test\"), \"d Coherence\" = c(\"match_under_assumptions\", \nNA), \"d Assumption\" = c(\"independent_unequal_n_range\", NA), \"d Coherence Note\" = c(\"Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).\", \nNA), \"eta Coherence\" = c(NA, \"match_under_assumptions\"), \"eta Assumption\" = c(NA, \n\"partial_eta_squared\"), \"eta Coherence Note\" = c(NA, \"Match under partial eta-squared formula from F and dfs.\"\n)), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A was bigger than B, t(124) = 1.23, p 0.013, d = 0.34.<\/td><td>d = 0.34<\/td><td>t(124) = 1.23<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>We also ran an ANOVA, F(1, 13) = 2.34, p = .23, ηp² = 0.15.<\/td><td>ηp² = 0.15<\/td><td>F(1, 13) = 2.34<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>match_under_assumptions<\/td><td>partial_eta_squared<\/td><td>Match under partial eta-squared formula from F and dfs.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -371,6 +371,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

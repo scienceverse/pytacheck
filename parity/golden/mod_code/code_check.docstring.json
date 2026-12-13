@@ -349,7 +349,7 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"clean.py\", \"commented.py\", \"model.py\", \n\"plot.py\"), \"% Comments\" = c(\"0%\", \"33%\", \"0%\", \"0%\"), \"Missing Files\" = c(0L, \n0L, 0L, 0L), \"Absolute Paths\" = c(0L, 0L, 0L, 0L), \"Code Between Libraries\" = c(NA_integer_, \nNA_integer_, NA_integer_, NA_integer_)), row.names = c(NA, 4L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><th>% Comments<\/th><th class=\"dt-right\">Missing Files<\/th><th class=\"dt-right\">Absolute Paths<\/th><th class=\"dt-right\">Code Between Libraries<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>clean.py<\/td><td>0%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>commented.py<\/td><td>33%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>model.py<\/td><td>0%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>plot.py<\/td><td>0%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code Comments",
           "Best programming practice is to add comments to code, to explain what the code does (to yourself in the future, or peers who want to re-use your code). Note: this percentage counts only `#` comments; 2 of these Python files are documented via docstrings (`\"\"\"...\"\"\"`), which are not counted as comments here since they are string literals, not comment syntax.",
           "#### Missing Files",
@@ -652,6 +652,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

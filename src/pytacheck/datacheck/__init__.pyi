@@ -4,6 +4,44 @@
 
 from typing import Any
 
+from metacheck.datacheck._checks_blocks import _scale_alpha_prefix as _scale_alpha_prefix
+from metacheck.datacheck._checks_blocks import (
+    _scale_block_is_ratinglike as _scale_block_is_ratinglike,
+)
+from metacheck.datacheck._checks_blocks import _scale_name_prefix as _scale_name_prefix
+from metacheck.datacheck._checks_blocks import _scale_number_groups as _scale_number_groups
+from metacheck.datacheck._memory_guard import OutOfMemoryError as OutOfMemoryError
+from metacheck.datacheck._memory_guard import OutOfMemoryWarning as OutOfMemoryWarning
+from metacheck.datacheck._memory_guard import _memory_guard_needed as _memory_guard_needed
+from metacheck.datacheck._memory_guard import _memory_limit as _memory_limit
+from metacheck.datacheck._memory_guard import _memory_reserve_bytes as _memory_reserve_bytes
+from metacheck.datacheck._memory_guard import _run_memory_guarded as _run_memory_guarded
+from metacheck.datacheck._memory_guard import _warn_out_of_memory as _warn_out_of_memory
+from metacheck.datacheck._read_file import _data_read_file as _data_read_file
+from metacheck.datacheck._read_file import _file_facts_get as _file_facts_get
+from metacheck.datacheck._read_file import _file_facts_put as _file_facts_put
+from metacheck.datacheck._read_file import _file_scan_get as _file_scan_get
+from metacheck.datacheck._read_file import _file_scan_put as _file_scan_put
+from metacheck.datacheck._relations import _answer_neutral as _answer_neutral
+from metacheck.datacheck._relations import _answer_numbers as _answer_numbers
+from metacheck.datacheck._relations import _col_answer_order as _col_answer_order
+from metacheck.datacheck._relations import _col_shape_level as _col_shape_level
+from metacheck.datacheck._relations import _copy_how as _copy_how
+from metacheck.datacheck._relations import _recoded_copies as _recoded_copies
+from metacheck.datacheck._relations import _reorder_value_counts as _reorder_value_counts
+from metacheck.datacheck._relations import _reversed_items as _reversed_items
+from metacheck.datacheck._relations import _table_relations as _table_relations
+from metacheck.datacheck._spreadsheet_blocks import _dv_ods_facts_combine as _dv_ods_facts_combine
+from metacheck.datacheck._spreadsheet_blocks import _dv_ods_sheet_facts as _dv_ods_sheet_facts
+from metacheck.datacheck._spreadsheet_blocks import _excel_sheets_safe as _excel_sheets_safe
+from metacheck.datacheck._spreadsheet_blocks import _ods_inspect_blocks as _ods_inspect_blocks
+from metacheck.datacheck._spreadsheet_blocks import _ods_sheets_safe as _ods_sheets_safe
+from metacheck.datacheck._spreadsheet_blocks import _read_excel_safe as _read_excel_safe
+from metacheck.datacheck._spreadsheet_blocks import _read_ods_safe as _read_ods_safe
+from metacheck.datacheck._spreadsheet_blocks import _xlsx_inspect_sheet as _xlsx_inspect_sheet
+from metacheck.datacheck._spreadsheet_blocks import _xlsx_inspector as _xlsx_inspector
+from metacheck.datacheck.columns import _col_ordered_rank as _col_ordered_rank
+from metacheck.datacheck.columns import _col_ordered_text as _col_ordered_text
 from metacheck.datacheck.files import data_classify_files as data_classify_files
 from metacheck.datacheck.files import data_format as data_format
 from metacheck.datacheck.files import data_group_llm as data_group_llm

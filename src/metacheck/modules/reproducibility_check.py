@@ -6,8 +6,7 @@ as deposited, run order, missing inputs) that always runs, and an opt-in executi
 phase (``execute=True``) that runs the scripts in Docker containers (the default,
 ``sandbox="docker"``) or, only when asked for with ``sandbox="process"``, in
 ``Rscript``/``python3`` subprocesses on this machine with no filesystem or network
-isolation. This is a deliberate difference from metacheck, whose default is
-``"process"`` (D62 in docs/UPSTREAM_ISSUES.md). The building blocks are
+isolation (matching metacheck >= 0.5.2.34). The building blocks are
 :mod:`metacheck.repro`; the module-local pieces are in
 :mod:`metacheck.modules._reproducibility` (shared), ``_reproducibility_exec`` (the
 R block's execution step) and ``_reproducibility_py`` (the Python block).
@@ -117,13 +116,27 @@ def _tail_cap(txt: Any, state: dict[str, bool]) -> list[str]:
     return lines
 
 
-def _fence(*streams: Sequence[Any]) -> str:
-    """A code fence longer than any run of backticks in *streams*.
+def _repro_output_pre(lines: str | Sequence[Any]) -> str:
+    """Render untrusted script stdout/stderr/error lines as ``<pre class="repro-output">``.
 
-    metacheck's four backticks can be closed by the code's own output, and what follows is then
-    part of the report: a ``{r}`` chunk there is run by Quarto when the report is rendered. An
-    output without a long run of backticks (every ordinary one) still gets four.
+    Escapes HTML metacharacters and backticks (``&#96;``) so untrusted output cannot break out
+    of Markdown fences or inject knitr chunks / inline R expressions (port of
+    ``.repro_output_pre()`` in ``R/reproducibility_check_shared.R``).
     """
+    txt = lines if isinstance(lines, str) else "\n".join(str(line) for line in lines)
+    txt = txt.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("`", "&#96;")
+    return f'<pre class="repro-output">{txt}</pre>'
+
+
+def _repro_safe_title(x: Any) -> str:
+    """Sanitize a callout title (port of ``.repro_safe_title()``)."""
+    s = "" if x is None else _na_str(x)
+    s = re.sub(r"[\r\n]+", " ", s)
+    return re.sub(r'["{}`]', "", s)
+
+
+def _fence(*streams: Sequence[Any]) -> str:
+    """A code fence longer than any run of backticks in *streams*."""
     longest = max(
         (len(run) for s in streams for line in s for run in re.findall(r"`+", str(line))),
         default=0,

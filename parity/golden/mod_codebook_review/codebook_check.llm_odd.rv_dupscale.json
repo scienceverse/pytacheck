@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -256,7 +258,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 6 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"bfi_1\", \"bfi_2\", \"bfi_2\", \"bfi_3\", \n\"bfi_4\"), Documented = c(\"no\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\"\n), Label = c(NA, \"Personality item 1\", \"Personality item 2\", \n\"Personality item 2\", \"Personality item 3\", \"Personality item 4\"\n), \"Codebook Variable\" = c(NA, \"bfi_1\", \"bfi_2\", \"bfi_2\", \"bfi_3\", \n\"bfi_4\"), Source = c(NA, \"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \n\"codebook.csv\", \"codebook.csv\"), Status = c(\"unlabelled\", \"labelled\", \n\"labelled\", \"labelled\", \"labelled\", \"labelled\")), row.names = c(NA, \n6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>bfi_1<\/td><td>yes<\/td><td>Personality item 1<\/td><td>bfi_1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>bfi_2<\/td><td>yes<\/td><td>Personality item 2<\/td><td>bfi_2<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>bfi_2<\/td><td>yes<\/td><td>Personality item 2<\/td><td>bfi_2<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>bfi_3<\/td><td>yes<\/td><td>Personality item 3<\/td><td>bfi_3<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>bfi_4<\/td><td>yes<\/td><td>Personality item 4<\/td><td>bfi_4<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "LLM reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels).",
           "#### Duplicated Column Names",
           "- **Duplicated column names in `s.csv`.** 1 column name appears more than once (worst: `bfi_2`×2), so 2 of the file's 6 columns share a name with another. This usually means a survey loop/merge exported repeated blocks without numbering each iteration; the repeats cannot be told apart and can only be documented once. Consider re-exporting with per-iteration column names."
@@ -532,6 +534,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -566,6 +595,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -3,6 +3,5 @@
 "expand.bzcrc.zip": {"r": "68e9a68f6acac423", "py": "dcce02b6e40daab5", "diff": ["<root>"]},
 "expand.lzma.zip": {"r": "0cda733fe8557820", "py": "2f317e3db6d7dee1", "diff": ["<root>"]},
 "fetch.bzip2": {"r": "7b0dfa1c7aa2cec9", "py": "ef2a7da2e8542bb1", "diff": ["files", "result.error[]", "result.ok[]", "result.path[]", "sizes"]},
-"fetch.range_ignored": {"r": "4af62df1bff80e97", "py": "211cb73ff3825922", "diff": ["files", "result.error[]", "result.ok[]", "result.path[]", "sizes"]},
 "invalid.is_readable_archive": {"r": "b5180bac7dcb6876", "py": "3ad7922bd1e6941c", "diff": ["[]"]}
 }

@@ -588,6 +588,15 @@ SITES: dict[str, Site] = {
         expect=lambda ctx, name: ctx.tmp_path / "state-from-the-table",
         spaces=lambda ctx: ctx.platform("state"),
     ),
+    "MEMORY_GUARDED": Site(
+        value="1",
+        other="",  # no other name
+        read=lambda ctx: __import__(
+            "metacheck.datacheck._memory_guard", fromlist=["_in_memory_guard"]
+        )._in_memory_guard(),
+        expect=lambda ctx, name: True,
+        spaces=lambda ctx: False,
+    ),
     "EMAIL": Site(
         value="table@example.org",
         other="other@example.org",

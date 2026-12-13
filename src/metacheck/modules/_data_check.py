@@ -530,6 +530,29 @@ def _longstring_2d(mat: Any) -> Any:
     return best.astype(np.float64)
 
 
+def longstring(block: Any) -> list[int]:
+    """Longest run of identical consecutive answers per row (port of ``.longstring()``).
+
+    Vectorised column-by-column over *block* (a DataFrame or 2D sequence/array);
+    missing values (``None`` / ``NaN``) end a run and count as a run of one.
+    """
+    import numpy as np
+
+    if isinstance(block, pd.DataFrame):
+        n_rows, n_items = block.shape
+        if n_rows == 0:
+            return []
+        if n_items == 0:
+            return [0] * n_rows
+        mat = np.column_stack([_as_num_array(block.iloc[:, j]) for j in range(n_items)])
+    else:
+        arr = np.asarray(block, dtype=np.float64)
+        if arr.ndim != 2 or arr.shape[0] == 0:
+            return []
+        mat = arr
+    return [int(v) for v in _longstring_2d(mat).tolist()]
+
+
 def dv_careless_block(
     block: pd.DataFrame, ids: Sequence[Any], scale: str, prefix: Any
 ) -> pd.DataFrame | None:
@@ -1140,8 +1163,13 @@ def dv_spreadsheet_findings(structure_df: pd.DataFrame | None) -> dict[str, Any]
                     "column per variable) with a codebook.",
                 }
             )
+        from metacheck.datacheck._memory_guard import OutOfMemoryError, _warn_out_of_memory
+
         try:
             oh = dv_spreadsheet_offset_header(path, ext)
+        except OutOfMemoryError as exc:
+            _warn_out_of_memory(exc)
+            oh = None
         except Exception:
             oh = None
         if oh is not None:
@@ -1359,6 +1387,9 @@ def dv_spreadsheet_offset_header(path: Any, ext: str | None = None) -> dict[str,
     """
     from metacheck.datacheck import _files_readers as readers
     from metacheck.datacheck._kinds import row_texts
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+    from metacheck.datacheck._read_file import _file_scan_get
+    from metacheck.datacheck._spreadsheet_blocks import _read_excel_safe, _read_ods_safe
     from metacheck.datacheck.checks import (
         _detect_header_row,
         _is_placeholder_name,
@@ -1367,22 +1398,30 @@ def dv_spreadsheet_offset_header(path: Any, ext: str | None = None) -> dict[str,
 
     if ext is None:
         ext = _file_ext(path)
-    raw: pd.DataFrame | None
-    try:
-        if ext in ("ods", "fods"):
-            raw = readers.read_ods(str(path), col_names=False, name_repair="minimal").head(
-                readers.HEADER_SCAN_ROWS
-            )
-        else:
-            raw = readers.read_excel(
-                str(path),
-                col_names=False,
-                col_types="text",
-                n_max=readers.HEADER_SCAN_ROWS,
-                name_repair="minimal",
-            )
-    except Exception:
-        raw = None
+    # the first rows of the first sheet, as data_check read them (.read_sheet_head()),
+    # or else read here
+    raw: pd.DataFrame | None = _file_scan_get(str(path), 1)
+    if raw is None:
+        try:
+            if ext in ("ods", "fods"):
+                raw = _read_ods_safe(
+                    str(path),
+                    col_names=False,
+                    n_max=readers.HEADER_SCAN_ROWS,
+                    name_repair="minimal",
+                ).head(readers.HEADER_SCAN_ROWS)
+            else:
+                raw = _read_excel_safe(
+                    str(path),
+                    col_names=False,
+                    col_types="text",
+                    n_max=readers.HEADER_SCAN_ROWS,
+                    name_repair="minimal",
+                )
+        except OutOfMemoryError:
+            raise
+        except Exception:
+            raw = None
     if raw is None or len(raw) < 2 or raw.shape[1] < 2:
         return None
     det = _detect_header_row(row_texts(raw))
@@ -1518,10 +1557,16 @@ def dv_excel_inspect(path: Any) -> dict[str, Any] | None:
             order = sorted(range(len(bases)), key=lambda j: (pos[j] is None, pos[j] or 0))
             sheet_files = [sheet_files[j] for j in order]
             sheet_names = [sheet_names[j] for j in order]
-        sheets = [
-            dv_excel_inspect_sheet(read(sf), nm, colored)
-            for sf, nm in zip(sheet_files, sheet_names, strict=True)
-        ]
+        from metacheck.datacheck._read_file import _file_facts_get
+        from metacheck.datacheck._spreadsheet_blocks import _xlsx_inspect_sheet
+
+        sheets = []
+        for sf, nm in zip(sheet_files, sheet_names, strict=True):
+            cached = _file_facts_get(str(path), nm) if nm is not None else None
+            if cached is not None:
+                sheets.append(cached)
+            else:
+                sheets.append(_xlsx_inspect_sheet(str(path), members[sf], nm, colored))
     return {"sheets": sheets}
 
 
@@ -1729,12 +1774,23 @@ def _local_name(node: Any) -> str:
 def dv_ods_inspect(path: Any) -> dict[str, Any] | None:
     """Inspect an ``.ods`` / ``.fods`` workbook (port of ``.dv_ods_inspect()``).
 
-    Same shape as :func:`dv_excel_inspect`.
+    Same shape as :func:`dv_excel_inspect`. Workbooks whose uncompressed XML
+    exceeds ``metacheck.xlsx_max_sheet_mb`` are streamed in blocks via
+    :func:`~metacheck.datacheck._spreadsheet_blocks._ods_inspect_blocks`.
     """
     import zipfile
 
+    from metacheck.datacheck._spreadsheet_blocks import (
+        _ods_inspect_blocks,
+        _ods_xml_size,
+        _xlsx_max_sheet_bytes,
+    )
+
     if path is None or not os.path.exists(str(path)):
         return None
+    xml_size = _ods_xml_size(str(path))
+    if xml_size is not None and xml_size > _xlsx_max_sheet_bytes():
+        return _ods_inspect_blocks(str(path))
     ext = _file_ext(str(path))
     doc = None
     if ext == "fods":
@@ -1811,59 +1867,6 @@ def _xml_text(node: Any) -> str:
 
 def dv_ods_inspect_sheet(tbl: Any, name: str, colored: Sequence[str]) -> dict[str, Any]:
     """One ``<table:table>`` with its repeat counters expanded (port of ``.dv_ods_inspect_sheet()``)."""
-    blank = {"name": name, "color_cells": 0, "merges": [], "empty_rows": 0, "empty_cols": 0}
-    rows = tbl.xpath("./*[local-name()='table-row']")
-    if not rows:
-        return blank
+    from metacheck.datacheck._spreadsheet_blocks import _dv_ods_facts_combine, _dv_ods_sheet_facts
 
-    def int_attr(node: Any, a: str, default: int = 1) -> int:
-        v = _as_integer(_attr(node, a))
-        return default if v is None or v < 1 else v
-
-    colored_set = set(colored)
-    val_row: list[int] = []
-    val_col: list[int] = []
-    seen_col: list[int] = []
-    color_cells = 0
-    merges: list[str] = []
-    r = 0
-    for row in rows:
-        rep_r = int_attr(row, "number-rows-repeated")
-        cells = row.xpath("./*[local-name()='table-cell' or local-name()='covered-table-cell']")
-        cc = 0
-        for cell in cells:
-            rep_c = int_attr(cell, "number-columns-repeated")
-            vt = _attr(cell, "value-type")
-            txt = _xml_text(cell).strip(" \t\r\n")
-            populated = (vt is not None and vt != "") or txt != ""
-            span_c = rep_c if populated else min(rep_c, 1024)
-            idx = list(range(cc + 1, cc + span_c + 1))
-            seen_col.extend(idx)
-            if populated:
-                for rr in range(1, rep_r + 1):
-                    val_row.extend([r + rr] * span_c)
-                    val_col.extend(idx)
-            sn = _attr(cell, "style-name")
-            if sn is not None and sn in colored_set:
-                color_cells += span_c * rep_r
-            sc = _as_integer(_attr(cell, "number-columns-spanned"))
-            sr = _as_integer(_attr(cell, "number-rows-spanned"))
-            sc = 1 if sc is None else sc
-            sr = 1 if sr is None else sr
-            if sc > 1 or sr > 1:
-                merges.append(
-                    f"{dv_ods_col_letter(cc + 1)[0]}{r + 1:d}:"
-                    f"{dv_ods_col_letter(cc + sc)[0]}{r + sr:d}"
-                )
-            cc += span_c
-        r += rep_r
-    max_col = max(val_col) if val_col else None
-    all_cols = _unique([c for c in seen_col if max_col is not None and c <= max_col])
-    empty_rows, empty_cols = _empty_rows_cols(list(val_row), list(val_col), all_cols)
-    return {
-        "name": name,
-        "color_cells": color_cells,
-        "merges": merges,
-        "empty_rows": empty_rows,
-        "empty_cols": empty_cols,
-    }
+    return _dv_ods_facts_combine([_dv_ods_sheet_facts(tbl, colored)], name)

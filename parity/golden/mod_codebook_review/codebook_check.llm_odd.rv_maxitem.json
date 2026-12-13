@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -290,9 +292,9 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 8 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"abc_99999999997\", \"abc_99999999998\", \n\"abc_99999999999\", \"id\", \"sat_1\", \"sat_2\", \"sat_4\", \"sat_3\"), \n    Documented = c(\"no\", \"no\", \"no\", \"no\", \"no\", \"no\", \"no\", \n    \"yes\"), Label = c(NA, NA, NA, NA, NA, NA, NA, \"Satisfaction with colleagues\"\n    ), \"Codebook Variable\" = c(NA, NA, NA, NA, NA, NA, NA, \"sat_3\"\n    ), Source = c(NA, NA, NA, NA, NA, NA, NA, \"codebook.csv\"), \n    Status = c(\"unlabelled\", \"unlabelled\", \"unlabelled\", \"unlabelled\", \n    \"unlabelled\", \"unlabelled\", \"unlabelled\", \"labelled\")), row.names = c(NA, \n8L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>abc_99999999997<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>abc_99999999998<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>abc_99999999999<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>sat_1<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>sat_2<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>sat_4<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>sat_3<\/td><td>yes<\/td><td>Satisfaction with colleagues<\/td><td>sat_3<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Documented but Unused Variables\n\n3 documented variables were not matched to any data column.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Variable = c(\"sat_1\", \"sat_2\", \"sat_4\"), Label = c(\"\", \n\"\", \"\"), Source = c(\"codebook.csv\", \"codebook.csv\", \"codebook.csv\"\n)), row.names = c(1L, 2L, 4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Variable<\/th><th>Label<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>sat_1<\/td><td><\/td><td>codebook.csv<\/td><\/tr><tr class=\"even\"><td>sat_2<\/td><td><\/td><td>codebook.csv<\/td><\/tr><tr class=\"odd\"><td>sat_4<\/td><td><\/td><td>codebook.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "LLM reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels)."
         ]
       },
@@ -566,6 +568,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -600,6 +629,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -14,13 +14,20 @@ import metacheck as pc
 STRINGS = ["ethics approval here", "no", "approv only", "no"]
 
 
-@pytest.mark.parametrize("patterns", [["ethic", "approv"], ["ethic", "zzz"], ["zzz", "yyy"]])
-def test_strings_with_several_patterns_fail_in_bind_rows(patterns: list[str]) -> None:
-    # dplyr::bind_rows() refuses character vectors, whatever they hold
-    with pytest.raises(ValueError, match=r"^Argument 1 must be a data frame or a named atomic"):
-        pc.text_search(STRINGS, patterns)
-    with pytest.raises(ValueError, match=r"^Argument 1 must be a data frame"):
-        pc.text_search("ethics approval here", patterns)
+@pytest.mark.parametrize(
+    ("patterns", "expected", "expected_single"),
+    [
+        (["ethic", "approv"], ["ethics approval here", "approv only"], ["ethics approval here"]),
+        (["ethic", "zzz"], ["ethics approval here"], ["ethics approval here"]),
+        (["zzz", "yyy"], [], []),
+    ],
+)
+def test_strings_with_several_patterns_union_deduped(
+    patterns: list[str], expected: list[str], expected_single: list[str]
+) -> None:
+    # metacheck #811: single-pass search returns unique matching strings in order
+    assert pc.text_search(STRINGS, patterns) == expected
+    assert pc.text_search("ethics approval here", patterns) == expected_single
 
 
 def test_strings_with_several_excluded_patterns_intersect() -> None:

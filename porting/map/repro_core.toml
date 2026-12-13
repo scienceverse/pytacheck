@@ -3,13 +3,13 @@
 # .load_module_tables()) lives in metacheck.repro.tables; the rest of R/module.R is
 # mapped in foundation.toml.
 [files]
-"R/reproducibility_check.R" = [
-    "src/metacheck/repro/core.py",
-    "src/metacheck/repro/layout.py",
-    "src/metacheck/repro/outcomes.py",
-    "src/metacheck/repro/recorded.py",
-    "src/metacheck/repro/runsupport.py",
-]
+"R/repro-batch.R" = ["src/metacheck/modules/_reproducibility.py"]
+"R/repro-dependencies.R" = ["src/metacheck/repro/core.py"]
+"R/repro-execute.R" = ["src/metacheck/repro/core.py", "src/metacheck/repro/recorded.py", "src/metacheck/repro/runsupport.py"]
+"R/repro-graph.R" = ["src/metacheck/repro/core.py"]
+"R/repro-layout.R" = ["src/metacheck/repro/layout.py", "src/metacheck/repro/core.py"]
+"R/repro-outcomes.R" = ["src/metacheck/repro/outcomes.py", "src/metacheck/repro/core.py"]
+"R/repro-paths.R" = ["src/metacheck/repro/core.py"]
 "R/reproducibility_check_docker.R" = ["src/metacheck/repro/docker.py"]
 # metacheck d3b8594 (after the f1062b4 pin): Python support
 "R/reproducibility_check_python.R" = ["src/metacheck/repro/python.py"]
@@ -37,6 +37,12 @@ repro_missing_inputs = "metacheck.repro.core:repro_missing_inputs"
 ".repro_content_sniff" = "metacheck.repro.core:_repro_content_sniff"
 ".repro_is_jags_model" = "metacheck.repro.core:_repro_is_jags_model"
 repro_materialize_layout = "metacheck.repro.core:repro_materialize_layout"
+".repro_bracket_owner" = "metacheck.repro.core:_repro_bracket_owner"
+".repro_call_pattern" = "metacheck.repro.core:_repro_call_pattern"
+".repro_joining_function" = "metacheck.repro.core:_repro_joining_function"
+".repro_path_piece" = "metacheck.repro.core:_repro_path_piece"
+".repro_replace_call" = "metacheck.repro.core:_repro_replace_call"
+".repro_replace_screen_calls" = "metacheck.repro.core:_repro_replace_screen_calls"
 repro_write_scripts = "metacheck.repro.core:repro_write_scripts"
 repro_install_deps = "metacheck.repro.core:repro_install_deps"
 ".repro_classify_install_message" = "metacheck.repro.core:_repro_classify_install_message"

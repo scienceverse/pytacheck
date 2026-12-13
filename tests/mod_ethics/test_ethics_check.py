@@ -522,9 +522,8 @@ _FORMATTED_FIRST = ["formatted", "text_id", "section_id", "paragraph_id"]
 @pytest.mark.parametrize(
     ("paper", "exc", "message"),
     [
-        # text_search() runs first: a character vector per pattern, which bind_rows()
-        # refuses; anything else that is not a paper, a paper list or a table
-        (lambda: "The IRB approved it.", ValueError, "Argument 1 must be a data frame or"),
+        # text_search() handles strings since #811, then paper_id() refuses them
+        (lambda: "The IRB approved it.", TypeError, "paper must be a paper or paperlist object."),
         (lambda: None, TypeError, _NOT_A_PAPER),
         (lambda: 5, TypeError, _NOT_A_PAPER),
         (lambda: [1, 2], TypeError, _NOT_A_PAPER),

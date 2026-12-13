@@ -21,10 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 R_HELPERS = "source('tests/mod_codebook/cbc_helpers.R', local = TRUE)"
 PY_HELPERS = "__import__('tests.mod_codebook.helpers', fromlist=['_'])"
-R_MOD = (
-    "e <- new.env(parent = asNamespace('metacheck')); "
-    "sys.source(metacheck:::module_find('codebook_check'), envir = e)"
-)
+R_MOD = "source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env()"
 PY_MOD = "__import__('metacheck.modules._codebook', fromlist=['_'])"
 
 SCENARIOS = [

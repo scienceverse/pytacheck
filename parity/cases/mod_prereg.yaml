@@ -682,7 +682,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(demopaper(), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(demopaper(), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -696,7 +696,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(c(\"https://osf.io/48ncu\", \"https://osf.io/3cz2e\", \"https://osf.io/8c3kb\"), \"p_mixed\"), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(tp(c(\"https://osf.io/48ncu\", \"https://osf.io/3cz2e\", \"https://osf.io/8c3kb\"), \"p_mixed\"), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -715,7 +715,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(c(\"https://osf.io/3cz2e\"), \"p_inacc\"), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(tp(c(\"https://osf.io/3cz2e\"), \"p_inacc\"), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -732,7 +732,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_none\", c(\"No links here.\")), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(tp(character(0), \"p_none\", c(\"No links here.\")), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1026,7 +1026,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_proj\", c(\"The review was registered with the Open Science Framework (https://osf.io/projr/).\")), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run(tp(character(0), \"p_proj\", c(\"The review was registered with the Open Science Framework (https://osf.io/projr/).\")), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1045,7 +1045,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_noreg\", c(\"The protocol was prospectively registered online on OSF (https://osf.io/projn/).\")), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run(tp(character(0), \"p_noreg\", c(\"The protocol was prospectively registered online on OSF (https://osf.io/projn/).\")), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1064,7 +1064,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(character(0), \"p_notpre\", c(\"This study was not preregistered.\")), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run(tp(character(0), \"p_notpre\", c(\"This study was not preregistered.\")), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1156,7 +1156,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1177,7 +1177,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(paperlist((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), (function(p) { p$info$title <- \"Registered report: Ego depletion and the Stroop task\"; p })(tp(character(0), \"p_rr_title\", c(\"We ran a study.\"))), tp(character(0), \"p_rr_none\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run(paperlist((function(p) { p$info$article_type <- \"Registered Report\"; p })(tp(character(0), \"p_rr_type\", c(\"We ran a study.\"))), (function(p) { p$info$title <- \"Registered report: Ego depletion and the Stroop task\"; p })(tp(character(0), \"p_rr_title\", c(\"We ran a study.\"))), tp(character(0), \"p_rr_none\", c(\"We ran a study.\"))), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -1208,7 +1208,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(paperlist(tp(character(0), \"p_l1\", c(\"This study was not preregistered.\")), tp(character(0), \"p_l2\", c(\"The study was not pre-registered.\")), tp(character(0), \"p_l3\", c(\"We ran a study.\"))), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req$url <- gsub(\"(/v2/guids/[^/?&]+/?(?:[?][^&]*)?)[?&]embed=bibliographic_contributors$\", \"\\\\1\", req$url, perl = TRUE); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", pc_mask_report(module_report(module_run(paperlist(tp(character(0), \"p_l1\", c(\"This study was not preregistered.\")), tp(character(0), \"p_l2\", c(\"The study was not pre-registered.\")), tp(character(0), \"p_l3\", c(\"We ran a study.\"))), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"

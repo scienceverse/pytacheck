@@ -56,8 +56,9 @@ names) and the modules of active packs (``pack::name``); it always runs with
 ``use(allow_local=False)`` (no ``./name.py`` files, paths or path packs) and
 never installs packs. ``/paper/check`` also takes ``preset``; without
 ``modules`` or ``preset`` it runs the preset configured for the server
-(``METACHECK_PRESET`` or ``PYTACHECK_PRESET``, or config), else every available
-module as plumber does. Parsing uploads and running modules happen off the event
+(``METACHECK_PRESET`` or ``PYTACHECK_PRESET``, or config), else ``report()``'s
+default paper modules as plumber does (``modules=all`` runs every available
+paper module). Parsing uploads and running modules happen off the event
 loop, at most ``METACHECK_API_MAX_CHECKS`` or ``PYTACHECK_API_MAX_CHECKS``
 (default: the CPU count) at a time, each request inside a run session.
 
@@ -377,10 +378,28 @@ def parse_bool(x: str | None, default: bool = True) -> bool:
     return default
 
 
-def parse_modules(value: str | None) -> list[str]:
+def default_modules(available: Sequence[str] | None = None) -> list[str]:
+    """Paper modules ``/paper/check`` runs when ``modules`` and ``preset`` are omitted:
+    ``report()``'s ``DEFAULT_MODULES`` minus package-only modules (and restricted to
+    *available* when provided)."""
+    from metacheck.report.report import DEFAULT_MODULES
+
+    allowed = set(available) if available is not None else set(available_modules())
+    return [m for m in DEFAULT_MODULES if m not in _PACKAGE_ONLY_MODULES and m in allowed]
+
+
+def parse_modules(value: str | None, *, available: Sequence[str] | None = None) -> list[str]:
+    """Parse the optional comma-separated ``modules`` form field.
+
+    Defaults to ``report()``'s default paper modules (:func:`default_modules`);
+    ``"all"`` (any case) selects every available paper module.
+    """
     if value is not None and value != "":
-        return [m.strip() for m in value.split(",")]
-    return available_modules()
+        modules = [m.strip() for m in value.split(",")]
+        if len(modules) == 1 and modules[0].lower() == "all":
+            return list(available) if available is not None else available_modules()
+        return modules
+    return default_modules(available)
 
 
 def info_fields(paper: Any, fields: list[str]) -> Any:
@@ -856,14 +875,15 @@ def _is_package_only_ref(ref: Any) -> bool:
 
 
 def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    """``(module, args)`` for ``/paper/check`` with the R engine: modules, else a preset, else
-    every paper module of R metacheck (as its plumber API runs them). Only R's own modules run."""
+    """``(module, args)`` for ``/paper/check`` with the R engine: modules (``all`` for every
+    R paper module), else a preset, else ``report()``'s default paper modules (as plumber
+    runs them). Only R's own modules run."""
     from metacheck.presets import select
 
     mods = _r_modules()
     entries: list[tuple[str, dict[str, Any]]]
     if mp.get("modules"):
-        entries = [(m, {}) for m in parse_modules(mp["modules"])]
+        entries = [(m, {}) for m in parse_modules(mp["modules"], available=mods)]
     elif mp.get("preset"):
         entries = [
             (str(ref), dict(args))
@@ -871,7 +891,7 @@ def _r_selection(mp: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
             if not _is_package_only_ref(ref)
         ]
     else:
-        return [(m, {}) for m in mods]
+        return [(m, {}) for m in default_modules(mods)]
     names = [name.removeprefix("metacheck::") for name, _ in entries]
     invalid = [n for n in names if n not in mods]
     if invalid:
@@ -901,7 +921,9 @@ def _r_paper(paper: Any, folder: str) -> Path:
 
 
 def _check_selection(mp: dict[str, Any]) -> list[tuple[Any, dict[str, Any]]]:
-    """``(ref, args)`` for ``/paper/check``: modules, else a preset, else plumber's default."""
+    """``(ref, args)`` for ``/paper/check``: modules (``all`` for every available paper
+    module), else a preset, else the server's configured preset, else ``report()``'s
+    default paper modules."""
     from metacheck.presets import default_preset, select
 
     if mp.get("modules"):
@@ -917,7 +939,7 @@ def _check_selection(mp: dict[str, Any]) -> list[tuple[Any, dict[str, Any]]]:
         return [
             (ref, args) for ref, args in select(use_config=True) if not _is_package_only_ref(ref)
         ]
-    return [(m, {}) for m in available_modules()]
+    return [(m, {}) for m in default_modules()]
 
 
 #: an upload is copied to disk this many bytes at a time
@@ -1811,7 +1833,7 @@ def create_app() -> FastAPI:
             if parse_bool(mp.get("chain"), default=False):
                 return 400, "'chain' runs R metacheck's modules in a chain: it needs engine=r."
             mods = available_modules()
-            invalid = [m for m in parse_modules(mp.get("modules")) if m not in mods]
+            invalid = [m for m in parse_modules(mp.get("modules"), available=mods) if m not in mods]
             if invalid:
                 return (
                     400,

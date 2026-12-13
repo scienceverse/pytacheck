@@ -10,12 +10,4 @@
   ref: D81
   reason: without a text column the caption is empty; R's paper$text$text prefix-matches the text_id column of the data frame test_paper() returns since 0.5.x and gives "2"
 
-# --- .norm_value() / .norm_num() (R/stat_helpers.R) --------------------------
-"statout_match/norm_value.minus_sign_decimal_comma":
-  kind: r_bug_fixed
-  ref: U266
-  reason: a minus sign followed by a decimal comma ("\u22120,5", "\u2212 0,5", "\u2013 0,5", "- 0,5", "\u207b0,5", "\u00c00,5") is -0.5; R turns the en and em dash into "-" before it reads the decimal comma but the other minus signs, and the space after any sign, only after, so the comma is dropped as a thousands separator and the value is -5
-"statout_match/norm_value.decimal_comma":
-  kind: r_bug_fixed
-  ref: U266
-  reason: '"\u2014 0,5" (an em dash, a space, a decimal comma) is -0.5; R keeps the space after the dash, so its decimal-comma rule does not match and the value is -5'
+# U266 fixed upstream in metacheck 0.5.2.39

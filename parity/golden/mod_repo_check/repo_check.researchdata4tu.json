@@ -151,14 +151,14 @@
         "t": "chr",
         "v": [
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a>\", \n    Platform = \"researchdata4tu\", \"All Files\" = 1L, \"Data Files\" = 0L, \n    \"Code Files\" = 0L, READMEs = 1L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.4121/16766929.v1' target='_blank'>doi.org/10.4121/16766929.v1<\/a><\/td><td>researchdata4tu<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"https://doi.org/10.4121/16766929.v1\", \n    File = \"<a href='https://data.4tu.nl/file/7f866e02/f501' target='_blank'>readme.txt<\/a>\", \n    Size = \"11 B\", Type = \"readme\"), row.names = 1L, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://doi.org/10.4121/16766929.v1<\/td><td><a href='https://data.4tu.nl/file/7f866e02/f501' target='_blank'>readme.txt<\/a><\/td><td>11 B<\/td><td>readme<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "README files were found in all repositories.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"readme.txt\", Group = \"—\", Path = \"readme.txt\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>readme.txt<\/td><td>—<\/td><td>readme.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -1112,6 +1112,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

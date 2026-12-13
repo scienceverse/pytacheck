@@ -212,9 +212,9 @@
           "We used the LLM model 'groq/test-model' to check the contents of 1 paragraph that contained words suggesting they might contain power analyses.",
           "(The provider does not support structured outputs for this schema; used prompt-based extraction instead.)",
           "All essential information could be detected.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(power_type = \"sensitivity\", statistical_test = \"other\", \n    sample_size = 46L, alpha_level = 0.05, power = 0.8, effect_size = 0.45, \n    effect_size_metric = \"Cohen's d\", software = \"simr\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>type<\/th><th>statistical_<wbr>test<\/th><th class=\"dt-right\">sample_<wbr>size<\/th><th class=\"dt-right\">alpha_<wbr>level<\/th><th class=\"dt-right\">power<\/th><th class=\"dt-right\">effect_<wbr>size<\/th><th>effect_<wbr>size_<wbr>metric<\/th><th>software<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>sensitivity<\/td><td>other<\/td><td class=\"dt-right\">46<\/td><td class=\"dt-right\">0.05<\/td><td class=\"dt-right\">0.8<\/td><td class=\"dt-right\">0.45<\/td><td>Cohen's d<\/td><td>simr<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = \"A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis for 46 participants gave 80% <strong>power<\/strong> (unparsable reply).\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A <strong>sensitivity<\/strong> <strong>power<\/strong> analysis for 46 participants gave 80% <strong>power<\/strong> (unparsable reply).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
         ]
       },
@@ -328,6 +328,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

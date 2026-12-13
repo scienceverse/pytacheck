@@ -272,13 +272,21 @@ def test_ref_retraction_demo(demo: pc.Paper) -> None:
     assert out.traffic_light == "info"
     assert len(out.table) == 1
     assert out.table["retractionwatch"].tolist() == ["Retraction"]
-    assert out.table.columns.tolist() == ["paper_id", "bib_id", "doi", "text", "retractionwatch"]
+    assert out.table.columns.tolist() == [
+        "paper_id",
+        "bib_id",
+        "doi",
+        "text",
+        "retractionwatch",
+        "retraction_date",
+        "notice_after_paper",
+    ]
     assert out.summary_table["retractionwatch"].tolist() == [1]
     assert out.na_replace == 0
     text, table = out.report
     assert text.startswith("We checked 5 references with DOIs. You cited 1 article in the")
     assert isinstance(table, ReportTable)
-    assert table.data.columns.tolist() == ["Reference", "RW Type"]
+    assert table.data.columns.tolist() == ["Reference", "RW Type", "Notice date"]
 
 
 def test_ref_retraction_paperlist_order() -> None:
@@ -294,9 +302,10 @@ def test_ref_retraction_paperlist_order() -> None:
     assert out.summary_table["paper_id"].tolist() == ["b", "c", "a"]
     assert out.summary_table["retractionwatch"].tolist() == [1, 0, 2]
     assert out.table["paper_id"].tolist() == ["b", "a", "a"]
+    has_dates = "retraction_date" in pc.retractionwatch().columns
     assert out.table["retractionwatch"].tolist() == [
         "Correction",
-        "Retraction;Expression of concern",
+        "Expression of concern;Retraction" if has_dates else "Retraction;Expression of concern",
         "Expression of concern",
     ]
 
@@ -528,8 +537,19 @@ def test_ref_retraction_joins_notices_of_case_variants(doi: str) -> None:
     out = module_run(ref_paper([doi, "10.1000/x"]), "ref_retraction")
     assert out.table["bib_id"].tolist() == [0]
     assert out.table["doi"].tolist() == [doi]
-    assert out.table["retractionwatch"].tolist() == ["Retraction;Expression of concern"]
-    assert out.table.columns.tolist() == ["paper_id", "bib_id", "doi", "text", "retractionwatch"]
+    has_dates = "retraction_date" in pc.retractionwatch().columns
+    assert out.table["retractionwatch"].tolist() == [
+        "Expression of concern;Retraction" if has_dates else "Retraction;Expression of concern"
+    ]
+    assert out.table.columns.tolist() == [
+        "paper_id",
+        "bib_id",
+        "doi",
+        "text",
+        "retractionwatch",
+        "retraction_date",
+        "notice_after_paper",
+    ]
     assert out.summary_text == "You cited 1 article in the RetractionWatch database."
 
 
@@ -563,6 +583,126 @@ def test_ref_miscitation_matches_doi_case_insensitively() -> None:
     out = module_run(ref_paper(["10.1000/abc"], cites=[0]), "ref_miscitation", db=db)
     assert out.traffic_light == "yellow"
     assert out.table["doi"].tolist() == ["10.1000/abc"]
+
+
+# -- publication-date comparisons (#716) --------------------------------------------
+
+
+def test_ref_retraction_gives_notice_dates_and_after_paper_flag() -> None:
+    """Port of test-module-ref.R: ref_retraction gives the date of each notice (#716)."""
+    import datetime as dt
+
+    from metacheck.db import databases
+
+    if "retraction_date" not in pc.retractionwatch().columns:
+        # Provide a 3-column user copy with Wakefield's exact notices/dates
+        # until the bundled retractionwatch.json.gz is regenerated from R.
+        rw_3col = pd.DataFrame(
+            {
+                "doi": pd.array(["10.1016/S0140-6736(97)11096-0"], dtype="string"),
+                "retractionwatch": pd.array(["Correction;Retraction"], dtype="string"),
+                "retraction_date": pd.array(["2004-03-06;2010-02-06"], dtype="string"),
+            }
+        )
+        databases.write_database(
+            rw_3col,
+            databases.user_database_path("retractionwatch"),
+            "retractionwatch",
+            dt.date.today() + dt.timedelta(days=365),
+        )
+
+    p = ref_paper(["10.1016/s0140-6736(97)11096-0"])
+    # a manuscript has no publication date
+    mo = module_run(p, "ref_retraction")
+    assert mo.table["retractionwatch"].tolist() == ["Correction;Retraction"]
+    assert mo.table["retraction_date"].tolist() == ["2004-03-06;2010-02-06"]
+    assert pd.isna(mo.table["notice_after_paper"].iloc[0])
+    rep_text, rep_tbl = mo.report
+    assert rep_tbl.data.columns.tolist() == ["Reference", "RW Type", "Notice date"]
+    assert rep_tbl.data["Notice date"].tolist() == ["2004-03-06; 2010-02-06"]
+    assert "could not have been known" not in rep_text
+
+    # published before the first notice: the authors could not know of either
+    p_before = ref_paper(["10.1016/s0140-6736(97)11096-0"])
+    p_before.info = p_before.info.assign(published_date=pd.array(["2003-05-01"], dtype="string"))
+    mo = module_run(p_before, "ref_retraction")
+    assert bool(mo.table["notice_after_paper"].iloc[0]) is True
+    assert "could not have been known" in mo.report[0]
+
+    # published between the two notices, or in the year of the first
+    for pub in ("2006", "2004"):
+        p_later = ref_paper(["10.1016/s0140-6736(97)11096-0"])
+        p_later.info = p_later.info.assign(published_date=pd.array([pub], dtype="string"))
+        mo = module_run(p_later, "ref_retraction")
+        assert bool(mo.table["notice_after_paper"].iloc[0]) is False
+
+
+def test_ref_replication_leaves_out_replications_published_over_a_year_after_paper() -> None:
+    """Port of test-module-ref.R: ref_replication date filter (#716)."""
+    from metacheck.db.replications import FLoRA, _ref_replication_year
+
+    fl = FLoRA()
+    yr = _ref_replication_year(fl["apa_ref_r"], in_brackets=True)
+    doi_o_lower = fl["doi_o"].str.lower()
+    dup_o = set(doi_o_lower[doi_o_lower.duplicated()].dropna().tolist())
+    chosen_doi = None
+    chosen_year = None
+    for idx, y in enumerate(yr):
+        doi_r = fl["doi_r"].iloc[idx]
+        doi_o = fl["doi_o"].iloc[idx]
+        if (
+            y is not None
+            and pd.notna(doi_r)
+            and str(doi_r) != ""
+            and pd.notna(doi_o)
+            and str(doi_o) != ""
+            and str(doi_o).lower() not in dup_o
+        ):
+            chosen_doi = str(doi_o)
+            chosen_year = y
+            break
+    assert chosen_doi is not None and chosen_year is not None
+
+    # a manuscript without a date gets the reminder
+    p = ref_paper([chosen_doi])
+    assert len(module_run(p, "ref_replication").table) == 1
+
+    # so does a paper of the year before the replication
+    p_one_before = ref_paper([chosen_doi])
+    p_one_before.info = p_one_before.info.assign(
+        published_date=pd.array([f"{chosen_year - 1:d}-06-01"], dtype="string")
+    )
+    assert len(module_run(p_one_before, "ref_replication").table) == 1
+
+    # a paper from two years before it does not, and the report says so
+    p_two_before = ref_paper([chosen_doi])
+    p_two_before.info = p_two_before.info.assign(
+        published_date=pd.array([str(chosen_year - 2)], dtype="string")
+    )
+    mo = module_run(p_two_before, "ref_replication")
+    assert len(mo.table) == 0
+    assert "We left out 1 replication" in mo.report
+
+
+def test_ref_replication_year_reads_dates_and_references() -> None:
+    """Port of test-module-ref.R: .ref_replication_year (#716)."""
+    from metacheck.db.replications import _ref_replication_year
+
+    assert _ref_replication_year(["2022-01-06", "2015-05", "2005", None, "January 2020"]) == [
+        2022,
+        2015,
+        2005,
+        None,
+        None,
+    ]
+    assert _ref_replication_year(
+        [
+            "Nauts, S., & Wigboldus, D. (2014). Forming impressions (1946).",
+            "Open Science Collaboration (2015a, May). Estimating",
+            "No year here (in press).",
+        ],
+        in_brackets=True,
+    ) == [2014, 2015, None]
 
 
 # -- empty paper lists (U79) --------------------------------------------------------

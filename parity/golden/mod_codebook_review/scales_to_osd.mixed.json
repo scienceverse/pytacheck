@@ -19,13 +19,14 @@
             "names": [
               "osd_version",
               "definition",
-              "translations"
+              "translations",
+              "_metacheck"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "1.0"
+                  "1.1.0"
                 ]
               },
               {
@@ -35,8 +36,7 @@
                   "likert_options",
                   "items",
                   "dimensions",
-                  "scoring",
-                  "metacheck"
+                  "scoring"
                 ],
                 "v": [
                   {
@@ -73,9 +73,7 @@
                       "points",
                       "min",
                       "max",
-                      "labels",
-                      "order",
-                      "source"
+                      "labels"
                     ],
                     "v": [
                       {
@@ -85,34 +83,33 @@
                         ]
                       },
                       {
-                        "t": "int",
+                        "t": "dbl",
                         "v": [
                           1
                         ]
                       },
                       {
-                        "t": "int",
+                        "t": "dbl",
                         "v": [
                           2
                         ]
                       },
                       {
-                        "t": "chr",
+                        "t": "list",
+                        "names": null,
                         "v": [
-                          "No",
-                          "Yes"
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "ascending"
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "codebook"
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert_1"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "likert_2"
+                            ]
+                          }
                         ]
                       }
                     ]
@@ -125,8 +122,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -138,14 +135,14 @@
                           {
                             "t": "chr",
                             "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
                               "AQ1"
                             ]
-                          },
-                          {
-                            "t": "chr",
-                            "v": [
-                              "likert"
-                            ]
                           }
                         ]
                       },
@@ -153,8 +150,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -166,13 +163,13 @@
                           {
                             "t": "chr",
                             "v": [
-                              "AQ2"
+                              "likert"
                             ]
                           },
                           {
                             "t": "chr",
                             "v": [
-                              "likert"
+                              "AQ2"
                             ]
                           }
                         ]
@@ -181,8 +178,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -194,13 +191,13 @@
                           {
                             "t": "chr",
                             "v": [
-                              "AQ3"
+                              "likert"
                             ]
                           },
                           {
                             "t": "chr",
                             "v": [
-                              "likert"
+                              "AQ3"
                             ]
                           }
                         ]
@@ -216,83 +213,31 @@
                     "t": "list",
                     "names": [],
                     "v": []
-                  },
-                  {
-                    "t": "list",
-                    "names": [
-                      "scale_source",
-                      "provenance",
-                      "confidence",
-                      "source_files",
-                      "n_columns",
-                      "declared_length"
-                    ],
-                    "v": [
-                      {
-                        "t": "chr",
-                        "v": [
-                          "manuscript"
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "A named instrument identified from the manuscript text but not present in the OpenScales registry."
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "high"
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": null,
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "s.csv"
-                            ]
-                          },
-                          {
-                            "t": "chr",
-                            "v": [
-                              "t.csv"
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          3
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          3
-                        ]
-                      }
-                    ]
                   }
                 ]
               },
               {
                 "t": "list",
                 "names": [
-                  "en"
+                  "default"
                 ],
                 "v": [
                   {
                     "t": "list",
                     "names": [
+                      "AQ3",
                       "AQ1",
-                      "AQ2"
+                      "AQ2",
+                      "likert_1",
+                      "likert_2"
                     ],
                     "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "AQ3"
+                        ]
+                      },
                       {
                         "t": "chr",
                         "v": [
@@ -303,6 +248,99 @@
                         "t": "chr",
                         "v": [
                           "Do you notice patterns?"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "No"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "Yes"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "response_source",
+                  "item_text_from_column_name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "manuscript"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "s.csv"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "t.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "codebook"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "AQ3"
                         ]
                       }
                     ]
@@ -315,13 +353,15 @@
             "t": "list",
             "names": [
               "osd_version",
-              "definition"
+              "definition",
+              "translations",
+              "_metacheck"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "1.0"
+                  "1.1.0"
                 ]
               },
               {
@@ -331,8 +371,7 @@
                   "likert_options",
                   "items",
                   "dimensions",
-                  "scoring",
-                  "metacheck"
+                  "scoring"
                 ],
                 "v": [
                   {
@@ -374,6 +413,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -381,6 +421,12 @@
                             "t": "chr",
                             "v": [
                               "AQT_a"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -395,6 +441,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -402,6 +449,12 @@
                             "t": "chr",
                             "v": [
                               "AQT_b"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -416,6 +469,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -423,6 +477,12 @@
                             "t": "chr",
                             "v": [
                               "AQT_c"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -444,51 +504,112 @@
                     "t": "list",
                     "names": [],
                     "v": []
-                  },
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
                   {
                     "t": "list",
                     "names": [
-                      "scale_source",
-                      "provenance",
-                      "confidence",
-                      "source_files",
-                      "n_columns"
+                      "AQT_a",
+                      "AQT_b",
+                      "AQT_c"
                     ],
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "manuscript"
+                          "AQT_a"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                          "AQT_b"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "medium"
+                          "AQT_c"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "item_text_from_column_name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "manuscript"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "s.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "AQT_a"
                         ]
                       },
                       {
-                        "t": "list",
-                        "names": null,
+                        "t": "chr",
                         "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "s.csv"
-                            ]
-                          }
+                          "AQT_b"
                         ]
                       },
                       {
-                        "t": "int",
+                        "t": "chr",
                         "v": [
-                          3
+                          "AQT_c"
                         ]
                       }
                     ]
@@ -502,13 +623,14 @@
             "names": [
               "osd_version",
               "definition",
-              "translations"
+              "translations",
+              "_metacheck"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "1.0"
+                  "1.1.0"
                 ]
               },
               {
@@ -518,8 +640,7 @@
                   "likert_options",
                   "items",
                   "dimensions",
-                  "scoring",
-                  "metacheck"
+                  "scoring"
                 ],
                 "v": [
                   {
@@ -556,8 +677,7 @@
                       "points",
                       "min",
                       "max",
-                      "order",
-                      "source"
+                      "labels"
                     ],
                     "v": [
                       {
@@ -579,15 +699,30 @@
                         ]
                       },
                       {
-                        "t": "chr",
+                        "t": "list",
+                        "names": null,
                         "v": [
-                          "ascending"
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "observed"
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          },
+                          {
+                            "t": "null"
+                          }
                         ]
                       }
                     ]
@@ -600,8 +735,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -613,14 +748,14 @@
                           {
                             "t": "chr",
                             "v": [
+                              "likert"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
                               "ZZ1"
                             ]
-                          },
-                          {
-                            "t": "chr",
-                            "v": [
-                              "likert"
-                            ]
                           }
                         ]
                       },
@@ -628,8 +763,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -641,13 +776,13 @@
                           {
                             "t": "chr",
                             "v": [
-                              "ZZ2"
+                              "likert"
                             ]
                           },
                           {
                             "t": "chr",
                             "v": [
-                              "likert"
+                              "ZZ2"
                             ]
                           }
                         ]
@@ -656,8 +791,8 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key",
-                          "type"
+                          "type",
+                          "text_key"
                         ],
                         "v": [
                           {
@@ -669,13 +804,13 @@
                           {
                             "t": "chr",
                             "v": [
-                              "ZZ3"
+                              "likert"
                             ]
                           },
                           {
                             "t": "chr",
                             "v": [
-                              "likert"
+                              "ZZ3"
                             ]
                           }
                         ]
@@ -691,57 +826,39 @@
                     "t": "list",
                     "names": [],
                     "v": []
-                  },
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
                   {
                     "t": "list",
                     "names": [
-                      "scale_source",
-                      "provenance",
-                      "source_files",
-                      "n_columns",
-                      "declared_length"
+                      "ZZ2",
+                      "ZZ3",
+                      "ZZ1"
                     ],
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "unnamed_block"
+                          "ZZ2"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "A coherent block of same-prefix rating columns detected in the data, but NOT named: neither a known instrument nor a construct metacheck could infer from the available text. Recorded for its structure (items + response scale) only."
+                          "ZZ3"
                         ]
                       },
                       {
-                        "t": "list",
-                        "names": null,
+                        "t": "chr",
                         "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "s.csv"
-                            ]
-                          },
-                          {
-                            "t": "chr",
-                            "v": [
-                              "t.csv"
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          3
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          3
+                          "Zed one?"
                         ]
                       }
                     ]
@@ -751,19 +868,77 @@
               {
                 "t": "list",
                 "names": [
-                  "en"
+                  "scale_source",
+                  "provenance",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "response_source",
+                  "item_text_from_column_name"
                 ],
                 "v": [
                   {
+                    "t": "chr",
+                    "v": [
+                      "unnamed_block"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A coherent block of same-prefix rating columns detected in the data, but NOT named: neither a known instrument nor a construct metacheck could infer from the available text. Recorded for its structure (items + response scale) only."
+                    ]
+                  },
+                  {
                     "t": "list",
-                    "names": [
-                      "ZZ1"
-                    ],
+                    "names": null,
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "Zed one?"
+                          "s.csv"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "t.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "observed"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "ZZ2"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "ZZ3"
                         ]
                       }
                     ]
@@ -777,13 +952,14 @@
             "names": [
               "osd_version",
               "definition",
-              "translations"
+              "translations",
+              "_metacheck"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "1.0"
+                  "1.1.0"
                 ]
               },
               {
@@ -793,8 +969,7 @@
                   "likert_options",
                   "items",
                   "dimensions",
-                  "scoring",
-                  "metacheck"
+                  "scoring"
                 ],
                 "v": [
                   {
@@ -836,7 +1011,10 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key"
+                          "type",
+                          "text_key",
+                          "min",
+                          "max"
                         ],
                         "v": [
                           {
@@ -848,7 +1026,25 @@
                           {
                             "t": "chr",
                             "v": [
+                              "vas"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
                               "YY1"
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              100
                             ]
                           }
                         ]
@@ -857,7 +1053,10 @@
                         "t": "list",
                         "names": [
                           "id",
-                          "text_key"
+                          "type",
+                          "text_key",
+                          "min",
+                          "max"
                         ],
                         "v": [
                           {
@@ -869,7 +1068,25 @@
                           {
                             "t": "chr",
                             "v": [
+                              "vas"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
                               "YY2"
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              0
+                            ]
+                          },
+                          {
+                            "t": "dbl",
+                            "v": [
+                              100
                             ]
                           }
                         ]
@@ -885,58 +1102,32 @@
                     "t": "list",
                     "names": [],
                     "v": []
-                  },
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
                   {
                     "t": "list",
                     "names": [
-                      "scale_source",
-                      "provenance",
-                      "confidence",
-                      "source_files",
-                      "n_columns",
-                      "declared_length"
+                      "YY2",
+                      "YY1"
                     ],
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "self_generated"
+                          "YY2"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "This label was GENERATED BY metacheck from the item wording. It is NOT a recognised named instrument, only metacheck's inference of what the items measure."
-                        ]
-                      },
-                      {
-                        "t": "chr",
-                        "v": [
-                          "low"
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": null,
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "s.csv"
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          2
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          2
+                          "Slider one"
                         ]
                       }
                     ]
@@ -946,19 +1137,65 @@
               {
                 "t": "list",
                 "names": [
-                  "en"
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "source_files",
+                  "n_columns",
+                  "declared_length",
+                  "item_text_from_column_name"
                 ],
                 "v": [
                   {
+                    "t": "chr",
+                    "v": [
+                      "self_generated"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "This label was GENERATED BY metacheck from the item wording. It is NOT a recognised named instrument, only metacheck's inference of what the items measure."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "low"
+                    ]
+                  },
+                  {
                     "t": "list",
-                    "names": [
-                      "YY1"
-                    ],
+                    "names": null,
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "Slider one"
+                          "s.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      2
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "YY2"
                         ]
                       }
                     ]
@@ -971,13 +1208,15 @@
             "t": "list",
             "names": [
               "osd_version",
-              "definition"
+              "definition",
+              "translations",
+              "_metacheck"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
-                  "1.0"
+                  "1.1.0"
                 ]
               },
               {
@@ -987,8 +1226,7 @@
                   "likert_options",
                   "items",
                   "dimensions",
-                  "scoring",
-                  "metacheck"
+                  "scoring"
                 ],
                 "v": [
                   {
@@ -1030,6 +1268,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -1037,6 +1276,12 @@
                             "t": "chr",
                             "v": [
                               "OT_a"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -1051,6 +1296,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -1058,6 +1304,12 @@
                             "t": "chr",
                             "v": [
                               "OT_b"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -1072,6 +1324,7 @@
                         "t": "list",
                         "names": [
                           "id",
+                          "type",
                           "text_key"
                         ],
                         "v": [
@@ -1079,6 +1332,12 @@
                             "t": "chr",
                             "v": [
                               "OT_c"
+                            ]
+                          },
+                          {
+                            "t": "chr",
+                            "v": [
+                              "short"
                             ]
                           },
                           {
@@ -1100,65 +1359,126 @@
                     "t": "list",
                     "names": [],
                     "v": []
-                  },
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "default"
+                ],
+                "v": [
                   {
                     "t": "list",
                     "names": [
-                      "scale_source",
-                      "provenance",
-                      "confidence",
-                      "kind",
-                      "note",
-                      "source_files",
-                      "n_columns"
+                      "OT_a",
+                      "OT_b",
+                      "OT_c"
                     ],
                     "v": [
                       {
                         "t": "chr",
                         "v": [
-                          "manuscript"
+                          "OT_a"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                          "OT_b"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "medium"
+                          "OT_c"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": [
+                  "scale_source",
+                  "provenance",
+                  "confidence",
+                  "kind",
+                  "note",
+                  "source_files",
+                  "n_columns",
+                  "item_text_from_column_name"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "manuscript"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A named instrument identified from the manuscript text but not present in the OpenScales registry."
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "scale_total_only"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "Detected as the total/average score for this scale, but no item-level columns were found. The individual items may not be shared, or are labelled differently. Consider sharing item-level data or labelling items clearly so the scale can be verified."
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "s.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      3
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "OT_a"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "scale_total_only"
+                          "OT_b"
                         ]
                       },
                       {
                         "t": "chr",
                         "v": [
-                          "Detected as the total/average score for this scale, but no item-level columns were found. The individual items may not be shared, or are labelled differently. Consider sharing item-level data or labelling items clearly so the scale can be verified."
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": null,
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "s.csv"
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          3
+                          "OT_c"
                         ]
                       }
                     ]
@@ -1387,6 +1707,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

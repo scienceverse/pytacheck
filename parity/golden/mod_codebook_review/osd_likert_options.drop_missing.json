@@ -6,30 +6,56 @@
   "value": {
     "t": "list",
     "names": [
-      "points",
-      "min",
-      "max",
-      "labels",
-      "order",
+      "options",
+      "text",
       "source"
     ],
     "v": [
       {
-        "t": "int",
+        "t": "list",
+        "names": [
+          "points",
+          "min",
+          "max",
+          "labels"
+        ],
         "v": [
-          2
-        ]
-      },
-      {
-        "t": "int",
-        "v": [
-          1
-        ]
-      },
-      {
-        "t": "int",
-        "v": [
-          2
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              2
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "likert_1"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "likert_2"
+                ]
+              }
+            ]
+          }
         ]
       },
       {
@@ -37,12 +63,10 @@
         "v": [
           "one",
           "two"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "ascending"
+        ],
+        "names": [
+          "likert_1",
+          "likert_2"
         ]
       },
       {
@@ -53,6 +77,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

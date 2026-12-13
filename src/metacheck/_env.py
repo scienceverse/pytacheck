@@ -74,6 +74,8 @@ ENV_VARS: dict[str, EnvVar] = {
     "LLM_MODEL": EnvVar(("METACHECK_LLM_MODEL",), shared_with_r=True),
     "LLM_WORKERS": EnvVar(("METACHECK_LLM_WORKERS", "PYTACHECK_LLM_WORKERS")),
     "LOG": EnvVar(("METACHECK_LOG", "PYTACHECK_LOG")),
+    # internal marker set inside memory-guarded child processes (R/memory_guard.R)
+    "MEMORY_GUARDED": EnvVar(("METACHECK_MEMORY_GUARDED",), shared_with_r=True),
     "NO_SLEEP": EnvVar(("METACHECK_NO_SLEEP", "PYTACHECK_NO_SLEEP")),
     "PDFTOTEXT": EnvVar(("METACHECK_PDFTOTEXT", "PYTACHECK_PDFTOTEXT")),
     "PRESET": EnvVar(("METACHECK_PRESET", "PYTACHECK_PRESET")),

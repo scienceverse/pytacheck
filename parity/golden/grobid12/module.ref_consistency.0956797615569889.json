@@ -87,7 +87,7 @@
         "t": "chr",
         "v": [
           "This module relies on Grobid correctly parsing the references. There are likely to be some false positives.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(bib_id = c(1L, NA), type = c(\"extra\", \"missing\"\n), contents = c(NA, \"(Spielberger et al., 1982)\"), reference = c(\"American Psychiatric Association. (2013). Diagnostic and sta- tistical manual of mental disorders, fifth edition. Arlington, VA: Author.\", \n\"On a scale from 1 (not salient) to 5 (very salient), the mean rated salience of the cues was 2.7 for set A, 2.9 for set B, and 2.4 for set C; on a scale from 1 (unpleasant) to 9 (pleasant), the mean rated emotional valence of the scenes was 3.5 for set A, 3.3 for set B, and 3.3 for set C; and on a s…\"\n)), row.names = c(NA, -2L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">bib_<wbr>id<\/th><th>type<\/th><th>contents<\/th><th>reference<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>extra<\/td><td data-na=\"1\"><\/td><td>American Psychiatric Association. (2013). Diagnostic and sta- tistical manual of mental disorders, fifth edition. Arlington, VA: Author.<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\" data-na=\"1\"><\/td><td>missing<\/td><td>(Spielberger et al., 1982)<\/td><td>On a scale from 1 (not salient) to 5 (very salient), the mean rated salience of the cues was 2.7 for set A, 2.9 for set B, and 2.4 for set C; on a scale from 1 (unpleasant) to 9 (pleasant), the mean rated emotional valence of the scenes was 3.5 for set A, 3.3 for set B, and 3.3 for set C; and on a s…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -153,6 +153,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -188,10 +190,10 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 2 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"q1\"), Documented = c(\"no\", \"yes\"\n), Label = c(NA, \"Agreement\"), \"Codebook Variable\" = c(NA, \"q1\"\n), Source = c(NA, \"codebook.csv\"), Status = c(\"unlabelled\", \"labelled\"\n)), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>q1<\/td><td>yes<\/td><td>Agreement<\/td><td>q1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Values Outside the Documented Range",
           "1 column contains 2 values the codebook does not list. Each is either an unrecoded missing code (a stray -99 or 999), a keying error (a 55 where 5 was meant), or unexplained — the `Kind` column says which. Only columns whose codebook documents a value range are checked, so every row here is a discrepancy between what the authors declared and what the data contains.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"s.csv\", Column = \"q1\", \"Codebook range\" = \"[1, 5]\", \n    \"N values\" = 2L, \"Values found\" = \"-99, 55\", Kind = \"missing, typo:5\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 20, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Codebook range<\/th><th class=\"dt-right\">N values<\/th><th>Values found<\/th><th>Kind<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>s.csv<\/td><td>q1<\/td><td>[1, 5]<\/td><td class=\"dt-right\">2<\/td><td>-99, 55<\/td><td>missing, typo:5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -446,6 +448,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -480,6 +509,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

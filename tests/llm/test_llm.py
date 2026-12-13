@@ -382,6 +382,49 @@ def test_unnest_result() -> None:
     assert df["n_letters"].tolist() == [5]
     assert df["is_number"].tolist() == [False]
 
+    # Port of test-llm.R: a field holding a list of values stays one row, as a
+    # list column, also when the list is empty or has several values
+    df = core._unnest_result({"is_scale": True, "remove": [], "reason": "r"})
+    assert len(df) == 1
+    assert bool(df["is_scale"].iloc[0]) is True
+    assert len(df["remove"].iloc[0]) == 0
+    assert df["reason"].iloc[0] == "r"
+
+    df = core._unnest_result({"is_scale": False, "remove": ["a", "b"], "reason": None})
+    assert len(df) == 1
+    assert bool(df["is_scale"].iloc[0]) is False
+    assert df["remove"].iloc[0] == ["a", "b"]
+    assert pd.isna(df["reason"].iloc[0])
+
+    # Arrays of objects still unnest into rows
+    df_arr = core._unnest_result({"items": [{"a": 1, "b": "x"}, {"a": 2, "b": "y"}]})
+    assert len(df_arr) == 2
+    assert df_arr["a"].tolist() == [1, 2]
+    assert df_arr["b"].tolist() == ["x", "y"]
+
+
+def test_llm_structured_list_field_end_to_end(
+    llm_on: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """End-to-end llm() call with a structured object holding a string-array field."""
+    ts = L.type_object(
+        is_scale=L.type_boolean(),
+        remove=L.type_array(L.type_string()),
+        reason=L.type_string(required=False),
+    )
+    replies = {
+        "empty": {"is_scale": True, "remove": [], "reason": "ok"},
+        "two": {"is_scale": False, "remove": ["a", "b"], "reason": None},
+    }
+    _use(monkeypatch, FakeChat(chat_structured=lambda text, type: replies[text]))
+    out = L.llm(["empty", "two"], "Judge scale", type=ts, model="groq/x")
+    assert len(out) == 2
+    assert out["is_scale"].tolist() == [True, False]
+    assert out["remove"].iloc[0] == []
+    assert out["remove"].iloc[1] == ["a", "b"]
+    assert out["reason"].iloc[0] == "ok"
+    assert pd.isna(out["reason"].iloc[1])
+
 
 def test_llm_groq_recorded(llm_on: Path) -> None:
     """Hand-recorded Groq replies (the fixtures the parity cases use)."""

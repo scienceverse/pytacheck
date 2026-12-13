@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
-from metacheck._r import grepl, gsub, regextract, strsplit, sub, trimws
+from metacheck._r import compile_r, grepl, gsub, regextract, strsplit, sub, trimws
 from metacheck.io.jats import (
     _blk_plain,
     _contents,
@@ -234,6 +234,106 @@ def _blk_heading_kind(text: str) -> str | None:
     return None
 
 
+_REF_ENTRY_CAPTION = compile_r(
+    "^\\s*(fig(ure)?s?|figura|abbildung|figuur|gr[a\u00e1]fico|table|tabla|tabela|tableau|tabelle|tabel|"
+    "appendix|anhang|ap[e\u00e9]ndice|annexe?|supplementary|supplemental)\\b\\.?\\s*[A-Z0-9]",
+    ignore_case=True,
+    perl=True,
+)
+_REF_ENTRY_SIGNAL = compile_r(
+    "(?<![0-9])(1[6-9]|20)[0-9]{2}[a-z]?(?![0-9])|\\bn\\.\\s?d\\.|\\bin press\\b|\\bforthcoming\\b|"
+    "\\b10\\.[0-9]{4,9}/",
+    ignore_case=True,
+    perl=True,
+)
+_REF_SHAPED_LABEL = compile_r(
+    "^\\s*(fig(ure)?s?|figura|abbildung|figuur|gr[a\u00e1]fico|table|tabla|tabela|tableau|tabelle|tabel|"
+    "appendix|anhang|ap[e\u00e9]ndice|annexe?|supplementary|supplemental|notes?|source)\\b",
+    ignore_case=True,
+    perl=True,
+)
+_REF_SHAPED_STOPS = compile_r("(?<!\\b[[:upper:]])(?<!\\bal)\\.\\s+\\S", perl=True)
+_REF_SHAPED_BRACKETS = compile_r("\\([^)]+\\)|\\[[^]]+\\]", perl=True)
+
+
+@overload
+def _blk_is_reference_entry(text: str) -> bool: ...
+
+
+@overload
+def _blk_is_reference_entry(text: Sequence[str]) -> list[bool]: ...
+
+
+def _blk_is_reference_entry(text: str | Sequence[str]) -> bool | list[bool]:
+    """Port of ``R/import-xml-blocks.R::.blk_is_reference_entry()``.
+
+    A reference has a year (1600 to 2099), ``"n.d."``, ``"in press"`` or
+    ``"forthcoming"``, or a DOI; a figure or table caption, an appendix's or
+    supplement's label does not count even with a year in it.
+    """
+
+    def one(item: str) -> bool:
+        plain = _blk_plain(item)
+        return _REF_ENTRY_SIGNAL.search(plain) is not None and (
+            _REF_ENTRY_CAPTION.search(plain) is None
+        )
+
+    if isinstance(text, str):
+        return one(text)
+    return [one(item) for item in text]
+
+
+@overload
+def _blk_reference_shaped(text: str) -> bool: ...
+
+
+@overload
+def _blk_reference_shaped(text: Sequence[str]) -> list[bool]: ...
+
+
+def _blk_reference_shaped(text: str | Sequence[str]) -> bool | list[bool]:
+    """Port of ``R/import-xml-blocks.R::.blk_reference_shaped()``.
+
+    Whether an entry without a year is shaped like a reference: parts separated
+    by full stops inside the line (two or more, or one with a part in brackets),
+    excluding captions, notes and source labels.
+    """
+
+    def one(item: str) -> bool:
+        if _REF_SHAPED_LABEL.search(item) is not None:
+            return False
+        stops = len(_REF_SHAPED_STOPS.findall(item))
+        if stops >= 2:
+            return True
+        return stops >= 1 and _REF_SHAPED_BRACKETS.search(item) is not None
+
+    if isinstance(text, str):
+        return one(text)
+    return [one(item) for item in text]
+
+
+def _blk_reference_list_end(entries: Sequence[str | Sequence[str]]) -> int:
+    """Port of ``R/import-xml-blocks.R::.blk_reference_list_end()``.
+
+    Position (1-based count, so ``entries[:end]`` keeps the list) of the last
+    entry that looks like a reference (:func:`_blk_is_reference_entry`),
+    extended past any immediately following reference-shaped entries without a
+    year (:func:`_blk_reference_shaped`), or ``0`` when no entry looks like one.
+    """
+    lists = [[e] if isinstance(e, str) else list(e) for e in entries]
+    is_ref = [bool(items) and any(_blk_is_reference_entry(items)) for items in lists]
+    if not any(is_ref):
+        return 0
+    end = max(i for i, ok in enumerate(is_ref) if ok) + 1
+    while end < len(lists):
+        plain_items = [_blk_plain(x) for x in lists[end]]
+        non_empty = [x for x in plain_items if str(trimws(x))]
+        if not non_empty or not _blk_reference_shaped(non_empty[0]):
+            break
+        end += 1
+    return end
+
+
 _NOT_TITLE_SECTIONS = (
     "^([0-9ivx.]+\\s+)?(introduc(tion|ci\u00f3n|cion|\u00e3o|ao|tie)|einleitung|background|antecedentes|"
     "methods?|methodology|materials? and methods|metodolog\u00eda|metodologia|m\u00e9todos?|metodos?|"
@@ -374,6 +474,7 @@ def _jats_from_blocks(blocks: Sequence[Block], meta: Mapping[str, Any] | None = 
 
     # the abstract, keywords and references, by their headings ----
     keep = [True] * len(blocks)
+    entries: list[list[str]] = [[] for _ in range(len(blocks))]
     ab_rx = _BLK_LEAD % "abstract|summary|resumen|resumo|r\u00e9sum\u00e9|resume"
     kw_rx = (
         _BLK_LEAD
@@ -409,10 +510,24 @@ def _jats_from_blocks(blocks: Sequence[Block], meta: Mapping[str, Any] | None = 
                 else:
                     more = []
                 got.extend(more)
+                entries[j] = more
                 # what is not an entry (a figure or table after the list) stays in the paper
                 if more or kind != "references" or bj["type"] == "h":
                     taken.append(j)
                 j += 1
+            if kind == "references" and j > i + 1:
+                # the list ends at its last entry that looks like a reference: what
+                # follows it under the heading (figure captions, a table, the
+                # authors' statements) is not a reference and stays in the paper.
+                # With a citation manager's references (`extra_refs`) and no such
+                # entry, nothing under the heading is a list: the manager's list
+                # was taken out of the body, and what is left is other text
+                under = list(range(i + 1, j))
+                end = _blk_reference_list_end([entries[u] for u in under])
+                if end > 0 or bool(meta.get("extra_refs")):
+                    last = under[end - 1] if end > 0 else i
+                    got = [x for u in under if u <= last for x in entries[u]]
+                    taken = [k for k in taken if k <= last]
             if kind == "abstract" and not abstract and got:
                 abstract = got
                 for k in range(i, j):
@@ -674,7 +789,17 @@ def _blocks_to_bibr12(
 
     jats = _jats_from_blocks(blocks, meta)
     parser = etree.XMLParser(huge_tree=True, resolve_entities=False)
-    xml = etree.ElementTree(etree.fromstring(jats.encode("utf-8"), parser))
+    # the XML is metacheck's own, built from the file's text: when it is not
+    # well formed, the fault is metacheck's, which the parser's message alone
+    # does not say (#831)
+    try:
+        xml = etree.ElementTree(etree.fromstring(jats.encode("utf-8"), parser))
+    except etree.XMLSyntaxError as exc:
+        raise ValueError(
+            f"metacheck turned the file's text into XML that is not well formed ({exc}). "
+            "This is a fault in metacheck, not in the file: "
+            "please report it at https://github.com/scienceverse/metacheck/issues"
+        ) from exc
     return _jats_to_bibr12(xml_path, xml=xml, input_format=input_format, producer=producer)
 
 

@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -494,7 +496,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 20 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"TIPI_2\", \"TIPI_3\", \"TIPI_4\", \"TIPI_5\", \n\"Duration (in seconds)\", \"EndDate\", \"Finished\", \"Progress\", \"Q1_DO_order\", \n\"Q2_TEXT\", \"Q8timing_Click.Count\", \"Q8timing_First.Click\", \"Q8timing_Last.Click\", \n\"Q8timing_Page.Submit\", \"RecordedDate\", \"ResponseId\", \"StartDate\", \n\"Status\", \"TIPI_1\", \"age\"), Documented = c(\"no\", \"no\", \"no\", \n\"no\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \n\"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\"), Label = c(NA, \nNA, NA, NA, \"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Other please specify\", \"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Export machinery / paradata column (not a measured variable).\", \n\"Extraverted enthusiastic\", \"Age in years\"), \"Codebook Variable\" = c(NA, \nNA, NA, NA, \"Duration (in seconds)\", \"EndDate\", \"Finished\", \"Progress\", \n\"Q1_DO_order\", \"Q2_TEXT\", \"Q8timing_Click.Count\", \"Q8timing_First.Click\", \n\"Q8timing_Last.Click\", \"Q8timing_Page.Submit\", \"RecordedDate\", \n\"ResponseId\", \"StartDate\", \"Status\", \"TIPI_1\", \"age\"), Source = c(NA, \nNA, NA, NA, NA, NA, NA, NA, NA, \"codebook.csv\", NA, NA, NA, NA, \nNA, NA, NA, NA, \"codebook.csv\", \"codebook.csv\"), Status = c(\"unlabelled\", \n\"unlabelled\", \"unlabelled\", \"unlabelled\", \"labelled\", \"labelled\", \n\"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \n\"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \n\"labelled\", \"labelled\")), row.names = c(NA, 20L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::"
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>TIPI_2<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_3<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_4<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>TIPI_5<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>Duration (in seconds)<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Duration (in seconds)<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>EndDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>EndDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Finished<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Finished<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Progress<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Progress<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q1_DO_order<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q1_DO_order<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q2_TEXT<\/td><td>yes<\/td><td>Other please specify<\/td><td>Q2_TEXT<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_Click.Count<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Click.Count<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_First.Click<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_First.Click<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>Q8timing_Last.Click<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Last.Click<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Q8timing_Page.Submit<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Q8timing_Page.Submit<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>RecordedDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>RecordedDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>ResponseId<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>ResponseId<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>StartDate<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>StartDate<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>Status<\/td><td>yes<\/td><td>Export machinery / paradata column (not a measured variable).<\/td><td>Status<\/td><td data-na=\"1\"><\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>TIPI_1<\/td><td>yes<\/td><td>Extraverted enthusiastic<\/td><td>TIPI_1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>age<\/td><td>yes<\/td><td>Age in years<\/td><td>age<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
         ]
       },
       {
@@ -757,6 +759,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -791,6 +820,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

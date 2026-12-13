@@ -28,11 +28,12 @@ def _floats(paper: Paper) -> pd.DataFrame:
         if not isinstance(t, pd.DataFrame) or not len(t) or id_col not in t.columns:
             continue
         for r in t.to_dict("records"):
+            fid = r[id_col]
             label = r.get("label")
             rows.append(
                 {
                     "kind": kind,
-                    "float_id": r[id_col],
+                    "float_id": None if fid is None or pd.isna(fid) else str(fid),
                     "label": None if label is None or pd.isna(label) else str(label),
                     "caption_text_id": r.get("text_id"),
                     "caption": r.get("caption"),
@@ -50,7 +51,7 @@ def _xref_counts(paper: Paper) -> dict[tuple[str, Any], list[Any]]:
     for r in xref.to_dict("records"):
         kind, target = r.get("xref_type"), r.get("target_id")
         if kind in ("figure", "table") and target is not None and not pd.isna(target):
-            out.setdefault((kind, target), []).append(r.get("text_id"))
+            out.setdefault((kind, str(target)), []).append(r.get("text_id"))
     return out
 
 
@@ -145,7 +146,7 @@ def _name(kind: str, label: str) -> str:
         A figure or table that is never referred to is flagged.
     """,
     keywords=["general"],
-    author=["Jakub Werner"],
+    author=["Jakub Werner <jakub@jakubwerner.com>"],
     params={"paper": "a paper object or paperlist object"},
 )
 def figure_table_refs(paper: Any) -> dict[str, Any]:
@@ -168,8 +169,11 @@ def figure_table_refs(paper: Any) -> dict[str, Any]:
         rows = _paper_rows(p)
         tables.append(rows.assign(paper_id=pd.Series([p.paper_id] * len(rows), dtype="string")))
     table = pd.concat(tables, ignore_index=True).drop(columns=["caption_text_id"])
-    table = table.assign(label=table["label"].astype("string"))
-    table = table.assign(caption=table["caption"].astype("string"))
+    table = table.assign(
+        float_id=table["float_id"].astype("string"),
+        label=table["label"].astype("string"),
+        caption=table["caption"].astype("string"),
+    )
 
     ids = [p.paper_id for p in papers]
     by_paper = {pid: table.loc[table["paper_id"] == pid] for pid in ids}

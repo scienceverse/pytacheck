@@ -60,6 +60,7 @@ means the value is a key or token, which the package never logs.
 | `LLM_MODEL` | `METACHECK_LLM_MODEL` | `google_gemini/gemini-3.1-flash-lite-preview` | shared with R. No old name. Read as `LLM_MAX_CALLS` is. |
 | `LLM_WORKERS` | `METACHECK_LLM_WORKERS`, `PYTACHECK_LLM_WORKERS` | 1 | The option `metacheck.llm.workers` comes first (the old spelling `pytacheck.llm.workers` is the same option). Accepts a positive integer or `auto` (16 for `vllm`, 4 for `ollama`/`lmstudio`, 8 for cloud providers). Any other value gives 1. |
 | `LOG` | `METACHECK_LOG`, `PYTACHECK_LOG` | `log/pytacheck.log.jsonl` in the platform data folder | A file path, used as given. |
+| `MEMORY_GUARDED` | `METACHECK_MEMORY_GUARDED` | unset | Internal flag (`1`) set inside a memory-guarded child process (`_run_memory_guarded`) so it does not spawn a second guard (shared with R, `R/memory_guard.R`). No old name. |
 | `NO_SLEEP` | `METACHECK_NO_SLEEP`, `PYTACHECK_NO_SLEEP` | off | **Any** value that is not blank turns courtesy delays and backoff sleeps off, `0` included. |
 | `PDFTOTEXT` | `METACHECK_PDFTOTEXT`, `PYTACHECK_PDFTOTEXT` | `pdftotext` on the `PATH`, then next to the reference R | Used only if the path exists. |
 | `PRESET` | `METACHECK_PRESET`, `PYTACHECK_PRESET` | the config preset, then `metacheck::default` | `use(preset=)` in code comes first. Command line and API only. The preset's source names the variable read. |

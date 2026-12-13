@@ -1,0 +1,194 @@
+{
+  "id": "tortured_phrases.backup_source",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "tortured_phrases"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Tortured Phrases"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "text",
+          "tortured_phrase",
+          "expected",
+          "fingerprint",
+          "text_id",
+          "paragraph_id",
+          "section_id",
+          "page_number",
+          "formatted",
+          "paper_id",
+          "header",
+          "section_type"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Counterfeit consciousness used preparation data.",
+              "Counterfeit consciousness used preparation data."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Counterfeit consciousness",
+              "preparation data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "artificial intelligence",
+              "training data"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "\"counterfeit consciousness\"",
+              "\"preparation data\""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Counterfeit consciousness used preparation data.",
+              "Counterfeit consciousness used preparation data."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3",
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Test",
+              "Test"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown",
+              "unknown"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 sentence that includes words in the 'tortured phrases' database. This sentence contains 2 different phrases from the database. The database lists odd replacements of established terms, such as 'preparation data' for 'training data', which are typically produced by software that rewrites text to hide plagiarism. Some phrases in the database are also ordinary terms in some fields. Check each sentence, and use the established term where the phrase replaces one.",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Phrase in the Database<\/th><th>Established Term<\/th><th>Text<\/th><th>Section Header<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Counterfeit consciousness<\/td><td>artificial intelligence<\/td><td>Counterfeit consciousness used preparation data.<\/td><td>Test<\/td><\/tr><tr class=\"even\"><td>preparation data<\/td><td>training data<\/td><td>Counterfeit consciousness used preparation data.<\/td><td>Test<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor the study that identified tortured phrases, see:\n\nCabanac G, Labbé C, Magazinov A (2021). &ldquo;Tortured phrases: A dubious writing style emerging in science. Evidence of critical issues affecting established journals.&rdquo; <a href=\"https://doi.org/10.48550/arXiv.2107.06751\">doi:10.48550/arXiv.2107.06751<\/a>.\n\nFor the Problematic Paper Screener, which keeps the 'tortured phrases' database, see:\n\nCabanac G, Labbé C, Magazinov A (2022). &ldquo;The 'Problematic Paper Screener' automatically selects suspect publications for post-publication (re)assessment.&rdquo; <a href=\"https://doi.org/10.48550/arXiv.2210.04895\">doi:10.48550/arXiv.2210.04895<\/a>.\n\nThe 'tortured phrases' database was downloaded on 2026-04-01 from its [backup on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup), as the Problematic Paper Screener could not be reached. New tortured phrases can be reported on the [Fingerprints page of the Problematic Paper Screener](https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::). Update the database with `pps_update()`.\n\n:::\n"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "yellow"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "We found 1 sentence that includes words in the 'tortured phrases' database."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "paper_id",
+          "tortured_phrases"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "6c4258abe0fec3"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

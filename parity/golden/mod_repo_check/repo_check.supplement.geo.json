@@ -173,13 +173,13 @@
         "v": [
           "#### Sequence and expression archives",
           "The paper deposited a data set in an archive for sequence and expression data. We list them, but do not download them or check them as data and code: these archives keep raw data, such as sequencing reads, in their own formats.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Deposit = \"<a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>GSE149523<\/a>\", \n    Archive = \"GEO\", Title = \"Leaf fungal microbiome\", Holds = \"12 samples, 5 MB\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Deposit<\/th><th>Archive<\/th><th>Title<\/th><th>Holds<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>GSE149523<\/a><\/td><td>GEO<\/td><td>Leaf fungal microbiome<\/td><td>12 samples, 5 MB<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Supplementary files hosted by the publisher",
           "The publisher hosts 1 supplementary file with the article (1 data).",
           "Files a publisher hosts get no DOI of their own and cannot be found or cited apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"<a href='https://doi.org/10.1371/journal.pbio.0000001' target='_blank'>S1_Data.csv<\/a>\", \n    Type = \"data\", Status = \"checked\"), row.names = c(NA, -1L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Type<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.1371/journal.pbio.0000001' target='_blank'>S1_Data.csv<\/a><\/td><td>data<\/td><td>checked<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "",
           "README files were found in all repositories."
@@ -1211,6 +1211,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

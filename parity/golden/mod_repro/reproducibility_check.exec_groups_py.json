@@ -2,7 +2,9 @@
   "id": "reproducibility_check.exec_groups_py",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Running paper code with sandbox = \"process\" does not isolate the filesystem or network. Use sandbox = \"docker\" for untrusted code."
+  ],
   "value": {
     "t": "module_output",
     "names": [
@@ -341,20 +343,20 @@
           "This module also assesses whether the paper's Python code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 4 Python code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()`-equivalent, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1:4, File = c(\"colab.py\", \"errors.py\", \n\"ok.py\", \"relative.py\"), \"Runs after\" = c(\"—\", \"—\", \"—\", \n\"—\"), Basis = c(\"none\", \"none\", \"none\", \"none\")), row.names = c(NA, \n-4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>colab.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>errors.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>ok.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>relative.py<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The Python code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 4 scripts: 1 ran without error, 2 errored, 0 timed out, 1 could not run because one of its own dependencies is unavailable, 0 did not parse, and 0 are written for Python 2 and not run. Running against current package versions: a break can reflect version drift, which argues for pinning versions (e.g. in a `requirements.txt`).",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"colab.py\", \"errors.py\", \"ok.py\", \"relative.py\"\n), Outcome = c(\"dependency_unavailable\", \"errored\", \"ran_ok\", \n\"errored\"), Detail = c(\"dependency_unavailable\", \"RuntimeError\", \n\"\", \"ImportError\"), \"Time (s)\" = 0), row.names = c(NA, \n-4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>colab.py<\/td><td>dependency_unavailable<\/td><td>dependency_unavailable<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>errors.py<\/td><td>errored<\/td><td>RuntimeError<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td>ok.py<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>relative.py<\/td><td>errored<\/td><td>ImportError<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**Dependency-unavailable errors**",
           "**1 script could not run because its own dependency is unavailable** — the package failed to `pip install`. This is an infrastructure limitation, not a defect in the paper's code, so it does **not** force the traffic light red.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"colab.py\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>colab.py<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
-          "::: {.callout-tip title=\"Output — colab.py (dependency_unavailable)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in <module>\n    from google.colab import drive\nModuleNotFoundError: No module named 'google'\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — errors.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/errors.py\", line 6, in <module>\n    raise RuntimeError(\"deliberate failure for testing\")\nRuntimeError: deliberate failure for testing\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — ok.py (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\nmean_a = 2.0\nmean_b = 5.5\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — relative.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n````\nTraceback (most recent call last):\n  File \"<root>/relative.py\", line 1, in <module>\n    from . import helpers\nImportError: attempted relative import with no known parent package\n````\n\n:::\n"
+          "::: {.callout-tip title=\"Output — colab.py (dependency_unavailable)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Traceback (most recent call last):\n  File \"<root>/colab.py\", line 1, in &lt;module&gt;\n    from google.colab import drive\nModuleNotFoundError: No module named 'google'<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — errors.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Traceback (most recent call last):\n  File \"<root>/errors.py\", line 6, in &lt;module&gt;\n    raise RuntimeError(\"deliberate failure for testing\")\nRuntimeError: deliberate failure for testing<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — ok.py (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">mean_a = 2.0\nmean_b = 5.5<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — relative.py (errored)\" collapse=\"true\"}\n\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Traceback (most recent call last):\n  File \"<root>/relative.py\", line 1, in &lt;module&gt;\n    from . import helpers\nImportError: attempted relative import with no known parent package<\/pre>\n\n:::\n"
         ]
       },
       {
@@ -979,7 +981,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.26"
+              "0.5.2.39"
             ]
           },
           {
@@ -1092,6 +1094,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

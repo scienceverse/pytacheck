@@ -428,8 +428,37 @@ def _bibr12_utc(x: Any) -> str | None:
 # ---------------------------------------------------------------------------
 
 
+def _grobid_published_date(xml: Any) -> str | None:
+    """Port of ``R/import-grobid-bibr12.R::.grobid_published_date()``.
+
+    The ``when`` of the header's ``<date type="published">``: of the journal
+    issue (``sourceDesc//monogr/imprint``) or, without one, of the publication
+    statement. Grobid writes it as a year, a year and month, or a full date.
+
+    Returns ``"YYYY"``, ``"YYYY-MM"`` or ``"YYYY-MM-DD"``, or ``None`` when
+    the header has no such date or it has another form.
+    """
+    for xpath in (
+        "//teiHeader//sourceDesc//monogr/imprint/date[@type='published']",
+        "//teiHeader//publicationStmt/date[@type='published']",
+    ):
+        node = xml_find_first(xml, xpath)
+        if node is None:
+            continue
+        raw = xml_attr(node, "when")
+        if raw is None:
+            continue
+        when = trimws(raw)
+        if grepl(r"^[12][0-9]{3}(-[01][0-9](-[0-3][0-9])?)?$", when):
+            return str(when)
+    return None
+
+
 def _grobid_to_bibr12(
-    xml_path: str | PathLike[str], schema_version: Any = "12.0", pdf_repairs: bool = True
+    xml_path: str | PathLike[str],
+    schema_version: Any = "12.0",
+    pdf_repairs: bool = True,
+    source_pdf: str | PathLike[str] | None = None,
 ) -> Paper:
     """Port of ``R/import-grobid-bibr12.R::.grobid_to_bibr12()``.
 
@@ -459,10 +488,14 @@ def _grobid_to_bibr12(
     def warn(code: str, message: str) -> None:
         warns.append({"code": code, "message": message})
 
-    # source: the PDF Grobid read, when it is next to the TEI ----
-    stem = str(sub(r"\.tei\.xml$", "", path, ignore_case=True))
-    pdfs = [stem, str(sub(r"\.xml$", ".pdf", path, ignore_case=True))]
-    pdfs = [p for p in pdfs if grepl(r"\.pdf$", p, ignore_case=True) and os.path.exists(p)]
+    # source: explicit source_pdf (from convert_grobid(save_path = NULL), U260),
+    # or the PDF Grobid read when it sits next to the TEI ----
+    if source_pdf is not None and os.path.exists(os.fspath(source_pdf)):
+        pdfs = [os.fspath(source_pdf)]
+    else:
+        stem = str(sub(r"\.tei\.xml$", "", path, ignore_case=True))
+        pdfs = [stem, str(sub(r"\.xml$", ".pdf", path, ignore_case=True))]
+        pdfs = [p for p in pdfs if grepl(r"\.pdf$", p, ignore_case=True) and os.path.exists(p)]
     src_path = pdfs[0] if pdfs else path
     if not pdfs:
         warn(
@@ -791,6 +824,10 @@ def _grobid_to_bibr12(
         "abstract": _na_if_empty([abstract])[0],
         "keywords": keywords,
         "doi": _bibr12_doi([doi])[0],
+        # the date the header gives for the publication, as Grobid normalised it
+        # ("2022-01-06", "2015-05" or "2005"): it was not stored, so no check
+        # could compare a date with the paper's own (#716)
+        "published_date": _grobid_published_date(xml),
     }
 
     # extraction: Grobid produced it, pytacheck converted it ----

@@ -60,7 +60,7 @@
           "#### Reported vs. reproduced",
           "1 statistical test reported in the manuscript text was checked against the extracted analysis output: 1 matched (1 fully, 0 partially) — 100% found.",
           "Some reported values were only found alongside OTHER components after being separated from their own originally-reported neighbours (e.g. a mean split from its own confidence interval). The \"Plausible\" column marks whether that split is well-supported: TRUE when the pieces still trace back to the same underlying variable (via the output's own row labels), FALSE when no such link was found — a FALSE match is not necessarily wrong, but is worth checking against its own Source file/Analysis columns before treating it as confirmed.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reported = \"t=3.75 df=67 p=<0.001\", Found = TRUE, \n    Confidence = \"full\", Plausible = \"yes\", \"Matched values\" = \"t=3.75, df=67, p=<0.001\", \n    \"Not matched\" = \"\", \"Source file\" = \"sample.omv\", Analysis = \"ttestOneS\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reported<\/th><th>Found<\/th><th>Confidence<\/th><th>Plausible<\/th><th>Matched values<\/th><th>Not matched<\/th><th>Source file<\/th><th>Analysis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>t=3.75 df=67 p=&lt;0.001<\/td><td>TRUE<\/td><td>full<\/td><td>yes<\/td><td>t=3.75, df=67, p=&lt;0.001<\/td><td><\/td><td>sample.omv<\/td><td>ttestOneS<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -4059,6 +4059,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

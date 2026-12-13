@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -493,6 +498,24 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows",
               "few rows",
@@ -510,6 +533,24 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null,
@@ -557,14 +598,11 @@
           "**Repository: https://osf.io/remot**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    └── remote.csv  📊 data ex2\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## study.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:20, age = c(23L, 35L, 41L, 29L, 30L, 22L, \n19L, 55L, 61L, 44L, 38L, 27L, 33L, 25L, 48L, 52L, 36L, 40L, 21L, \n26L), gender = c(\"Male\", \"Female\", \"Male\", \"Female\", \"Male\", \n\"Female\", \"Male\", \"Female\", \"Male\", \"Female\", \"Male\", \"Female\", \n\"Male\", \"Female\", \"Male\", \"Female\", \"Male\", \"Female\", \"Male\", \n\"Female\"), score = c(0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, \n5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10)), row.names = c(NA, \n20L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><th>gender<\/th><th class=\"dt-right\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">23<\/td><td>Male<\/td><td class=\"dt-right\">0.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">35<\/td><td>Female<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">41<\/td><td>Male<\/td><td class=\"dt-right\">1.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">29<\/td><td>Female<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">30<\/td><td>Male<\/td><td class=\"dt-right\">2.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">22<\/td><td>Female<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">19<\/td><td>Male<\/td><td class=\"dt-right\">3.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">55<\/td><td>Female<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">61<\/td><td>Male<\/td><td class=\"dt-right\">4.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">44<\/td><td>Female<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">38<\/td><td>Male<\/td><td class=\"dt-right\">5.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">27<\/td><td>Female<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">33<\/td><td>Male<\/td><td class=\"dt-right\">6.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">25<\/td><td>Female<\/td><td class=\"dt-right\">7<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">48<\/td><td>Male<\/td><td class=\"dt-right\">7.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">52<\/td><td>Female<\/td><td class=\"dt-right\">8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">36<\/td><td>Male<\/td><td class=\"dt-right\">8.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">40<\/td><td>Female<\/td><td class=\"dt-right\">9<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">21<\/td><td>Male<\/td><td class=\"dt-right\">9.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">26<\/td><td>Female<\/td><td class=\"dt-right\">10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## study.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"age\", \"gender\", \"id\", \"score\"), Representation = c(\"numeric\", \n\"text\", \"text\", \"numeric\"), Level = c(\"ratio\", \"nominal\", \"nominal\", \n\"continuous\"), Concept = c(\"age\", \"gender\", \"id\", \"\"), Role = c(\"measure\", \n\"design\", \"identifier\", \"measure\"), Unit = c(\"years\", \"\", \"\", \n\"\"), Rows = c(20L, 20L, 20L, 20L), \"% Missing\" = c(0, 0, 0, 0\n), \"N Unique\" = c(20L, 2L, 20L, 20L), Mean = c(35.25, NA, NA, \n5.25), SD = c(12.052, NA, NA, 2.958), Min = c(19, NA, NA, 0.5\n), Max = c(61, NA, NA, 10)), row.names = c(\"age\", \"gender\", \"id\", \n\"score\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
-          "We examined 4 columns across 1 data file.",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 1 data file could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "::: {.panel-tabset}\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>age<\/td><td>numeric<\/td><td>ratio<\/td><td>age<\/td><td>measure<\/td><td>years<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">35.25<\/td><td class=\"dt-right\">12.052<\/td><td class=\"dt-right\">19<\/td><td class=\"dt-right\">61<\/td><\/tr><tr class=\"even\"><td>gender<\/td><td>text<\/td><td>nominal<\/td><td>gender<\/td><td>design<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>score<\/td><td>numeric<\/td><td>continuous<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">5.25<\/td><td class=\"dt-right\">2.958<\/td><td class=\"dt-right\">0.5<\/td><td class=\"dt-right\">10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 4 columns across 1 data file."
         ]
       },
       {
@@ -1146,6 +1184,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1284,6 +1345,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

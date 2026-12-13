@@ -256,7 +256,6 @@
                   "dateCreated",
                   "datePublished",
                   "hasPart",
-                  "variableMeasured",
                   "about",
                   "metacheck:softwareRequirements"
                 ],
@@ -393,26 +392,6 @@
                             "t": "chr",
                             "v": [
                               "README.md"
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "t": "list",
-                    "names": null,
-                    "v": [
-                      {
-                        "t": "list",
-                        "names": [
-                          "@id"
-                        ],
-                        "v": [
-                          {
-                            "t": "chr",
-                            "v": [
-                              "#variable-"
                             ]
                           }
                         ]
@@ -1336,6 +1315,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

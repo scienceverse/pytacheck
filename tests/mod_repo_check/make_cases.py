@@ -87,18 +87,9 @@ def r_expr(spec: dict[str, Any]) -> str:
     args = "".join(f", {k} = {rval(v)}" for k, v in (spec.get("args") or {}).items())
     run = f'module_run({r_paper(spec)}, "repo_check"{args})'
     if spec.get("tables"):
-        run = (
-            "(function(mo) { rep <- unlist(mo$report); "
-            'm <- unlist(regmatches(rep, gregexpr("(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)", '
-            "rep, perl = TRUE))); "
-            "lapply(m, function(s) as.data.frame(eval(parse(text = s)))) })"
-            f"({run})"
-        )
+        run = f"(function(mo) pc_report_tables(mo$report))({run})"
     elif spec.get("report"):
-        run = (
-            r'gsub("(?s)\n```\\{r\\}.*?\n```\n", "\n<R-CHUNK>\n", '
-            f"module_report({run}), perl = TRUE)"
-        )
+        run = f"pc_mask_report(module_report({run}))"
     dirs = rvec([r_mock_dir(m) for m in (spec.get("mocks") or ["local", "apis"])])
     rbox = RBOX_R[spec["rbox"]](spec) if spec.get("rbox") else ""
     rbox += SCENARIO_R[spec["scenario"]] if spec.get("scenario") else ""

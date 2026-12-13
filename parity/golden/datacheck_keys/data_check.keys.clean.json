@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -407,6 +412,20 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows"
             ]
@@ -420,6 +439,20 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null
@@ -457,14 +490,11 @@
           "**Repository: clean**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── analysis.R  💻 code          ex1\n├── data.csv    📊 data          ex1\n└── notes.txt   📖 documentation ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:20, worry = c(2L, 1L, 2L, 1L, 2L, 1L, 2L, \n1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 1L)), row.names = c(NA, \n20L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">worry<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"worry\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"nominal\"), Concept = c(\"id\", \n\"\"), Role = c(\"identifier\", \"design\"), Unit = c(\"\", \"\"), Rows = c(20L, \n20L), \"% Missing\" = c(0, 0), \"N Unique\" = c(20L, 2L), Mean = c(NA, \n1.5), SD = c(NA, 0.513), Min = c(NA, 1), Max = c(NA, 2)), row.names = c(\"id\", \n\"worry\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
-          "We examined 2 columns across 1 data file.",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 1 data file could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "::: {.panel-tabset}\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>worry<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"dt-right\">20<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1.5<\/td><td class=\"dt-right\">0.513<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 2 columns across 1 data file."
         ]
       },
       {
@@ -971,6 +1001,29 @@
         "nrow": 0,
         "names": [
           "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
           "repo_url",
           "repo_type",
           "repo_error"
@@ -1130,6 +1183,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

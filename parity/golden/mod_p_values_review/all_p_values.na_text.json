@@ -163,7 +163,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p = .03\", \"p < .01 \", \"p < .01\"), Sentence = c(\"p = .03\", \n\"Twice p < .01 and p < .01\", \"Twice p < .01 and p < .01\")), row.names = c(NA, \n-3L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p = .03<\/td><td>p = .03<\/td><\/tr><tr class=\"even\"><td>p &lt; .01 <\/td><td>Twice p &lt; .01 and p &lt; .01<\/td><\/tr><tr class=\"odd\"><td>p &lt; .01<\/td><td>Twice p &lt; .01 and p &lt; .01<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
         ]
       },
@@ -209,6 +209,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

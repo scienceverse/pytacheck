@@ -16,6 +16,9 @@
 # R's format() display widths in the data tree.
 [files]
 "inst/modules/data_check.R" = ["src/metacheck/modules/data_check.py", "src/metacheck/modules/_data_check.py"]
+"R/data_read_file.R" = ["src/metacheck/datacheck/_read_file.py"]
+"R/memory_guard.R" = ["src/metacheck/datacheck/_memory_guard.py"]
+"R/spreadsheet_blocks.R" = ["src/metacheck/datacheck/_spreadsheet_blocks.py"]
 # the key scanner (metacheck #607); its rules are resources/databases/key_patterns.json.gz
 # (betterleaks, MIT), made by scripts/convert_key_patterns.R from inst/databases/key_patterns.Rds
 "R/keys.R" = ["src/metacheck/keys.py"]
@@ -59,6 +62,11 @@
 ".dv_ods_colored_styles" = "metacheck.modules._data_check:dv_ods_colored_styles"
 ".dv_ods_col_letter" = "metacheck.modules._data_check:dv_ods_col_letter"
 ".dv_ods_inspect_sheet" = "metacheck.modules._data_check:dv_ods_inspect_sheet"
+".dv_ods_sheet_facts" = "metacheck.datacheck._spreadsheet_blocks:_dv_ods_sheet_facts"
+".dv_ods_facts_combine" = "metacheck.datacheck._spreadsheet_blocks:_dv_ods_facts_combine"
+".xlsx_read_blocks" = "metacheck.datacheck._spreadsheet_blocks:_read_xlsx_sheet_blocks"
+".ods_read_blocks" = "metacheck.datacheck._spreadsheet_blocks:_ods_inspect_blocks"
+".ods_xml_con" = "metacheck.datacheck._spreadsheet_blocks:_ods_open_xml"
 # careless::longstring() / careless::irv() (a suggested package; ported natively)
 "careless::longstring" = "metacheck.modules._data_check:_longstring"
 "careless::irv" = "metacheck.modules._data_check:_irv"

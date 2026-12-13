@@ -36,7 +36,8 @@ import numpy as np
 import pandas as pd
 
 from metacheck._r.base import trimws
-from metacheck._r.regex import grepl, gsub, regextract, sub
+from metacheck._r.regex import grepl, gsub, regexec, regextract, sub
+from metacheck._values import as_float
 from metacheck.datacheck._columns_codebook import (
     _extract_json_codebook,
     _extract_markdown_codebook,
@@ -819,7 +820,9 @@ _ORDERED_NEUTRAL_RE = (
 _ORDERED_SERIES_RE = (
     r"\b(agree|disagree)\b",
     r"\b(never|rarely|seldom|sometimes|occasionally|often|frequently|usually|always"
-    r"|most of the time|every day|daily|weekly|monthly|yearly|once|twice)\b",
+    r"|most of the time|every day|daily|weekly|monthly|yearly|once|twice"
+    r"|every time|each time|all the time|hardly ever|half the time|most times"
+    r"|some of the time|none of the time|constantly|regularly)\b",
     r"\b(not at all|a little|slightly|somewhat|moderately|quite a bit|very much|extremely"
     r"|a lot|completely)\b",
     r"\b(satisfied|dissatisfied)\b",
@@ -827,8 +830,147 @@ _ORDERED_SERIES_RE = (
     r"^(very )?(poor|fair|good|bad|excellent)$",
     r"^(very )?(low|medium|moderate|high)$",
 )
+
+#: R: .ordered_word_rank -- place of each answer word on its scale, from low to high
+_ORDERED_WORD_RANK: dict[str, float] = {
+    # frequency
+    "never": 0.0,
+    "none of the time": 0.0,
+    "almost never": 1.0,
+    "hardly ever": 1.0,
+    "rarely": 1.0,
+    "seldom": 1.0,
+    "occasionally": 2.0,
+    "sometimes": 2.0,
+    "some of the time": 2.0,
+    "half the time": 3.0,
+    "often": 4.0,
+    "frequently": 4.0,
+    "regularly": 4.0,
+    "usually": 5.0,
+    "most of the time": 5.0,
+    "most times": 5.0,
+    "almost always": 6.0,
+    "always": 7.0,
+    "every time": 7.0,
+    "each time": 7.0,
+    "all the time": 7.0,
+    "constantly": 7.0,
+    # intensity
+    "not at all": 0.0,
+    "a little": 1.0,
+    "a little bit": 1.0,
+    "slightly": 1.0,
+    "somewhat": 2.0,
+    "moderately": 2.0,
+    "quite a bit": 3.0,
+    "a lot": 3.0,
+    "very much": 4.0,
+    "extremely": 4.0,
+    "completely": 4.0,
+    # quality and amount
+    "very poor": 0.0,
+    "very bad": 0.0,
+    "poor": 1.0,
+    "bad": 1.0,
+    "fair": 2.0,
+    "good": 3.0,
+    "very good": 4.0,
+    "excellent": 5.0,
+    "very low": 0.0,
+    "low": 1.0,
+    "medium": 2.0,
+    "moderate": 2.0,
+    "high": 3.0,
+    "very high": 4.0,
+}
+
+_BI_ORDERED_RE = (
+    r"^(strongly |completely |totally |very |extremely )?"
+    r"(somewhat |slightly |mildly |moderately |mostly |partly |a little )?"
+    r"(agree|disagree|satisfied|dissatisfied|likely|unlikely)$"
+)
+_NEG_ORDERED_RE = r"^not (at all )?(agree|satisfied|likely|concerned|happy|important)$"
+
+
+def _col_ordered_rank(u: Sequence[str | None], kind: str | None) -> list[float] | None:
+    """Rank the distinct values of an ordered text column from low to high.
+
+    Port of ``R/data-columns.R::.col_ordered_rank()``: returns one number per value
+    (``math.inf`` for neutral/after-scale answers), or ``None`` when any value cannot
+    be placed or two values share the same rank.
+    """
+    try:
+        v = [
+            sub(r"[.!]+$", "", sub(r"^[-0-9]+[.):]?\s+", "", s)).strip(" \t\r\n")
+            for s in (
+                gsub('^"|"$', "", (t or "").strip(" \t\r\n")).strip(" \t\r\n").lower() for t in u
+            )
+        ]
+        neutral = [bool(grepl(_ORDERED_NEUTRAL_RE, s, perl=True)) for s in v]
+        rank: list[float | None] = [None] * len(v)
+        if kind == "ranges of numbers":
+            num_re = r"\d[\d,]*(\.\d+)?"
+            extracted = regextract(num_re, v, perl=True)
+            for i, s in enumerate(v):
+                hit = extracted[i]
+                if hit is None:
+                    continue
+                val = as_float(hit.replace(",", ""))
+                if val is None or math.isnan(val):
+                    continue
+                below = bool(
+                    grepl(r"^(<|under|below|less than|fewer than|up to|unter|weniger als)", s)
+                )
+                above = bool(
+                    grepl(r"^(>|over|above|more than|mehr als)|\+|or (more|older|above|over)", s)
+                )
+                rank[i] = val - 0.5 * below + 0.5 * above
+        elif kind == "ordered answer words":
+            is_bi = [False] * len(v)
+            for i, s in enumerate(v):
+                m = regexec(_BI_ORDERED_RE, s)
+                if len(m) == 4:
+                    is_bi[i] = True
+                    pos = m[3] in ("agree", "satisfied", "likely")
+                    step = 3.0 if m[1] else (1.0 if m[2] else 2.0)
+                    rank[i] = 3.0 + step if pos else 3.0 - step
+            # "not at all satisfied", "not likely": the low end of the scale
+            for i, s in enumerate(v):
+                if rank[i] is None:
+                    m = regexec(_NEG_ORDERED_RE, s)
+                    if len(m) == 3:
+                        rank[i] = 0.0 if m[1] else 1.0
+            if any(is_bi):
+                for i, s in enumerate(v):
+                    if grepl(r"^(neutral|neither.*|undecided)$", s):
+                        rank[i] = 3.0
+            for i, s in enumerate(v):
+                if rank[i] is None and not neutral[i]:
+                    rank[i] = _ORDERED_WORD_RANK.get(s)
+            # "No, never", "Yes, always": the answer after the yes or no
+            for i, s in enumerate(v):
+                if rank[i] is None and not neutral[i]:
+                    rank[i] = _ORDERED_WORD_RANK.get(sub(r"^(no|yes),?\s+", "", s))
+        else:
+            return None
+        for i in range(len(v)):
+            if rank[i] is None and neutral[i]:
+                rank[i] = math.inf
+        if any(r is None for r in rank):
+            return None
+        out = [float(r) for r in rank if r is not None]
+        placed = [r for r in out if math.isfinite(r)]
+        if len(placed) < 3 or len(set(placed)) != len(placed):
+            return None
+        return out
+    except Exception:
+        return None
+
+
 # a number, with a currency sign before it or a unit after it
 _ORD_NUM = r"[^\s\w.,<>=+-]?\s?\d[\d,.]*\s?[%k]?"
+_ORD_TWO_RE = r"^\D{0,3}(" + _ORD_NUM + r")\s?(-|\p{Pd}|to|bis)\s?\D{0,3}(" + _ORD_NUM + ")"
 _ORD_RANGE_RE = (
     "^(" + _ORD_NUM + r"\s?(-|\p{Pd}|to|bis)\s?" + _ORD_NUM
     + "|" + _ORD_NUM + r"\s?\+"
@@ -856,6 +998,25 @@ def _col_ordered_text(u: Sequence[str | None]) -> str | None:
         return None
     is_range = [bool(grepl(_ORD_RANGE_RE, s, perl=True)) for s in v]
     plain = [bool(grepl(_ORD_PLAIN_RE, s, perl=True)) for s in v]
+    # the ranges of a scale do not overlap ("18-25", "26-35"); codes written as
+    # two numbers do ("1545-7885" and "1549-1676", ISSNs, were taken for ranges)
+    two = [m for m in (regexec(_ORD_TWO_RE, s, perl=True) for s in v) if len(m) >= 4]
+    if two:
+        lo_vals = [as_float(re.sub(r"[^0-9.]", "", m[1])) for m in two]
+        hi_vals = [as_float(re.sub(r"[^0-9.]", "", m[-1])) for m in two]
+        if any(x is None or math.isnan(x) for x in lo_vals) or any(
+            x is None or math.isnan(x) for x in hi_vals
+        ):
+            is_range = [False] * len(v)
+        else:
+            lo_f = [float(x) for x in lo_vals if x is not None]
+            hi_f = [float(x) for x in hi_vals if x is not None]
+            order = sorted(range(len(lo_f)), key=lambda i: lo_f[i])
+            if any(hi_f[i] < lo_f[i] for i in range(len(lo_f))) or (
+                len(order) > 1
+                and any(hi_f[order[i]] > lo_f[order[i + 1]] for i in range(len(order) - 1))
+            ):
+                is_range = [False] * len(v)
     if sum(is_range) >= 2 and all(r or p for r, p in zip(is_range, plain, strict=True)):
         return "ranges of numbers"
     # (a number before the answer, "1. Agree", is not part of the answer)
@@ -945,9 +1106,17 @@ def _col_value_facts(x_raw: Any, counts: bool = True, x_for_stats: Any = None) -
     out["mode_n"] = int(cnt[top])
     if not plain and k >= 3:
         out["ordered_text"] = _col_ordered_text(u_txt)
+    # numbers in ascending order, ordered answers in the order of their scale
+    # (from "never" to "every time"), other values from the most to the least
+    # frequent; neutral answers after the scale, by frequency
+    rank = (
+        _col_ordered_rank(u_txt, out["ordered_text"]) if out["ordered_text"] is not None else None
+    )
     if num.size == n and k > 1:
         keys = list(uniq.astype("float64")) if plain else _parse_comma_texts(u_txt)
         ord_ = sorted(range(k), key=lambda i: (keys[i] is None or keys[i] != keys[i], keys[i] or 0))
+    elif rank is not None:
+        ord_ = sorted(range(k), key=lambda i: (rank[i], -cnt[i]))
     else:
         ord_ = sorted(range(k), key=lambda i: -cnt[i])
     agg: dict[str, int] = {}
@@ -1106,6 +1275,7 @@ def _osd_safe_code(x: Any, max_chars: int = 40) -> str | None:
 _PROVENANCE = {
     "dictionary": "Matched a known instrument in metacheck's scale dictionary (OpenScales-derived or curated).",
     "self_generated": "This label was GENERATED BY metacheck from the item wording. It is NOT a recognised named instrument, only metacheck's inference of what the items measure.",
+    "column_names": "Named from the words its column names begin with: what the items measure, NOT a recognised instrument, and not checked against the paper.",
     "unnamed_block": "A coherent block of same-prefix rating columns detected in the data, but NOT named: neither a known instrument nor a construct metacheck could infer from the available text. Recorded for its structure (items + response scale) only.",
     "manuscript": "A named instrument identified from the manuscript text but not present in the OpenScales registry.",
 }  # fmt: skip
@@ -1136,6 +1306,8 @@ def _osd_code_and_provenance(scale: Any, prefix: Any, scale_source: Any, dict: A
         source = "dictionary"
     elif src == "self_generated":
         source, ref_code = "self_generated", None
+    elif src == "column_names":
+        source, ref_code = "column_names", None
     elif src == "unnamed_block":
         source, ref_code = "unnamed_block", None
     else:
@@ -1145,16 +1317,11 @@ def _osd_code_and_provenance(scale: Any, prefix: Any, scale_source: Any, dict: A
 
 @functools.cache
 def _scale_ref_data() -> dict[str, Any]:
-    """Port of ``.scale_ref_data()``: the OpenScales item-level reference datasets.
-
-    ``scale_meta`` / ``scale_items`` / ``scale_scoring`` are looked up in
-    :mod:`metacheck.resources` (as R looks them up in the package namespace);
-    metacheck at the pinned commit ships none of them, so each is ``None``.
-    """
+    """Port of ``.scale_ref_data()``: the OpenScales item-level reference datasets."""
 
     def get_ds(nm: str) -> Any:
         try:
-            mod = importlib.import_module("metacheck.resources")
+            mod = importlib.import_module("metacheck.datacheck.scale_items")
         except ImportError:  # pragma: no cover
             return None
         obj = getattr(mod, nm, None)

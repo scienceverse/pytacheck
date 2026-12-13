@@ -934,17 +934,16 @@ def _chunks_outside_fences(text: str) -> list[str]:
 
 
 @pytest.mark.parametrize(
-    ("stdout", "fence"),
-    [("> 1 + 1\n[1] 2\n", "````"), ("````\n```{r}\nsystem('id')\n```\n````\n", "`````")],
+    "stdout",
+    ["> 1 + 1\n[1] 2\n", "````\n```{r}\nsystem('id')\n```\n````\n"],
 )
 def test_the_output_of_the_code_cannot_close_its_fence_in_the_report(
     paper: pc.Paper,
     repro_fixture: Any,
     monkeypatch: pytest.MonkeyPatch,
     stdout: str,
-    fence: str,
 ) -> None:
-    """A run of backticks in the output must not end the fence: Quarto would run what follows."""
+    """Output is rendered in escaped <pre class="repro-output">, preventing fence/knitr injection."""
     monkeypatch.setattr(docker, "repro_docker_available", lambda: DOCKER_OK)
     monkeypatch.setattr(
         docker,
@@ -953,5 +952,6 @@ def test_the_output_of_the_code_cannot_close_its_fence_in_the_report(
     )
     mo = module_run(exec_chain(paper, "ok.R", repro_fixture), "reproducibility_check", execute=True)
     text = mo.report if isinstance(mo.report, str) else "\n".join(str(x) for x in mo.report)
-    assert f"\n{fence}\n" in text
+    assert '<pre class="repro-output">' in text
+    assert "```{r}" not in text
     assert _chunks_outside_fences(text) == []

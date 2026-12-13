@@ -44,7 +44,7 @@ import pandas as pd
 from metacheck._r.base import as_character, r_round, trimws
 from metacheck._r.frames import bind_rows
 from metacheck._r.regex import grepl, gsub
-from metacheck._values import as_str
+from metacheck._values import as_str, is_true
 from metacheck.repro.core import (
     _NOT_STARTED,
     _chr_list,
@@ -822,6 +822,47 @@ _DEB_RE = re.compile(r"^[a-z0-9][a-z0-9.+-]*$")
 _IMAGE_CLEANUP = "docker-image:"
 
 
+def _repro_sysreqs_fetch(url: str) -> dict[str, Any] | None:
+    """Port of ``R/reproducibility_check_docker.R::.repro_sysreqs_fetch()``.
+
+    One request to Posit's list of system requirements: ``{"packages": list[str],
+    "unknown": bool}``, ``packages`` the Ubuntu packages it names, ``unknown`` ``True``
+    when it refused the request because it does not know one of the names
+    (``"unrecognized package id"``). ``None`` when the list could not be read (no
+    connection, any other answer).
+    """
+    from metacheck import _json, http
+
+    try:
+        resp = http.request("GET", url, max_tries=1, timeout=60)
+    except Exception:
+        return None
+    if resp is None:
+        return None
+    try:
+        body = resp.text
+    except Exception:
+        body = ""
+    if resp.status_code != 200:
+        if "unrecognized package id" in body:
+            return {"packages": [], "unknown": True}
+        return None
+    try:
+        ans = _json.loads(body)
+    except Exception:
+        return None
+    if not isinstance(ans, Mapping):
+        return None
+    reqs = ans.get("requirements")
+    pkgs: list[str] = []
+    for r in reqs if isinstance(reqs, list) else []:
+        inner = r.get("requirements") if isinstance(r, Mapping) else None
+        debs = inner.get("packages") if isinstance(inner, Mapping) else None
+        if isinstance(debs, list):
+            pkgs.extend(str(d) for d in debs if d is not None)
+    return {"packages": pkgs, "unknown": False}
+
+
 def _repro_sysreqs(
     pkgs: Sequence[str | None], distribution: str = "ubuntu", release: str = "24.04"
 ) -> list[str] | None:
@@ -832,10 +873,12 @@ def _repro_sysreqs(
     libtesseract-dev and tesseract-ocr-eng, for sf libgdal-dev and three more (#652, point
     2; #589). In groups of 40 names, as the address carries them. ``[]`` when none are
     needed, ``None`` when the list could not be read.
+
+    The list refuses a whole request when it does not know one of its names (a
+    Bioconductor package, a package from GitHub): a refused group is asked again in two
+    halves, down to the single name the list does not know, which is left out (#589).
     """
     from urllib.parse import quote
-
-    from metacheck import http
 
     names = list(
         dict.fromkeys(
@@ -844,29 +887,36 @@ def _repro_sysreqs(
     )
     if not names:
         return []
+    base = (
+        "https://packagemanager.posit.co/__api__/repos/cran/sysreqs?distribution="
+        + quote(distribution)
+        + "&release="
+        + quote(release)
+    )
+
+    def ask(group: list[str]) -> list[str] | None:
+        ans = _repro_sysreqs_fetch(base + "".join("&pkgname=" + quote(p) for p in group))
+        if ans is None:
+            return None
+        if not is_true(ans.get("unknown")):
+            return list(ans.get("packages") or [])
+        if len(group) == 1:
+            return []
+        mid = len(group) // 2
+        first = ask(group[:mid])
+        if first is None:
+            return None
+        second = ask(group[mid:])
+        if second is None:
+            return None
+        return [*first, *second]
+
     out: list[str] = []
     for start in range(0, len(names), 40):
-        group = names[start : start + 40]
-        url = (
-            "https://packagemanager.posit.co/__api__/repos/cran/sysreqs?distribution="
-            + quote(distribution)
-            + "&release="
-            + quote(release)
-            + "".join("&pkgname=" + quote(p) for p in group)
-        )
-        try:
-            resp = http.request("GET", url, max_tries=1, timeout=60)
-            if resp is None or resp.status_code != 200:
-                return None
-            ans = resp.json()
-        except Exception:
+        got = ask(names[start : start + 40])
+        if got is None:
             return None
-        reqs = ans.get("requirements") if isinstance(ans, Mapping) else None
-        for r in reqs if isinstance(reqs, list) else []:
-            inner = r.get("requirements") if isinstance(r, Mapping) else None
-            debs = inner.get("packages") if isinstance(inner, Mapping) else None
-            if isinstance(debs, list):
-                out.extend(str(d) for d in debs if d is not None)
+        out.extend(got)
     return list(dict.fromkeys(d for d in out if _DEB_RE.match(d)))
 
 
@@ -1559,10 +1609,11 @@ def repro_install_deps_docker(
 def _repro_docker_capture_preamble() -> list[str]:
     """The capture helpers as standalone script lines (``.repro_docker_capture_preamble()``).
 
-    metacheck deparses ``.r_capture_helpers()`` to top-level definitions; here
-    the ported helpers (:mod:`metacheck.statout.r_capture`) are built from
-    source and assigned into the global environment, together with the
-    dependency-free JSON writer the container uses for its capture sidecar.
+    metacheck deparses ``.r_capture_helpers()`` to definitions evaluated inside an
+    isolated capture environment (``.mc_cap_env``); here the ported helpers
+    (:mod:`metacheck.statout.r_capture`) are built from source and assigned into
+    the enclosing capture environment, together with the dependency-free JSON writer
+    the container uses for its capture sidecar.
     """
     from metacheck.statout.r_capture import _JSON_R, _r_capture_helpers
 
@@ -1570,7 +1621,7 @@ def _repro_docker_capture_preamble() -> list[str]:
         *_JSON_R.strip("\n").split("\n"),
         ".repro_capture_helpers <- " + _r_capture_helpers(),
         "for (.nm in names(.repro_capture_helpers))",
-        "  assign(.nm, .repro_capture_helpers[[.nm]], envir = globalenv())",
+        "  assign(.nm, .repro_capture_helpers[[.nm]], envir = environment())",
         "rm(.nm)",
     ]
     return "\n".join(src).split("\n")
@@ -1612,6 +1663,14 @@ _WRAPPER_ENV_SETUP = [
     "    pandoc <- pandoc[file.exists(pandoc)]",
     "    if (length(pandoc)) Sys.setenv(RSTUDIO_PANDOC = dirname(pandoc[1]))",
     "  }",
+    # reticulate does not use the image's Python by itself: it downloads uv to fetch one,
+    # and without the internet stops with "uv bootstrap failed", "Installation of Python
+    # not found" (10.1111/1365-2664.14382, #589). The fallback setting names the image's
+    # Python for a script that chooses none; a script's own use_python() or environment
+    # still wins.
+    '  python <- Sys.which("python3")',
+    '  if (nzchar(python) && !nzchar(Sys.getenv("RETICULATE_PYTHON_FALLBACK")))',
+    "    Sys.setenv(RETICULATE_PYTHON_FALLBACK = unname(python))",
     "  options(knitr.graphics.error = FALSE)",
     '  if (isTRUE(capabilities("cairo"))) options(device = function(...) '
     'grDevices::cairo_pdf("Rplots.pdf", onefile = TRUE))',
@@ -1644,8 +1703,11 @@ def _wrapper_lines(
         '  Sys.setenv(R_LIBS = paste(.libPaths(), collapse = ":"))',
     ]
     lines = [
-        *preamble,
         ".repro_docker_run <- function() {",
+        "  .mc_cap_env <- local({",
+        *preamble,
+        "    environment()",
+        "  }, envir = new.env(parent = baseenv()))",
         *_WRAPPER_ENV_SETUP[:-1],
         # A script that finds its own folder from "--file=" in commandArgs() found this wrapper
         # in /sandbox instead of its own folder (4sw6h_v4; #648): the command line it sees
@@ -1657,8 +1719,8 @@ def _wrapper_lines(
         *_WRAPPER_ENV_SETUP[-1:],
         *(lib_setup if lib else []),
         "  captures <- list()",
-        f'  on.exit(try(.mc_write_json(captures, "{cap_file_container}"), silent = TRUE), '
-        "add = TRUE)",
+        f'  on.exit(try(.mc_cap_env$.mc_write_json(captures, "{cap_file_container}"), '
+        "silent = TRUE), add = TRUE)",
         f'  exprs <- parse("{container_script}", keep.source = TRUE)',
         '  srcrefs <- attr(exprs, "srcref")',
         "  env <- globalenv()",
@@ -1676,7 +1738,8 @@ def _wrapper_lines(
         "    res <- withVisible(eval(e, envir = env))",
         "    if (res$visible) print(res$value)",
         '    call_txt <- paste(txt, collapse = " ")',
-        "    rec <- tryCatch(.r_capture_value(res$value, call_txt), error = function(e) NULL)",
+        "    rec <- tryCatch(.mc_cap_env$.r_capture_value(res$value, call_txt), "
+        "error = function(e) NULL)",
         "    if (!is.null(rec)) {",
         "      rec$line <- if (!is.null(sr)) as.integer(sr[1L]) else NA_integer_",
         "      rec$call_text <- call_txt",

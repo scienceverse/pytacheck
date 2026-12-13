@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -188,9 +190,9 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 2 codebook/README/label sources and 2 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"mood\", \"id\"), Documented = c(\"conflict\", \n\"no\"), Label = c(\"Sleep quality rating | Positive affect\", NA\n), \"Codebook Variable\" = c(\"mood\", NA), Source = c(\"codebook_b.csv | codebook.csv\", \nNA), Status = c(\"conflicting_definition\", \"unlabelled\")), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>mood<\/td><td>conflict<\/td><td>Sleep quality rating | Positive affect<\/td><td>mood<\/td><td>codebook_b.csv | codebook.csv<\/td><td>conflicting_definition<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Conflicting or Ambiguous Definitions\n\n1 matched column has more than one codebook definition, or a definition scoped to a different experiment. These are matched to a codebook but need manual resolution before the label can be trusted.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"s.csv\", Column = \"mood\", \"Conflicting Labels\" = \"Sleep quality rating | Positive affect\", \n    Sources = \"codebook_b.csv | codebook.csv\", Issue = \"conflicting_definition\"), row.names = 2L, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Conflicting Labels<\/th><th>Sources<\/th><th>Issue<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>s.csv<\/td><td>mood<\/td><td>Sleep quality rating | Positive affect<\/td><td>codebook_b.csv | codebook.csv<\/td><td>conflicting_definition<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "LLM model 'mock/cbc' reviewed ambiguous cases (parsed 0 files, matched 0 columns, merged 0 labels)."
         ]
       },
@@ -444,6 +446,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -478,6 +507,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -296,7 +296,12 @@ false,
 true
 ],
 [
-"(\\b(received?|obtained?|had|has|have|got)\\s+no\\s+(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(did|does|do)\\s+not\\s+(receive|obtain|get|have)\\s+(any\\s+)?(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(was|were|is|are)\\s+not\\s+(externally\\s+)?(funded|financed|sponsored)\\b|\\bwithout\\s+(any\\s+)?(\\w+\\s+)?(funding|financial support|grants?)\\b|\\bno\\s+(\\w+\\s+)?funding\\s+to\\s+(disclose|report|declare)\\b|\\bopen access funding (provided|enabled|organi[sz]ed|paid) by\\b)",
+"(\\b(received?|obtained?|had|has|have|got)\\s+no\\s+(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(did|does|do)\\s+not\\s+(receive|obtain|get|have)\\s+(any\\s+)?(\\w+\\s+){0,2}(grants?|funding|funds|financial (support|assistance)|sponsorship|external support|support from any \\w+)\\b|\\b(was|were|is|are)\\s+not\\s+(externally\\s+)?(funded|financed|sponsored)\\b|\\bwithout\\s+(any\\s+)?(\\w+\\s+)?(funding|financial support|grants?)\\b|\\bno\\s+(\\w+\\s+)?funding\\s+to\\s+(disclose|report|declare)\\b|\\bopen access funding (provided|enabled|organi[sz]ed|paid) by\\b|\\bthere\\s+(is|was|are|were)\\s+no\\s+(\\w+\\s+){0,3}funding\\b|\\bno\\s+(\\w+\\s+){0,3}funding\\s+((was|were|is|are|has been|have been)\\s+)?(involved|used|associated|attached|obtained|received|provided|available|acquired|sought|secured|required|needed)\\b|\\b(state|declare|report|confirm)s?\\s+(that\\s+)?(they\\s+|he\\s+|she\\s+)?((have|has|had|received)\\s+)?no\\s+(\\w+\\s+){0,3}funding\\b|\\bno\\s+(\\w+\\s+){0,3}sources?\\s+of\\s+(funding|financial support)\\b|\\bnot\\s+(supported|funded|financed)\\s+by\\s+any\\s+(\\w+\\s+){0,3}(funding|grants?|funds?|funders?|agency|agencies|organi[sz]ations?|institutions?)\\b|(?<!little\\s)\\b(and|or)\\s+no\\s+(\\w+\\s+){0,3}funding\\b|\\b(have|has|had)\\s+no\\s+(\\w+\\s+){0,3}funding\\b|\\bnot\\s+received\\s+any\\s+(\\w+\\s+){0,3}(funding|grants?|funds|financial support)\\b)",
+true,
+true
+],
+[
+"(\\b(thank(s|ful)?|grateful|gratitude|acknowledge[sd]?|acknowledging|appreciate[sd]?|appreciation|indebted)\\b[^.;]{0,200}?\\bfor\\s+((its|their|his|her|the|this|generous|partial|providing|research|project|grant|financial|funding)\\s+){0,4}(financial\\s+support|(fellowship|scholarship|grant)\\s+support|funding|financing|financial\\s+assistance|grants?)\\b|\\b(thank(s|ful)?|grateful|gratitude|acknowledge[sd]?|appreciation|indebted)\\b[^.;]{0,200}?\\bfor\\s+(funding|financing|financially\\s+supporting)\\s+(this|the|our|their|his|her)\\s+(research|study|studies|work|project|experiments?)\\b|\\backnowledge[sd]?\\s+((the|generous|partial|financial|funding|research)\\s+){0,3}(support|funding)\\s+(from|by|of|through|provided)\\b|\\b(funded|financed|sponsored)\\s+(this|the|our|the present|the current)\\s+(research|study|studies|work|project|investigation)\\b|\\bsupported\\s+(this|our|the present|the current)\\s+(research|study|studies|work|project|investigation)\\b|\\bmade\\s+possible\\s+(by|through|thanks to|with)\\b[^.;]{0,200}?\\b(grants?|funds?|funding|awards?|fellowships?|scholarships?|financial support)\\b|\\b(funding|funds|financial\\s+support|research\\s+support|grant\\s+support)\\s+([^.;]{0,80}?\\s)?(was|were|has been|is)\\s+(also\\s+|partly\\s+|partially\\s+|generously\\s+|kindly\\s+)?provided\\s+by\\b|\\b(funders?|sponsors?|funding\\s+(sources?|body|bodies|agency|agencies|organi[sz]ations?))\\s+(had|have|has|played|play)\\s+no\\s+(\\w+\\s+)?(role|influence|involvement|part)\\b|\\bgrant/award\\s+numbers?\\b)",
 true,
 true
 ],
@@ -1071,6 +1076,11 @@ false,
 false
 ],
 [
+"^[12][0-9]{3}(-[01][0-9](-[0-3][0-9])?)?$",
+false,
+false
+],
+[
 "^[<>]?[-+]?[.0-9]",
 false,
 false
@@ -1696,11 +1706,6 @@ true,
 false
 ],
 [
-"financed",
-true,
-false
-],
-[
 "financial disclosure",
 true,
 false
@@ -1711,19 +1716,9 @@ false,
 true
 ],
 [
-"funded",
+"funder|funded|funding(?! acquisition)|financed|supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)|support (from|of|for|through)|financial(ly)? support|(fellowship|scholarship|grant) support|sponsored by",
 true,
-false
-],
-[
-"funder",
-true,
-false
-],
-[
-"funding",
-true,
-false
+true
 ],
 [
 "funding acquisition",
@@ -2124,11 +2119,6 @@ false
 "supervision",
 false,
 true
-],
-[
-"support",
-true,
-false
 ],
 [
 "systematic\\s+review|scoping\\s+review|meta-?analy|umbrella\\s+review|literature\\s+review|narrative\\s+review|review\\s+of\\s+the\\s+literature|\\bprisma\\b",

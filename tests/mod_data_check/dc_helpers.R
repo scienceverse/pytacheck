@@ -254,11 +254,11 @@ dc_run <- function(name, ..., careless = FALSE, llm = NULL, prev = NULL) {
   # must not end up in the goldens; they are not compared anyway
   mo <- suppressWarnings(if (is.null(llm)) {
     withr::with_options(list(metacheck.llm.use = FALSE),
-                        module_run(prev, "data_check", ...))
+                        module_run(prev, "data_check", careless = isTRUE(careless), ...))
   } else {
     testthat::with_mocked_bindings(
       withr::with_options(list(metacheck.llm.use = TRUE),
-                          module_run(prev, "data_check", ...)),
+                          module_run(prev, "data_check", careless = isTRUE(careless), ...)),
       llm = dc_mock_llm(dc_mock_spec(llm)), .package = "metacheck")
   })
   .dc_norm_paths(mo)
@@ -267,16 +267,7 @@ dc_run <- function(name, ..., careless = FALSE, llm = NULL, prev = NULL) {
 # The data of every scroll_table() in a module report: the `table <- ...` line
 # of each R chunk (also those pasted inside the tabset strings), evaluated.
 dc_report_tables <- function(mo) {
-  txt <- paste(mo$report, collapse = "\n")
-  chunks <- regmatches(txt, gregexpr("(?s)```\\{r\\}.*?\n```", txt, perl = TRUE))[[1]]
-  lapply(chunks, function(s) {
-    code <- sub("^```\\{r\\}", "", sub("```$", "", s))
-    e <- new.env()
-    eval(parse(text = code)[[1]], e)
-    df <- as.data.frame(e$table, check.names = FALSE)
-    rownames(df) <- NULL
-    df
-  })
+  pc_report_tables(mo$report)
 }
 
 dc_run_tables <- function(name, ...) dc_report_tables(dc_run(name, ...))

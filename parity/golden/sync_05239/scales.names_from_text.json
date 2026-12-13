@@ -1,0 +1,73 @@
+{
+  "id": "scales.names_from_text",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "source_file",
+      "columns",
+      "scale",
+      "confidence",
+      "scale_source"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "d.csv",
+          "d.csv"
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "swls_1",
+              "swls_2",
+              "swls_3",
+              "swls_4",
+              "swls_5"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "gad_1",
+              "gad_2",
+              "gad_3"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Satisfaction With Life Scale",
+          "Generalized Anxiety Disorder scale"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "high",
+          "high"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "manuscript",
+          "manuscript"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

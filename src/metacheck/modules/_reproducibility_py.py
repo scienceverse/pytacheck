@@ -2085,17 +2085,17 @@ def _execution_report_py(
         if not so and not se and not h._nzchar(errors[i]):
             continue
         err_text = rc._na_str(errors[i])
-        fence = rc._fence(so, se, [err_text])
         body: list[str] = []
         if so:
-            body += ["**Output (stdout):**", fence, *so, fence]
+            body += ["**Output (stdout):**", rc._repro_output_pre(so)]
         if se:
-            body += ["**Messages / errors (stderr):**", fence, *se, fence]
+            body += ["**Messages / errors (stderr):**", rc._repro_output_pre(se)]
         if not body:
-            body = [fence, err_text, fence]
+            body = [rc._repro_output_pre(err_text)]
         blocks.append(
             collapse_section(
-                "\n".join(body), title=f"Output — {rc._na_str(rnames[i])} ({rc._na_str(oc[i])})"
+                "\n".join(body),
+                title=f"Output — {rc._repro_safe_title(rnames[i])} ({rc._na_str(oc[i])})",
             )
         )
     if blocks:

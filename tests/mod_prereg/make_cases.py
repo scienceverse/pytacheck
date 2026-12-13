@@ -51,10 +51,7 @@ def r_expr(spec):
     d = LOCAL if spec.get("mock") == "local" else APIS
     run = f'module_run({r_paper(spec)}, "prereg_check")'
     if spec.get("report"):
-        run = (
-            r'gsub("(?s)\n```\\{r\\}.*?\n```\n", "\n<R-CHUNK>\n", '
-            f"module_report({run}), perl = TRUE)"
-        )
+        run = f"pc_mask_report(module_report({run}))"
     return (
         "(function() { .r <- httptest2::get_current_redactor(); "
         "httptest2::set_redactor(function(req) { req$url <- "

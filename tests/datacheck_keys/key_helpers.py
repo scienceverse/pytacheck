@@ -8,10 +8,12 @@ key was found, which rule found it and whether it is the key made.
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import functools
 import json
 import re
 import shutil
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -267,6 +269,55 @@ def kc_scan_repo(name: str) -> dict[str, Any]:
     return {"found": f, "n_skipped": len(skipped)}
 
 
+def kc_mask_leaked(x: Any) -> Any:
+    """Twin of ``kc_mask_leaked()`` in ``key_helpers.R`` (U274)."""
+    pairs = [(kc_gen(t), f"<LEAKED_KEY:{t}>") for t in spec()["types"]]
+
+    def scrub(s: str) -> str:
+        for key, tag in pairs:
+            if key in s:
+                s = s.replace(key, tag)
+        return s
+
+    def walk(v: Any) -> Any:
+        if isinstance(v, str):
+            return scrub(v)
+        if isinstance(v, pd.DataFrame):
+            out = v.copy()
+            out.columns = [scrub(c) if isinstance(c, str) else c for c in out.columns]
+            for j in range(out.shape[1]):
+                col = out.iloc[:, j]
+                if isinstance(col.dtype, pd.CategoricalDtype):
+                    cats = [scrub(c) if isinstance(c, str) else c for c in col.cat.categories]
+                    if cats != list(col.cat.categories):
+                        out.isetitem(j, col.cat.rename_categories(cats))
+                elif col.dtype == object or pd.api.types.is_string_dtype(col.dtype):
+                    vals = [scrub(cell) if isinstance(cell, str) else cell for cell in col.tolist()]
+                    out.isetitem(j, pd.Series(vals, index=col.index, dtype=col.dtype))
+            return out
+        if isinstance(v, pd.Series):
+            if v.dtype == object or pd.api.types.is_string_dtype(v.dtype):
+                return pd.Series(
+                    [scrub(cell) if isinstance(cell, str) else cell for cell in v.tolist()],
+                    index=v.index,
+                    name=v.name,
+                    dtype=v.dtype,
+                )
+            return v
+        if isinstance(v, Mapping):
+            return {scrub(k_) if isinstance(k_, str) else k_: walk(val) for k_, val in v.items()}
+        if isinstance(v, list):
+            return [walk(e) for e in v]
+        if isinstance(v, tuple) and not hasattr(v, "_fields"):
+            return tuple(walk(e) for e in v)
+        if dataclasses.is_dataclass(v) and not isinstance(v, type):
+            changes = {f.name: walk(getattr(v, f.name)) for f in dataclasses.fields(v) if f.init}
+            return dataclasses.replace(v, **changes)
+        return v
+
+    return walk(x)
+
+
 def kc_run_repo(name: str) -> Any:
     """``module_run(<test paper p1>, "data_check", local_path = <the repository>)``."""
     import metacheck as pc
@@ -283,4 +334,4 @@ def kc_run_repo(name: str) -> Any:
         local_options({"metacheck.careless": False, "metacheck.llm.use": False}),
     ):
         out = module_run(p, "data_check", local_path=rel, local_only=True)
-    return norm_paths(out)
+    return kc_mask_leaked(norm_paths(out))

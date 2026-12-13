@@ -73,7 +73,7 @@
               "documentation",
               "data",
               "data",
-              "data",
+              "documentation",
               "documentation",
               "documentation",
               "documentation",
@@ -256,7 +256,7 @@
           "\"code/references.bib\"\t832\t\"documentation\"\tTRUE\t\"\"\t\"8c1bf190403d02a31e3fd3674dd2614811a0d64d9db0295b0839b6fce5d0b929\"\t\"plain\"\t1\t1070\t832\tNA\tNA\tNA\tNA",
           "\"data/raw/stroop_raw.csv\"\t2853\t\"data\"\tTRUE\t\"\"\t\"37191c2a59b599f4ceb7c1cf16a8adcc0eb79d2e8a77e8725422dc607e41cedf\"\t\"plain\"\t1\t1902\t2853\tNA\tNA\tNA\tNA",
           "\"data/stroop_data.csv\"\t2871\t\"data\"\tTRUE\t\"\"\t\"98921d7966188d7fe810695a3bea39f2453ce59d1d2f4d70b5a6b2060722050c\"\t\"plain\"\t1\t4755\t2871\tNA\tNA\tNA\tNA",
-          "\"dataset_description.json\"\t1665\t\"data\"\tTRUE\t\"\"\t\"73df27ac51f44a2dc358fc369bf54b84c23a9e054db533e8d03c10334105019c\"\t\"plain\"\t1\t7992\t1665\tNA\tNA\tNA\tNA",
+          "\"dataset_description.json\"\t1665\t\"documentation\"\tTRUE\t\"\"\t\"73df27ac51f44a2dc358fc369bf54b84c23a9e054db533e8d03c10334105019c\"\t\"plain\"\t1\t7992\t1665\tNA\tNA\tNA\tNA",
           "\"documentation/stroop_data_codebook.csv\"\t366\t\"documentation\"\tTRUE\t\"\"\t\"33faef6f13c7b73bf79de414fdd21a3532dc566ea4541b855564dcb8107d0901\"\t\"plain\"\t1\t7626\t366\tNA\tNA\tNA\tNA",
           "\"LICENSE\"\t1070\t\"documentation\"\tTRUE\t\"\"\t\"477e594393d44e7a74ac72192058cb20f170479add4e04222d3b57d902560c40\"\t\"plain\"\t1\t0\t1070\tNA\tNA\tNA\tNA",
           "\"README.md\"\t2466\t\"documentation\"\tTRUE\t\"\"\t\"935362a4c74b4ad8f9d783b757256e71d7458aeb1411f12a37a08f04e2e7144e\"\t\"plain\"\t1\t16810\t2466\tNA\tNA\tNA\tNA",
@@ -273,7 +273,7 @@
       {
         "t": "dbl",
         "v": [
-          1575
+          1584
         ]
       },
       {
@@ -396,6 +396,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

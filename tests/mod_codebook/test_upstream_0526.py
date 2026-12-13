@@ -113,12 +113,17 @@ def test_a_column_matched_in_two_batches_is_matched_and_counted_once(monkeypatch
 
 def test_the_summary_table_counts_the_column_groups_the_report_counts(tmp_path: Path) -> None:
     # three scales in one file: the table said 1 block and 0 without a name, the report
-    # 3 column groups, 1 of them matched (K-15)
-    nm = [f"{s}_{i:02d}" for s in ("panas", "bfi", "rse") for i in range(1, 11)]
+    # 3 column groups, 1 of them matched (K-15). Items of each scale share a latent factor
+    # (upstream updated this test in 7aa239f1 because random answers have alpha < .3).
     rng = np.random.default_rng(4)
-    dat = pd.DataFrame(rng.integers(1, 6, size=(100, len(nm))), columns=nm)
-    dat.insert(0, "id", range(1, 101))
-    dat.to_csv(tmp_path / "study_data.csv", index=False)
+    cols_data: dict[str, Any] = {"id": list(range(1, 101))}
+    for s in ("panas", "bfi", "rse"):
+        f = rng.standard_normal(100)
+        for i in range(1, 11):
+            cols_data[f"{s}_{i:02d}"] = np.clip(
+                np.rint(3.0 + f + rng.standard_normal(100)), 1, 5
+            ).astype(int)
+    pd.DataFrame(cols_data).to_csv(tmp_path / "study_data.csv", index=False)
     paper = pc.test_paper(["x"])
     with local_options({"metacheck.llm.use": False}):
         mo = module_run(

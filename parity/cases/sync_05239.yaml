@@ -1,0 +1,128 @@
+"area": "sync_05239"
+"cases":
+# --- #810: published_date in ref_retraction & ref_replication ---------------
+- "id": "ref_retraction.notice_after_paper"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); p <- ref_paper(\"10.1371/journal.ppat.1000066\", id = \"p_old\"); p$info$published_date <- \"2015-01-01\"; p"
+        "py": "(lambda p: (p.info.__setitem__(\"published_date\", pd.Series([\"2015-01-01\"], dtype=\"string\")), p)[1])(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]).ref_paper([\"10.1371/journal.ppat.1000066\"], id=\"p_old\"))"
+- "id": "ref_retraction.notice_before_paper"
+  "module": "ref_retraction"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); p <- ref_paper(\"10.1371/journal.ppat.1000066\", id = \"p_new\"); p$info$published_date <- \"2025-01-01\"; p"
+        "py": "(lambda p: (p.info.__setitem__(\"published_date\", pd.Series([\"2025-01-01\"], dtype=\"string\")), p)[1])(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]).ref_paper([\"10.1371/journal.ppat.1000066\"], id=\"p_new\"))"
+- "id": "ref_replication.published_date_filter"
+  "module": "ref_replication"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); p <- ref_paper(\"10.1037/0022-3514.71.1.83\", id = \"p_rep\"); p$info$published_date <- \"2005-06-01\"; p"
+        "py": "(lambda p: (p.info.__setitem__(\"published_date\", pd.Series([\"2005-06-01\"], dtype=\"string\")), p)[1])(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]).ref_paper([\"10.1037/0022-3514.71.1.83\"], id=\"p_rep\"))"
+
+# --- #819: funding_check CRediT strip, headings, common_7, tighter OI -------
+- "id": "funding_check.credit_funding_acquisition_only"
+  "module": "funding_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Author Contributions: Conceptualization, A.B.; Methodology, C.D.; Funding acquisition, E.F.; Writing - original draft, A.B."
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "funding_check.credit_with_real_funding"
+  "module": "funding_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "Funding acquisition, A.B. This work was funded by the National Science Foundation (Grant 12345)."
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "funding_check.section_heading_none"
+  "module": "funding_check"
+  "args":
+    "paper":
+      "$expr":
+        "r": "p <- test_paper(c('Methods were standard.', 'None.')); pid <- paper_id(p); p$section <- data.frame(paper_id = rep(pid, 2), section_id = 1:2, header = c('Methods', 'Funding'), section_type = c('methods', 'funding'), stringsAsFactors = FALSE); p$text$section_id <- 1:2; p"
+        "py": "(lambda p: (setattr(p, 'section', pd.DataFrame({'paper_id': pd.Series([p.paper_id, p.paper_id], dtype='string'), 'section_id': pd.Series([1, 2], dtype='Int64'), 'header': pd.Series(['Methods', 'Funding'], dtype='string'), 'section_type': pd.Series(['methods', 'funding'], dtype='string')})), p.text.__setitem__('section_id', pd.Series([1, 2], dtype='Int64')), p)[-1])(pc.test_paper(['Methods were standard.', 'None.']))"
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "funding_check.overinclusive_support_not_funding"
+  "module": "funding_check"
+  "args":
+    "overinclusive": true
+    "paper":
+      "$test_paper":
+        "text":
+        - "Three studies provide support for our interpretation of the data."
+        - "Additional supporting information can be found online."
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "funding_check.common_7_fellowship"
+  "module": "funding_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The first author holds a postdoctoral fellowship from the Wellcome Trust."
+  "compare": {"ignore": ["summary_table.paper_id"]}
+
+# --- #806 / 7aa239f1: datacheck answer order & recoded copies ---------------
+- "id": "datacheck.col_answer_order"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.col_answer_order(list(c('Strongly agree', 'Agree', 'Neither agree nor disagree', 'Disagree', 'Strongly disagree'), c('Never', 'Rarely', 'Sometimes', 'Often', 'Always'), c('Apple', 'Banana', 'Cherry')))"
+        "py": "__import__('metacheck.datacheck._relations', fromlist=['x'])._col_answer_order([['Strongly agree', 'Agree', 'Neither agree nor disagree', 'Disagree', 'Strongly disagree'], ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'], ['Apple', 'Banana', 'Cherry']])"
+
+# --- 7aa239f1 / 017a89ab: scale reliability, names, candidates, codebook ----
+- "id": "scales.reliability_with_reversed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "df <- data.frame(a1 = c(1,2,3,4,5,1,2,3,4,5,2,4), a2 = c(1,2,3,4,5,2,2,3,4,4,2,5), a3 = c(5,4,3,2,1,5,4,3,2,1,4,2), a4 = c(1,2,4,4,5,1,3,3,4,5,2,4)); metacheck:::.scale_reliability(df)"
+        "py": "__import__('metacheck.datacheck.scale_reliability', fromlist=['x'])._scale_reliability(pd.DataFrame({'a1': [1,2,3,4,5,1,2,3,4,5,2,4], 'a2': [1,2,3,4,5,2,2,3,4,4,2,5], 'a3': [5,4,3,2,1,5,4,3,2,1,4,2], 'a4': [1,2,4,4,5,1,3,3,4,5,2,4]}))"
+- "id": "scales.text_acronym_definitions"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.text_acronym_definitions(c('Participants completed the Satisfaction With Life Scale (SWLS) and the Generalized Anxiety Disorder scale (GAD-7).', 'We also used PHQ-9 (Patient Health Questionnaire).'))"
+        "py": "__import__('metacheck.datacheck.scale_names', fromlist=['x'])._text_acronym_definitions(['Participants completed the Satisfaction With Life Scale (SWLS) and the Generalized Anxiety Disorder scale (GAD-7).', 'We also used PHQ-9 (Patient Health Questionnaire).'])"
+- "id": "scales.names_from_text"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "p <- test_paper(c('Participants completed the Satisfaction With Life Scale (SWLS) and the Generalized Anxiety Disorder scale (GAD-7).')); g <- data.frame(source_file = c('d.csv', 'd.csv'), stringsAsFactors = FALSE); g$columns <- list(c('swls_1', 'swls_2', 'swls_3', 'swls_4', 'swls_5'), c('gad_1', 'gad_2', 'gad_3')); metacheck:::.scale_names_from_text(g, paper = p)"
+        "py": "__import__('metacheck.datacheck.scale_names', fromlist=['x'])._scale_names_from_text(pd.DataFrame({'source_file': pd.Series(['d.csv', 'd.csv'], dtype='string'), 'columns': [['swls_1', 'swls_2', 'swls_3', 'swls_4', 'swls_5'], ['gad_1', 'gad_2', 'gad_3']]}), paper=pc.test_paper(['Participants completed the Satisfaction With Life Scale (SWLS) and the Generalized Anxiety Disorder scale (GAD-7).']))"
+- "id": "scales.names_from_columns"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "g <- data.frame(source_file = c('d.csv', 'd.csv', 'd.csv'), stringsAsFactors = FALSE); g$columns <- list(c('stress_1', 'stress_2', 'stress_3'), c('anxiety_q1', 'anxiety_q2', 'anxiety_q3'), c('q1', 'q2', 'q3')); metacheck:::.scale_names_from_columns(g)"
+        "py": "__import__('metacheck.datacheck.scale_names', fromlist=['x'])._scale_names_from_columns(pd.DataFrame({'source_file': pd.Series(['d.csv', 'd.csv', 'd.csv'], dtype='string'), 'columns': [['stress_1', 'stress_2', 'stress_3'], ['anxiety_q1', 'anxiety_q2', 'anxiety_q3'], ['q1', 'q2', 'q3']]}))"
+- "id": "codebook_check.scale_method_rule.panas_high"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_codebook/cbc_helpers.R\")); cbc_run(\"panas_high\", scale_method = \"rule\")"
+        "py": "__import__(\"tests.mod_codebook.helpers\", fromlist=[\"x\"]).cbc_run(\"panas_high\", scale_method=\"rule\")"
+- "id": "codebook_check.scale_method_rule.scales_mixed"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_codebook/cbc_helpers.R\")); cbc_run(\"scales_mixed\", scale_method = \"rule\")"
+        "py": "__import__(\"tests.mod_codebook.helpers\", fromlist=[\"x\"]).cbc_run(\"scales_mixed\", scale_method=\"rule\")"

@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -493,6 +498,24 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows",
               "few rows",
@@ -510,6 +533,24 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null,
@@ -557,15 +598,12 @@
           "**Repository: https://osf.io/stud2**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data.csv  📊 data ex2\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## study1: data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:5, y = c(1.2, 2.3, 3.1, 4.8, 5.5)), row.names = c(NA, \n5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n## study2: data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:5, y = c(2.2, 1.3, 4.1, 3.8, 6.5)), row.names = c(NA, \n5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## study1: data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">y<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1.2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2.3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3.1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4.8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study2: data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">y<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2.2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1.3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4.1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3.8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">6.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## study1: data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"y\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"continuous\"), Concept = c(\"id\", \n\"likert\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"\n), Rows = c(5L, 5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, \n5L), Mean = c(NA, 3.38), SD = c(NA, 1.768), Min = c(NA, 1.2), \n    Max = c(NA, 5.5)), row.names = c(\"id...1\", \"y...3\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## study2: data.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"y\"), Representation = c(\"text\", \n\"numeric\"), Level = c(\"nominal\", \"continuous\"), Concept = c(\"id\", \n\"likert\"), Role = c(\"identifier\", \"measure\"), Unit = c(\"\", \"\"\n), Rows = c(5L, 5L), \"% Missing\" = c(0, 0), \"N Unique\" = c(5L, \n5L), Mean = c(NA, 3.58), SD = c(NA, 1.997), Min = c(NA, 1.3), \n    Max = c(NA, 6.5)), row.names = c(\"id...2\", \"y...4\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## study1: data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>y<\/td><td>numeric<\/td><td>continuous<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.38<\/td><td class=\"dt-right\">1.768<\/td><td class=\"dt-right\">1.2<\/td><td class=\"dt-right\">5.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study2: data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>y<\/td><td>numeric<\/td><td>continuous<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.58<\/td><td class=\"dt-right\">1.997<\/td><td class=\"dt-right\">1.3<\/td><td class=\"dt-right\">6.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "LLM model 'mock/dc' reviewed ambiguous cases (0 files, 1 column) and assigned study groups (2 study groups detected).",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
-          "We examined 4 columns across 2 data files.",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 2 data files could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 4 columns across 2 data files."
         ]
       },
       {
@@ -1054,6 +1092,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1192,6 +1253,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

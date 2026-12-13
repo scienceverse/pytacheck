@@ -7,24 +7,24 @@
     "t": "df",
     "nrow": 1,
     "names": [
-      "items..x.",
-      "items..y."
+      "items"
     ],
     "v": [
       {
-        "t": "chr",
+        "t": "list",
+        "names": null,
         "v": [
-          "x"
-        ]
-      },
-      {
-        "t": "chr",
-        "v": [
-          "y"
+          {
+            "t": "chr",
+            "v": [
+              "x",
+              "y"
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1,0 +1,92 @@
+{
+  "id": "scales.reliability_with_reversed",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": [
+      "n_items",
+      "n_complete",
+      "alpha",
+      "alpha_standardized",
+      "omega_total",
+      "mean_r",
+      "alpha_as_stored",
+      "reversed",
+      "item_rest_r",
+      "dropped"
+    ],
+    "v": [
+      {
+        "t": "int",
+        "v": [
+          4
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          12
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.98552214512122
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.985537116910565
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          null
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.94455418659355
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          -0.145719489981785
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "a3"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0.990069267349612,
+          0.92245207527202,
+          0.990069267349612,
+          0.950430813569569
+        ],
+        "names": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": []
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

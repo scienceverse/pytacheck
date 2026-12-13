@@ -12,6 +12,16 @@
 # parity/golden/mod_codebook_review/.
 [files]
 "inst/modules/codebook_check.R" = ["src/metacheck/modules/codebook_check.py", "src/metacheck/modules/_codebook.py"]
+"R/mod-codebook_check.R" = ["src/metacheck/modules/_codebook.py"]
+"R/scale-candidates.R" = ["src/metacheck/datacheck/scale_candidates.py"]
+"R/scale-evidence.R" = ["src/metacheck/datacheck/scale_evidence.py"]
+"R/scale-names.R" = ["src/metacheck/datacheck/scale_names.py"]
+"R/scale-reliability.R" = ["src/metacheck/datacheck/scale_reliability.py"]
+"R/scale-rule-weights.R" = ["src/metacheck/datacheck/scale_rule_weights.py"]
+"R/scale_items.R" = ["src/metacheck/datacheck/scale_items.py"]
+"data/scale_meta.rda" = ["src/metacheck/resources/data/scale_meta.json.gz", "scripts/convert_datacheck_data.R"]
+"data/scale_items.rda" = ["src/metacheck/resources/data/scale_items.json.gz", "scripts/convert_datacheck_data.R"]
+"data/scale_scoring.rda" = ["src/metacheck/resources/data/scale_scoring.json.gz", "scripts/convert_datacheck_data.R"]
 
 [functions]
 "module:codebook_check" = "metacheck.modules.codebook_check:codebook_check"

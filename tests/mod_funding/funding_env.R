@@ -2,7 +2,9 @@
 # metacheck's inst/modules/funding_check.R (which are not exported).
 
 fc_env <- function(capture = FALSE) {
-  e <- new.env(parent = globalenv())
+  e <- new.env(parent = asNamespace("metacheck"))
+  mod_helpers <- file.path(root, "upstream", "metacheck", "R", "mod-funding_check.R")
+  if (file.exists(mod_helpers)) sys.source(mod_helpers, envir = e)
   sys.source(file.path(root, "upstream", "metacheck", "inst", "modules", "funding_check.R"),
              envir = e)
   if (capture) {

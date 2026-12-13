@@ -753,12 +753,75 @@ def _convert_kind(s: pd.Series[Any], target: str) -> pd.Series[Any]:
     return s.astype(cast(Any, dtype))
 
 
+def _is_multi(v: Any) -> bool:
+    """R ``!is.data.frame(v) && (is.list(v) || length(v) != 1)``."""
+    import pandas as pd
+
+    if _is_df(v):
+        return False
+    if isinstance(v, dict | _RList):
+        return True
+    if isinstance(v, list | tuple):
+        return len(v) != 1 or not all(_is_scalar(e) for e in v)
+    if isinstance(v, pd.Series):
+        return len(v) != 1
+    return False
+
+
+def _unlist_atoms(v: Any, *, drop_null: bool = False) -> list[Any]:
+    import pandas as pd
+
+    from metacheck._values import is_missing
+
+    if v is None:
+        return [] if drop_null else [None]
+    if isinstance(v, pd.DataFrame):
+        out: list[Any] = []
+        for c in v.columns:
+            out.extend(_unlist_atoms(v[c], drop_null=True))
+        return out
+    if isinstance(v, pd.Series):
+        return [None if is_missing(e) else e for e in v.astype(object).tolist()]
+    if isinstance(v, dict):
+        out = []
+        for val in v.values():
+            out.extend(_unlist_atoms(val, drop_null=True))
+        return out
+    if isinstance(v, _RList):
+        out = []
+        for val in v:
+            out.extend(_unlist_atoms(val, drop_null=True))
+        return out
+    if isinstance(v, list | tuple):
+        # Plain Python list of scalars represents an R atomic vector (None = NA);
+        # otherwise it is an R list (None = NULL, dropped by unlist()).
+        is_r_list = not all(_is_scalar(e) for e in v)
+        out = []
+        for val in v:
+            out.extend(_unlist_atoms(val, drop_null=is_r_list))
+        return out
+    return [None if is_missing(v) else v]
+
+
+def _unlist(v: Any) -> list[Any]:
+    """R ``unlist(v)`` as a flat Python list with R's atomic coercion rules."""
+    from metacheck._values import is_missing
+
+    flat = _unlist_atoms(v)
+    if not flat:
+        return []
+    s = _list_series(flat)
+    return [None if is_missing(e) else e for e in s.astype(object).tolist()]
+
+
 def _unnest_result(result: Any) -> pd.DataFrame:
     """Port of ``.unnest_result()``: a structured LLM result as a data frame.
 
     A data frame passes through; an object with a single array-of-objects
-    field unnests into one row per item; anything else becomes one row
-    (``as.data.frame()``, so a wrapped data frame gives ``field.column`` names).
+    field unnests into one row per item; an object with a field holding a
+    list of values (including empty ``[]``) stays one row with that field as
+    a list column; anything else becomes one row via ``as.data.frame()`` (so
+    a wrapped data frame gives ``field.column`` names).
     """
     import pandas as pd
 
@@ -774,6 +837,25 @@ def _unnest_result(result: Any) -> pd.DataFrame:
                 return _bind_rows_r([_as_data_frame(_null_to_na(item)) for item in items])
     if isinstance(result, dict | list | tuple):
         result = _null_to_na(result)
+        # A field holding a list of values ({is_scale: true, remove: []}, or
+        # remove: ["a", "b"]) is kept as a list column of the one row:
+        # as.data.frame() stopped on an empty list ("differing number of rows:
+        # 1, 0") and made one row per value of a longer one. Arrays of objects
+        # (data frames) keep the path below.
+        if isinstance(result, dict) and not any(_is_df(v) for v in result.values()):
+            multi = {nm: _is_multi(v) for nm, v in result.items()}
+            if any(multi.values()):
+                cols: dict[str, pd.Series[Any]] = {}
+                for nm, v in result.items():
+                    if multi[nm]:
+                        cols[nm] = pd.Series([_unlist(v)], dtype=object)
+                    elif isinstance(v, pd.Series):
+                        cols[nm] = v.reset_index(drop=True)
+                    elif isinstance(v, list | tuple):
+                        cols[nm] = _list_series(list(v))
+                    else:
+                        cols[nm] = _scalar_series(v)
+                return pd.DataFrame(cols)
     elif result is None:
         raise ValueError("argument is of length zero")
     return _as_data_frame(result)

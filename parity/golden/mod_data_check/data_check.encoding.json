@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -450,6 +455,22 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows",
               "few rows"
@@ -465,6 +486,22 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null,
@@ -506,17 +543,14 @@
           "**Repository: https://osf.io/encod**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── latin1.csv  📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## latin1.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:4, city = c(\"Zürich\", \"Malmö\", \"Paris\", \n\"Köln\"), score = c(3L, 4L, 5L, 2L)), utf8_repaired = c(city = 3L), row.names = c(NA, \n4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## latin1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th>city<\/th><th class=\"dt-right\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>Zürich<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>Malmö<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>Paris<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>Köln<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## latin1.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"city\", \"id\", \"score\"), Representation = c(\"text\", \n\"text\", \"numeric\"), Level = c(\"nominal\", \"nominal\", \"unknown\"\n), Concept = c(\"\", \"id\", \"\"), Role = c(\"measure\", \"identifier\", \n\"measure\"), Unit = c(\"\", \"\", \"\"), Rows = c(4L, 4L, 4L), \"% Missing\" = c(0, \n0, 0), \"N Unique\" = c(4L, 4L, 4L), Mean = c(NA, NA, 3.5), SD = c(NA, \nNA, 1.291), Min = c(NA, NA, 2), Max = c(NA, NA, 5)), row.names = c(\"city\", \n\"id\", \"score\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
+          "::: {.panel-tabset}\n\n## latin1.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>city<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>score<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3.5<\/td><td class=\"dt-right\">1.291<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
           "We examined 3 columns across 1 data file.",
           "#### Issues Identified",
           "1 file/column combination has at least one issue.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"latin1.csv\", Column = \"city\", Issues = \"<span title='3 values are not valid UTF-8 (bytes from a legacy encoding such as Latin-1/Windows-1252, e.g. a mis-encoded accent or apostrophe); metacheck re-interpreted them as Latin-1 to continue. Such characters corrupt silently when the file is opened on another system. Re-save the file with UTF-…\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 20, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 1 data file could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>latin1.csv<\/td><td>city<\/td><td>&lt;span title='3 values are not valid UTF-8 (bytes from a legacy encoding such as Latin-1/Windows-1252, e.g. a mis-encoded accent or apostrophe); metacheck re-interpreted them as Latin-1 to continue. Such characters corrupt silently when the file is opened on another system. Re-save the file with UTF-…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -953,6 +987,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1091,6 +1148,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -84,7 +84,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = c(\"Lee, A. (2020). A title. Journal, 1, 1-2.\", \n\"Lee, A. (2020). A title. Journal, 1, 1-2.\", \"Kim, B. (2021). Another title.\"\n)), row.names = c(NA, -3L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, 0.75, 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lee, A. (2020). A title. Journal, 1, 1-2.<\/td><\/tr><tr class=\"even\"><td>Lee, A. (2020). A title. Journal, 1, 1-2.<\/td><\/tr><tr class=\"odd\"><td>Kim, B. (2021). Another title.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -116,6 +116,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

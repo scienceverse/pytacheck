@@ -149,11 +149,23 @@ rc_untime <- function(mo) {
 }
 
 rc_scrub <- function(mo) {
+  tbls <- if (exists("pc_report_tables", mode = "function") && !is.null(mo$report)) {
+    tryCatch(pc_report_tables(mo$report), error = function(e) NULL)
+  }
   mo <- rc_untime(mo)
   root <- mo$sandbox
-  if (is.null(root)) return(mo)
+  if (is.null(root)) {
+    if (!is.null(tbls)) attr(mo, ".pc_tables") <- tbls
+    return(mo)
+  }
   un <- function(x) if (is.character(x)) gsub(root, "<root>", x, fixed = TRUE) else x
   mo$report <- un(mo$report)
+  if (!is.null(tbls)) {
+    attr(mo, ".pc_tables") <- lapply(tbls, function(df) {
+      for (j in seq_along(df)) df[[j]] <- un(df[[j]])
+      df
+    })
+  }
   if (!is.null(mo$run_results)) {
     for (col in c("error", "stdout", "stderr")) mo$run_results[[col]] <- un(mo$run_results[[col]])
     mo$run_results$script_lines <- lapply(mo$run_results$script_lines, un)
@@ -188,6 +200,9 @@ rc_clean_python <- function() {
 
 rc_run <- function(name, ..., tables = NULL) {
   args <- list(...)
+  if (isTRUE(args$execute) && is.null(args$sandbox)) {
+    args$sandbox <- "process"
+  }
   if (isTRUE(args$execute) && identical(args$sandbox %||% "process", "process")) {
     clean <- rc_clean_python()
     if (!is.null(clean)) {
@@ -202,9 +217,9 @@ rc_run <- function(name, ..., tables = NULL) {
     dir.create(td)
     on.exit(unlink(td, recursive = TRUE), add = TRUE)
     paper <- rc_tables_dir(name, td, tables)
-    return(rc_scrub(module_run(paper, "reproducibility_check", tables_dir = td, ...)))
+    return(rc_scrub(do.call(module_run, c(list(paper, "reproducibility_check", tables_dir = td), args))))
   }
-  rc_scrub(module_run(rc_input(name), "reproducibility_check", ...))
+  rc_scrub(do.call(module_run, c(list(rc_input(name), "reproducibility_check"), args)))
 }
 
 # -- mocked external steps ------------------------------------------------------

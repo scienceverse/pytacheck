@@ -770,6 +770,7 @@
                   "concept",
                   "metacheck:role",
                   "summaryStatistic",
+                  "metacheck:answerOrder",
                   "categoryStatistic",
                   "valuePattern",
                   "metacheck:representation",
@@ -867,14 +868,26 @@
                     ]
                   },
                   {
+                    "t": "chr",
+                    "v": [
+                      "ranges of numbers"
+                    ]
+                  },
+                  {
                     "t": "list",
                     "names": [
+                      "18-25",
                       "26-35",
                       "36-50",
-                      "65+",
-                      "18-25"
+                      "65+"
                     ],
                     "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          12
+                        ]
+                      },
                       {
                         "t": "int",
                         "v": [
@@ -892,19 +905,13 @@
                         "v": [
                           12
                         ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          12
-                        ]
                       }
                     ]
                   },
                   {
                     "t": "chr",
                     "v": [
-                      "26-35|36-50|65+|18-25"
+                      "18-25|26-35|36-50|65+"
                     ]
                   },
                   {
@@ -940,6 +947,7 @@
                   "metacheck:shape",
                   "metacheck:role",
                   "summaryStatistic",
+                  "metacheck:answerOrder",
                   "categoryStatistic",
                   "valuePattern",
                   "metacheck:representation",
@@ -1031,27 +1039,21 @@
                     ]
                   },
                   {
+                    "t": "chr",
+                    "v": [
+                      "ordered answer words"
+                    ]
+                  },
+                  {
                     "t": "list",
                     "names": [
-                      "Agree",
-                      "Strongly agree",
                       "Strongly disagree",
                       "Disagree",
+                      "Agree",
+                      "Strongly agree",
                       "Prefer not to say"
                     ],
                     "v": [
-                      {
-                        "t": "int",
-                        "v": [
-                          19
-                        ]
-                      },
-                      {
-                        "t": "int",
-                        "v": [
-                          12
-                        ]
-                      },
                       {
                         "t": "int",
                         "v": [
@@ -1067,6 +1069,18 @@
                       {
                         "t": "int",
                         "v": [
+                          19
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          12
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
                           8
                         ]
                       }
@@ -1075,7 +1089,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "Agree|Strongly agree|Strongly disagree|Disagree|Prefer not to say"
+                      "Strongly disagree|Disagree|Agree|Strongly agree|Prefer not to say"
                     ]
                   },
                   {
@@ -1397,6 +1411,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

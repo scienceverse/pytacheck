@@ -243,7 +243,7 @@ def test_names_straightliners_without_an_id_by_their_row_number(tmp_path: Path) 
     df["participant_id"] = df["participant_id"].astype("Int64")
     df.loc[[50, 52], "participant_id"] = pd.NA
     _write_csv(df, tmp_path / "d" / "data" / "survey.csv")
-    mo = run_local(tmp_path / "d")
+    mo = run_local(tmp_path / "d", careless=True)
     assert set(mo.careless["respondent"]) == {"row 51", "row 53"}
     assert (mo.careless["max_longstring"] == 10).all()
 

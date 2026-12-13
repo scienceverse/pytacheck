@@ -43,7 +43,9 @@
           "bib_id",
           "doi",
           "text",
-          "retractionwatch"
+          "retractionwatch",
+          "retraction_date",
+          "notice_after_paper"
         ],
         "v": [
           {
@@ -64,6 +66,14 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           }
         ]
@@ -116,6 +126,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

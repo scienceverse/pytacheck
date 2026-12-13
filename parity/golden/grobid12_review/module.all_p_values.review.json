@@ -181,7 +181,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p < .001 \", \"p = .03\", \"p = .036\", \"p =< .05 \"\n), Sentence = c(\"Different text here with p < .001 and d ≈ 0.5 and r ≠ 0 and t(3) ~ 1 and x !\", \n\"Text with (A, 2001) and p = .03.\", \"We tested t(28) = 2.20, p = .036. See Fig 1 and Smith (2020).\", \n\"We found t(20) <> 2.10 and r ≤= .5, p =< .05 and F(1, 2) == 3.\"\n)), row.names = c(NA, -4L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p &lt; .001 <\/td><td>Different text here with p &lt; .001 and d ≈ 0.5 and r ≠ 0 and t(3) ~ 1 and x !<\/td><\/tr><tr class=\"even\"><td>p = .03<\/td><td>Text with (A, 2001) and p = .03.<\/td><\/tr><tr class=\"odd\"><td>p = .036<\/td><td>We tested t(28) = 2.20, p = .036. See Fig 1 and Smith (2020).<\/td><\/tr><tr class=\"even\"><td>p =&lt; .05 <\/td><td>We found t(20) &lt;> 2.10 and r ≤= .5, p =&lt; .05 and F(1, 2) == 3.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
         ]
       },
@@ -237,6 +237,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

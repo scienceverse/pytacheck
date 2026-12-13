@@ -352,7 +352,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(demopaper(), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(demopaper(), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -365,7 +365,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/bdvxs\", \"https://osf.io/wrh4x\", \"https://osf.io/trwb4\", \"https://osf.io/z2bsa\", \"https://osf.io/jez3g\", \"https://osf.io/9bg3z\", \"https://osf.io/7qcxa\", \"https://osf.io/a6y7r\"), \"p_many\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/bdvxs\", \"https://osf.io/wrh4x\", \"https://osf.io/trwb4\", \"https://osf.io/z2bsa\", \"https://osf.io/jez3g\", \"https://osf.io/9bg3z\", \"https://osf.io/7qcxa\", \"https://osf.io/a6y7r\"), \"p_many\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -388,7 +388,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/48ncu\", \"https://osf.io/3cz2e\", \"https://osf.io/8c3kb\"), \"p_mixed\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/48ncu\", \"https://osf.io/3cz2e\", \"https://osf.io/8c3kb\"), \"p_mixed\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -406,7 +406,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://aspredicted.org/by8i8v.pdf\", \"https://aspredicted.org/ve2qn.pdf\", \"https://osf.io/5xysn\"), \"p_ap_tables\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://aspredicted.org/by8i8v.pdf\", \"https://aspredicted.org/ve2qn.pdf\", \"https://osf.io/5xysn\"), \"p_ap_tables\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -424,7 +424,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -440,7 +440,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://aspredicted.org/by8i8v.pdf\", \"https://aspredicted.org/ve2qn.pdf\", \"https://osf.io/5xysn\"), \"p_ap_tables\", c(\"All studies were preregistered.\")), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://aspredicted.org/by8i8v.pdf\", \"https://aspredicted.org/ve2qn.pdf\", \"https://osf.io/5xysn\"), \"p_ap_tables\", c(\"All studies were preregistered.\")), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -460,7 +460,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\", c(\"All studies were preregistered.\")), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\", c(\"All studies were preregistered.\")), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -478,7 +478,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(paperlist(tp(c(\"https://osf.io/48ncu\"), \"paper_a\"), tp(c(\"https://osf.io/48ncu\"), \"paper_b\")), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", (function(mo) pc_report_tables(mo$report))(module_run(paperlist(tp(c(\"https://osf.io/48ncu\"), \"paper_a\"), tp(c(\"https://osf.io/48ncu\"), \"paper_b\")), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -497,7 +497,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(paperlist(tp(c(\"https://osf.io/blkss\", \"https://osf.io/wdrwn\"), \"p_one\"), tp(c(\"https://osf.io/pagss\", \"https://osf.io/prspx\"), \"p_two\")), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) pc_report_tables(mo$report))(module_run(paperlist(tp(c(\"https://osf.io/blkss\", \"https://osf.io/wdrwn\"), \"p_one\"), tp(c(\"https://osf.io/pagss\", \"https://osf.io/prspx\"), \"p_two\")), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -519,7 +519,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/prspz\", \"https://osf.io/arrys\"), \"p_prspz\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/prspz\", \"https://osf.io/arrys\"), \"p_prspz\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -537,7 +537,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\"), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\"), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -554,7 +554,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", gsub(\"(?s)\\n```\\\\{r\\\\}.*?\\n```\\n\", \"\\n<R-CHUNK>\\n\", module_report(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\", c(\"All studies were preregistered.\")), \"prereg_check\")), perl = TRUE)) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"upstream/metacheck/tests/testthat/apis\", pc_mask_report(module_report(module_run(tp(c(\"https://osf.io/5xysn\"), \"p_oer\", c(\"All studies were preregistered.\")), \"prereg_check\")))) })()"
         "py": "None"
   "py_drop":
   - "x"
@@ -637,7 +637,7 @@
   "args":
     "x":
       "$expr":
-        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) { rep <- unlist(mo$report); m <- regmatches(rep, regexpr(\"(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)\", rep, perl = TRUE)); lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })(module_run(tp(c(\"https://osf.io/escps\"), \"p_escps\"), \"prereg_check\"))) })()"
+        "r": "(function() { .r <- httptest2::get_current_redactor(); httptest2::set_redactor(function(req) { req$url <- gsub(\"[?&]page(%5[Bb]size%5[Dd]|\\\\[size\\\\])=100\", \"\", req$url); req }); Sys.setenv(TESTTHAT = \"true\"); on.exit({ httptest2::set_redactor(.r); Sys.unsetenv(\"TESTTHAT\") }); tp <- function(url, id, text = LETTERS) { p <- test_paper(text, url); p$paper_id <- id; p }; httptest2::with_mock_dir(\"tests/mod_prereg/mocks\", (function(mo) pc_report_tables(mo$report))(module_run(tp(c(\"https://osf.io/escps\"), \"p_escps\"), \"prereg_check\"))) })()"
         "py": "None"
   "py_drop":
   - "x"

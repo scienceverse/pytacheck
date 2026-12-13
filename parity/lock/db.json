@@ -3,6 +3,5 @@
 "crossref_query.replay.paper": {"r": "7a88e135ff14f0a1", "py": "91ce8f36312f047c", "diff": ["ref[]"]},
 "crossref_query.replay.psychsci_bib": {"r": "294159e144bdb4b4", "py": "8654e8aacd561f41", "diff": ["ref[]"]},
 "crossref_query.replay.unrecorded": {"r": "65427e018dcf1ddb", "py": "80e73187c296c4b4", "diff": ["error[]"]},
-"pubpeer_comments.replay.empty": {"r": "f86aa4d8b3f7fd3e", "py": "ea191268b162e046", "diff": ["<root>"]},
-"rw_update.data_step": {"r": "547bf421ba45df7d", "py": "b87dad91086aff72", "diff": ["<root>"]}
+"pubpeer_comments.replay.empty": {"r": "f86aa4d8b3f7fd3e", "py": "ea191268b162e046", "diff": ["<root>"]}
 }

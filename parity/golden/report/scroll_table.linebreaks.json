@@ -6,9 +6,9 @@
   "value": {
     "t": "chr",
     "v": [
-      "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = c(\"line one<br>line two\", \"single\"), n = c(1.5, \n2)), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n"
+      "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>text<\/th><th class=\"dt-right\">n<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>line one<br>line two<\/td><td class=\"dt-right\">1.5<\/td><\/tr><tr class=\"even\"><td>single<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

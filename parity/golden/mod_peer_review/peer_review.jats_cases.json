@@ -144,7 +144,7 @@
         "t": "chr",
         "v": [
           "The peer review of this article is public: we found 2 documents, 2 with their text.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = c(\"Reviewer report\", \"Author response\"\n), Round = c(\"\", \"\"), Date = c(\"\", \"\"), Reviewer = c(\"Rita Reviewer\", \n\"\"), Where = c(\"<a href='https://doi.org/10.1234/jtc.2026.001.r001' target='_blank'>doi.org/10.1234/jtc.2026.001.r001<\/a>\", \n\"in the article's XML\")), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Documents<\/th><th>Round<\/th><th>Date<\/th><th>Reviewer<\/th><th>Where<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reviewer report<\/td><td><\/td><td><\/td><td>Rita Reviewer<\/td><td><a href='https://doi.org/10.1234/jtc.2026.001.r001' target='_blank'>doi.org/10.1234/jtc.2026.001.r001<\/a><\/td><\/tr><tr class=\"even\"><td>Author response<\/td><td><\/td><td><\/td><td><\/td><td>in the article's XML<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-note title=\"Reviewer report, by Rita Reviewer\" collapse=\"true\"}\n\nThe reviewer liked it.\n\n:::\n",
           "::: {.callout-note title=\"Author response\" collapse=\"true\"}\n\nWe thank the reviewer.\n\nWe changed the analysis.\n\n:::\n"
         ]
@@ -292,6 +292,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

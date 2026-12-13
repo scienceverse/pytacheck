@@ -114,13 +114,7 @@ cc_run <- function(name, ...) module_run(cc_prev(name), "code_check", ...)
 # `table <- <deparsed data frame>`), in order.
 cc_report_tables <- function(name, ...) {
   mo <- cc_run(name, ...)
-  chunks <- Filter(function(b) grepl("```{r}", b, fixed = TRUE), mo$report)
-  lapply(chunks, function(b) {
-    code <- sub("(?s).*\ntable <- (.*?)\n\n# display table.*", "\\1", b, perl = TRUE)
-    tb <- eval(parse(text = code))
-    rownames(tb) <- NULL
-    tb
-  })
+  pc_report_tables(mo$report)
 }
 
 # Machine-independent paths in a code_check output: the repository root becomes

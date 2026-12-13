@@ -244,7 +244,7 @@
           "This module assesses whether the paper's code could be run on its data. It performs static analysis only here: **no code is run**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1L, File = \"ok.R\", \"Runs after\" = \"—\", \n    Basis = \"none\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>ok.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Missing inputs",
@@ -253,7 +253,7 @@
           "#### Reported vs. reproduced",
           "5 statistical tests reported in the manuscript text were checked against the extracted analysis output: 0 matched (0 fully, 0 partially) — 0% found.",
           "Some reported values were only found alongside OTHER components after being separated from their own originally-reported neighbours (e.g. a mean split from its own confidence interval). The \"Plausible\" column marks whether that split is well-supported: TRUE when the pieces still trace back to the same underlying variable (via the output's own row labels), FALSE when no such link was found — a FALSE match is not necessarily wrong, but is worth checking against its own Source file/Analysis columns before treating it as confirmed.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reported = c(\"M=9.12\", \"M=10.9\", \"t=2.9 df=97.7 p=0.005 d=0.59\", \n\"M=5.06\", \"t=-1.96 df=97.2 p=0.152\"), Found = c(FALSE, FALSE, \nFALSE, FALSE, FALSE), Confidence = c(\"none\", \"none\", \"none\", \n\"none\", \"none\"), Plausible = c(\"yes\", \"yes\", \"yes\", \"yes\", \"yes\"\n), \"Matched values\" = c(\"\", \"\", \"\", \"\", \"\"), \"Not matched\" = c(\"\", \n\"\", \"\", \"\", \"\"), \"Source file\" = c(\"\", \"\", \"\", \"\", \"\"), Analysis = c(\"\", \n\"\", \"\", \"\", \"\")), row.names = c(NA, -5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reported<\/th><th>Found<\/th><th>Confidence<\/th><th>Plausible<\/th><th>Matched values<\/th><th>Not matched<\/th><th>Source file<\/th><th>Analysis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>M=9.12<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><tr class=\"even\"><td>M=10.9<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><tr class=\"odd\"><td>t=2.9 df=97.7 p=0.005 d=0.59<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><tr class=\"even\"><td>M=5.06<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><tr class=\"odd\"><td>t=-1.96 df=97.2 p=0.152<\/td><td>FALSE<\/td><td>none<\/td><td>yes<\/td><td><\/td><td><\/td><td><\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Self-reproducible output (JASP / jamovi / SPSS Viewer / Jupyter notebook)",
           "1 JASP/jamovi/SPSS-Viewer/notebook file bundles the analyses and their saved results together, so the reported statistics are recoverable from the file itself, with nothing re-run. We extracted 2 result tables (32 individual statistics), typed with the STATO ontology, and export them as a statistical-output JSON document (in the logs) and as queryable rows."
         ]
@@ -3088,6 +3088,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

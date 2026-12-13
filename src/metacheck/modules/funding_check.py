@@ -16,11 +16,14 @@ References (R ``@references``):
 
 from __future__ import annotations
 
+import math
+import re
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from metacheck._values import as_float, is_missing
 from metacheck.module import module
 from metacheck.modules._empty import empty_input_result, paper_is_empty
 
@@ -40,34 +43,71 @@ _NONE_REPORT = "No funding statement was detected. Consider adding one."
 _NONE_SUMMARY = "No funding statement was detected."
 
 
-def _funding_table(sentences: pd.DataFrame) -> pd.DataFrame:
-    """``summarise(text = rtransparent_funding(text), .by = paper_id) |> filter(...)``.
+def _funding_table(sentences: pd.DataFrame, *, collapse: bool = True) -> pd.DataFrame:
+    """``summarise(text = rtransparent_funding(text), .by = paper_id) |> filter(...)``
+    (or ``reframe(..., collapse = FALSE)`` when *collapse* is false).
 
     Every paper's sentences view one shared column, so each detector pattern
     runs once over all papers (see :class:`metacheck.modules._funding._Article`).
     """
-    from metacheck.modules._funding import _Article, rtransparent_funding
+    from metacheck.modules._funding import (
+        _Article,
+        _strip_funding_acquisition,
+        rtransparent_funding,
+    )
 
     ids = sentences["paper_id"]
     codes, uniques = pd.factorize(ids, use_na_sentinel=False)
     order = codes.argsort(kind="stable")
     texts_col = sentences["text"].tolist()
-    texts: list[str | None] = [
+    raw_texts: list[str | None] = [
         t if isinstance(t, str) else None for t in (texts_col[i] for i in order)
     ]
+    stripped_texts = _strip_funding_acquisition(raw_texts)
     counts = np.bincount(codes, minlength=len(uniques)).tolist()
     cache: dict[Any, Any] = {}
     start = 0
-    found: list[str] = []
-    for n in counts:
-        found.append(rtransparent_funding(_Article(texts, start, start + n, cache)))
-        start += n
-    table = pd.DataFrame(
-        {
-            "paper_id": pd.Series(list(uniques), dtype="string"),
-            "text": pd.Series(found, dtype="string"),
-        }
-    )
+    if collapse:
+        found: list[str] = []
+        for n in counts:
+            art = _Article(
+                stripped_texts,
+                start,
+                start + n,
+                cache,
+                originals=raw_texts,
+                stripped=True,
+            )
+            found.append(rtransparent_funding(art, collapse=True))
+            start += n
+        table = pd.DataFrame(
+            {
+                "paper_id": pd.Series(list(uniques), dtype="string"),
+                "text": pd.Series(found, dtype="string"),
+            }
+        )
+    else:
+        out_ids: list[Any] = []
+        out_texts: list[str] = []
+        for uid, n in zip(uniques, counts, strict=True):
+            art = _Article(
+                stripped_texts,
+                start,
+                start + n,
+                cache,
+                originals=raw_texts,
+                stripped=True,
+            )
+            for s in rtransparent_funding(art, collapse=False):
+                out_ids.append(uid)
+                out_texts.append(s)
+            start += n
+        table = pd.DataFrame(
+            {
+                "paper_id": pd.Series(out_ids, dtype="string"),
+                "text": pd.Series(out_texts, dtype="string"),
+            }
+        )
     keep = table["text"].notna() & (table["text"].str.len() > 0)
     return table.loc[keep.fillna(False).astype(bool).to_numpy()].reset_index(drop=True)
 
@@ -123,8 +163,211 @@ def _funding_declared(paper: Any) -> pd.DataFrame:
     )
 
 
+def _funding_declared_statement(paper: Any) -> pd.DataFrame:
+    """Port of ``R/mod-funding_check.R::.funding_declared_statement()``.
+
+    The funding statement an article declares: one ``paper_id``/``text`` row per paper whose
+    ``info`` table has a non-blank ``funding_statement`` (a paper read from a publisher's XML
+    or converted by bibr).
+    """
+    from metacheck.papers.tables import paper_table
+
+    empty = pd.DataFrame(
+        {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
+    )
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return empty
+    if not isinstance(info, pd.DataFrame) or not {"paper_id", "funding_statement"} <= set(
+        info.columns
+    ):
+        return empty
+    pids = info["paper_id"].tolist()
+    stmts = info["funding_statement"].tolist()
+    out_pids: list[str] = []
+    out_texts: list[str] = []
+    for pid, stmt in zip(pids, stmts, strict=True):
+        if not is_missing(stmt) and str(stmt).strip() != "":
+            out_pids.append(str(pid))
+            out_texts.append(str(stmt))
+    if not out_pids:
+        return empty
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series(out_pids, dtype="string"),
+            "text": pd.Series(out_texts, dtype="string"),
+        }
+    )
+
+
+_FUND_HEAD_PART = (
+    r"(?:(?:declaration|statement|disclosure|sources?|roleofthe)of)?"
+    r"(?:funding|financialsupport|financialdisclosures?|funders?|grantsupport)"
+    r"(?:sources?|information|statements?|details|disclosures?|declarations?)?"
+)
+_OTHER_HEAD_PART = (
+    r"(?:(?:declarations?|statements?|disclosures?)of)?"
+    r"(?:conflicts?of(?:competing)?interests?|(?:competing|conflicting)interests?|"
+    r"acknowledge?ments?|disclosures?|declarations?|authors?notes?|"
+    r"authors?contributions?|dataavailability|openpractices|ethics|ethicalapproval)"
+    r"(?:statements?)?"
+)
+_HEAD_PART = f"(?:{_FUND_HEAD_PART}|{_OTHER_HEAD_PART})"
+_ONLY_FUND_RE = re.compile(f"^{_FUND_HEAD_PART}$")
+_COMBINED_PARTS_RE = re.compile(f"^{_HEAD_PART}(?:and{_HEAD_PART})*$")
+_HAS_FUND_RE = re.compile(_FUND_HEAD_PART)
+_COMBINED_BODY_PATTERN = (
+    r"\b(fund\w*|grants?|financed|financial(ly)?\s+support\w*|sponsor\w*|"
+    r"awards?|awarded|fellowships?|scholarships?|stipends?)\b|"
+    r"\bsupported\s+(in\s+part\s+)?(by|through|from)\b|"
+    r"^\W*(none|nothing|n/?a|not applicable)\b[^.]{0,15}\.?$"
+)
+
+
+def _funding_section_statement(paper: Any) -> pd.DataFrame:
+    """Port of ``R/mod-funding_check.R::.funding_section_statement()``.
+
+    The statement of each paper with a section whose heading names funding (alone or with
+    other statements such as "Conflict of Interest and Funding"): the heading and the
+    section's first paragraph (``text``) and that paragraph alone (``body``), per section
+    (``paper_id``, ``text``, ``body``). Headings are compared without spaces, as PDF reading
+    often splits their letters (``"F U N D I N G"``).
+    """
+    from metacheck._r.regex import grepl
+    from metacheck.papers.tables import paper_table
+
+    none = pd.DataFrame(
+        {
+            "paper_id": pd.Series([], dtype="string"),
+            "text": pd.Series([], dtype="string"),
+            "body": pd.Series([], dtype="string"),
+        }
+    )
+    try:
+        sec = paper_table(paper, "section")
+    except Exception:
+        return none
+    if (
+        not isinstance(sec, pd.DataFrame)
+        or not len(sec)
+        or not {"header", "section_id"} <= set(sec.columns)
+    ):
+        return none
+
+    headers = sec["header"].tolist()
+    head_flat = ["" if is_missing(h) else re.sub(r"[^a-z]", "", str(h).lower()) for h in headers]
+    only_fund = [_ONLY_FUND_RE.search(f) is not None for f in head_flat]
+    combined = [
+        (not of)
+        and (_COMBINED_PARTS_RE.search(f) is not None)
+        and (_HAS_FUND_RE.search(f) is not None)
+        for of, f in zip(only_fund, head_flat, strict=True)
+    ]
+    keep = [i for i, (of, cb) in enumerate(zip(only_fund, combined, strict=True)) if of or cb]
+    if not keep:
+        return none
+
+    tx = paper_table(paper, "text")
+    tx_pid = tx["paper_id"].tolist()
+    tx_sec = tx["section_id"].tolist()
+    tx_text = tx["text"].tolist()
+    tx_par = tx["paragraph_id"].tolist() if "paragraph_id" in tx.columns else None
+
+    sec_pids = sec["paper_id"].tolist()
+    sec_ids = sec["section_id"].tolist()
+
+    out_pids: list[str] = []
+    out_texts: list[str] = []
+    out_bodies: list[str] = []
+    for i in keep:
+        pid = sec_pids[i]
+        sid = sec_ids[i]
+        sid_missing = is_missing(sid)
+        rows = [
+            j
+            for j in range(len(tx))
+            if tx_pid[j] == pid
+            and (
+                is_missing(tx_sec[j])
+                if sid_missing
+                else (not is_missing(tx_sec[j]) and tx_sec[j] == sid)
+            )
+        ]
+        # the section's first paragraph only: the reading often lets the section
+        # run on into a publisher's notice or an appendix (see coi_check)
+        if tx_par is not None and rows:
+            pars = [
+                tx_par[j]
+                for j in rows
+                if not is_missing(tx_par[j])
+                and not (isinstance(tx_par[j], float) and not math.isfinite(tx_par[j]))
+            ]
+            if pars:
+                first_par = min(pars)
+                rows = [j for j in rows if not is_missing(tx_par[j]) and tx_par[j] == first_par]
+        body = " ".join(str(tx_text[j]) for j in rows if not is_missing(tx_text[j])).strip()
+        if not body:
+            continue
+        if combined[i] and not grepl(_COMBINED_BODY_PATTERN, body, ignore_case=True, perl=True):
+            continue
+        head = "" if is_missing(headers[i]) else str(headers[i]).strip()
+        out_pids.append(str(pid))
+        out_texts.append(f"{head} {body}".strip())
+        out_bodies.append(body)
+
+    if not out_pids:
+        return none
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series(out_pids, dtype="string"),
+            "text": pd.Series(out_texts, dtype="string"),
+            "body": pd.Series(out_bodies, dtype="string"),
+        }
+    )
+
+
+_BIBR_NOTICE_TYPES = frozenset({"corrigendum", "erratum", "retraction"})
+
+
+def _paper_notice_with_bibr(paper: Any, notice: dict[str, str | None]) -> dict[str, str | None]:
+    """Fill missing entries of *notice* from confident bibr ``info.paper_type`` notices."""
+    from metacheck.modules._paper_type import MIN_CONFIDENCE, type_name
+    from metacheck.papers.tables import paper_table
+
+    try:
+        info = paper_table(paper, "info")
+    except (TypeError, ValueError, KeyError):
+        return notice
+    if (
+        not isinstance(info, pd.DataFrame)
+        or not len(info)
+        or not {"paper_id", "paper_type"} <= set(info.columns)
+    ):
+        return notice
+    confs = (
+        info["paper_type_confidence"].tolist()
+        if "paper_type_confidence" in info.columns
+        else [None] * len(info)
+    )
+    out = dict(notice)
+    for pid, kind, conf in zip(
+        info["paper_id"].tolist(), info["paper_type"].tolist(), confs, strict=True
+    ):
+        key = str(pid)
+        if key not in out or out[key] is not None:
+            continue
+        if is_missing(kind) or str(kind) not in _BIBR_NOTICE_TYPES:
+            continue
+        c = as_float(conf)
+        if c is not None and c < MIN_CONFIDENCE:
+            continue
+        out[key] = type_name(str(kind))
+    return out
+
+
 def _funding_overinclusive(paper: Any) -> pd.DataFrame:
-    """Port of ``inst/modules/funding_check.R::.funding_overinclusive()``.
+    """Port of ``R/mod-funding_check.R::.funding_overinclusive()``.
 
     The looser search of ``overinclusive = TRUE``: the sentences with both a funding and a
     study term; when a paper has such sentences in a funding, annex or acknowledgment
@@ -132,7 +375,10 @@ def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     """
     from metacheck.text import text_search
 
-    found = text_search(text_search(paper, list(PATTERN_FUND)), list(PATTERN_STUDY))
+    found = text_search(
+        text_search(paper, "|".join(PATTERN_FUND), perl=True),
+        list(PATTERN_STUDY),
+    )
     likely = found["section_type"].isin(LIKELY_SECTION).fillna(False).astype(bool)
     groups = found["paper_id"].astype(object).where(found["paper_id"].notna(), None)
     any_likely = likely.groupby(groups.tolist(), sort=False, dropna=False).transform("any")
@@ -141,7 +387,17 @@ def _funding_overinclusive(paper: Any) -> pd.DataFrame:
     return pd.DataFrame(table.astype({"paper_id": "string", "text": "string"}))
 
 
-PATTERN_FUND = ("funder", "funded", "funding", "financed", "support")
+PATTERN_FUND = (
+    "funder",
+    "funded",
+    "funding(?! acquisition)",
+    "financed",
+    "supported (in part |partly |partially |jointly |financially |generously )?(by|from|through)",
+    "support (from|of|for|through)",
+    "financial(ly)? support",
+    "(fellowship|scholarship|grant) support",
+    "sponsored by",
+)
 PATTERN_STUDY = (
     "work",
     "study",
@@ -201,7 +457,9 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
 
         A notice about another article (a correction, an addendum, a retraction or an expression of concern, from the article type a publisher's XML declares) has no funding of its own: its light is "na", also when it contains funding text, since that text is about the article the notice concerns.
 
-        With `overinclusive = TRUE` the sentence search is looser: every sentence with a word for funding ("funded", "support", ...) and a word for the work or the people ("study", "grant", "thank", ...) is returned; when a paper has such sentences in a funding, annex or acknowledgment section, only those are kept. This gives more false positives, but is less likely to miss a statement. (Until version 0.5.1 this was the separate module `funding_check_oi`.)
+        A section whose heading names funding ("Funding", "Financial support", "Conflict of Interest and Funding") is a statement too, given with its heading: the words about funding are often only in the heading, above "None." or the name of a funder. Under a heading that also names another statement, the section counts only when its first paragraph names money or says that there is nothing to state. The funding statement a publisher's XML declares (`info$funding_statement`) is used when the search finds nothing. A list of author roles with "Funding acquisition" is not a funding statement.
+
+        With `overinclusive = TRUE` the sentence search is looser: besides what the normal search finds, every sentence with a word for funding ("funded", "funding", "supported by", "financial support", ...) and a word for the work or the people ("study", "grant", "thank", ...) is returned; when a paper has such sentences in a funding, annex or acknowledgment section, only those of them are kept. The word "support" alone is not a word for funding. This gives more false positives, but is less likely to miss a statement. (Until version 0.5.1 this was the separate module `funding_check_oi`.)
 
         The function incorporates code from [rtransparent](https://github.com/serghiou/rtransparent), which is no longer maintained. For their validation, see [the paper](https://doi.org/10.1371/journal.pbio.3001107).
     """,
@@ -217,11 +475,12 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
 
     Runs the rtransparent funding detector
     (:func:`metacheck.modules._funding.rtransparent_funding`) on each paper's sentences
-    (references excluded), or the looser search with *overinclusive*, and adds the funders
-    the article declares.
+    (references excluded), or the looser search with *overinclusive* (always a superset of
+    the normal search), adds funding-headed sections and declared funding statements, and
+    adds the funders the article declares.
     """
     from metacheck._r.base import plural
-    from metacheck.modules._statements import with_bibr_statements
+    from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id
     from metacheck.report import scroll_table
     from metacheck.text import text_search
@@ -229,27 +488,83 @@ def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
     if paper_is_empty(paper):
         return empty_input_result(paper)
     if overinclusive is True:
-        # the looser search: every sentence with a funding and a study term
-        table = _funding_overinclusive(paper)
+        # the looser search: every sentence with a funding and a study term, and
+        # every sentence the normal search finds, so that the looser search never
+        # finds less than the normal one (#719)
+        sentences = text_search(paper)
+        normal = _funding_table(sentences.loc[:, ["paper_id", "text"]], collapse=False)
+        table = bind_rows([_funding_overinclusive(paper), normal])
+        keep = table["text"].notna() & (table["text"].str.len() > 0)
+        table = (
+            table.loc[keep.fillna(False).astype(bool).to_numpy()]
+            .drop_duplicates()
+            .reset_index(drop=True)
+        )
     else:
         sentences = text_search(paper)
         table = _funding_table(sentences.loc[:, ["paper_id", "text"]])
-    in_text = set(table["paper_id"].dropna().astype(str))
+
+    # A section whose heading names funding is the statement, with its heading
+    # (see _funding_section_statement()): the same text is given once.
+    from_section = _funding_section_statement(paper)
+    if len(from_section):
+
+        def _flat(x: Any) -> str:
+            return "" if is_missing(x) else re.sub(r"[^a-z0-9]", "", str(x).lower())
+
+        tbl_pids = table["paper_id"].astype("string").tolist()
+        tbl_texts = table["text"].astype("string").tolist()
+        by_pid: dict[str, list[str]] = {}
+        for pid, txt in zip(tbl_pids, tbl_texts, strict=True):
+            if not is_missing(pid) and not is_missing(txt):
+                by_pid.setdefault(str(pid), []).append(str(txt))
+
+        is_new = [
+            not (
+                bool(all_found := _flat(" ".join(by_pid.get(str(pid), ()))))
+                and _flat(body) in all_found
+            )
+            for pid, body in zip(
+                from_section["paper_id"].astype("string").tolist(),
+                from_section["body"].astype("string").tolist(),
+                strict=True,
+            )
+        ]
+        from_section = from_section.loc[is_new].reset_index(drop=True)
+
+        sec_bodies_by_pid: dict[str, list[str]] = {}
+        for pid, body in zip(
+            from_section["paper_id"].astype("string").tolist(),
+            from_section["body"].astype("string").tolist(),
+            strict=True,
+        ):
+            sec_bodies_by_pid.setdefault(str(pid), []).append(_flat(body))
+
+        in_section = [
+            any(_flat(txt) in b for b in sec_bodies_by_pid.get(str(pid), ()))
+            for pid, txt in zip(tbl_pids, tbl_texts, strict=True)
+        ]
+        kept = table.loc[[not x for x in in_section]].reset_index(drop=True)
+        table = bind_rows([kept, from_section.loc[:, ["paper_id", "text"]]]).reset_index(drop=True)
+
+    # The statement the article declares (info.funding_statement) wins over a search that
+    # found nothing (#719).
+    declared = _funding_declared_statement(paper)
+    from_text = set(table["paper_id"].dropna().astype(str))
+    only_meta = declared[~declared["paper_id"].isin(from_text)]
+    if len(only_meta):
+        table = bind_rows([table, only_meta]).reset_index(drop=True)
+
     # the funders the article declares (a paper read from a publisher's XML or converted
     # by bibr): they count as a funding statement
     funders = _funding_declared(paper)
-    # D84: a paper the expressions found nothing in and that declares no funders gets
-    # bibr's statement, which is declared metadata, not text the search found
-    table = with_bibr_statements(
-        table, paper, "funding_statement", skip=set(funders["paper_id"].astype(str))
-    )
-    from_bibr = set(table["paper_id"].dropna().astype(str)) - in_text
 
     ids = [str(i) for i in paper_id(paper)]
-    in_meta = set(funders["paper_id"].astype(str)) | from_bibr
+    in_text = from_text
+    in_meta = set(funders["paper_id"].astype(str)) | set(declared["paper_id"].astype(str))
     fid = funders["paper_id"].astype(str).tolist()
     awards = funders["award_ids"].tolist()
-    notice = _paper_notice(paper)
+    notice = _paper_notice_with_bibr(paper, _paper_notice(paper))
     from metacheck._dtypes import BOOL as _BOOL_DTYPE
     from metacheck._dtypes import INT64 as _INT64_DTYPE
     from metacheck._dtypes import STRING as _STRING_DTYPE

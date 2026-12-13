@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "text"
@@ -47,13 +47,15 @@
           {
             "t": "chr",
             "v": [
-              "preprint"
+              "preprint",
+              "demo"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,"
+              "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,",
+              "Funded by the NSF under award 12345."
             ]
           }
         ]
@@ -62,9 +64,9 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,<\/td><\/tr><tr class=\"even\"><td>Funded by the NSF under award 12345.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "The article's metadata names 1 funder:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"NSF\", \"Funder Registry\" = \"\", \"Award numbers\" = \"12345\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>NSF<\/td><td><\/td><td>12345<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -112,7 +114,7 @@
             "v": [
               null,
               "metadata",
-              "text"
+              "both"
             ]
           },
           {
@@ -199,6 +201,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

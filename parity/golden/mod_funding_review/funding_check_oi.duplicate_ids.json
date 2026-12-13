@@ -40,7 +40,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 4,
         "names": [
           "paper_id",
           "text"
@@ -50,6 +50,8 @@
             "t": "chr",
             "v": [
               "6c4258abe0fec3~2",
+              "6c4258abe0fec3",
+              "6c4258abe0fec3",
               "6c4258abe0fec3"
             ]
           },
@@ -57,7 +59,9 @@
             "t": "chr",
             "v": [
               "Our study was supported by the ERC.",
-              "This research was funded by NIH."
+              "This research was funded by NIH.",
+              "Funding",
+              "We thank NIH."
             ]
           }
         ]
@@ -66,7 +70,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"Our study was supported by the ERC.\", \"This research was funded by NIH.\"\n)), names = \"\", row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Our study was supported by the ERC.<\/td><\/tr><tr class=\"even\"><td>This research was funded by NIH.<\/td><\/tr><tr class=\"odd\"><td>Funding<\/td><\/tr><tr class=\"even\"><td>We thank NIH.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -182,6 +186,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

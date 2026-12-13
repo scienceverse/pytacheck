@@ -84,11 +84,7 @@
 "mod_psychds_review/psychds_check.review.na_name_readme_na_path": *u263
 "mod_psychds_review/psychds_check.review.no_name_no_path": *u263
 "mod_psychds_review/psychds_check.review.no_name_no_path_no_type": *u263
-# U264: the name fallback of current_path keeps backslashes (replaces the interim U113 mark)
-"mod_psychds/psychds_check.path_na":
-  kind: r_bug_fixed
-  ref: U264
-  reason: "a file without a path keeps its name, with backslashes made slashes, as its current path (a/b.R); R normalises only file paths and keeps a\\b.R"
+# U264 fixed upstream in metacheck 0.5.2.39
 
 # U78: psychds_check with paper = NULL
 "mod_psychds/psychds_check.paper_none": &u78
@@ -174,8 +170,4 @@
 # U241: with LLM use off, R's study-group step sends files to llm(), which refuses,
 # and counts every one as unanswered; pytacheck sends nothing
 
-# U262: .numeric_col_fraction() on as.matrix() reads an integer64 column as raw double bits
-"datacheck_checks/fixture_profile.files.big_int.csv":
-  kind: r_bug_fixed
-  ref: U262
-  reason: "the column of whole numbers beyond R's integers counts as numbers (numeric_col_fraction 1); R's as.matrix() reads the integer64 values as raw double bits, so its -5 becomes NaN (and NA becomes 0) and the column counts as not numeric, 0.5"
+# U262 fixed upstream in metacheck 0.5.2.39

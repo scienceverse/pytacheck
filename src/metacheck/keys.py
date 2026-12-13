@@ -35,7 +35,7 @@ import os
 import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from importlib import resources
 from typing import Any, NamedTuple
 
@@ -455,6 +455,10 @@ def _collect(x: Any, out: list[str]) -> bool:
         for v in x:
             if _collect(v, out):
                 nested = True
+    elif is_dataclass(x) and not isinstance(x, type):
+        for f in fields(x):
+            if f.init and _collect(getattr(x, f.name), out):
+                nested = True
     return nested
 
 
@@ -531,6 +535,16 @@ class _Cleaner:
             if all(a is b for a, b in zip(x, new_list, strict=True)):
                 return x
             return new_list if isinstance(x, list) else tuple(new_list)
+        if is_dataclass(x) and not isinstance(x, type):
+            changes: dict[str, Any] = {}
+            for f in fields(x):
+                if not f.init:
+                    continue
+                val = getattr(x, f.name)
+                new_val = self.walk(val)
+                if new_val is not val:
+                    changes[f.name] = new_val
+            return replace(x, **changes) if changes else x
         return x
 
     def _series(self, s: pd.Series, *, check_index: bool = True) -> pd.Series:

@@ -193,6 +193,9 @@ from metacheck.db.orcid import credit_roles as credit_roles
 from metacheck.db.orcid import get_orcid as get_orcid
 from metacheck.db.orcid import orcid_person as orcid_person
 from metacheck.db.peer_review import crossref_peer_reviews as crossref_peer_reviews
+from metacheck.db.pps import pps_date as pps_date
+from metacheck.db.pps import pps_tortured as pps_tortured
+from metacheck.db.pps import pps_update as pps_update
 from metacheck.db.pubpeer import pubpeer_comments as pubpeer_comments
 from metacheck.db.regcheck import regcheck_base_url as regcheck_base_url
 from metacheck.db.regcheck import regcheck_compare as regcheck_compare

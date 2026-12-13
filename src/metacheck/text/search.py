@@ -283,13 +283,12 @@ search_text = text_search
 def _combine_vectors(parts: list[list[str | None]], exclude: bool) -> list[str | None]:
     """R's combination of the per-pattern results of a search of character strings.
 
-    ``dplyr::bind_rows()`` refuses character vectors, so several patterns
-    always fail unless ``exclude = TRUE``; then each result is intersected with
-    the next (``Reduce(dplyr::intersect, ...)``, ``base::intersect()`` for strings:
-    the unique strings of the first result that are in every other).
+    metacheck #811: ``exclude = FALSE`` unions each pattern's matched strings
+    (``unique(unlist(matches))``); ``exclude = TRUE`` intersects them
+    (``unique(Reduce(intersect, matches))``).
     """
     if not exclude:
-        raise ValueError("Argument 1 must be a data frame or a named atomic vector.")
+        return list(dict.fromkeys(t for part in parts for t in part))
     out = list(dict.fromkeys(parts[0]))
     for part in parts[1:]:
         keep = set(part)

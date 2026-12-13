@@ -1,0 +1,47 @@
+{
+  "id": "pps_words.punctuation_and_hyphens",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "material",
+          "preparation",
+          ",",
+          "data",
+          "collection"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "pre",
+          "-",
+          "handling",
+          "of",
+          "self",
+          "-",
+          "regulated",
+          "learning"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "ddos",
+          "assault",
+          "(",
+          "2024",
+          ")"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

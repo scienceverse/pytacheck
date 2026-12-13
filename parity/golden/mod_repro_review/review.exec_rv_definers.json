@@ -2,7 +2,9 @@
   "id": "review.exec_rv_definers",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Running paper code with sandbox = \"process\" does not isolate the filesystem or network. Use sandbox = \"docker\" for untrusted code."
+  ],
   "value": {
     "t": "module_output",
     "names": [
@@ -460,28 +462,28 @@
           "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 8 R code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()` call, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1:8, File = c(\"def_a.R\", \"def_b.R\", \"fn_user.R\", \n\"msg_only.R\", \"quiet.R\", \"setwd_var.R\", \"user.R\", \"warn.R\"), \n    \"Runs after\" = c(\"—\", \"—\", \"—\", \"—\", \"—\", \"—\", \n    \"—\", \"—\"), Basis = c(\"none\", \"none\", \"none\", \"none\", \n    \"none\", \"none\", \"none\", \"none\")), row.names = c(NA, -8L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>def_a.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>def_b.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>fn_user.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>msg_only.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td>quiet.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td>setwd_var.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td>user.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td>warn.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 8 scripts: 6 ran without error, 2 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"def_a.R\", \"def_b.R\", \"fn_user.R\", \"msg_only.R\", \n\"quiet.R\", \"setwd_var.R\", \"user.R\", \"warn.R\"), Outcome = c(\"ran_ok\", \n\"ran_ok\", \"errored\", \"ran_ok\", \"ran_ok\", \"ran_ok\", \"errored\", \n\"ran_ok\"), Detail = c(\"\", \"\", \"undefined_variable\", \"\", \"\", \"\", \n\"undefined_variable\", \"\"), \"Time (s)\" = 0), row.names = c(NA, -8L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>def_a.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"even\"><td>def_b.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"odd\"><td>fn_user.R<\/td><td>errored<\/td><td>undefined_variable<\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"even\"><td>msg_only.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"odd\"><td>quiet.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"even\"><td>setwd_var.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"odd\"><td>user.R<\/td><td>errored<\/td><td>undefined_variable<\/td><td class=\"dt-right\">0.3<\/td><\/tr><tr class=\"even\"><td>warn.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**Undefined-variable errors**",
           "**2 scripts failed on an undefined variable or function** (`object '...' not found` / `could not find function \"...\"`). This typically means the script expects a variable or function that another script defines — i.e. it is meant to be sourced into a larger session, not run on its own — or the symbol is simply never created. When another of the paper's own script files defines the same name, this is called out below as a likely sourcing/copy-paste gap. Each is counted as an error (red).",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"fn_user.R\", \"user.R\"), \"Missing variable\" = c(\"nonexistent_fun_xyz\", \n\"shared_x\"), \"Defined in\" = c(\"(not defined anywhere in the paper's code)\", \n\"def_a.R, def_b.R\")), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Missing variable<\/th><th>Defined in<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>fn_user.R<\/td><td>nonexistent_fun_xyz<\/td><td>(not defined anywhere in the paper's code)<\/td><\/tr><tr class=\"even\"><td>user.R<\/td><td>shared_x<\/td><td>def_a.R, def_b.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**`setwd()` in the code**",
           "**1 script calls `setwd()`.** This is bad practice: it hardcodes where the code must run (often an absolute path on the author's own machine) and breaks the moment the code is run anywhere else. To run the code we replaced these calls with a statement that does nothing. Any such script that then ran is **reproducible only after ignoring a `setwd()` that should not have been in the code and needs to be fixed**.",
           "Reproducible after removing `setwd()`: setwd_var.R.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"setwd_var.R\", \"setwd() removed\" = 1L, \n    \"Path(s) it set\" = \"(non-literal)\"), row.names = c(NA, -1L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th class=\"dt-right\">setwd() removed<\/th><th>Path(s) it set<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>setwd_var.R<\/td><td class=\"dt-right\">1<\/td><td>(non-literal)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
-          "::: {.callout-tip title=\"Output — def_a.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> shared_x <- 1\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — def_b.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> shared_x <- 2\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — fn_user.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> y <- nonexistent_fun_xyz(1)\n````\n**Messages / errors (stderr):**\n````\nError in nonexistent_fun_xyz(1) : \n  could not find function \"nonexistent_fun_xyz\"\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — msg_only.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> message(\"hello from stderr\")\n````\n**Messages / errors (stderr):**\n````\nhello from stderr\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — quiet.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> x <- 1\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — setwd_var.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> d <- \".\"\n> invisible(NULL)\n> cat(\"ok\\n\")\nok\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — user.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> print(shared_x)\n````\n**Messages / errors (stderr):**\n````\nError in eval(e, envir = env) : object 'shared_x' not found\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — warn.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> warning(\"careful\")\n> cat(\"done\\n\")\ndone\n````\n**Messages / errors (stderr):**\n````\nWarning message:\nIn eval(e, envir = env) : careful\n````\n\n:::\n"
+          "::: {.callout-tip title=\"Output — def_a.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; shared_x &lt;- 1<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — def_b.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; shared_x &lt;- 2<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — fn_user.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; y &lt;- nonexistent_fun_xyz(1)<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in nonexistent_fun_xyz(1) : \n  could not find function \"nonexistent_fun_xyz\"<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — msg_only.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; message(\"hello from stderr\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">hello from stderr<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — quiet.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; x &lt;- 1<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — setwd_var.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; d &lt;- \".\"\n&gt; invisible(NULL)\n&gt; cat(\"ok\\n\")\nok<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — user.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; print(shared_x)<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in eval(e, envir = env) : object 'shared_x' not found<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — warn.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; warning(\"careful\")\n&gt; cat(\"done\\n\")\ndone<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Warning message:\nIn eval(e, envir = env) : careful<\/pre>\n\n:::\n"
         ]
       },
       {
@@ -1221,7 +1223,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.26"
+              "0.5.2.39"
             ]
           },
           {
@@ -1316,6 +1318,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

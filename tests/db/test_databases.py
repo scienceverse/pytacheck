@@ -24,7 +24,7 @@ from tests.db.conftest import DATA
 
 def test_retractionwatch_defaults() -> None:
     rw = retractionwatch.retractionwatch()
-    assert list(rw.columns) == ["doi", "retractionwatch"]
+    assert list(rw.columns) == ["doi", "retractionwatch", "retraction_date"]
     assert len(rw) >= 44784
     assert str(rw["doi"].dtype) == "string"
     pd.testing.assert_frame_equal(rw, retractionwatch.rw())
@@ -172,6 +172,7 @@ def test_newer_user_copy_wins() -> None:
         {
             "doi": pd.array(["10.1/new"], dtype="string"),
             "retractionwatch": pd.array(["Retraction"], dtype="string"),
+            "retraction_date": pd.array(["2025-01-01"], dtype="string"),
         }
     )
     _write_user_copy("retractionwatch", dt.date(2999, 1, 1), frame)

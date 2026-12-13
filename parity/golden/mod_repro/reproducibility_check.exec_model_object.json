@@ -2,7 +2,9 @@
   "id": "reproducibility_check.exec_model_object",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Running paper code with sandbox = \"process\" does not isolate the filesystem or network. Use sandbox = \"docker\" for untrusted code."
+  ],
   "value": {
     "t": "module_output",
     "names": [
@@ -245,14 +247,14 @@
           "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 1 R code file.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1L, File = \"model_object.R\", \"Runs after\" = \"—\", \n    Basis = \"none\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>model_object.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 1 script: 1 ran without error, 0 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"model_object.R\", Outcome = \"ran_ok\", Detail = \"\", \n    \"Time (s)\" = 0), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>model_object.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.4<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
-          "::: {.callout-tip title=\"Output — model_object.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> dat <- read.csv(\"data.csv\")\n> m <- lm(x ~ g, data = dat)\n> anova(m)\nAnalysis of Variance Table\n\nResponse: x\n          Df Sum Sq Mean Sq F value  Pr(>F)  \ng          1     21    21.0      15 0.01172 *\nResiduals  5      7     1.4                  \n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n> s <- summary(m)\n> s$coefficients[2, , drop = FALSE]\n   Estimate Std. Error  t value   Pr(>|t|)\ngb      3.5  0.9036961 3.872983 0.01172481\n````\n\n:::\n"
+          "::: {.callout-tip title=\"Output — model_object.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"data.csv\")\n&gt; m &lt;- lm(x ~ g, data = dat)\n&gt; anova(m)\nAnalysis of Variance Table\n\nResponse: x\n          Df Sum Sq Mean Sq F value  Pr(&gt;F)  \ng          1     21    21.0      15 0.01172 *\nResiduals  5      7     1.4                  \n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n&gt; s &lt;- summary(m)\n&gt; s$coefficients[2, , drop = FALSE]\n   Estimate Std. Error  t value   Pr(&gt;|t|)\ngb      3.5  0.9036961 3.872983 0.01172481<\/pre>\n\n:::\n"
         ]
       },
       {
@@ -3206,7 +3208,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.26"
+              "0.5.2.39"
             ]
           },
           {
@@ -3301,6 +3303,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

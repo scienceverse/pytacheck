@@ -27,14 +27,9 @@ rc_supp_report <- function(kind) {
   r <- metacheck:::.supplement_report(rc_supp(kind))
   if (is.null(r$report)) return(r)
   rep <- r$report
-  chunk <- grepl("^\n```\\{r\\}", rep)
-  table <- NULL
-  for (x in rep[chunk]) {
-    code <- sub("(?s).*# table data -+\n(.*)\n# display table.*", "\\1", x, perl = TRUE)
-    e <- new.env()
-    eval(parse(text = code), e)
-    table <- e$table
-  }
+  chunk <- grepl("^\n```\\{(?:r|=html)\\}", rep, perl = TRUE)
+  tbls <- pc_report_tables(rep[chunk])
+  table <- if (length(tbls)) tbls[[length(tbls)]] else NULL
   list(summary = r$summary, report = rep[!chunk], table = table)
 }
 

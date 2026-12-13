@@ -1,0 +1,58 @@
+{
+  "id": "tortured_phrases.report_tables",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "df",
+        "nrow": 3,
+        "names": [
+          "Phrase in the Database",
+          "Established Term",
+          "Text",
+          "Section Header"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Counterfeit consciousness",
+              "preparation data",
+              "DDoS assault"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "artificial intelligence",
+              "training data",
+              "DDoS attack"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Counterfeit consciousness used preparation data.",
+              "Counterfeit consciousness used preparation data.",
+              "A DDoS assault occurred."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Test",
+              "Test",
+              "Test"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

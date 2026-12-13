@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -91,9 +92,10 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
             nrow = 0
 
         pool: list[str] = []
+        pool_raw = b""
         if "strings.bin" in base:
-            raw = Path(files[base.index("strings.bin")]).read_bytes()
-            pool = [p.decode("utf-8", errors="replace") for p in raw.split(b"\x00")]
+            pool_raw = Path(files[base.index("strings.bin")]).read_bytes()
+            pool = [p.decode("utf-8", errors="replace") for p in pool_raw.split(b"\x00")]
 
         cols: list[Any] = []
         names: list[str] = []
@@ -109,11 +111,33 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
                     mt = "Nominal"
                 name = field(f, "name")
                 labs = None
-                if dt == "Decimal":
+                # How the cells are stored is in the field's `type` ("number", "integer"
+                # or "string"), present in real archives (versions 8.0 to 11.0). A Text
+                # column is stored either as "integer" (level codes decoded via
+                # xdata.json labels) or as "string" (byte offsets into strings.bin).
+                st = field(f, "type")
+                if st == "number" or (st is None and dt == "Decimal"):
                     cols.append(np.asarray(_read_doubles(fh, int(nrow)), dtype="float64"))
                 else:
                     idx = _read_int32s(fh, int(nrow))
-                    if dt == "Text":
+                    if st == "string":
+                        cols.append(pd.array(_omv_strings_at(pool_raw, idx), dtype="string"))
+                    elif st == "integer" and dt == "Text":
+                        # level codes -> their text; a code without a label keeps its number
+                        text_labs = _jasp_binary_labels(f, xdat)
+                        code_to_label: dict[float, str | None] = {}
+                        for lab_text, code in text_labs:
+                            if code not in code_to_label:
+                                code_to_label[code] = lab_text
+                        vals: list[str | None] = []
+                        for i in idx:
+                            if i is None:
+                                vals.append(None)
+                            else:
+                                hit = code_to_label.get(float(i))
+                                vals.append(str(i) if hit is None else hit)
+                        cols.append(pd.array(vals, dtype="string"))
+                    elif st is None and dt == "Text":
                         cols.append(
                             pd.array(
                                 [
@@ -154,6 +178,30 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
         "format": "jamovi",
         "data_file_path": None,
     }
+
+
+def _omv_strings_at(pool: bytes, offsets: Sequence[int | None]) -> list[str | None]:
+    """Port of R/omv.R::.omv_strings_at().
+
+    The strings at 0-based byte offsets *offsets* of ``strings.bin``'s bytes *pool*,
+    each running to the next NUL byte; ``None`` for a negative, missing or out-of-range
+    offset. Text is UTF-8.
+    """
+    n = len(pool)
+    cache: dict[int, str] = {}
+    out: list[str | None] = []
+    for o in offsets:
+        if o is None or o < 0 or o >= n:
+            out.append(None)
+            continue
+        val = cache.get(o)
+        if val is None:
+            end = pool.find(b"\x00", o)
+            chunk = pool[o:] if end == -1 else pool[o:end]
+            val = chunk.decode("utf-8", errors="replace")
+            cache[o] = val
+        out.append(val)
+    return out
 
 
 def _omv_analyses_summary(files: list[str]) -> list[str]:

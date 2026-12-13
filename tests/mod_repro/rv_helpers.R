@@ -16,12 +16,12 @@ rv_chunk_table <- function(x) {
 }
 
 rv_tables <- function(mo) {
-  out <- list()
-  for (x in unlist(mo$report, use.names = FALSE)) {
-    if (!is.character(x) || !grepl("# table data", x, fixed = TRUE)) next
-    out[[length(out) + 1]] <- rv_chunk_table(x)
-  }
-  out
+  tbls <- attr(mo, ".pc_tables")
+  if (is.null(tbls)) tbls <- pc_report_tables(mo$report)
+  lapply(tbls, function(tb) {
+    if ("Time (s)" %in% names(tb)) tb[["Time (s)"]] <- rep(0, nrow(tb))
+    tb
+  })
 }
 
 # The module output with its report tables as an extra element.
@@ -53,5 +53,7 @@ rv_chain <- function(...) {
   x <- module_run(p, "data_check", local_path = proj, local_only = TRUE)
   x <- module_run(x, "psychds_check", local_path = proj, local_only = TRUE)
   x <- module_run(x, "code_check", local_path = proj, local_only = TRUE)
-  rc_scrub(module_run(x, "reproducibility_check", ...))
+  args <- list(...)
+  if (isTRUE(args$execute) && is.null(args$sandbox)) args$sandbox <- "process"
+  rc_scrub(do.call(module_run, c(list(x, "reproducibility_check"), args)))
 }

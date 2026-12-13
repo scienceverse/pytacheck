@@ -13,21 +13,7 @@
 "mod_ethics_review/ethics_check.no_text_column_live_match": *u102_no_text
 
 # funding_check -------------------------------------------------------------------
-"mod_funding_review/rtransparent_funding.boundaries": &u299_na_next
-  kind: r_bug_fixed
-  ref: U252
-  reason: "a title line followed by a missing (NA) line has no follow-up line (R's .title_lines_with_next() stops with \"missing value where TRUE/FALSE needed\", because nchar(NA) is NA in its if())"
-"mod_funding_review/locate.boundary.funding_title_na_next": *u299_na_next
-"mod_funding/funding_check.bibr_statement_only": &d84_bibr_funding
-  kind: deliberate
-  ref: D84
-  reason: the paper's text has no funding sentence, but bibr's info.funding_statement holds one and the paper declares no funders; pytacheck reports that statement (whitespace collapsed, funding_source "metadata", green) where metacheck reports no funding statement (red)
-"mod_funding/funding_check_oi.bibr_statement_only": *d84_bibr_funding
-"mod_funding/funding_check.bibr_statement_list": &d84_bibr_funding_list
-  kind: deliberate
-  ref: D84
-  reason: in a list, the paper with only bibr's info.funding_statement (no funding sentence, no declared funders) gets that statement as its row and funding_source "metadata"; the paper whose text has a funding sentence and the one without either are reported as in metacheck
-"mod_funding/funding_check_oi.bibr_statement_list": *d84_bibr_funding_list
+# U252 and D84 resolved upstream in metacheck 0.5.2.39
 "mod_funding_review/negate_absence_1.match_limit":
   kind: c_quirk
   ref: D17
@@ -81,13 +67,4 @@
 # repeated paper IDs in a list (F6; U208): mod_urls_open/open_practices.duplicate_ids lost its
 # mark in the metacheck 0.5 sync (it matches metacheck's open_practices 0.5.2).
 
-# extract_p_values / stat_check / stat_effect_size (L7-text) ------------------------
-"text_extract_review/extract_p_values.review.647_forms":
-  kind: r_bug_fixed
-  ref: U268
-  reason: "\"p = 0,037 was found\" and \"x p=0,04 and y\" (a decimal comma followed by white space inside a sentence) are read as 0.037 and 0.04; metacheck's value keeps the space, fails ^0,(\\d+)$ and gives p_value NA (a value at the end of the string, as in \"p = 0,05\", is read on both sides)"
-"mod_effect_size_review/stat_effect_size.review.text_table_no_tests": &u269_text_table
-  kind: r_bug_fixed
-  ref: U269
-  reason: a text table (text_search() output) without tests gets traffic light "na" and its paper's counts as 0; metacheck 0.5.2's .per_paper_table() takes papers only and stops ("paper must be a paper or paperlist object")
-"mod_p_values_review/stat_check.review.text_table_no_tests": *u269_text_table
+# U268 and U269 fixed upstream in metacheck 0.5.2.39

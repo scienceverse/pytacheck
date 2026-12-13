@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -493,6 +498,24 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows",
               "few rows",
@@ -510,6 +533,24 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null,
@@ -555,15 +596,12 @@
           "**Repository: https://osf.io/llmrp**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── data/\n│   └── trials.csv  📊 data    ex1\n├── notes.xyz       ❓ unknown\n└── README.md       📄 readme\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(pp = 1:12, q3 = c(512L, 498L, 610L, 577L, 530L, \n489L, 505L, 620L, 480L, 555L, 590L, 470L), v7 = c(1L, 2L, 3L, \n1L, 2L, 3L, 1L, 2L, 3L, 1L, 2L, 3L), label = c(\"x1\", \"y2\", \"z3\", \n\"w4\", \"x1\", \"y2\", \"z3\", \"w4\", \"x1\", \"y2\", \"z3\", \"w4\")), row.names = c(NA, \n12L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">pp<\/th><th class=\"dt-right\">q3<\/th><th class=\"dt-right\">v7<\/th><th>label<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">512<\/td><td class=\"dt-right\">1<\/td><td>x1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">498<\/td><td class=\"dt-right\">2<\/td><td>y2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">610<\/td><td class=\"dt-right\">3<\/td><td>z3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">577<\/td><td class=\"dt-right\">1<\/td><td>w4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">530<\/td><td class=\"dt-right\">2<\/td><td>x1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">489<\/td><td class=\"dt-right\">3<\/td><td>y2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">505<\/td><td class=\"dt-right\">1<\/td><td>z3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">620<\/td><td class=\"dt-right\">2<\/td><td>w4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">480<\/td><td class=\"dt-right\">3<\/td><td>x1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">555<\/td><td class=\"dt-right\">1<\/td><td>y2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">590<\/td><td class=\"dt-right\">2<\/td><td>z3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">470<\/td><td class=\"dt-right\">3<\/td><td>w4<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"label\", \"pp\", \"q3\", \"v7\"), Representation = c(\"text\", \n\"text\", \"numeric\", \"numeric\"), Level = c(\"nominal\", \"nominal\", \n\"unknown\", \"unknown\"), Concept = c(\"\", \"id\", \"\", \"\"), Role = c(\"measure\", \n\"identifier\", \"measure\", \"design\"), Unit = c(\"\", \"\", \"\", \"\"), \n    Rows = c(12L, 12L, 12L, 12L), \"% Missing\" = c(0, 0, 0, 0), \n    \"N Unique\" = c(4L, 12L, 12L, 3L), Mean = c(NA, NA, 536.333, \n    2), SD = c(NA, NA, 52.403, 0.853), Min = c(NA, NA, 470, 1\n    ), Max = c(NA, NA, 620, 3)), row.names = c(\"label\", \"pp\", \n\"q3\", \"v7\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## trials.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>label<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>pp<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>q3<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">536.333<\/td><td class=\"dt-right\">52.403<\/td><td class=\"dt-right\">470<\/td><td class=\"dt-right\">620<\/td><\/tr><tr class=\"even\"><td>v7<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"dt-right\">12<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0.853<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "LLM reviewed ambiguous cases (0 files, 0 columns) and assigned study groups (1 study group detected). The model gave no usable answer for 3 columns and 1 file, also when asked again in smaller batches; the rules alone classified them.",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
-          "We examined 4 columns across 1 data file.",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 1 data file could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 4 columns across 1 data file."
         ]
       },
       {
@@ -1068,6 +1106,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1206,6 +1267,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

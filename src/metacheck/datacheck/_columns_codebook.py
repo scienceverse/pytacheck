@@ -340,8 +340,12 @@ def _extract_spreadsheet_codebook(
     (``sheet = None`` is the default sheet). *only* names the sheets to read
     (``parse_codebook()``'s ``sheets``).
     """
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+
     try:
         sh_names: list[str | None] = list(sheets())
+    except OutOfMemoryError:
+        raise
     except Exception:
         sh_names = []
     # only the sheets asked for (parse_codebook()'s `sheets`)
@@ -356,6 +360,8 @@ def _extract_spreadsheet_codebook(
     for sh in sh_names:
         try:
             df = read(sh, True)
+        except OutOfMemoryError:
+            raise
         except Exception:
             df = None
         if df is None:
@@ -365,6 +371,8 @@ def _extract_spreadsheet_codebook(
         if one is None:
             try:
                 hdrless = read(sh, False)
+            except OutOfMemoryError:
+                raise
             except Exception:
                 hdrless = None
             if hdrless is not None and len(hdrless) > 1:
@@ -1082,17 +1090,21 @@ def _dispatch(
             return res
         return ("value", res)
     if ext in ("ods", "fods"):
+        from metacheck.datacheck._spreadsheet_blocks import _ods_sheets_safe, _read_ods_safe
+
         return ("value", _extract_spreadsheet_codebook(
-            sheets=lambda: _ods_sheets(path),
-            read=lambda sh, header: _read_ods_sheet(path, sh, header),
+            sheets=lambda: _ods_sheets_safe(path),
+            read=lambda sh, header: _read_ods_safe(
+                path, sheet=1 if sh is None else sh, col_names=header
+            ),
             src=src, observed=observed, header_lookahead=header_lookahead, only=only,
         ))  # fmt: skip
     if ext in ("xlsx", "xls"):
-        from metacheck.datacheck._files_readers import read_excel
+        from metacheck.datacheck._spreadsheet_blocks import _excel_sheets_safe, _read_excel_safe
 
         return ("value", _extract_spreadsheet_codebook(
-            sheets=lambda: _excel_sheets(path),
-            read=lambda sh, header: read_excel(path, sheet=sh, col_names=header),
+            sheets=lambda: _excel_sheets_safe(path),
+            read=lambda sh, header: _read_excel_safe(path, sheet=sh, col_names=header),
             src=src, observed=observed, header_lookahead=header_lookahead, only=only,
         ))  # fmt: skip
     if ext in ("sav", "dta", "sas7bdat"):
@@ -1157,8 +1169,13 @@ def parse_codebook(
     ext = _tolower(_file_ext(p)) or ""
     src = _basename(p)
     obs = observed or {}
+    from metacheck.datacheck._memory_guard import OutOfMemoryError, _warn_out_of_memory
+
     try:
         kind, result = _dispatch(p, ext, src, obs, header_lookahead, sheets)
+    except OutOfMemoryError as exc:
+        _warn_out_of_memory(exc)
+        kind, result = "value", None
     except Exception:
         kind, result = "value", None
     if kind == "return":

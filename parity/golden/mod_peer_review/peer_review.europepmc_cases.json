@@ -156,7 +156,7 @@
         "t": "chr",
         "v": [
           "The peer review of this article is public: we found 3 documents, 3 with their text.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = c(\"Author response\", \"Editor's report\", \n\"Decision letter\"), Round = c(\"\", \"\", \"\"), Date = c(\"2023-01-13\", \n\"\", \"\"), Reviewer = c(\"\", \"Eddie Editorson\", \"Eddie Editorson; Rita Reviewer\"\n), Where = c(\"<a href='https://doi.org/10.7554/elife.00001.sa2' target='_blank'>doi.org/10.7554/elife.00001.sa2<\/a>\", \n\"<a href='https://doi.org/10.7554/elife.00001.sa0' target='_blank'>doi.org/10.7554/elife.00001.sa0<\/a>\", \n\"<a href='https://doi.org/10.7554/elife.00001.sa1' target='_blank'>doi.org/10.7554/elife.00001.sa1<\/a>\"\n)), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Documents<\/th><th>Round<\/th><th>Date<\/th><th>Reviewer<\/th><th>Where<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Author response<\/td><td><\/td><td>2023-01-13<\/td><td><\/td><td><a href='https://doi.org/10.7554/elife.00001.sa2' target='_blank'>doi.org/10.7554/elife.00001.sa2<\/a><\/td><\/tr><tr class=\"even\"><td>Editor's report<\/td><td><\/td><td><\/td><td>Eddie Editorson<\/td><td><a href='https://doi.org/10.7554/elife.00001.sa0' target='_blank'>doi.org/10.7554/elife.00001.sa0<\/a><\/td><\/tr><tr class=\"odd\"><td>Decision letter<\/td><td><\/td><td><\/td><td>Eddie Editorson; Rita Reviewer<\/td><td><a href='https://doi.org/10.7554/elife.00001.sa1' target='_blank'>doi.org/10.7554/elife.00001.sa1<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-note title=\"Author response (2023-01-13)\" collapse=\"true\"}\n\nWe changed the analysis.\n\n:::\n",
           "::: {.callout-note title=\"Editor's report, by Eddie Editorson\" collapse=\"true\"}\n\nThis study shows something.\n\n:::\n",
           "::: {.callout-note title=\"Decision letter, by Eddie Editorson; Rita Reviewer\" collapse=\"true\"}\n\nThank you for submitting your article.\n\n:::\n"
@@ -305,6 +305,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

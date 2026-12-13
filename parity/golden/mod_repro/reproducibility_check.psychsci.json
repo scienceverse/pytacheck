@@ -2,10 +2,7 @@
   "id": "reproducibility_check.psychsci",
   "ok": true,
   "error": null,
-  "warnings": [
-    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)",
-    "Could not download https://researchbox.org/4377: download failed (An unexpected request was made:\nPOST https://researchbox.org/download_files.php {\"files\":[1,4,3,2],\"box_id\":\"4377\",\"reference\":\"9lIb_TUNQlGGZy506lOlTp3wABeGmiRoblvLLJQmaQo\"}\nExpected mock file: researchbox.org/download_files.php-00e5b5-POST.*)"
-  ],
+  "warnings": [],
   "value": {
     "t": "module_output",
     "names": [
@@ -40,26 +37,246 @@
       },
       {
         "t": "df",
-        "nrow": 0,
-        "names": [],
-        "v": []
-      },
-      {
-        "t": "chr",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "file_name",
+          "file_path",
+          "parses",
+          "run_order",
+          "order_basis",
+          "depends_on",
+          "paths_rewritten",
+          "paths_ambiguous",
+          "setwd_removed",
+          "runnable",
+          "not_runnable_reason",
+          "unresolved_inputs",
+          "outcome",
+          "error_type",
+          "undefined_var",
+          "reads",
+          "writes",
+          "names_corrected",
+          "used_by",
+          "not_analysis_why",
+          "paper_link",
+          "repo_name",
+          "reason",
+          "error_message"
+        ],
         "v": [
-          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
+          {
+            "t": "chr",
+            "v": [
+              "0956797613520608",
+              "0956797614522816"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ok.R",
+              "errors.R"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "ok.R",
+              "errors.R"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              1
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "",
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "data.csv"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "data.csv"
+                ]
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "na"
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 2 ok, 0 red, 0 errors."
         ]
       },
       {
         "t": "chr",
         "v": [
-          "Ran the reproducibility check on 4 papers (up to 1 at a time): 0 ok, 0 red, 0 errors."
+          "green"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Ran the reproducibility check on 4 papers (up to 1 at a time): 2 ok, 0 red, 0 errors."
         ]
       },
       {
@@ -111,8 +328,8 @@
           {
             "t": "int",
             "v": [
-              0,
-              0,
+              1,
+              1,
               0,
               0
             ]
@@ -120,8 +337,8 @@
           {
             "t": "int",
             "v": [
-              0,
-              0,
+              1,
+              1,
               0,
               0
             ]
@@ -433,26 +650,221 @@
               },
               {
                 "t": "df",
-                "nrow": 0,
-                "names": [],
-                "v": []
-              },
-              {
-                "t": "chr",
+                "nrow": 1,
+                "names": [
+                  "paper_id",
+                  "file_name",
+                  "file_path",
+                  "parses",
+                  "run_order",
+                  "order_basis",
+                  "depends_on",
+                  "paths_rewritten",
+                  "paths_ambiguous",
+                  "setwd_removed",
+                  "runnable",
+                  "not_runnable_reason",
+                  "unresolved_inputs",
+                  "outcome",
+                  "error_type",
+                  "undefined_var",
+                  "reads",
+                  "writes",
+                  "names_corrected",
+                  "used_by",
+                  "not_analysis_why",
+                  "paper_link",
+                  "repo_name",
+                  "reason",
+                  "error_message"
+                ],
                 "v": [
-                  "\n-  We found no R or Python code files to assess for reproducibility."
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0956797613520608"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ok.R"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "ok.R"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": []
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  }
                 ]
               },
               {
                 "t": "chr",
                 "v": [
-                  "na"
+                  "This module assesses whether the paper's code could be run on its data. It performs static analysis only here: **no code is run**. We examined 1 R code file.",
+                  "#### Run order",
+                  "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
+                  "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>ok.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+                  "#### File paths",
+                  "Every data path in the code works in the repository as deposited.",
+                  "#### Missing inputs",
+                  "Every data file the code reads is either produced by an earlier script or present in the repository.",
+                  "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*"
                 ]
               },
               {
                 "t": "chr",
                 "v": [
-                  "\n-  We found no R or Python code files to assess for reproducibility."
+                  "green"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We assessed 1 R code file for reproducibility (static analysis; no code was run).\n-  1 file appears runnable so far (parses, inputs resolve, placeable in the run order).\n-  0 installable dependencies detected."
                 ]
               },
               {
@@ -501,13 +913,13 @@
                   {
                     "t": "int",
                     "v": [
-                      0
+                      1
                     ]
                   },
                   {
                     "t": "int",
                     "v": [
-                      0
+                      1
                     ]
                   },
                   {
@@ -794,26 +1206,221 @@
               },
               {
                 "t": "df",
-                "nrow": 0,
-                "names": [],
-                "v": []
-              },
-              {
-                "t": "chr",
+                "nrow": 1,
+                "names": [
+                  "paper_id",
+                  "file_name",
+                  "file_path",
+                  "parses",
+                  "run_order",
+                  "order_basis",
+                  "depends_on",
+                  "paths_rewritten",
+                  "paths_ambiguous",
+                  "setwd_removed",
+                  "runnable",
+                  "not_runnable_reason",
+                  "unresolved_inputs",
+                  "outcome",
+                  "error_type",
+                  "undefined_var",
+                  "reads",
+                  "writes",
+                  "names_corrected",
+                  "used_by",
+                  "not_analysis_why",
+                  "paper_link",
+                  "repo_name",
+                  "reason",
+                  "error_message"
+                ],
                 "v": [
-                  "\n-  We found no R or Python code files to assess for reproducibility."
+                  {
+                    "t": "chr",
+                    "v": [
+                      "0956797614522816"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "errors.R"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "errors.R"
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      1
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      ""
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      0
+                    ]
+                  },
+                  {
+                    "t": "int",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "data.csv"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": []
+                      }
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      null
+                    ]
+                  }
                 ]
               },
               {
                 "t": "chr",
                 "v": [
-                  "na"
+                  "This module assesses whether the paper's code could be run on its data. It performs static analysis only here: **no code is run**. We examined 1 R code file.",
+                  "#### Run order",
+                  "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
+                  "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>errors.R<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+                  "#### File paths",
+                  "Every data path in the code works in the repository as deposited.",
+                  "#### Missing inputs",
+                  "Every data file the code reads is either produced by an earlier script or present in the repository.",
+                  "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*"
                 ]
               },
               {
                 "t": "chr",
                 "v": [
-                  "\n-  We found no R or Python code files to assess for reproducibility."
+                  "green"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "\n-  We assessed 1 R code file for reproducibility (static analysis; no code was run).\n-  1 file appears runnable so far (parses, inputs resolve, placeable in the run order).\n-  0 installable dependencies detected."
                 ]
               },
               {
@@ -862,13 +1469,13 @@
                   {
                     "t": "int",
                     "v": [
-                      0
+                      1
                     ]
                   },
                   {
                     "t": "int",
                     "v": [
-                      0
+                      1
                     ]
                   },
                   {
@@ -1837,6 +2444,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

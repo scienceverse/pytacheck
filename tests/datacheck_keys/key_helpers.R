@@ -199,6 +199,44 @@ kc_scan_repo <- function(name) {
   list(found = f, n_skipped = nrow(skipped))
 }
 
+# Replace any literal generated key that survived module_run()'s .key_remove()
+# (R metacheck 0.5.2.39's #816 HTML preview leak, U274) so no golden file ever
+# contains a provider-shaped secret that GitHub Push Protection rejects, while
+# still exposing the leak as a visible diff against Python's "[key removed]".
+kc_mask_leaked <- function(x) {
+  spec <- kc_spec()
+  types <- names(spec$types)
+  keys <- vapply(types, kc_gen, "")
+  scrub <- function(s) {
+    if (!is.character(s) || !length(s)) return(s)
+    for (i in seq_along(keys)) {
+      s <- gsub(keys[[i]], paste0("<LEAKED_KEY:", types[[i]], ">"), s, fixed = TRUE)
+    }
+    s
+  }
+  walk <- function(v) {
+    if (is.character(v)) return(scrub(v))
+    if (is.factor(v)) {
+      levels(v) <- scrub(levels(v))
+      return(v)
+    }
+    if (is.data.frame(v)) {
+      for (j in seq_along(v)) v[[j]] <- walk(v[[j]])
+      names(v) <- scrub(names(v))
+      return(v)
+    }
+    if (is.list(v)) {
+      for (j in seq_along(v)) {
+        if (!is.null(v[[j]])) v[[j]] <- walk(v[[j]])
+      }
+      if (!is.null(names(v))) names(v) <- scrub(names(v))
+      return(v)
+    }
+    v
+  }
+  walk(x)
+}
+
 # module_run(<test paper p1>, "data_check", local_path = <the repository>): the real pipeline
 kc_run_repo <- function(name) {
   source("tests/mod_data_check/dc_helpers.R", local = TRUE)
@@ -209,5 +247,5 @@ kc_run_repo <- function(name) {
   .dc_careless_off()
   mo <- suppressWarnings(withr::with_options(list(metacheck.llm.use = FALSE),
     module_run(p, "data_check", local_path = d, local_only = TRUE)))
-  .dc_norm_paths(mo)
+  kc_mask_leaked(.dc_norm_paths(mo))
 }

@@ -536,6 +536,10 @@ class _XlsxBook:
                     j += 1
                 i += 1
                 node.clear()
+                parent = node.getparent()
+                if parent is not None:
+                    while node.getprevious() is not None:
+                        del parent[0]
         return cells
 
     def _cell(
@@ -562,14 +566,14 @@ class _XlsxBook:
             if s is None or _trim(s) == "":
                 return _Cell(i, j, CELL_BLANK, None, None)
             return _Cell(i, j, CELL_TEXT, s, s)
+        if v is None or _trim(v) == "":
+            return _Cell(i, j, CELL_BLANK, None, None)
         if t == "s":
-            idx = _atoi(v or "0")
+            idx = _atoi(v)
             s = self.strings[idx] if 0 <= idx < len(self.strings) else ""
             if _trim(s) == "":
                 return _Cell(i, j, CELL_BLANK, None, None)
             return _Cell(i, j, CELL_TEXT, s, s)
-        if v is None or _trim(v) == "":
-            return _Cell(i, j, CELL_BLANK, None, None)
         if t is None or t == "n":
             s_attr = c.get("s")
             style = _atoi(s_attr) if s_attr is not None else -1
@@ -1133,14 +1137,19 @@ def read_sheet_head(
     Read, strip Qualtrics header rows, and -- when a mis-placed header is
     detected in the first raw rows -- re-read with ``skip = k``.
     """
+    from metacheck.datacheck._memory_guard import OutOfMemoryError
+    from metacheck.datacheck._read_file import _file_scan_put
+    from metacheck.datacheck._spreadsheet_blocks import _read_excel_safe, _read_ods_safe
+
     nmax = n_rows if math.isfinite(n_rows) else math.inf
     excel = ext in ("xlsx", "xls")
+    sheet_arg = sheet if sheet is not None else 1
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if excel:
-            df = read_excel(path, sheet=sheet if sheet is not None else 1, n_max=nmax)
+            df = _read_excel_safe(path, sheet=sheet_arg, n_max=nmax)
         else:
-            df = read_ods(path, n_max=nmax, sheet=sheet)
+            df = _read_ods_safe(path, n_max=nmax, sheet=sheet_arg)
     if df is not None and is_qualtrics(df):
         df = strip_qualtrics(df)
     if df is not None and df.shape[1] > 1:
@@ -1148,25 +1157,30 @@ def read_sheet_head(
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 if excel:
-                    raw = read_excel(
+                    raw = _read_excel_safe(
                         path,
-                        sheet=sheet if sheet is not None else 1,
+                        sheet=sheet_arg,
                         col_names=False,
                         n_max=HEADER_SCAN_ROWS,
                         col_types="text",
                         name_repair="minimal",
                     )
                 else:
-                    raw = read_ods(
+                    raw = _read_ods_safe(
                         path,
                         col_names=False,
                         n_max=HEADER_SCAN_ROWS,
                         col_types=math.nan,
                         name_repair="minimal",
-                        sheet=sheet,
+                        sheet=sheet_arg,
                     )
+        except OutOfMemoryError:
+            raise
         except Exception:
             raw = None
+        # kept, so that data_validate's check of the header does not read them again
+        if raw is not None:
+            _file_scan_put(path, sheet_arg, raw)
         if raw is not None and len(raw) >= 2:
             prom = promote(df, raw)
             k = int(prom.get("promoted", 0) or 0)
@@ -1181,17 +1195,19 @@ def read_sheet_head(
                     with warnings.catch_warnings():
                         warnings.simplefilter("ignore")
                         if excel:
-                            reread = read_excel(
+                            reread = _read_excel_safe(
                                 path,
-                                sheet=sheet if sheet is not None else 1,
+                                sheet=sheet_arg,
                                 skip=skip,
                                 col_names=False,
                                 n_max=nmax,
                             )
                         else:
-                            reread = read_ods(
-                                path, skip=skip, col_names=False, n_max=nmax, sheet=sheet
+                            reread = _read_ods_safe(
+                                path, skip=skip, col_names=False, n_max=nmax, sheet=sheet_arg
                             )
+                except OutOfMemoryError:
+                    raise
                 except Exception:
                     reread = None
                 pdf: pd.DataFrame = prom["df"]
@@ -1205,11 +1221,11 @@ def read_sheet_head(
                     with warnings.catch_warnings():
                         warnings.simplefilter("ignore")
                         if excel:
-                            reread = read_excel(
-                                path, sheet=sheet if sheet is not None else 1, skip=k, n_max=nmax2
-                            )
+                            reread = _read_excel_safe(path, sheet=sheet_arg, skip=k, n_max=nmax2)
                         else:
-                            reread = read_ods(path, skip=k, n_max=nmax2, sheet=sheet)
+                            reread = _read_ods_safe(path, skip=k, n_max=nmax2, sheet=sheet_arg)
+                except OutOfMemoryError:
+                    raise
                 except Exception:
                     reread = None
                 df = reread if reread is not None and reread.shape[1] > 0 else prom["df"]

@@ -95,10 +95,13 @@ def test_sqlite_fixture_types_and_missing_codes() -> None:
     r = import_jasp(FIX / "sqlite.jasp")
     df = r["data"]
     assert list(df.columns) == ["grp", "score", "rating", "weight"]
-    # non-scale columns come back as doubles (as.numeric), scale INT stays integer
+    # SQLite columns are read via CAST(... AS REAL) / numeric conversion (float64)
     assert df["grp"].dtype == "float64"
     assert df["rating"].isna().tolist() == [False, True, False]
-    assert str(df["weight"].dtype) == "Int64"
+    assert df["weight"].dtype == "float64"
+    assert df["weight"].iloc[0] == 70.0
+    assert pd.isna(df["weight"].iloc[1])
+    assert df["weight"].iloc[2] == 80.0
     assert r["columns"]["type"].tolist() == ["nominal", "scale", "ordinal", "scale"]
 
 
@@ -194,3 +197,149 @@ def test_jasp_json_fixture_roundtrip(tmp_path: Path) -> None:
     r = import_jasp(f)
     assert r["data"]["x"].tolist()[0] == 1.0
     assert "analyses" not in r  # unparsable analyses.json -> NULL -> not set
+
+
+def make_modern_sqlite_jasp(d: Path) -> Path:
+    """JASP >= 0.17 SQLite layout where _INT holds internal label keys, _DBL and
+    Labels.originalValueJson hold the data values (port of test-jasp.R)."""
+    sq = d / "internal.sqlite"
+    con = sqlite3.connect(sq)
+    con.execute("CREATE TABLE Columns (id INT, name TEXT, columnType TEXT, colIdx INT, title TEXT)")
+    con.execute(
+        "INSERT INTO Columns VALUES (1,'item','ordinal',0,''),(2,'gender','nominal',1,''),"
+        "(3,'score','scale',2,''),(4,'agree','ordinal',3,'')"
+    )
+    con.execute(
+        "CREATE TABLE DataSet_1 (rowNumber INT, Column_1_DBL REAL, Column_1_INT INT,"
+        "Column_2_DBL REAL, Column_2_INT INT, Column_3_DBL REAL, Column_3_INT INT,"
+        "Column_4_DBL REAL, Column_4_INT INT)"
+    )
+    con.execute(
+        "INSERT INTO DataSet_1 VALUES"
+        "(0, 4.0, 1, 'nan', 1, 1.5, NULL, 1.0, 2),"
+        "(1, 5.0, 2, 'nan', 2, 2.5, NULL, 2.0, 1),"
+        "(2, 1.0, 5, 'nan', 1, 3.5, NULL, NULL, -2147483648)"
+    )
+    con.execute(
+        "CREATE TABLE Labels (id INT, columnId INT, value INT, ordering INT,"
+        "label TEXT, originalValueJson TEXT)"
+    )
+    con.execute(
+        "INSERT INTO Labels VALUES"
+        "(1,1,5,0,'1.0','1.0\n'),(2,1,4,1,'','2.0\n'),(3,1,1,2,'4','4.0\n'),(4,1,2,3,'','5.0\n'),"
+        "(5,2,1,0,'Female','\"Female\"\n'),(6,2,2,1,'','\"Male\"\n'),"
+        "(7,4,2,0,'disagree','1.0\n'),(8,4,1,1,'agree','2.0\n')"
+    )
+    con.execute("CREATE TABLE DataSets (dataFilePath TEXT)")
+    con.execute("INSERT INTO DataSets VALUES ('orig.csv')")
+    con.commit()
+    con.close()
+    jasp = d / "modern.jasp"
+    with zipfile.ZipFile(jasp, "w") as zf:
+        zf.write(sq, "internal.sqlite")
+    return jasp
+
+
+def test_import_jasp_reads_the_data_values_not_jasps_label_keys(tmp_path: Path) -> None:
+    """Port of test-jasp.R: 'import_jasp reads the data values, not JASP's label keys'."""
+    r = import_jasp(make_modern_sqlite_jasp(tmp_path))
+    df = r["data"]
+    col_attrs = df.attrs["col_attrs"]
+    # numbers come from _DBL; JASP's "1.0"-style placeholders are not labels
+    assert df["item"].tolist() == [4.0, 5.0, 1.0]
+    assert "item" not in col_attrs
+    # real labels are keyed on the data value; missing stays missing
+    assert df["agree"].iloc[:2].tolist() == [1.0, 2.0]
+    assert pd.isna(df["agree"].iloc[2])
+    assert col_attrs["agree"]["labels"] == [("disagree", 1.0), ("agree", 2.0)]
+    # text values keep the key as code, labelled with the text (or its label)
+    assert df["gender"].tolist() == [1.0, 2.0, 1.0]
+    assert col_attrs["gender"]["labels"] == [("Female", 1.0), ("Male", 2.0)]
+    assert df["score"].tolist() == [1.5, 2.5, 3.5]
+
+
+def test_import_jasp_reads_fields_that_mix_numbers_and_text(tmp_path: Path) -> None:
+    """Port of test-jasp.R: 'import_jasp reads fields that mix numbers and text'."""
+    sq = tmp_path / "internal.sqlite"
+    con = sqlite3.connect(sq)
+    con.execute("CREATE TABLE Columns (id INT, name TEXT, columnType TEXT, colIdx INT, title TEXT)")
+    con.execute(
+        "INSERT INTO Columns VALUES (1,'rating','scale',0,''),(2,'veg','nominal',1,''),"
+        "(3,'lat','scale',2,''),(4,'done','nominal',3,'')"
+    )
+    con.execute(
+        "CREATE TABLE DataSet_1 (rowNumber INT, Column_1_DBL REAL, Column_1_INT INT,"
+        "Column_2_DBL REAL, Column_2_INT INT, Column_3_DBL REAL, Column_3_INT INT,"
+        "Column_4_DBL REAL, Column_4_INT INT)"
+    )
+    con.execute(
+        "INSERT INTO DataSet_1 VALUES"
+        "(0, 'nan', -1, 'nan', -1, 'nan', -1, 'nan', 0),"
+        "(1, 6.0, -1, 1.0, -1, 48.1535, -1, 0.0, 1),"
+        "(2, 5.0, -1, 2.0, -1, '48.2169', -1, 1.0, 2)"
+    )
+    con.execute(
+        "CREATE TABLE Labels (id INT, columnId INT, value INT, ordering INT,"
+        "label TEXT, originalValueJson TEXT)"
+    )
+    con.execute(
+        "INSERT INTO Labels VALUES (1,4,1,0,'0','0.0\n'),(2,4,2,1,'1','1.0\n'),"
+        "(3,4,0,2,'WAHR','\"WAHR\"\n')"
+    )
+    con.execute("CREATE TABLE DataSets (dataFilePath TEXT)")
+    con.execute("INSERT INTO DataSets VALUES ('orig.csv')")
+    con.commit()
+    con.close()
+    jasp = tmp_path / "mixed.jasp"
+    with zipfile.ZipFile(jasp, "w") as zf:
+        zf.write(sq, "internal.sqlite")
+
+    r = import_jasp(jasp)
+    df = r["data"]
+    # 'nan' is missing, not 0
+    assert pd.isna(df["rating"].iloc[0])
+    assert df["rating"].iloc[1:].tolist() == [6.0, 5.0]
+    # _INT of -1 is "no label": the values come from _DBL
+    assert pd.isna(df["veg"].iloc[0])
+    assert df["veg"].iloc[1:].tolist() == [1.0, 2.0]
+    # a number stored as text is still a number
+    assert df["lat"].dtype == "float64"
+    assert pd.isna(df["lat"].iloc[0])
+    assert df["lat"].iloc[1:].tolist() == [48.1535, 48.2169]
+    # a field with a text value keeps JASP's key as code, labelled with the value
+    assert df["done"].tolist() == [0.0, 1.0, 2.0]
+    assert df.attrs["col_attrs"]["done"]["labels"] == [("0", 1.0), ("1", 2.0), ("WAHR", 0.0)]
+
+
+def test_import_jasp_recovers_numbers_via_labels_and_keeps_explicit_neg1_key(
+    tmp_path: Path,
+) -> None:
+    """Covers key_num recovery when _DBL is absent and -1 kept when it is a real label key."""
+    sq = tmp_path / "internal.sqlite"
+    con = sqlite3.connect(sq)
+    con.execute("CREATE TABLE Columns (id INT, name TEXT, columnType TEXT, colIdx INT, title TEXT)")
+    con.execute("INSERT INTO Columns VALUES (1,'mapped','ordinal',0,''),(2,'neg','nominal',1,'')")
+    con.execute("CREATE TABLE DataSet_1 (rowNumber INT, Column_1_INT INT, Column_2_INT INT)")
+    con.execute("INSERT INTO DataSet_1 VALUES (0, 2, -1), (1, 1, 0), (2, -2147483648, -1)")
+    con.execute(
+        "CREATE TABLE Labels (id INT, columnId INT, value INT, ordering INT,"
+        "label TEXT, originalValueJson TEXT)"
+    )
+    con.execute(
+        "INSERT INTO Labels VALUES "
+        "(1,1,2,0,'low','10.0\n'),(2,1,1,1,'high','20.0\n'),"
+        "(3,2,-1,0,'Missing','\"Missing\"\n'),(4,2,0,1,'Valid','\"Valid\"\n')"
+    )
+    con.commit()
+    con.close()
+    jasp = tmp_path / "keys.jasp"
+    with zipfile.ZipFile(jasp, "w") as zf:
+        zf.write(sq, "internal.sqlite")
+
+    r = import_jasp(jasp)
+    df = r["data"]
+    assert df["mapped"].iloc[:2].tolist() == [10.0, 20.0]
+    assert pd.isna(df["mapped"].iloc[2])
+    assert df.attrs["col_attrs"]["mapped"]["labels"] == [("low", 10.0), ("high", 20.0)]
+    assert df["neg"].tolist() == [-1.0, 0.0, -1.0]
+    assert df.attrs["col_attrs"]["neg"]["labels"] == [("Missing", -1.0), ("Valid", 0.0)]

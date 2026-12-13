@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "paper_id",
           "text"
@@ -46,20 +46,25 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "demo"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Funded by the NSF under award 12345."
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No funding statement was detected in the text, but the article's metadata names its funders.",
+          "The following funding statement was detected:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Funded by the NSF under award 12345.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "The article's metadata names 1 funder:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"NSF\", \"Funder Registry\" = \"\", \"Award numbers\" = \"12345\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>NSF<\/td><td><\/td><td>12345<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -71,7 +76,7 @@
       {
         "t": "chr",
         "v": [
-          "The article's metadata names its funders; no funding statement was detected in the text."
+          "A funding statement was detected."
         ]
       },
       {
@@ -182,6 +187,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

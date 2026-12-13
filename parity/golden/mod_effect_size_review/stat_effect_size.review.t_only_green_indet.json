@@ -336,7 +336,7 @@
         "v": [
           "All detected t-tests and F-tests had an effect size reported in the same sentence.",
           "For t-tests with a reported d, coherence checks yielded 1 match under assumptions, 2 indeterminate cases.",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"t(40) = 2.9, d = 0.45.\", \"t(97.7) = 2.9, d = 0.59.\", \n\"t(40) = 2.9, r = .41.\"), \"Effect Size\" = c(\"d = 0.45\", \"d = 0.59\", \n\"r = .41\"), \"Reported Test\" = c(\"t(40) = 2.9\", \"t(97.7) = 2.9\", \n\"t(40) = 2.9\"), \"Test Type\" = c(\"t-test\", \"t-test\", \"t-test\"), \n    \"d Coherence\" = c(\"match_under_assumptions\", \"indeterminate\", \n    \"indeterminate\"), \"d Assumption\" = c(\"paired_dz\", \"none\", \n    \"none\"), \"d Coherence Note\" = c(\"Match under paired-samples dz assumption.\", \n    \"Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.\", \n    \"No parseable d effect size found.\"), \"eta Coherence\" = c(NA_character_, \n    NA_character_, NA_character_), \"eta Assumption\" = c(NA_character_, \n    NA_character_, NA_character_), \"eta Coherence Note\" = c(NA_character_, \n    NA_character_, NA_character_)), row.names = c(NA, -3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>t(40) = 2.9, d = 0.45.<\/td><td>d = 0.45<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>paired_dz<\/td><td>Match under paired-samples dz assumption.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>t(97.7) = 2.9, d = 0.59.<\/td><td>d = 0.59<\/td><td>t(97.7) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>Non-integer df indicates Welch's t-test (unequal variances); sample sizes cannot be determined.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>t(40) = 2.9, r = .41.<\/td><td>r = .41<\/td><td>t(40) = 2.9<\/td><td>t-test<\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable d effect size found.<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -402,6 +402,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

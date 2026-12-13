@@ -246,6 +246,14 @@ def test_a_program_a_script_could_not_start_is_the_reason_environment() -> None:
     # a missing data file read by Python is still a file
     data = "FileNotFoundError: [Errno 2] No such file or directory: 'data'"
     assert _repro_missing_program([data]) == [None]
+    # reticulate in an image without Python (#589)
+    assert _repro_missing_program(
+        [
+            "Error: uv bootstrap failed",
+            "Error: Installation of Python not found, Python bindings not loaded.",
+        ]
+    ) == ["Python", "Python"]
+    assert _repro_failure_reason(["errored"], ["Error: uv bootstrap failed"]) == ["environment"]
 
 
 # .repro_run_counts() ---------------------------------------------------------

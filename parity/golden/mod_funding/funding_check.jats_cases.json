@@ -62,9 +62,9 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"This work was funded by the Test Foundation (https://test.example.org/).\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>This work was funded by the Test Foundation (https://test.example.org/).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "The article's metadata names 1 funder:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"Test Foundation\", \"Funder Registry\" = \"<a href='https://doi.org/10.13039/501100001659' target='_blank'>10.13039/501100001659<\/a>\", \n    \"Award numbers\" = \"TF-123\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Test Foundation<\/td><td><a href='https://doi.org/10.13039/501100001659' target='_blank'>10.13039/501100001659<\/a><\/td><td>TF-123<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -187,6 +187,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

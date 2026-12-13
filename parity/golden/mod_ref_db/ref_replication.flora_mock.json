@@ -146,7 +146,7 @@
         "t": "chr",
         "v": [
           "We checked 4 references with DOIs. We found 2 replications and 1 reproduction for 2 originals you cited.\n\nCheck if you are aware of the replication/reproduction studies, and cite them where appropriate.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Reference = c(\"Reference 0. https://doi.org/10.1000/orig.a\", \n\"Reference 0. https://doi.org/10.1000/orig.a\", \"Reference 1. https://doi.org/10.1000/orig.b\"\n), \"Replication/Reproduction\" = c(\"<b>[Replication]<\/b> Rep A1. Individual report available at <a href='https://example.org/a1' target='_blank'>example.org/a1<\/a> NA\", \n\"<b>[Replication]<\/b> Rep A2. NA\", \"<b>[Reproduction]<\/b> Rep B. <a href='https://example.org/repb' target='_blank'>example.org/repb<\/a>\"\n)), row.names = c(NA, -3L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.5, 0.5), 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication/Reproduction<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.1000/orig.a<\/td><td><b>[Replication]<\/b> Rep A1. Individual report available at <a href='https://example.org/a1' target='_blank'>example.org/a1<\/a> NA<\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.1000/orig.a<\/td><td><b>[Replication]<\/b> Rep A2. NA<\/td><\/tr><tr class=\"odd\"><td>Reference 1. https://doi.org/10.1000/orig.b<\/td><td><b>[Reproduction]<\/b> Rep B. <a href='https://example.org/repb' target='_blank'>example.org/repb<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -191,6 +191,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

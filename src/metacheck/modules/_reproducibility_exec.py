@@ -28,12 +28,13 @@ from metacheck.modules.reproducibility_check import (
     _MAX_LINES,
     _SANDBOXES,
     _download_on,
-    _fence,
     _int_col,
     _is_several,
     _na_str,
     _new_sandbox,
     _order_names,
+    _repro_output_pre,
+    _repro_safe_title,
     _sprintf_d,
     _tail_cap,
 )
@@ -1728,8 +1729,8 @@ def _execution_report(
     # generated -- stdout (the analysis results the script printed) followed by stderr
     # (warnings / the error that stopped it): the reproduction transcript. Each stream is
     # tail-capped so a very chatty script cannot bloat the HTML; the FULL output is always
-    # kept in the returned result (see the note below). The fence is longer than any run of
-    # backticks in the output, so the output cannot close it (see _fence()).
+    # kept in the returned result (see the note below). Output is rendered in an HTML
+    # <pre class="repro-output"> block with HTML metacharacters and backticks escaped.
     state = {"truncated": False}
     errors = h._chr_col(run_results, "error")
     stdouts = h._col(run_results, "stdout")
@@ -1744,16 +1745,16 @@ def _execution_report(
             continue
         body: list[str] = []
         err_text = _na_str(err)
-        fence = _fence(so, se, [err_text])
         if so:
-            body += ["**Output (stdout):**", fence, *so, fence]
+            body += ["**Output (stdout):**", _repro_output_pre(so)]
         if se:
-            body += ["**Messages / errors (stderr):**", fence, *se, fence]
+            body += ["**Messages / errors (stderr):**", _repro_output_pre(se)]
         if not body and h._nzchar(err):
-            body = [fence, err_text, fence]
+            body = [_repro_output_pre(err_text)]
         output_blocks.append(
             collapse_section(
-                "\n".join(body), title=f"Output — {_na_str(names[i])} ({_na_str(oc[i])})"
+                "\n".join(body),
+                title=f"Output — {_repro_safe_title(names[i])} ({_na_str(oc[i])})",
             )
         )
     truncation_note = (

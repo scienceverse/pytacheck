@@ -4,8 +4,37 @@
   "error": null,
   "warnings": [],
   "value": {
-    "t": "null"
+    "t": "list",
+    "names": [
+      "options",
+      "text",
+      "source",
+      "range"
+    ],
+    "v": [
+      {
+        "t": "null"
+      },
+      {
+        "t": "chr",
+        "v": []
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0,
+          100
+        ],
+        "names": [
+          "min",
+          "max"
+        ]
+      }
+    ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

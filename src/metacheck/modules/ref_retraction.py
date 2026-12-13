@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r.base import plural
+from metacheck._values import is_missing
 from metacheck.module import module
 from metacheck.report import scroll_table
 
@@ -27,26 +28,62 @@ def _rw_entries(dois: pd.Series) -> pd.DataFrame:
     """The RetractionWatch rows of *dois*, one per DOI whatever its case.
 
     RetractionWatch joins the notices of one DOI with ``;`` ("Retraction;Expression
-    of concern"), but lists a few DOIs under two spellings with a notice each
-    (10.1212/wnl.57.3.445: Retraction, 10.1212/WNL.57.3.445: Expression of concern);
-    their notices are joined the same way, so a citation gets both and counts as
-    one article.
+    of concern") and stores each notice's date in ``retraction_date``. A few DOIs
+    appear under two spellings with a notice each (10.1212/wnl.57.3.445: Retraction,
+    10.1212/WNL.57.3.445: Expression of concern); their notices are joined with their
+    dates, keeping the earliest date for any repeated nature and ordering notices by
+    date (earliest first, undated last; #716).
     """
     from metacheck.db.retractionwatch import rw_rows
 
     hits = rw_rows(dois.tolist())
-    if not hits["doi"].duplicated().any():
-        return hits
+    if len(hits) == 0:
+        return pd.DataFrame(
+            {
+                "doi": pd.array([], dtype="string"),
+                "retractionwatch": pd.array([], dtype="string"),
+                "retraction_date": pd.array([], dtype="string"),
+            }
+        )
 
-    def notices(values: pd.Series) -> str | None:
-        parts = [p for v in values.dropna().tolist() for p in str(v).split(";")]
-        return ";".join(dict.fromkeys(parts)) if parts else None
+    has_date = "retraction_date" in hits.columns
+    hit_dois = hits["doi"].tolist()
+    hit_kinds = hits["retractionwatch"].tolist()
+    hit_dates = hits["retraction_date"].tolist() if has_date else [""] * len(hits)
 
-    types = hits.groupby("doi", sort=False)["retractionwatch"].agg(notices)
+    notices: list[tuple[str, str, str]] = []
+    for d, raw_kind, raw_date in zip(hit_dois, hit_kinds, hit_dates, strict=True):
+        if is_missing(d) or is_missing(raw_kind):
+            continue
+        k_str = str(raw_kind)
+        if not k_str:
+            continue
+        kinds = k_str.split(";")
+        d_str = "" if is_missing(raw_date) else str(raw_date)
+        dates = d_str.split(";")
+        if len(dates) < len(kinds):
+            dates.extend([""] * (len(kinds) - len(dates)))
+        for kind, date in zip(kinds, dates[: len(kinds)], strict=True):
+            notices.append((str(d), kind, date))
+
+    notices.sort(key=lambda row: (row[2] == "", row[2]))
+
+    seen: set[tuple[str, str]] = set()
+    by_doi: dict[str, tuple[list[str], list[str]]] = {}
+    for doi_key, kind, date in notices:
+        pair = (doi_key, kind)
+        if pair in seen:
+            continue
+        seen.add(pair)
+        ks, ds = by_doi.setdefault(doi_key, ([], []))
+        ks.append(kind)
+        ds.append(date)
+
     return pd.DataFrame(
         {
-            "doi": pd.array(types.index.tolist(), dtype="string"),
-            "retractionwatch": pd.array(types.tolist(), dtype="string"),
+            "doi": pd.array(list(by_doi), dtype="string"),
+            "retractionwatch": pd.array([";".join(v[0]) for v in by_doi.values()], dtype="string"),
+            "retraction_date": pd.array([";".join(v[1]) for v in by_doi.values()], dtype="string"),
         }
     )
 
@@ -77,6 +114,8 @@ def _summarise_by_paper(table: pd.DataFrame, values: pd.Series, name: str) -> pd
 
         It is possible the authors are already aware that a study was retracted, but the module can't evaluate this.
 
+        The table gives the date of each notice (`retraction_date`, in the order of the notices in `retractionwatch`). For a paper with a publication date (`published_date` in `info`), `notice_after_paper` says whether every notice of a reference is dated after it: the authors could not have known of such a notice when they wrote the paper.
+
         The database can be manually updated with the rw_update function. For more information, see https://gitlab.com/crossref/retraction-watch-data.
     """,
     keywords=["reference"],
@@ -94,6 +133,7 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
     its case.
     """
     from metacheck.modules.ref_summary import _join_doi
+    from metacheck.papers.tables import paper_table
 
     # table ----
     bib = _refs_with_doi(paper)
@@ -106,6 +146,34 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
     ## of DOIs: metacheck's exact join missed the RetractionWatch DOIs with
     ## capitals, about a fifth of them (U157)
     table = _join_doi(bib, _rw_entries(bib["doi"]))
+
+    # whether every notice of a reference is dated after the paper's own
+    # publication date, so that the authors could not have known of it; NA when
+    # the paper has no publication date (a manuscript) or a notice has no date.
+    # The dates are compared as far as the paper's date goes: a paper of "2021"
+    # and a notice of 2021-11-03 are of the same year, so not later (#716)
+    own = paper_table(paper, "info", ["doi", "published_date"])
+    pub_dates = (
+        own["published_date"].tolist() if "published_date" in own.columns else [None] * len(own)
+    )
+    own_date_map: dict[Any, str | None] = {}
+    for pid, pd_val in zip(own["paper_id"].tolist(), pub_dates, strict=True):
+        if pid not in own_date_map:
+            own_date_map[pid] = None if is_missing(pd_val) else str(pd_val)
+
+    notice_after: list[bool | None] = []
+    for pid, rd in zip(table["paper_id"].tolist(), table["retraction_date"].tolist(), strict=True):
+        od = own_date_map.get(pid)
+        if od is None or not od or is_missing(rd):
+            notice_after.append(None)
+            continue
+        dates = str(rd).split(";")
+        if not dates or any(not d for d in dates):
+            notice_after.append(None)
+            continue
+        n_chars = len(od)
+        notice_after.append(all(d[:n_chars] > od for d in dates))
+    table["notice_after_paper"] = pd.array(notice_after, dtype="boolean")
 
     # traffic_light ----
     tl = "info" if len(table) else "na"
@@ -128,9 +196,17 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
             "Check if you are aware of the retraction, correction, or expression of concern "
             "for each reference, and consider whether it still supports your claims."
         )
-        report_table = table.loc[:, ["text", "retractionwatch"]].set_axis(
-            ["Reference", "RW Type"], axis=1
+        n_after = int(table["notice_after_paper"].fillna(False).sum())
+        if n_after > 0:
+            report_text += (
+                f"\n\nFor {n_after:d} of these references every notice is dated after your paper "
+                "was published. A notice dated after your paper could not have been known to you."
+            )
+        report_table = table.loc[:, ["text", "retractionwatch", "retraction_date"]].copy()
+        report_table["retraction_date"] = report_table["retraction_date"].str.replace(
+            ";", "; ", regex=False
         )
+        report_table = report_table.set_axis(["Reference", "RW Type", "Notice date"], axis=1)
         report = [report_text, scroll_table(report_table)]
 
     # return a list ----

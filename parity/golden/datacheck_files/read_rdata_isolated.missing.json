@@ -2,10 +2,12 @@
   "id": "read_rdata_isolated.missing",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "cannot open compressed file '<repo>/tests/datacheck_files/data/nothing.RData', probable reason 'No such file or directory'"
+  ],
   "value": {
     "t": "null"
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

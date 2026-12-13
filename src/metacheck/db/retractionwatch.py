@@ -7,13 +7,13 @@ concern) from the RetractionWatch database, as distributed by Crossref.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from metacheck.db.databases import (
     _newest_database,
-    database_date,
     user_database_path,
     write_database,
 )
@@ -29,13 +29,33 @@ _URL = "https://api.labs.crossref.org/data/retractionwatch?"
 _GITLAB_URL = "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv"
 
 
+_RW_DATE_RE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{1,4})(?!\d)")
+
+
+def _use_download(internal: pd.DataFrame, external: pd.DataFrame) -> bool:
+    """A downloaded copy is used when its date is later than the bundled one's and
+    it includes ``retraction_date`` (copies downloaded before dates were kept lack
+    ``retraction_date``, which ``ref_retraction`` reports; #716)."""
+    ext_date = external.attrs.get("date")
+    int_date = internal.attrs.get("date")
+    return (
+        "retraction_date" in external.columns
+        and ext_date is not None
+        and (int_date is None or ext_date > int_date)
+    )
+
+
 def retractionwatch() -> pd.DataFrame:
     """RetractionWatch data (port of ``retractionwatch()``).
 
-    A data frame with columns ``doi`` and ``retractionwatch`` (the nature of
-    the note(s), ``;``-separated). Use :func:`rw_date` to find the date it
+    A data frame with columns ``doi``, ``retractionwatch`` (the nature of
+    the note(s), ``;``-separated), and ``retraction_date`` (the ISO date
+    ``"YYYY-MM-DD"`` of each note, ``;``-separated in the order of
+    ``retractionwatch``; the earliest date when the database has several notes
+    of one nature for a document). Use :func:`rw_date` to find the date it
     was downloaded and :func:`rw_update` to update it; an updated copy in the
-    user data directory is used when it is newer than the bundled one.
+    user data directory is used when it is newer than the bundled one and
+    includes ``retraction_date``.
     Source: https://api.labs.crossref.org/data/retractionwatch, or
     https://gitlab.com/crossref/retraction-watch-data
 
@@ -59,17 +79,22 @@ _INDEX: _Index | None = None
 
 def _indexed() -> _Index:
     global _INDEX
-    source = _newest_database(_NAME)
+    source = _newest_database(_NAME, use_external=_use_download)
     index = _INDEX
     if index is None or index.source is not source:
         table = source
-        blank = (table["doi"].isna() | (table["doi"].str.strip() == "")).to_numpy(dtype=bool)
-        if blank.any():
+        date = source.attrs.get("date")
+        doi = table["doi"].astype("string").str.strip()
+        blank = (doi.isna() | (doi == "")).to_numpy(dtype=bool)
+        needs_strip = (doi != table["doi"]).fillna(False).to_numpy(dtype=bool)
+        if blank.any() or needs_strip.any():
             table = table.loc[~blank].reset_index(drop=True)
+            table["doi"] = doi.loc[~blank].reset_index(drop=True)
+            table.attrs["date"] = date
         dois = [str(d).lower() for d in table["doi"].tolist()]
         rows: dict[str, list[int]] = {}
-        for i, doi in enumerate(dois):
-            rows.setdefault(doi, []).append(i)
+        for i, d in enumerate(dois):
+            rows.setdefault(d, []).append(i)
         index = _INDEX = _Index(source, table, dois, rows)
     return index
 
@@ -92,44 +117,95 @@ rw = retractionwatch
 
 def rw_date() -> dt.date | None:
     """The date the RetractionWatch data was downloaded (port of ``rw_date()``)."""
-    return database_date(_NAME)
+    date: dt.date | None = retractionwatch().attrs.get("date")
+    return date
 
 
-def summarise_retractionwatch(csv_path: str | Path) -> pd.DataFrame:
-    """Reduce the full RetractionWatch CSV to ``doi`` / ``retractionwatch``.
+def _parse_rw_date(value: Any) -> str | None:
+    """Parse a RetractionWatch date (``"m/d/YYYY 0:00"``) to ISO ``"YYYY-MM-DD"``."""
+    from metacheck._values import is_missing
 
-    The data step of ``rw_update()`` (and ``data-raw/retractionwatch.R``):
-    ``read.csv()``, keep ``OriginalPaperDOI`` and ``RetractionNature``, drop
-    ``"unavailable"`` and blank DOIs and empty natures, and join each DOI's distinct
-    natures with ``;`` (DOIs in order of first appearance).
+    if is_missing(value):
+        return None
+    m = _RW_DATE_RE.match(str(value).strip())
+    if not m:
+        return None
+    month, day, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    try:
+        return dt.date(year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
+def _rw_summarise(x: pd.DataFrame) -> pd.DataFrame:
+    """Port of ``R/db-retractionwatch.R::.rw_summarise()``.
+
+    Reduce a Retraction Watch data frame (with ``OriginalPaperDOI``,
+    ``RetractionNature``, and ``RetractionDate``) to one row per document with
+    ``doi``, ``retractionwatch`` and ``retraction_date``. Natures of a document
+    keep the order of first appearance; of several notes of one nature the
+    earliest date is kept (``""`` when undated). Records without a DOI or a
+    nature (or with ``"unavailable"``) are left out.
     """
     import pandas as pd
 
+    from metacheck._values import is_missing
+
+    dois = x["OriginalPaperDOI"].tolist() if "OriginalPaperDOI" in x.columns else []
+    kinds = x["RetractionNature"].tolist() if "RetractionNature" in x.columns else []
+    dates = x["RetractionDate"].tolist() if "RetractionDate" in x.columns else [None] * len(dois)
+
+    by_doi: dict[str, dict[str, str | None]] = {}
+    for raw_doi, raw_kind, raw_date in zip(dois, kinds, dates, strict=True):
+        if is_missing(raw_doi) or is_missing(raw_kind):
+            continue
+        doi = str(raw_doi).strip()
+        kind = str(raw_kind)
+        if not doi or doi == "unavailable" or not kind:
+            continue
+        iso = _parse_rw_date(raw_date)
+        per_kind = by_doi.setdefault(doi, {})
+        if kind not in per_kind or (
+            iso is not None and (per_kind[kind] is None or iso < per_kind[kind])
+        ):
+            per_kind[kind] = iso
+
+    return pd.DataFrame(
+        {
+            "doi": pd.array(list(by_doi), dtype="string"),
+            "retractionwatch": pd.array(
+                [";".join(per_kind) for per_kind in by_doi.values()], dtype="string"
+            ),
+            "retraction_date": pd.array(
+                [
+                    ";".join("" if d is None else d for d in per_kind.values())
+                    for per_kind in by_doi.values()
+                ],
+                dtype="string",
+            ),
+        }
+    )
+
+
+def summarise_retractionwatch(csv_path: str | Path) -> pd.DataFrame:
+    """Reduce the full RetractionWatch CSV to ``doi`` / ``retractionwatch`` / ``retraction_date``.
+
+    The data step of ``rw_update()`` (and ``data-raw/retractionwatch.R``):
+    reads the CSV and delegates to :func:`_rw_summarise`.
+    """
+    import pandas as pd
+
+    wanted = {"OriginalPaperDOI", "RetractionNature", "RetractionDate"}
     raw = pd.read_csv(
         csv_path,
         dtype=str,
         keep_default_na=False,
         na_values=["NA"],
-        usecols=["OriginalPaperDOI", "RetractionNature"],
+        usecols=lambda c: c in wanted,
         encoding="utf-8",
         encoding_errors="replace",
     )
-    # surrounding spaces would stop a DOI from matching
-    doi = raw["OriginalPaperDOI"].astype("string").str.strip()
-    nature = raw["RetractionNature"].astype("string")
-    # a blank DOI would match every reference without one (U15)
-    keep = ((doi != "unavailable") & (doi.str.strip() != "") & (nature != "")).fillna(False)
-    keep = keep.astype(bool)
-    pairs = pd.DataFrame({"doi": doi[keep], "retractionwatch": nature[keep]})
-    pairs = pairs.drop_duplicates()
-    out = (
-        pairs.groupby("doi", sort=False, dropna=False)["retractionwatch"]
-        .agg(";".join)
-        .reset_index()
-    )
-    out["doi"] = out["doi"].astype("string")
-    out["retractionwatch"] = out["retractionwatch"].astype("string")
-    return out
+    return _rw_summarise(raw)
 
 
 def rw_update() -> Path:

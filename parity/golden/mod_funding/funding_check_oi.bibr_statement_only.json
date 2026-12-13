@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "paper_id",
           "text"
@@ -46,30 +46,35 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "6c4258abe0fec3"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "This work was funded by the Test  Research Council (TRC-1)."
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No funding statement was detected. Consider adding one."
+          "The following funding statement was detected:",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>This work was funded by the Test  Research Council (TRC-1).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "red"
+          "green"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "No funding statement was detected."
+          "A funding statement was detected."
         ]
       },
       {
@@ -93,13 +98,13 @@
           {
             "t": "lgl",
             "v": [
-              false
+              true
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "metadata"
             ]
           },
           {
@@ -167,6 +172,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -35,7 +35,7 @@
       "    \"issn\": null,",
       "    \"publisher\": null,",
       "    \"published\": null,",
-      "    \"published_date\": null,",
+      "    \"published_date\": \"2004-09-07\",",
       "    \"license\": null,",
       "    \"license_url\": null,",
       "    \"license_spdx\": null,",
@@ -3390,6 +3390,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

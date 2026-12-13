@@ -229,7 +229,6 @@
                       "license",
                       "url",
                       "hasPart",
-                      "variableMeasured",
                       "about"
                     ],
                     "v": [
@@ -429,26 +428,6 @@
                                 "t": "chr",
                                 "v": [
                                   "renv.lock"
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        "t": "list",
-                        "names": null,
-                        "v": [
-                          {
-                            "t": "list",
-                            "names": [
-                              "@id"
-                            ],
-                            "v": [
-                              {
-                                "t": "chr",
-                                "v": [
-                                  "#variable-"
                                 ]
                               }
                             ]
@@ -858,7 +837,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "data"
+                          "documentation"
                         ]
                       },
                       {
@@ -2356,7 +2335,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "data"
+                          "documentation"
                         ]
                       },
                       {
@@ -5391,7 +5370,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "data"
+                          "documentation"
                         ]
                       },
                       {
@@ -5872,7 +5851,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -6084,7 +6063,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -6310,7 +6289,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -6549,7 +6528,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -6686,7 +6665,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -6898,7 +6877,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -7124,7 +7103,7 @@
                       {
                         "t": "chr",
                         "v": [
-                          "stroop_data_codebook.csv"
+                          "dataset_description.json | stroop_data_codebook.csv"
                         ]
                       },
                       {
@@ -7456,6 +7435,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

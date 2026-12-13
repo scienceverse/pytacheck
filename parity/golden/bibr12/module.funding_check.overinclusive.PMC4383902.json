@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 4,
         "names": [
           "paper_id",
           "text"
@@ -47,13 +47,19 @@
           {
             "t": "chr",
             "v": [
+              "PMC4383902",
+              "PMC4383902",
+              "PMC4383902",
               "PMC4383902"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Twenty-six European-based funders of life science research: http://europepmc.org/Funders/ under a Wellcome Trust grant [098231] awarded to EMBL-EBI."
+              "If you want your article to be archived in Europe PMC, and the work is funded by one of the Europe PMC funders, then all of those four options are open to you.",
+              "However if the work is not funded by one of the Europe PMC funders, then the simplest way to ensure your article is archived in PMCi is to publish your work in a journal that deposits 100% of its content into the archive.",
+              "However, all the public grant data submitted by the funders can also be searched and browsed in the Grant Lookup Tool, and, more recently, are also available via a public RESTful API.",
+              "FUNDING Twenty-six European-based funders of life science research: http://europepmc.org/Funders/ under a Wellcome Trust grant [098231] awarded to EMBL-EBI. Funding for open access charge: Wellcome Trust [098231]."
             ]
           }
         ]
@@ -62,9 +68,9 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"Twenty-six European-based funders of life science research: http://europepmc.org/Funders/ under a Wellcome Trust grant [098231] awarded to EMBL-EBI.\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>If you want your article to be archived in Europe PMC, and the work is funded by one of the Europe PMC funders, then all of those four options are open to you.<\/td><\/tr><tr class=\"even\"><td>However if the work is not funded by one of the Europe PMC funders, then the simplest way to ensure your article is archived in PMCi is to publish your work in a journal that deposits 100% of its content into the archive.<\/td><\/tr><tr class=\"odd\"><td>However, all the public grant data submitted by the funders can also be searched and browsed in the Grant Lookup Tool, and, more recently, are also available via a public RESTful API.<\/td><\/tr><tr class=\"even\"><td>FUNDING Twenty-six European-based funders of life science research: http://europepmc.org/Funders/ under a Wellcome Trust grant [098231] awarded to EMBL-EBI. Funding for open access charge: Wellcome Trust [098231].<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "The article's metadata names 1 funder:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Funder = \"Wellcome Trust\", \"Funder Registry\" = \"\", \n    \"Award numbers\" = \"098231\"), row.names = c(NA, -1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Wellcome Trust<\/td><td><\/td><td>098231<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -187,6 +193,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

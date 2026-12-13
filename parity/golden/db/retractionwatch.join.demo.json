@@ -10,7 +10,8 @@
       "bib_id",
       "doi",
       "paper_id",
-      "retractionwatch"
+      "retractionwatch",
+      "retraction_date"
     ],
     "v": [
       {
@@ -36,9 +37,15 @@
         "v": [
           "Retraction"
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "2023-07-06"
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

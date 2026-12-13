@@ -33,6 +33,8 @@ from __future__ import annotations
 
 from metacheck.datacheck._checks_blocks import (
     _SCALE_MIN_ITEMS,
+    _SCALE_REVERSAL_MARK_END,
+    _SCALE_REVERSAL_MARK_START,
     _TASK_ACC_MIN_ITEMS,
     _detect_accuracy_blocks,
     _detect_scale_blocks,
@@ -42,9 +44,11 @@ from metacheck.datacheck._checks_blocks import (
     _is_task_data,
     _looks_like_accuracy,
     _looks_like_rt,
+    _scale_alpha_prefix,
     _scale_block_is_ratinglike,
     _scale_block_range,
     _scale_name_prefix,
+    _scale_number_groups,
 )
 from metacheck.datacheck._checks_facets import (
     _ACC_NAME_RE,
@@ -121,6 +125,19 @@ from metacheck.datacheck._checks_quality import (
     data_check_spss_filter,
     data_check_whitespace,
 )
+from metacheck.datacheck._relations import (
+    _answer_neutral,
+    _answer_numbers,
+    _col_answer_order,
+    _col_shape_level,
+    _copy_how,
+    _item_runs,
+    _recoded_copies,
+    _reorder_value_counts,
+    _reversed_items,
+    _table_relations,
+)
+from metacheck.datacheck.columns import _col_ordered_rank, _col_ordered_text
 
 __all__ = [
     "data_check_case_issues",
@@ -163,12 +180,20 @@ _PRIVATE = (
     _QUALTRICS_META_COLS,
     _RT_NAME_RE,
     _SCALE_MIN_ITEMS,
+    _SCALE_REVERSAL_MARK_END,
+    _SCALE_REVERSAL_MARK_START,
     _TABULAR_MISS_MID,
     _TABULAR_PROSE_HIGH,
     _TABULAR_PROSE_MID,
     _TASK_ACC_MIN_ITEMS,
+    _answer_neutral,
+    _answer_numbers,
     _as_num_safe,
     _bh_is_trial_level_file,
+    _col_answer_order,
+    _col_ordered_rank,
+    _col_ordered_text,
+    _col_shape_level,
     _text_holds_json,
     _coltype_to_facets,
     _concept_is_accuracy,
@@ -176,6 +201,7 @@ _PRIVATE = (
     _concept_is_date,
     _concept_is_rt,
     _concept_is_timestamp,
+    _copy_how,
     _demographic_values_ok,
     _detect_accuracy_blocks,
     _detect_header_row,
@@ -187,6 +213,7 @@ _PRIVATE = (
     _is_likert_item,
     _is_placeholder_name,
     _is_task_data,
+    _item_runs,
     _looks_like_accuracy,
     _looks_like_rt,
     _numeric_col_fraction,
@@ -202,9 +229,15 @@ _PRIVATE = (
     _qualtrics_is_header_row,
     _qualtrics_key,
     _qualtrics_tag_cols,
+    _recoded_copies,
+    _reorder_value_counts,
+    _reversed_items,
     _row_duplication,
+    _scale_alpha_prefix,
     _scale_block_is_ratinglike,
     _scale_block_range,
     _scale_name_prefix,
+    _scale_number_groups,
+    _table_relations,
     _tabular_usable,
 )

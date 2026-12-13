@@ -8,7 +8,11 @@ source("tests/mod_codebook/cbc_helpers.R", local = TRUE)
 
 # The module's own environment (its internal helpers).
 rv_env <- function() {
-  e <- new.env(parent = asNamespace("metacheck"))
+  ns <- asNamespace("metacheck")
+  e <- new.env(parent = ns)
+  for (nm in ls(ns, all.names = TRUE)) {
+    assign(nm, get(nm, envir = ns), envir = e)
+  }
   sys.source(metacheck:::module_find("codebook_check"), envir = e)
   e
 }

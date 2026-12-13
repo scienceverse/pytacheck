@@ -117,12 +117,15 @@ _UPSTREAM_MODULES = frozenset(
     {
         "all_p_values",
         "all_urls",
+        "author_check",
         "code_check",
         "codebook_check",
         "coi_check",
         "data_check",
         "ethics_check",
+        "figure_table_refs",
         "funding_check",
+        "license_check",
         "marginal",
         "open_practices",
         "peer_review",
@@ -143,6 +146,7 @@ _UPSTREAM_MODULES = frozenset(
         "stat_effect_size",
         "stat_p_exact",
         "stat_p_nonsig",
+        "tortured_phrases",
     }
 )
 
@@ -544,6 +548,7 @@ _BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
     "stat_effect_size": frozenset(),
     "stat_p_exact": frozenset(),
     "stat_p_nonsig": frozenset(),
+    "tortured_phrases": frozenset(),
 }
 
 
@@ -559,6 +564,7 @@ _BUILTIN_NETWORK_MODULES: frozenset[str] = frozenset(
         "reg_check",
         "repo_check",
         "reproducibility_check",
+        "tortured_phrases",
     }
 )
 

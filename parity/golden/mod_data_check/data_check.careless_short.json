@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -493,6 +498,24 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "one row per unit",
               "one row per unit",
               "one row per unit",
@@ -527,6 +550,24 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "all different",
@@ -555,9 +596,9 @@
           "**Repository: https://osf.io/short**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── survey.csv  📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(participant_id = 1:40, q_1 = c(3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L), q_2 = c(3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L), \n    q_3 = c(3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n    3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, \n    3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L, 3L)), row.names = c(NA, \n40L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">participant_<wbr>id<\/th><th class=\"dt-right\">q_<wbr>1<\/th><th class=\"dt-right\">q_<wbr>2<\/th><th class=\"dt-right\">q_<wbr>3<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">21<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">22<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">23<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">24<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">25<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">26<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">27<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">28<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">29<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">30<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">31<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">32<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">33<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">34<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">35<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">36<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">37<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">38<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">39<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">40<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"participant_id\", \"q_1\", \"q_2\", \"q_3\"\n), Representation = c(\"text\", \"numeric\", \"numeric\", \"numeric\"\n), Level = c(\"nominal\", \"constant\", \"constant\", \"constant\"), \n    Concept = c(\"id\", \"\", \"\", \"\"), Role = c(\"identifier\", \"measure\", \n    \"measure\", \"measure\"), Unit = c(\"\", \"\", \"\", \"\"), Rows = c(40L, \n    40L, 40L, 40L), \"% Missing\" = c(0, 0, 0, 0), \"N Unique\" = c(40L, \n    1L, 1L, 1L), Mean = c(NA, 3, 3, 3), SD = c(NA, 0, 0, 0), \n    Min = c(NA, 3, 3, 3), Max = c(NA, 3, 3, 3)), row.names = c(\"participant_id\", \n\"q_1\", \"q_2\", \"q_3\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>participant_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>q_1<\/td><td>numeric<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td>q_2<\/td><td>numeric<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td>q_3<\/td><td>numeric<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 4 columns across 1 data file.",
           "#### Careless Responding",
@@ -1143,6 +1184,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1281,6 +1345,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

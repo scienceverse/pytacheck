@@ -42,7 +42,8 @@ from typing import Any
 
 import numpy as np
 
-from metacheck._r.regex import casefold, grepl, required_literals
+from metacheck._r.regex import casefold, grepl, gsub, required_literals
+from metacheck._values import is_true
 
 __all__ = [
     "get_acknow_1",
@@ -55,6 +56,7 @@ __all__ = [
     "get_common_4",
     "get_common_5",
     "get_common_6",
+    "get_common_7",
     "get_developed_1",
     "get_disclosure_1",
     "get_disclosure_2",
@@ -100,7 +102,7 @@ class _Article:
     its cache, so each pattern runs once over the whole column.
     """
 
-    __slots__ = ("_cache", "_texts", "start", "stop")
+    __slots__ = ("_cache", "_originals", "_stripped", "_texts", "start", "stop")
 
     def __init__(
         self,
@@ -108,8 +110,13 @@ class _Article:
         start: int = 0,
         stop: int | None = None,
         cache: dict[Any, np.ndarray] | None = None,
+        *,
+        originals: list[str | None] | None = None,
+        stripped: bool = False,
     ) -> None:
         self._texts = texts
+        self._originals = texts if originals is None else originals
+        self._stripped = stripped
         self.start = start
         self.stop = len(texts) if stop is None else stop
         self._cache: dict[Any, np.ndarray] = {} if cache is None else cache
@@ -229,9 +236,32 @@ class _Article:
             return self._texts[self.start + i]
         return None
 
+    def get_original(self, i: int) -> str | None:
+        """``original[i + 1]`` before CRediT role stripping (``None`` for ``NA`` or out of range)."""
+        if 0 <= i < len(self):
+            return self._originals[self.start + i]
+        return None
+
     def view(self, first: int, last: int) -> _Article:
         """``article[(first + 1):(last + 1)]`` for ``0 <= first <= last < length``."""
-        return _Article(self._texts, self.start + first, self.start + last + 1, self._cache)
+        return _Article(
+            self._texts,
+            self.start + first,
+            self.start + last + 1,
+            self._cache,
+            originals=self._originals,
+            stripped=self._stripped,
+        )
+
+
+def _strip_funding_acquisition(texts: list[str | None]) -> list[str | None]:
+    """Strip CRediT ``"Funding acquisition"`` role phrases before searching (#719)."""
+    return [
+        str(gsub(r"\bfunding\s+acquisition\b", "", t, ignore_case=True, perl=True))
+        if t is not None and "acquisition" in casefold(t)
+        else t
+        for t in texts
+    ]
 
 
 def _is_character(article: Any) -> bool:
@@ -720,19 +750,16 @@ def _where_acknows_txt(article: Any) -> list[int]:
 def _title_with_next(art: _Article, a: list[int]) -> list[int]:
     """Each title line and the line after it (skipping one empty line).
 
-    metacheck's ``.title_lines_with_next()`` leaves out a follow-up line past
-    the end of the article. A title followed by a missing (``NA``) line stops
-    the module ("missing value where TRUE/FALSE needed", U252); here that title
-    has no follow-up line.
+    Port of ``.title_lines_with_next()``: leaves out a follow-up line past the
+    end of the article or missing (``NA``).
     """
-    n = len(art)
     out = list(a)
     for i in a:
         nxt = art.get(i + 1)
         if nxt is None:
             continue
         j = i + 2 if len(nxt) == 0 else i + 1
-        if j < n:
+        if art.get(j) is not None:
             out.append(j)
     return sorted(set(out))
 
@@ -1145,6 +1172,7 @@ def _pattern_common_6() -> str:
         r"(grants?|funding|funds|financial (support|assistance)|sponsorship|external support"
         r"|support from any \w+)"
     )
+    gap = r"(\w+\s+){0,3}"
     patterns = [
         r"\b(received?|obtained?|had|has|have|got)\s+no\s+(\w+\s+){0,2}" + money + r"\b",
         r"\b(did|does|do)\s+not\s+(receive|obtain|get|have)\s+(any\s+)?(\w+\s+){0,2}"
@@ -1154,18 +1182,77 @@ def _pattern_common_6() -> str:
         r"\bwithout\s+(any\s+)?(\w+\s+)?(funding|financial support|grants?)\b",
         r"\bno\s+(\w+\s+)?funding\s+to\s+(disclose|report|declare)\b",
         r"\bopen access funding (provided|enabled|organi[sz]ed|paid) by\b",
+        # short statements of no funding (#719)
+        r"\bthere\s+(is|was|are|were)\s+no\s+" + gap + r"funding\b",
+        r"\bno\s+"
+        + gap
+        + r"funding\s+((was|were|is|are|has been|have been)\s+)?"
+        + r"(involved|used|associated|attached|obtained|received|provided|available|acquired|sought|secured|required|needed)\b",
+        r"\b(state|declare|report|confirm)s?\s+(that\s+)?(they\s+|he\s+|she\s+)?"
+        + r"((have|has|had|received)\s+)?no\s+"
+        + gap
+        + r"funding\b",
+        r"\bno\s+" + gap + r"sources?\s+of\s+(funding|financial support)\b",
+        r"\bnot\s+(supported|funded|financed)\s+by\s+any\s+"
+        + gap
+        + r"(funding|grants?|funds?|funders?|agency|agencies|organi[sz]ations?|institutions?)\b",
+        r"(?<!little\s)\b(and|or)\s+no\s+" + gap + r"funding\b",
+        r"\b(have|has|had)\s+no\s+" + gap + r"funding\b",
+        r"\bnot\s+received\s+any\s+" + gap + r"(funding|grants?|funds|financial support)\b",
     ]
     return "(" + "|".join(patterns) + ")"
 
 
 def get_common_6(article: Any) -> list[int]:
-    """Port of ``get_common_6()`` (#768): the standard statements of no funding whose verb
+    """Port of ``get_common_6()`` (#768, #719): the standard statements of no funding whose verb
     comes before "no" or that say "not" (the ICMJE "received no specific grant from any
     funding agency", MDPI's "received no external funding", Springer Nature's "did not
     receive support from any organization", "was not funded", "without external funding",
-    "no funding to disclose"), and Springer Nature's "Open access funding provided by".
+    "no funding to disclose", short no-funding phrases), and Springer Nature's "Open access
+    funding provided by".
     """
     return _as_article(article).grep(_pattern_common_6(), ignore_case=True)
+
+
+@cache
+def _pattern_common_7() -> str:
+    who = r"[^.;]{0,200}?"
+    patterns = [
+        r"\b(thank(s|ful)?|grateful|gratitude|acknowledge[sd]?|acknowledging|appreciate[sd]?|appreciation|indebted)\b"
+        + who
+        + r"\bfor\s+((its|their|his|her|the|this|generous|partial|providing|research|project|grant|financial|funding)\s+){0,4}"
+        + r"(financial\s+support|(fellowship|scholarship|grant)\s+support|funding|financing|financial\s+assistance|grants?)\b",
+        # thanks for "supporting this study" alone can be for help, not money
+        r"\b(thank(s|ful)?|grateful|gratitude|acknowledge[sd]?|appreciation|indebted)\b"
+        + who
+        + r"\bfor\s+(funding|financing|financially\s+supporting)\s+(this|the|our|their|his|her)\s+"
+        + r"(research|study|studies|work|project|experiments?)\b",
+        r"\backnowledge[sd]?\s+((the|generous|partial|financial|funding|research)\s+){0,3}(support|funding)\s+(from|by|of|through|provided)\b",
+        # "supported the project" is also said of a helper, so "supported" needs
+        # "this", "our" or "the present"
+        r"\b(funded|financed|sponsored)\s+(this|the|our|the present|the current)\s+(research|study|studies|work|project|investigation)\b",
+        r"\bsupported\s+(this|our|the present|the current)\s+(research|study|studies|work|project|investigation)\b",
+        r"\bmade\s+possible\s+(by|through|thanks to|with)\b"
+        + who
+        + r"\b(grants?|funds?|funding|awards?|fellowships?|scholarships?|financial support)\b",
+        r"\b(funding|funds|financial\s+support|research\s+support|grant\s+support)\s+([^.;]{0,80}?\s)?"
+        + r"(was|were|has been|is)\s+(also\s+|partly\s+|partially\s+|generously\s+|kindly\s+)?provided\s+by\b",
+        # the sentence on the role of the funder that PLOS, eLife and medical
+        # journals ask for, and Wiley's list of funders ("Grant/Award Number:")
+        r"\b(funders?|sponsors?|funding\s+(sources?|body|bodies|agency|agencies|organi[sz]ations?))\s+"
+        + r"(had|have|has|played|play)\s+no\s+(\w+\s+)?(role|influence|involvement|part)\b",
+        r"\bgrant/award\s+numbers?\b",
+    ]
+    return "(" + "|".join(patterns) + ")"
+
+
+def get_common_7(article: Any) -> list[int]:
+    """Port of ``get_common_7()`` (#719): statements of funding in wordings the rtransparent
+    patterns do not have (thanks for funding or financial support, acknowledges support from,
+    funder as subject, made possible by a grant, funding was provided by, role of the funder,
+    and Wiley's ``Grant/Award Number:``).
+    """
+    return _as_article(article).grep(_pattern_common_7(), ignore_case=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1264,20 +1351,32 @@ _INDEX_ANY: tuple[Callable[[Any], list[int]], ...] = (
     get_common_4,
     get_common_5,
     get_common_6,
+    get_common_7,
     get_acknow_1,
     get_disclosure_1,
     get_disclosure_2,
 )
 
 
-def rtransparent_funding(text: Any) -> str:
+def rtransparent_funding(text: Any, collapse: bool = True) -> Any:
     """Port of ``rtransparent_funding()``: the funding statement of one paper's sentences.
 
-    *text* is the character vector of a paper's sentences. Returns the
-    matching sentences pasted together with ``" "`` (``""`` if none); a
+    *text* is the character vector of a paper's sentences. Strips CRediT
+    ``"Funding acquisition"`` role phrases before searching, while returning
+    the original matching sentences: pasted together with ``" "`` (``""`` if
+    none) when *collapse* is true, or as a list of sentences when false. A
     position past the end is left out (metacheck pastes ``"NA"``, U103).
     """
+    if text is None:
+        return "" if is_true(collapse) else []
     art = _as_article(text)
+    if not art._stripped:
+        raw = art._originals[art.start : art.stop]
+        art = _Article(
+            _strip_funding_acquisition(raw),
+            originals=raw,
+            stripped=True,
+        )
     n = len(art)
 
     index = sorted({i for fn in _INDEX_ANY for i in fn(art)})
@@ -1305,4 +1404,7 @@ def rtransparent_funding(text: Any) -> str:
 
     index = sorted(set(index))
     # nothing past the end or missing is pasted (metacheck pastes "NA", U103)
-    return " ".join(v for i in index if (v := art.get(i)) is not None)
+    matched = [v for i in index if (v := art.get_original(i)) is not None]
+    if not is_true(collapse):
+        return matched
+    return " ".join(matched)

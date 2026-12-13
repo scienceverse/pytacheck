@@ -9,6 +9,8 @@
 "R/import-docx-footnotes.R" = ["src/metacheck/io/docx.py"]
 "R/import-docx-headings.R" = ["src/metacheck/io/docx.py"]
 "R/import-docx-refs-endnote.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-citavi.R" = ["src/metacheck/io/docx.py"]
+"R/import-docx-refs-paperpile.R" = ["src/metacheck/io/docx.py"]
 "R/import-docx-refs-extract.R" = ["src/metacheck/io/docx.py"]
 "R/import-docx-refs-fallback.R" = ["src/metacheck/io/docx.py"]
 "R/import-docx-refs-fields.R" = ["src/metacheck/io/docx.py"]

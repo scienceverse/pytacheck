@@ -149,6 +149,9 @@ _EXPORTS: dict[str, str] = {
     "get_orcid": "metacheck.db.orcid",
     "orcid_person": "metacheck.db.orcid",
     "crossref_peer_reviews": "metacheck.db.peer_review",
+    "pps_date": "metacheck.db.pps",
+    "pps_tortured": "metacheck.db.pps",
+    "pps_update": "metacheck.db.pps",
     "pubpeer_comments": "metacheck.db.pubpeer",
     "regcheck_base_url": "metacheck.db.regcheck",
     "regcheck_compare": "metacheck.db.regcheck",
@@ -758,6 +761,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from metacheck.db.doi import doi_clean, doi_lookup, doi_resolves, doi_valid_format
     from metacheck.db.orcid import check_orcid, credit_roles, get_orcid, orcid_person
     from metacheck.db.peer_review import crossref_peer_reviews
+    from metacheck.db.pps import pps_date, pps_tortured, pps_update
     from metacheck.db.pubpeer import pubpeer_comments
     from metacheck.db.regcheck import regcheck_base_url, regcheck_compare, regcheck_tidy
     from metacheck.db.regcheck_local import (

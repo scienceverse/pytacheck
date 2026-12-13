@@ -329,7 +329,7 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"bad.R\", \"good.R\"), \"% Comments\" = c(\"0%\", \n\"50%\"), \"Missing Files\" = c(0L, 0L), \"Absolute Paths\" = c(0L, \n0L), \"Code Between Libraries\" = c(NA_integer_, NA_integer_)), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><th>% Comments<\/th><th class=\"dt-right\">Missing Files<\/th><th class=\"dt-right\">Absolute Paths<\/th><th class=\"dt-right\">Code Between Libraries<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>0%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>good.R<\/td><td>50%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code Comments",
           "Best programming practice is to add comments to code, to explain what the code does (to yourself in the future, or peers who want to re-use your code).",
           "#### Missing Files",
@@ -353,7 +353,7 @@
           "",
           "#### Parsable code",
           "We encountered parsing issues when trying to read in R-type code files. The following errors were found in 1 code file:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File name\" = \"bad.R\", \"Error Message\" = \"line:2:0: unexpected end of input<br>1: x <- (1<br>   ^\"), row.names = 1L, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File name<\/th><th>Error Message<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>line:2:0: unexpected end of input<br>1: x &lt;- (1<br>   ^<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -643,6 +643,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

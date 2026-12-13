@@ -139,7 +139,7 @@ def _problems(table: pd.DataFrame) -> list[str]:
         corresponding author is marked.
     """,
     keywords=["general"],
-    author=["Jakub Werner"],
+    author=["Jakub Werner <jakub@jakubwerner.com>"],
     params={"paper": "a paper object or paperlist object"},
 )
 def author_check(paper: Any) -> dict[str, Any]:

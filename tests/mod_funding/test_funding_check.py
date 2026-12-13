@@ -172,6 +172,7 @@ def test_funding_check_acknowledgement_fallback() -> None:
 
 
 def test_funding_check_oi_prefers_funding_sections() -> None:
+    from metacheck.modules.funding_check import _funding_overinclusive
     from tests.mod_funding.parity_support import sectioned
 
     sentences = [
@@ -179,13 +180,27 @@ def test_funding_check_oi_prefers_funding_sections() -> None:
         "Our study was funded by the ERC.",
         "Unrelated support for the theory in this paper.",
     ]
-    mo = run(sectioned(sentences, ["intro", "funding", "discussion"]), "funding_check_oi")
-    assert mo.table["text"].tolist() == ["Our study was funded by the ERC."]
+    p = sectioned(sentences, ["intro", "funding", "discussion"])
+    # of the sentences only the looser search finds, those in a favoured section win
+    assert _funding_overinclusive(p)["text"].tolist() == ["Our study was funded by the ERC."]
+    # overinclusive = True also includes everything the normal search finds (#719)
+    mo = run(p, "funding_check_oi")
+    assert set(mo.table["text"].tolist()) == {
+        "Our study was funded by the ERC.",
+        "This work was supported by grant 1.",
+    }
     # U105: acknowledgment sections are favoured too (metacheck lists only
     # "acknowledgement", which is not its section type, and keeps all three)
     for ack in ("acknowledgment", "acknowledgement"):
-        mo = run(sectioned(sentences, ["intro", ack, "discussion"]), "funding_check_oi")
-        assert mo.table["text"].tolist() == ["Our study was funded by the ERC."]
+        p_ack = sectioned(sentences, ["intro", ack, "discussion"])
+        assert _funding_overinclusive(p_ack)["text"].tolist() == [
+            "Our study was funded by the ERC."
+        ]
+        mo = run(p_ack, "funding_check_oi")
+        assert set(mo.table["text"].tolist()) == {
+            "Our study was funded by the ERC.",
+            "This work was supported by grant 1.",
+        }
 
 
 def test_modules_do_not_mutate(psychsci: pc.PaperList) -> None:
@@ -450,3 +465,271 @@ def test_standard_no_funding_statements(sentence: str, found: bool) -> None:
          sentence]
     )  # fmt: skip
     assert (pc.module_run(note, "funding_check").traffic_light == "green") is found
+
+
+# ---------------------------------------------------------------------------
+# #819 / #719: section headings, CRediT roles, expanded wordings, declared statement
+# ---------------------------------------------------------------------------
+
+
+def _fund_section_paper(header: str, paragraphs: str | list[str]) -> pc.Paper:
+    pars = [paragraphs] if isinstance(paragraphs, str) else list(paragraphs)
+    p = pc.test_paper(["We ran a study.", *pars])
+    text = p["text"].copy()
+    text["section_id"] = pd.Series([1, *([2] * len(pars))], dtype="Int64")
+    text["paragraph_id"] = pd.Series([1, *[i + 2 for i in range(len(pars))]], dtype="Int64")
+    p["text"] = text
+    p["section"] = pd.DataFrame(
+        {
+            "section_id": pd.Series([1, 2], dtype="Int64"),
+            "header": pd.Series(["Method", header], dtype="string"),
+            "parent_section_id": pd.Series([None, None], dtype="Int64"),
+            "section_type": pd.Series(["unknown", "unknown"], dtype="string"),
+            "classification_score": pd.Series([0.0, 0.0], dtype="float64"),
+        }
+    )
+    return p
+
+
+def test_section_heading_statement() -> None:
+    def check(header: str, paragraphs: str | list[str], **kwargs: object) -> object:
+        return pc.module_run(_fund_section_paper(header, paragraphs), "funding_check", **kwargs)
+
+    # the words about funding are only in the heading (first paragraph only)
+    mo = check("Funding", ["None.", "Publisher's note: maps."])
+    assert mo.traffic_light == "green"
+    assert mo.table["text"].tolist() == ["Funding None."]
+    assert mo.summary_table["funding_source"].tolist() == ["text"]
+    assert check("Funding", "None.", overinclusive=True).traffic_light == "green"
+    assert check("Funding", "Ghent University 01P05517.").traffic_light == "green"
+    # a heading whose letters PDF reading split
+    assert check("F U N D I N G", "None.").traffic_light == "green"
+    assert check("Financial support", "None.").traffic_light == "green"
+    # combined heading: paragraph must name money or say nothing to state
+    assert check("Conflict of Interest and Funding", "None.").traffic_light == "green"
+    assert (
+        check("Conflict of Interest and Funding", "Ghent University grant 01P05517.").traffic_light
+        == "green"
+    )
+    assert (
+        check(
+            "Conflict of Interest and Funding", "The authors declare no conflict of interest."
+        ).traffic_light
+        == "red"
+    )
+    assert (
+        check(
+            "Acknowledgements and Funding", "We are grateful to Jo Smith for comments."
+        ).traffic_light
+        == "red"
+    )
+    # headings that are not funding statements
+    assert check("Funding acquisition", "A. Author.").traffic_light == "red"
+    assert check("How the funding of science changed", "It changed a lot.").traffic_light == "red"
+    assert check("Conflict of Interest", "None.").traffic_light == "red"
+    # a statement the sentence search finds is not given twice
+    mo = check("Funding", "This research was supported by NIH grant 456.")
+    assert len(mo.table) == 1
+    # a statement elsewhere in the paper is kept next to the section's
+    p = _fund_section_paper("Funding", "See the acknowledgements.")
+    text = p["text"].copy()
+    text.loc[0, "text"] = "This research was supported by NIH grant 456."
+    p["text"] = text
+    mo = pc.module_run(p, "funding_check")
+    assert len(mo.table) == 2
+    assert any("NIH grant 456" in t for t in mo.table["text"].tolist())
+
+
+def test_credit_author_roles_are_not_funding_statement() -> None:
+    credit = [
+        "Author contributions",
+        "A. Author: Conceptualization, Funding acquisition, Writing.",
+        "B. Author: Funding Acquisition, Project administration, Supervision of the study.",
+    ]
+    assert pc.module_run(pc.test_paper(credit), "funding_check").traffic_light == "red"
+    assert (
+        pc.module_run(pc.test_paper(credit), "funding_check", overinclusive=True).traffic_light
+        == "red"
+    )
+    # a statement next to the roles is still found, and only the statement
+    mo = pc.module_run(
+        pc.test_paper([*credit, "This research was supported by NIH grant 456."]),
+        "funding_check",
+    )
+    assert mo.table["text"].tolist() == ["This research was supported by NIH grant 456."]
+
+
+@pytest.mark.parametrize(
+    ("sentence", "found"),
+    [
+        # no funding
+        ("There is no funding.", True),
+        ("There was no external funding for this project.", True),
+        ("No funding was involved.", True),
+        ("No specific funding was received for this study.", True),
+        ("Authors state no funding involved.", True),
+        ("The authors report no sources of funding.", True),
+        ("This work was not supported by any specific funding.", True),
+        ("The authors declare no conflict of interest and no funding.", True),
+        ("The author has no funding to report.", True),
+        ("We have not received any funding for this work.", True),
+        # funding
+        ("We thank the Templeton Foundation for funding.", True),
+        ("The authors thank the university for financial support.", True),
+        ("D.L. acknowledges financial support from the Dutch Research Council.", True),
+        ("The Economic and Social Research Council supported this research.", True),
+        ("This work was made possible by a grant from the John Templeton Foundation.", True),
+        ("Funding was provided by USGS.", True),
+        # not statements about the funding of the study
+        ("There is little or no funding for replication studies.", False),
+        ("We found no support for this hypothesis.", False),
+        ("We thank our colleagues for their support.", False),
+        ("Social support was provided by peers.", False),
+        ("The data supported the hypothesis of this research.", False),
+    ],
+)
+def test_more_wordings_of_no_funding_and_funding(sentence: str, found: bool) -> None:
+    note = pc.test_paper(
+        [
+            "Author note",
+            "Correspondence concerning this article should be addressed to A. Author.",
+            sentence,
+        ]
+    )
+    assert (pc.module_run(note, "funding_check").traffic_light == "green") is found
+
+
+def test_funding_provided_by_in_overinclusive() -> None:
+    note = pc.test_paper(
+        [
+            "Author note",
+            "Correspondence concerning this article should be addressed to A. Author.",
+            "Funding was provided by USGS.",
+        ]
+    )
+    assert pc.module_run(note, "funding_check", overinclusive=True).traffic_light == "green"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "found"),
+    [
+        ("This replication supports the conclusions of the original study.", False),
+        ("Additional supporting information can be found online for this article.", False),
+        ("This study was carried out with support from the city of Eindhoven.", True),
+        ("The authors received financial support.", True),
+    ],
+)
+def test_overinclusive_support_alone_is_not_funding(sentence: str, found: bool) -> None:
+    mo = pc.module_run(pc.test_paper([sentence]), "funding_check", overinclusive=True)
+    assert (mo.traffic_light == "green") is found
+
+
+def test_declared_funding_statement() -> None:
+    p = _info_paper(
+        ["We ran a study."],
+        funding_statement="The Wellcome Trust (1234) paid for the scanner time.",
+    )
+    mo = pc.module_run(p, "funding_check")
+    assert mo.traffic_light == "green"
+    assert mo.table["text"].tolist() == ["The Wellcome Trust (1234) paid for the scanner time."]
+    assert mo.summary_table["funding_source"].tolist() == ["metadata"]
+    assert mo.summary_text == "A funding statement was detected."
+    assert pc.module_run(p, "funding_check", overinclusive=True).traffic_light == "green"
+
+    # a sentence found in the text is not replaced by it, and source is "both"
+    p2 = _info_paper(
+        ["This research was supported by NIH grant 456."],
+        funding_statement="Supported by NIH grant 456.",
+    )
+    mo2 = pc.module_run(p2, "funding_check")
+    assert mo2.table["text"].tolist() == ["This research was supported by NIH grant 456."]
+    assert mo2.summary_table["funding_source"].tolist() == ["both"]
+
+
+def test_wiley_grant_award_number_and_declared_funders() -> None:
+    p = pc.read(UPSTREAM_FIXTURES / "formats" / "wiley_cases.xml")
+    mo = pc.module_run(p, "funding_check")
+    assert mo.traffic_light == "green"
+    assert mo.table["text"].tolist() == ["Test Research Council, Grant/Award Number: TRC-1"]
+    assert mo.summary_table["funding_source"].tolist() == ["both"]
+    assert mo.funders["funder"].tolist() == ["Test Research Council"]
+    assert mo.funders["funder_doi"].tolist() == ["10.13039/501100000270"]
+    assert mo.funders["award_ids"].iloc[0] == ["TRC-1", "TRC-2"]
+    assert mo.summary_table["funder_n"].tolist() == [1]
+    assert mo.summary_table["award_n"].tolist() == [2]
+
+    # cleared text and cleared funding_statement: funders metadata alone still gives green
+    p2 = p.copy()
+    p2["text"] = p2["text"][~p2["text"]["text"].str.contains("Council|TRC", na=False)].reset_index(
+        drop=True
+    )
+    info = p2["info"].copy()
+    info["funding_statement"] = pd.Series([None] * len(info), dtype="string")
+    p2["info"] = info
+    mo2 = pc.module_run(p2, "funding_check")
+    assert mo2.traffic_light == "green"
+    assert "metadata names its funders" in mo2.summary_text
+    assert mo2.summary_table["funding_source"].tolist() == ["metadata"]
+
+
+@pytest.mark.parametrize(
+    ("sentence", "found"),
+    [
+        (
+            "The funders had no role in study design, data collection and analysis, "
+            "decision to publish, or preparation of the manuscript.",
+            True,
+        ),
+        ("The funding source had no involvement in the writing of the report.", True),
+        ("Australian Research Council, Grant/Award Number: DP0557022", True),
+        ("The Amer Cultural Foundation, Finland, supported this work.", True),
+        # a helper, not a funder
+        ("We thank Jo Smith, who supported the project as part of course requirements.", False),
+        ("The experimenter had no role in the assignment to conditions.", False),
+    ],
+)
+def test_funder_role_and_award_list(sentence: str, found: bool) -> None:
+    assert (
+        pc.module_run(pc.test_paper([sentence]), "funding_check").traffic_light == "green"
+    ) is found
+
+
+def test_thanks_for_money_in_both_searches() -> None:
+    s1 = (
+        "The authors express their appreciation to the Institute for Global Innovation "
+        "for financially supporting this study."
+    )
+    s2 = "We thank the Research Foundation Flanders for the fellowship support."
+    for s in (s1, s2):
+        assert pc.module_run(pc.test_paper([s]), "funding_check").traffic_light == "green"
+        assert (
+            pc.module_run(pc.test_paper([s]), "funding_check", overinclusive=True).traffic_light
+            == "green"
+        )
+    assert (
+        pc.module_run(
+            pc.test_paper(["We are indebted to the teachers for their support."]),
+            "funding_check",
+        ).traffic_light
+        == "red"
+    )
+
+
+def test_bibr_classified_notice_is_na_by_default() -> None:
+    p = _info_paper(
+        ["This article has been retracted."],
+        paper_type="retraction",
+        paper_type_confidence=0.95,
+    )
+    mo = pc.module_run(p, "funding_check")
+    assert mo.traffic_light == "na"
+    assert mo.summary_table["notice"].tolist() == ["a retraction"]
+
+    # low confidence does not trigger notice skip
+    p_low = _info_paper(
+        ["This article has been retracted."],
+        paper_type="retraction",
+        paper_type_confidence=0.4,
+    )
+    mo_low = pc.module_run(p_low, "funding_check")
+    assert mo_low.traffic_light == "red"

@@ -1,0 +1,61 @@
+{
+  "id": "pps_read_csv.sample",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 9,
+    "names": [
+      "fingerprint",
+      "expected",
+      "n_papers"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "\"counterfeit consciousness\"",
+          "\"preparation data\"",
+          "\"pre handling\"",
+          "\"DDoS assault\"",
+          "\"profound neural system\"",
+          "\"surface highlights\" NOT \"specular\"",
+          "\"irregular forest\" AND \"choice tree\"",
+          "\"signal to clamor\" OR \"signal-to-clamor\"",
+          "\"machine learning\"~2 AND \"counterfeit\""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "artificial intelligence",
+          "training data",
+          "pre-processing",
+          "DDoS attack",
+          "deep neural network",
+          "surface features",
+          "random forest",
+          "signal to noise",
+          "artificial intelligence"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1234,
+          49734,
+          512,
+          89,
+          320,
+          42,
+          77,
+          15,
+          11
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

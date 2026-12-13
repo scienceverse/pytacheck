@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -40,12 +41,21 @@ _INTRO = (
     "This module classifies repository files and, for tabular data files available "
     "locally, extracts each column's type and summary statistics."
 )
-_DV_INTRO = (
-    "This module runs automated data-quality checks (empty columns, SPSS filter variables, "
-    "category casing, stray whitespace, numbers stored as text, problematic and colliding "
-    "column names, mixed text encodings, personal information, spreadsheet formatting, and "
-    "careless responding) on the extracted data files."
-)
+
+
+def _dv_intro(careless: bool) -> str:
+    tail = (
+        "spreadsheet formatting, and careless responding"
+        if careless
+        else "and spreadsheet formatting"
+    )
+    return (
+        "This module runs automated data-quality checks (empty columns, SPSS filter variables, "
+        "category casing, stray whitespace, numbers stored as text, problematic and colliding "
+        f"column names, mixed text encodings, personal information, {tail}) on the extracted "
+        "data files."
+    )
+
 
 _FILE_PROMPT = " ".join(
     [
@@ -402,6 +412,13 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "`previews`). Each file is still read whole and its columns are described\n"
         "from all its rows; a table that would take the kept tables over this size\n"
         "is kept with its first 1000 rows only, and is listed in `previews_partial`.\n"
+        "(An .xlsx or .ods sheet too large to read whole is read in blocks of\n"
+        "rows, see option `metacheck.xlsx_max_sheet_mb`. A file of 50 MB or more,\n"
+        "option `metacheck.memory_guard_mb`, is read in a separate process that\n"
+        "is stopped when less memory than option `metacheck.memory_reserve_gb` is\n"
+        "left free (by default 10 percent of the memory, of the computer or of a\n"
+        "container's limit, at least 2 GB but at most a quarter of it); the file is\n"
+        "then named in the report and listed in `memory_stopped`.)\n"
         "Set `Inf` for no limit.",
         "osf_max_requests": "the largest number of requests to the OSF for listing one OSF project,\n"
         "passed to `repo_check()` when this module runs it (default 50; `Inf` for no limit). A\n"
@@ -415,6 +432,10 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "column and embed it in the report.",
         "max_facets": "the most distribution panels to draw in one plot when\n"
         "`plot_distributions = TRUE`.",
+        "careless": "if TRUE, respondents of survey data are screened for\n"
+        "careless responding (straightlining in a block of rating items, in files\n"
+        "with an identifier), and listed in `careless`. FALSE (default): not\n"
+        "screened, as it takes long on large files and tells little.",
         "describe_only": "if TRUE, return only what describes the files and\n"
         "their columns (`table`, `structure`, `previews`, `doc_sheets`, ...),\n"
         "without the report, the search for keys and the data validation\n"
@@ -448,6 +469,7 @@ def data_check(
     manifest: str | os.PathLike[str] | None = None,
     plot_distributions: bool = False,
     max_facets: int = h.DV_MAX_FACETS,
+    careless: bool = False,
     describe_only: bool = False,
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
@@ -503,6 +525,7 @@ def data_check(
             manifest=manifest,
             plot_distributions=plot_distributions,
             max_facets=max_facets,
+            careless=careless,
             describe_only=describe_only,
             model=model,
             params=params,
@@ -527,6 +550,7 @@ def _data_check_body(
     manifest: str | os.PathLike[str] | None = None,
     plot_distributions: bool = False,
     max_facets: int = h.DV_MAX_FACETS,
+    careless: bool = False,
     describe_only: bool = False,
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
@@ -734,6 +758,7 @@ def _data_check_body(
     columns_df = ex["columns_df"]
     file_previews = ex["previews"]
     previews_partial = ex["previews_partial"]
+    memory_stopped = ex["memory_stopped"]
     n_columns = len(columns_df) if columns_df is not None else 0
 
     # Only the description of the files and their columns (repo_file_metadata()): nothing
@@ -746,6 +771,7 @@ def _data_check_body(
             "structure": all_files,
             "previews": file_previews,
             "previews_partial": previews_partial,
+            "memory_stopped": memory_stopped,
             "gated_repos": listing_gated,
             "count_refused": count_refused,
             "group_no_evidence": state["group_no_evidence"],
@@ -933,6 +959,21 @@ def _data_check_body(
                 "and later modules, saw only the first 1000 rows of "
                 f"{'this table' if n_part == 1 else 'these tables'}."
             )
+    if len(memory_stopped) > 0:
+        n_stop = len(memory_stopped)
+        it_them = "it" if n_stop == 1 else "them"
+        report.append(
+            f"{n_stop:d} file{plural(n_stop)} could not be checked, because reading {it_them} "
+            f"was stopped before the computer ran out of memory. Check {it_them} on a computer "
+            "with more memory, or share the data in smaller files (an old .xls file is read "
+            "whole; the sheets of an .xlsx or .ods file are read in blocks of rows)."
+        )
+        for sf, reason in zip(
+            memory_stopped["source_file"].tolist(),
+            memory_stopped["reason"].tolist(),
+            strict=True,
+        ):
+            report.append(f"- {sf}: {reason}")
     if n_columns > 0:
         assert columns_df is not None
         report.extend(_descriptives_report(columns_df))
@@ -1040,6 +1081,7 @@ def _data_check_body(
         columns_df=columns_df,
         plot_distributions=plot_distributions,
         max_facets=max_facets,
+        careless=careless,
         rds_workspace_files=ex["rds_workspace_files"],
         n_tabular_all=n_tabular_all,
         paper_ids=_summary_paper_ids(summary_table),
@@ -1069,6 +1111,8 @@ def _data_check_body(
         "previews": file_previews,
         # tables kept with their first rows only (max_previews_size, #733)
         "previews_partial": previews_partial,
+        # files whose reading was stopped before the computer ran out of memory
+        "memory_stopped": memory_stopped,
         "gated_repos": listing_gated,
         # repos refused for their number of files (max_files_per_repo), whose rows `structure` no
         # longer has: the later checks name them (#706)
@@ -1914,7 +1958,9 @@ def _frame_mb(df: pd.DataFrame) -> float:
 def _extract(
     all_files: pd.DataFrame, paper: Any, model: Any, params: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
-    from metacheck.datacheck._relations import _col_shape_level
+    from metacheck.datacheck._memory_guard import OutOfMemoryWarning
+    from metacheck.datacheck._read_file import _data_read_file
+    from metacheck.datacheck._relations import _col_answer_order, _col_shape_level
     from metacheck.datacheck.checks import (
         _bh_is_trial_level_file,
         _tabular_usable,
@@ -1924,11 +1970,9 @@ def _extract(
     )
     from metacheck.datacheck.columns import _find_codebook_cols
     from metacheck.datacheck.files import (
-        _data_file_sheets,
         _rds_is_workspace,
         _sheet_is_notes,
         data_is_manifest,
-        data_read_head,
     )
     from metacheck.llm.core import llm_use
 
@@ -2017,6 +2061,9 @@ def _extract(
     max_previews_size = float(state.get("max_previews_size", 1000))
     previews_mb = 0.0
     previews_partial: list[dict[str, Any]] = []
+    # files whose reading was stopped before the computer ran out of memory
+    memory_stopped: list[dict[str, Any]] = []
+    memory_stopped_seen: set[Any] = set()
     scale_blocks: dict[str, list[list[int]]] = {}
     columns_df: pd.DataFrame | None = None
     llm_col_updates = 0
@@ -2045,7 +2092,26 @@ def _extract(
             fname: Any = f.get("file_name")
             skey: Any = f.get("source_file", fname)
             loc = str(f["file_location"])
-            df = data_read_head(loc, n_rows=math.inf)
+            # the file, all its sheets, read once (.data_read_file())
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                read = _data_read_file(loc)
+            for w in caught:
+                if isinstance(w.message, OutOfMemoryWarning):
+                    if skey not in memory_stopped_seen:
+                        memory_stopped_seen.add(skey)
+                        memory_stopped.append(
+                            {
+                                "paper_id": None
+                                if f.get("paper_id") is None
+                                else str(f["paper_id"]),
+                                "source_file": skey,
+                                "reason": str(w.message),
+                            }
+                        )
+                else:
+                    warnings.warn(w.message, w.category, stacklevel=2)
+            df = read["tables"][0]
             if df is not None and keep_reads:
                 raw_reads.setdefault(os.path.basename(loc), []).append(df)
             # .rds files that are R workspaces, made with save() rather than saveRDS():
@@ -2085,7 +2151,7 @@ def _extract(
                 }
 
             first = prepare_table(df)
-            sheets = _data_file_sheets(loc) or []
+            sheets = read["sheets"] or []
             if len(sheets) < 2:
                 # Skip a file manifest / table-of-contents, or a file that holds no usable
                 # table.
@@ -2103,11 +2169,7 @@ def _extract(
                 # when the file holds no other (#379 looked further only when the first sheet
                 # failed).
                 prepared = [first]
-                for sh in sheets[1:]:
-                    try:
-                        d2 = data_read_head(loc, n_rows=math.inf, sheet=sh)
-                    except Exception:
-                        d2 = None
+                for d2 in read["tables"][1:]:
                     if d2 is not None and keep_reads:
                         raw_reads.setdefault(os.path.basename(loc), []).append(d2)
                     prepared.append(
@@ -2255,6 +2317,9 @@ def _extract(
                 for r, nm in zip(rep, isnum, strict=True)
             ]
             columns_df["representation"] = _str_series(rep)
+            # the order of the answers of text columns, from the table itself
+            # (codes, numbers in the answers, batteries of items), before the level
+            columns_df = _col_answer_order(columns_df)
             # The shape of the values, and the level and role that follow from it: a level no
             # rule decided is "unknown" (it was "ratio" for every number).
             columns_df = _col_shape_level(columns_df)
@@ -2276,6 +2341,13 @@ def _extract(
                 "source_file": _str_series([r["source_file"] for r in previews_partial]),
                 "n_rows": pd.Series([r["n_rows"] for r in previews_partial], dtype="int64"),
                 "kept_rows": pd.Series([r["kept_rows"] for r in previews_partial], dtype="int64"),
+            }
+        ),
+        "memory_stopped": pd.DataFrame(
+            {
+                "paper_id": _str_series([r["paper_id"] for r in memory_stopped]),
+                "source_file": _str_series([r["source_file"] for r in memory_stopped]),
+                "reason": _str_series([r["reason"] for r in memory_stopped]),
             }
         ),
         "scale_blocks": scale_blocks,
@@ -2666,6 +2738,7 @@ def _validate(
     columns_df: pd.DataFrame | None,
     plot_distributions: bool,
     max_facets: int,
+    careless: bool = False,
     rds_workspace_files: Sequence[Any] = (),
     n_tabular_all: int = 0,
     paper_ids: Sequence[Any] = (),
@@ -2740,7 +2813,7 @@ def _validate(
         qualtrics_specs.append(s)
 
     # -- 2b. careless responding -------------------------------------------------------
-    car = _careless(previews, columns_df, labels_df, scale_blocks)
+    car = _careless(previews, columns_df, labels_df, scale_blocks, careless=careless)
     careless_df: pd.DataFrame = car["careless"]
 
     findings_df = _findings_df(findings)
@@ -2862,7 +2935,7 @@ def _validate(
         dv_text = f"{dv_text} {h.dv_rds_workspace_summary_text(rds_df)}"
 
     report: list[Any] = [
-        _DV_INTRO,
+        _dv_intro(is_true(careless)),
         f"We examined {n_columns:d} column{plural(n_columns)} across {len(previews):d} data "
         f"file{plural(len(previews))}.",
     ]
@@ -3190,6 +3263,8 @@ def _careless(
     columns_df: pd.DataFrame | None,
     labels_df: Any,
     scale_blocks: dict[str, list[list[int]]] | None = None,
+    *,
+    careless: bool = False,
 ) -> dict[str, Any]:
     """Careless-responding scores per file; *scale_blocks* are the blocks _facets()
     found in each preview (they are detected again where missing)."""
@@ -3211,7 +3286,7 @@ def _careless(
     lab_ok = isinstance(labels_df, pd.DataFrame) and all(
         c in labels_df.columns for c in ("source_file", "column_name", "scale")
     )
-    for file, df in previews.items():
+    for file, df in previews.items() if is_true(careless) else ():
         if df is None or df.shape[1] < h.DV_CARELESS_MIN_ITEMS or len(df) < h.DV_CARELESS_MIN_ROWS:
             skipped += 1
             continue

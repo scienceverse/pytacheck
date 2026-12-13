@@ -534,7 +534,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('Q1.RR_P_1', 'Q1.RR_P_2')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('Q1.RR_P_1', 'Q1.RR_P_2')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('Q1.RR_P_1', 'Q1.RR_P_2')"
 - "id": "scale_same_number_run.0"
   "r": "base::identity"
@@ -542,7 +542,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('Q1.RR_P_1', 'Q1.RR_P_2')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('Q1.RR_P_1', 'Q1.RR_P_2')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('Q1.RR_P_1', 'Q1.RR_P_2')"
 - "id": "scale_shared_stem.1"
   "r": "base::identity"
@@ -550,7 +550,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('bfi_1', 'bfi_2')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('bfi_1', 'bfi_2')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('bfi_1', 'bfi_2')"
 - "id": "scale_same_number_run.1"
   "r": "base::identity"
@@ -558,7 +558,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('bfi_1', 'bfi_2')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('bfi_1', 'bfi_2')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('bfi_1', 'bfi_2')"
 - "id": "scale_shared_stem.2"
   "r": "base::identity"
@@ -566,7 +566,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('apple', 'orange')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('apple', 'orange')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('apple', 'orange')"
 - "id": "scale_same_number_run.2"
   "r": "base::identity"
@@ -574,7 +574,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('apple', 'orange')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('apple', 'orange')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('apple', 'orange')"
 - "id": "scale_shared_stem.3"
   "r": "base::identity"
@@ -582,7 +582,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('AQ01', 'AQ10')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('AQ01', 'AQ10')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('AQ01', 'AQ10')"
 - "id": "scale_same_number_run.3"
   "r": "base::identity"
@@ -590,7 +590,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('AQ01', 'AQ10')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('AQ01', 'AQ10')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('AQ01', 'AQ10')"
 - "id": "scale_shared_stem.4"
   "r": "base::identity"
@@ -598,7 +598,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('__x', '__y')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('__x', '__y')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('__x', '__y')"
 - "id": "scale_same_number_run.4"
   "r": "base::identity"
@@ -606,7 +606,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('__x', '__y')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('__x', '__y')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('__x', '__y')"
 - "id": "scale_shared_stem.5"
   "r": "base::identity"
@@ -614,7 +614,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('', 'abc')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('', 'abc')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('', 'abc')"
 - "id": "scale_same_number_run.5"
   "r": "base::identity"
@@ -622,7 +622,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('', 'abc')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('', 'abc')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('', 'abc')"
 - "id": "scale_shared_stem.6"
   "r": "base::identity"
@@ -630,7 +630,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_shared_stem('neighdev', 'neighcur')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_shared_stem('neighdev', 'neighcur')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_shared_stem('neighdev', 'neighcur')"
 - "id": "scale_same_number_run.6"
   "r": "base::identity"
@@ -638,7 +638,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_same_number_run('neighdev', 'neighcur')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_same_number_run('neighdev', 'neighcur')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_same_number_run('neighdev', 'neighcur')"
 - "id": "scale_alpha_prefix.0"
   "r": "base::identity"
@@ -646,7 +646,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('AQ01')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('AQ01')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('AQ01')"
 - "id": "scale_alpha_prefix.1"
   "r": "base::identity"
@@ -654,7 +654,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('AQ10')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('AQ10')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('AQ10')"
 - "id": "scale_alpha_prefix.2"
   "r": "base::identity"
@@ -662,7 +662,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('CRS_EXP')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('CRS_EXP')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('CRS_EXP')"
 - "id": "scale_alpha_prefix.3"
   "r": "base::identity"
@@ -670,7 +670,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('Q1.RR_P_1')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('Q1.RR_P_1')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('Q1.RR_P_1')"
 - "id": "scale_alpha_prefix.4"
   "r": "base::identity"
@@ -678,7 +678,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('123')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('123')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('123')"
 - "id": "scale_alpha_prefix.5"
   "r": "base::identity"
@@ -686,7 +686,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('x_ 9')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('x_ 9')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('x_ 9')"
 - "id": "scale_alpha_prefix.6"
   "r": "base::identity"
@@ -694,7 +694,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_alpha_prefix('Émo1')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_alpha_prefix('Émo1')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_alpha_prefix('Émo1')"
 - "id": "scale_loop_base.0"
   "r": "base::identity"
@@ -702,7 +702,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('POWER.PP1')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('POWER.PP1')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('POWER.PP1')"
 - "id": "scale_loop_base.1"
   "r": "base::identity"
@@ -710,7 +710,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('POWER.PP170')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('POWER.PP170')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('POWER.PP170')"
 - "id": "scale_loop_base.2"
   "r": "base::identity"
@@ -718,7 +718,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('PANAS')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('PANAS')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('PANAS')"
 - "id": "scale_loop_base.3"
   "r": "base::identity"
@@ -726,7 +726,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('Q3_1')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('Q3_1')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('Q3_1')"
 - "id": "scale_loop_base.4"
   "r": "base::identity"
@@ -734,7 +734,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('a1')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('a1')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('a1')"
 - "id": "scale_loop_base.5"
   "r": "base::identity"
@@ -742,7 +742,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('stim-12')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('stim-12')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('stim-12')"
 - "id": "scale_loop_base.6"
   "r": "base::identity"
@@ -750,7 +750,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_loop_base('x_y_z9')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_loop_base('x_y_z9')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_loop_base('x_y_z9')"
 - "id": "scale_split_items.agg_name"
   "r": "base::identity"
@@ -758,7 +758,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- local({cols <- c(sprintf('AQ%02d', 1:10), 'AQ_SUM'); df <- as.data.frame(outer(1:20, 1:11, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- cols; df$AQ_SUM <- rowSums(df[, 1:10]); list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- local({cols <- c(sprintf('AQ%02d', 1:10), 'AQ_SUM'); df <- as.data.frame(outer(1:20, 1:11, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- cols; df$AQ_SUM <- rowSums(df[, 1:10]); list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('agg_name'))"
 - "id": "scale_split_items.mean_value"
   "r": "base::identity"
@@ -766,7 +766,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- local({cols <- paste0('bfi_', 1:9); df <- as.data.frame(outer(1:20, 1:9, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- cols; df$bfi_9 <- rowMeans(df[, 1:8]); list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- local({cols <- paste0('bfi_', 1:9); df <- as.data.frame(outer(1:20, 1:9, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- cols; df$bfi_9 <- rowMeans(df[, 1:8]); list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('mean_value'))"
 - "id": "scale_split_items.totals_only"
   "r": "base::identity"
@@ -774,7 +774,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- local({cols <- c('IERQ_pos', 'IERQ_persp', 'IERQ_sooth', 'IERQ_model'); df <- as.data.frame(outer(1:20, 1:4, function(i, j) i * 1.5 + j * 2.25)); names(df) <- cols; list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- local({cols <- c('IERQ_pos', 'IERQ_persp', 'IERQ_sooth', 'IERQ_model'); df <- as.data.frame(outer(1:20, 1:4, function(i, j) i * 1.5 + j * 2.25)); names(df) <- cols; list(cols = cols, df = df)}); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('totals_only'))"
 - "id": "scale_split_items.small_block"
   "r": "base::identity"
@@ -782,7 +782,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- list(cols = c('x_1', 'x_2', 'x_sum'), df = data.frame(x_1 = 1:5, x_2 = 1:5, x_sum = (1:5) * 2)); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- list(cols = c('x_1', 'x_2', 'x_sum'), df = data.frame(x_1 = 1:5, x_2 = 1:5, x_sum = (1:5) * 2)); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('small_block'))"
 - "id": "scale_split_items.wide_range"
   "r": "base::identity"
@@ -790,7 +790,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- list(cols = paste0('it', 1:6), df = data.frame(it1 = c(1, 2, 3), it2 = c(2, 3, 4), it3 = c(1, 3, 5), it4 = c(2, 2, 4), it5 = c(1, 5, 3), it6 = c(0, 40, 80))); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- list(cols = paste0('it', 1:6), df = data.frame(it1 = c(1, 2, 3), it2 = c(2, 3, 4), it3 = c(1, 3, 5), it4 = c(2, 2, 4), it5 = c(1, 5, 3), it6 = c(0, 40, 80))); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('wide_range'))"
 - "id": "scale_split_items.placeholders"
   "r": "base::identity"
@@ -798,7 +798,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- list(cols = c('...1', '...2', 'V3', 'q_1', 'q_2', 'q_3'), df = NULL); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- list(cols = c('...1', '...2', 'V3', 'q_1', 'q_2', 'q_3'), df = NULL); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('placeholders'))"
 - "id": "scale_split_items.no_df"
   "r": "base::identity"
@@ -806,7 +806,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {a <- list(cols = c('pss_1', 'pss_2', 'pss_3', 'pss_total'), df = NULL); e$.scale_split_items(a$cols, a$df)}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {a <- list(cols = c('pss_1', 'pss_2', 'pss_3', 'pss_total'), df = NULL); e$.scale_split_items(a$cols, a$df)}})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_split_items(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_split_args('no_df'))"
 - "id": "scale_prefix_groups.zero_pad"
   "r": "base::identity"
@@ -814,7 +814,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(local({df <- as.data.frame(outer(1:20, 1:25, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- c(sprintf('AQ%02d', 1:20), 'AQ_SUM', 'CRS_EXP1', 'CRS_EXP2', 'CRS_EXP3', 'id'); df}))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(local({df <- as.data.frame(outer(1:20, 1:25, function(i, j) ((i * 7 + j * 3) %% 5) + 1)); names(df) <- c(sprintf('AQ%02d', 1:20), 'AQ_SUM', 'CRS_EXP1', 'CRS_EXP2', 'CRS_EXP3', 'id'); df}))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('zero_pad'))"
 - "id": "scale_prefix_groups.paradata"
   "r": "base::identity"
@@ -822,7 +822,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(data.frame(psqi_1_response_numeric = 1:5, psqi_1_response_time = 1:5, psqi_2_response_numeric = 1:5, psqi_2_response_time = 1:5, psqi_3_response_numeric = 1:5, psqi_3_response_time = 1:5, check.names = FALSE))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(data.frame(psqi_1_response_numeric = 1:5, psqi_1_response_time = 1:5, psqi_2_response_numeric = 1:5, psqi_2_response_time = 1:5, psqi_3_response_numeric = 1:5, psqi_3_response_time = 1:5, check.names = FALSE))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('paradata'))"
 - "id": "scale_prefix_groups.loop"
   "r": "base::identity"
@@ -830,7 +830,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(local({df <- as.data.frame(outer(1:10, 1:17, function(i, j) ((i * 7 + j * 3) %% 7) + 1)); names(df) <- c(sprintf('POWER.PP%d_%d', rep(1:3, each = 4), rep(1:4, 3)), sprintf('slider_%d', 1:5)); df}))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(local({df <- as.data.frame(outer(1:10, 1:17, function(i, j) ((i * 7 + j * 3) %% 7) + 1)); names(df) <- c(sprintf('POWER.PP%d_%d', rep(1:3, each = 4), rep(1:4, 3)), sprintf('slider_%d', 1:5)); df}))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('loop'))"
 - "id": "scale_prefix_groups.word_break"
   "r": "base::identity"
@@ -838,7 +838,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(data.frame(matwarmth1 = 1:4, matwarmth2 = 1:4, matwarmth3 = 1:4, mataggr1 = 1:4, mataggr2 = 1:4, mataggr3 = 1:4, neighdev = 1:4, neighcur = 1:4, x1 = 1:4))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(data.frame(matwarmth1 = 1:4, matwarmth2 = 1:4, matwarmth3 = 1:4, mataggr1 = 1:4, mataggr2 = 1:4, mataggr3 = 1:4, neighdev = 1:4, neighcur = 1:4, x1 = 1:4))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('word_break'))"
 - "id": "scale_prefix_groups.too_few"
   "r": "base::identity"
@@ -846,7 +846,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(data.frame(a = 1:3, b = 1:3))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(data.frame(a = 1:3, b = 1:3))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('too_few'))"
 - "id": "scale_prefix_groups.dup_names"
   "r": "base::identity"
@@ -854,7 +854,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(local({df <- data.frame(id = 1:3, a = 1:3, b = 1:3, c = 1:3, StartDate = 'x'); names(df) <- c('id', 'POWER', 'POWER', 'POWER', 'StartDate'); df}))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(local({df <- data.frame(id = 1:3, a = 1:3, b = 1:3, c = 1:3, StartDate = 'x'); names(df) <- c('id', 'POWER', 'POWER', 'POWER', 'StartDate'); df}))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('dup_names'))"
 - "id": "scale_prefix_groups.qualtrics"
   "r": "base::identity"
@@ -862,7 +862,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(data.frame(TIPI_1 = 1:3, TIPI_2 = 1:3, TIPI_3 = 1:3, Q5_1 = 1:3, Q5_2 = 1:3, Q7 = 1:3), qualtrics = TRUE)})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(data.frame(TIPI_1 = 1:3, TIPI_2 = 1:3, TIPI_3 = 1:3, Q5_1 = 1:3, Q5_2 = 1:3, Q7 = 1:3), qualtrics = TRUE)})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('qualtrics'), qualtrics=True)"
 - "id": "scale_prefix_groups.scale_group"
   "r": "base::identity"
@@ -870,7 +870,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_prefix_groups(data.frame(Q1 = 1:3, Q2 = 1:3, Q3 = 1:3, zz_a = 1:3, zz_b = 1:3), scale_group = c(Q1 = 'SAT', Q2 = 'SAT', Q3 = 'SAT'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_prefix_groups(data.frame(Q1 = 1:3, Q2 = 1:3, Q3 = 1:3, zz_a = 1:3, zz_b = 1:3), scale_group = c(Q1 = 'SAT', Q2 = 'SAT', Q3 = 'SAT'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_prefix_groups(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('scale_group'), scale_group=[('Q1', 'SAT'), ('Q2', 'SAT'), ('Q3', 'SAT')])"
 - "id": "paradata_col.psqi"
   "r": "base::identity"
@@ -878,7 +878,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_col(data.frame(psqi_1_response_numeric = 1:5, psqi_1_response_time = 1:5, psqi_2_response_numeric = 1:5, psqi_2_response_time = 1:5, psqi_3_response_numeric = 1:5, psqi_3_response_time = 1:5, check.names = FALSE))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_col(data.frame(psqi_1_response_numeric = 1:5, psqi_1_response_time = 1:5, psqi_2_response_numeric = 1:5, psqi_2_response_time = 1:5, psqi_3_response_numeric = 1:5, psqi_3_response_time = 1:5, check.names = FALSE))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_col(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('paradata'))"
 - "id": "paradata_col.qualtrics"
   "r": "base::identity"
@@ -886,7 +886,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_col(data.frame(StartDate = 1, Q1_DO_order = 1, Q2_TEXT = 'x', eraitem16timing_First.Click = 1, Q8timing_Page.Submit = 1, sleep_time = 1, demo1time_Last.Click = 1, bfi_1 = 3, check.names = FALSE))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_col(data.frame(StartDate = 1, Q1_DO_order = 1, Q2_TEXT = 'x', eraitem16timing_First.Click = 1, Q8timing_Page.Submit = 1, sleep_time = 1, demo1time_Last.Click = 1, bfi_1 = 3, check.names = FALSE))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_col(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('paradata_qualtrics'))"
 - "id": "paradata_col.jspsych"
   "r": "base::identity"
@@ -894,7 +894,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_col(data.frame(rt = c(500, 600), stimulus = c('a', 'b'), response = c('j', 'f'), trial_type = c('html-keyboard-response', 'html-keyboard-response'), trial_index = 0:1, time_elapsed = c(1000, 2000), internal_node_id = c('0.0-0.0', '0.0-1.0'), browser = 'x', correct = c(TRUE, FALSE)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_col(data.frame(rt = c(500, 600), stimulus = c('a', 'b'), response = c('j', 'f'), trial_type = c('html-keyboard-response', 'html-keyboard-response'), trial_index = 0:1, time_elapsed = c(1000, 2000), internal_node_id = c('0.0-0.0', '0.0-1.0'), browser = 'x', correct = c(TRUE, FALSE)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_col(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_frame('jspsych'))"
 - "id": "paradata_platform_col.psychopy"
   "r": "base::identity"
@@ -902,7 +902,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_platform_col(c('trials.thisN', 'key_resp.rt', 'key_resp.keys', 'frameRate', 'image.started', 'loop.thisRepN', 'stim'), 'psychopy')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_platform_col(c('trials.thisN', 'key_resp.rt', 'key_resp.keys', 'frameRate', 'image.started', 'loop.thisRepN', 'stim'), 'psychopy')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_platform_col(['trials.thisN', 'key_resp.rt', 'key_resp.keys', 'frameRate', 'image.started', 'loop.thisRepN', 'stim'], 'psychopy')"
 - "id": "paradata_platform_col.inquisit"
   "r": "base::identity"
@@ -910,7 +910,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_platform_col(c('date', 'stimulusnumber1', 'stimulusitem1', 'trialduration', 'response'), 'inquisit')})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_platform_col(c('date', 'stimulusnumber1', 'stimulusitem1', 'trialduration', 'response'), 'inquisit')})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_platform_col(['date', 'stimulusnumber1', 'stimulusitem1', 'trialduration', 'response'], 'inquisit')"
 - "id": "paradata_platform_col.none"
   "r": "base::identity"
@@ -918,7 +918,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.paradata_platform_col(c('date', 'browser'), NULL)})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.paradata_platform_col(c('date', 'browser'), NULL)})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._paradata_platform_col(['date', 'browser'], None)"
 - "id": "codebook_label_machinery.basic"
   "r": "base::identity"
@@ -926,7 +926,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.codebook_label_machinery(data.frame(source_file = 's.csv', column_name = c('StartDate', 'Q1_DO_order', 'Q2_TEXT', 'bfi_1'), label = NA_character_, codebook_variable = NA_character_, label_status = 'unlabelled', label_method = NA_character_), list(s.csv = data.frame(StartDate = '2024-01-01', Q1_DO_order = 1, Q2_TEXT = 'free text', bfi_1 = 3, check.names = FALSE)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.codebook_label_machinery(data.frame(source_file = 's.csv', column_name = c('StartDate', 'Q1_DO_order', 'Q2_TEXT', 'bfi_1'), label = NA_character_, codebook_variable = NA_character_, label_status = 'unlabelled', label_method = NA_character_), list(s.csv = data.frame(StartDate = '2024-01-01', Q1_DO_order = 1, Q2_TEXT = 'free text', bfi_1 = 3, check.names = FALSE)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._codebook_label_machinery(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_machinery('basic'))"
 - "id": "codebook_label_machinery.documented"
   "r": "base::identity"
@@ -934,7 +934,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.codebook_label_machinery(data.frame(source_file = 's.csv', column_name = 'Q2_TEXT', label = 'Other, please specify', codebook_variable = 'Q2_TEXT', label_status = 'labelled', label_method = 'rules'), list(s.csv = data.frame(Q2_TEXT = 'x', check.names = FALSE)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.codebook_label_machinery(data.frame(source_file = 's.csv', column_name = 'Q2_TEXT', label = 'Other, please specify', codebook_variable = 'Q2_TEXT', label_status = 'labelled', label_method = 'rules'), list(s.csv = data.frame(Q2_TEXT = 'x', check.names = FALSE)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._codebook_label_machinery(*__import__('tests.mod_codebook.helpers', fromlist=['_']).r_machinery('documented'))"
 - "id": "codebook_duplicate_name_warnings.mixed"
   "r": "base::identity"
@@ -942,7 +942,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.codebook_duplicate_name_warnings(list(clean.csv = data.frame(a = 1:3, b = 1:3), loop.csv = local({d <- data.frame(1, 2, 3, 4, 5, 6, 7); names(d) <- c('B', 'a', 'B', 'a', 'a', 'c', 'c'); d})))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.codebook_duplicate_name_warnings(list(clean.csv = data.frame(a = 1:3, b = 1:3), loop.csv = local({d <- data.frame(1, 2, 3, 4, 5, 6, 7); names(d) <- c('B', 'a', 'B', 'a', 'a', 'c', 'c'); d})))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._codebook_duplicate_name_warnings(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_dup_previews())"
 - "id": "propagate_scale_by_prefix.siblings"
   "r": "base::identity"
@@ -950,7 +950,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.propagate_scale_by_prefix(data.frame(source_file = 's.csv', column_name = c('bfi_1', 'bfi_2', 'bfi_3', 'other_1'), scale = c('Big Five Inventory', NA, NA, NA), scale_confidence = c('high', NA, NA, NA), scale_source = c('manuscript', NA, NA, NA)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.propagate_scale_by_prefix(data.frame(source_file = 's.csv', column_name = c('bfi_1', 'bfi_2', 'bfi_3', 'other_1'), scale = c('Big Five Inventory', NA, NA, NA), scale_confidence = c('high', NA, NA, NA), scale_source = c('manuscript', NA, NA, NA)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._propagate_scale_by_prefix(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_propagate('siblings'))"
 - "id": "propagate_scale_by_prefix.no_overwrite"
   "r": "base::identity"
@@ -958,7 +958,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.propagate_scale_by_prefix(data.frame(source_file = c('s.csv', 's.csv', 't.csv'), column_name = c('bfi_1', 'bfi_2', 'bfi_3'), scale = c('Big Five Inventory', 'Something Else', NA), scale_confidence = c('high', 'low', NA), scale_source = c('manuscript', 'self_generated', NA)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.propagate_scale_by_prefix(data.frame(source_file = c('s.csv', 's.csv', 't.csv'), column_name = c('bfi_1', 'bfi_2', 'bfi_3'), scale = c('Big Five Inventory', 'Something Else', NA), scale_confidence = c('high', 'low', NA), scale_source = c('manuscript', 'self_generated', NA)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._propagate_scale_by_prefix(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_propagate('no_overwrite'))"
 - "id": "scale_text_pattern.0"
   "r": "base::identity"
@@ -966,7 +966,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {p <- e$.scale_text_pattern('Raven\\'s Advanced Progressive Matrices', NA); list(p, grepl(p, 'we used Raven\\'s Advanced Progressive Matrices', perl = TRUE, ignore.case = TRUE))}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {p <- e$.scale_text_pattern('Raven\\'s Advanced Progressive Matrices', NA); list(p, grepl(p, 'we used Raven\\'s Advanced Progressive Matrices', perl = TRUE, ignore.case = TRUE))}})"
         "py": "__import__('tests.mod_codebook.helpers', fromlist=['_']).pattern_check(\"Raven's Advanced Progressive Matrices\", None, \"we used Raven's Advanced Progressive Matrices\")"
 - "id": "scale_text_pattern.1"
   "r": "base::identity"
@@ -974,7 +974,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {p <- e$.scale_text_pattern('Raven\\'s Advanced Progressive Matrices', NA); list(p, grepl(p, 'we used Raven’s Advanced Progressive Matrices', perl = TRUE, ignore.case = TRUE))}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {p <- e$.scale_text_pattern('Raven\\'s Advanced Progressive Matrices', NA); list(p, grepl(p, 'we used Raven’s Advanced Progressive Matrices', perl = TRUE, ignore.case = TRUE))}})"
         "py": "__import__('tests.mod_codebook.helpers', fromlist=['_']).pattern_check(\"Raven's Advanced Progressive Matrices\", None, 'we used Raven’s Advanced Progressive Matrices')"
 - "id": "scale_text_pattern.2"
   "r": "base::identity"
@@ -982,7 +982,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {p <- e$.scale_text_pattern('Positive and Negative Affect Schedule', 'PANAS'); list(p, grepl(p, 'the panas was given', perl = TRUE, ignore.case = TRUE))}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {p <- e$.scale_text_pattern('Positive and Negative Affect Schedule', 'PANAS'); list(p, grepl(p, 'the panas was given', perl = TRUE, ignore.case = TRUE))}})"
         "py": "__import__('tests.mod_codebook.helpers', fromlist=['_']).pattern_check('Positive and Negative Affect Schedule', 'PANAS', 'the panas was given')"
 - "id": "scale_text_pattern.3"
   "r": "base::identity"
@@ -990,7 +990,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); {p <- e$.scale_text_pattern('Big Five Inventory (BFI-2)', 'BFI-2'); list(p, grepl(p, 'no mention', perl = TRUE, ignore.case = TRUE))}})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); {p <- e$.scale_text_pattern('Big Five Inventory (BFI-2)', 'BFI-2'); list(p, grepl(p, 'no mention', perl = TRUE, ignore.case = TRUE))}})"
         "py": "__import__('tests.mod_codebook.helpers', fromlist=['_']).pattern_check('Big Five Inventory (BFI-2)', 'BFI-2', 'no mention')"
 - "id": "scale_name_in_text.0"
   "r": "base::identity"
@@ -998,7 +998,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('Meaning in Everyday Scale (MES)', c('response times increased over trials'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('Meaning in Everyday Scale (MES)', c('response times increased over trials'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('Meaning in Everyday Scale (MES)', ['response times increased over trials'])"
 - "id": "scale_name_in_text.1"
   "r": "base::identity"
@@ -1006,7 +1006,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('Meaning in Everyday Scale (MES)', c('the MES was administered first'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('Meaning in Everyday Scale (MES)', c('the MES was administered first'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('Meaning in Everyday Scale (MES)', ['the MES was administered first'])"
 - "id": "scale_name_in_text.2"
   "r": "base::identity"
@@ -1014,7 +1014,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('Positive and Negative Affect Schedule', c('We used the positive and negative affect schedule.'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('Positive and Negative Affect Schedule', c('We used the positive and negative affect schedule.'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('Positive and Negative Affect Schedule', ['We used the positive and negative affect schedule.'])"
 - "id": "scale_name_in_text.3"
   "r": "base::identity"
@@ -1022,7 +1022,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('', c('x'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('', c('x'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('', ['x'])"
 - "id": "scale_name_in_text.4"
   "r": "base::identity"
@@ -1030,7 +1030,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('PANAS', character(0))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('PANAS', character(0))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('PANAS', [])"
 - "id": "scale_name_in_text.5"
   "r": "base::identity"
@@ -1038,7 +1038,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_name_in_text('Short (AB) scale (C-D1)', c('the c-d1 items', 'nothing'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_name_in_text('Short (AB) scale (C-D1)', c('the c-d1 items', 'nothing'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_name_in_text('Short (AB) scale (C-D1)', ['the c-d1 items', 'nothing'])"
 - "id": "scan_paper_for_tasks.0"
   "r": "base::identity"
@@ -1046,7 +1046,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_tasks(test_paper(c('Participants completed a Stroop task.', 'Reaction times were recorded.')))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_tasks(test_paper(c('Participants completed a Stroop task.', 'Reaction times were recorded.')))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_tasks(__import__('metacheck').test_paper(['Participants completed a Stroop task.', 'Reaction times were recorded.']))"
 - "id": "scan_paper_for_tasks.1"
   "r": "base::identity"
@@ -1054,7 +1054,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_tasks(test_paper(character(0)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_tasks(test_paper(character(0)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_tasks(__import__('metacheck').test_paper([]))"
 - "id": "scan_paper_for_tasks.2"
   "r": "base::identity"
@@ -1062,7 +1062,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_tasks(test_paper(c('We used the Implicit Association Task and a flanker test.')))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_tasks(test_paper(c('We used the Implicit Association Task and a flanker test.')))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_tasks(__import__('metacheck').test_paper(['We used the Implicit Association Task and a flanker test.']))"
 - "id": "scan_paper_for_scales.demo"
   "r": "base::identity"
@@ -1070,7 +1070,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_scales(demopaper())})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_scales(demopaper())})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_scales(__import__('metacheck').demopaper())"
 - "id": "scan_paper_for_scales.text"
   "r": "base::identity"
@@ -1078,7 +1078,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_scales(test_paper(c('We used the PANAS and the Perceived Stress Scale.', 'The Big Five Inventory was given too.')))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_scales(test_paper(c('We used the PANAS and the Perceived Stress Scale.', 'The Big Five Inventory was given too.')))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_scales(__import__('metacheck').test_paper(['We used the PANAS and the Perceived Stress Scale.', 'The Big Five Inventory was given too.']))"
 - "id": "scan_paper_for_scales.empty"
   "r": "base::identity"
@@ -1086,7 +1086,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scan_paper_for_scales(test_paper(character(0)))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scan_paper_for_scales(test_paper(character(0)))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scan_paper_for_scales(__import__('metacheck').test_paper([]))"
 - "id": "selfgen_merge_synonyms.basic"
   "r": "base::identity"
@@ -1094,7 +1094,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.selfgen_merge_synonyms(data.frame(source_file = c('a', 'a', 'a', 'a', 'b', 'b'), column_name = c('x1', 'x2', 'y1', 'z1', 'x1', 'y1'), scale = c('emotion recognition', 'emotion recognition', 'emotion recognition empathic accuracy', 'Relationship Satisfaction', 'trust scores', 'institutional trust'), confidence = 'medium', scale_source = 'self_generated'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.selfgen_merge_synonyms(data.frame(source_file = c('a', 'a', 'a', 'a', 'b', 'b'), column_name = c('x1', 'x2', 'y1', 'z1', 'x1', 'y1'), scale = c('emotion recognition', 'emotion recognition', 'emotion recognition empathic accuracy', 'Relationship Satisfaction', 'trust scores', 'institutional trust'), confidence = 'medium', scale_source = 'self_generated'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._selfgen_merge_synonyms(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_synonyms())"
 - "id": "scale_text_report.basic"
   "r": "base::identity"
@@ -1102,7 +1102,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_text_report(data.frame(scale_name = c('Perceived Stress Scale', 'Big Five Inventory', 'grit scale', ' ', NA), acronym = c('PSS', 'BFI', '', 'X', NA), n_items = c('10', '', '12', '', NA), administered = c('yes', 'unclear', 'no', 'yes', NA), confidence = 'high'), matched = c('Big Five Inventory (BFI)'))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_text_report(data.frame(scale_name = c('Perceived Stress Scale', 'Big Five Inventory', 'grit scale', ' ', NA), acronym = c('PSS', 'BFI', '', 'X', NA), n_items = c('10', '', '12', '', NA), administered = c('yes', 'unclear', 'no', 'yes', NA), confidence = 'high'), matched = c('Big Five Inventory (BFI)'))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_text_report(__import__('tests.mod_codebook.helpers', fromlist=['_']).r_text_scales(), matched=['Big Five Inventory (BFI)'])"
 - "id": "scale_text_report.none"
   "r": "base::identity"
@@ -1110,7 +1110,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.scale_text_report(NULL)})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.scale_text_report(NULL)})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._scale_text_report(None)"
 - "id": "osd_likert_options.codebook"
   "r": "base::identity"
@@ -1118,7 +1118,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.osd_likert_options(c('q1', 'q2'), 's.csv', NULL, data.frame(source_file = 's.csv', column_name = c('q1', 'q2'), value_labels = c(NA, '{\"1\":\"Low\",\"2\":\"Mid\",\"3\":\"High\",\"9\":\"Refused\"}'), missing_values = c(NA, '{\"9\":\"Refused\"}')))})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.osd_likert_options(c('q1', 'q2'), 's.csv', NULL, data.frame(source_file = 's.csv', column_name = c('q1', 'q2'), value_labels = c(NA, '{\"1\":\"Low\",\"2\":\"Mid\",\"3\":\"High\",\"9\":\"Refused\"}'), missing_values = c(NA, '{\"9\":\"Refused\"}')))})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._osd_likert_options(['q1', 'q2'], 's.csv', None, __import__('tests.mod_codebook.helpers', fromlist=['_']).r_likert_labels())"
 - "id": "osd_likert_options.observed"
   "r": "base::identity"
@@ -1126,7 +1126,7 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.osd_likert_options(c('a', 'b', 'c'), 's.csv', data.frame(source_file = 's.csv', column_name = c('a', 'b', 'c', 'd'), min = c(1, 1, 0, 0), max = c(5, 5, 60, 7)), NULL)})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.osd_likert_options(c('a', 'b', 'c'), 's.csv', data.frame(source_file = 's.csv', column_name = c('a', 'b', 'c', 'd'), min = c(1, 1, 0, 0), max = c(5, 5, 60, 7)), NULL)})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._osd_likert_options(['a', 'b', 'c'], 's.csv', __import__('tests.mod_codebook.helpers', fromlist=['_']).r_likert_columns(), None)"
 - "id": "osd_likert_options.wide"
   "r": "base::identity"
@@ -1134,5 +1134,5 @@
   "args":
     "x":
       "$expr":
-        "r": "local({e <- new.env(parent = asNamespace('metacheck')); sys.source(metacheck:::module_find('codebook_check'), envir = e); e$.osd_likert_options(c('a', 'b', 'c'), 's.csv', data.frame(source_file = 's.csv', column_name = c('a', 'b', 'c'), min = c(0, 0, 0), max = c(100, 100, 100)), NULL)})"
+        "r": "local({source('tests/mod_codebook/review_helpers.R', local = TRUE); e <- rv_env(); e$.osd_likert_options(c('a', 'b', 'c'), 's.csv', data.frame(source_file = 's.csv', column_name = c('a', 'b', 'c'), min = c(0, 0, 0), max = c(100, 100, 100)), NULL)})"
         "py": "__import__('metacheck.modules._codebook', fromlist=['_'])._osd_likert_options(['a', 'b', 'c'], 's.csv', __import__('tests.mod_codebook.helpers', fromlist=['_']).r_likert_columns('wide'), None)"

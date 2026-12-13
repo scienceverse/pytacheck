@@ -2204,7 +2204,23 @@ def txt_classify_content(path: str | os.PathLike[str]) -> str | None:
         rows = [ln for ln in rows if not trimws(ln).startswith("#")]
         if len(rows) >= 2:
             counts = [len(strsplit(ln, sep, fixed=True)) for ln in rows[:5]]
-            consistent = len(set(counts)) == 1 and counts[0] >= 2
+            # strsplit() drops empty cells at the end of a row, so a table whose rows end
+            # in empty cells had rows of different lengths and was not recognised: the fields
+            # are also counted with those cells (#631, from #470). Either count may be the
+            # same on every row: some files end only their header, or only their rows, with
+            # a delimiter. With the cells at the end, the first line must still name two
+            # columns without them, so program code or a list ending in ";" or "," is not
+            # taken for a table. Or a table written with row names (.row_names_header()).
+            counts_all = [_count_fields(ln, sep) for ln in rows[:5]]
+
+            def _same(k: list[int]) -> bool:
+                return len(set(k)) == 1 and k[0] >= 2
+
+            consistent = (
+                _same(counts)
+                or (_same(counts_all) and counts[0] >= 2)
+                or _row_names_header(path, sep) is not None
+            )
             if consistent:
                 try:
                     hdr = _detect_header(path, sep)
@@ -2413,6 +2429,110 @@ def _count_fields(line: str, sep: str) -> int:
     return fields
 
 
+def _read_head_lines(path: str | os.PathLike[str], n: int) -> list[str]:
+    """Read up to *n* lines from *path* as UTF-8/Latin-1 (``readLines(path, n = n)``)."""
+    try:
+        reader = _LineReader(path)
+    except OSError:
+        return []
+    lines: list[str] = []
+    try:
+        for i in range(n):
+            line = reader.next(strip_bom=(i == 0))
+            if line is None:
+                break
+            lines.append(line)
+    except OSError:
+        return lines
+    finally:
+        reader.close()
+    return lines
+
+
+def _first_line_fields(path: str | os.PathLike[str], sep: str) -> int:
+    """The number of fields of the first non-empty, non-comment line (0 when none).
+
+    Port of ``R/data-read.R::.first_line_fields()``.
+    """
+    lines = _read_head_lines(path, 20)
+    kept = [ln for ln in lines if trimws(ln) != "" and not trimws(ln).startswith("#")]
+    if not kept:
+        return 0
+    return _count_fields(kept[0], sep)
+
+
+def _row_names_header(path: str | os.PathLike[str], sep: str) -> int | None:
+    """1-based line number of the header of a table written with row names, else ``None``.
+
+    Port of ``R/data-read.R::.row_names_header()`` (#631): R's ``write.table()`` writes
+    row names as a first column without a name, so the header has exactly one field fewer
+    than every row. Not triggered when every row ends in a delimiter, or when a title
+    line with one delimiter stands above the real header.
+    """
+    lines = _read_head_lines(path, 30)
+    keep = [
+        i for i, ln in enumerate(lines, 1) if trimws(ln) != "" and not trimws(ln).startswith("#")
+    ]
+    if len(keep) < 3:
+        return None
+    n = [_count_fields(lines[i - 1], sep) for i in keep]
+    if n[0] < 2 or not all(k == n[0] + 1 for k in n[1:]):
+        return None
+    if all(lines[i - 1].strip(" \r").endswith(sep) for i in keep[1:]):
+        return None
+
+    def has_number(line: str) -> bool:
+        cells = [gsub('^"|"$', "", tok).strip(" \t\r\n") for tok in strsplit(line, sep, fixed=True)]
+        for cell in cells:
+            if cell == "":
+                continue
+            v = as_float(cell)
+            if v is not None and not math.isnan(v):
+                return True
+        return False
+
+    if not has_number(lines[keep[1] - 1]) and has_number(lines[keep[2] - 1]):
+        return None
+    return keep[0]
+
+
+def _read_row_names_table(
+    path: str | os.PathLike[str], sep: str, header_line: int, nmax: float
+) -> pd.DataFrame | None:
+    """Read a table written with row names (``.row_names_header()``) with its header.
+
+    Port of ``R/data-read.R::.read_row_names_table()``: reads rows without a header from
+    the line after *header_line* and names the columns ``["row_names", *header]``.
+    """
+    import csv
+    import io
+
+    from metacheck.datacheck._files_delim import read_delim
+
+    try:
+        lines = _read_head_lines(path, header_line)
+        if len(lines) < header_line:
+            return None
+        hdr_line = lines[header_line - 1]
+        hdr_df = pd.read_csv(
+            io.StringIO(hdr_line + "\n"),
+            sep=sep,
+            header=None,
+            dtype=str,
+            keep_default_na=False,
+            na_values=[],
+            quoting=csv.QUOTE_MINIMAL,
+        )
+        hdr_names = [str(v) for v in hdr_df.iloc[0].tolist()]
+        df = read_delim(path, sep=sep, header=False, nrows=nmax, skip=header_line)
+        if df.shape[1] != len(hdr_names) + 1:
+            return None
+        _set_names(df, ["row_names", *hdr_names])
+        return df
+    except Exception:
+        return None
+
+
 def _is_single_field_blob(path: str | os.PathLike[str], sep: str) -> bool:
     """A single huge value under a single header -- not a table (``.is_single_field_blob()``)."""
     try:
@@ -2446,10 +2566,36 @@ def _read_delim_fast(
     """
     from metacheck.datacheck._files_delim import read_delim
 
+    df: pd.DataFrame | None = None
     try:
-        return read_delim(path, sep=sep, header=header, nrows=n_rows)
+        df = read_delim(path, sep=sep, header=header, nrows=n_rows)
     except (ValueError, OSError):  # tryCatch(fread(...), error = NULL)
-        pass
+        df = None
+    if df is not None:
+        # A header with more fields than the data rows (PsychoPy writes such files):
+        # with header = TRUE and no fill, fread skips the header line and takes the
+        # first data row for the column names (#805). Read again with fill, which
+        # keeps the header. Not always with fill: a title line above a table would
+        # then become the header.
+        if header and df.shape[1] > 0 and _first_line_fields(path, sep) > df.shape[1]:
+            try:
+                filled = read_delim(path, sep=sep, header=True, nrows=n_rows, fill=True)
+            except (ValueError, OSError):
+                filled = None
+            if filled is not None:
+                df = filled
+        # A header with one field fewer than the rows (R's write.table() with row
+        # names): fread skips the header line here too, and the first row of values
+        # became the column names (#631). Read the rows on their own and give them
+        # the header's names.
+        if header and df.shape[1] > 1:
+            header_line = _row_names_header(path, sep)
+            if header_line is not None:
+                named = _read_row_names_table(path, sep, header_line, n_rows)
+                if named is not None:
+                    df = named
+        return df
+
     df = read_delim(path, sep=sep, header=header, nrows=n_rows, fill=True)
     # re-read as Latin-1 only when a text cell is not valid UTF-8 (metacheck's
     # is.na(iconv(col, "UTF-8", "UTF-8")) is also TRUE for an NA cell, so a
@@ -2461,6 +2607,12 @@ def _read_delim_fast(
     )
     if has_invalid:
         df = read_delim(path, sep=sep, header=header, nrows=n_rows, encoding="latin1", fill=True)
+    if header and "row_names" not in df.columns:
+        header_line = _row_names_header(path, sep)
+        if header_line is not None:
+            named = _read_row_names_table(path, sep, header_line, n_rows)
+            if named is not None:
+                df = named
     return df
 
 
@@ -2667,17 +2819,41 @@ def data_read_head(
 ) -> pd.DataFrame | None:
     """Read the head of a data file regardless of format.
 
-    Port of ``R/data_check_helpers.R::data_read_head()``: delimited text (``.csv``,
+    Port of ``R/data-read.R::data_read_head()``: delimited text (``.csv``,
     ``.txt``, ``.tsv``, ``.dat``, ``.tab``, ``.table``; delimiter and header
-    detected, Qualtrics header rows stripped, misplaced headers promoted), Excel, OpenDocument, SPSS/Stata/SAS, JASP/jamovi and R
-    data files. ``n_rows = math.inf`` reads everything; *sheet* selects an
-    Excel sheet (name or 1-based index). Returns ``None`` on failure or for an
-    unsupported format (with a warning when reading failed).
+    detected, Qualtrics header rows stripped, misplaced headers promoted), Excel,
+    OpenDocument, SPSS/Stata/SAS, JASP/jamovi and R data files. ``n_rows = math.inf``
+    reads everything; *sheet* selects a spreadsheet sheet (name or 1-based index).
+    Files at or above ``metacheck.memory_guard_mb`` are read in a watched child
+    process. Returns ``None`` on failure or for an unsupported format (with a
+    warning when reading failed).
     """
     from metacheck.core.scope import derived_cache
+    from metacheck.datacheck._memory_guard import (
+        OutOfMemoryError,
+        _memory_guard_needed,
+        _run_memory_guarded,
+        _warn_out_of_memory,
+    )
 
     path = str(path)
     ext = _tolower(_file_ext(path) or "")
+    # a large file is read in a separate process that is stopped before the
+    # computer runs out of memory (.run_memory_guarded())
+    if _memory_guard_needed(path):
+        try:
+            return _run_memory_guarded(
+                data_read_head,
+                (path, n_rows, sheet),
+                what=_r_basename(path),
+            )
+        except OutOfMemoryError as exc:
+            _warn_out_of_memory(exc)
+            return None
+        except Exception as exc:
+            warnings.warn(f"Could not read {_r_basename(path)}: {exc}", stacklevel=2)
+            return None
+
     from metacheck.datacheck import _files_readers as readers
 
     run_cache = derived_cache()
@@ -2768,6 +2944,9 @@ def data_read_head(
                         bucket_out[(*cache_id, n_rows)] = _clone_cached_df(df)
                         run_cache["_data_read_head_bytes"] = used + nbytes
         return df
+    except OutOfMemoryError as exc:
+        _warn_out_of_memory(exc)
+        return None
     except Exception as exc:
         msg = str(exc)
         if "time limit" in msg.lower():
@@ -2887,16 +3066,19 @@ def _data_file_sheets(path: str | os.PathLike[str]) -> list[str] | None:
 
     ``None`` too for a file that cannot be read (``.data_file_sheets()``).
     """
-    from metacheck.datacheck import _files_readers as readers
+    from metacheck.datacheck._memory_guard import OutOfMemoryError, _warn_out_of_memory
+    from metacheck.datacheck._spreadsheet_blocks import _excel_sheets_safe, _ods_sheets_safe
 
     path = str(path)
     ext = _tolower(_file_ext(path) or "")
     try:
         if ext in ("xlsx", "xls"):
-            book = readers._XlsBook(path) if ext == "xls" else readers._XlsxBook(path)
-            return [str(s) for s in book.sheet_names]
+            return _excel_sheets_safe(path)
         if ext in ("ods", "fods"):
-            return readers.ods_sheet_names(path)
+            return _ods_sheets_safe(path)
+    except OutOfMemoryError as exc:
+        _warn_out_of_memory(exc)
+        return None
     except Exception:
         return None
     return None

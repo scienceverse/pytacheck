@@ -696,3 +696,31 @@ def test_dependencies_does_not_list_a_package_list_variable() -> None:
         ]
     )
     assert set(deps["package"]) == {"activity", "bbmle"}
+
+
+def test_non_utf8_escapes_do_not_stop_path_checks() -> None:
+    """Port of test-reproducibility_check.R: 'text that parse() turns into bytes that are
+    not UTF-8 does not stop the path checks (medrxiv_metacheck#14)'."""
+    code = [
+        r'p <- "[\001-\037\177]|\302[\200-\237]"',
+        'f <- "d.csv"',
+        r'g <- paste0(x, "\302[\200-\237]")',
+        'h <- paste0(x, "site.csv")',
+    ]
+    assert core._repro_assigned_names(code) == ["d.csv"]
+    assert core._repro_built_names(code) == ["site.csv"]
+    plan = pd.DataFrame(
+        {"file_name": ["d.csv"], "current_path": ["d.csv"], "target_path": ["data/d.csv"]}
+    )
+    rw = repro_rewrite_paths(code, "R/params.R", plan)
+    assert rw["target"].tolist() == ["data/d.csv"]
+
+    # Hex escapes that are invalid UTF-8 are also skipped, while valid UTF-8 octal escapes stay
+    code2 = [
+        r'bad <- "\xc2[\x80-\x9f]"',
+        r'ok <- "\303\274.csv"',
+        r'q <- paste0(x, "\xff.csv")',
+        r'r <- paste0(x, "\303\274.csv")',
+    ]
+    assert core._repro_assigned_names(code2) == ["ü.csv"]
+    assert core._repro_built_names(code2) == ["ü.csv"]

@@ -202,7 +202,7 @@
       {
         "t": "chr",
         "v": [
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = c(\"p < .001\", \"p = .04\", \"p < .001\", \"p = .03\", \n\"p = .06\", \"p > .10\"), Sentence = c(\"F(2, 63) = 590, p < .001, ƞ²p = .95\", \n\"t = 2, η² P = 0.029, p = .04\", \"η 2 p = .10 and p < .001\", \n\"η² = .05, p = .03\", \"F(1, 20) = 4.1, p = .06, η₂p = .17 and ηp = .2\", \n\"partial η²p < .05 and p > .10\")), row.names = c(NA, -6L), class = c(\"tbl_df\", \n\"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"5em\", NA), 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:5em\"/><col/><\/colgroup><thead><tr><th>Text<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>p &lt; .001<\/td><td>F(2, 63) = 590, p &lt; .001, ƞ²p = .95<\/td><\/tr><tr class=\"even\"><td>p = .04<\/td><td>t = 2, η² P = 0.029, p = .04<\/td><\/tr><tr class=\"odd\"><td>p &lt; .001<\/td><td>η 2 p = .10 and p &lt; .001<\/td><\/tr><tr class=\"even\"><td>p = .03<\/td><td>η² = .05, p = .03<\/td><\/tr><tr class=\"odd\"><td>p = .06<\/td><td>F(1, 20) = 4.1, p = .06, η₂p = .17 and ηp = .2<\/td><\/tr><tr class=\"even\"><td>p > .10<\/td><td>partial η²p &lt; .05 and p > .10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "This will catch most comparators like =<>~≈≠≤≥≪≫ and most versions of scientific notation like 5.0 x 10^-2, 5.0e-2, 5E-2 or 10^-15, and a p with a correction name such as pFWE or p adj. If you find any formats that are not correctly handled by this function, please contact debruine@gmail.com."
         ]
       },
@@ -248,6 +248,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

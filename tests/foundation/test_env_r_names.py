@@ -20,6 +20,7 @@ SHARED = {
     "METACHECK_LLM_CACHE_DIR",
     "METACHECK_LLM_MODEL",
     "METACHECK_LLM_MAX_CALLS",
+    "METACHECK_MEMORY_GUARDED",
     "METACHECK_STATE_DIR",
 }
 #: read by R, reviewed, and not in the table: the Shiny apps' usage folder; the Shiny apps'

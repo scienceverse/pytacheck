@@ -21,7 +21,7 @@ import pytest
 import metacheck as pc
 from metacheck.io.bibr12 import _bibr12_sha256
 from metacheck.io.grobid import _grobid_to_bibr, grobid_to_bibr
-from metacheck.io.grobid_bibr12 import _bibr12_utc, _grobid_to_bibr12
+from metacheck.io.grobid_bibr12 import _bibr12_utc, _grobid_published_date, _grobid_to_bibr12
 from parity.canonical import canonical
 from parity.compare import Options, compare
 
@@ -339,6 +339,34 @@ def test_the_edge_fixture() -> None:
 )
 def test_bibr12_utc(x: str | None, expected: str | None) -> None:
     assert _bibr12_utc(x) == expected
+
+
+def test_publication_date_of_header_is_stored(tei) -> None:
+    """Port of test-import-grobid-bibr12.R: the publication date of the header is stored (#716)."""
+    from metacheck.io.xml import read_xml
+
+    paper = _grobid_to_bibr12(tei("published"))
+    assert paper.info["published_date"].iloc[0] == "2022-01-06"
+    assert pc.paper_validate(paper)
+
+    # a header without a publication date, or with one in another form
+    none = read_xml(
+        "<TEI><teiHeader><fileDesc><publicationStmt><date/></publicationStmt>"
+        "</fileDesc></teiHeader></TEI>"
+    )
+    assert _grobid_published_date(none) is None
+    odd = read_xml(
+        "<TEI><teiHeader><fileDesc><publicationStmt>"
+        "<date type='published' when='May 2020'/>"
+        "</publicationStmt></fileDesc></teiHeader></TEI>"
+    )
+    assert _grobid_published_date(odd) is None
+    part = read_xml(
+        "<TEI><teiHeader><fileDesc><publicationStmt>"
+        "<date type='published' when='2015-05'/>"
+        "</publicationStmt></fileDesc></teiHeader></TEI>"
+    )
+    assert _grobid_published_date(part) == "2015-05"
 
 
 # -- the module suite on 12.0 Grobid papers ---------------------------------------------

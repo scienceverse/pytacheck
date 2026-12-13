@@ -6,9 +6,9 @@
   "value": {
     "t": "chr",
     "v": [
-      "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"A\", \"B\", \"C\", \"D\", \"E\", \"F\", \"G\", \"H\", \"I\", \n\"J\", \"K\", \"L\", \"M\", \"N\", \"O\", \"P\", \"Q\", \"R\", \"S\", \"T\", \"U\", \"V\", \n\"W\", \"X\", \"Y\", \"Z\")), names = \"\", row.names = c(NA, -26L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+      "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A<\/td><\/tr><tr class=\"even\"><td>B<\/td><\/tr><tr class=\"odd\"><td>C<\/td><\/tr><tr class=\"even\"><td>D<\/td><\/tr><tr class=\"odd\"><td>E<\/td><\/tr><tr class=\"even\"><td>F<\/td><\/tr><tr class=\"odd\"><td>G<\/td><\/tr><tr class=\"even\"><td>H<\/td><\/tr><tr class=\"odd\"><td>I<\/td><\/tr><tr class=\"even\"><td>J<\/td><\/tr><tr class=\"odd\"><td>K<\/td><\/tr><tr class=\"even\"><td>L<\/td><\/tr><tr class=\"odd\"><td>M<\/td><\/tr><tr class=\"even\"><td>N<\/td><\/tr><tr class=\"odd\"><td>O<\/td><\/tr><tr class=\"even\"><td>P<\/td><\/tr><tr class=\"odd\"><td>Q<\/td><\/tr><tr class=\"even\"><td>R<\/td><\/tr><tr class=\"odd\"><td>S<\/td><\/tr><tr class=\"even\"><td>T<\/td><\/tr><tr class=\"odd\"><td>U<\/td><\/tr><tr class=\"even\"><td>V<\/td><\/tr><tr class=\"odd\"><td>W<\/td><\/tr><tr class=\"even\"><td>X<\/td><\/tr><tr class=\"odd\"><td>Y<\/td><\/tr><tr class=\"even\"><td>Z<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

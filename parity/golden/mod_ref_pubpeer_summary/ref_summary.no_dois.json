@@ -74,7 +74,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = \"Lakens, Daniël. 2018. \\\"Equivalence Testing for Psychological Research.\\\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.\"), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, 0.75, 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -106,6 +106,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -8,7 +8,8 @@ block detectors are 0-based (R's are 1-based).
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+import re
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -22,6 +23,8 @@ from metacheck.datacheck._kinds import LOGICAL, NUMERIC, as_numbers, as_text, co
 
 __all__ = [
     "_SCALE_MIN_ITEMS",
+    "_SCALE_REVERSAL_MARK_END",
+    "_SCALE_REVERSAL_MARK_START",
     "_TASK_ACC_MIN_ITEMS",
     "_detect_accuracy_blocks",
     "_detect_scale_blocks",
@@ -31,9 +34,11 @@ __all__ = [
     "_is_task_data",
     "_looks_like_accuracy",
     "_looks_like_rt",
+    "_scale_alpha_prefix",
     "_scale_block_is_ratinglike",
     "_scale_block_range",
     "_scale_name_prefix",
+    "_scale_number_groups",
 ]
 
 #: R: .scale_min_items -- minimum items for a scale block
@@ -207,14 +212,142 @@ def _is_accuracy_item(x: Any) -> bool:
 def _scale_name_prefix(nm: Any) -> Any:
     """Variable-name prefix without a trailing item number (``bfi_1`` -> ``bfi``).
 
-    Port of ``R/data_check_helpers.R::.scale_name_prefix()`` (vectorised: a
-    string gives a string, a vector a list).
+    Port of ``R/data-formats-heuristics.R::.scale_name_prefix()`` (vectorised: a
+    string gives a string, a vector a list). A name of the form ``QUESTION[ITEM]``
+    is how LimeSurvey writes the items of one rating question: its prefix is the
+    part before the bracket.
     """
     if isinstance(nm, str) or nm is None:
-        p = sub("[._-]?[0-9]+$", "", nm)
+        if nm is None:
+            return None
+        if grepl(r"^[^[]+\[[^]]+\]$", nm):
+            p = sub(r"\[[^]]+\]$", "", nm)
+        else:
+            p = sub("[._-]?[0-9]+$", "", nm)
         p = sub("[._-]+$", "", p)
         return None if p is None else p.lower()
     return [_scale_name_prefix(s) for s in as_text(nm)]
+
+
+def _scale_alpha_prefix(nm: str) -> str:
+    """Leading run of a name up to the first digit, trailing separator trimmed, lowercased.
+
+    Port of ``.scale_alpha_prefix()``.
+    """
+    cut = len(nm)
+    for i, ch in enumerate(nm):
+        if "0" <= ch <= "9":
+            cut = i
+            break
+    return nm[:cut].rstrip("._ -").lower()
+
+
+_SCALE_REVERSAL_MARK_END = (
+    r"[_. -]?(r|rev|reversed?|reverse[_. ]?(coded|scored)|rc|recoded?|inv|"
+    r"inverse|inverted|to[_. ]?reverse)$"
+)
+_SCALE_REVERSAL_MARK_START = r"^(r|rev|reversed?|inv|neg)[_. -]?"
+
+
+def _scale_number_groups(
+    nms: Sequence[str], min_cols: int = _SCALE_MIN_ITEMS, join_marks: bool = True
+) -> list[dict[str, Any]]:
+    """Group column names whose names differ in one number (``R/mod-codebook_check.R::.scale_number_groups()``).
+
+    Returns a list of ``{"cols", "stem", "ap", "by_number": True, "marked"}`` dicts
+    in column order.
+    """
+    names = [str(s) for s in nms]
+    if len(names) < min_cols:
+        return []
+    spans: list[list[tuple[int, int]]] = [
+        [(m.start(), m.end()) for m in re.finditer(r"[0-9]+", nm)] for nm in names
+    ]
+    keys: list[list[str]] = [
+        [f"{nm[:s]}#{nm[e:]}".lower() for s, e in sp] for nm, sp in zip(names, spans, strict=True)
+    ]
+    nums: list[list[float]] = [
+        [float(nm[s:e]) for s, e in sp] for nm, sp in zip(names, spans, strict=True)
+    ]
+    joined: list[list[bool]] = [[False] * len(k) for k in keys]
+    if join_marks:
+        key_nums: dict[str, list[float]] = {}
+        for k_list, n_list in zip(keys, nums, strict=True):
+            for k, num in zip(k_list, n_list, strict=True):
+                key_nums.setdefault(k, []).append(num)
+        for j, k_list in enumerate(keys):
+            for i, k in enumerate(k_list):
+                bases: list[str] = []
+                for pat in (_SCALE_REVERSAL_MARK_END, _SCALE_REVERSAL_MARK_START):
+                    b = str(sub(pat, "", k))
+                    if b not in bases:
+                        bases.append(b)
+                for base in bases:
+                    if base == k or "#" not in base or base not in key_nums:
+                        continue
+                    other = key_nums[base]
+                    if len(set(other)) >= 2 and nums[j][i] not in other:
+                        keys[j][i] = base
+                        joined[j][i] = True
+                        break
+    n_share: dict[str, int] = {}
+    for k_list in keys:
+        for k in dict.fromkeys(k_list):
+            n_share[k] = n_share.get(k, 0) + 1
+    pick_i: list[int | None] = []
+    for k_list in keys:
+        if not k_list:
+            pick_i.append(None)
+            continue
+        counts = [n_share[k] for k in k_list]
+        mx = max(counts)
+        if mx < min_cols:
+            pick_i.append(None)
+        else:
+            pick_i.append(max(i for i, c in enumerate(counts) if c == mx))
+    pick: list[str | None] = [None if idx is None else keys[j][idx] for j, idx in enumerate(pick_i)]
+    is_marked: list[bool] = [idx is not None and joined[j][idx] for j, idx in enumerate(pick_i)]
+    sizes: dict[str, int] = {}
+    for p in pick:
+        if p is not None:
+            sizes[p] = sizes.get(p, 0) + 1
+    pick = [p if (p is not None and sizes[p] >= min_cols) else None for p in pick]
+    out: list[dict[str, Any]] = []
+    seen_keys: set[str] = set()
+    for p in pick:
+        if p is None or p in seen_keys:
+            continue
+        seen_keys.add(p)
+        in_k = [j for j, pk in enumerate(pick) if pk == p]
+        cols = [names[j] for j in in_k]
+        marked = [names[j] for j in in_k if is_marked[j]]
+        if len(marked) == len(cols):
+            marked = []
+        marked_set = set(marked)
+        first_unmarked = next(c for c in cols if c not in marked_set)
+        j = names.index(first_unmarked)
+        i = pick_i[j]
+        assert i is not None
+        s, e = spans[j][i]
+        before = str(sub("[^A-Za-z0-9]+$", "", names[j][:s]))
+        after = str(sub("^[^A-Za-z0-9]+", "", names[j][e:]))
+
+        def _n_let(x: str) -> int:
+            return len(re.sub("[^A-Za-z]", "", x))
+
+        stem = before if (_n_let(before) >= 2 or _n_let(after) < 2) else after
+        if not re.match(r"^[A-Za-z]", stem) or _n_let(stem) < 2:
+            continue
+        out.append(
+            {
+                "cols": cols,
+                "stem": stem,
+                "ap": _scale_alpha_prefix(stem),
+                "by_number": True,
+                "marked": marked,
+            }
+        )
+    return out
 
 
 def _runs(ok: list[bool], nm: list[str], min_items: int) -> list[list[int]]:
@@ -359,4 +492,8 @@ def _scale_block_is_ratinglike(cols: Any, source_file: Any, columns_df: Any) -> 
     hi = float(hi_vals.max())
     if not math.isfinite(lo) or not math.isfinite(hi):
         return False
+    if "whole" in columns_df.columns:
+        w_vals = columns_df["whole"].iloc[idx].tolist()
+        if sum(isinstance(v, bool | np.bool_) and not bool(v) for v in w_vals) / len(idx) >= 0.5:
+            return False
     return lo >= -1 and hi > 1 and hi <= 100

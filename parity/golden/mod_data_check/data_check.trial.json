@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -1009,6 +1014,48 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "few rows",
               "few rows",
               "few rows",
@@ -1050,6 +1097,48 @@
           },
           {
             "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
             "v": [
               null,
               null,
@@ -1143,14 +1232,11 @@
           "**Repository: https://osf.io/trial**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    ├── demographics.csv  📊 data ex1\n    ├── sub-01.csv        📊 data ex1\n    └── sub-02.csv        📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(id = 1:4, age = c(21L, 34L, 28L, 45L)), row.names = c(NA, \n4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n## sub-01.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(rt = c(812L, 640L, 702L), stimulus = c(\"<p>A<\/p>\", \n\"<p>B<\/p>\", \"<p>C<\/p>\"), response = c(\"f\", \"j\", \"f\"), trial_type = c(\"html-keyboard-response\", \n\"html-keyboard-response\", \"html-keyboard-response\"), trial_index = 0:2, \n    time_elapsed = c(900L, 1600L, 2400L), internal_node_id = c(\"0.0-0.0\", \n    \"0.0-1.0\", \"0.0-2.0\")), row.names = c(NA, 3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n## sub-02.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(rt = c(812L, 640L, 702L), stimulus = c(\"<p>A<\/p>\", \n\"<p>B<\/p>\", \"<p>C<\/p>\"), response = c(\"f\", \"j\", \"f\"), trial_type = c(\"html-keyboard-response\", \n\"html-keyboard-response\", \"html-keyboard-response\"), trial_index = 0:2, \n    time_elapsed = c(900L, 1600L, 2400L), internal_node_id = c(\"0.0-0.0\", \n    \"0.0-1.0\", \"0.0-2.0\")), row.names = c(NA, 3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">21<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">34<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">28<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">45<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"age\", \"id\"), Representation = c(\"numeric\", \n\"text\"), Level = c(\"ratio\", \"nominal\"), Concept = c(\"age\", \"id\"\n), Role = c(\"measure\", \"identifier\"), Unit = c(\"years\", \"\"), \n    Rows = c(4L, 4L), \"% Missing\" = c(0, 0), \"N Unique\" = c(4L, \n    4L), Mean = c(32, NA), SD = c(10.165, NA), Min = c(21, NA\n    ), Max = c(45, NA)), row.names = c(\"age\", \"id\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## sub-01.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"internal_node_id\", \"response\", \"rt\", \n\"stimulus\", \"time_elapsed\", \"trial_index\", \"trial_type\"), Representation = c(\"text\", \n\"text\", \"numeric\", \"text\", \"numeric\", \"numeric\", \"text\"), Level = c(\"nominal\", \n\"nominal\", \"ratio\", \"nominal\", \"unknown\", \"unknown\", \"constant\"\n), Concept = c(\"id\", \"\", \"reaction_time\", \"\", \"\", \"\", \"\"), Role = c(\"identifier\", \n\"measure\", \"measure\", \"measure\", \"measure\", \"measure\", \"measure\"\n), Unit = c(\"\", \"\", \"milliseconds\", \"\", \"\", \"\", \"\"), Rows = c(3L, \n3L, 3L, 3L, 3L, 3L, 3L), \"% Missing\" = c(0, 0, 0, 0, 0, 0, 0), \n    \"N Unique\" = c(3L, 2L, 3L, 3L, 3L, 3L, 1L), Mean = c(NA, \n    NA, 718, NA, 1633.333, 1, NA), SD = c(NA, NA, 87.109, NA, \n    750.555, 1, NA), Min = c(NA, NA, 640, NA, 900, 0, NA), Max = c(NA, \n    NA, 812, NA, 2400, 2, NA)), row.names = c(\"internal_node_id...3\", \n\"response...5\", \"rt...7\", \"stimulus...9\", \"time_elapsed...11\", \n\"trial_index...13\", \"trial_type...15\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n## sub-02.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"internal_node_id\", \"response\", \"rt\", \n\"stimulus\", \"time_elapsed\", \"trial_index\", \"trial_type\"), Representation = c(\"text\", \n\"text\", \"numeric\", \"text\", \"numeric\", \"numeric\", \"text\"), Level = c(\"nominal\", \n\"nominal\", \"ratio\", \"nominal\", \"unknown\", \"unknown\", \"constant\"\n), Concept = c(\"id\", \"\", \"reaction_time\", \"\", \"\", \"\", \"\"), Role = c(\"identifier\", \n\"measure\", \"measure\", \"measure\", \"measure\", \"measure\", \"measure\"\n), Unit = c(\"\", \"\", \"milliseconds\", \"\", \"\", \"\", \"\"), Rows = c(3L, \n3L, 3L, 3L, 3L, 3L, 3L), \"% Missing\" = c(0, 0, 0, 0, 0, 0, 0), \n    \"N Unique\" = c(3L, 2L, 3L, 3L, 3L, 3L, 1L), Mean = c(NA, \n    NA, 718, NA, 1633.333, 1, NA), SD = c(NA, NA, 87.109, NA, \n    750.555, 1, NA), Min = c(NA, NA, 640, NA, 900, 0, NA), Max = c(NA, \n    NA, 812, NA, 2400, 2, NA)), row.names = c(\"internal_node_id...4\", \n\"response...6\", \"rt...8\", \"stimulus...10\", \"time_elapsed...12\", \n\"trial_index...14\", \"trial_type...16\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
-          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
-          "We examined 16 columns across 3 data files.",
-          "#### Careless Responding",
-          "No file could be screened for careless responding.",
-          "**What this does not cover.** Only 0 of 3 data files could be screened: the rest had no detectable multi-item scale block, or too few respondents. Even in a screened file, these checks only look at multi-item rating scales — the only place where a repeated or flat answer pattern is interpretable. Single questions, open text, demographics and any item outside a detected scale block are never examined. A respondent can therefore answer most of a survey carelessly and still not be flagged here, and finding nothing is not evidence that a dataset is free of careless responding."
+          "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>age<\/td><td>numeric<\/td><td>ratio<\/td><td>age<\/td><td>measure<\/td><td>years<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">32<\/td><td class=\"dt-right\">10.165<\/td><td class=\"dt-right\">21<\/td><td class=\"dt-right\">45<\/td><\/tr><tr class=\"even\"><td>id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">718<\/td><td class=\"dt-right\">87.109<\/td><td class=\"dt-right\">640<\/td><td class=\"dt-right\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1633.333<\/td><td class=\"dt-right\">750.555<\/td><td class=\"dt-right\">900<\/td><td class=\"dt-right\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>internal_node_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>response<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>rt<\/td><td>numeric<\/td><td>ratio<\/td><td>reaction_time<\/td><td>measure<\/td><td>milliseconds<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">718<\/td><td class=\"dt-right\">87.109<\/td><td class=\"dt-right\">640<\/td><td class=\"dt-right\">812<\/td><\/tr><tr class=\"even\"><td>stimulus<\/td><td>text<\/td><td>nominal<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>time_elapsed<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1633.333<\/td><td class=\"dt-right\">750.555<\/td><td class=\"dt-right\">900<\/td><td class=\"dt-right\">2400<\/td><\/tr><tr class=\"even\"><td>trial_index<\/td><td>numeric<\/td><td>unknown<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td>trial_type<\/td><td>text<\/td><td>constant<\/td><td><\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
+          "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, and spreadsheet formatting) on the extracted data files.",
+          "We examined 16 columns across 3 data files."
         ]
       },
       {
@@ -1753,6 +1839,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1891,6 +2000,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

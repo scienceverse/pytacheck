@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -179,3 +180,35 @@ def FLoRA_update() -> Path:
     table.attrs["doi"] = doi
     date = dt.date.fromisoformat(str(meta["publication_date"])[:10])
     return write_database(table, user_database_path(_NAME), _NAME, date)
+
+
+_YEAR_DATE_RE = re.compile(r"^((?:1[5-9]|20)[0-9]{2})(?:-|\Z)")
+_YEAR_BRACKETS_RE = re.compile(r"\(((?:1[5-9]|20)[0-9]{2})[a-z]?[,)]")
+
+
+def _ref_replication_year(x: Any, in_brackets: bool = False) -> list[int | None]:
+    """Port of ``R/db-replications.R::.ref_replication_year()``.
+
+    Extract the year from ISO-style dates (``"2022-01-06"``, ``"2015-05"``,
+    ``"2005"``) or, with ``in_brackets=True``, the first year written in
+    brackets of an APA-style reference (``"Nauts, S., ... (2014). ..."``).
+    Returns a list of integers with ``None`` where there is no year.
+    """
+    from metacheck._values import is_missing
+
+    if isinstance(x, str) or not hasattr(x, "__iter__"):
+        values: list[Any] = [x]
+    elif hasattr(x, "tolist"):
+        values = x.tolist()
+    else:
+        values = list(x)
+
+    pat = _YEAR_BRACKETS_RE if in_brackets else _YEAR_DATE_RE
+    out: list[int | None] = []
+    for v in values:
+        if is_missing(v):
+            out.append(None)
+            continue
+        m = pat.search(str(v))
+        out.append(int(m.group(1)) if m else None)
+    return out

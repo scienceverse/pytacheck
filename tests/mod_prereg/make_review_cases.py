@@ -42,12 +42,7 @@ def r_paper(spec):
 
 
 # the report's scroll_table() chunks, evaluated back into data frames
-R_TABLES = (
-    "(function(mo) { rep <- unlist(mo$report); "
-    'm <- regmatches(rep, regexpr("(?s)(?<=\\ntable <- ).*?(?=\\n\\n# display table)", '
-    "rep, perl = TRUE)); "
-    "lapply(unname(m), function(s) as.data.frame(eval(parse(text = s)))) })"
-)
+R_TABLES = "(function(mo) pc_report_tables(mo$report))"
 
 
 def r_expr(spec):
@@ -56,10 +51,7 @@ def r_expr(spec):
     if spec.get("tables"):
         run = f"{R_TABLES}({run})"
     if spec.get("report"):
-        run = (
-            r'gsub("(?s)\n```\\{r\\}.*?\n```\n", "\n<R-CHUNK>\n", '
-            f"module_report({run}), perl = TRUE)"
-        )
+        run = f"pc_mask_report(module_report({run}))"
     return (
         "(function() { .r <- httptest2::get_current_redactor(); "
         "httptest2::set_redactor(function(req) { req$url <- "

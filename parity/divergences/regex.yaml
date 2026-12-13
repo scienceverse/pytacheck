@@ -58,6 +58,7 @@
 "mod_funding_review/unicode.locate.fund_acknow_dotted": *dotted_I_words
 "mod_funding_review/unicode.funding": *dotted_I_words
 "mod_funding_review/funding_check.unicode_acknow_financial_aid": *dotted_I_words
+"mod_funding_review/funding_check_oi.unicode_acknow_financial_aid": *dotted_I_words
 "mod_funding_review/funding_check_oi.unicode_fund_acknow_dotted": *dotted_I_words
 "mod_funding_review/funding_check.tre_caseless": &tre_caseless
   kind: c_quirk

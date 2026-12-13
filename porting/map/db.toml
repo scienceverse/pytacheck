@@ -4,6 +4,7 @@
 "R/db-crossref.R" = ["src/metacheck/db/crossref.py"]
 "R/db-pubpeer.R" = ["src/metacheck/db/pubpeer.py"]
 "R/db-retractionwatch.R" = ["src/metacheck/db/retractionwatch.py", "src/metacheck/db/databases.py"]
+"R/db-pps.R" = ["src/metacheck/db/pps.py"]
 "R/db-replications.R" = ["src/metacheck/db/replications.py", "src/metacheck/db/databases.py"]
 "R/db-regcheck.R" = ["src/metacheck/db/regcheck.py"]
 "R/regcheck-local.R" = ["src/metacheck/db/regcheck_local.py"]
@@ -42,11 +43,18 @@ retractionwatch = "metacheck.db.retractionwatch:retractionwatch"
 rw = "metacheck.db.retractionwatch:rw"
 rw_date = "metacheck.db.retractionwatch:rw_date"
 rw_update = "metacheck.db.retractionwatch:rw_update"
+".rw_summarise" = "metacheck.db.retractionwatch:_rw_summarise"
+# R/db-pps.R
+pps_tortured = "metacheck.db.pps:pps_tortured"
+pps_date = "metacheck.db.pps:pps_date"
+pps_update = "metacheck.db.pps:pps_update"
 # R/db-replications.R
 FLoRA = "metacheck.db.replications:FLoRA"
 FLoRA_date = "metacheck.db.replications:FLoRA_date"
 FLoRA_update = "metacheck.db.replications:FLoRA_update"
 ".FLoRA_summarise" = "metacheck.db.replications:_summarise"
+".ref_replication_year" = "metacheck.db.replications:_ref_replication_year"
+".miscite_db" = "metacheck.modules.ref_miscitation:_miscite_db"
 # inst/databases/miscite.Rds (read with readRDS() by the ref_miscitation module)
 miscite = "metacheck.db.databases:miscite"
 # R/db-regcheck.R

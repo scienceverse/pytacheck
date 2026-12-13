@@ -26,14 +26,16 @@ from typing import Any, cast, overload
 
 import pandas as pd
 
-from metacheck._r import grepl, gsub, r_sort_key, strsplit, sub, trimws
+from metacheck._r import grepl, gsub, r_round, r_sort_key, strsplit, sub, trimws
 from metacheck._r.base import as_character, plural
 from metacheck._values import as_float, is_true
+from metacheck.datacheck._checks_blocks import _scale_number_groups
 from metacheck.datacheck._kinds import as_text
 
 __all__ = [
     "OsdDefinition",
     "codebook_file_tabset",
+    "codebook_identify_scales",
     "codebook_match_llm",
     "codebook_parse_llm",
 ]
@@ -868,7 +870,7 @@ def _identify_scales_rules(
     Returns per-column rows with ``attrs["n_detected"]``.
     """
     from metacheck.datacheck.checks import _detect_scale_blocks
-    from metacheck.datacheck.columns import _scale_match_items, _scale_ref_code, _scale_reference
+    from metacheck.datacheck.columns import _scale_match_items
 
     if not previews:
         return _empty_scale_frame()
@@ -903,7 +905,7 @@ def _identify_scales_rules(
         return _safe_grepl(name_pats[i], hay)
 
     def n_items_matched(i: int, file: Any, cols: Sequence[Any]) -> int:
-        ref = _scale_reference(_scale_ref_code(names[i], d))
+        ref = _scale_reference_cb(_scale_ref_code_cb(names[i], d))
         if ref is None:
             return 0
         w: dict[str, Any] = {}
@@ -1065,6 +1067,20 @@ def _identify_tasks_rules(
 # prefix-group scale pipeline: stems, item / derived split
 # -----------------------------------------------------------------------------
 
+
+def _scale_prefix_of(nm: Any) -> Any:
+    """Leading abbreviation of a column name (port of ``.scale_prefix_of()``)."""
+    if isinstance(nm, str) or nm is None:
+        if nm is None:
+            return None
+        x = str(trimws(nm))
+        seg = str(sub("[_. -].*$", "", x))
+        if seg == x:
+            seg = str(sub("[0-9]+$", "", x))
+        return seg
+    return [_scale_prefix_of(s) for s in as_text(nm)]
+
+
 _ALNUM = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 
 
@@ -1148,7 +1164,10 @@ def _col_looks_like_total(st: Mapping[str, Any] | None) -> bool | None:
 
 
 def _scale_split_items(
-    cols: Sequence[str], df: pd.DataFrame | None = None, min_items: int = _SCALE_MIN_ITEMS
+    cols: Sequence[str],
+    df: pd.DataFrame | None = None,
+    min_items: int = _SCALE_MIN_ITEMS,
+    marked: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Split a prefix block into genuine items and derived (sum / mean / check) columns.
 
@@ -1173,10 +1192,22 @@ def _scale_split_items(
     agg_a = grepl(_AGG_TOKEN_RE, [None if s is None else s.lower() for s in suffix])
     agg_b = grepl(_AGG_TOKEN_RE, [None if c is None else c.lower() for c in cols])
     agg_token = [a or b for a, b in zip(agg_a, agg_b, strict=True)]
+    agg_word = [
+        str(sub("^.*?([a-z]+)$", r"\1", c.lower())) if ag else None
+        for ag, c in zip(agg_token, cols, strict=True)
+    ]
+    word_counts: dict[str, int] = {}
+    for w in agg_word:
+        if w is not None:
+            word_counts[w] = word_counts.get(w, 0) + 1
+    shared = {w for w, cnt in word_counts.items() if cnt > len(cols) / 2}
+    agg_token = [ag and (w not in shared) for ag, w in zip(agg_token, agg_word, strict=True)]
+
     numbered_block = sum(ends_num) / len(cols) >= 0.5
+    marked_set = set(marked)
     name_flag = [
-        ag or (numbered_block and w and not e)
-        for ag, w, e in zip(agg_token, is_word, ends_num, strict=True)
+        False if c in marked_set else (ag or (numbered_block and w and not e))
+        for c, ag, w, e in zip(cols, agg_token, is_word, ends_num, strict=True)
     ]
     n = len(cols)
     value_flag = [False] * n
@@ -1218,6 +1249,119 @@ def _scale_split_items(
         "derived": [c for c, m in zip(cols, derived_mask, strict=True) if m],
         "totals_only": totals_only,
     }
+
+
+def _scale_split_by_correlation(
+    cols: Sequence[str],
+    df: pd.DataFrame | None,
+    min_part: int = 3,
+    max_items: int = 200,
+) -> list[list[str]]:
+    """Split a group of items into separate scales using inter-item correlations.
+
+    Port of ``R/mod-codebook_check.R::.scale_split_by_correlation()``: average-linkage
+    clustering on ``1 - |r|``, cut in two; a cut is kept only when both parts have at
+    least *min_part* items, mean ``|r|`` between parts is under half the mean ``|r|``
+    within parts, and the parts also differ in name pattern or answer range.
+    """
+    import numpy as np
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+
+    from metacheck.datacheck.scale_reliability import _to_numeric_array
+
+    col_list = [str(c) for c in cols]
+    if (
+        df is None
+        or len(col_list) < 2 * min_part
+        or len(col_list) > max_items
+        or not all(c in set(_names(df)) for c in col_list)
+    ):
+        return [col_list]
+
+    arrs = [_to_numeric_array(_column(df, c)) for c in col_list]
+    for arr in arrs:
+        valid = arr[~np.isnan(arr)]
+        if valid.size < 2 or not (
+            math.isfinite(float(np.std(valid, ddof=1))) and float(np.std(valid, ddof=1)) > 0.0
+        ):
+            return [col_list]
+
+    x_df = pd.DataFrame(dict(enumerate(arrs)))
+    r_mat = x_df.corr().to_numpy(dtype=np.float64)
+    if bool(np.isnan(r_mat).any()):
+        return [col_list]
+
+    look = {c: re.sub(r"[0-9]+", "#", c.lower()) for c in col_list}
+    rng: dict[str, str] = {}
+    for c, arr in zip(col_list, arrs, strict=True):
+        valid = arr[~np.isnan(arr)]
+        rng[c] = f"{as_character(float(valid.min()))}-{as_character(float(valid.max()))}"
+    pos = {c: i for i, c in enumerate(col_list)}
+
+    def split_rec(cc: list[str]) -> list[list[str]]:
+        if len(cc) < 2 * min_part:
+            return [cc]
+        idx = [pos[c] for c in cc]
+        sub_r = r_mat[np.ix_(idx, idx)]
+        dist = np.clip(1.0 - np.abs(sub_r), 0.0, None)
+        np.fill_diagonal(dist, 0.0)
+        dist = 0.5 * (dist + dist.T)
+        z = linkage(squareform(dist, checks=False), method="average")
+        cl = fcluster(z, 2, criterion="maxclust")
+        a = [c for c, g in zip(cc, cl, strict=True) if g == 1]
+        b = [c for c, g in zip(cc, cl, strict=True) if g == 2]
+        if len(a) < min_part or len(b) < min_part:
+            return [cc]
+        ia = [pos[c] for c in a]
+        ib = [pos[c] for c in b]
+        ra = np.abs(r_mat[np.ix_(ia, ia)])
+        rb = np.abs(r_mat[np.ix_(ib, ib)])
+        within_vals = np.concatenate(
+            [ra[np.triu_indices(len(a), k=1)], rb[np.triu_indices(len(b), k=1)]]
+        )
+        within = float(np.mean(within_vals))
+        between = float(np.mean(np.abs(r_mat[np.ix_(ia, ib)])))
+        if between >= within / 2.0:
+            return [cc]
+        if ({look[c] for c in a} & {look[c] for c in b}) and (
+            {rng[c] for c in a} & {rng[c] for c in b}
+        ):
+            return [cc]
+        return [*split_rec(a), *split_rec(b)]
+
+    parts = split_rec(col_list)
+    parts.sort(key=lambda part: pos[part[0]])
+    return parts
+
+
+def _scale_marked_join_ok(
+    unmarked: Sequence[str],
+    marked: Sequence[str],
+    df: pd.DataFrame | None,
+    max_items: int = 200,
+) -> bool:
+    """Whether reverse-marked columns correlate with the unmarked items (``.scale_marked_join_ok()``)."""
+    import numpy as np
+
+    from metacheck.datacheck.scale_reliability import _to_numeric_array
+
+    unm = [str(c) for c in unmarked]
+    mrk = [str(c) for c in marked]
+    cols = [*unm, *mrk]
+    if df is None or not all(c in set(_names(df)) for c in cols) or len(cols) > max_items:
+        return True
+    arrs = [_to_numeric_array(_column(df, c)) for c in cols]
+    x_df = pd.DataFrame(dict(enumerate(arrs)))
+    r_mat = x_df.corr().to_numpy(dtype=np.float64)
+    nu = len(unm)
+    within = np.abs(r_mat[:nu, :nu])[np.triu_indices(nu, k=1)]
+    between = np.abs(r_mat[nu:, :nu]).ravel()
+    w_fin = within[np.isfinite(within)]
+    b_fin = between[np.isfinite(between)]
+    if w_fin.size == 0 or b_fin.size == 0:
+        return True
+    return bool(float(np.mean(b_fin)) >= float(np.mean(w_fin)) / 2.0)
 
 
 def _scale_group_index(labels_df: pd.DataFrame | None) -> dict[Any, list[tuple[Any, Any]]] | None:
@@ -1557,7 +1701,18 @@ def _scale_prefix_groups(
             return None
         return claim[first_pos[n]]
 
-    nms = [n for n in all_nms if claim_of(n) is None]
+    # Columns whose names are the same apart from one number are grouped first
+    raw_num_groups = _scale_number_groups([n for n in all_nms if claim_of(n) is None], min_cols)
+    num_groups: list[dict[str, Any]] = []
+    for g in raw_num_groups:
+        mrk = g.get("marked") or []
+        if not mrk or _scale_marked_join_ok([c for c in g["cols"] if c not in set(mrk)], mrk, df):
+            num_groups.append(g)
+        else:
+            num_groups.extend(_scale_number_groups(g["cols"], min_cols, join_marks=False))
+    in_num = {c for g in num_groups for c in g["cols"]}
+
+    nms = [n for n in all_nms if claim_of(n) is None and n not in in_num]
 
     # pass 1: maximal runs of adjacent columns sharing a stem
     runs: list[dict[str, Any]] = []
@@ -1597,6 +1752,11 @@ def _scale_prefix_groups(
                 continue
         merged.append({"cols": r["cols"], "stem": r["stem"], "ap": ap})
 
+    # Groups by number join here, in the order of their first column
+    if num_groups:
+        merged = [*merged, *num_groups]
+        merged.sort(key=lambda m: first_pos[m["cols"][0]])
+
     # pass 2.5: collapse loop / stimulus repetitions
     if len(merged) > 1:
         bases = [_scale_loop_base(m["stem"]) for m in merged]
@@ -1614,47 +1774,58 @@ def _scale_prefix_groups(
 
     out: dict[str, dict[str, Any]] = {}
 
-    def emit(cols: list[str], stem: str, min_stem: int = min_chars) -> None:
+    def emit(
+        cols: list[str],
+        stem: str,
+        min_stem: int = min_chars,
+        marked: Sequence[str] = (),
+    ) -> None:
         if len(cols) < min_cols or len(stem) < min_stem:
             return
         if not ("A" <= stem[:1] <= "Z" or "a" <= stem[:1] <= "z"):
             return
         if sum(1 for ch in stem if "A" <= ch <= "Z" or "a" <= ch <= "z") < 2:
             return
-        split = _scale_split_items(cols, df, min_items=min_cols)
+        split = _scale_split_items(cols, df, min_items=min_cols, marked=marked)
         items = split["items"]
         if len(items) < min_cols:
             return
         n_lead = len(sub("^([A-Za-z]+).*$", "\\1", stem))
         totals_only = bool(split["totals_only"]) and n_lead >= 3
-        numbered = [c for c, g in zip(items, grepl("[0-9]+$", items), strict=True) if g]
-        nums = (
-            [_as_integer_str(x) for x in sub(".*?([0-9]+)$", "\\1", numbered)] if numbered else []
-        )
-        if nums:
-            present = [x for x in nums if x is not None]
-            max_item: Any = max(present) if present else -math.inf
-        else:
-            max_item = None
-        key = (stem or "").lower()
-        base = key
-        i = 2
-        while key in out:
-            key = f"{base}#{i}"
-            i += 1
-        out[key] = {
-            "prefix": base,
-            "display": stem,
-            "columns": items,
-            "derived": split["derived"],
-            "totals_only": totals_only,
-            "n_columns": len(items),
-            "max_item": max_item,
-        }
+        parts = [items] if totals_only else _scale_split_by_correlation(items, df)
+        for p_idx, items_p in enumerate(parts):
+            numbered = [c for c, g in zip(items_p, grepl("[0-9]+$", items_p), strict=True) if g]
+            nums = (
+                [_as_integer_str(x) for x in sub(".*?([0-9]+)$", "\\1", numbered)]
+                if numbered
+                else []
+            )
+            if nums:
+                present = [x for x in nums if x is not None]
+                max_item: Any = max(present) if present else -math.inf
+            else:
+                max_item = None
+            key = (stem or "").lower()
+            base = key
+            i = 2
+            while key in out:
+                key = f"{base}#{i}"
+                i += 1
+            out[key] = {
+                "prefix": base,
+                "display": stem,
+                "columns": items_p,
+                "derived": split["derived"] if p_idx == 0 else [],
+                "totals_only": totals_only,
+                "n_columns": len(items_p),
+                "max_item": max_item,
+            }
 
     for m in merged:
         ap = m["ap"]
-        if ap != "" and len(ap) >= 2 and all("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in ap):
+        if m.get("by_number") is True:
+            emit(m["cols"], m["stem"], min_stem=2, marked=m.get("marked") or ())
+        elif ap != "" and len(ap) >= 2 and all("a" <= ch <= "z" or "A" <= ch <= "Z" for ch in ap):
             stem = m["cols"][0][: len(ap)].upper()
             emit(m["cols"], stem, min_stem=2)
         else:
@@ -2167,6 +2338,86 @@ def _decoded_values(vl: Any) -> list[Any]:
     return list(vl)
 
 
+_COLUMN_NAMES_PROVENANCE = (
+    "Named from the words its column names begin with: what the items measure, "
+    "NOT a recognised instrument, and not checked against the paper."
+)
+
+
+@functools.cache
+def _scale_ref_data_cb() -> dict[str, Any]:
+    """OpenScales item-level reference datasets, falling back to ``scale_items.py``."""
+    from metacheck.datacheck.columns import _scale_ref_data
+
+    d = _scale_ref_data()
+    if d.get("meta") is not None:
+        return d
+    from metacheck.datacheck.scale_items import scale_items, scale_meta, scale_scoring
+
+    return {"meta": scale_meta(), "items": scale_items(), "scoring": scale_scoring()}
+
+
+def _scale_ref_code_cb(scale: Any, dict_df: Any) -> str | None:
+    """OpenScales reference code for a dictionary scale, with ``scale_items.py`` fallback."""
+    from metacheck.datacheck.columns import _dict_rows, _scale_ref_code
+
+    code = _scale_ref_code(scale, dict_df)
+    if code is not None:
+        return code
+    if scale is None or isinstance(scale, list | tuple) or _na(scale) or _pstr(scale) == "":
+        return None
+    rows = _dict_rows(dict_df, scale)
+    if not rows or dict_df is None or "code" not in dict_df:
+        return None
+    raw_code = dict_df["code"].iloc[rows[0]]
+    if _na(raw_code) or str(raw_code) == "":
+        return None
+    ref = _scale_ref_data_cb().get("meta")
+    if ref is None or str(raw_code) not in set(ref["code"].dropna().astype(str).tolist()):
+        return None
+    return str(raw_code)
+
+
+def _scale_reference_cb(code: Any) -> dict[str, Any] | None:
+    """Registry record, items and scoring for *code*, with ``scale_items.py`` fallback."""
+    from metacheck.datacheck.columns import _scale_reference
+
+    ref = _scale_reference(code)
+    if ref is not None:
+        return ref
+    if code is None or isinstance(code, list | tuple) or _na(code) or str(code) == "":
+        return None
+    d = _scale_ref_data_cb()
+    meta, items, scoring = d.get("meta"), d.get("items"), d.get("scoring")
+    if meta is None or items is None:
+        return None
+    code_s = str(code)
+    m = meta[meta["code"].astype(str) == code_s]
+    if len(m) == 0:
+        return None
+    its = items[items["code"].astype(str) == code_s]
+    if len(its) == 0:
+        return None
+    sc = scoring[scoring["code"].astype(str) == code_s] if scoring is not None else None
+    return {"meta": m.iloc[:1], "items": its, "scoring": sc}
+
+
+def _osd_code_and_provenance_cb(
+    scale: Any, prefix: Any, scale_source: Any, dict_df: Any
+) -> dict[str, Any]:
+    """``_osd_code_and_provenance()`` with ``column_names`` provenance and OpenScales ``ref_code``."""
+    from metacheck.datacheck.columns import _osd_code_and_provenance
+
+    cp = dict(_osd_code_and_provenance(scale, prefix, scale_source, dict_df))
+    if cp.get("source") == "dictionary" and cp.get("ref_code") is None:
+        cp["ref_code"] = _scale_ref_code_cb(scale, dict_df)
+    elif scale_source == "column_names" and cp.get("source") != "dictionary":
+        cp["source"] = "column_names"
+        cp["ref_code"] = None
+        cp["provenance"] = _COLUMN_NAMES_PROVENANCE
+    return cp
+
+
 class _LikertLookup:
     """The indexes :func:`_osd_likert_options` searches, built once per run."""
 
@@ -2199,8 +2450,41 @@ class _LikertLookup:
             self.mins = _vals(columns_df, "min") or []
             self.maxs = _vals(columns_df, "max") or []
 
-    def __call__(self, cols: Sequence[Any], source_file: Any) -> dict[str, Any] | None:
+    def __call__(self, cols: Sequence[Any], source_file: Any) -> dict[str, Any]:
         from metacheck.datacheck.columns import _decode_value_labels
+
+        def likert_range(lo: float, hi: float) -> bool:
+            return (
+                math.isfinite(lo)
+                and math.isfinite(hi)
+                and hi > lo
+                and float(lo).is_integer()
+                and float(hi).is_integer()
+                and (hi - lo) <= 12
+            )
+
+        def options_of(
+            lo: float, hi: float, labelled: Mapping[int, str] | None = None
+        ) -> dict[str, Any]:
+            lo_i = int(lo)
+            hi_i = int(hi)
+            points = hi_i - lo_i + 1
+            labels: list[str | None] = [None] * points
+            text: dict[str, str] = {}
+            for code_i, lbl in (labelled or {}).items():
+                k = code_i - lo_i + 1
+                key = f"likert_{k}"
+                labels[k - 1] = key
+                text[key] = lbl
+            opts: dict[str, Any] = {
+                "points": points,
+                "min": lo_i,
+                "max": hi_i,
+                "labels": labels,
+            }
+            if text and len(text) < points:
+                opts["show_numbers"] = "labeled_only"
+            return {"options": opts, "text": text}
 
         want = [_key(source_file, c) for c in cols]
         if self.lk is not None:
@@ -2213,50 +2497,51 @@ class _LikertLookup:
                     continue
                 names = _decoded_names(vl)
                 if names is None:
-                    continue  # as.integer(names(<unnamed list>)) is integer(0): no codes
+                    continue
                 values = _decoded_values(vl)
-                codes = [_as_integer_str(nm) for nm in names]
                 miss = _decode_value_labels(self.mvs[i] if self.mvs is not None else None)
-                if miss is not None:
-                    miss_names = set(_decoded_names(miss) or [])
-                    drop = [nm in miss_names for nm in names]
-                    codes = [c for c, d in zip(codes, drop, strict=True) if not d]
-                    values = [v for v, d in zip(values, drop, strict=True) if not d]
-                keep = [c is not None for c in codes]
-                codes = [c for c, k in zip(codes, keep, strict=True) if k]
-                values = [v for v, k in zip(values, keep, strict=True) if k]
-                if len(codes) >= 2:
-                    return {
-                        "points": len(codes),
-                        "min": min(cast(list[int], codes)),
-                        "max": max(cast(list[int], codes)),
-                        "labels": [None if _na(v) else as_character(v) for v in values],
-                        "order": "ascending",
-                        "source": "codebook",
-                    }
+                miss_names = set(_decoded_names(miss) or []) if miss is not None else set()
+                codes: list[int] = []
+                vals: list[str] = []
+                seen_codes: set[int] = set()
+                for nm, val in zip(names, values, strict=True):
+                    if nm in miss_names:
+                        continue
+                    cf = as_float(nm)
+                    if cf is None or not math.isfinite(cf) or not float(cf).is_integer():
+                        continue
+                    ci = int(cf)
+                    if ci in seen_codes:
+                        continue
+                    seen_codes.add(ci)
+                    codes.append(ci)
+                    vals.append("" if _na(val) else str(as_character(val)))
+                if len(codes) >= 2 and likert_range(float(min(codes)), float(max(codes))):
+                    o = options_of(
+                        float(min(codes)),
+                        float(max(codes)),
+                        dict(zip(codes, vals, strict=True)),
+                    )
+                    return {"options": o["options"], "text": o["text"], "source": "codebook"}
+
+        obs_range: dict[str, float] | None = None
         if self.ck is not None:
             idx = sorted({i for w in set(want) for i in self.ck.get(w, ())})
             if idx:
-                mn_v = [float(self.mins[i]) for i in idx if not _na(self.mins[i])]
-                mx_v = [float(self.maxs[i]) for i in idx if not _na(self.maxs[i])]
+                mn_v = [
+                    f for i in idx if (f := as_float(self.mins[i])) is not None and math.isfinite(f)
+                ]
+                mx_v = [
+                    f for i in idx if (f := as_float(self.maxs[i])) is not None and math.isfinite(f)
+                ]
                 mn = statistics.median(mn_v) if mn_v else math.nan
                 mx = statistics.median(mx_v) if mx_v else math.nan
-                if (
-                    math.isfinite(mn)
-                    and math.isfinite(mx)
-                    and mx > mn
-                    and float(mn).is_integer()
-                    and float(mx).is_integer()
-                    and (mx - mn) <= 12
-                ):
-                    return {
-                        "points": int(mx - mn + 1),
-                        "min": mn,
-                        "max": mx,
-                        "order": "ascending",
-                        "source": "observed",
-                    }
-        return None
+                if likert_range(mn, mx):
+                    o = options_of(mn, mx)
+                    return {"options": o["options"], "text": {}, "source": "observed"}
+                if math.isfinite(mn) and math.isfinite(mx) and mx > mn:
+                    obs_range = {"min": mn, "max": mx}
+        return {"options": None, "text": {}, "source": None, "range": obs_range}
 
 
 def _osd_likert_options(
@@ -2264,13 +2549,10 @@ def _osd_likert_options(
     source_file: Any,
     columns_df: pd.DataFrame | None,
     labels_df: pd.DataFrame | None,
-) -> dict[str, Any] | None:
-    """Response scale of a block, codebook first, else observed min / max.
+) -> dict[str, Any]:
+    """Response scale of a block in OSD 1.1.0 form, codebook first, else observed min/max.
 
-    Port of ``.osd_likert_options()``: the codebook's value labels of the
-    first documented column (declared missing codes dropped), else the
-    median observed min / max from data_check's column statistics when that
-    is a small integer span; ``None`` otherwise.
+    Port of ``.osd_likert_options()``: returns ``{"options", "text", "source", "range"}``.
     """
     return _LikertLookup(columns_df, labels_df)(cols, source_file)
 
@@ -2288,21 +2570,17 @@ def _scales_to_osd(
     labels_df: pd.DataFrame | None = None,
     dict_df: pd.DataFrame | None = None,
 ) -> list[OsdDefinition]:
-    """The scale-group inventory in the OpenScales OSD structure.
+    """The scale-group inventory in the OpenScales OSD 1.1.0 structure.
 
-    Port of ``.scales_to_osd()``: one object per (file, group), with the
-    response scale (codebook first), item wording as ``translations``, a
-    reference-instrument block and signed-weight scoring when the items match
-    a known instrument, and metacheck provenance under ``definition$metacheck``.
-    Same-scale objects from several files are merged (``.osd_dedup_by_source()``).
+    Port of ``.scales_to_osd()``: one object per (file, group), with
+    ``osd_version = "1.1.0"``, full-range ``likert_options`` keyed into
+    ``translations["default"]``, ``vas``/``short`` item types, reference
+    instrument scoring when matched, and top-level ``_metacheck`` provenance.
+    Same-scale objects from several files are merged (:func:`_osd_dedup_by_source`).
     """
     from metacheck.datacheck.checks import _scale_block_is_ratinglike
-    from metacheck.datacheck.columns import (
-        _osd_code_and_provenance,
-        _osd_safe_code,
-        _scale_match_items,
-        _scale_reference,
-    )
+    from metacheck.datacheck.columns import _osd_safe_code, _scale_match_items
+    from metacheck.datacheck.scale_names import _scale_items_scored_correct
 
     if scale_groups is None or len(scale_groups) == 0:
         return []
@@ -2356,45 +2634,73 @@ def _scales_to_osd(
     g_ncol = _vals(scale_groups, "n_columns") or [None] * n
     g_max = _vals(scale_groups, "max_item") or [None] * n
     g_cols = scale_groups["columns"].tolist()
+    g_ev = scale_groups["evidence"].tolist() if "evidence" in scale_groups.columns else None
+    g_rule_p = _vals(scale_groups, "rule_p")
+    g_rule_sources = _vals(scale_groups, "rule_sources")
 
     out: list[OsdDefinition] = []
     for i in range(n):
-        cols = list(g_cols[i] or [])
+        cols = [str(c) for c in (g_cols[i] or [])]
         file = g_file[i]
         scale = g_scale[i]
         named = _ok(scale)
         totals_only = g_tot is not None and bool(g_tot[i])
         redundant_total = totals_only and named and scale.lower() in has_items_for
-        rating_like = (not named) and bool(_scale_block_is_ratinglike(cols, file, columns_df))
+        by_columns = named and g_source[i] == "column_names"
+        rating_like = ((not named) or by_columns) and bool(
+            _scale_block_is_ratinglike(cols, file, columns_df)
+        )
         eff_source = g_source[i] if named else ("unnamed_block" if rating_like else g_source[i])
-        cp = _osd_code_and_provenance(scale, g_prefix[i], eff_source, dict_df)
+        cp = _osd_code_and_provenance_cb(scale, g_prefix[i], eff_source, dict_df)
         wording = {c: label_of(file, c) for c in cols}
-        translations_en = {c: w for c, w in wording.items() if _ok(w)}
-        lopts = likert(cols, file)
-        scale_info = {
-            "name": scale if named else "",
-            "code": cp["code"],
-            "abbreviation": g_prefix[i],
-        }
-        reference = _scale_reference(cp["ref_code"])
-        ref_match = _scale_match_items(wording, reference)
-        definition: dict[str, Any] = {"scale_info": scale_info, "likert_options": lopts}
+        documented = {c: _ok(w) for c, w in wording.items()}
+        translations_en = {c: str(wording[c]) for c in cols if documented[c]}
 
-        ref_ids: dict[Any, Any] = {}
+        lopts = likert(cols, file)
+        lik = lopts["options"]
+        lopts_text: dict[str, str] = dict(lopts["text"])
+        if lopts_text and (set(lopts_text) & set(cols)):
+            old_keys = set(lopts_text)
+            if lik is not None and isinstance(lik.get("labels"), list):
+                lik = {
+                    **lik,
+                    "labels": [
+                        None if k is None else (f"answer_{k}" if k in old_keys else k)
+                        for k in lik["labels"]
+                    ],
+                }
+            lopts_text = {f"answer_{k}": v for k, v in lopts_text.items()}
+
+        code = cp["ref_code"] if _ok(cp.get("ref_code")) else cp["code"]
+        scale_info: dict[str, Any] = {"name": scale if named else "", "code": code}
+        if g_prefix[i] is not None:
+            scale_info["abbreviation"] = g_prefix[i]
+
+        reference = _scale_reference_cb(cp["ref_code"])
+        ref_match = _scale_match_items(wording, reference)
+        definition: dict[str, Any] = {"scale_info": scale_info, "likert_options": lik}
+
+        obs_range = lopts.get("range")
+        items = []
+        for c in cols:
+            it_type = "likert" if lik is not None else ("vas" if obs_range is not None else "short")
+            it: dict[str, Any] = {"id": c, "type": it_type, "text_key": c}
+            if lik is None and obs_range is not None:
+                it["min"] = obs_range["min"]
+                it["max"] = obs_range["max"]
+            items.append(it)
+        definition["items"] = items
+
+        reference_items: dict[str, Any] | None = None
         if ref_match is not None:
+            ref_ids: dict[str, Any] = {}
             for cn, rid in zip(
                 ref_match["column_name"].tolist(), ref_match["ref_item_id"].tolist(), strict=True
             ):
-                ref_ids.setdefault(cn, rid)
-        items = []
-        for c in cols:
-            it: dict[str, Any] = {"id": c, "text_key": c}
-            if lopts is not None:
-                it["type"] = "likert"
-            if ref_match is not None and c in ref_ids and not _na(ref_ids[c]):
-                it["metacheck:reference_item"] = ref_ids[c]
-            items.append(it)
-        definition["items"] = items
+                ref_ids.setdefault(str(cn), rid)
+            matched_refs = {c: ref_ids[c] for c in cols if c in ref_ids and not _na(ref_ids[c])}
+            if matched_refs:
+                reference_items = matched_refs
 
         coding: dict[str, int] | None = None
         if ref_match is not None:
@@ -2403,7 +2709,7 @@ def _scales_to_osd(
                 ref_match["column_name"].tolist(), ref_match["ref_reverse"].tolist(), strict=True
             ):
                 if not _na(rev):
-                    coding[cn] = -1 if bool(rev) else 1
+                    coding[str(cn)] = -1 if bool(rev) else 1
         if coding:
             dim_id = _osd_safe_code(scale if named else g_prefix[i])
             dim_id = _pstr(dim_id).replace("-", "_").lower()
@@ -2440,6 +2746,9 @@ def _scales_to_osd(
             mc["confidence"] = g_conf[i]
         if orphan_total:
             mc["kind"] = "scale_total_only"
+        if _scale_items_scored_correct(cols, _pstr(file), columns_df, labels_df):
+            mc["item_scoring"] = "correct_incorrect"
+        if orphan_total:
             mc["note"] = _TOTAL_NOTE
         if ref_block is not None:
             mc["reference"] = ref_block
@@ -2447,22 +2756,43 @@ def _scales_to_osd(
         mc["n_columns"] = g_ncol[i]
         if g_max[i] is not None and not _na(g_max[i]):
             mc["declared_length"] = g_max[i]
-        definition["metacheck"] = mc
+        if g_ev is not None and isinstance(g_ev[i], list) and len(g_ev[i]) > 0:
+            mc["evidence"] = g_ev[i]
+        if g_rule_p is not None and not _na(g_rule_p[i]):
+            mc["rule_p"] = g_rule_p[i]
+        if g_rule_sources is not None and _ok(g_rule_sources[i]):
+            mc["rule_sources"] = g_rule_sources[i]
+        if lopts["source"] is not None:
+            mc["response_source"] = lopts["source"]
+        if reference_items is not None:
+            mc["reference_items"] = reference_items
+        undoc = [c for c in cols if not documented[c]]
+        if undoc:
+            mc["item_text_from_column_name"] = undoc
 
-        osd = OsdDefinition(osd_version="1.0", definition=definition)
-        if translations_en:
-            osd["translations"] = {"en": translations_en}
+        text: dict[str, str] = {c: c for c in cols}
+        text.update(translations_en)
+        text.update(lopts_text)
+        osd = OsdDefinition(
+            osd_version="1.1.0",
+            definition=definition,
+            translations={"default": text},
+        )
+        osd["_metacheck"] = mc
+
         n_items_block = len([c for c in _unique(cols) if c in translations_en])
         if n_items_block == 0:
             n_items_block = len(cols)
-        inferred = eff_source in ("self_generated", "unnamed_block")
+        inferred = eff_source in ("self_generated", "unnamed_block", "column_names")
         too_small = inferred and n_items_block < _SCALE_MIN_ITEMS
-        osd.attrs["write"] = (named or rating_like) and not redundant_total and not too_small
-        osd.attrs["code"] = cp["code"]
+        osd.attrs["write"] = (
+            ((named and not by_columns) or rating_like) and not redundant_total and not too_small
+        )
+        osd.attrs["code"] = code
         osd.attrs["orphan_total"] = orphan_total
         osd.attrs["scale"] = scale if named else None
         osd.attrs["dedup_key"] = (
-            _pstr(None if _na(cp["code"]) else cp["code"].lower())
+            _pstr(None if _na(code) else str(code).lower())
             + "\x02"
             + "\x01".join(sorted((_pstr(c) for c in cols), key=r_sort_key))
         )
@@ -2471,7 +2801,7 @@ def _scales_to_osd(
 
 
 def _osd_reference_block(reference: Any, ref_match: pd.DataFrame | None) -> dict[str, Any] | None:
-    """The ``definition$metacheck$reference`` block of a known instrument."""
+    """The ``_metacheck$reference`` block of a known instrument."""
     if reference is None:
         return None
     n_matched = 0 if ref_match is None else int(ref_match["ref_item_id"].notna().sum())
@@ -2516,7 +2846,7 @@ def _osd_dedup_by_source(osds: list[OsdDefinition]) -> list[OsdDefinition]:
     """Merge OSD objects of the same scale seen in several files.
 
     Port of ``.osd_dedup_by_source()``: the first object is kept and records
-    every file under ``definition$metacheck$source_files``.
+    every file under ``_metacheck$source_files``.
     """
     if not osds:
         return osds
@@ -2526,15 +2856,327 @@ def _osd_dedup_by_source(osds: list[OsdDefinition]) -> list[OsdDefinition]:
         k = o.attrs.get("dedup_key") or ""
         if k != "" and k in seen:
             j = seen[k]
-            mc = kept[j]["definition"]["metacheck"]
+            mc = kept[j]["_metacheck"]
             mc["source_files"] = _unique(
-                [*mc.get("source_files", []), *o["definition"]["metacheck"].get("source_files", [])]
+                [*mc.get("source_files", []), *o["_metacheck"].get("source_files", [])]
             )
             continue
         kept.append(o)
         if k != "":
             seen[k] = len(kept) - 1
     return kept
+
+
+_OSD_ITEM_TYPES = frozenset(
+    {"inst", "section", "likert", "vas", "grid", "multi", "multicheck", "short", "long"}
+)
+_OSD_SCORING_METHODS = frozenset(
+    {"mean_coded", "sum_coded", "sd", "weighted_sum", "weighted_mean", "sum_correct", "max", "min"}
+)
+
+
+def _osd_problems(osd: Any) -> list[str]:
+    """Validate an OSD 1.1.0 scale record against required OpenScales fields.
+
+    Port of ``R/mod-codebook_check.R::.osd_problems()``. Returns a list of
+    problem descriptions, empty when valid.
+    """
+    out: list[str] = []
+
+    def str1(x: Any) -> bool:
+        return isinstance(x, str)
+
+    def whole(x: Any) -> bool:
+        return (
+            isinstance(x, int | float)
+            and not isinstance(x, bool)
+            and math.isfinite(float(x))
+            and float(x).is_integer()
+        )
+
+    if not isinstance(osd, Mapping):
+        return ["the record is not a list"]
+    if not str1(osd.get("osd_version")):
+        out.append("osd_version is not a string")
+    other = [
+        str(k)
+        for k in osd
+        if k not in ("osd_version", "definition", "translations") and not str(k).startswith("_")
+    ]
+    if other:
+        out.append("top-level keys that do not start with _: " + ", ".join(other))
+    d = osd.get("definition")
+    if not isinstance(d, Mapping):
+        return [*out, "definition is missing"]
+    tr = osd.get("translations")
+    if not isinstance(tr, Mapping) or len(tr) == 0:
+        out.append("translations is missing or not keyed by language")
+    si = d.get("scale_info")
+    si_map = si if isinstance(si, Mapping) else {}
+    if not str1(si_map.get("name")):
+        out.append("scale_info$name is not a string")
+    if not str1(si_map.get("code")) or si_map.get("code") == "":
+        out.append("scale_info$code is missing")
+    items = d.get("items")
+    if not isinstance(items, list) or len(items) == 0:
+        out.append("there are no items")
+        items = []
+    keys: list[str] = []
+    ids: list[str] = []
+    for it in items:
+        it_map = it if isinstance(it, Mapping) else {}
+        it_id = it_map.get("id")
+        if not str1(it_id):
+            out.append("an item without an id")
+            ids.append("")
+        else:
+            ids.append(it_id)
+        it_type = it_map.get("type")
+        if not str1(it_type) or it_type not in _OSD_ITEM_TYPES:
+            out.append(f"item {it_id or ''}: type is missing or unknown")
+        if it_type != "section":
+            tk = it_map.get("text_key")
+            if not str1(tk):
+                out.append(f"item {it_id or ''}: text_key is missing")
+            else:
+                keys.append(tk)
+    if len(ids) != len(set(ids)):
+        out.append("item ids are not unique")
+    lo = d.get("likert_options")
+    if lo is not None:
+        lo_map = lo if isinstance(lo, Mapping) else {}
+        pts, lo_min, lo_max = lo_map.get("points"), lo_map.get("min"), lo_map.get("max")
+        if not (whole(pts) and whole(lo_min) and whole(lo_max)):
+            out.append("likert_options: points, min and max must be whole numbers")
+        elif float(lo_max) != float(lo_min) + float(pts) - 1:
+            out.append("likert_options: max is not min + points - 1")
+        lo_labels = lo_map.get("labels")
+        expected_len = int(pts) if whole(pts) else -1
+        if not isinstance(lo_labels, list) or len(lo_labels) != expected_len:
+            out.append("likert_options: labels must have one entry per point")
+        lo_labels_list = lo_labels if isinstance(lo_labels, list) else []
+        if not all(x is None or str1(x) for x in lo_labels_list):
+            out.append("likert_options: a label is neither a key nor null")
+        keys.extend(x for x in lo_labels_list if str1(x))
+    elif any(
+        isinstance(it, Mapping) and it.get("type") == "likert" and it.get("likert_points") is None
+        for it in items
+    ):
+        out.append("likert items without likert_options")
+    if isinstance(tr, Mapping):
+        uniq_keys = list(dict.fromkeys(keys))
+        for lang, tr_lang in tr.items():
+            present = set(tr_lang.keys()) if isinstance(tr_lang, Mapping) else set()
+            miss = [k for k in uniq_keys if k not in present]
+            if miss:
+                out.append(f"translations${lang} lacks the keys " + ", ".join(miss))
+    sc = d.get("scoring")
+    if not isinstance(sc, Mapping):
+        out.append("scoring is not an object")
+    else:
+        for k, blk in sc.items():
+            method = blk.get("method") if isinstance(blk, Mapping) else None
+            if not str1(method) or method not in _OSD_SCORING_METHODS:
+                out.append(f"scoring${k}: method is missing or unknown")
+    for dm in d.get("dimensions") or []:
+        dm_map = dm if isinstance(dm, Mapping) else {}
+        if not str1(dm_map.get("id")) or not str1(dm_map.get("name")):
+            out.append("a dimension without id or name")
+        elif not isinstance(sc, Mapping) or dm_map["id"] not in sc:
+            out.append(f"dimension {dm_map['id']} has no scoring block")
+    return out
+
+
+def _osd_reliability_in(df: pd.DataFrame, ids: Sequence[str], f: str) -> dict[str, Any] | None:
+    """Reliability of *ids* in data frame *df* of file *f* (``.osd_reliability_in()``)."""
+    from metacheck.datacheck.scale_reliability import _scale_reliability, _scale_versions
+
+    df_cols = set(_names(df))
+    present = [c for c in ids if c in df_cols]
+    if len(present) < 2:
+        return None
+
+    def r3(x: Any) -> Any:
+        if x is None:
+            return None
+        if isinstance(x, Mapping):
+            return {k: r3(v) for k, v in x.items()}
+        fv = float(x)
+        return math.nan if math.isnan(fv) else float(r_round(fv, 3))
+
+    def sub_df(cols: Sequence[str]) -> pd.DataFrame:
+        pos = {c: j for j, c in reversed(list(enumerate(_names(df))))}
+        return df.iloc[:, [pos[c] for c in cols]]
+
+    def one(cols: Sequence[str]) -> dict[str, Any]:
+        rel = _scale_reliability(sub_df(cols))
+        rec: dict[str, Any] = {
+            "n_items": rel["n_items"],
+            "n_complete": rel["n_complete"],
+            "alpha": r3(rel["alpha"]),
+            "alpha_standardized": r3(rel["alpha_standardized"]),
+            "omega_total": r3(rel["omega_total"]),
+            "mean_r": r3(rel["mean_r"]),
+            "alpha_as_stored": r3(rel["alpha_as_stored"]),
+        }
+        if rel.get("reversed"):
+            rec["reversed"] = list(rel["reversed"])
+        if rel.get("item_rest_r"):
+            rec["item_rest_r"] = r3(rel["item_rest_r"])
+        if rel.get("dropped"):
+            rec["dropped"] = list(rel["dropped"])
+        if rel.get("note") is not None:
+            rec["note"] = rel["note"]
+        return rec
+
+    rel = one(present)
+    vers = _scale_versions(sub_df(present)) if rel["n_complete"] < 10 else None
+    if vers:
+        rel["note"] = (
+            f"the items are in {len(vers):d} parallel versions, each answered by other "
+            "respondents; reliability is given for each version"
+        )
+        rel["versions"] = [{"items": list(v), **one(v)} for v in vers]
+    return {"file": f, **rel}
+
+
+def _osd_add_reliability(
+    osds: Sequence[Any], previews: Mapping[str, pd.DataFrame] | None
+) -> list[Any]:
+    """Attach per-file reliability to each OpenScales record (``.osd_add_reliability()``)."""
+    if not osds or not previews:
+        return list(osds)
+    out: list[Any] = []
+    for o in osds:
+        defn = o.get("definition") if isinstance(o, Mapping) else None
+        items = defn.get("items") if isinstance(defn, Mapping) else None
+        ids = [str(it.get("id") or "") for it in (items or []) if isinstance(it, Mapping)]
+        mc = o.get("_metacheck") if isinstance(o, Mapping) else None
+        src_files = mc.get("source_files") if isinstance(mc, Mapping) else None
+        files = _unique(
+            f
+            for f in (src_files or [])
+            if isinstance(f, str) and f in previews and previews[f] is not None
+        )
+        if not files or len(ids) < 2:
+            out.append(o)
+            continue
+        by_file: dict[str, dict[str, Any]] = {}
+        for f in files:
+            r = _osd_reliability_in(previews[f], ids, f)
+            if r is not None:
+                by_file[f] = r
+        if not by_file:
+            out.append(o)
+            continue
+        if isinstance(o, OsdDefinition):
+            new_o: Any = OsdDefinition(o)
+            new_o.attrs = dict(o.attrs)
+        else:
+            new_o = dict(o)
+        new_mc = dict(mc or {})
+        first_rel = next(iter(by_file.values()))
+        new_mc["reliability"] = first_rel
+        if len(by_file) > 1:
+            new_mc["reliability_by_file"] = by_file
+        new_o["_metacheck"] = new_mc
+        out.append(new_o)
+    return out
+
+
+def _scale_groups_filter(
+    scale_groups: pd.DataFrame | None,
+    previews: Mapping[str, pd.DataFrame] | None,
+    min_rows: int = 10,
+    min_alpha: float = 0.3,
+) -> pd.DataFrame | None:
+    """Drop groups whose answers show they are not scales (``.scale_groups_filter()``).
+
+    Never mutates *scale_groups*; attaches ``attrs["dropped"]`` listing removed
+    groups with columns ``source_file``, ``prefix``, ``scale``, ``columns``,
+    ``n_complete``, ``alpha``, ``reason``.
+    """
+    from metacheck.datacheck.scale_reliability import _scale_reliability, _scale_versions
+
+    none = pd.DataFrame(
+        {
+            "source_file": pd.Series([], dtype="string"),
+            "prefix": pd.Series([], dtype="string"),
+            "scale": pd.Series([], dtype="string"),
+            "columns": pd.Series([], dtype=object),
+            "n_complete": pd.Series([], dtype="Int64"),
+            "alpha": pd.Series([], dtype="float64"),
+            "reason": pd.Series([], dtype="string"),
+        }
+    )
+    if scale_groups is None:
+        return None
+    if len(scale_groups) == 0:
+        out_empty = scale_groups.copy()
+        out_empty.attrs = {**scale_groups.attrs, "dropped": none}
+        return out_empty
+
+    n = len(scale_groups)
+    src = _vals(scale_groups, "scale_source") or [None] * n
+    conf = _vals(scale_groups, "confidence") or [None] * n
+    sfiles = _vals(scale_groups, "source_file") or [None] * n
+    prefixes = _vals(scale_groups, "prefix") or [None] * n
+    scales = _vals(scale_groups, "scale") or [None] * n
+    cols_list = scale_groups["columns"].tolist()
+
+    named_outside = [
+        (s in ("manuscript", "task_matched")) or (s == "matched" and c == "high")
+        for s, c in zip(src, conf, strict=True)
+    ]
+    reasons: list[str | None] = [None] * n
+    n_comp: list[int | None] = [None] * n
+    alphas: list[float] = [math.nan] * n
+    previews_map = previews or {}
+
+    for i in range(n):
+        df = previews_map.get(sfiles[i])
+        if df is None or not isinstance(df, pd.DataFrame):
+            continue
+        df_names = _names(df)
+        df_pos = {c: j for j, c in reversed(list(enumerate(df_names)))}
+        cols = [str(c) for c in (cols_list[i] or []) if str(c) in df_pos]
+        if len(cols) < 2:
+            continue
+        sub_df = df.iloc[:, [df_pos[c] for c in cols]]
+        rel = _scale_reliability(sub_df, min_rows=min_rows)
+        n_comp[i] = int(rel["n_complete"])
+        alphas[i] = float(rel["alpha"])
+        if rel["n_complete"] < min_rows:
+            if _scale_versions(sub_df, min_rows=min_rows) is None:
+                reasons[i] = f"fewer than {min_rows:d} rows with a value for every item"
+        elif math.isnan(alphas[i]):
+            reasons[i] = "fewer than two items that vary"
+        elif alphas[i] < min_alpha:
+            reasons[i] = f"Cronbach's alpha {alphas[i]:.2f}, below {min_alpha:.2f}"
+
+    drop = [r is not None and not no for r, no in zip(reasons, named_outside, strict=True)]
+    keep_idx = [i for i, d in enumerate(drop) if not d]
+    drop_idx = [i for i, d in enumerate(drop) if d]
+    out = scale_groups.iloc[keep_idx].reset_index(drop=True).copy()
+    out.attrs = dict(scale_groups.attrs)
+    if drop_idx:
+        dr = pd.DataFrame(
+            {
+                "source_file": pd.Series([sfiles[i] for i in drop_idx], dtype="string"),
+                "prefix": pd.Series([prefixes[i] for i in drop_idx], dtype="string"),
+                "scale": pd.Series([scales[i] for i in drop_idx], dtype="string"),
+                "columns": pd.Series([list(cols_list[i]) for i in drop_idx], dtype=object),
+                "n_complete": pd.Series(
+                    [pd.NA if n_comp[i] is None else n_comp[i] for i in drop_idx], dtype="Int64"
+                ),
+                "alpha": pd.Series([alphas[i] for i in drop_idx], dtype="float64"),
+                "reason": pd.Series([reasons[i] for i in drop_idx], dtype="string"),
+            }
+        )
+    else:
+        dr = none
+    out.attrs["dropped"] = dr
+    return out
 
 
 # -----------------------------------------------------------------------------
@@ -2784,6 +3426,356 @@ def _selfgen_merge_synonyms(res: pd.DataFrame | None) -> pd.DataFrame | None:
     return out
 
 
+def _drop_derived_columns(
+    previews: Mapping[str, pd.DataFrame] | None, columns_df: pd.DataFrame | None
+) -> dict[str, pd.DataFrame]:
+    """Tables without columns data_check found to be derived (``copy_of`` / ``score_of``).
+
+    Port of ``R/mod-codebook_check.R::.drop_derived_columns()``. Never mutates
+    *previews* or its DataFrames.
+    """
+    if not previews:
+        return {}
+    out = dict(previews)
+    if not isinstance(columns_df, pd.DataFrame) or len(columns_df) == 0:
+        return out
+    n = len(columns_df)
+    derived = [False] * n
+    for f in ("copy_of", "score_of"):
+        if f in columns_df.columns:
+            vals = _vals(columns_df, f) or [None] * n
+            derived = [d or _ok(v) for d, v in zip(derived, vals, strict=True)]
+    if not any(derived):
+        return out
+    sfiles = _vals(columns_df, "source_file") or [None] * n
+    cnames = _vals(columns_df, "column_name") or [None] * n
+    drop_by_file: dict[str, set[str]] = {}
+    for is_d, sf, cn in zip(derived, sfiles, cnames, strict=True):
+        if is_d and sf is not None and cn is not None:
+            drop_by_file.setdefault(str(sf), set()).add(str(cn))
+    for f, drop_cols in drop_by_file.items():
+        if f not in out:
+            continue
+        df = out[f]
+        if not isinstance(df, pd.DataFrame):
+            continue
+        keep = [j for j, c in enumerate(df.columns) if str(c) not in drop_cols]
+        out[f] = df.iloc[:, keep]
+    return out
+
+
+def _scale_numbers_from_answers(
+    previews: Mapping[str, pd.DataFrame] | None, columns_df: pd.DataFrame | None
+) -> dict[str, Any]:
+    """Replace numbered text rating answers with their numbers for scale stages.
+
+    Port of ``R/mod-codebook_check.R::.scale_numbers_from_answers()``. Never
+    mutates *previews* or *columns_df*; returns ``{"previews", "columns"}``.
+    """
+    import numpy as np
+
+    from metacheck.datacheck._relations import _answer_numbers
+
+    out_previews = dict(previews) if previews else {}
+    if (
+        not out_previews
+        or not isinstance(columns_df, pd.DataFrame)
+        or len(columns_df) == 0
+        or not all(c in columns_df.columns for c in ("answer_order", "source_file", "column_name"))
+    ):
+        return {"previews": out_previews, "columns": columns_df}
+
+    ao = _vals(columns_df, "answer_order") or []
+    rows = [i for i, v in enumerate(ao) if v == "numbers in the answers"]
+    if not rows:
+        return {"previews": out_previews, "columns": columns_df}
+
+    cols_out = columns_df.copy()
+    sfiles = _vals(cols_out, "source_file") or []
+    cnames = _vals(cols_out, "column_name") or []
+
+    def set_cell(r: int, field_name: str, val: Any) -> None:
+        if field_name not in cols_out.columns:
+            return
+        col = cols_out[field_name]
+        if pd.api.types.is_string_dtype(col.dtype) or col.dtype == object:
+            v_set: Any = pd.NA if _na(val) else str(as_character(val))
+        elif pd.api.types.is_bool_dtype(col.dtype):
+            v_set = pd.NA if _na(val) else bool(val)
+        elif pd.api.types.is_integer_dtype(col.dtype):
+            v_set = pd.NA if _na(val) else int(val)
+        else:
+            v_set = math.nan if _na(val) else float(val)
+        cols_out.iat[r, cols_out.columns.get_loc(field_name)] = v_set
+
+    copied_dfs: set[str] = set()
+    for r in rows:
+        f = sfiles[r]
+        cn = cnames[r]
+        if f is None or cn is None or f not in out_previews:
+            continue
+        df = out_previews[f]
+        if not isinstance(df, pd.DataFrame) or cn not in set(_names(df)):
+            continue
+        col_s = _column(df, str(cn))
+        is_text_or_cat = (
+            isinstance(col_s.dtype, pd.CategoricalDtype)
+            or pd.api.types.is_string_dtype(col_s.dtype)
+            or col_s.dtype == object
+        )
+        if not is_text_or_cat or pd.api.types.is_bool_dtype(col_s.dtype):
+            continue
+        raw_vals = [None if _na(v) else (str(v).strip(" \t\r\n") or None) for v in col_s.tolist()]
+        u = _unique(v for v in raw_vals if v is not None)
+        num = _answer_numbers(u) if u else None
+        if num is None:
+            continue
+        u_map = {
+            k: (math.nan if not math.isfinite(v) else float(v)) for k, v in zip(u, num, strict=True)
+        }
+        y = [math.nan if v is None else u_map[v] for v in raw_vals]
+        valid = [v for v in y if not math.isnan(v)]
+        if not valid:
+            continue
+        if f not in copied_dfs:
+            df = df.copy()
+            out_previews[f] = df
+            copied_dfs.add(f)
+        # Assign to first matching column position
+        col_pos = _names(df).index(str(cn))
+        df_new_series = pd.Series(y, index=df.index, dtype="float64")
+        if list(df.columns).count(df.columns[col_pos]) == 1:
+            df[df.columns[col_pos]] = df_new_series
+        else:
+            df.iloc[:, col_pos] = df_new_series
+        set_cell(r, "min", min(valid))
+        set_cell(r, "max", max(valid))
+        set_cell(r, "mean", float(np.mean(valid)))
+        set_cell(r, "sd", float(np.std(valid, ddof=1)) if len(valid) > 1 else math.nan)
+        set_cell(r, "n_unique", len(set(valid)))
+        set_cell(r, "whole", all(v == math.floor(v) for v in valid))
+        set_cell(r, "representation", "numeric")
+    return {"previews": out_previews, "columns": cols_out}
+
+
+_IDENTIFY_SCALES_PROMPT = " ".join(
+    [
+        "You are given the survey-item columns of one data file, each as",
+        "'<number>. <variable_name>: <item wording>' (wording omitted when unknown).",
+        "Split these columns into the distinct psychometric scales they form, and",
+        "name each scale. For every scale you recognise, return its common published",
+        "name (e.g. PANAS, Rosenberg Self-Esteem Scale, Big Five Inventory, SVO",
+        "Slider), a confidence, and the exact list of its member column names.",
+        "Base identification on: the item wording; a well-known variable-name prefix",
+        "(RSE, PANAS, BFI, PSS, DOS); and \u2014 most reliably \u2014 any instruments named in",
+        "the paper's text or sentences provided below. When the paper names an",
+        "instrument and the items plausibly match it, confirm that instrument.",
+        "",
+        "Only report a scale you are REASONABLY CERTAIN of: use confidence 'high'",
+        "when the paper names the instrument or the items are an unmistakable match,",
+        "'medium' when the name/wording strongly implies a specific published",
+        "instrument, and DO NOT report the scale at all (omit it) when you would only",
+        "be guessing. Never invent a scale for generic names like Q1, V3, item5, and",
+        "never report 'low' confidence \u2014 omit those instead.",
+    ]
+)
+
+
+def codebook_identify_scales(
+    previews: Mapping[str, Any] | None,
+    labels_df: pd.DataFrame | None,
+    model: Any = None,
+    params: Mapping[str, Any] | None = None,
+    paper: Any = None,
+    max_calls: int = 40,
+    text_scales: pd.DataFrame | None = None,
+) -> pd.DataFrame:
+    """Identify psychometric scales from Likert blocks using an LLM.
+
+    Port of ``R/mod-codebook_check.R::codebook_identify_scales()``.
+    """
+    from metacheck._r import bind_rows
+    from metacheck.datacheck.checks import _detect_scale_blocks
+    from metacheck.llm.types import type_array, type_object, type_string
+    from metacheck.report.blocks import cap_gate_count
+
+    lbl_index: dict[str, int] = {}
+    l_label = _vals(labels_df, "label") or []
+    if labels_df is not None and all(
+        c in labels_df.columns for c in ("source_file", "column_name")
+    ):
+        for i, (f, c) in enumerate(
+            zip(
+                _vals(labels_df, "source_file") or [],
+                _vals(labels_df, "column_name") or [],
+                strict=True,
+            )
+        ):
+            lbl_index.setdefault(_key(f, c), i)
+
+    def label_of(file: Any, col: Any) -> Any:
+        i = lbl_index.get(_key(file, col))
+        return l_label[i] if i is not None and i < len(l_label) else None
+
+    pff = _PaperForFile(paper, labels_df)
+    llm_named = (
+        [s for s in (_vals(text_scales, "scale_name") or []) if _ok(s)]
+        if isinstance(text_scales, pd.DataFrame) and len(text_scales) > 0
+        else []
+    )
+
+    def paper_scales_for(file: Any) -> list[str]:
+        p = pff(file)
+        if not _has_text(p):
+            return []
+        return _unique([*llm_named, *_scan_paper_for_scales(p)])
+
+    file_items: dict[str, dict[str, Any]] = {}
+    for file, df in (previews or {}).items():
+        if df is None or _ncol(df) < _SCALE_MIN_ITEMS:
+            continue
+        blocks = _detect_scale_blocks(df)
+        cols = [j for b in blocks for j in b]
+        if not cols:
+            continue
+        all_nms = _names(df)
+        nms = [all_nms[j] for j in cols]
+        labs = [label_of(file, cn) for cn in nms]
+        file_items[file] = {"nms": nms, "labs": labs, "sig": "\x1f".join(nms)}
+
+    n_detected = len(file_items)
+    if n_detected == 0:
+        res = _empty_scale_frame(None)
+        res.attrs.update({"llm_model": None, "n_detected": 0, "n_skipped": 0})
+        return res
+
+    sigs = {f: it["sig"] for f, it in file_items.items()}
+    uniq_sigs = _unique(sigs.values())
+
+    def has_basis(sig: str) -> bool:
+        rep = next(f for f, s in sigs.items() if s == sig)
+        it = file_items[rep]
+        prefixes = _scale_name_prefixes(it["nms"])
+        has_wording = sum(_ok(x) for x in it["labs"]) >= 2
+        all_generic = all(
+            (not _ok(p)) or bool(grepl("^(v|q|x|col|var|item|value)$", _pstr(p))) for p in prefixes
+        )
+        return has_wording or not all_generic
+
+    callable_sigs = [s for s in uniq_sigs if has_basis(s)]
+    n_skipped = len(uniq_sigs) - len(callable_sigs)
+    if len(callable_sigs) > max_calls:
+        res = _empty_scale_frame(None)
+        res.attrs.update(
+            {
+                "llm_model": None,
+                "n_detected": n_detected,
+                "n_skipped": n_skipped,
+                "gated": cap_gate_count(
+                    len(callable_sigs),
+                    "codebook_max_calls",
+                    max_calls,
+                    "survey layout",
+                    context="scale identification",
+                    action="identify",
+                ),
+                "n_needed": len(callable_sigs),
+            }
+        )
+        return res
+
+    type_spec = type_object(
+        scales=type_array(
+            type_object(
+                scale=type_string(
+                    "Common published name of the instrument these items form (e.g. 'PANAS', 'Rosenberg Self-Esteem Scale')."
+                ),
+                confidence=type_string("high, medium, or low."),
+                columns=type_array(
+                    type_string("An exact item column name belonging to this scale.")
+                ),
+            )
+        )
+    )
+
+    out: list[pd.DataFrame] = []
+    model_used: str | None = None
+    for sig in callable_sigs:
+        files_here = [f for f, s in sigs.items() if s == sig]
+        rep_file = files_here[0]
+        it = file_items[rep_file]
+        nms, labs = it["nms"], it["labs"]
+        prefixes = _scale_name_prefixes(nms)
+        items_txt = [f"{n}: {lb}" if _ok(lb) else n for n, lb in zip(nms, labs, strict=True)]
+        listing = "\n".join(f"{k}. {t}" for k, t in enumerate(items_txt, 1))
+        ctx = (
+            _scale_paper_context(pff(rep_file), prefixes, labs) if _has_text(pff(rep_file)) else []
+        )
+        paper_scales = paper_scales_for(rep_file)
+        text_in = listing
+        if paper_scales:
+            text_in += (
+                "\n\nInstruments named in the paper's text (candidates to confirm if the"
+                " items match one of them): " + ", ".join(paper_scales)
+            )
+        if ctx:
+            text_in += (
+                "\n\nRelevant sentences from the paper (may name the instrument):\n"
+                + "\n".join(f"- {s}" for s in ctx)
+            )
+        resp = _strip(
+            _llm_try(
+                text=pd.DataFrame({"text": [text_in]}),
+                text_col="text",
+                system_prompt=_IDENTIFY_SCALES_PROMPT,
+                type=type_spec,
+                model=_resolve_model(model),
+                params=dict(params or {}),
+                phase="Identifying scales",
+            ),
+            "scales",
+        )
+        if not isinstance(resp, pd.DataFrame) or len(resp) == 0 or "scale" not in resp.columns:
+            continue
+        if model_used is None:
+            model_used = _resp_model(resp)
+        nms_set = set(nms)
+        for k in range(len(resp)):
+            sc_raw = resp["scale"].iat[k]
+            cf_raw = resp["confidence"].iat[k] if "confidence" in resp.columns else ""
+            sc_s = "" if _na(sc_raw) else str(trimws(as_character(sc_raw)))
+            cf_s = "" if _na(cf_raw) else str(trimws(as_character(cf_raw))).lower()
+            if not sc_s or sc_s.lower() in ("unknown", "unclear", "na") or cf_s == "low":
+                continue
+            cols_raw = resp["columns"].iat[k] if "columns" in resp.columns else []
+            cols_k = [
+                str(c)
+                for c in (cols_raw if isinstance(cols_raw, list | tuple) else [cols_raw])
+                if not _na(c) and str(c) in nms_set
+            ]
+            if len(cols_k) < _SCALE_MIN_ITEMS:
+                continue
+            final_conf = cf_s if cf_s else "medium"
+            if (ctx and _scale_name_in_text(sc_s, ctx)) or (
+                paper_scales and _scale_name_in_text(sc_s, paper_scales)
+            ):
+                final_conf = "high"
+            out.extend(
+                pd.DataFrame(
+                    {
+                        "source_file": pd.Series([f] * len(cols_k), dtype="string"),
+                        "column_name": pd.Series(cols_k, dtype="string"),
+                        "scale": pd.Series([sc_s] * len(cols_k), dtype="string"),
+                        "confidence": pd.Series([final_conf] * len(cols_k), dtype="string"),
+                    }
+                )
+                for f in files_here
+            )
+    res = bind_rows(out) if out else _empty_scale_frame(None)
+    res.attrs = {"llm_model": model_used, "n_detected": n_detected, "n_skipped": n_skipped}
+    return res
+
+
 # -----------------------------------------------------------------------------
 # LLM tiers 2 + 3: label merging and fuzzy column matching
 # -----------------------------------------------------------------------------
@@ -2812,21 +3804,25 @@ def codebook_match_llm(
     codebook_vars_df: pd.DataFrame,
     model: Any = None,
     params: Mapping[str, Any] | None = None,
+    max_calls: int = 40,
 ) -> dict[str, Any]:
     """Merge conflicting label definitions and fuzzy-match unlabelled columns with an LLM.
 
     Port of ``codebook_match_llm()``: conflicting definitions of a (paper,
     column) are merged into one canonical label when the model says they are
     equivalent; then, per paper, still-unlabelled columns are paired with
-    still-unmatched codebook variables (batches of 50 x 50). Returns
-    ``{"labels_df", "n_matched", "n_merged", "model"}``.
+    still-unmatched codebook variables (batches of 50 x 50). Each tier is gated
+    by *max_calls*. Returns ``{"labels_df", "n_matched", "n_merged", "model",
+    "gates"}``.
     """
     from metacheck.datacheck.columns import normalize_varname
     from metacheck.llm.types import type_array, type_boolean, type_object, type_string
+    from metacheck.report.blocks import cap_gate_count
 
     n_matched = 0
     n_merged = 0
     model_used: str | None = None
+    gates: list[str] = []
     df = labels_df.copy()
     n = len(df)
     col_names = _vals(df, "column_name") or [None] * n
@@ -2848,12 +3844,24 @@ def codebook_match_llm(
     conflict_idx = [i for i, s in enumerate(status) if s == "conflicting_definition"]
     if conflict_idx:
         keys = [_key(pids[i], col_names[i]) for i in conflict_idx]
+        conflict_cols = _unique(keys)
+        gate = cap_gate_count(
+            len(conflict_cols),
+            "codebook_max_calls",
+            max_calls,
+            "column with conflicting labels",
+            context="label merging",
+            action="merge",
+        )
+        if gate is not None:
+            gates.append(gate)
+            conflict_cols = []
         type_spec = type_object(
             equivalent=type_boolean("Whether all labels describe the same construct"),
             canonical=type_string("Best single label if equivalent, else empty", required=False),
         )
         conflict_items: list[tuple[list[int], str]] = []
-        for key in _unique(keys):
+        for key in conflict_cols:
             match_pos = [i for i, k in zip(conflict_idx, keys, strict=True) if k == key]
             idx1 = match_pos[0]
             labs = ["NA"] if label[idx1] is None else _r_strsplit_fixed(_pstr(label[idx1]), " | ")
@@ -2914,9 +3922,9 @@ def codebook_match_llm(
             )
         )
     )
+
+    fuzzy_sets: list[dict[str, Any]] = []
     for pid in _unique(pids):
-        # %in%, not ==: a local folder checked without a paper has paper_id NA (#651), and NA ==
-        # NA selects nothing
         labels_paper_idx = [i for i, p in enumerate(pids) if p == pid]
         cbk_paper_idx = [i for i, p in enumerate(cb_pids) if p == pid]
         documented = [s in ("labelled", "llm") for s in status]
@@ -2929,14 +3937,36 @@ def codebook_match_llm(
             )
         )
         unmatched = [i for i in cbk_paper_idx if cb_norm[i] not in matched_norm]
-        # A codebook variable without a label does not label a column, as in the match by name
-        # (match_column_labels()): 2,403 of the 2,533 columns this step matched in the
-        # Meta-Psychology run got no label and still counted as documented (#695, point 32)
         unmatched = [
             i
             for i in unmatched
             if cb_labels[i] is not None and str(cb_labels[i]).strip(" \t\r\n") != ""
         ]
+        n_cols = len(_unique(col_names[i] for i in unlabelled_idx))
+        fuzzy_sets.append(
+            {
+                "unlabelled_idx": unlabelled_idx,
+                "unmatched": unmatched,
+                "n_requests": math.ceil(n_cols / 50) * math.ceil(len(unmatched) / 50),
+            }
+        )
+
+    n_requests = sum(s["n_requests"] for s in fuzzy_sets)
+    gate = cap_gate_count(
+        n_requests,
+        "codebook_max_calls",
+        max_calls,
+        "request",
+        context="matching unlabelled columns to codebook variables",
+        action="send",
+    )
+    if gate is not None:
+        gates.append(gate)
+        fuzzy_sets = []
+
+    for fs in fuzzy_sets:
+        unlabelled_idx = fs["unlabelled_idx"]
+        unmatched = fs["unmatched"]
         if not unlabelled_idx or not unmatched:
             continue
         unlab_cols = _unique(col_names[i] for i in unlabelled_idx)
@@ -3015,7 +4045,13 @@ def codebook_match_llm(
     ):
         if n and (col in df.columns or any(v is not None for v in values)):
             df[col] = pd.Series(values, index=df.index, dtype="string")
-    return {"labels_df": df, "n_matched": n_matched, "n_merged": n_merged, "model": model_used}
+    return {
+        "labels_df": df,
+        "n_matched": n_matched,
+        "n_merged": n_merged,
+        "model": model_used,
+        "gates": gates,
+    }
 
 
 def _nv(x: Any) -> Any:

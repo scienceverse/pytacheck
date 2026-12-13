@@ -72,17 +72,17 @@ def _repo_output(table: pd.DataFrame, paper: Any = None) -> Any:
     )
 
 
-def run_dir(path: Path, careless: bool = True, **kwargs: Any) -> Any:
+def run_dir(path: Path, careless_pkg: bool = True, **kwargs: Any) -> Any:
     """data_check on every file under *path* (the testthat ``local_path`` runs)."""
-    with local_options({"metacheck.llm.use": False, "pytacheck.careless": careless}):
+    with local_options({"metacheck.llm.use": False, "metacheck.careless": careless_pkg}):
         return module_run(_repo_output(_dir_table(path)), "data_check", **kwargs)
 
 
-def run_local(path: Path, careless: bool = True, **kwargs: Any) -> Any:
+def run_local(path: Path, careless_pkg: bool = True, **kwargs: Any) -> Any:
     """The testthat call itself: ``module_run(test_paper("x"), "data_check", local_path = d)``."""
     pytest.importorskip("metacheck.modules.repo_check")
     paper = pc.test_paper(["x"])
-    with local_options({"metacheck.llm.use": False, "pytacheck.careless": careless}):
+    with local_options({"metacheck.llm.use": False, "metacheck.careless": careless_pkg}):
         return module_run(paper, "data_check", local_path=str(path), local_only=True, **kwargs)
 
 
@@ -260,7 +260,7 @@ def test_does_not_flag_rdata_holding_a_data_frame(tmp_path: Path) -> None:
 
 def test_flags_a_straightliner_but_not_an_alternating_responder(tmp_path: Path) -> None:
     _write_csv(make_careless_survey(), tmp_path / "dc_careless" / "data" / "survey.csv")
-    mo = run_dir(tmp_path / "dc_careless")
+    mo = run_dir(tmp_path / "dc_careless", careless=True)
     assert "careless" in list(mo.keys())
     assert not mo.careless["respondent"].duplicated().any()
     hit = mo.careless[mo.careless["respondent"] == "51"]
@@ -271,12 +271,22 @@ def test_flags_a_straightliner_but_not_an_alternating_responder(tmp_path: Path) 
     assert (mo.careless["reasons"] == "straightlining").all()
 
 
+def test_screens_for_careless_responding_only_with_careless_true(tmp_path: Path) -> None:
+    _write_csv(make_careless_survey(), tmp_path / "repo" / "data" / "survey.csv")
+    mo = run_dir(tmp_path / "repo")
+    assert len(mo.careless) == 0
+    assert "careless" not in report_text(mo).lower()
+    on = run_dir(tmp_path / "repo", careless=True)
+    assert "51" in set(on.careless["respondent"])
+    assert "Careless Responding" in report_text(on)
+
+
 def test_does_not_screen_scale_blocks_below_the_item_minimum(tmp_path: Path) -> None:
     flat = pd.DataFrame(
         {"participant_id": range(1, 41), "q_1": [3] * 40, "q_2": [3] * 40, "q_3": [3] * 40}
     )
     _write_csv(flat, tmp_path / "dc_shortblock" / "data" / "survey.csv")
-    mo = run_dir(tmp_path / "dc_shortblock")
+    mo = run_dir(tmp_path / "dc_shortblock", careless=True)
     assert len(mo.careless) == 0
 
 
@@ -288,7 +298,7 @@ def test_reports_careless_coverage_limits_when_nothing_is_flagged(tmp_path: Path
     items["panas_1"] = [1, 5] * 20
     items.insert(0, "participant_id", range(1, 41))
     _write_csv(items, tmp_path / "dc_clean" / "data" / "survey.csv")
-    rp = report_text(run_dir(tmp_path / "dc_clean"))
+    rp = report_text(run_dir(tmp_path / "dc_clean", careless=True))
     assert "#### Careless Responding" in rp
     assert "What this does not cover" in rp
     assert "not evidence that a dataset is free of careless responding" in rp
@@ -299,7 +309,7 @@ def test_careless_scale_blocks_split_by_variable_name_prefix(tmp_path: Path) -> 
     s2 = make_careless_survey("rse", n_items=6, n_ok=40, levels=(1, 2, 3, 4, 5), seed=3)
     wide = pd.concat([s1, s2.drop(columns="participant_id")], axis=1)
     _write_csv(wide, tmp_path / "dc_two_scales" / "data" / "survey.csv")
-    mo = run_dir(tmp_path / "dc_two_scales")
+    mo = run_dir(tmp_path / "dc_two_scales", careless=True)
     scales = {s for x in mo.careless["scales"] for s in x.split("; ")}
     assert any(s.startswith("panas") for s in scales)
     assert any(s.startswith("rse") for s in scales)
@@ -308,7 +318,7 @@ def test_careless_scale_blocks_split_by_variable_name_prefix(tmp_path: Path) -> 
 def test_does_not_run_careless_without_an_id_or_a_scale_block(tmp_path: Path) -> None:
     s = make_careless_survey().drop(columns="participant_id")
     _write_csv(s, tmp_path / "dc_noid" / "data" / "survey.csv")
-    assert len(run_dir(tmp_path / "dc_noid").careless) == 0
+    assert len(run_dir(tmp_path / "dc_noid", careless=True).careless) == 0
 
     rng = np.random.default_rng(11)
     _write_csv(
@@ -317,13 +327,13 @@ def test_does_not_run_careless_without_an_id_or_a_scale_block(tmp_path: Path) ->
         ),
         tmp_path / "dc_nonsurvey" / "data" / "d.csv",
     )
-    assert len(run_dir(tmp_path / "dc_nonsurvey").careless) == 0
+    assert len(run_dir(tmp_path / "dc_nonsurvey", careless=True).careless) == 0
 
 
 def test_careless_without_the_indices_reports_the_skip(tmp_path: Path) -> None:
     """metacheck without the ``careless`` package: the opportunity is reported."""
     _write_csv(make_careless_survey(), tmp_path / "dc_careless" / "data" / "survey.csv")
-    mo = run_dir(tmp_path / "dc_careless", careless=False)
+    mo = run_dir(tmp_path / "dc_careless", careless_pkg=False, careless=True)
     assert len(mo.careless) == 0
     assert "careless-response checks were skipped" in report_text(mo)
     assert mo.traffic_light == "green"
@@ -1097,9 +1107,9 @@ def test_careless_counts_of_one_are_singular(tmp_path: Path) -> None:
     # metacheck: "1 distinct respondent were flagged", "1 file contain survey data"
     _write_csv(make_careless_survey(), tmp_path / "dc_careless" / "data" / "survey.csv")
     assert "1 distinct respondent was flagged for **straightlining**" in report_text(
-        run_dir(tmp_path / "dc_careless")
+        run_dir(tmp_path / "dc_careless", careless=True)
     )
-    skipped = report_text(run_dir(tmp_path / "dc_careless", careless=False))
+    skipped = report_text(run_dir(tmp_path / "dc_careless", careless_pkg=False, careless=True))
     assert "1 file contains survey data with an identifier" in skipped
 
 

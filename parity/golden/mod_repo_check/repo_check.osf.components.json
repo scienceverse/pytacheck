@@ -146,9 +146,9 @@
         "v": [
           "#### Deposits we did not check",
           "The paper links these deposits, but the paper or the deposit itself shows that they hold other people's work or the authors' earlier work, so we did not check them as the data and code of this paper (the table Whose Deposits gives the reason for each). If one of them is where you shared the data or code of this paper, name this paper in it: its title or DOI in the deposit's description or README. Metacheck then checks it.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://osf.io/mc45x' target='_blank'>osf.io/mc45x<\/a>\", \n    Whose = \"others' code\", Why = \"a tool by others\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/mc45x' target='_blank'>osf.io/mc45x<\/a><\/td><td>others' code<\/td><td>a tool by others<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://osf.io/mc45x' target='_blank'>osf.io/mc45x<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"others' code\", Why = \"a tool by others\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/mc45x' target='_blank'>osf.io/mc45x<\/a><\/td><td>text<\/td><td>others' code<\/td><td>a tool by others<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "",
           "README files were found in all repositories."
@@ -1596,6 +1596,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

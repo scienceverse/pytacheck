@@ -46,11 +46,7 @@
   kind: r_bug_fixed
   ref: U122
   reason: when following a registration to its source project fails, the registration is reported with its files and the error; R reports "no repositories found", and its ownership row then lacks the registration's record and files (no-repository path)
-# U272: no_repo_info() never sees osf_desc_all (exists(inherits = FALSE) in a nested function)
-"mod_repo_check/repo_check.osf.preprint":
-  kind: r_bug_fixed
-  ref: U272
-  reason: "a paper whose only link is an OSF preprint gets the no-repository result; pytacheck's ownership row reads the preprint's OSF record (title, description, dates, osf_type preprints) and labels it not_data (a publication, not a deposit), so repo_own is 0; metacheck's no_repo_info() drops the OSF records it read (exists('osf_desc_all', inherits = FALSE) inside the nested function is always FALSE) and labels it own_this with empty record columns, repo_own 1"
+# U272 fixed upstream in metacheck 0.5.2.39
 "mod_repo_check/repo_check.dspace.unfound": &u43_one
   kind: r_bug_fixed
   ref: U43

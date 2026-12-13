@@ -52,9 +52,16 @@ def test_check_with_r(client: TestClient) -> None:
     assert [a["family"] for a in body["authors"]] == ["Lakens", "Debruine", "Werner"]
 
 
-def test_check_without_modules_runs_every_r_module(client: TestClient) -> None:
+def test_check_without_modules_runs_default_r_modules(client: TestClient) -> None:
     body = client.post("/paper/check", files=upload(), data={"engine": "r", "report": "false"})
-    assert body.json()["modules_run"] == ["marginal", "stat_check"]
+    # plumber (#829): defaults follow report()'s DEFAULT_MODULES order; modules=all runs all R modules
+    assert body.json()["modules_run"] == ["stat_check", "marginal"]
+    body_all = client.post(
+        "/paper/check",
+        files=upload(),
+        data={"engine": "r", "modules": "all", "report": "false"},
+    )
+    assert body_all.json()["modules_run"] == ["marginal", "stat_check"]
 
 
 def test_r_refuses_what_it_does_not_have(client: TestClient) -> None:

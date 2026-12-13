@@ -77,7 +77,9 @@ def test_coi_declared_rows_follow_the_text_rows() -> None:
     assert out.table["paper_id"].tolist() == [papers[1].paper_id, papers[0].paper_id]
 
 
-def test_funding_fallback_keeps_paper_order() -> None:
+def test_funding_declared_rows_follow_the_text_rows() -> None:
+    # R: bind_rows(table, only_meta): text rows first, then declared statements of
+    # papers the search found nothing in (matches coi_check)
     papers = pc.PaperList(
         [
             _paper(["We ran a study."], funding_statement="Funded by the NSF."),
@@ -85,17 +87,19 @@ def test_funding_fallback_keeps_paper_order() -> None:
         ]
     )
     out = pc.module_run(papers, "funding_check")
-    assert out.table["paper_id"].tolist() == [p.paper_id for p in papers]
+    assert out.table["paper_id"].tolist() == [papers[1].paper_id, papers[0].paper_id]
 
 
-def test_funding_fallback_skips_papers_with_declared_funders() -> None:
+def test_funding_declared_statement_kept_with_declared_funders() -> None:
+    # metacheck #819: .funding_declared_statement() includes info$funding_statement
+    # when text search finds nothing, alongside any structured funders
     paper = _paper(["We ran a study."], funding_statement="Funded by the TRC, grant TRC-1.")
     paper["funding"] = pd.DataFrame(
         {"funder": ["Test Research Council"], "award_ids": [["TRC-1", "TRC-2"]]}
     )
     out = pc.module_run(paper, "funding_check")
     assert out.traffic_light == "green"
-    assert out.table.empty
+    assert out.table["text"].tolist() == ["Funded by the TRC, grant TRC-1."]
     assert out.summary_table["funding_source"].tolist() == ["metadata"]
 
 

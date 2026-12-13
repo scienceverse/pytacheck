@@ -53,12 +53,7 @@ ra_xrefs <- function(bib_id, contents, text_id = 4L, xref_type = "bib",
 # the data frames that a module's report tables display (scroll_table()
 # deparses each into an R chunk: evaluate its `table <- ...` part)
 ra_report_tables <- function(o) {
-  chunks <- Filter(\(x) grepl("```{r}", x, fixed = TRUE), o$report)
-  lapply(chunks, \(ch) {
-    code <- sub("(?s).*# table data -+\n", "", ch, perl = TRUE)
-    code <- sub("(?s)\n\n# display table.*", "", code, perl = TRUE)
-    eval(parse(text = code))
-  })
+  pc_report_tables(o$report)
 }
 
 # test_paper() with a fixed paper_id (its default id is time-based, which

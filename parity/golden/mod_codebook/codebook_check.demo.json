@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -358,7 +360,7 @@
           "This module checks whether each extracted data column is documented in a codebook or README, and flags documented variables that never appear in the data.",
           "We examined 1 codebook/README/label source and 12 data columns across 1 file.",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## affect.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"PANAS1\", \"PANAS10\", \"PANAS2\", \n\"PANAS3\", \"PANAS4\", \"PANAS5\", \"PANAS6\", \"PANAS7\", \"PANAS8\", \"PANAS9\", \n\"PANAS_total\"), Documented = c(\"no\", \"yes\", \"yes\", \"yes\", \"yes\", \n\"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\", \"yes\"), Label = c(NA, \n\"Affect item 1\", \"Affect item 10\", \"Affect item 2\", \"Affect item 3\", \n\"Affect item 4\", \"Affect item 5\", \"Affect item 6\", \"Affect item 7\", \n\"Affect item 8\", \"Affect item 9\", \"Total affect score\"), \"Codebook Variable\" = c(NA, \n\"PANAS1\", \"PANAS10\", \"PANAS2\", \"PANAS3\", \"PANAS4\", \"PANAS5\", \n\"PANAS6\", \"PANAS7\", \"PANAS8\", \"PANAS9\", \"PANAS_total\"), Source = c(NA, \n\"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \n\"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \n\"codebook.csv\", \"codebook.csv\", \"codebook.csv\"), Status = c(\"unlabelled\", \n\"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\", \n\"labelled\", \"labelled\", \"labelled\", \"labelled\", \"labelled\")), row.names = c(NA, \n12L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::"
+          "::: {.panel-tabset}\n\n## affect.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>PANAS1<\/td><td>yes<\/td><td>Affect item 1<\/td><td>PANAS1<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS10<\/td><td>yes<\/td><td>Affect item 10<\/td><td>PANAS10<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS2<\/td><td>yes<\/td><td>Affect item 2<\/td><td>PANAS2<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS3<\/td><td>yes<\/td><td>Affect item 3<\/td><td>PANAS3<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS4<\/td><td>yes<\/td><td>Affect item 4<\/td><td>PANAS4<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS5<\/td><td>yes<\/td><td>Affect item 5<\/td><td>PANAS5<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS6<\/td><td>yes<\/td><td>Affect item 6<\/td><td>PANAS6<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS7<\/td><td>yes<\/td><td>Affect item 7<\/td><td>PANAS7<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS8<\/td><td>yes<\/td><td>Affect item 8<\/td><td>PANAS8<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"odd\"><td>PANAS9<\/td><td>yes<\/td><td>Affect item 9<\/td><td>PANAS9<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><tr class=\"even\"><td>PANAS_total<\/td><td>yes<\/td><td>Total affect score<\/td><td>PANAS_total<\/td><td>codebook.csv<\/td><td>labelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::"
         ]
       },
       {
@@ -701,6 +703,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -735,6 +764,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

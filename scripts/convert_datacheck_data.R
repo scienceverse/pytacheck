@@ -1,6 +1,7 @@
-# Convert metacheck's data_check dictionaries (data/scales.rda, data/tasks.rda)
+# Convert metacheck's data_check dictionaries (data/scales.rda, data/tasks.rda,
+# data/scale_meta.rda, data/scale_items.rda, data/scale_scoring.rda)
 # into the dependency-free files pytacheck ships
-# (src/metacheck/resources/data/{scales,tasks}.json.gz).
+# (src/metacheck/resources/data/{scales,tasks,scale_meta,scale_items,scale_scoring}.json.gz).
 #
 # Usage (from the repository root, with the R reference installation):
 #
@@ -77,4 +78,4 @@ convert <- function(name) {
               name, nrow(df), ncol(df), dest, format(file.size(dest))))
 }
 
-for (nm in c("scales", "tasks")) convert(nm)
+for (nm in c("scales", "tasks", "scale_meta", "scale_items", "scale_scoring")) convert(nm)

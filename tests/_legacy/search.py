@@ -487,7 +487,7 @@ def _combine_vectors(parts: list[list[str | None]], exclude: bool) -> list[str |
     the second), which has no room for a third result.
     """
     if not exclude:
-        raise ValueError("Argument 1 must be a data frame or a named atomic vector.")
+        return list(dict.fromkeys(t for part in parts for t in part))
     out = list(dict.fromkeys(parts[0]))
     for part in parts[1:]:
         keep = set(part)

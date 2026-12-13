@@ -128,9 +128,9 @@
           "These repositories are linked in the paper, but their contents could not be retrieved, so nothing below describes them. When the reason is that the platform did not answer, running the check again later may work.",
           "- https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR: ResearchBox did not serve the box: HTTP 404: This box either does not exist or is not public; web page: not public: ResearchBox asks for a captcha instead of showing the box; a peer-review link with its passcode is needed",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR' target='_blank'>researchbox.org/8285&PEER_REVIEW_passcode=NNONJR<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR' target='_blank'>researchbox.org/8285&PEER_REVIEW_passcode=NNONJR<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR' target='_blank'>researchbox.org/8285&PEER_REVIEW_passcode=NNONJR<\/a>\", \n    Platform = \"researchbox\", Error = \"ResearchBox did not serve the box: HTTP 404: This box either does not exist or is not public; web page: not public: ResearchBox asks for a captcha instead of showing the box; a peer-review link with its passcode is needed\", \n    \"All Files\" = 0L, \"Data Files\" = 0L, \"Code Files\" = 0L, READMEs = 0L, \n    Archives = 0L), row.names = c(NA, -1L), class = c(\"tbl_df\", \n\"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th>Error<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR' target='_blank'>researchbox.org/8285&PEER_REVIEW_passcode=NNONJR<\/a><\/td><td>researchbox<\/td><td>ResearchBox did not serve the box: HTTP 404: This box either does not exist or is not public; web page: not public: ResearchBox asks for a captcha instead of showing the box; a peer-review link with its passcode is needed<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "README files were found in all repositories."
         ]
@@ -995,6 +995,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

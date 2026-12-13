@@ -132,7 +132,7 @@
         "t": "chr",
         "v": [
           "The peer review of this article is public: we found 1 document.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Documents = \"Peer review history\", Round = \"\", \n    Date = \"\", Reviewer = \"\", Where = \"<a href='https://example.org/thanks' target='_blank'>example.org/thanks<\/a>\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 12, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Documents<\/th><th>Round<\/th><th>Date<\/th><th>Reviewer<\/th><th>Where<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Peer review history<\/td><td><\/td><td><\/td><td><\/td><td><a href='https://example.org/thanks' target='_blank'>example.org/thanks<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -262,6 +262,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

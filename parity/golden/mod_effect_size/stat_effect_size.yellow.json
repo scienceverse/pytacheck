@@ -304,9 +304,9 @@
         "v": [
           "We recommend checking the sentences below, and add any missing effect sizes.",
           "For t-tests with a reported d, coherence checks yielded 1 match under assumptions.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"We also ran an ANOVA, F(1, 13) = 2.34, p = .23.\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>We also ran an ANOVA, F(1, 13) = 2.34, p = .23.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating that effect sizes are often not reported:\n\n* Peng, C.-Y. J., Chen, L.-T., Chiang, H.-M., & Chiang, Y.-C. (2013). The Impact of APA and AERA Guidelines on Effect Size Reporting. Educational Psychology Review, 25(2), 157–209. doi:[10.1007/s10648-013-9218-2](https://doi.org/10.1007/s10648-013-9218-2).\n\nFor educational material on reporting effect sizes:\n\n* [Guide to Effect Sizes and Confidence Intervals](https://matthewbjane.quarto.pub/guide-to-effect-sizes-and-confidence-intervals/)\n\n:::\n",
-          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Sentence = c(\"A was bigger than B, t(124) = 1.23, p 0.013, d = 0.34.\", \n\"We also ran an ANOVA, F(1, 13) = 2.34, p = .23.\"), \"Effect Size\" = c(\"d = 0.34\", \nNA), \"Reported Test\" = c(\"t(124) = 1.23\", \"F(1, 13) = 2.34\"), \n    \"Test Type\" = c(\"t-test\", \"F-test\"), \"d Coherence\" = c(\"match_under_assumptions\", \n    NA), \"d Assumption\" = c(\"independent_unequal_n_range\", NA\n    ), \"d Coherence Note\" = c(\"Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).\", \n    NA), \"eta Coherence\" = c(NA, \"indeterminate\"), \"eta Assumption\" = c(NA, \n    \"none\"), \"eta Coherence Note\" = c(NA, \"No parseable eta-squared effect size found.\"\n    )), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-tip title=\"All detected and assessed stats\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Sentence<\/th><th>Effect Size<\/th><th>Reported Test<\/th><th>Test Type<\/th><th>d Coherence<\/th><th>d Assumption<\/th><th>d Coherence Note<\/th><th>eta Coherence<\/th><th>eta Assumption<\/th><th>eta Coherence Note<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>A was bigger than B, t(124) = 1.23, p 0.013, d = 0.34.<\/td><td>d = 0.34<\/td><td>t(124) = 1.23<\/td><td>t-test<\/td><td>match_under_assumptions<\/td><td>independent_unequal_n_range<\/td><td>Match under independent-samples unequal-n range assumption (closest split n1 = 15, n2 = 111, N = 126).<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>We also ran an ANOVA, F(1, 13) = 2.34, p = .23.<\/td><td data-na=\"1\"><\/td><td>F(1, 13) = 2.34<\/td><td>F-test<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>indeterminate<\/td><td>none<\/td><td>No parseable eta-squared effect size found.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -372,6 +372,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

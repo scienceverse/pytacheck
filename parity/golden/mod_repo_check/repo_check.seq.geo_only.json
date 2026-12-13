@@ -126,9 +126,9 @@
         "v": [
           "#### Sequence and expression archives",
           "The paper deposited a data set in an archive for sequence and expression data. We list them, but do not download them or check them as data and code: these archives keep raw data, such as sequencing reads, in their own formats.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Deposit = \"<a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>GSE149523<\/a>\", \n    Archive = \"GEO\", Title = NA_character_, Holds = \"\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Deposit<\/th><th>Archive<\/th><th>Title<\/th><th>Holds<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>GSE149523<\/a><\/td><td>GEO<\/td><td data-na=\"1\"><\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523' target='_blank'>www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149523<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "",
           "README files were found in all repositories."
@@ -1093,6 +1093,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

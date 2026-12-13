@@ -305,7 +305,13 @@
           {
             "t": "chr",
             "v": [
-              null
+              "Gossiping about Deviance"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Supplementary files for \"Gossiping about deviance: Evidence that deviance spurs the gossip that builds bonds.\""
             ]
           },
           {
@@ -353,7 +359,7 @@
           {
             "t": "chr",
             "v": [
-              null
+              "2017-05-22"
             ]
           },
           {
@@ -365,31 +371,25 @@
           {
             "t": "chr",
             "v": [
-              null
+              "2017"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "registrations"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "registration"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
+              "Open-Ended Registration"
             ]
           },
           {
@@ -522,6 +522,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

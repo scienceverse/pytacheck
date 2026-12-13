@@ -1,0 +1,55 @@
+"area": "mod_bibr_extras"
+"cases":
+# --- author_check -----------------------------------------------------------
+- "id": "author_check.demo"
+  "module": "author_check"
+  "args": {"paper": {"$paper": "demo"}}
+- "id": "author_check.psychsci"
+  "module": "author_check"
+  "args":
+    "paper":
+      "$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"]
+- "id": "author_check.test_paper"
+  "module": "author_check"
+  "args": {"paper": {"$test_paper": {"text": ["A simple paper with no authors."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}
+
+# --- figure_table_refs ------------------------------------------------------
+- "id": "figure_table_refs.demo"
+  "module": "figure_table_refs"
+  "args": {"paper": {"$paper": "demo"}}
+- "id": "figure_table_refs.psychsci"
+  "module": "figure_table_refs"
+  "args":
+    "paper":
+      "$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"]
+- "id": "figure_table_refs.test_paper"
+  "module": "figure_table_refs"
+  "args": {"paper": {"$test_paper": {"text": ["No figures or tables here."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}
+
+# --- license_check ----------------------------------------------------------
+- "id": "license_check.demo"
+  "module": "license_check"
+  "args": {"paper": {"$paper": "demo"}}
+- "id": "license_check.psychsci"
+  "module": "license_check"
+  "args":
+    "paper":
+      "$read": ["upstream/metacheck/tests/testthat/fixtures/psychsci/0956797613520608.json", "upstream/metacheck/tests/testthat/fixtures/psychsci/0956797614522816.json"]
+- "id": "license_check.cc_by_text"
+  "module": "license_check"
+  "args": {"paper": {"$test_paper": {"text": ["This article is distributed under the terms of the Creative Commons Attribution 4.0 International License (CC BY 4.0)."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "license_check.cc_by_nc_text"
+  "module": "license_check"
+  "args": {"paper": {"$test_paper": {"text": ["Published under a CC BY-NC-ND 4.0 license."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "license_check.all_rights_reserved"
+  "module": "license_check"
+  "args": {"paper": {"$test_paper": {"text": ["Copyright 2025 The Authors. All rights reserved."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}
+- "id": "license_check.none"
+  "module": "license_check"
+  "args": {"paper": {"$test_paper": {"text": ["No license is stated in this paper."]}}}
+  "compare": {"ignore": ["summary_table.paper_id"]}

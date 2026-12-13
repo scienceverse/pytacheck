@@ -1,0 +1,94 @@
+"area": "mod_tortured_phrases"
+"cases":
+# --- db-pps helpers ---------------------------------------------------------
+- "id": "pps_read_csv.sample"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); metacheck:::.pps_read_csv(tp_fixture_csv())"
+        "py": "(lambda H, P: P._pps_read_csv(H.tp_fixture_csv()))(__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]), __import__(\"metacheck.db.pps\", fromlist=[\"x\"]))"
+- "id": "pps_parse.queries"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "lapply(c('\"counterfeit consciousness\"', '\"surface highlights\" NOT \"specular\"', '\"irregular forest\" AND \"choice tree\"', '\"signal to clamor\" OR \"signal-to-clamor\"', '\"machine learning\"~2 AND \"counterfeit\"'), metacheck:::.pps_parse)"
+        "py": "[__import__(\"metacheck.db.pps\", fromlist=[\"x\"])._pps_parse(q) for q in ['\"counterfeit consciousness\"', '\"surface highlights\" NOT \"specular\"', '\"irregular forest\" AND \"choice tree\"', '\"signal to clamor\" OR \"signal-to-clamor\"', '\"machine learning\"~2 AND \"counterfeit\"']]"
+- "id": "pps_words.punctuation_and_hyphens"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.pps_words(c('Material preparation, data collection.', 'Pre-handling of self-regulated learning', 'DDoS assault (2024)'))"
+        "py": "__import__(\"metacheck.db.pps\", fromlist=[\"x\"])._pps_words(['Material preparation, data collection.', 'Pre-handling of self-regulated learning', 'DDoS assault (2024)'])"
+- "id": "pps_as_written.cases"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.pps_as_written(c('ddos assault', 'pre handling', 'counterfeit consciousness'), c('A DDoS assault occurred.', 'Use Pre-Handling steps.', 'Counterfeit Consciousness in ML'))"
+        "py": "__import__(\"metacheck.db.pps\", fromlist=[\"x\"])._pps_as_written(['ddos assault', 'pre handling', 'counterfeit consciousness'], ['A DDoS assault occurred.', 'Use Pre-Handling steps.', 'Counterfeit Consciousness in ML'])"
+
+# --- tortured_phrases module ------------------------------------------------
+- "id": "tortured_phrases.empty"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(character(0))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper([])"
+- "id": "tortured_phrases.clean_and_punctuation"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(c('Material preparation, data collection proceeded normally.', 'We observed surface highlights from specular reflection.', 'Self-pre-handling is hyphenated outside.', 'An irregular forest without trees.'))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper(['Material preparation, data collection proceeded normally.', 'We observed surface highlights from specular reflection.', 'Self-pre-handling is hyphenated outside.', 'An irregular forest without trees.'])"
+- "id": "tortured_phrases.single_green"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(c('We trained on preparation data for the experiment.', 'Everything else was ordinary.'))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper(['We trained on preparation data for the experiment.', 'Everything else was ordinary.'])"
+- "id": "tortured_phrases.multi_yellow"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(c('We used Counterfeit Consciousness and Pre-Handling.', 'A DDoS assault hit the server.', 'Surface highlights appeared clearly.'))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper(['We used Counterfeit Consciousness and Pre-Handling.', 'A DDoS assault hit the server.', 'Surface highlights appeared clearly.'])"
+- "id": "tortured_phrases.five_red"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(c('Counterfeit consciousness used preparation data with pre-handling.', 'A profound neural system detected a DDoS assault.', 'An irregular forest used a choice tree.', 'The signal-to-clamor ratio was high.', 'Surface highlights were measured.'))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper(['Counterfeit consciousness used preparation data with pre-handling.', 'A profound neural system detected a DDoS assault.', 'An irregular forest used a choice tree.', 'The signal-to-clamor ratio was high.', 'Surface highlights were measured.'])"
+- "id": "tortured_phrases.backup_source"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paper(c('Counterfeit consciousness used preparation data.'), source_kind = 'backup')"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paper(['Counterfeit consciousness used preparation data.'], source_kind='backup')"
+- "id": "tortured_phrases.paperlist"
+  "module": "tortured_phrases"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_paperlist(list(p_clean = c('Ordinary methods.'), p_one = c('We used preparation data.'), p_two = c('Machine deep learning counterfeit system.', 'A DDoS assault occurred.')))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_paperlist({'p_clean': ['Ordinary methods.'], 'p_one': ['We used preparation data.'], 'p_two': ['Machine deep learning counterfeit system.', 'A DDoS assault occurred.']})"
+- "id": "tortured_phrases.report_tables"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_tortured_phrases/parity_helpers.R\")); tp_report_tables(c('Counterfeit consciousness used preparation data.', 'A DDoS assault occurred.'))"
+        "py": "__import__(\"tests.mod_tortured_phrases.parity_helpers\", fromlist=[\"x\"]).tp_report_tables(['Counterfeit consciousness used preparation data.', 'A DDoS assault occurred.'])"

@@ -126,7 +126,7 @@ def _paper_row(paper: Paper) -> dict[str, Any]:
         or "all rights reserved", is yellow; no license found is na.
     """,
     keywords=["general"],
-    author=["Jakub Werner"],
+    author=["Jakub Werner <jakub@jakubwerner.com>"],
     params={"paper": "a paper object or paperlist object"},
 )
 def license_check(paper: Any) -> dict[str, Any]:

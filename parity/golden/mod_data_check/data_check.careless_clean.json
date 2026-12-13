@@ -21,6 +21,7 @@
       "structure",
       "previews",
       "previews_partial",
+      "memory_stopped",
       "gated_repos",
       "count_refused",
       "manifest_path",
@@ -95,10 +96,14 @@
           "labels_from",
           "paired_labels",
           "score_of",
+          "copy_of",
+          "copy_how",
           "table_kind",
           "unit_column",
           "rows_per_unit",
           "unit_evidence",
+          "answer_set",
+          "answer_order",
           "shape",
           "level_source"
         ],
@@ -794,6 +799,38 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "one row per unit",
               "one row per unit",
               "one row per unit",
@@ -856,6 +893,38 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "all different",
@@ -898,9 +967,9 @@
           "**Repository: https://osf.io/clean**",
           "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── survey.csv  📊 data ex1\n```\n:::",
           "#### Data Files",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(participant_id = 1:40, panas_1 = c(1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, 5L, 1L, \n5L, 1L, 5L, 1L, 5L), panas_2 = c(5L, 3L, 5L, 1L, 4L, 2L, 2L, \n5L, 2L, 5L, 1L, 1L, 4L, 4L, 1L, 3L, 5L, 4L, 4L, 2L, 1L, 1L, 1L, \n4L, 3L, 2L, 1L, 2L, 1L, 1L, 3L, 1L, 4L, 3L, 4L, 5L, 4L, 1L, 2L, \n3L), panas_3 = c(2L, 5L, 2L, 5L, 3L, 2L, 4L, 2L, 2L, 5L, 1L, \n5L, 1L, 4L, 3L, 3L, 5L, 2L, 4L, 5L, 2L, 4L, 1L, 5L, 4L, 2L, 4L, \n5L, 4L, 2L, 3L, 4L, 2L, 1L, 3L, 2L, 4L, 2L, 5L, 2L), panas_4 = c(3L, \n1L, 1L, 3L, 2L, 2L, 4L, 3L, 5L, 2L, 4L, 2L, 1L, 3L, 2L, 5L, 1L, \n4L, 2L, 4L, 3L, 4L, 5L, 4L, 1L, 3L, 2L, 5L, 3L, 2L, 1L, 1L, 4L, \n5L, 5L, 2L, 4L, 3L, 1L, 1L), panas_5 = c(2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, 4L, 2L, \n4L, 2L, 4L), panas_6 = c(4L, 5L, 4L, 4L, 4L, 3L, 1L, 2L, 5L, \n2L, 4L, 3L, 3L, 4L, 3L, 2L, 2L, 4L, 2L, 2L, 4L, 1L, 5L, 1L, 3L, \n1L, 5L, 5L, 2L, 4L, 4L, 2L, 2L, 1L, 3L, 5L, 1L, 5L, 1L, 1L), \n    panas_7 = c(3L, 3L, 3L, 5L, 3L, 2L, 3L, 5L, 1L, 1L, 3L, 2L, \n    1L, 5L, 2L, 4L, 2L, 3L, 2L, 1L, 1L, 5L, 3L, 4L, 1L, 4L, 5L, \n    4L, 5L, 4L, 2L, 1L, 1L, 2L, 4L, 4L, 5L, 2L, 1L, 1L), panas_8 = c(1L, \n    4L, 4L, 2L, 4L, 1L, 2L, 4L, 1L, 4L, 3L, 1L, 2L, 1L, 1L, 4L, \n    4L, 5L, 4L, 2L, 2L, 3L, 2L, 3L, 5L, 3L, 4L, 2L, 1L, 5L, 5L, \n    3L, 2L, 4L, 5L, 2L, 2L, 4L, 3L, 4L), panas_9 = c(5L, 2L, \n    4L, 2L, 5L, 1L, 1L, 2L, 5L, 4L, 5L, 5L, 5L, 5L, 2L, 5L, 4L, \n    5L, 3L, 3L, 4L, 3L, 5L, 5L, 5L, 1L, 4L, 3L, 3L, 4L, 1L, 2L, \n    1L, 2L, 1L, 5L, 3L, 1L, 2L, 5L), panas_10 = c(4L, 3L, 5L, \n    4L, 1L, 4L, 1L, 5L, 5L, 5L, 3L, 1L, 1L, 2L, 4L, 3L, 1L, 5L, \n    4L, 1L, 2L, 2L, 4L, 4L, 4L, 4L, 4L, 1L, 1L, 2L, 4L, 4L, 4L, \n    2L, 3L, 2L, 5L, 5L, 1L, 1L)), row.names = c(NA, 40L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">participant_<wbr>id<\/th><th class=\"dt-right\">panas_<wbr>1<\/th><th class=\"dt-right\">panas_<wbr>2<\/th><th class=\"dt-right\">panas_<wbr>3<\/th><th class=\"dt-right\">panas_<wbr>4<\/th><th class=\"dt-right\">panas_<wbr>5<\/th><th class=\"dt-right\">panas_<wbr>6<\/th><th class=\"dt-right\">panas_<wbr>7<\/th><th class=\"dt-right\">panas_<wbr>8<\/th><th class=\"dt-right\">panas_<wbr>9<\/th><th class=\"dt-right\">panas_<wbr>10<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">21<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">22<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">23<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">24<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">25<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">26<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">27<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">28<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">29<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">30<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">31<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">32<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">33<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">34<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">35<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">36<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">37<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">38<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">39<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">40<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">4<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">1<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
-          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"panas_1\", \"panas_10\", \"panas_2\", \"panas_3\", \n\"panas_4\", \"panas_5\", \"panas_6\", \"panas_7\", \"panas_8\", \"panas_9\", \n\"participant_id\"), Representation = c(\"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \"numeric\", \n\"numeric\", \"text\"), Level = c(\"nominal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"ordinal\", \"nominal\", \"ordinal\", \"ordinal\", \"ordinal\", \n\"ordinal\", \"nominal\"), Concept = c(\"\", \"likert\", \"likert\", \"likert\", \n\"likert\", \"\", \"likert\", \"likert\", \"likert\", \"likert\", \"id\"), \n    Role = c(\"design\", \"measure\", \"measure\", \"measure\", \"measure\", \n    \"design\", \"measure\", \"measure\", \"measure\", \"measure\", \"identifier\"\n    ), Unit = c(\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"), \n    Rows = c(40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, 40L, \n    40L), \"% Missing\" = c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), \"N Unique\" = c(2L, \n    5L, 5L, 5L, 5L, 2L, 5L, 5L, 5L, 5L, 40L), Mean = c(3, 3.025, \n    2.75, 3.15, 2.825, 3, 2.975, 2.825, 2.95, 3.325, NA), SD = c(2.025, \n    1.493, 1.481, 1.369, 1.394, 1.013, 1.423, 1.448, 1.339, 1.542, \n    NA), Min = c(1, 1, 1, 1, 1, 2, 1, 1, 1, 1, NA), Max = c(5, \n    5, 5, 5, 5, 4, 5, 5, 5, 5, NA)), row.names = c(\"panas_1\", \n\"panas_10\", \"panas_2\", \"panas_3\", \"panas_4\", \"panas_5\", \"panas_6\", \n\"panas_7\", \"panas_8\", \"panas_9\", \"participant_id\"), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## survey.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Representation<\/th><th>Level<\/th><th>Concept<\/th><th>Role<\/th><th>Unit<\/th><th class=\"dt-right\">Rows<\/th><th class=\"dt-right\">% Missing<\/th><th class=\"dt-right\">N Unique<\/th><th class=\"dt-right\">Mean<\/th><th class=\"dt-right\">SD<\/th><th class=\"dt-right\">Min<\/th><th class=\"dt-right\">Max<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>panas_1<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">2.025<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>panas_10<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.025<\/td><td class=\"dt-right\">1.493<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td>panas_2<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2.75<\/td><td class=\"dt-right\">1.481<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>panas_3<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.15<\/td><td class=\"dt-right\">1.369<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td>panas_4<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2.825<\/td><td class=\"dt-right\">1.394<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>panas_5<\/td><td>numeric<\/td><td>nominal<\/td><td><\/td><td>design<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1.013<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td>panas_6<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2.975<\/td><td class=\"dt-right\">1.423<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>panas_7<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2.825<\/td><td class=\"dt-right\">1.448<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td>panas_8<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">2.95<\/td><td class=\"dt-right\">1.339<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"even\"><td>panas_9<\/td><td>numeric<\/td><td>ordinal<\/td><td>likert<\/td><td>measure<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">5<\/td><td class=\"dt-right\">3.325<\/td><td class=\"dt-right\">1.542<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td>participant_id<\/td><td>text<\/td><td>nominal<\/td><td>id<\/td><td>identifier<\/td><td><\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">40<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "This module runs automated data-quality checks (empty columns, SPSS filter variables, category casing, stray whitespace, numbers stored as text, problematic and colliding column names, mixed text encodings, personal information, spreadsheet formatting, and careless responding) on the extracted data files.",
           "We examined 11 columns across 1 data file.",
           "#### Careless Responding",
@@ -1808,6 +1877,29 @@
         ]
       },
       {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "source_file",
+          "reason"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "null"
       },
       {
@@ -1946,6 +2038,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

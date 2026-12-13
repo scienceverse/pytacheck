@@ -1,0 +1,16 @@
+{
+  "id": "pps_as_written.cases",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "DDoS assault",
+      "Pre-Handling",
+      "Counterfeit Consciousness"
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

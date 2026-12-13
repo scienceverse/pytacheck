@@ -142,7 +142,7 @@
           {
             "t": "chr",
             "v": [
-              null
+              "12345678"
             ]
           },
           {
@@ -184,7 +184,31 @@
           {
             "t": "chr",
             "v": [
-              null
+              "J1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "12"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1e+05"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1.5"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1.50"
             ]
           },
           {
@@ -202,37 +226,13 @@
           {
             "t": "chr",
             "v": [
-              null
+              "TRUE"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
+              "2020"
             ]
           },
           {
@@ -426,8 +426,8 @@
             "v": [
               1,
               2,
-              3,
-              4
+              2,
+              null
             ]
           },
           {
@@ -453,7 +453,7 @@
             "v": [
               null,
               null,
-              null,
+              "TRUE",
               null
             ]
           },
@@ -461,7 +461,7 @@
             "t": "chr",
             "v": [
               null,
-              null,
+              "Kim, B.",
               null,
               null
             ]
@@ -479,9 +479,9 @@
             "t": "lgl",
             "v": [
               true,
-              false,
-              false,
-              false
+              null,
+              null,
+              null
             ]
           },
           {
@@ -546,7 +546,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 3,
         "names": [
           "affiliation_id",
           "text",
@@ -560,42 +560,89 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1,
+              2,
+              3
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Uni A",
+              "Uni B",
+              "Uni C"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              "NL",
+              null
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "int",
+                "v": [
+                  1,
+                  2,
+                  2
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  3
+                ]
+              },
+              {
+                "t": "int",
+                "v": []
+              }
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 2,
         "names": [
           "funding_id",
           "funder",
@@ -606,25 +653,56 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1,
+              2
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "NSF",
+              null
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  "A1",
+                  "2",
+                  "2.5"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              null
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "chr",
+                "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
+              }
+            ]
           }
         ]
       },
@@ -751,7 +829,7 @@
             "t": "int",
             "v": [
               1,
-              1,
+              2,
               1
             ]
           },
@@ -759,7 +837,7 @@
             "t": "int",
             "v": [
               null,
-              null,
+              1,
               null
             ]
           },
@@ -767,7 +845,7 @@
             "t": "chr",
             "v": [
               "intro",
-              "unknown",
+              "weird_type",
               "references"
             ]
           }
@@ -796,7 +874,7 @@
           {
             "t": "chr",
             "v": [
-              "https://osf.io/abc",
+              " https://osf.io/abc. ",
               "https://example.org"
             ]
           },
@@ -817,14 +895,14 @@
           {
             "t": "int",
             "v": [
-              null,
+              0,
               null
             ]
           },
           {
             "t": "int",
             "v": [
-              null,
+              5,
               null
             ]
           },
@@ -951,7 +1029,7 @@
             "t": "chr",
             "v": [
               null,
-              "2021"
+              null
             ]
           },
           {
@@ -1014,13 +1092,6 @@
             "t": "lgl",
             "v": [
               false,
-              false
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
               null
             ]
           },
@@ -1049,6 +1120,13 @@
             "t": "chr",
             "v": [
               null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "5",
               null
             ]
           },
@@ -1063,7 +1141,7 @@
       },
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 5,
         "names": [
           "xref_id",
           "target_id",
@@ -1080,16 +1158,18 @@
               1,
               2,
               3,
-              4
+              4,
+              5
             ]
           },
           {
             "t": "int",
             "v": [
               1,
+              null,
               2,
-              3,
-              4
+              1,
+              1
             ]
           },
           {
@@ -1098,7 +1178,8 @@
               "bib",
               "figure",
               "bib",
-              "bib"
+              "bibr",
+              "footnote"
             ]
           },
           {
@@ -1107,7 +1188,8 @@
               "(Lee, 2020)",
               "Fig. 1",
               "[2]",
-              "old style"
+              "old style",
+              "1"
             ]
           },
           {
@@ -1116,12 +1198,14 @@
               1,
               1,
               6,
-              6
+              6,
+              1
             ]
           },
           {
             "t": "int",
             "v": [
+              14,
               null,
               null,
               null,
@@ -1131,6 +1215,7 @@
           {
             "t": "int",
             "v": [
+              25,
               null,
               null,
               null,
@@ -1163,13 +1248,7 @@
           {
             "t": "chr",
             "v": [
-              "Intro"
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              null
+              "Figure 1"
             ]
           },
           {
@@ -1179,6 +1258,12 @@
             ]
           },
           {
+            "t": "int",
+            "v": [
+              3
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               null
@@ -1187,7 +1272,7 @@
           {
             "t": "chr",
             "v": [
-              "Body sentence (Lee, 2020) with t(28) = 2.1, p = .04. 42"
+              "Figure 1. A caption."
             ]
           },
           {
@@ -1236,15 +1321,7 @@
           {
             "t": "chr",
             "v": [
-              "Intro",
-              null,
-              null
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              null,
+              "Table 1",
               null,
               null
             ]
@@ -1253,8 +1330,16 @@
             "t": "int",
             "v": [
               1,
-              3,
-              3
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4,
+              null,
+              null
             ]
           },
           {
@@ -1321,9 +1406,9 @@
           {
             "t": "chr",
             "v": [
-              "Body sentence (Lee, 2020) with t(28) = 2.1, p = .04. 42",
-              "Figure 1. A caption. Table 1. Means and SDs. 1 A footnote with https://osf.io/abcde.",
-              "Figure 1. A caption. Table 1. Means and SDs. 1 A footnote with https://osf.io/abcde."
+              "Table 1. Means and SDs.",
+              null,
+              null
             ]
           },
           {
@@ -1346,7 +1431,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 2,
         "names": [
           "footnote_id",
           "label",
@@ -1355,15 +1440,24 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1,
+              2
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null,
+              "2"
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              5,
+              5
+            ]
           }
         ]
       },
@@ -1426,7 +1520,7 @@
           {
             "t": "int",
             "v": [
-              null,
+              30,
               null,
               null,
               null,
@@ -1446,7 +1540,7 @@
           {
             "t": "int",
             "v": [
-              null,
+              41,
               null,
               null,
               null,
@@ -1486,7 +1580,7 @@
           {
             "t": "chr",
             "v": [
-              null,
+              "t(28) = 2.1",
               null,
               null,
               null,
@@ -1817,7 +1911,7 @@
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "service",
           "service_id",
@@ -1847,110 +1941,294 @@
         "v": [
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "crossref"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "10.1234/xyz"
+            ]
           },
           {
             "t": "dbl",
-            "v": []
+            "v": [
+              0.97
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "journal-article"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://doi.org/10.1234/XYZ"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Edge"
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "given",
+                      "family",
+                      "orcid",
+                      "affiliation"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "A"
+                        ]
+                      },
+                      {
+                        "t": "chr",
+                        "v": [
+                          "B"
+                        ]
+                      },
+                      {
+                        "t": "null"
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "U"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": [
+                      "family"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "C"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "null"
+                  }
+                ]
+              }
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "null"
+              }
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "int",
-            "v": []
+            "v": [
+              2020
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "2020-01"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": [
+                      "name",
+                      "award_ids"
+                    ],
+                    "v": [
+                      {
+                        "t": "chr",
+                        "v": [
+                          "F"
+                        ]
+                      },
+                      {
+                        "t": "list",
+                        "names": null,
+                        "v": [
+                          {
+                            "t": "chr",
+                            "v": [
+                              "1"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "df",
+                "nrow": 3,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": [
+                      "A",
+                      null,
+                      null
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "B",
+                      "C",
+                      null
+                    ]
+                  }
+                ]
+              }
+            ]
           },
           {
             "t": "list",
             "names": null,
-            "v": []
+            "v": [
+              {
+                "t": "df",
+                "nrow": 0,
+                "names": [
+                  "given",
+                  "family"
+                ],
+                "v": [
+                  {
+                    "t": "chr",
+                    "v": []
+                  },
+                  {
+                    "t": "chr",
+                    "v": []
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "affiliation_id",
           "service",
@@ -1962,33 +2240,45 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "ror"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "https://ror.org/x"
+            ]
           },
           {
             "t": "dbl",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "Uni A"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "US"
+            ]
           }
         ]
       },
       {
         "t": "df",
-        "nrow": 0,
+        "nrow": 1,
         "names": [
           "funding_id",
           "service",
@@ -2001,31 +2291,45 @@
         "v": [
           {
             "t": "int",
-            "v": []
+            "v": [
+              1
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "ror"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "x"
+            ]
           },
           {
             "t": "dbl",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "NSF"
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              null
+            ]
           },
           {
             "t": "chr",
-            "v": []
+            "v": [
+              "10.13039/100000001"
+            ]
           }
         ]
       },
@@ -2137,10 +2441,7 @@
                     ],
                     "v": [
                       {
-                        "t": "chr",
-                        "v": [
-                          null
-                        ]
+                        "t": "null"
                       },
                       {
                         "t": "chr",
@@ -2158,9 +2459,9 @@
                     ],
                     "v": [
                       {
-                        "t": "chr",
+                        "t": "int",
                         "v": [
-                          "5"
+                          5
                         ]
                       },
                       {
@@ -2174,9 +2475,7 @@
                 ]
               },
               {
-                "t": "list",
-                "names": null,
-                "v": []
+                "t": "null"
               }
             ]
           },
@@ -2191,8 +2490,7 @@
                   {
                     "t": "list",
                     "names": [
-                      "given",
-                      "family"
+                      "given"
                     ],
                     "v": [
                       {
@@ -2200,26 +2498,16 @@
                         "v": [
                           "E"
                         ]
-                      },
-                      {
-                        "t": "lgl",
-                        "v": [
-                          null
-                        ]
                       }
                     ]
                   }
                 ]
               },
               {
-                "t": "list",
-                "names": null,
-                "v": []
+                "t": "null"
               },
               {
-                "t": "list",
-                "names": null,
-                "v": []
+                "t": "null"
               }
             ]
           },
@@ -2332,22 +2620,13 @@
             "names": null,
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  null
-                ]
+                "t": "null"
               },
               {
-                "t": "lgl",
-                "v": [
-                  null
-                ]
+                "t": "null"
               },
               {
-                "t": "lgl",
-                "v": [
-                  null
-                ]
+                "t": "null"
               }
             ]
           },
@@ -2487,11 +2766,13 @@
         "t": "list",
         "names": [
           "producer",
-          "converter",
           "completed_at",
-          "ocr",
-          "llm",
-          "warnings"
+          "settings",
+          "timings",
+          "diagnostics",
+          "warnings",
+          "custom_key",
+          "ocr"
         ],
         "v": [
           {
@@ -2509,34 +2790,9 @@
                 ]
               },
               {
-                "t": "chr",
+                "t": "int",
                 "v": [
-                  "12"
-                ]
-              },
-              {
-                "t": "null"
-              }
-            ]
-          },
-          {
-            "t": "list",
-            "names": [
-              "name",
-              "version",
-              "build_sha"
-            ],
-            "v": [
-              {
-                "t": "chr",
-                "v": [
-                  "metacheck"
-                ]
-              },
-              {
-                "t": "chr",
-                "v": [
-                  "0.5.2.26"
+                  12
                 ]
               },
               {
@@ -2547,46 +2803,210 @@
           {
             "t": "chr",
             "v": [
-              "<now>"
+              "2026-01-02T03:04:05Z"
             ]
           },
           {
-            "t": "null"
-          },
-          {
-            "t": "null"
+            "t": "list",
+            "names": [],
+            "v": []
           },
           {
             "t": "list",
-            "names": null,
+            "names": [
+              "total_seconds",
+              "tiny",
+              "pi",
+              "big",
+              "neg",
+              "list",
+              "nested",
+              "exp",
+              "int_like"
+            ],
             "v": [
               {
+                "t": "int",
+                "v": [
+                  100000
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  1e-07
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  3.1416
+                ]
+              },
+              {
+                "t": "dbl",
+                "v": [
+                  3000000000
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  0
+                ]
+              },
+              {
                 "t": "list",
-                "names": [
-                  "code",
-                  "message"
-                ],
+                "names": null,
                 "v": [
                   {
-                    "t": "chr",
+                    "t": "int",
                     "v": [
-                      "METACHECK_FROM_OLDER_FORM"
+                      1
+                    ]
+                  },
+                  {
+                    "t": "dbl",
+                    "v": [
+                      2.5
+                    ]
+                  },
+                  {
+                    "t": "null"
+                  },
+                  {
+                    "t": "lgl",
+                    "v": [
+                      true
                     ]
                   },
                   {
                     "t": "chr",
                     "v": [
-                      "The paper was saved in metacheck's older form and brought to the 12.x form on reading: a caption of several sentences is several text rows, and the source file's SHA-256 is unknown."
+                      "s"
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": []
+                  },
+                  {
+                    "t": "list",
+                    "names": [],
+                    "v": []
+                  }
+                ]
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": [
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          1
+                        ]
+                      },
+                      {
+                        "t": "int",
+                        "v": [
+                          2
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "t": "list",
+                    "names": null,
+                    "v": [
+                      {
+                        "t": "int",
+                        "v": [
+                          3
+                        ]
+                      }
                     ]
                   }
                 ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  100000
+                ]
+              },
+              {
+                "t": "int",
+                "v": [
+                  5
+                ]
               }
             ]
+          },
+          {
+            "t": "list",
+            "names": [
+              "citation_linking",
+              "str",
+              "empty_obj",
+              "empty_arr"
+            ],
+            "v": [
+              {
+                "t": "dbl",
+                "v": [
+                  0.9412
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  "é \u0001 <\/x>  \t"
+                ]
+              },
+              {
+                "t": "list",
+                "names": [],
+                "v": []
+              },
+              {
+                "t": "list",
+                "names": null,
+                "v": []
+              }
+            ]
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": [
+              "dropped"
+            ],
+            "v": [
+              {
+                "t": "lgl",
+                "v": [
+                  true
+                ]
+              }
+            ]
+          },
+          {
+            "t": "null"
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

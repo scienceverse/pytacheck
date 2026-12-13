@@ -938,7 +938,7 @@
             "t": "int",
             "v": [
               4,
-              2
+              null
             ]
           },
           {
@@ -952,7 +952,7 @@
             "t": "chr",
             "v": [
               "Figure 1. The design.",
-              "A line Grobid put in no section. Another line in no section."
+              null
             ]
           },
           {
@@ -1014,7 +1014,7 @@
           {
             "t": "int",
             "v": [
-              2
+              null
             ]
           },
           {
@@ -1037,7 +1037,7 @@
           {
             "t": "chr",
             "v": [
-              "A line Grobid put in no section. Another line in no section."
+              null
             ]
           },
           {
@@ -1770,7 +1770,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.5.2.26"
+                  "0.5.2.39"
                 ]
               },
               {
@@ -1821,6 +1821,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

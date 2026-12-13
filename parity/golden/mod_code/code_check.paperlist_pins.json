@@ -319,12 +319,12 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"analysis.R\", \"analysis.R\", \"analysis.R\"\n), \"% Comments\" = c(\"25%\", \"43%\", \"40%\"), \"Missing Files\" = c(0L, \n1L, 0L), \"Absolute Paths\" = c(0L, 0L, 0L), \"Code Between Libraries\" = c(1L, \n1L, NA)), row.names = c(NA, 3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><th>% Comments<\/th><th class=\"dt-right\">Missing Files<\/th><th class=\"dt-right\">Absolute Paths<\/th><th class=\"dt-right\">Code Between Libraries<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>25%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"even\"><td>analysis.R<\/td><td>43%<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td>analysis.R<\/td><td>40%<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\" data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code Comments",
           "Best programming practice is to add comments to code, to explain what the code does (to yourself in the future, or peers who want to re-use your code). All your code files had comments.",
           "#### Missing Files",
           "The scripts load files, but 1 script loaded 1 file that could not be automatically identified in the repository. Check if the following files are made available, so that others can reproduce your code, or that the files are missing:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File name\" = \"analysis.R\", \"Missing Files\" = \"data.csv\"), row.names = 2L, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File name<\/th><th>Missing Files<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Absolute Paths",
           "Best programming practice is to use relative file paths (e.g., './files') instead of absolute file paths (e.g., 'C://Lakens/project_dir/files') as these folder names do not exist on other computers. No absolute file paths were found in any of the code files.",
           "",
@@ -665,6 +665,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

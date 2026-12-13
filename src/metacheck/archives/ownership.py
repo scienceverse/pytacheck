@@ -758,8 +758,40 @@ def _repo_readme_text(url: Any, n: int = 20000) -> str | None:
         return None
     if r is None or r.status_code != 200:
         return None
-    b = r.content[:300000].replace(b"\x00", b"")
-    return b.decode("utf-8", errors="replace")[:n]
+    raw = r.content
+    cut = len(raw) > 300_000
+    if cut:
+        raw = raw[:300_000]
+    s = _repo_readme_utf8(raw, cut=cut)
+    if s is None:
+        return None
+    return s[:n]
+
+
+def _repo_readme_utf8(b: bytes | bytearray | memoryview | None, cut: bool = False) -> str | None:
+    """Port of ``R/repo-ownership.R::.repo_readme_utf8()`` (medrxiv_metacheck#8).
+
+    The bytes of a README as UTF-8 text. Bytes that are not valid UTF-8 are read as
+    Latin-1; when the bytes were cut off (*cut*), an incomplete trailing UTF-8 multibyte
+    character (up to 3 bytes) is dropped first. ``None`` when *b* cannot be read as text.
+    """
+    if b is None:
+        return None
+    try:
+        raw = bytes(b).replace(b"\x00", b"")
+    except (TypeError, ValueError):
+        return None
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    if cut:
+        for k in range(1, min(3, len(raw) - 1) + 1):
+            try:
+                return raw[:-k].decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+    return raw.decode("latin-1")
 
 
 def _repo_readme_from_listing(files: Any, n: int = 20000) -> str | None:

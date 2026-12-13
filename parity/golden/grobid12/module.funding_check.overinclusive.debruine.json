@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 6,
+        "nrow": 3,
         "names": [
           "paper_id",
           "text"
@@ -47,23 +47,17 @@
           {
             "t": "chr",
             "v": [
-              "debruine-child",
               "debruine-fret",
               "debruine-sex",
-              "debruine-tnl",
-              "debruine-fret",
               "debruine-tnl"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Evidence from self-report studies supports the hypothesis that men favor children who are perceived as facially resembling them (Burch & Gallup, 2000; Volk & Quinsey, 2002). Platek, Burch, Panyavin, Wasserman, and Gallup (2002) and Platek et al. (2003) provided some of the first experimental evidence consistent with the hypothesis that men are more sensitive than women are to children's resemblance to self, reporting a series of results based on reactions to images of child faces that were digitally manipulated to resemble the experimental participants.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.",
               "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
-              "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.",
-              "I thank M. Wilson, M. Daly, D. Earn, P. Ramos, P. Cooper, T. Addison, A. Clark, P. Barclay, M. Burke and the Animal Behaviour journal club for their comments and support.",
-              "I wish to thank M. Wilson, M. Daly, B.C. Jones, S. Balshine, M. MacKenzie and D. Feinberg for comments and support."
+              "Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly."
             ]
           }
         ]
@@ -72,7 +66,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"Evidence from self-report studies supports the hypothesis that men favor children who are perceived as facially resembling them (Burch & Gallup, 2000; Volk & Quinsey, 2002). Platek, Burch, Panyavin, Wasserman, and Gallup (2002) and Platek et al. (2003) provided some of the first experimental evidenc…\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.\", \n\"I thank M. Wilson, M. Daly, D. Earn, P. Ramos, P. Cooper, T. Addison, A. Clark, P. Barclay, M. Burke and the Animal Behaviour journal club for their comments and support.\", \n\"I wish to thank M. Wilson, M. Daly, B.C. Jones, S. Balshine, M. MacKenzie and D. Feinberg for comments and support.\"\n)), names = \"\", row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the National Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"even\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><tr class=\"odd\"><td>Financial support for this research was provided by grants from the Social Science and Humanities Research Council of Canada to M. Wilson and from the Natural Sciences and Engineering Research Council of Canada to M. Daly.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -111,7 +105,7 @@
           {
             "t": "lgl",
             "v": [
-              true,
+              false,
               true,
               true,
               true
@@ -120,7 +114,7 @@
           {
             "t": "chr",
             "v": [
-              "text",
+              null,
               "text",
               "text",
               "text"
@@ -200,6 +194,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

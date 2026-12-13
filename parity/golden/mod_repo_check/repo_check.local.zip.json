@@ -177,13 +177,13 @@
         "t": "chr",
         "v": [
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='tests/mod_repo_check/fixtures/zip_local' target='_blank'>tests/mod_repo_check/fixtures/zip_local<\/a>\", \n    Platform = \"local\", \"All Files\" = 3L, \"Data Files\" = 0L, \n    \"Code Files\" = 0L, READMEs = 1L, Archives = 2L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='tests/mod_repo_check/fixtures/zip_local' target='_blank'>tests/mod_repo_check/fixtures/zip_local<\/a><\/td><td>local<\/td><td class=\"dt-right\">3<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"tests/mod_repo_check/fixtures/zip_local\", \n\"tests/mod_repo_check/fixtures/zip_local\", \"tests/mod_repo_check/fixtures/zip_local\"\n), File = c(\"archive.7z\", \"bundle.zip\", \"README.md\"), Size = c(\"6 B\", \n\"237 B\", \"14 B\"), Type = c(\"archive\", \"archive\", \"readme\")), row.names = c(NA, \n3L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>tests/mod_repo_check/fixtures/zip_local<\/td><td>archive.7z<\/td><td>6 B<\/td><td>archive<\/td><\/tr><tr class=\"even\"><td>tests/mod_repo_check/fixtures/zip_local<\/td><td>bundle.zip<\/td><td>237 B<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>tests/mod_repo_check/fixtures/zip_local<\/td><td>README.md<\/td><td>14 B<\/td><td>readme<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "README files were found in all repositories.",
           "#### Archive Files\n\nThe following files are not ZIP archives: archive.7z. We recommend the `.zip` format for archives: only ZIP stores its file listing in a way that lets a tool inspect the contents without downloading the whole archive, so a `.zip` is more discoverable and re-usable than a `.7z`, `.rar`, `.tar` or `.tar.gz`.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (1 file)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"README.md\", Group = \"—\", Path = \"README.md\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n**unknown** (2 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"archive.7z\", \"bundle.zip\"), Group = c(\"—\", \n\"—\"), Path = c(\"archive.7z\", \"bundle.zip\")), row.names = c(NA, \n-2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>archive.7z<\/td><td>—<\/td><td>archive.7z<\/td><\/tr><tr class=\"even\"><td>bundle.zip<\/td><td>—<\/td><td>bundle.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -969,6 +969,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

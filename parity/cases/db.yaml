@@ -1149,13 +1149,12 @@
         "r": "local({f <- FLoRA(); f[f$doi_o %in% c(\"10.1037/0003-066x.54.6.408\", \"10.1002/acp.1376\", \"10.1002/(sici)1099-0771(199806)11:2%3c107::aid-bdm292%3e3.0.co;2-y\"), ]})"
         "py": "(lambda f: f[f['doi_o'].isin(['10.1037/0003-066x.54.6.408', '10.1002/acp.1376', '10.1002/(sici)1099-0771(199806)11:2%3c107::aid-bdm292%3e3.0.co;2-y'])])(__import__('metacheck.db.replications', fromlist=['x']).FLoRA())"
 - "id": "rw_update.data_step"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U15", "reason": "the RetractionWatch row with a blank DOI is left out (in R it matches every reference without a DOI: 105 false matches for psychsci)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
     "x":
       "$expr":
-        "r": "utils::read.csv(file.path(root, \"tests/db/data/retractions.csv\")) |> dplyr::select(doi = OriginalPaperDOI, retractionwatch = RetractionNature) |> dplyr::filter(doi != \"unavailable\", retractionwatch != \"\") |> dplyr::summarise(retractionwatch = unique(retractionwatch) |> paste(collapse = \";\"), .by = doi)"
+        "r": "as.data.frame(metacheck:::.rw_summarise(utils::read.csv(file.path(root, \"tests/db/data/retractions.csv\"))))"
         "py": "__import__('metacheck.db.retractionwatch', fromlist=['x']).summarise_retractionwatch('tests/db/data/retractions.csv')"
 - "id": "FLoRA_update.data_step"
   "r": "identity"

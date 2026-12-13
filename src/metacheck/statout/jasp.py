@@ -37,8 +37,9 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from metacheck import _json
 from metacheck._r import grepl, regextract_all, sub
-from metacheck._values import as_float, field
+from metacheck._values import as_float, as_str, field
 from metacheck.statout.spv import _unzip, _write_lines
 
 if TYPE_CHECKING:
@@ -467,7 +468,15 @@ def _rsqlite_column(values: list[Any], decl: str | None) -> Any:
 
 
 def _read_jasp_sqlite(sqlite_path: str) -> dict[str, Any]:
-    """Port of R/jasp.R::.read_jasp_sqlite() (JASP >= 0.17)."""
+    """Port of R/jasp.R::.read_jasp_sqlite() (JASP >= 0.17).
+
+    For ordinal and nominal columns ``Column_<id>_INT`` holds JASP's internal
+    label key rather than the value in the data: numeric values come from
+    ``Column_<id>_DBL`` (or ``Labels.originalValueJson``) and value labels are
+    keyed on the data value; text values keep JASP's key as the code labelled
+    with the text.
+    """
+    import numpy as np
     import pandas as pd
 
     con = sqlite3.connect(f"file:{sqlite_path}?mode=ro", uri=True)
@@ -488,23 +497,106 @@ def _read_jasp_sqlite(sqlite_path: str) -> dict[str, Any]:
             raise ValueError("No DataSet_* table in internal.sqlite.")
         dtab = dtabs[0]
         info = con.execute(f'PRAGMA table_info("{dtab}")').fetchall()
-        phys = [r[1] for r in info]
-        decl = {r[1]: r[2] for r in info}
+        phys = {r[1] for r in info}
+        nrows = int(con.execute(f'SELECT COUNT(*) AS n FROM "{dtab}"').fetchone()[0])  # noqa: S608
 
-        def labels_for(cid: Any) -> list[tuple[str | None, float]]:
+        # A field can hold numbers and text in one column (a missing value is the
+        # text 'nan'; some numbers are stored as text). Numbers and text are read
+        # as two separate columns and joined here, mirroring R/jasp.R::read_col().
+        def read_col(col: str) -> list[float | None] | None:
+            if col not in phys:
+                return None
             rows = con.execute(
-                f"SELECT value, label FROM Labels WHERE columnId = {int(cid)} ORDER BY ordering"  # noqa: S608
+                f"SELECT CASE WHEN typeof(\"{col}\") IN ('real', 'integer') "  # noqa: S608
+                f'THEN CAST("{col}" AS REAL) END AS n, '
+                f'CASE WHEN typeof("{col}") = \'text\' THEN "{col}" END AS t '
+                f'FROM "{dtab}" ORDER BY rowNumber'
             ).fetchall()
+            out: list[float | None] = []
+            for n_val, t_val in rows:
+                num = as_float(t_val) if t_val is not None else as_float(n_val)
+                if num is not None and math.isnan(num):
+                    num = None
+                out.append(num)
+            return out
+
+        try:
+            label_fields = {r[1] for r in con.execute('PRAGMA table_info("Labels")').fetchall()}
+        except sqlite3.Error:
+            label_fields = set()
+        has_orig = "originalValueJson" in label_fields
+
+        # One tuple (value, label, orig_num, orig_chr) per label of a column:
+        # `value` is JASP's internal key (_INT), `label` is the label text ("" when
+        # absent), and since JASP 0.17 `originalValueJson` is the value as it was
+        # in the data, parsed into orig_num/orig_chr.
+        def labels_tab(
+            cid: Any,
+        ) -> list[tuple[float | None, str, float | None, str | None]] | None:
+            sel = "value, label, originalValueJson AS orig" if has_orig else "value, label"
+            try:
+                rows = con.execute(
+                    f"SELECT {sel} FROM Labels WHERE columnId = {int(cid)} ORDER BY ordering"  # noqa: S608
+                ).fetchall()
+            except sqlite3.Error:
+                return None
+            if not rows:
+                return None
+            out: list[tuple[float | None, str, float | None, str | None]] = []
+            for row in rows:
+                val = as_float(row[0])
+                if val is not None and math.isnan(val):
+                    val = None
+                lab = "" if row[1] is None else (as_str(row[1]) or "")
+                orig_num: float | None = None
+                orig_chr: str | None = None
+                if has_orig and row[2] is not None:
+                    orig_txt = as_str(row[2])
+                    if orig_txt is not None:
+                        try:
+                            parsed = _json.loads(orig_txt.strip())
+                        except Exception:
+                            parsed = None
+                        if isinstance(parsed, bool):
+                            orig_chr = as_str(parsed)
+                        elif isinstance(parsed, int | float) and not math.isnan(parsed):
+                            orig_num = float(parsed)
+                            orig_chr = as_str(parsed)
+                        elif isinstance(parsed, str):
+                            orig_chr = parsed
+                out.append((val, lab, orig_num, orig_chr))
+            return out
+
+        # haven-style labels keyed on the value in the data. A label that only
+        # repeats its number (JASP shows "1.0" for an unlabelled 1) is no label.
+        def number_labels(
+            lt: list[tuple[float | None, str, float | None, str | None]] | None,
+        ) -> list[tuple[str | None, float]]:
+            if not lt:
+                return []
             out: list[tuple[str | None, float]] = []
-            for value, lab in rows:
-                # R: keep <- !is.na(value) & nzchar(label); nzchar(NA) is TRUE, and
-                # as.numeric() of a non-numeric value is a kept NA code
-                if value is None or lab == "":
+            for _, lab, orig_num, _ in lt:
+                if orig_num is None or not lab:
                     continue
-                code = as_float(value)
-                out.append(
-                    (None if lab is None else _r_chr(lab), math.nan if code is None else code)
-                )
+                lab_num = as_float(lab)
+                if lab_num is not None and not math.isnan(lab_num) and lab_num == orig_num:
+                    continue
+                out.append((lab, orig_num))
+            return out
+
+        # labels keyed on JASP's internal key, for columns whose values are text:
+        # the key then serves as the code (as in SPSS) and the text as its label.
+        def key_labels(
+            lt: list[tuple[float | None, str, float | None, str | None]] | None,
+        ) -> list[tuple[str | None, float]]:
+            if not lt:
+                return []
+            out: list[tuple[str | None, float]] = []
+            for val, lab, _, orig_chr in lt:
+                nm = lab if lab else (orig_chr or "")
+                if val is None or not nm:
+                    continue
+                out.append((nm, val))
             return out
 
         cols: list[Any] = []
@@ -513,22 +605,68 @@ def _read_jasp_sqlite(sqlite_path: str) -> dict[str, Any]:
         for cid, name, ctype, _ in cmeta:
             # a column without a type is read like a nominal one (the binary
             # format's default); R stops: is_scale is NA (UPSTREAM_ISSUES U145)
-            is_scale = ctype is not None and _r_chr(ctype).lower() == "scale"  # type: ignore[union-attr]
+            is_scale = ctype is not None and (as_str(ctype) or "").lower() == "scale"
             dblc = f"Column_{int(cid)}_DBL"
             intc = f"Column_{int(cid)}_INT"
-            phys_col = dblc if is_scale and dblc in phys else intc if intc in phys else dblc
-            query = f'SELECT "{phys_col}" AS v FROM "{dtab}" ORDER BY rowNumber'  # noqa: S608
-            raw = [r[0] for r in con.execute(query)]
-            v = _rsqlite_column(raw, decl.get(phys_col))
-            labs = None
-            if not is_scale:
-                if v.dtype == object:  # an RSQLite blob column is a list
-                    raise TypeError("(list) object cannot be coerced to type 'double'")
-                nums = [None if pd.isna(x) else as_float(x) for x in v]
-                v = pd.array(
-                    [None if x is None or x == _JASP_INT_MIN else x for x in nums], dtype="Float64"
-                ).astype("float64")
-                labs = labels_for(cid)
+            labs: list[tuple[str | None, float]] | None = None
+            if is_scale:
+                vals = read_col(dblc)
+                if vals is None:
+                    vals = read_col(intc)
+                if vals is None:
+                    vals = [None] * nrows
+            else:
+                int_col = read_col(intc)
+                dbl_col = read_col(dblc)
+                lt = labels_tab(cid)
+                if int_col is not None:
+                    has_neg1 = lt is not None and any(row[0] == -1.0 for row in lt)
+                    # -1 in _INT means "this value has no label" (the value is in _DBL),
+                    # unless -1 is itself one of the column's label keys
+                    int_col = [
+                        None if (x == _JASP_INT_MIN or (not has_neg1 and x == -1.0)) else x
+                        for x in int_col
+                    ]
+                key_num: list[float | None] | None = None
+                if int_col is not None and lt is not None:
+                    val_to_orig: dict[float, float | None] = {}
+                    for row_val, _, row_orig_num, _ in lt:
+                        if row_val is not None and row_val not in val_to_orig:
+                            val_to_orig[row_val] = row_orig_num
+                    key_num = [None if x is None else val_to_orig.get(x) for x in int_col]
+                if (
+                    dbl_col is not None
+                    and any(x is not None for x in dbl_col)
+                    and (
+                        int_col is None
+                        or all(
+                            dbl_col[k] is not None for k, iv in enumerate(int_col) if iv is not None
+                        )
+                    )
+                ):
+                    # every value is a number: _DBL holds it
+                    vals = dbl_col
+                    labs = number_labels(lt)
+                elif (
+                    key_num is not None
+                    and int_col is not None
+                    and any(x is not None for x in int_col)
+                    and all(
+                        key_num[k] is not None for k, iv in enumerate(int_col) if iv is not None
+                    )
+                ):
+                    # numbers recoverable only through the labels table
+                    vals = key_num
+                    labs = number_labels(lt)
+                else:
+                    # text values (or no labels table): keep JASP's key as the code
+                    vals = (
+                        int_col
+                        if int_col is not None
+                        else (dbl_col if dbl_col is not None else [None] * nrows)
+                    )
+                    labs = key_labels(lt)
+            v = np.asarray([np.nan if x is None else x for x in vals], dtype="float64")
             label = None
             if name is not None:
                 try:

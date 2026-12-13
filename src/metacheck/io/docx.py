@@ -7,8 +7,8 @@ set bold or centred by hand can be a heading too (``R/import-docx-headings.R``).
 Lists, tables (merged cells repeated), links, footnotes, endnotes, figures,
 equations (OMML as MathML), italics, bold, superscripts and subscripts are kept.
 A .docx file's reference list is read from whichever citation manager wrote it
-(Zotero, Mendeley, EndNote or Word's own sources), as structured fields, and each
-citation field becomes a cross-reference to the references it cites; without a
+(Zotero, Mendeley, EndNote, Paperpile, Citavi or Word's own sources), as structured
+fields, and each citation field becomes a cross-reference to the references it cites; without a
 citation manager, the list under the "References" heading is parsed and the
 citations are found in the text by author and year. The blocks are then read as a
 paper as every format without JATS's structure is
@@ -20,15 +20,17 @@ from __future__ import annotations
 import base64
 import binascii
 import copy
-import json
 import os
 import posixpath
+import re
 import tempfile
 import unicodedata
 import zipfile
+import zlib
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
+from metacheck._json import loads as _json_loads
 from metacheck._r import compile_r, grepl, gsub, strsplit, sub, trimws
 from metacheck.io.jats import _blk_plain, _tei_attr, _tei_esc, _tei_squish
 from metacheck.io.xml_blocks import (
@@ -36,10 +38,12 @@ from metacheck.io.xml_blocks import (
     _blk_fig,
     _blk_h,
     _blk_heading_kind,
+    _blk_is_reference_entry,
     _blk_list,
     _blk_not_title,
     _blk_note,
     _blk_p,
+    _blk_reference_list_end,
     _blk_table,
     _blocks_to_bibr12,
     _xml_read_plain,
@@ -856,7 +860,7 @@ def _docx_read_parts(path: str | os.PathLike[str]) -> dict[str, Any]:
 
 def _docx_starts_bibliography(p: Any) -> bool:
     """Port of ``.docx_starts_bibliography()``: a paragraph that starts a rendered
-    bibliography field (Zotero, Mendeley, EndNote or Word's own)."""
+    bibliography field (Zotero, Mendeley, EndNote, Paperpile, Citavi or Word's own)."""
     instr = "".join(_xtext(n) or "" for n in _all(p, ".//instrText"))
     if not instr:
         return False
@@ -864,6 +868,8 @@ def _docx_starts_bibliography(p: Any) -> bool:
         grepl("ADDIN\\s+ZOTERO_BIBL", instr)
         or grepl("ADDIN\\s+(Mendeley\\s+)?Bibliography", instr, ignore_case=True)
         or grepl("ADDIN\\s+EN\\.REFLIST", instr)
+        or grepl("ADDIN\\s+paperpile_bibliography", instr)
+        or grepl("ADDIN\\s+CITAVI\\.?\\s?BIBLIOGRAPHY", instr, ignore_case=True)
         or grepl("^\\s*BIBLIOGRAPHY\\b", instr)
     )
 
@@ -944,7 +950,8 @@ def _docx_body_blocks(
 
 def _docx_reference_blocks(blocks: Sequence[Block]) -> list[int]:
     """Port of ``.docx_reference_blocks()``: the positions of the entries under the
-    references heading (to the next heading of the same or a higher level)."""
+    references heading (to the next heading of the same or a higher level), ending
+    at the last entry that looks like a reference."""
     for i, b in enumerate(blocks):
         if b["type"] != "h" or _blk_heading_kind(b["text"]) != "references":
             continue
@@ -955,6 +962,14 @@ def _docx_reference_blocks(blocks: Sequence[Block]) -> list[int]:
                 break
             if bj["type"] in ("p", "list"):
                 at.append(j)
+        # the list ends at its last entry that looks like a reference: figure
+        # captions or the authors' statements after it are not references
+        # (`_blk_reference_list_end()`); with no such entry, all is kept as before
+        end = _blk_reference_list_end(
+            [blocks[k]["items"] if blocks[k]["type"] == "list" else blocks[k]["text"] for k in at]
+        )
+        if end > 0:
+            at = at[:end]
         return at
     return []
 
@@ -1009,8 +1024,8 @@ def _json(text: str | None) -> Any:
     if text is None:
         return None
     try:
-        return json.loads(text)
-    except ValueError:
+        return _json_loads(text)
+    except (ValueError, TypeError):
         return None
 
 
@@ -1053,6 +1068,8 @@ _PUBLICATION_TYPES = {
     "article": "article-journal", "journal": "article-journal",
     "book": "book", "book-section": "book", "book section": "book",
     "booksection": "book", "chapter": "book",
+    # Citavi's chapter and edited book; BibTeX's names for a chapter
+    "contribution": "book", "bookedited": "book", "inbook": "book", "incollection": "book",
     "thesis": "thesis", "report": "report", "webpage": "website",
     "web page": "website", "website": "website",
 }  # fmt: skip
@@ -1216,7 +1233,7 @@ def _endnote_parse_citation(instr: str, begin: Any = None) -> Any:
     """Port of ``.endnote_parse_citation()``: an EndNote field's ``<EndNote>`` payload."""
     from lxml import etree
 
-    if not grepl("ADDIN\\s+EN\\.CITE", instr):
+    if not grepl("ADDIN\\s+EN\\.(JS\\.)?CITE", instr):
         return None
     xml_text = None
     at = instr.find("<EndNote>")
@@ -1266,6 +1283,213 @@ def _endnote_record_to_ref(record: Any) -> Ref:
         "doi": text1(".//electronic-resource-num"),
         "publication_type": text1(".//ref-type/@name"),
         "url": text1(".//urls/related-urls/url"),
+    }
+
+
+_PAPERPILE_DATA_RE = compile_r("<data>([^<]*)</data>")
+_CITAVI_PLACEHOLDER_RE = compile_r("ADDIN\\s+CitaviPlaceholder\\{([^}]*)\\}", perl=True)
+_CITAVI_YEAR_RE = compile_r("[12][0-9]{3}")
+_CITAVI_OS_RE = compile_r("<os>[^<]*</os>")
+
+
+def _paperpile_parse_citation(instr: str) -> list[Any] | None:
+    """Port of ``R/import-docx-refs-paperpile.R::.paperpile_parse_citation()``.
+
+    Parse a Paperpile Word add-in citation field (zlib/gzip-compressed,
+    base64-encoded JSON inside ``<data>...</data>``).
+    """
+    if not grepl("ADDIN\\s+paperpile_citation", instr):
+        return None
+    m = _PAPERPILE_DATA_RE.search(instr)
+    if m is None:
+        return None
+    raw = _b64(m.group(1))
+    if raw is None:
+        return None
+    try:
+        decompressed = zlib.decompress(raw, zlib.MAX_WBITS | 32)
+        text = decompressed.decode("utf-8")
+    except (zlib.error, UnicodeDecodeError):
+        return None
+    items = _json(text)
+    if not isinstance(items, list) or not items:
+        return None
+    return items
+
+
+def _paperpile_item_to_ref(item: Any) -> Ref:
+    """Port of ``R/import-docx-refs-paperpile.R::.paperpile_item_to_ref()``.
+
+    Convert one Paperpile reference item into the reference dict shape used by
+    :func:`_zotero_csl_to_ref`.
+    """
+    item = item if isinstance(item, dict) else {}
+
+    def s(x: Any) -> str | None:
+        if isinstance(x, list) and x:
+            x = x[0]
+        v = _str(x)
+        return v if v else None
+
+    authors = [
+        {
+            "family": s(a.get("last")),
+            "given": s(a.get("first")),
+            "literal": s(a.get("collective")),
+        }
+        for a in (item.get("author") or [])
+        if isinstance(a, dict)
+    ]
+    pages = _docx_pages_split(s(item.get("pages")))
+    published = item.get("published")
+    year = s(published.get("year")) if isinstance(published, dict) else None
+    raw_pubtype = s(item.get("pubtype"))
+    pubtype = None if raw_pubtype is None else str(sub("^PP_", "", raw_pubtype)).lower()
+    return {
+        "authors": authors,
+        "title": s(item.get("title")),
+        "source": (
+            s(item.get("journalfull"))
+            or s(item.get("journal"))
+            or s(item.get("booktitle"))
+            or s(item.get("publisher"))
+        ),
+        "year": year,
+        "volume": s(item.get("volume")),
+        "issue": s(item.get("issue")) or s(item.get("number")),
+        "fpage": pages["fpage"],
+        "lpage": pages["lpage"],
+        "doi": s(item.get("doi")),
+        "publication_type": pubtype,
+        "url": s(item.get("url")),
+    }
+
+
+def _citavi_resolve_refs(x: Any) -> Any:
+    """Port of ``R/import-docx-refs-citavi.R::.citavi_resolve_refs()``.
+
+    Replace each ``{"$ref": id}`` object in Citavi's JSON with the object
+    carrying ``"$id": id``.
+    """
+    seen: dict[str, Any] = {}
+
+    def collect(o: Any) -> None:
+        if isinstance(o, dict):
+            oid = o.get("$id")
+            if isinstance(oid, str):
+                seen[oid] = o
+            for ch in o.values():
+                collect(ch)
+        elif isinstance(o, list):
+            for ch in o:
+                collect(ch)
+
+    collect(x)
+
+    def resolve(o: Any, depth: int = 0) -> Any:
+        if depth > 20:
+            return o
+        if isinstance(o, dict):
+            ref = o.get("$ref")
+            if isinstance(ref, str) and ref in seen:
+                return resolve(seen[ref], depth + 1)
+            return {k: resolve(v, depth + 1) for k, v in o.items()}
+        if isinstance(o, list):
+            return [resolve(ch, depth + 1) for ch in o]
+        return o
+
+    return resolve(x)
+
+
+def _citavi_parse_citation(instr: str) -> list[Any] | None:
+    """Port of ``R/import-docx-refs-citavi.R::.citavi_parse_citation()``.
+
+    Parse a Citavi citation field (base64-encoded JSON inside
+    ``ADDIN CitaviPlaceholder{...}``) and return its resolved ``Reference``
+    objects.
+    """
+    m = _CITAVI_PLACEHOLDER_RE.search(instr)
+    if m is None:
+        return None
+    raw = _b64(m.group(1))
+    if raw is None:
+        return None
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    x = _json(text)
+    if not isinstance(x, dict) or not x.get("Entries"):
+        return None
+    x = _citavi_resolve_refs(x)
+    entries = x.get("Entries") or []
+    refs = [e.get("Reference") for e in entries if isinstance(e, dict)]
+    refs = [r for r in refs if isinstance(r, dict)]
+    return refs if refs else None
+
+
+def _citavi_reference_to_ref(r: Any) -> Ref:
+    """Port of ``R/import-docx-refs-citavi.R::.citavi_reference_to_ref()``.
+
+    Convert one Citavi ``Reference`` object into the reference dict shape used
+    by :func:`_zotero_csl_to_ref`.
+    """
+    r = r if isinstance(r, dict) else {}
+
+    def s(x: Any) -> str | None:
+        v = _str(x)
+        if v is None:
+            return None
+        t = str(trimws(v))
+        return t if t else None
+
+    parent = r.get("ParentReference")
+    if not isinstance(parent, dict):
+        parent = {}
+
+    def person(a: Mapping[str, Any]) -> dict[str, str | None]:
+        given = str(trimws(f"{s(a.get('FirstName')) or ''} {s(a.get('MiddleName')) or ''}"))
+        return {
+            "family": s(a.get("LastName")),
+            "given": given or None,
+            "literal": None,
+        }
+
+    authors = [person(a) for a in (r.get("Authors") or []) if isinstance(a, dict)]
+
+    def year_of(x: str | None) -> str | None:
+        if not x:
+            return None
+        ym = _CITAVI_YEAR_RE.search(x)
+        return ym.group(0) if ym else None
+
+    year = year_of(s(r.get("YearResolved")) or s(r.get("Year"))) or year_of(
+        s(parent.get("YearResolved")) or s(parent.get("Year"))
+    )
+
+    pr = s(r.get("PageRange"))
+    os_matches = _CITAVI_OS_RE.findall(pr) if pr is not None else []
+    page_str = str(gsub("</?os>", "", os_matches[-1])) if os_matches else pr
+    pages = _docx_pages_split(page_str)
+
+    periodical = r.get("Periodical")
+    per_name = s(periodical.get("Name")) if isinstance(periodical, dict) else None
+    raw_pubs = parent.get("Publishers") or r.get("Publishers") or []
+    publishers = [p for p in raw_pubs if isinstance(p, dict)]
+    pub_name = s(publishers[0].get("Name")) if publishers else None
+
+    return {
+        "authors": authors,
+        "title": s(r.get("Title")),
+        "source": per_name or s(parent.get("Title")) or pub_name,
+        "year": year,
+        "volume": s(r.get("Volume")),
+        "issue": s(r.get("Number")),
+        "fpage": pages["fpage"],
+        "lpage": pages["lpage"],
+        "doi": s(r.get("Doi")) or s(parent.get("Doi")),
+        "publication_type": s(r.get("ReferenceType")),
+        "url": None,
     }
 
 
@@ -1352,18 +1576,106 @@ def _docx_refs_deduplicate(refs: Sequence[Ref]) -> list[Ref]:
     return kept
 
 
+_REF_KNOWN_ALPHA4_RE = compile_r("[[:alpha:]]{4,}")
+_REF_KNOWN_NUM_PREFIX_RE = compile_r("^\\s*\\[?[0-9]+[].)]?\\s*")
+
+
+def _docx_ref_known(typed: Sequence[Ref], known: Sequence[Ref]) -> list[bool]:
+    """Port of ``R/import-docx-refs-extract.R::.docx_ref_known()``.
+
+    Which references of a typed reference list (:func:`_fallback_parse_reference_list`)
+    a citation manager already has in *known*.
+    """
+    if not typed:
+        return []
+
+    def norm(x: Any) -> str:
+        return re.sub(r"[^a-z0-9]", "", ("" if x is None else str(x)).lower())
+
+    def words(x: Any) -> set[str]:
+        return set(_REF_KNOWN_ALPHA4_RE.findall(("" if x is None else str(x)).lower()))
+
+    def first_family(r: Mapping[str, Any]) -> str:
+        authors = r.get("authors") or []
+        if not authors:
+            return ""
+        a = authors[0]
+        return norm(a.get("family") or a.get("literal") or "")
+
+    k_doi = [str(r.get("doi") or "").lower() for r in known]
+    k_doi_set = {d for d in k_doi if d}
+    k_title = [norm(r.get("title")) for r in known]
+    k_words = [words(r.get("title")) for r in known]
+    k_family = [first_family(r) for r in known]
+    k_year = [str(r.get("year") or "")[:4] for r in known]
+
+    out: list[bool] = []
+    for t in typed:
+        raw = str(t.get("raw_text") or "").lower()
+        doi = str(t.get("doi") or "").lower()
+        if doi and doi in k_doi_set:
+            out.append(True)
+            continue
+        if any(d and d in raw for d in k_doi):
+            out.append(True)
+            continue
+        title = norm(t.get("title"))
+        if len(title) >= 15 and any(
+            len(kt) >= 15 and (kt.startswith(title[:40]) or title.startswith(kt[:40]))
+            for kt in k_title
+        ):
+            out.append(True)
+            continue
+        raw_norm = norm(raw)
+        if not title and any(len(kt) >= 15 and kt[:40] in raw_norm for kt in k_title):
+            out.append(True)
+            continue
+        # a short title ("OSF", "Suicide"), often of a web page the parser
+        # could not split: the entry begins with the reference's author or
+        # title, holds its title, and its year when it has one
+        raw_n = norm(_REF_KNOWN_NUM_PREFIX_RE.sub("", raw, count=1))
+        if any(
+            len(kt) >= 3
+            and (raw_n.startswith(kt) or (len(kf) >= 3 and raw_n.startswith(kf)))
+            and (kt in raw_n)
+            and (not ky or ky in raw)
+            for kt, kf, ky in zip(k_title, k_family, k_year, strict=True)
+        ):
+            out.append(True)
+            continue
+        family = first_family(t)
+        year = str(t.get("year") or "")[:4]
+        if not family or not year:
+            out.append(False)
+            continue
+        tw = words(t.get("title"))
+        matched = False
+        for i, (kf, ky) in enumerate(zip(k_family, k_year, strict=True)):
+            if kf == family and ky == year:
+                kw = k_words[i]
+                if not kw or not tw or len(kw & tw) / min(len(kw), len(tw)) >= 0.5:
+                    matched = True
+                    break
+        out.append(matched)
+    return out
+
+
 def _docx_refs_extract_all(
     document: Any,
     custom_xml: Mapping[str, Any] | None = None,
     bibliography_lines: Sequence[str] = (),
+    notes: Sequence[Any] = (),
 ) -> list[Ref]:
     """Port of ``.docx_refs_extract_all()``: every reference a document declares.
 
     Each citation field's begin marker (or Mendeley Cite's content control) is
     given an attribute ``mc-rids`` naming the references it cites (``"r1 r3"``), for
-    :func:`_word_inline` to write the cross-reference. Without a citation manager,
-    the rendered bibliography's lines are parsed.
+    :func:`_word_inline` to write the cross-reference. Also inspects footnotes and
+    endnotes passed via *notes*. Without a citation manager, the rendered
+    bibliography's lines are parsed.
     """
+    docs = [document, *(n for n in notes if n is not None)]
+    fields = [f for d in docs for f in _docx_find_fields(d)]
     cites: list[tuple[Any, list[Ref]]] = []
     native = False
 
@@ -1375,7 +1687,7 @@ def _docx_refs_extract_all(
             _zotero_csl_to_ref(it.get("itemData") if isinstance(it, dict) else None) for it in items
         ]
 
-    for f in _docx_find_fields(document):
+    for f in fields:
         csl = _zotero_parse_citation(f["instr"])
         if csl is not None:
             cites.append((f["begin_node"], csl_refs(csl)))
@@ -1390,12 +1702,21 @@ def _docx_refs_extract_all(
                 (f["begin_node"], [_endnote_record_to_ref(r) for r in _all(en, ".//Cite/record")])
             )
             continue
+        items = _paperpile_parse_citation(f["instr"])
+        if items is not None:
+            cites.append((f["begin_node"], [_paperpile_item_to_ref(it) for it in items]))
+            continue
+        references = _citavi_parse_citation(f["instr"])
+        if references is not None:
+            cites.append((f["begin_node"], [_citavi_reference_to_ref(r) for r in references]))
+            continue
         if grepl("^\\s*CITATION\\b", f["instr"]):
             native = True
-    for sdt in _all(document, ".//sdt"):
-        csl = _mendeley_parse_sdt_citation(sdt)
-        if csl is not None:
-            cites.append((sdt, csl_refs(csl)))
+    for d in docs:
+        for sdt in _all(d, ".//sdt"):
+            csl = _mendeley_parse_sdt_citation(sdt)
+            if csl is not None:
+                cites.append((sdt, csl_refs(csl)))
 
     refs = [r for _, rs in cites for r in rs]
     if native:
@@ -1576,10 +1897,121 @@ def _docx_cite_text(
     out = []
     pos = 0
     for s, e, rids in kept:
+        wrapped = _docx_xref_wrap(text, s, e, rids)
+        if wrapped is None:
+            continue
         out.append(text[pos:s])
-        out.append(f'<xref ref-type="bibr" rid="{rids}">{text[s:e]}</xref>')
+        out.append(wrapped)
         pos = e
     return "".join(out) + text[pos:]
+
+
+_XREF_TAG_RE = compile_r("<(/?)([A-Za-z][-A-Za-z0-9:]*)(?:\\s[^>]*)?(/?)>", perl=True)
+_XREF_LEAD_CLOSE_RE = compile_r("^</[^>]+>")
+_XREF_TRAIL_OPEN_RE = compile_r("<[A-Za-z][^>]*[^/]>$|<[A-Za-z]>$")
+
+
+def _docx_xref_wrap(text: str, start: int, end: int, rids: str) -> str | None:
+    """Port of ``R/import-docx-xref.R::.docx_xref_wrap()``.
+
+    Wrap ``text[start:end]`` (0-based half-open indices) in ``<xref ref-type="bibr">``
+    without crossing inline markup tags such as ``<bold>``, ``<italic>``, or
+    ``<ext-link>``. Returns ``None`` if *start* or *end* falls inside a tag or the
+    inline markup cannot be balanced.
+    """
+
+    def inside_tag(upto: int) -> bool:
+        s = text[:upto]
+        lt = s.rfind("<")
+        return lt >= 0 and ">" not in s[lt:]
+
+    if inside_tag(start) or inside_tag(end):
+        return None
+
+    def tags_of(s: str) -> list[tuple[str, str, str]]:
+        res: list[tuple[str, str, str]] = []
+        for m in _XREF_TAG_RE.finditer(s):
+            tag = m.group(0)
+            name = m.group(2)
+            if tag.startswith("</"):
+                kind = "close"
+            elif tag.endswith("/>"):
+                kind = "empty"
+            else:
+                kind = "open"
+            res.append((tag, name, kind))
+        return res
+
+    # a closing tag at the start, or an opening tag at the end, is left out
+    span = text[start:end]
+    lead_out = ""
+    trail_out = ""
+    while True:
+        lm = _XREF_LEAD_CLOSE_RE.search(span)
+        tm = _XREF_TRAIL_OPEN_RE.search(span)
+        if lm is None and tm is None:
+            break
+        if lm is not None:
+            lead = lm.group(0)
+            start += len(lead)
+            lead_out += lead
+            span = span[len(lead) :]
+        if tm is not None:
+            trail = tm.group(0)
+            if span.endswith(trail):
+                end -= len(trail)
+                trail_out = trail + trail_out
+                span = span[: -len(trail)]
+
+    if not str(trimws(gsub("<[^>]*>", "", span))):
+        return None
+
+    # the elements the citation closes (opened before it) and leaves open
+    closes: list[str] = []
+    stack: list[tuple[str, str]] = []
+    for tag, name, kind in tags_of(span):
+        if kind == "open":
+            stack.append((tag, name))
+        elif kind == "close":
+            if stack and stack[-1][1] == name:
+                stack.pop()
+            elif stack:
+                return None
+            else:
+                closes.append(name)
+
+    # the elements open where the citation starts, innermost last
+    before: list[tuple[str, str]] = []
+    for tag, name, kind in tags_of(text[:start]):
+        if kind == "open":
+            before.append((tag, name))
+        elif kind == "close" and before and before[-1][1] == name:
+            before.pop()
+
+    reopen: list[str] = []
+    if closes:
+        if len(closes) > len(before):
+            return None
+        outer = list(reversed(before[-len(closes) :]))
+        if [name for _, name in outer] != closes:
+            return None
+        # closed before the cross-reference, opened again inside it
+        reopen = [tag for tag, _ in reversed(outer)]
+
+    def close_tags(names: Sequence[str]) -> str:
+        return "".join(f"</{nm}>" for nm in names)
+
+    return (
+        lead_out
+        + close_tags(closes)
+        + f'<xref ref-type="bibr" rid="{rids}">'
+        + "".join(reopen)
+        + span
+        + close_tags([nm for _, nm in reversed(stack)])
+        + "</xref>"
+        + "".join(tag for tag, _ in stack)
+        + trail_out
+    )
 
 
 # --- a .docx file (R/import-docx.R) -----------------------------------------------------
@@ -1609,7 +2041,12 @@ def _docx_to_bibr12(xml_path: str | os.PathLike[str]) -> Paper:
 
     # the references, read before the body is copied: each citation field is marked
     # with the references it cites, and the copy keeps the marks (#767)
-    refs = _docx_refs_extract_all(parts["document"], parts["custom_xml"], bib_lines)
+    refs = _docx_refs_extract_all(
+        parts["document"],
+        parts["custom_xml"],
+        bib_lines,
+        notes=[parts["footnotes"], parts["endnotes"]],
+    )
 
     stripped = _docx_strip_bibliography(body)
     blocks = _docx_body_blocks(
@@ -1619,16 +2056,32 @@ def _docx_to_bibr12(xml_path: str | os.PathLike[str]) -> Paper:
 
     # no citation manager: the paragraphs under the "References" heading, parsed
     # (#766), and the citations found in the text by author and year (#767)
+    at = _docx_reference_blocks(blocks)
+    lines = [
+        x
+        for i in at
+        for x in (blocks[i]["items"] if blocks[i]["type"] == "list" else [blocks[i]["text"]])
+    ]
     if not refs:
-        at = _docx_reference_blocks(blocks)
-        lines = [
-            x
-            for i in at
-            for x in (blocks[i]["items"] if blocks[i]["type"] == "list" else [blocks[i]["text"]])
-        ]
         if lines:
             refs = _fallback_parse_reference_list([_blk_plain(x) for x in lines])
-            blocks = [b for i, b in enumerate(blocks) if i not in set(at)]
+            at_set = set(at)
+            blocks = [b for i, b in enumerate(blocks) if i not in at_set]
+    elif lines and not any(r.get("low_confidence") is True for r in refs):
+        # a citation manager's references, and a reference list under the
+        # "References" heading that no bibliography field marks (Mendeley Cite's
+        # and EndNote's content control, or a list typed by hand next to Zotero's
+        # citations): add only entries the manager does not already have (#832)
+        plain = [_blk_plain(x) for x in lines]
+        is_ref = _blk_is_reference_entry(plain)
+        if sum(is_ref) / len(is_ref) >= 0.5:
+            typed = _fallback_parse_reference_list(
+                [p for p, ok in zip(plain, is_ref, strict=True) if ok]
+            )
+            known_mask = _docx_ref_known(typed, refs)
+            refs = [*refs, *(t for t, k in zip(typed, known_mask, strict=True) if not k)]
+            at_set = set(at)
+            blocks = [b for i, b in enumerate(blocks) if i not in at_set]
     if refs and all(r.get("low_confidence") is True for r in refs):
         blocks = _docx_cite_author_year(blocks, refs)
     extra_refs = [_docx_ref_to_element_citation(r, f"r{i}") for i, r in enumerate(refs, 1)]

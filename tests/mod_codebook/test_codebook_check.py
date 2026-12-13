@@ -28,6 +28,7 @@ import metacheck as pc
 from metacheck.module import ModuleOutput, module_run
 from metacheck.modules import _codebook as cbc
 from metacheck.report.blocks import cap_gate_count
+from metacheck.utils import local_options
 from tests.mod_codebook.helpers import (
     FIXTURES,
     ROOT,
@@ -328,7 +329,7 @@ def test_derived_columns_inside_a_block_are_recorded() -> None:
     groups = cbc._scale_prefix_groups(df)
     assert list(groups) == ["pss"]
     g = groups["pss"]
-    assert g["display"] == "PSS"
+    assert g["display"] == "pss"
     assert g["derived"] == ["pss_10"]
     assert g["n_columns"] == 9
     assert g["max_item"] == 9
@@ -652,14 +653,15 @@ def test_scales_are_exported_as_openscales_osd() -> None:
     osd = cc.scales_osd
     assert len(osd) == 1
     o = osd[0]
-    assert o["osd_version"] == "1.0"
+    assert o["osd_version"] == "1.1.0"
     d = o["definition"]
     assert d["scale_info"]["name"] == "Positive and Negative Affect Schedule"
-    assert d["likert_options"]["source"] == "codebook"
     assert d["likert_options"]["points"] == 5
-    assert d["metacheck"]["confidence"] == "high"
-    assert o["translations"]["en"]["PANAS1"] == "Affect item 1"
+    assert o["_metacheck"]["response_source"] == "codebook"
+    assert o["_metacheck"]["confidence"] == "high"
+    assert o["translations"]["default"]["PANAS1"] == "Affect item 1"
     assert o.attrs["write"] is True
+    assert cbc._osd_problems(o) == []
 
 
 def test_unnamed_rating_like_blocks_are_written_but_not_other_groups() -> None:
@@ -667,7 +669,7 @@ def test_unnamed_rating_like_blocks_are_written_but_not_other_groups() -> None:
     writes = {
         o["definition"]["scale_info"]["abbreviation"]: o.attrs["write"] for o in cc.scales_osd
     }
-    assert writes == {"POWER.PP1": True, "SLIDER": True}
+    assert writes == {"POWER": True, "slider": True}
 
 
 # ── Paper lists ──────────────────────────────────────────────────────────────
@@ -851,7 +853,7 @@ def test_osd_attributes_mark_redundant_and_orphan_totals() -> None:
 
     res = rv_scales_to_osd()
     got = [
-        (a["code"], a["write"], a["orphan_total"], o["definition"]["metacheck"]["source_files"])
+        (a["code"], a["write"], a["orphan_total"], o["_metacheck"]["source_files"])
         for o, a in zip(res["osd"], res["attrs"], strict=True)
     ]
     assert got == [
@@ -982,3 +984,319 @@ def test_summary_leaves_out_the_unused_variable_count() -> None:
     cc = module_run(cbc_prev_list(["pl_a", "pl_b"]), "codebook_check")
     assert st(cc)["unused_var_n"] >= 1
     assert "never appear" not in cc.summary_text
+
+
+# ── Upstream 0.5.2.38..39: scale overhaul & OSD 1.1.0 ──────────────────────────
+
+
+def test_aggregate_word_shared_by_most_columns_is_part_of_naming() -> None:
+    import numpy as np
+
+    rng = np.random.default_rng(14)
+    cols = [f"CES.D_{i}_index" for i in range(1, 7)] + ["CES.D_7_indexR", "CES.D_8_indexR"]
+    df = pd.DataFrame(rng.integers(0, 4, size=(20, 8)), columns=cols)
+    sp = cbc._scale_split_items(cols, df, marked=["CES.D_7_indexR", "CES.D_8_indexR"])
+    assert sp["items"] == cols
+    assert sp["derived"] == []
+
+
+def test_codebook_match_llm_skipped_whole_when_requests_exceed_max_calls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = 0
+
+    def fake_llm(**_: Any) -> pd.DataFrame:
+        nonlocal calls
+        calls += 1
+        r = pd.DataFrame({"column_name": ["anx_tot"], "codebook_variable": ["var001"]})
+        r.attrs["llm"] = {"model": "fake"}
+        return r
+
+    monkeypatch.setattr(cbc, "_llm", fake_llm)
+    labels_df = pd.DataFrame(
+        {
+            "paper_id": pd.Series(["p"], dtype="string"),
+            "source_file": pd.Series(["d.csv"], dtype="string"),
+            "column_name": pd.Series(["anx_tot"], dtype="string"),
+            "label": pd.Series([pd.NA], dtype="string"),
+            "codebook_variable": pd.Series([pd.NA], dtype="string"),
+            "label_source": pd.Series([pd.NA], dtype="string"),
+            "label_status": pd.Series(["unlabelled"], dtype="string"),
+            "label_method": pd.Series([pd.NA], dtype="string"),
+        }
+    )
+    cb = pd.DataFrame(
+        {
+            "paper_id": pd.Series(["p"] * 60, dtype="string"),
+            "codebook_variable": pd.Series([f"var{i:03d}" for i in range(1, 61)], dtype="string"),
+            "label": pd.Series([f"label {i}" for i in range(1, 61)], dtype="string"),
+            "codebook_source": pd.Series(["cb.csv"] * 60, dtype="string"),
+        }
+    )
+    out = cbc.codebook_match_llm(labels_df, pd.DataFrame(), cb, model="x", params={}, max_calls=1)
+    assert calls == 0
+    assert out["n_matched"] == 0
+    assert out["labels_df"]["label_status"].tolist() == ["unlabelled"]
+    assert len(out["gates"]) == 1
+    assert "2 requests" in out["gates"][0] and "codebook_max_calls" in out["gates"][0]
+
+    out2 = cbc.codebook_match_llm(labels_df, pd.DataFrame(), cb, model="x", params={}, max_calls=2)
+    assert calls == 2
+    assert out2["gates"] == []
+
+
+def test_llm_scale_names_uses_llm_only_to_name_scales(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import numpy as np
+
+    import metacheck.llm.core as llm_core
+    from metacheck.llm.core import llm_use
+
+    rng = np.random.default_rng(5)
+    z = rng.standard_normal(60)
+    data: dict[str, Any] = {"id": list(range(1, 61))}
+    for k in range(1, 6):
+        data[f"wb_{k}"] = np.clip(np.rint(4 + 1.5 * z + rng.normal(0, 0.7, 60)), 1, 7).astype(int)
+    (tmp_path / "data").mkdir()
+    pd.DataFrame(data).to_csv(tmp_path / "data" / "survey.csv", index=False)
+    lines = ["varname,description", "id,Participant id"] + [
+        f"wb_{k},Wellbeing item {k}" for k in range(1, 6)
+    ]
+    (tmp_path / "codebook.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    p = pc.test_paper(["Wellbeing was measured with five items."])
+
+    phases: list[str] = []
+
+    def fake_llm(*args: Any, phase: str = "", **kwargs: Any) -> Any:
+        phases.append(phase)
+        return None
+
+    monkeypatch.setattr(llm_core, "llm", fake_llm)
+
+    with local_options({"metacheck.llm.use": False, "metacheck.llm.scale_names": False}):
+        module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+            llm_scale_names=True,
+        )
+        assert list(dict.fromkeys(phases)) == ["Naming scales"]
+        assert llm_use() is False
+
+    phases.clear()
+    with local_options({"metacheck.llm.use": False, "metacheck.llm.scale_names": True}):
+        module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+        assert list(dict.fromkeys(phases)) == ["Naming scales"]
+
+    phases.clear()
+    with local_options({"metacheck.llm.use": False, "metacheck.llm.scale_names": False}):
+        module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+        assert phases == []
+
+    phases.clear()
+    with local_options({"metacheck.llm.use": True, "metacheck.llm.scale_names": False}):
+        module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+        assert "Naming scales" in phases
+        assert any(ph != "Naming scales" for ph in phases)
+
+
+def test_rating_answers_stored_as_numbered_text_are_read_as_numbers(tmp_path: Path) -> None:
+    import numpy as np
+
+    pv = {
+        "s.csv": pd.DataFrame(
+            {
+                "a": ["1 = Never", "3 = Often", "2 = Sometimes", "Don't know"],
+                "b": ["x", "y", "z", "x"],
+            }
+        )
+    }
+    cdf = pd.DataFrame(
+        {
+            "source_file": pd.Series(["s.csv", "s.csv"], dtype="string"),
+            "column_name": pd.Series(["a", "b"], dtype="string"),
+            "answer_order": pd.Series(["numbers in the answers", pd.NA], dtype="string"),
+            "min": pd.Series([math.nan, math.nan], dtype="float64"),
+            "max": pd.Series([math.nan, math.nan], dtype="float64"),
+            "n_unique": pd.Series([4, 3], dtype="Int64"),
+            "representation": pd.Series(["text", "text"], dtype="string"),
+        }
+    )
+    got = cbc._scale_numbers_from_answers(pv, cdf)
+    a_vals = got["previews"]["s.csv"]["a"].tolist()
+    assert a_vals[:3] == [1.0, 3.0, 2.0] and math.isnan(a_vals[3])
+    assert got["previews"]["s.csv"]["b"].tolist() == pv["s.csv"]["b"].tolist()
+    assert got["columns"]["min"].iat[0] == 1.0
+    assert got["columns"]["max"].iat[0] == 3.0
+    assert got["columns"]["n_unique"].iat[0] == 3
+    assert got["columns"]["representation"].tolist() == ["numeric", "text"]
+
+    # An answer without a number leaves the column unchanged
+    pv2 = {"s.csv": pv["s.csv"].copy()}
+    pv2["s.csv"].loc[3, "a"] = "Very often"
+    pd.testing.assert_frame_equal(
+        cbc._scale_numbers_from_answers(pv2, cdf)["previews"]["s.csv"], pv2["s.csv"]
+    )
+
+    # Module end-to-end: finds the scale and its reliability from the numbers
+    rng = np.random.default_rng(8)
+    pts = [
+        "1 = Strongly disagree",
+        "2 = Disagree",
+        "3 = Neither agree nor disagree",
+        "4 = Agree",
+        "5 = Strongly agree",
+    ]
+    f = rng.standard_normal(80)
+    dat: dict[str, Any] = {"id": list(range(1, 81))}
+    for i in range(1, 7):
+        idx = np.clip(np.rint(3 + f + rng.normal(0, 0.6, 80)), 1, 5).astype(int) - 1
+        dat[f"tdds_{i}"] = [pts[k] for k in idx]
+    pd.DataFrame(dat).to_csv(tmp_path / "study.csv", index=False)
+    with local_options({"metacheck.llm.use": False}):
+        mo = module_run(
+            pc.test_paper(["x"]),
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+    assert len(mo.scales_osd) == 1
+    s = mo.scales_osd[0]["definition"]
+    assert [it["id"] for it in s["items"]] == [f"tdds_{i}" for i in range(1, 7)]
+    assert s["likert_options"]["min"] == 1
+    assert s["likert_options"]["max"] == 5
+    assert mo.scales_osd[0]["_metacheck"]["reliability"]["alpha"] > 0.8
+
+
+def test_scale_records_meet_openscales_osd_1_1_0_spec(tmp_path: Path) -> None:
+    import json
+
+    import numpy as np
+
+    rng = np.random.default_rng(3)
+    n = 80
+    f = rng.standard_normal(n)
+
+    def lik() -> Any:
+        return np.clip(np.rint(3 + f + rng.normal(0, 0.6, n)), 1, 5).astype(int)
+
+    pd.DataFrame(
+        {
+            "id": list(range(1, n + 1)),
+            "panas_1": lik(),
+            "panas_2": lik(),
+            "panas_3": 6 - lik(),
+            "panas_4": lik(),
+            "q_a1": lik(),
+            "q_a2": lik(),
+            "q_a3": lik(),
+        }
+    ).to_csv(tmp_path / "x.csv", index=False)
+    cb_lines = [
+        "variable,label,values",
+        "id,Participant,",
+        "panas_1,Interested,1 = Very slightly; 5 = Extremely",
+        "panas_2,Excited,1 = Very slightly; 5 = Extremely",
+        "panas_3,Upset,1 = Very slightly; 5 = Extremely",
+        "panas_4,Strong,1 = Very slightly; 5 = Extremely",
+    ]
+    (tmp_path / "codebook.csv").write_text("\n".join(cb_lines) + "\n", encoding="utf-8")
+    p = pc.test_paper(
+        ["We measured affect with the Positive and Negative Affect Schedule (PANAS)."]
+    )
+    with local_options({"metacheck.llm.use": False}):
+        osd = module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        ).scales_osd
+    abbrs = [o["definition"]["scale_info"]["abbreviation"] for o in osd]
+    assert set(abbrs) == {"panas", "q_a"}
+    for o in osd:
+        assert cbc._osd_problems(o) == []
+
+    pa = osd[abbrs.index("panas")]
+    lo = pa["definition"]["likert_options"]
+    assert (lo["points"], lo["min"], lo["max"]) == (5, 1, 5)
+    assert lo["labels"] == ["likert_1", None, None, None, "likert_5"]
+    assert lo["show_numbers"] == "labeled_only"
+    tr = pa["translations"]["default"]
+    assert tr["likert_1"] == "Very slightly"
+    assert tr["likert_5"] == "Extremely"
+    assert tr["panas_3"] == "Upset"
+    assert pa["osd_version"] == "1.1.0"
+    assert "metacheck" not in pa["definition"]
+    assert pa["_metacheck"]["response_source"] == "codebook"
+    assert pa["_metacheck"]["reliability"]["alpha"] > 0.7
+
+    qa = osd[abbrs.index("q_a")]
+    assert qa["definition"]["likert_options"]["labels"] == [None] * 5
+    assert qa["translations"]["default"] == {"q_a1": "q_a1", "q_a2": "q_a2", "q_a3": "q_a3"}
+    assert qa["_metacheck"]["item_text_from_column_name"] == ["q_a1", "q_a2", "q_a3"]
+    assert '"labels": [null, null, null, null, null]' in json.dumps(qa)
+
+    # _osd_problems catches every violation
+    old = {
+        "osd_version": "1.0",
+        "definition": {
+            "scale_info": {"name": "X", "code": "X"},
+            "likert_options": {"points": 2, "min": 1, "max": 5, "labels": ["low", None, "high"]},
+            "items": [
+                {"id": "x1", "text_key": "x1"},
+                {"id": "x1", "type": "likert", "text_key": "x2"},
+            ],
+            "scoring": [{"method": "average"}],
+        },
+        "metacheck": {},
+    }
+    probs = cbc._osd_problems(old)
+    assert any("translations is missing" in pr for pr in probs)
+    assert any("top-level keys that do not start with _: metacheck" in pr for pr in probs)
+    assert any("type is missing" in pr for pr in probs)
+    assert any("not unique" in pr for pr in probs)
+    assert any("max is not min + points - 1" in pr for pr in probs)
+    assert any("one entry per point" in pr for pr in probs)
+    assert any("scoring is not an object" in pr for pr in probs)
+
+
+def test_parse_codebook_warns_and_returns_none_on_out_of_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import metacheck.datacheck._spreadsheet_blocks as sb
+    from metacheck.datacheck._columns_codebook import parse_codebook
+    from metacheck.datacheck._memory_guard import OutOfMemoryError, OutOfMemoryWarning
+
+    p = tmp_path / "huge.xlsx"
+    p.write_bytes(b"PK\x03\x04dummy")
+
+    def boom(*_args: Any, **_kwargs: Any) -> Any:
+        raise OutOfMemoryError("stopped reading huge.xlsx", file="huge.xlsx")
+
+    monkeypatch.setattr(sb, "_excel_sheets_safe", boom)
+    with pytest.warns(OutOfMemoryWarning, match="huge.xlsx"):
+        res = parse_codebook(p)
+    assert res is None

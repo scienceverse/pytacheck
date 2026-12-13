@@ -126,9 +126,9 @@
         "v": [
           "#### Repositories we recognise but cannot read",
           "The paper links to or names a repository registered at re3data.org that metacheck does not read. We list it, but cannot check its files or whose deposit it is. ",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://www.rcsb.org/' target='_blank'>RCSB Protein Data Bank<\/a>\", \n    Found = \"named in the text\", Access = \"open\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Found<\/th><th>Access<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.rcsb.org/' target='_blank'>RCSB Protein Data Bank<\/a><\/td><td>named in the text<\/td><td>open<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://www.rcsb.org/' target='_blank'>www.rcsb.org/<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://www.rcsb.org/' target='_blank'>www.rcsb.org/<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "",
           "README files were found in all repositories."
@@ -986,6 +986,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

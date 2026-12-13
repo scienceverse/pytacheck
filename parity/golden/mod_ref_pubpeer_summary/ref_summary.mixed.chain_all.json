@@ -44,7 +44,9 @@
           "text",
           "pubpeer",
           "replication_type",
-          "retractionwatch"
+          "retractionwatch",
+          "retraction_date",
+          "notice_after_paper"
         ],
         "v": [
           {
@@ -117,11 +119,33 @@
             "t": "chr",
             "v": [
               null,
-              "Retraction;Expression of concern",
+              "Expression of concern;Retraction",
               null,
               null,
               null,
               "Retraction"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "2022-12-13;2026-05-12",
+              null,
+              null,
+              null,
+              "2023-07-06"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -130,7 +154,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = c(\"Reference 0. https://doi.org/10.1002/bdm.586\", \n\"Reference 1. https://doi.org/10.1371/journal.ppat.1000066\", \n\"Reference 2. https://doi.org/10.9999/pp.one\", \"Reference 3. https://doi.org/NA\", \n\"Reference 4. https://doi.org/10.9999/pp.stat\", \"Reference 5. https://doi.org/10.1177/0956797614520714\"\n), pubpeer = c(NA, NA, \"<a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>Link<\/a>\", \nNA, NA, \"<a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' target='_blank'>Link<\/a>\"\n), replication_type = c(\"replication\", NA, NA, NA, NA, NA), retractionwatch = c(NA, \n\"Retraction;Expression of concern\", NA, NA, NA, \"Retraction\")), row.names = c(NA, \n-6L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.75, NA, NA, NA), 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><col/><col/><col/><\/colgroup><thead><tr><th>text<\/th><th>pubpeer<\/th><th>replication_<wbr>type<\/th><th>retractionwatch<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.1002/bdm.586<\/td><td data-na=\"1\"><\/td><td>replication<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Reference 1. https://doi.org/10.1371/journal.ppat.1000066<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>Expression of concern;Retraction<\/td><\/tr><tr class=\"odd\"><td>Reference 2. https://doi.org/10.9999/pp.one<\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>Link<\/a><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Reference 3. https://doi.org/NA<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"odd\"><td>Reference 4. https://doi.org/10.9999/pp.stat<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Reference 5. https://doi.org/10.1177/0956797614520714<\/td><td><a href='https://pubpeer.com/publications/3FA648ECECB88454C91804F09E2E56' target='_blank'>Link<\/a><\/td><td data-na=\"1\"><\/td><td>Retraction<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -183,6 +207,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

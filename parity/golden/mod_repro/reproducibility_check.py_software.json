@@ -338,14 +338,14 @@
           "This module also assesses whether the paper's Python code could be run on its data. It performs static analysis only here: **no code is run**. We examined 4 Python code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()`-equivalent, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1:4, File = c(\"analysis.py\", \"tests/check_rows.py\", \n\"serve.py\", \"setup.py\"), \"Runs after\" = c(\"—\", \"—\", \"—\", \n\"—\"), Basis = c(\"none\", \"none\", \"none\", \"none\")), row.names = c(NA, \n-4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>analysis.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>tests/check_rows.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>serve.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>setup.py<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Missing inputs",
           "Every data file the code reads is either produced by an earlier script or present in the repository.",
           "#### Files not run on their own",
           "2 files are not part of the analysis but of software (a package, its tests or documentation, a tool, a web application), so they were not run or counted as scripts.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"tests/check_rows.py\", \"setup.py\"), Why = c(\"It is a test of the software, not part of the analysis.\", \n\"It is a test of a package or the file that installs it, not part of the analysis.\"\n)), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>tests/check_rows.py<\/td><td>It is a test of the software, not part of the analysis.<\/td><\/tr><tr class=\"even\"><td>setup.py<\/td><td>It is a test of a package or the file that installs it, not part of the analysis.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*"
         ]
       },
@@ -656,6 +656,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

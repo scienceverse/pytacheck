@@ -126,9 +126,9 @@
         "v": [
           "#### Replication packages at ICPSR",
           "The paper's replication package is at ICPSR (openICPSR, which holds the AEA Data and Code Repository). We list it, but cannot check its files: ICPSR's site does not allow automatic downloads.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Deposit = \"<a href='https://doi.org/10.3886/E195681V1' target='_blank'>10.3886/E195681V1<\/a>\", \n    Title = NA_character_, Published = NA_character_), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Deposit<\/th><th>Title<\/th><th>Published<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.3886/E195681V1' target='_blank'>10.3886/E195681V1<\/a><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Whose Deposits",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='https://doi.org/10.3886/E195681V1' target='_blank'>doi.org/10.3886/E195681V1<\/a>\", \n    \"Cited in\" = \"text\", Whose = \"the authors', for this paper\", \n    Why = \"a link in the main text, not shown to be anyone else's\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Cited in<\/th><th>Whose<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.3886/E195681V1' target='_blank'>doi.org/10.3886/E195681V1<\/a><\/td><td>text<\/td><td>the authors', for this paper<\/td><td>a link in the main text, not shown to be anyone else's<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
           "",
           "README files were found in all repositories."
@@ -986,6 +986,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

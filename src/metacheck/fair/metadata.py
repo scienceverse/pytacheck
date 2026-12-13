@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import os
 import posixpath
 import re
@@ -480,6 +481,11 @@ def _FAIR_repo_variable_measured(
             pv["metacheck:labelsFrom"] = field("labels_from")
         if _has(field("score_of")):
             pv["metacheck:scoreOf"] = field("score_of")
+        # a recoded copy of another column (a reversed item): which, and how
+        if _has(field("copy_of")):
+            pv["metacheck:copyOf"] = field("copy_of")
+            if _has(field("copy_how")):
+                pv["metacheck:copyHow"] = field("copy_how")
         if codes:
             pv["metacheck:valueLabels"] = vl_json
             pv["metacheck:codeList"] = [
@@ -506,6 +512,41 @@ def _FAIR_repo_variable_measured(
                 freq = _json_loads(str(field("value_counts")))
             except ValueError:
                 freq = None
+        # A text column whose answers are the labels a codebook gives numeric
+        # codes ("1" = "Never", "2" = "Sometimes"): its counts in the order of
+        # the codes, as data_check could not know them (.col_answer_order())
+        if isinstance(freq, Mapping) and len(freq) >= 3 and codes and rep != "numeric":
+            from metacheck._values import as_float as _as_float
+            from metacheck.datacheck.columns import _ORDERED_NEUTRAL_RE
+
+            num_codes = [_as_float(c) for c in codes]
+            labs = [("" if v is None else str(v)).strip().lower() for v in names]
+            keys = [str(k).strip().lower() for k in freq]
+            neutral = [bool(grepl(_ORDERED_NEUTRAL_RE, k, perl=True)) for k in keys]
+            if (
+                all(c is not None and not math.isnan(c) for c in num_codes)
+                and sum(not n for n in neutral) >= 3
+                and all(k in labs for k, n in zip(keys, neutral, strict=True) if not n)
+            ):
+                lab_to_code: dict[str, float] = {}
+                for lb, nc in zip(labs, num_codes, strict=True):
+                    if nc is not None:
+                        lab_to_code.setdefault(lb, nc)
+                freq_items = list(freq.items())
+                freq_items.sort(
+                    key=lambda kv: lab_to_code.get(str(kv[0]).strip().lower(), math.inf)
+                )
+                freq = dict(freq_items)
+                if not _has(pv.get("metacheck:answerOrder")):
+                    pv["metacheck:answerOrder"] = "the codes of the codebook"
+        if _has(field("answer_order")) and not _has(pv.get("metacheck:answerOrder")):
+            pv["metacheck:answerOrder"] = field("answer_order")
+        if _has(field("answer_set")):
+            from metacheck._values import as_int as _as_int
+
+            aset_i = _as_int(field("answer_set"))
+            if aset_i is not None:
+                pv["metacheck:answerSet"] = aset_i
         if freq:
             pv["metacheck:categoryStatistics"] = freq
 

@@ -36,7 +36,7 @@
       {
         "t": "chr",
         "v": [
-          "<tempfile>"
+          "to_err_is_human"
         ]
       },
       {
@@ -366,19 +366,19 @@
           {
             "t": "chr",
             "v": [
-              "<tempfile>.xml"
+              "to_err_is_human.pdf"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "a4a205c16e92cb1184ae1b6ca47d1f1b2f920482bbb64ca9c2127ace32484f48"
+              "a26373a4f28e3718c84fafb510916131a15daea45ffa232e802871f71281ab6f"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "tei"
+              "pdf"
             ]
           },
           {
@@ -390,7 +390,7 @@
           {
             "t": "chr",
             "v": [
-              "a4a205c16e92cb11"
+              "a26373a4f28e3718"
             ]
           },
           {
@@ -2483,7 +2483,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.5.2.26"
+                  "0.5.2.39"
                 ]
               },
               {
@@ -2517,27 +2517,6 @@
                   {
                     "t": "chr",
                     "v": [
-                      "METACHECK_SOURCE_IS_TEI"
-                    ]
-                  },
-                  {
-                    "t": "chr",
-                    "v": [
-                      "The PDF Grobid read was not found next to the TEI file, so source is the TEI file."
-                    ]
-                  }
-                ]
-              },
-              {
-                "t": "list",
-                "names": [
-                  "code",
-                  "message"
-                ],
-                "v": [
-                  {
-                    "t": "chr",
-                    "v": [
                       "METACHECK_FLOAT_SECTION_UNKNOWN"
                     ]
                   },
@@ -2555,6 +2534,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

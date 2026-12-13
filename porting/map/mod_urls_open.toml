@@ -1,10 +1,26 @@
 # R source -> Python location for the all_urls and open_practices modules (see docs/PORTING.md).
 [files]
 "inst/modules/all_urls.R" = ["src/metacheck/modules/all_urls.py"]
+"R/mod-all_urls.R" = ["src/metacheck/modules/all_urls.py"]
 "inst/modules/open_practices.R" = ["src/metacheck/modules/open_practices.py"]
+"R/mod-open_practices.R" = ["src/metacheck/modules/open_practices.py"]
 
 [functions]
 "module:all_urls" = "metacheck.modules.all_urls:all_urls"
+# R/mod-all_urls.R
+".all_urls_tlds" = "metacheck.modules.all_urls:_tlds"
+".all_urls_strip_trailing" = "metacheck.modules.all_urls:_strip_trailing"
+".all_urls_cut" = "metacheck.modules.all_urls:_cut"
+".all_urls_key" = "metacheck.modules.all_urls:_key"
+".all_urls_absolute" = "metacheck.modules.all_urls:_absolute"
+".all_urls_domain" = "metacheck.modules.all_urls:_domain"
+".all_urls_is_bare_host" = "metacheck.modules.all_urls:_is_bare_host"
+".all_urls_repair" = "metacheck.modules.all_urls:_repair"
+".all_urls_link_target" = "metacheck.modules.all_urls:_link_target"
+".all_urls_whole_links" = "metacheck.modules.all_urls:_whole_links"
+".all_urls_link_rows" = "metacheck.modules.all_urls:_link_rows"
+".all_urls_merge" = "metacheck.modules.all_urls:_merge"
+".all_urls_run" = "metacheck.modules.all_urls:all_urls"
 "module:open_practices" = "metacheck.modules.open_practices:open_practices"
 # open_practices helpers (metacheck 0.5.2)
 ".open_practices_without_own_links" = "metacheck.modules.open_practices:_without_own_links"

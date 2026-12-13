@@ -364,6 +364,7 @@ def read_delim(
     nrows: float = math.inf,
     encoding: str | None = None,
     fill: bool = False,
+    skip: int = 0,
 ) -> pd.DataFrame:
     """Read a delimited file: a data frame of typed columns.
 
@@ -372,14 +373,29 @@ def read_delim(
     surrogates (``errors="surrogateescape"``), which ``_utf8_repair_df()`` repairs.
     An empty file is an empty frame.  With *fill* the table starts at the first line,
     has as many columns as the widest line read, and a short line is padded
-    (``read.delim()``'s way) instead of ending the table.  A head (finite *nrows*) scans
-    a prefix of the file, as much of it as the head needs.
+    (``read.delim()``'s way) instead of ending the table.  *skip* drops the first
+    *skip* raw lines before reading (``fread(..., skip = skip)``).  A head (finite
+    *nrows*) scans a prefix of the file, as much of it as the head needs.
     """
     data = Path(path).read_bytes()
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):  # UTF-16, which R reads as bytes
         data = data.decode("utf-16", errors="replace").encode("utf-8")
     elif data.startswith(b"\xef\xbb\xbf"):
         data = data[3:]
+    if skip > 0:
+        pos = 0
+        n_data = len(data)
+        skipped = 0
+        while skipped < skip and pos < n_data:
+            k_n = data.find(b"\n", pos)
+            k_r = data.find(b"\r", pos, k_n if k_n != -1 else n_data)
+            k = k_r if k_r != -1 else k_n
+            if k == -1:
+                pos = n_data
+                break
+            pos = k + (2 if data[k : k + 2] == b"\r\n" else 1)
+            skipped += 1
+        data = data[pos:]
     nul = b"\0" in data
     if nul:  # a name ends at a NUL byte, a value loses it
         if not data.strip(b"\0"):

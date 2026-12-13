@@ -18,6 +18,9 @@ functions: that module imports this one.
 
 from __future__ import annotations
 
+import copy
+import math
+import os
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any, cast
@@ -204,6 +207,203 @@ def _rocrate_variables(
         "file": file,
         "table": [v.get("metacheck:table") for v in variables],
         "unnamed": unnamed,
+    }
+
+
+# The OpenScales specification the scales' .osd files follow
+_rocrate_osd_spec = (
+    "https://github.com/stmueller/OpenScales/blob/main/documentation/SPECIFICATION.md"
+)
+
+_SCALE_REL_RENAME: dict[str, str] = {
+    "n_complete": "nComplete",
+    "alpha": "alpha",
+    "alpha_standardized": "alphaStandardized",
+    "omega_total": "omegaTotal",
+    "mean_r": "meanInterItemCorrelation",
+    "alpha_as_stored": "alphaAsStored",
+    "item_rest_r": "itemRestCorrelation",
+}
+
+_SCALE_GRIM_RENAME: dict[str, str] = {
+    "items_whole": "itemsWhole",
+    "scoring": "scoring",
+    "score_step": "scoreStep",
+    "testable": "testable",
+}
+
+
+def _deep_identical(a: Any, b: Any) -> bool:
+    """Structural equality treating ``NaN == NaN`` (matches R's ``identical()`` on OSD dicts)."""
+    if a is b:
+        return True
+    if isinstance(a, float) and isinstance(b, float):
+        return (math.isnan(a) and math.isnan(b)) or a == b
+    if isinstance(a, Mapping) and isinstance(b, Mapping):
+        if len(a) != len(b) or list(a.keys()) != list(b.keys()):
+            return False
+        return all(_deep_identical(a[k], b[k]) for k in a)
+    if isinstance(a, list | tuple) and isinstance(b, list | tuple):
+        if len(a) != len(b):
+            return False
+        return all(_deep_identical(x, y) for x, y in zip(a, b, strict=True))
+    return bool(a == b)
+
+
+def _rocrate_scales(
+    scales: Sequence[Mapping[str, Any]],
+    unassigned: Mapping[str, Sequence[str]],
+    vars: Mapping[str, Any],
+    taken: str | Sequence[str] = (),
+) -> dict[str, Any]:
+    """Scale entities (``metacheck:Scale``), item links, and ``openscales/<code>/<code>.osd`` files.
+
+    Port of ``R/rocrate.R::.rocrate_scales()``. Never mutates *scales*,
+    *unassigned*, or *vars*.
+    """
+    from metacheck.fair.metadata import _RList
+
+    taken_set = {taken} if isinstance(taken, str) else set(taken)
+    variables = [dict(v) for v in vars["entities"]]
+    var_ids = list(vars["ids"])
+    var_files = list(vars["file"])
+    vname = [
+        None if (v.get("name") is None or is_missing(v.get("name"))) else str(v["name"])
+        for v in variables
+    ]
+    key_index: dict[str, int] = {}
+    for j in range(len(variables) - 1, -1, -1):
+        key_index[f"{var_files[j]}\x01{vname[j]}"] = j
+
+    in_scale: list[list[str]] = [[] for _ in variables]
+    entities: list[dict[str, Any]] = []
+    by_file: dict[str, list[str]] = {}
+    free: dict[str, list[str]] = {}
+    osd_files: dict[str, Any] = {}
+    osd_about: dict[str, list[str]] = {}
+    osd_seen: list[tuple[str, Any]] = []
+
+    for k, s in enumerate(scales, start=1):
+        fid = _repo_metadata_id_one(s.get("file"))
+        assert fid is not None
+        sid = f"#scale-{k}"
+        items = [str(it) for it in (s.get("items") or ())]
+        at = [key_index.get(f"{fid}\x01{it}") for it in items]
+        for j in at:
+            if j is not None:
+                in_scale[j].append(sid)
+        by_file.setdefault(fid, []).append(sid)
+
+        rel_in = s.get("reliability")
+        rel: dict[str, Any] | None = None
+        if isinstance(rel_in, Mapping) and len(rel_in) > 0:
+            rel = {_SCALE_REL_RENAME.get(rk, rk): rv for rk, rv in rel_in.items()}
+
+        g_in = s.get("grim")
+        g: dict[str, Any] | None = None
+        if isinstance(g_in, Mapping) and len(g_in) > 0:
+            g = {_SCALE_GRIM_RENAME.get(gk, gk): gv for gk, gv in g_in.items()}
+
+        osd_id: str | None = None
+        o = s.get(".osd")
+        if isinstance(o, Mapping) and len(o) > 0:
+            seen_id = next((pid for pid, prev in osd_seen if _deep_identical(prev, o)), None)
+            if seen_id is not None:
+                osd_id = seen_id
+            else:
+                si = (
+                    (o.get("definition") or {}).get("scale_info")
+                    if isinstance(o.get("definition"), Mapping)
+                    else None
+                )
+                raw_code = str(si.get("code") or "") if isinstance(si, Mapping) else ""
+                code = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_code)
+                if not code:
+                    code = "scale"
+
+                def osd_path(cd: str) -> str:
+                    return f"openscales/{cd}/{cd}.osd"
+
+                stem = code
+                suffix_i = 1
+                while osd_path(code) in osd_files or osd_path(code) in taken_set:
+                    suffix_i += 1
+                    code = f"{stem}-{suffix_i}"
+                osd_id = osd_path(code)
+                osd_seen.append((osd_id, o))
+                o_out = copy.deepcopy(dict(o))
+                if isinstance(o_out.get("definition"), dict) and isinstance(
+                    o_out["definition"].get("scale_info"), dict
+                ):
+                    o_out["definition"]["scale_info"]["code"] = code
+                osd_files[osd_id] = o_out
+            osd_about.setdefault(osd_id, []).append(sid)
+
+        matched_ids = [var_ids[j] for j in at if j is not None]
+        raw_entity: dict[str, Any] = {
+            "@id": sid,
+            "@type": "metacheck:Scale",
+            "name": s.get("name"),
+            "subjectOf": {"@id": osd_id} if osd_id is not None else None,
+            "metacheck:sourceFile": {"@id": fid},
+            "metacheck:sameDataIn": _RList(
+                {"@id": _repo_metadata_id_one(f)} for f in s["same_data"]
+            )
+            if s.get("same_data")
+            else None,
+            "metacheck:instrumentCode": s.get("code"),
+            "metacheck:abbreviation": s.get("abbreviation"),
+            "metacheck:nameSource": s.get("name_source"),
+            "metacheck:nameConfidence": s.get("confidence"),
+            "metacheck:numberOfItems": len(items),
+            "metacheck:items": _rocrate_ref(matched_ids) if matched_ids else None,
+            "metacheck:itemNames": _RList(items),
+            "metacheck:referenceItemCount": s.get("reference_items"),
+            "metacheck:responseOptions": s.get("response"),
+            "metacheck:itemScoring": "correct (1) or incorrect (0)"
+            if s.get("item_scoring") == "correct_incorrect"
+            else None,
+            "metacheck:reliability": rel,
+            "metacheck:reversedItems": _RList(s["reversed"]) if s.get("reversed") else None,
+            "metacheck:evidence": s.get("evidence") if s.get("evidence") else None,
+            "metacheck:selectionProbability": s.get("rule_p"),
+            "metacheck:proposedBy": s.get("rule_sources"),
+            "metacheck:grim": g,
+        }
+        entities.append({ek: ev for ek, ev in raw_entity.items() if ev is not None})
+
+    for f, ucols in (unassigned or {}).items():
+        fid = _repo_metadata_id_one(f)
+        if fid is None:
+            continue
+        matched = [var_ids[j] for c in ucols if (j := key_index.get(f"{fid}\x01{c}")) is not None]
+        if matched:
+            existing = free.get(fid, [])
+            free[fid] = list(dict.fromkeys([*existing, *matched]))
+
+    for j, sids in enumerate(in_scale):
+        if sids:
+            variables[j]["metacheck:inScale"] = _rocrate_ref(list(dict.fromkeys(sids)))
+
+    osd_entities = [
+        {
+            "@id": p,
+            "@type": "File",
+            "name": os.path.basename(p),
+            "description": "The scale's definition in the OpenScales format (OSD 1.1.0).",
+            "encodingFormat": "application/json",
+            "conformsTo": {"@id": _rocrate_osd_spec},
+            "about": _rocrate_ref(osd_about[p]),
+        }
+        for p in osd_files
+    ]
+    return {
+        "entities": entities,
+        "variables": variables,
+        "by_file": by_file,
+        "free": free,
+        "osd_entities": osd_entities,
+        "osd_files": osd_files,
     }
 
 

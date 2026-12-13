@@ -10,7 +10,13 @@ from pathlib import Path
 
 import pytest
 
-from metacheck.statout.omv import _omv_extract_syntax, export_omv_html, import_omv
+from metacheck.statout.omv import (
+    _OMV_INT_MIN,
+    _omv_extract_syntax,
+    _omv_strings_at,
+    export_omv_html,
+    import_omv,
+)
 
 HERE = Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "archives"
@@ -70,6 +76,62 @@ def test_import_omv_decodes_integer_decimal_and_text_columns(tmp_path: Path) -> 
     assert score[:2] == [1.5, 2.5]
     assert r["data"]["score"].isna().tolist() == [False, False, True]  # NaN -> NA
     assert r["data"]["note"].tolist() == ["yes", "no", "yes"]  # strings.bin resolved
+
+
+def test_import_omv_reads_text_columns_by_storage_type(tmp_path: Path) -> None:
+    """Port of test-omv.R: 'import_omv reads Text columns by the storage type real archives record'."""
+    meta = {
+        "dataSet": {
+            "rowCount": 3,
+            "fields": [
+                {"name": "race", "dataType": "Text", "measureType": "Nominal", "type": "integer"},
+                {"name": "note", "dataType": "Text", "measureType": "ID", "type": "string"},
+                {
+                    "name": "n",
+                    "dataType": "Integer",
+                    "measureType": "Continuous",
+                    "type": "integer",
+                },
+            ],
+        }
+    }
+    xdata = {
+        "race": {
+            "labels": [
+                [0, "Asian", "Asian", False],
+                [1, "White", "White", False],
+            ]
+        }
+    }
+    # "yes" starts at byte 0, "no" at byte 4 (after "yes" and its NUL byte)
+    data = (
+        struct.pack("<3i", 1, 0, _OMV_INT_MIN)
+        + struct.pack("<3i", 4, -1, 0)
+        + struct.pack("<3i", 7, 8, 9)
+    )
+    omv = tmp_path / "typed.omv"
+    with zipfile.ZipFile(omv, "w") as zf:
+        zf.writestr("metadata.json", json.dumps(meta))
+        zf.writestr("xdata.json", json.dumps(xdata))
+        zf.writestr("data.bin", data)
+        zf.writestr("strings.bin", b"yes\x00no\x00")
+    df = import_omv(omv)["data"]
+    assert df["race"].iloc[:2].tolist() == ["White", "Asian"]
+    assert df["race"].isna().tolist() == [False, False, True]
+    assert df["note"].iloc[0] == "no"
+    assert df["note"].isna().tolist() == [False, True, False]
+    assert df["note"].iloc[2] == "yes"
+    assert df["n"].tolist() == [7, 8, 9]
+    # direct check of _omv_strings_at edge cases (UTF-8, empty string at NUL, out-of-range, no trailing NUL)
+    assert _omv_strings_at(b"caf\xc3\xa9\x00\x00end", [0, 5, 6, 7, -1, 10, None]) == [
+        "café",
+        "",
+        "",
+        "end",
+        None,
+        None,
+        None,
+    ]
 
 
 def test_import_omv_attaches_haven_style_labels_and_variable_label(tmp_path: Path) -> None:

@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 2,
         "names": [
           "paper_id",
           "text"
@@ -47,13 +47,15 @@
           {
             "t": "chr",
             "v": [
+              "6c4258abe0fec3",
               "6c4258abe0fec3"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "Our study was funded by the ERC."
+              "Our study was funded by the ERC.",
+              "The authors declare no funding."
             ]
           }
         ]
@@ -62,7 +64,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"Our study was funded by the ERC.\"), names = \"\", row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Our study was funded by the ERC.<\/td><\/tr><tr class=\"even\"><td>The authors declare no funding.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -172,6 +174,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

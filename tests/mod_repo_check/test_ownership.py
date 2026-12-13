@@ -34,6 +34,8 @@ from metacheck.archives.ownership import (
     _own_title_names_repo,
     _repo_ownership,
     _repo_readme_from_listing,
+    _repo_readme_text,
+    _repo_readme_utf8,
 )
 from metacheck.papers.io import paper as empty_paper
 from metacheck.utils import _meta_related
@@ -296,6 +298,47 @@ def test_readme_from_listing(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _repo_readme_from_listing(files.iloc[[0, 3]]) is None
     assert _repo_readme_from_listing(None) is None
     assert asked == ["u/md"]
+
+
+def test_readme_that_is_not_utf8_is_read_not_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Port of test-repo-ownership.R: 'a README that is not UTF-8 is read, not an error
+    (medrxiv_metacheck#8)'."""
+    import httpx
+
+    from metacheck import http
+
+    # "Code by M<fc>ller" in Latin-1
+    latin1 = b"Code by M\xfcller"
+    s = _repo_readme_utf8(latin1)
+    assert s == "Code by M\u00fcller"
+    assert s[:5] == "Code "
+    # UTF-8 stays as it is
+    utf8 = b"Code by M\xc3\xbcller"
+    assert _repo_readme_utf8(utf8) == "Code by M\u00fcller"
+    # UTF-8 cut in the middle of its last character: that character is dropped,
+    # and the rest is not read as Latin-1
+    cut = b"M\xc3\xbcller \xc3"
+    assert _repo_readme_utf8(cut, cut=True) == "M\u00fcller "
+    # Without cut=True, invalid UTF-8 falls back to Latin-1 and stays valid UTF-8
+    fallback = _repo_readme_utf8(cut)
+    assert fallback is not None
+    fallback.encode("utf-8")
+    assert _repo_readme_utf8(b"") == ""
+
+    # End-to-end through _repo_readme_text at the 300 kB cut boundary
+    big = b"a" * 299_999 + b"\xc3\xbc"
+    monkeypatch.setattr(
+        http,
+        "request",
+        lambda m, u, **k: httpx.Response(200, content=big, request=httpx.Request(m, u)),
+    )
+    assert _repo_readme_text("https://example.org/README.md", n=300_005) == "a" * 299_999
+    monkeypatch.setattr(
+        http,
+        "request",
+        lambda m, u, **k: httpx.Response(200, content=latin1, request=httpx.Request(m, u)),
+    )
+    assert _repo_readme_text("https://example.org/README.md") == "Code by M\u00fcller"
 
 
 def _ref_paper(

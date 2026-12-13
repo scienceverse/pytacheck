@@ -9,12 +9,15 @@
   "metacheck_modules": [
     "all_p_values",
     "all_urls",
+    "author_check",
     "code_check",
     "codebook_check",
     "coi_check",
     "data_check",
     "ethics_check",
+    "figure_table_refs",
     "funding_check",
+    "license_check",
     "marginal",
     "open_practices",
     "peer_review",
@@ -34,9 +37,10 @@
     "stat_check",
     "stat_effect_size",
     "stat_p_exact",
-    "stat_p_nonsig"
+    "stat_p_nonsig",
+    "tortured_phrases"
   ],
-  "pytacheck_modules": ["author_check", "figure_table_refs", "license_check"],
+  "pytacheck_modules": [],
   "presets": {
     "default": {
       "description": "metacheck's report() defaults",

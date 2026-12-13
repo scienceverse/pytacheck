@@ -18,7 +18,7 @@
         "t": "chr",
         "v": [
           null,
-          null,
+          "<SESSION>/example.org_repo-z/.archive_members/mock.example.org_zips_stored.zip.contents/notes.txt",
           "<SESSION>/example.org_repo-z/.archive_members/mock.example.org_zips_stored.zip.contents/empty.txt",
           null
         ]
@@ -76,7 +76,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 0,
         "names": [
           "repo_url",
           "file_name",
@@ -87,38 +87,28 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "https://example.org/repo-z"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "notes.txt"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "https://mock.example.org/zips/stored.zip"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              null
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "short read (range request returned the wrong length)"
-            ]
+            "v": []
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

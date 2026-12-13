@@ -226,6 +226,8 @@ def _summarise_n(table: pd.DataFrame, name: str) -> pd.DataFrame:
 
         No reminder is given when the paper already cites that replication or reproduction, or is that replication. A reference matches when it has the replication's DOI or another DOI FLoRA gives for it (a preprint, the individual report of a study in a project paper, or that project paper), or when its text contains both the replication's title (of at least 20 characters, compared as words in lower case) and the surname of its first author. The title and surname also find a replication cited without a DOI or as another version, and keep apart replications with the same title by different authors. The paper itself counts as the replication when it has the replication's DOI or its title.
 
+        No reminder is given either for a replication or reproduction published more than a year after the paper, which the authors could not have cited: the year in brackets in FLoRA's reference is compared with the year of the paper's publication date (`published_date` in `info`). A paper without a publication date, such as a manuscript, gets every reminder.
+
         Original studies are found only by DOI: the DOI in the paper's reference list, or one looked up with `add_bib_match()` before the module runs (see `ref_table()`). A cited original without a DOI is not checked.
 
         It is possible the original study was cited for other reasons than the empirical claim tested, or that the replication/reproduction in the FLoRA database is for only one of the studies in the paper, and not the study the authors discuss.
@@ -254,7 +256,7 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     study's DOI, and leaves out replications the paper already cites (by any of
     their DOIs, or by title and first author) or is itself.
     """
-    from metacheck.db.replications import FLoRA
+    from metacheck.db.replications import FLoRA, _ref_replication_year
     from metacheck.papers.tables import paper_table, ref_table
 
     # create table ----
@@ -337,10 +339,17 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     ## remove rows whose replication is the citing paper itself: a replication report cites
     ## the original it replicates, and was told to cite itself (#695). FLoRA can list only
     ## the preprint or thesis of a published paper, so the paper's own title counts as well
-    own = paper_table(paper, "info", ["doi", "title"])
+    own = paper_table(paper, "info", ["doi", "title", "published_date"])
     own_doi = dict(zip(own["paper_id"].tolist(), own["doi"].tolist(), strict=True))
     titles = own["title"].tolist() if "title" in own.columns else [None] * len(own)
     own_title = dict(zip(own["paper_id"].tolist(), titles, strict=True))
+    pub_dates = (
+        own["published_date"].tolist() if "published_date" in own.columns else [None] * len(own)
+    )
+    own_pub_date: dict[Any, Any] = {}
+    for pid, pd_val in zip(own["paper_id"].tolist(), pub_dates, strict=True):
+        if pid not in own_pub_date:
+            own_pub_date[pid] = pd_val
     is_self = []
     for i, pid in enumerate(table["paper_id"].tolist()):
         od = _doi_key(own_doi.get(pid))
@@ -349,6 +358,22 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
             or (by_title[i] and _words(own_title.get(pid)) == rep_title[i])
         )
     table = table.loc[[not x for x in is_self]].reset_index(drop=True)
+
+    ## remove rows whose replication came out more than a year after the paper:
+    ## the authors could not have cited it (#716: a replication of 2023 was
+    ## suggested to a paper of 2021). The replication's year is the one in
+    ## brackets in FLoRA's reference; the paper's is that of `published_date`.
+    ## A year's difference stays, as a paper can cite a replication in press.
+    ## Without either year the row stays: a manuscript has no publication date,
+    ## and its authors can still cite every replication
+    own_year = _ref_replication_year([own_pub_date.get(pid) for pid in table["paper_id"].tolist()])
+    rep_year = _ref_replication_year(table["replication_ref"].tolist(), in_brackets=True)
+    is_later = [
+        oy is not None and ry is not None and ry > oy + 1
+        for oy, ry in zip(own_year, rep_year, strict=True)
+    ]
+    n_later = sum(is_later)
+    table = table.loc[[not x for x in is_later]].reset_index(drop=True)
 
     # Remove trailing URLs from reference text to avoid duplication with link, except in a
     # project paper's reference that names the individual report ("... Individual report
@@ -386,6 +411,14 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     # summary_table ----
     summary_table = _summarise_n(table.loc[first], "replications")
 
+    # what was left out for its date, said in the report
+    later_text = (
+        f" We left out {n_later:d} replication{plural(n_later)} or "
+        f"reproduction{plural(n_later)} published more than a year after the paper."
+        if n_later > 0
+        else ""
+    )
+
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
     report: Any
@@ -398,7 +431,9 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
         else:
             summary_text = "No citations to articles in the FLoRA database were found."
         # plural() as in the other branch (metacheck: "1 references", U82)
-        report = f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}"
+        report = (
+            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}{later_text}"
+        )
     else:
         ## summary_text ----
         types = table["replication_type"].loc[first]
@@ -437,7 +472,8 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
             col_header = "Replication/Reproduction"
 
         report_text = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}\n\n"
+            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. "
+            f"{summary_text}{later_text}\n\n"
             f"Check if you are aware of the {study_type_text}, and cite them where appropriate."
         )
 

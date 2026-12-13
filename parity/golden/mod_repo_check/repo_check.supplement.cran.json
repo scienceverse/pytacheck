@@ -163,7 +163,7 @@
           "#### Supplementary files hosted by the publisher",
           "The publisher hosts 1 supplementary file with the article (1 data).",
           "Files a publisher hosts get no DOI of their own and cannot be found or cited apart from the article. Data and code are easier to find and reuse in a repository such as Zenodo or the OSF.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"<a href='https://doi.org/10.1371/journal.pbio.0000001' target='_blank'>S1_Data.csv<\/a>\", \n    Type = \"data\", Status = \"checked\"), row.names = c(NA, -1L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Type<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://doi.org/10.1371/journal.pbio.0000001' target='_blank'>S1_Data.csv<\/a><\/td><td>data<\/td><td>checked<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -764,6 +764,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

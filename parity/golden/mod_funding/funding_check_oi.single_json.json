@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 3,
         "names": [
           "paper_id",
           "text"
@@ -48,6 +48,7 @@
             "t": "chr",
             "v": [
               "203020",
+              "203020",
               "203020"
             ]
           },
@@ -55,7 +56,8 @@
             "t": "chr",
             "v": [
               "This work has been funded by the U.K. Biotechnology and Biological Sciences Research Council (BBSRC) grant BB/J018929/1 awarded to N.J.V.R., G.A.R., and P.G.S. K.J. was supported by the BBSRC Doctoral Training Partnership (WestBio) Studentship.",
-              "P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01)."
+              "P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).",
+              "Biotechnology and Biological Sciences Research Council, Grant/Award Number: BB/ J018929/1; Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council, Grant/Award Number: 172046-01; Wellcome Trust, Grant/ Award Number: 107802; BBSRC West Bio Doctoral Training Partnership"
             ]
           }
         ]
@@ -64,7 +66,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"This work has been funded by the U.K. Biotechnology and Biological Sciences Research Council (BBSRC) grant BB/J018929/1 awarded to N.J.V.R., G.A.R., and P.G.S. K.J. was supported by the BBSRC Doctoral Training Partnership (WestBio) Studentship.\", \n\"P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).\"\n)), names = \"\", row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>This work has been funded by the U.K. Biotechnology and Biological Sciences Research Council (BBSRC) grant BB/J018929/1 awarded to N.J.V.R., G.A.R., and P.G.S. K.J. was supported by the BBSRC Doctoral Training Partnership (WestBio) Studentship.<\/td><\/tr><tr class=\"even\"><td>P.G.S. received support from the Wellcome Trust (Senior Investigator Award, United Kingdom; 107802) and the Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council (United States, United Kingdom; 172046-01).<\/td><\/tr><tr class=\"odd\"><td>Biotechnology and Biological Sciences Research Council, Grant/Award Number: BB/ J018929/1; Multidisciplinary University Research Initiative/Engineering and Physical Sciences Research Council, Grant/Award Number: 172046-01; Wellcome Trust, Grant/ Award Number: 107802; BBSRC West Bio Doctoral Training…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n"
         ]
       },
       {
@@ -174,6 +176,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

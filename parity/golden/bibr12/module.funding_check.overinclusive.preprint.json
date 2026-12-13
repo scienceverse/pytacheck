@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 6,
+        "nrow": 2,
         "names": [
           "paper_id",
           "text"
@@ -48,20 +48,12 @@
             "t": "chr",
             "v": [
               "preprint",
-              "preprint",
-              "preprint",
-              "preprint",
-              "preprint",
               "preprint"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "As Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them.",
-              "Even though not each conclusion found full support in each study, the pattern was robust across the studies.",
-              "Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person towards an uninvolved third party (Silver & Sabini, 1978).",
-              "Three studies support three conclusions about inferences of envy.",
               "Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.",
               "The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,"
             ]
@@ -72,7 +64,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"As Study 1 supported these patterns at least partly based on exploratory analyses, we deemed it important to replicate them.\", \n\"Even though not each conclusion found full support in each study, the pattern was robust across the studies.\", \n\"Supporting this idea, in one of the few studies on the social perception of envy, people judged others to be envious based on multiple, contextual cues, namely when targets uttered rude comments about a befriended, advantaged person towards an uninvolved third party (Silver & Sabini, 1978).\", \n\"Three studies support three conclusions about inferences of envy.\", \n\"Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.\", \n\"The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,\"\n)), names = \"\", row.names = c(NA, -6L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.<\/td><\/tr><tr class=\"even\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -114,7 +106,7 @@
           {
             "t": "chr",
             "v": [
-              "text"
+              "both"
             ]
           },
           {
@@ -182,6 +174,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

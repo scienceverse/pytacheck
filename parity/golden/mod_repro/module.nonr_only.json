@@ -274,14 +274,14 @@
           "This module also assesses whether the paper's Python code could be run on its data. It performs static analysis only here: **no code is run**. We examined 2 Python code files.",
           "#### Run order",
           "No ordering signal (no data dependency, `source()`-equivalent, or numeric filename prefix) distinguishes the run order of these files. They may need to run in a specific order that could not be determined automatically — check this before running.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1:2, File = c(\"helper.py\", \"script.py\"\n), \"Runs after\" = c(\"—\", \"—\"), Basis = c(\"none\", \"none\")), row.names = c(NA, \n-2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>helper.py<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>script.py<\/td><td>—<\/td><td>none<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "Every data path in the code works in the repository as deposited.",
           "#### Missing inputs",
           "Every data file the code reads is either produced by an earlier script or present in the repository.",
           "#### Files not run on their own",
           "2 files could not be read, so they were not run and need to be checked again: this may be a problem of the computer that ran the check, not of the files.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"script.py\", \"helper.py\"), Why = c(\"metacheck could not read the file: there is no copy of it and no link to it.\", \n\"metacheck could not read the file: there is no copy of it and no link to it.\"\n)), row.names = c(NA, -2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>script.py<\/td><td>metacheck could not read the file: there is no copy of it and no link to it.<\/td><\/tr><tr class=\"even\"><td>helper.py<\/td><td>metacheck could not read the file: there is no copy of it and no link to it.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Executing the code is a separate, opt-in phase (run with `execute = TRUE`). This report describes what a run would involve; it did not run anything.*",
           "### All code and output",
           "#### MATLAB code, no reproducible output",
@@ -599,6 +599,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

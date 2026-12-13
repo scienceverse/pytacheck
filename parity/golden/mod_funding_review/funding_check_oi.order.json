@@ -38,7 +38,7 @@
       },
       {
         "t": "df",
-        "nrow": 7,
+        "nrow": 6,
         "names": [
           "paper_id",
           "text"
@@ -47,7 +47,6 @@
           {
             "t": "chr",
             "v": [
-              "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
               "6c4258abe0fec3",
@@ -63,7 +62,6 @@
               "Support for this study came from Y.",
               "Financed by the article processing fund.",
               "The project was funded by X.",
-              "The project was funded by X.",
               "Funding was received for the program.",
               "Grant funding: none declared by the authors."
             ]
@@ -74,7 +72,7 @@
         "t": "chr",
         "v": [
           "The following funding statement was detected:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(c(\"We thank the funder for support of this work.\", \n\"Support for this study came from Y.\", \"Financed by the article processing fund.\", \n\"The project was funded by X.\", \"The project was funded by X.\", \n\"Funding was received for the program.\", \"Grant funding: none declared by the authors.\"\n)), names = \"\", row.names = c(NA, -7L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 2, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>We thank the funder for support of this work.<\/td><\/tr><tr class=\"even\"><td>Support for this study came from Y.<\/td><\/tr><tr class=\"odd\"><td>Financed by the article processing fund.<\/td><\/tr><tr class=\"even\"><td>The project was funded by X.<\/td><\/tr><tr class=\"odd\"><td>Funding was received for the program.<\/td><\/tr><tr class=\"even\"><td>Grant funding: none declared by the authors.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -184,6 +182,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

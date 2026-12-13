@@ -634,6 +634,21 @@ def test_wrapper_without_a_library_sets_no_library_path() -> None:
     lines = docker._wrapper_lines([], "/sandbox/a.R", False, "/sandbox/.capture.json")
     assert not [x for x in lines if "/rlib" in x or "R_LIBS" in x]
     assert '    echo <- paste0(paste0("> ", txt, collapse = "\\n"), "\\n")' in lines
+    # reticulate fallback to image's python3 without overriding user setting (#589)
+    assert '  python <- Sys.which("python3")' in lines
+    assert '  if (nzchar(python) && !nzchar(Sys.getenv("RETICULATE_PYTHON_FALLBACK")))' in lines
+    assert "    Sys.setenv(RETICULATE_PYTHON_FALLBACK = unname(python))" in lines
+    # capture helpers isolated inside .mc_cap_env (#814)
+    assert "  .mc_cap_env <- local({" in lines
+    assert any(".mc_cap_env$.r_capture_value" in ln for ln in lines)
+    assert any(".mc_cap_env$.mc_write_json" in ln for ln in lines)
+    # Full wrapper with real preamble parses cleanly as valid R
+    from metacheck.codecheck._rparse import parse_exprs
+
+    full_lines = docker._wrapper_lines(
+        docker._repro_docker_capture_preamble(), "/sandbox/a.R", True, "/sandbox/.capture.json"
+    )
+    assert len(parse_exprs(full_lines)) == 2
 
 
 def test_workdir(tmp_path: Path) -> None:

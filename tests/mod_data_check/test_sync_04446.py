@@ -118,7 +118,7 @@ def test_a_person_repeated_on_several_rows_is_flagged_once(tmp_path: Path) -> No
     log = survey.loc[np.repeat(np.arange(40), 20)].reset_index(drop=True)
     log["trial"] = np.tile(np.arange(1, 21), 40)
     log.to_csv(d / "data" / "log.csv", index=False)
-    mo = run_local(d)
+    mo = run_local(d, careless=True)
     assert mo.careless["respondent"].tolist() == ["1"]
     assert mo.careless["n_blocks_flagged"].tolist() == [1]
 

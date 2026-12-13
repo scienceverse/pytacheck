@@ -17,7 +17,8 @@
         "nrow": 5,
         "names": [
           "Reference",
-          "RW Type"
+          "RW Type",
+          "Notice date"
         ],
         "v": [
           {
@@ -33,11 +34,21 @@
           {
             "t": "chr",
             "v": [
-              "Retraction;Expression of concern",
+              "Expression of concern;Retraction",
               "Retraction",
               "Retraction",
               "Retraction",
               "Retraction"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "2022-12-13; 2026-05-12",
+              "2023-07-06",
+              "2023-07-06",
+              "2023-07-06",
+              "2023-07-06"
             ]
           }
         ]
@@ -62,6 +73,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

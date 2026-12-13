@@ -158,7 +158,7 @@
           {
             "t": "int",
             "v": [
-              1
+              0
             ]
           },
           {
@@ -287,37 +287,31 @@
           {
             "t": "chr",
             "v": [
-              "own_this"
+              "not_data"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "own"
+              "not_data"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "a link in the main text, not shown to be anyone else's"
+              "a publication: a preprint, an article or a manuscript, not a deposit"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "Understanding mixed effects models through data simulation"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
+              "Experimental designs that sample both subjects and stimuli from a larger population need to account for random effects of both subjects and stimuli using mixed effects models. However, much of this research is analyzed using ANOVA on aggregated responses because researchers are not confident specifying and interpreting mixed effects models. The tutorial will explain how to simulate data with random effects structure and analyse the data using linear mixed effects regression (with the lme4 R package), with a focus on interpreting the output in light of the simulated parameters. Data simulation can not only enhance understanding of how these models work, but also enables researchers to perform power calculations for complex designs. All materials associated with this article can be accessed at https://osf.io/3cz2e/."
             ]
           },
           {
@@ -365,19 +359,25 @@
           {
             "t": "chr",
             "v": [
-              null
+              "2019-06-02"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "2020-12-15"
             ]
           },
           {
             "t": "chr",
             "v": [
-              null
+              "2019"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "preprints"
             ]
           },
           {
@@ -522,6 +522,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

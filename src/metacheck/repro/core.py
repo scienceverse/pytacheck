@@ -1132,19 +1132,139 @@ def _r_call_parts(e: Any) -> list[Any]:
     return [e.fun] + [a[1] for a in e.args if a[1] is not MISSING]
 
 
+_R_SIMPLE_ESCAPES: dict[int, int] = {
+    0x61: 0x07,  # \a
+    0x62: 0x08,  # \b
+    0x66: 0x0C,  # \f
+    0x6E: 0x0A,  # \n
+    0x72: 0x0D,  # \r
+    0x74: 0x09,  # \t
+    0x76: 0x0B,  # \v
+    0x5C: 0x5C,  # \\
+    0x22: 0x22,  # \"
+    0x27: 0x27,  # \'
+    0x60: 0x60,  # \`
+    0x20: 0x20,  # \<SP>
+    0x0A: 0x0A,  # \<LF>
+}
+
+
+def _hex_byte(b: int) -> int | None:
+    if 0x30 <= b <= 0x39:
+        return b - 0x30
+    if 0x41 <= b <= 0x46:
+        return b - 0x37
+    if 0x61 <= b <= 0x66:
+        return b - 0x57
+    return None
+
+
+def _decode_r_oct_hex_string(raw: bytes) -> str | None:
+    """Decode an R string literal's inner bytes as R's ``parse()`` does for octal/hex escapes.
+
+    Returns ``None`` when the literal has no octal/hex escapes. Otherwise emits raw escape
+    bytes and decodes with ``surrogateescape`` so valid UTF-8 sequences decode to text while
+    invalid UTF-8 byte sequences (e.g. ``\\302[\\200-\\237]``, Lakens/medrxiv_metacheck#14)
+    contain lone surrogates rejected by :func:`_is_valid_utf8`.
+    """
+    if b"\\" not in raw:
+        return None
+    buf = bytearray()
+    has_oct_or_hex = False
+    i = 0
+    n = len(raw)
+    while i < n:
+        b = raw[i]
+        if b != 0x5C:
+            buf.append(b)
+            i += 1
+            continue
+        i += 1
+        if i >= n:
+            break
+        b = raw[i]
+        if b in (0x75, 0x55):  # \u / \U: R forbids mixing with octal/hex escapes
+            return None
+        if 0x30 <= b <= 0x37:  # 1..3 octal digits
+            val = b - 0x30
+            i += 1
+            for _ in range(2):
+                if i < n and 0x30 <= raw[i] <= 0x37:
+                    val = 8 * val + (raw[i] - 0x30)
+                    i += 1
+                else:
+                    break
+            buf.append(val & 0xFF)
+            has_oct_or_hex = True
+            continue
+        if b == 0x78:  # \x + 1..2 hex digits
+            val = 0
+            i += 1
+            for _ in range(2):
+                if i < n:
+                    hv = _hex_byte(raw[i])
+                    if hv is not None:
+                        val = 16 * val + hv
+                        i += 1
+                        continue
+                break
+            buf.append(val & 0xFF)
+            has_oct_or_hex = True
+            continue
+        buf.append(_R_SIMPLE_ESCAPES.get(b, b))
+        i += 1
+    if not has_oct_or_hex:
+        return None
+    return bytes(buf).decode("utf-8", "surrogateescape")
+
+
+def _is_valid_utf8(s: str | None) -> bool:
+    """R ``validUTF8(s)`` for a single string (rejects lone surrogates from invalid bytes)."""
+    if s is None:
+        return False
+    try:
+        s.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _parse_exprs_utf8(lines: Sequence[str | None]) -> list[Any]:
+    """``parse(text = lines)`` preserving R's raw-byte decoding of octal/hex escapes."""
+    from metacheck.codecheck._rparse import STR_CONST, Const, _Parser, _source_bytes
+
+    if not lines:
+        return []
+
+    class _Utf8Parser(_Parser):
+        def string_value(self, c: int, for_symbol: bool) -> int:
+            start = self.pos - len(self.pushback)
+            tok = super().string_value(c, for_symbol)
+            if tok == STR_CONST and not for_symbol and isinstance(self.yylval, Const):
+                end = self.pos - len(self.pushback) - 1
+                if end >= start:
+                    decoded = _decode_r_oct_hex_string(self.data[start:end])
+                    if decoded is not None:
+                        self.yylval = Const(decoded, "character")
+            return tok
+
+    return _Utf8Parser(_source_bytes(lines)).parse_all()
+
+
 def _repro_assigned_names(code_text: Sequence[str | None], lang: str = "R") -> list[str]:
-    """Port of R/reproducibility_check.R::.repro_assigned_names().
+    """Port of R/repro-paths.R::.repro_assigned_names().
 
     Text assigned to a variable, alone or in ``c()``: names a later call may read, as in
-    ``f <- c("NetworkFunction.R")`` and later ``source(f)``.
+    ``f <- c("NetworkFunction.R")`` and later ``source(f)``. Strings whose escapes decode
+    to invalid UTF-8 bytes are skipped (Lakens/medrxiv_metacheck#14).
     """
     if lang == "Python":
         pat = r"""^\s*[A-Za-z_][A-Za-z0-9_.]*\s*=\s*["']([^"']+)["']\s*(#.*)?$"""
         return _unique(m[1] for m in regexec(pat, list(code_text)) if len(m) > 1)
-    from metacheck.codecheck._rparse import Const, Lang, RParseError, Sym, parse_exprs
+    from metacheck.codecheck._rparse import Const, Lang, RParseError, Sym
 
     try:
-        exprs = parse_exprs(list(code_text))
+        exprs = _parse_exprs_utf8(list(code_text))
     except (RParseError, RecursionError):
         return []
     found: list[str] = []
@@ -1166,19 +1286,22 @@ def _repro_assigned_names(code_text: Sequence[str | None], lang: str = "R") -> l
     for e in exprs:
         if isinstance(e, Lang):
             walk(e)
-    return _unique(f for f in found if f != "")
+    # parse() turns escapes such as "\302[\200-\237]" into bytes that need not be valid
+    # UTF-8; such text names no file in a deposit (Lakens/medrxiv_metacheck#14).
+    return _unique(f for f in found if f != "" and _is_valid_utf8(f))
 
 
 _PASTE_FUNS = ("paste", "paste0", "base::paste", "base::paste0")
 
 
 def _repro_built_names(code_text: Sequence[str | None] | None, lang: str = "R") -> list[str]:
-    """Port of R/reproducibility_check.R::.repro_built_names().
+    """Port of R/repro-graph.R::.repro_built_names().
 
     File names a script joins to a variable, as lower-case base names: the literal parts
     of ``paste(x, "field.csv")``, ``paste0(x, "/field.csv")`` and, in Python,
     ``x + "field.csv"``. The whole name is known only when the code runs. A script that
-    does not parse gives none.
+    does not parse gives none. Strings that are not valid UTF-8 are skipped
+    (Lakens/medrxiv_metacheck#14).
     """
     if not code_text:
         return []
@@ -1188,10 +1311,10 @@ def _repro_built_names(code_text: Sequence[str | None] | None, lang: str = "R") 
         hits = regextract_all(r"""\+\s*(['"])[^'"\n]+\1""", nc, perl=True)
         found = [re.sub(r"""^\+\s*['"]|['"]$""", "", h) for h in hits]
     else:
-        from metacheck.codecheck._rparse import Const, Lang, RParseError, Sym, parse_exprs
+        from metacheck.codecheck._rparse import Const, Lang, RParseError, Sym
 
         try:
-            exprs = parse_exprs(list(code_text))
+            exprs = _parse_exprs_utf8(list(code_text))
         except (RParseError, RecursionError):
             exprs = []
 
@@ -1227,7 +1350,9 @@ def _repro_built_names(code_text: Sequence[str | None] | None, lang: str = "R") 
         for e in exprs:
             if isinstance(e, Lang):
                 found.extend(walk(e))
-    return _unique(_norm_base(f) for f in found)
+    # text that is not valid UTF-8 (escapes turned into bytes by parse()) names no file
+    # (Lakens/medrxiv_metacheck#14)
+    return _unique(_norm_base(f) for f in found if f is None or _is_valid_utf8(f))
 
 
 _JOIN_CALLS = r"\b(?:file\.path|paste0?|os\.path\.join|here|Path|sprintf|glue|str_c)\s*\([^()\n]*?"

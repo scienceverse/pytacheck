@@ -493,9 +493,11 @@ class Comparator:
 
     # -- report prose --------------------------------------------------------------
 
-    # an R code chunk (scroll_table()), also when embedded in a longer string,
-    # e.g. collapse_section(scroll_table(x)); its closing fence is on its own line
+    # an R code chunk or standalone HTML datatable block (scroll_table() since
+    # metacheck 0.5.2.31), also when embedded in a longer string, e.g.
+    # collapse_section(scroll_table(x)); its closing fence is on its own line
     _R_CHUNK = re.compile(r"```\{r\}.*?\n```(?=\n|$)", re.S)
+    _R_HTML_DT = re.compile(r'```\{=html\}\s*\n<div class="datatables".*?\n```(?=\n|$)', re.S)
 
     @classmethod
     def _prose(cls, x: dict[str, Any]) -> list[str]:
@@ -507,7 +509,7 @@ class Comparator:
                 for s in node.get("v", []):
                     if s is None:
                         continue
-                    stripped = cls._R_CHUNK.sub(" ", s).strip()
+                    stripped = cls._R_HTML_DT.sub(" ", cls._R_CHUNK.sub(" ", s)).strip()
                     if not stripped or stripped.startswith("```{r}"):
                         continue
                     blocks.append(re.sub(r"\s+", " ", stripped))

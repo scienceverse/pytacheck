@@ -32,7 +32,8 @@ rp_mask <- function(x) {
   # report_qmd() sets the report type for the R chunks in a setup chunk
   # (metacheck 0.4); pytacheck writes no R chunks (D75)
   x <- gsub("\n\n```\\{r, include=FALSE\\}\n[^`]*```\n\n", "\n\n", x, perl = TRUE)
-  x <- gsub("(?s)\n```\\{r\\}.*?\n```\n", "\n<R-CHUNK>\n", x, perl = TRUE)
+  x <- pc_mask_report(x)
+  x <- gsub("(?s)\n\n```\\{=html\\}\n<style>\n.*?\n</script>\n```", "", x, perl = TRUE)
   x <- rp_static_table_cells(x)
   # a failed module's summary row links the module's file name, lower-cased and bare
   x <- gsub("#[a-z0-9_-]*testsreportmodules([a-z_]+)(r|py)\\b", "#\\1", x, perl = TRUE)

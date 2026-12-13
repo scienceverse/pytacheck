@@ -1,0 +1,39 @@
+# R source -> Python location for the bibr-extras modules (author_check,
+# figure_table_refs, license_check) and paper-type helpers (see docs/PORTING.md).
+[files]
+"R/mod-bibr-extras.R" = [
+    "src/metacheck/modules/author_check.py",
+    "src/metacheck/modules/figure_table_refs.py",
+    "src/metacheck/modules/license_check.py",
+]
+"R/paper-type.R" = ["src/metacheck/modules/_paper_type.py", "src/metacheck/modules/funding_check.py"]
+"inst/modules/author_check.R" = ["src/metacheck/modules/author_check.py"]
+"inst/modules/figure_table_refs.R" = ["src/metacheck/modules/figure_table_refs.py"]
+"inst/modules/license_check.R" = ["src/metacheck/modules/license_check.py"]
+
+[functions]
+"module:author_check" = "metacheck.modules.author_check:author_check"
+"module:figure_table_refs" = "metacheck.modules.figure_table_refs:figure_table_refs"
+"module:license_check" = "metacheck.modules.license_check:license_check"
+# R/mod-bibr-extras.R
+".author_orcid_valid" = "metacheck.modules.author_check:orcid_valid"
+".author_is_missing" = "metacheck.modules.author_check:_missing"
+".author_paper_rows" = "metacheck.modules.author_check:_paper_rows"
+".author_problems" = "metacheck.modules.author_check:_problems"
+".author_check_run" = "metacheck.modules.author_check:author_check"
+".license_spdx" = "metacheck.modules.license_check:_spdx"
+".license_from_text" = "metacheck.modules.license_check:_from_text"
+".license_kind" = "metacheck.modules.license_check:_kind"
+".license_info_field" = "metacheck.modules.license_check:_info"
+".license_paper_row" = "metacheck.modules.license_check:_paper_row"
+".license_check_run" = "metacheck.modules.license_check:license_check"
+".ftr_escape_regex" = "metacheck.modules.figure_table_refs:_mention"
+".ftr_float_name" = "metacheck.modules.figure_table_refs:_name"
+".ftr_mention_pattern" = "metacheck.modules.figure_table_refs:_mention"
+".ftr_paper_rows" = "metacheck.modules.figure_table_refs:_paper_rows"
+".figure_table_refs_run" = "metacheck.modules.figure_table_refs:figure_table_refs"
+# R/paper-type.R
+".paper_type_name" = "metacheck.modules._paper_type:type_name"
+".paper_skipped_types" = "metacheck.modules._paper_type:skipped_type"
+".paper_notice_with_bibr" = "metacheck.modules.funding_check:_paper_notice_with_bibr"
+".funding_bibr_statements" = "metacheck.modules.funding_check:_funding_declared_statement"

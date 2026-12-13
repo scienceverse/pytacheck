@@ -1,0 +1,83 @@
+{
+  "id": "scales.names_from_columns",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "source_file",
+      "columns",
+      "scale",
+      "confidence",
+      "scale_source"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "d.csv",
+          "d.csv",
+          "d.csv"
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "stress_1",
+              "stress_2",
+              "stress_3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "anxiety_q1",
+              "anxiety_q2",
+              "anxiety_q3"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "q1",
+              "q2",
+              "q3"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Stress",
+          "Anxiety",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "low",
+          "low",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "column_names",
+          "column_names",
+          null
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

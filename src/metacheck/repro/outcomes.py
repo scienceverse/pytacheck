@@ -318,8 +318,11 @@ def _repro_missing_program(msg: Sequence[str | None]) -> list[str | None]:
                     perl=True,
                 ):
                     found = "pandoc"
+                # reticulate without a Python tries to download one with uv, and says
+                # "uv bootstrap failed" when it cannot (#589)
                 elif grepl(
-                    r"\b[Pp]ython3? (is required|was not found|not found)|Python was not found",
+                    r"\b[Pp]ython3? (is required|was not found|not found)"
+                    r"|Python was not found|uv bootstrap failed",
                     m,
                     perl=True,
                 ):

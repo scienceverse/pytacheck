@@ -199,32 +199,5 @@
 "grobid12/written.preprint.cermine": *d64_arrays
 "grobid12/written.published.cermine": *d64_arrays
 
-# metacheck 0.5.2.26 sync (lane L1-papers): a 12.x paper saved as a paper object (U259),
-# convert_grobid()'s source (U260), older-form floats without a section (U261)
-"grobid12/legacy_roundtrip.demo": &u259_legacy
-  kind: r_bug_fixed
-  ref: U259
-  reason: "a 12.x paper saved as a paper object reads back as it was; metacheck converts it again as its older form: xref targets become their own row, footnote, abstract and sha256 lost, every float without a section gets all captions joined"
-"grobid12/legacy_roundtrip.apa":
-  kind: r_bug_fixed
-  ref: U259
-  reason: "a 12.6 paper from a publisher's XML saved as a paper object reads back as it was; metacheck converts it again as its older form: abstract, journal, pages, copyright, affiliations, footnotes, subject/contributor/supplement rows and sha256 lost, xref targets and captions wrong, 12.0"
-"bibr12_review/paper_write.legacy_roundtrip.probe_html":
-  kind: r_bug_fixed
-  ref: U259
-  reason: "a bibr 12.0 export saved as a paper object reads back as it was; metacheck converts it again as its older form: language, published date, sha256 and input_format lost, xrefs point at their own row, figure and table labels, text_id and captions rebuilt from sections, url offsets and the extraction block dropped"
-"bibr12_review/paper_write.legacy_roundtrip.edge_types":
-  kind: r_bug_fixed
-  ref: U259
-  reason: "the 12.0 paper object reads back as it was (metacheck converts it again as its older form: info fields, affiliations, footnotes and xrefs lost, the tables without a section get all caption rows joined); also an empty df stays no df (U24)"
-"io/convert_grobid.demo.null_save": &u260_tei_source
-  kind: r_bug_fixed
-  ref: U260
-  reason: "the paper's source is the PDF that was converted (input_format pdf, its SHA-256, no METACHECK_SOURCE_IS_TEI warning); metacheck records the temporary TEI file it wrote and deleted"
-"io/convert_grobid.demo.consolidate_citations": *u260_tei_source
-"io/convert_grobid.demo.pages": *u260_tei_source
-"io/convert_grobid.hf.debruine": *u260_tei_source
-"core/read.bibr10.na_section_floats":
-  kind: r_bug_fixed
-  ref: U261
-  reason: "a figure and a table without a section get no text_id and no caption; metacheck's rows_of() matches NA to NA, so both get the first sectionless text row and every sectionless body text joined as their caption"
+# U259, U260, U261 fixed upstream in metacheck 0.5.2.39; legacy_roundtrip.edge_types still differs on U24 (empty df)
+"bibr12_review/paper_write.legacy_roundtrip.edge_types": *df

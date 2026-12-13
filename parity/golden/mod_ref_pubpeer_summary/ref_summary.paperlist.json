@@ -114,7 +114,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = c(\"Reference 0. https://doi.org/10.9999/PP.Upper\", \n\"Reference 1. https://doi.org/10.9999/pp.zero\", \"Reference 2. https://doi.org/NA\", \n\"Reference 3. https://doi.org/\", \"Reference 4. https://doi.org/10.9999/pp.dup\", \n\"Reference 5. https://doi.org/10.9999/pp.dup\", \"Reference 0. https://doi.org/10.9999/pp.nourl\", \n\"Reference 1. https://doi.org/10.9999/pp.stat\", \"Reference 2. https://doi.org/10.9999/pp.many\", \n\"Reference 0. https://doi.org/10.9999/pp.dup\", \"Reference 1. https://doi.org/10.9999/pp.nohit\"\n)), row.names = c(NA, -11L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, 0.75, 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/PP.Upper<\/td><\/tr><tr class=\"even\"><td>Reference 1. https://doi.org/10.9999/pp.zero<\/td><\/tr><tr class=\"odd\"><td>Reference 2. https://doi.org/NA<\/td><\/tr><tr class=\"even\"><td>Reference 3. https://doi.org/<\/td><\/tr><tr class=\"odd\"><td>Reference 4. https://doi.org/10.9999/pp.dup<\/td><\/tr><tr class=\"even\"><td>Reference 5. https://doi.org/10.9999/pp.dup<\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.nourl<\/td><\/tr><tr class=\"even\"><td>Reference 1. https://doi.org/10.9999/pp.stat<\/td><\/tr><tr class=\"odd\"><td>Reference 2. https://doi.org/10.9999/pp.many<\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.9999/pp.dup<\/td><\/tr><tr class=\"odd\"><td>Reference 1. https://doi.org/10.9999/pp.nohit<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -148,6 +148,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

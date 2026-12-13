@@ -222,6 +222,76 @@ def test_parse_bool() -> None:
     assert parse_bool(None) is True
 
 
+def test_default_modules_and_parse_modules_all(
+    client: TestClient, demo_json: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Port of test-plumber-helpers.R: API defaults are report()'s defaults, 'all' is every module."""
+    from metacheck.api.app import (
+        _PACKAGE_ONLY_MODULES,
+        _check_selection,
+        _r_selection,
+        available_modules,
+        default_modules,
+        parse_modules,
+    )
+    from metacheck.module import ModuleOutput
+    from metacheck.report.report import DEFAULT_MODULES
+
+    expected_default = [m for m in DEFAULT_MODULES if m not in _PACKAGE_ONLY_MODULES]
+    assert default_modules() == expected_default
+    assert parse_modules(None) == expected_default
+    assert parse_modules("") == expected_default
+
+    # opt-in / non-default modules are excluded from defaults, but exposed in available_modules
+    avail = available_modules()
+    for mod in ("author_check", "license_check", "figure_table_refs", "tortured_phrases"):
+        assert mod not in parse_modules(None)
+        assert mod in avail
+
+    # modules=all (any case) selects every available paper module
+    assert parse_modules("all") == avail
+    assert parse_modules("ALL") == avail
+    assert parse_modules("power, tortured_phrases") == ["power", "tortured_phrases"]
+
+    # _check_selection uses report() defaults when modules and preset are omitted
+    monkeypatch.delenv("METACHECK_PRESET", raising=False)
+    monkeypatch.delenv("PYTACHECK_PRESET", raising=False)
+    assert [m for m, _ in _check_selection({})] == expected_default
+    assert [m for m, _ in _check_selection({"modules": "all"})] == avail
+
+    # _r_selection uses report() defaults for R modules and supports modules=all
+    r_avail = ["marginal", "stat_check", "tortured_phrases", "author_check"]
+    monkeypatch.setattr("metacheck.api.app._r_modules", lambda: r_avail)
+    assert [m for m, _ in _r_selection({})] == ["stat_check", "marginal"]
+    assert [m for m, _ in _r_selection({"modules": "all"})] == r_avail
+    assert [m for m, _ in _r_selection({"modules": "ALL"})] == r_avail
+
+    # /paper/check with omitted modules runs default_modules(); with modules=all runs all available
+    ran: list[list[str]] = []
+
+    def fake_run(_paper: object, entries: list, **_kwargs: object) -> dict:
+        names = [str(ref) for ref, _ in entries]
+        ran.append(names)
+        return {
+            m: ModuleOutput(module=m, title=m, section="general", traffic_light="green")
+            for m in names
+        }
+
+    monkeypatch.setattr("metacheck.api.app._run_modules", fake_run)
+    r_default = client.post("/paper/check", files=upload(demo_json), data={"report": "false"})
+    assert r_default.status_code == 200, r_default.text
+    assert r_default.json()["modules_run"] == expected_default
+
+    r_all = client.post(
+        "/paper/check",
+        files=upload(demo_json),
+        data={"modules": "all", "report": "false"},
+    )
+    assert r_all.status_code == 200, r_all.text
+    assert r_all.json()["modules_run"] == avail
+    assert ran == [expected_default, avail]
+
+
 def test_plain_json_values() -> None:
     """D79: full-precision numbers, null for missing and non-finite values, every column."""
     import numpy as np

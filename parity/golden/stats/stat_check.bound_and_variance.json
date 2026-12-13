@@ -287,7 +287,7 @@
         "t": "chr",
         "v": [
           "We detected possible errors in test statistics. Note that as the accuracy of statcheck has only been validated for *t*-tests and *F*-tests. As Metacheck only uses validated modules, we only provide statcheck results for *t* tests and *F*-tests.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Text = \"F(20, 20) = 1.40, p = .458\", \"Recomputed p\" = 0.22925, \n    Sentence = \"An effect, F(20, 20) = 1.40, p = .458.\"), row.names = 3L, class = c(\"statcheck\", \n\"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(\"10em\", NA, NA, NA), 2, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10em\"/><col/><col/><\/colgroup><thead><tr><th>Text<\/th><th class=\"dt-right\">Recomputed p<\/th><th>Sentence<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>F(20, 20) = 1.40, p = .458<\/td><td class=\"dt-right\">0.22925<\/td><td>An effect, F(20, 20) = 1.40, p = .458.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific research on the validity of statcheck, and it's usefulness to prevent statistical reporting errors, see:\n\nNuijten M, van Assen M, Hartgerink C, Epskamp S, Wicherts J (2017). &ldquo;The validity of the tool &quot;statcheck&quot; in discovering statistical reporting inconsistencies.&rdquo; <a href=\"https://doi.org/10.31234/osf.io/tcxaja\">doi:10.31234/osf.io/tcxaja<\/a>, Preprint.\n\nNuijten M, Wicherts J (2023). &ldquo;The effectiveness of implementing statcheck in the peer review process to avoid statistical reporting errors.&rdquo; <a href=\"https://doi.org/10.31234/osf.io/bxau9\">doi:10.31234/osf.io/bxau9<\/a>, Preprint.\n\n:::\n"
         ]
       },
@@ -347,6 +347,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

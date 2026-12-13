@@ -1,0 +1,6 @@
+# R source -> Python location for the tortured_phrases module (see docs/PORTING.md).
+[files]
+"inst/modules/tortured_phrases.R" = ["src/metacheck/modules/tortured_phrases.py"]
+
+[functions]
+"module:tortured_phrases" = "metacheck.modules.tortured_phrases:tortured_phrases"

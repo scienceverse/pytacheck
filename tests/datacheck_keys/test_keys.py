@@ -375,3 +375,24 @@ def test_key_remove_keeps_a_dict_subclass_and_returns_the_same_object_when_there
     assert "ghp_" not in leaky["a"][:0] and leaky["a"].startswith(
         "key ghp_"
     )  # the input is not changed
+
+
+def test_data_check_removes_keys_from_data_preview_report_tables(tmp_path: Path) -> None:
+    """Keys inside tabular data files must be scrubbed from ``ReportTable`` blocks too (U274)."""
+    keys = fake_keys(11)
+    d = tmp_path / "repo"
+    (d / "data").mkdir(parents=True)
+    pd.DataFrame(
+        {
+            "id": range(1, 6),
+            "OpenRouterAPIKey": ["Bearer " + keys["openrouter-api-key"]] * 5,
+            "GroqNote": ["my key " + keys["groq-api-key"]] * 5,
+        }
+    ).to_csv(d / "data" / "responses.csv", index=False)
+    with local_options({"metacheck.llm.use": False}):
+        mo = module_run(pc.test_paper("x"), "data_check", local_path=str(d), local_only=True)
+    rep = pc.module_report(mo)
+    assert "[key removed]" in rep
+    assert not has_any(keys, rep)
+    for df in mo.extras["previews"].values():
+        assert not has_any(keys, df.to_string())

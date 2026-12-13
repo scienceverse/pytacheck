@@ -2,7 +2,9 @@
   "id": "reproducibility_check.exec_mixed",
   "ok": true,
   "error": null,
-  "warnings": [],
+  "warnings": [
+    "Running paper code with sandbox = \"process\" does not isolate the filesystem or network. Use sandbox = \"docker\" for untrusted code."
+  ],
   "value": {
     "t": "module_output",
     "names": [
@@ -375,7 +377,7 @@
           "This module assesses whether the paper's code could be run on its data, and — because `execute = TRUE` — **actually ran it**. We examined 5 R code files.",
           "#### Run order",
           "The scripts were ordered by their data dependencies (a script writing a file another reads runs first), `source()` calls, and numeric filename prefixes.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Order = 1:5, File = c(\"json_dump.R\", \"missing_input.R\", \n\"parse_error.R\", \"writes_then_reads.R\", \"reads_written.R\"), \"Runs after\" = c(\"—\", \n\"—\", \"—\", \"—\", \"writes_then_reads.R\"), Basis = c(\"none\", \n\"none\", \"none\", \"none\", \"dependency\")), row.names = c(NA, -5L\n), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">Order<\/th><th>File<\/th><th>Runs after<\/th><th>Basis<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>json_dump.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>missing_input.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>parse_error.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>writes_then_reads.R<\/td><td>—<\/td><td>none<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td>reads_written.R<\/td><td>writes_then_reads.R<\/td><td>dependency<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File paths",
           "The data paths in the code to files the repository holds work as deposited, but 2 paths name a file the repository does not hold: `intermediate.csv`, `not_in_repo.csv`.",
           "#### Files the deposit does not hold",
@@ -384,14 +386,14 @@
           "1 R file did not parse and cannot be run (see code_check for the errors).",
           "#### Non-R content detected",
           "1 file that failed to parse is not actually R content (a JSON/HTML/XML dump saved with an R-type extension) -- this is informational, not a reproducibility defect.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = \"json_dump.R\", Detected = \"not_r_content\", \n    Detail = \"file content does not appear to be R (detected: JSON)\"), row.names = c(NA, \n-1L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Detected<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>json_dump.R<\/td><td>not_r_content<\/td><td>file content does not appear to be R (detected: JSON)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 4 scripts: 2 ran without error, 1 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 1 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"json_dump.R\", \"missing_input.R\", \"parse_error.R\", \n\"writes_then_reads.R\", \"reads_written.R\"), Outcome = c(\"not_r_content\", \n\"errored\", \"not_parsed\", \"ran_ok\", \"ran_ok\"), Detail = c(\"\", \n\"runtime\", \"\", \"\", \"\"), \"Time (s)\" = 0), row.names = c(NA, \n-5L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>json_dump.R<\/td><td>not_r_content<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>missing_input.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td>parse_error.R<\/td><td>not_parsed<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>writes_then_reads.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td>reads_written.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
-          "::: {.callout-tip title=\"Output — missing_input.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> dat <- read.csv(\"not_in_repo.csv\")\n````\n**Messages / errors (stderr):**\n````\nError in file(file, \"rt\") : cannot open the connection\nIn addition: Warning message:\nIn file(file, \"rt\") :\n  cannot open file 'not_in_repo.csv': No such file or directory\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — writes_then_reads.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> dat <- read.csv(\"data.csv\")\n> summ <- data.frame(mean_x = mean(dat$x))\n> write.csv(summ, \"intermediate.csv\", row.names = FALSE)\n````\n\n:::\n",
-          "::: {.callout-tip title=\"Output — reads_written.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n````\n> summ <- read.csv(\"intermediate.csv\")\n> print(summ$mean_x)\n[1] 4\n````\n\n:::\n"
+          "::: {.callout-tip title=\"Output — missing_input.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"not_in_repo.csv\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in file(file, \"rt\") : cannot open the connection\nIn addition: Warning message:\nIn file(file, \"rt\") :\n  cannot open file 'not_in_repo.csv': No such file or directory<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — writes_then_reads.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"data.csv\")\n&gt; summ &lt;- data.frame(mean_x = mean(dat$x))\n&gt; write.csv(summ, \"intermediate.csv\", row.names = FALSE)<\/pre>\n\n:::\n",
+          "::: {.callout-tip title=\"Output — reads_written.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; summ &lt;- read.csv(\"intermediate.csv\")\n&gt; print(summ$mean_x)\n[1] 4<\/pre>\n\n:::\n"
         ]
       },
       {
@@ -1038,7 +1040,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.26"
+              "0.5.2.39"
             ]
           },
           {
@@ -1133,6 +1135,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

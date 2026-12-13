@@ -18,11 +18,11 @@
         "t": "chr",
         "v": [
           null,
-          null,
+          "<SESSION>/example.org_repo-698/.archive_members/mock.example.org_zips_stored.zip.contents/notes.txt",
           "<SESSION>/example.org_repo-698/.archive_members/mock.example.org_zips_stored.zip.contents/empty.txt",
+          "<SESSION>/example.org_repo-698/.archive_members/mock.example.org_zips_stimuli.zip.contents/a.png",
           null,
-          null,
-          null
+          "<SESSION>/example.org_repo-698/.archive_members/mock.example.org_zips_stimuli.zip.contents/readme.txt"
         ]
       },
       {
@@ -72,7 +72,7 @@
       },
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 0,
         "names": [
           "repo_url",
           "file_name",
@@ -83,48 +83,28 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "https://example.org/repo-698",
-              "https://example.org/repo-698",
-              "https://example.org/repo-698"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "notes.txt",
-              "a.png",
-              "readme.txt"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "https://mock.example.org/zips/stored.zip",
-              "https://mock.example.org/zips/stimuli.zip",
-              "https://mock.example.org/zips/stimuli.zip"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              null,
-              null,
-              null
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "short read (range request returned the wrong length)",
-              "short read (range request returned the wrong length)",
-              "short read (range request returned the wrong length)"
-            ]
+            "v": []
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

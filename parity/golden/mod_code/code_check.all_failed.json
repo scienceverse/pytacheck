@@ -140,10 +140,10 @@
         "t": "chr",
         "v": [
           "Below, we describe some best coding practices and give the results of automatic evaluation of these practices in the code files below. This check may miss things or produce false positives if your scripts are less typical.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(\"File Name\" = c(\"<a href='/does/not/exist/analysis.R' target='_blank'>analysis.R<\/a>\", \n\"<a href='/does/not/exist/helpers.R' target='_blank'>helpers.R<\/a>\"\n)), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File Name<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='/does/not/exist/analysis.R' target='_blank'>analysis.R<\/a><\/td><\/tr><tr class=\"even\"><td><a href='/does/not/exist/helpers.R' target='_blank'>helpers.R<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code files not checked",
           "We did not check 2 code files, for the reason given with each:",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"analysis.R\", \"helpers.R\"), Reason = c(\"URL using bad/illegal format or missing URL:<br>URL rejected: No host present\", \n\"URL using bad/illegal format or missing URL:<br>URL rejected: No host present\"\n)), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 5, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Reason<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>URL using bad/illegal format or missing URL:<br>URL rejected: No host present<\/td><\/tr><tr class=\"even\"><td>helpers.R<\/td><td>URL using bad/illegal format or missing URL:<br>URL rejected: No host present<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Code Comments",
           "Best programming practice is to add comments to code, to explain what the code does (to yourself in the future, or peers who want to re-use your code). None of the files found could be checked for comments.",
           "#### Missing Files",
@@ -446,6 +446,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

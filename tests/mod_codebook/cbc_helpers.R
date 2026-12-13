@@ -154,16 +154,7 @@ cbc_prev_papers <- function(papers, scenarios) {
 # The data of every scroll_table() in a module report: the `table <- ...` line
 # of each R chunk (also those pasted inside the tabset string), evaluated.
 cbc_report_tables <- function(mo) {
-  txt <- paste(mo$report, collapse = "\n")
-  chunks <- regmatches(txt, gregexpr("(?s)```\\{r\\}.*?\n```", txt, perl = TRUE))[[1]]
-  lapply(chunks, function(s) {
-    code <- sub("^```\\{r\\}", "", sub("```$", "", s))
-    e <- new.env()
-    eval(parse(text = code)[[1]], e)
-    df <- as.data.frame(e$table, check.names = FALSE)
-    rownames(df) <- NULL
-    df
-  })
+  pc_report_tables(mo$report)
 }
 
 # module_run(<data_check output of `scenario`>, "codebook_check") report tables.

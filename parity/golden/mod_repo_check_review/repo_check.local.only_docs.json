@@ -164,12 +164,12 @@
         "t": "chr",
         "v": [
           "#### Repositories",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = \"<a href='tests/mod_repo_check/fixtures/review/only_docs' target='_blank'>tests/mod_repo_check/fixtures/review/only_docs<\/a>\", \n    Platform = \"local\", \"All Files\" = 2L, \"Data Files\" = 0L, \n    \"Code Files\" = 0L, READMEs = 1L, Archives = 0L), row.names = c(NA, \n-1L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"))\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>Platform<\/th><th class=\"dt-right\">All Files<\/th><th class=\"dt-right\">Data Files<\/th><th class=\"dt-right\">Code Files<\/th><th class=\"dt-right\">READMEs<\/th><th class=\"dt-right\">Archives<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='tests/mod_repo_check/fixtures/review/only_docs' target='_blank'>tests/mod_repo_check/fixtures/review/only_docs<\/a><\/td><td>local<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Files",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Repository = c(\"tests/mod_repo_check/fixtures/review/only_docs\", \n\"tests/mod_repo_check/fixtures/review/only_docs\"), File = c(\"LICENSE\", \n\"README.md\"), Size = c(\"4 B\", \"7 B\"), Type = c(\"other\", \"readme\"\n)), row.names = 1:2, class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>tests/mod_repo_check/fixtures/review/only_docs<\/td><td>LICENSE<\/td><td>4 B<\/td><td>other<\/td><\/tr><tr class=\"even\"><td>tests/mod_repo_check/fixtures/review/only_docs<\/td><td>README.md<\/td><td>7 B<\/td><td>readme<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "README files were found in all repositories.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (2 files)\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(File = c(\"LICENSE\", \"README.md\"), Group = c(\"—\", \n\"—\"), Path = c(\"LICENSE\", \"README.md\")), row.names = c(NA, \n-2L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 10, FALSE)\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**documentation** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>LICENSE<\/td><td>—<\/td><td>LICENSE<\/td><\/tr><tr class=\"even\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -924,6 +924,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

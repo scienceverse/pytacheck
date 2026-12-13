@@ -200,6 +200,8 @@ def test_ref_summary_chain_all(demo: pc.Paper) -> None:
         "pubpeer",
         "replication_type",
         "retractionwatch",
+        "retraction_date",
+        "notice_after_paper",
     ]
     assert out.table["pubpeer"].iloc[2].endswith(">Link</a>")
     assert out.table["replication_type"].iloc[1] == "replication"
@@ -443,6 +445,8 @@ def test_ref_summary_suffix_collisions() -> None:
         "accuracy_mismatch.x",
         "pubpeer.x.x",
         "retractionwatch",
+        "retraction_date",
+        "notice_after_paper",
         "pubpeer.y",
         "pubpeer.x",
         "accuracy_mismatch.y",

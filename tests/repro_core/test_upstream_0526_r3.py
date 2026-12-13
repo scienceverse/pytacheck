@@ -562,3 +562,86 @@ def test_sysreqs_reads_posits_list_in_groups(monkeypatch: pytest.MonkeyPatch) ->
     assert len(urls) == 2
     monkeypatch.setattr(http, "request", lambda *a, **k: None)
     assert docker._repro_sysreqs(["tesseract"]) is None
+
+
+def test_sysreqs_leaves_out_unknown_name_and_keeps_rest(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Port of test-reproducibility_check.R: '.repro_sysreqs leaves out a name Posit's list
+    does not know, and keeps the rest (#589)'."""
+    import re
+
+    known = {
+        "git2r": ["libgit2-dev", "libssl-dev"],
+        "jqr": ["libjq-dev"],
+        "dplyr": [],
+    }
+    asked: list[str] = []
+
+    def fake_fetch(url: str) -> dict[str, Any] | None:
+        asked.append(url)
+        names = re.findall(r"(?<=pkgname=)[^&]+", url)
+        if not all(n in known for n in names):
+            return {"packages": [], "unknown": True}
+        pkgs = [deb for n in names for deb in known[n]]
+        return {"packages": pkgs, "unknown": False}
+
+    monkeypatch.setattr(docker, "_repro_sysreqs_fetch", fake_fetch)
+    assert set(docker._repro_sysreqs(["git2r", "limma", "jqr", "dplyr"]) or []) == {
+        "libgit2-dev",
+        "libssl-dev",
+        "libjq-dev",
+    }
+    assert docker._repro_sysreqs(["limma"]) == []
+    assert docker._repro_sysreqs(["limma", "minfi"]) == []
+    # a request the list answers is asked once
+    asked.clear()
+    assert set(docker._repro_sysreqs(["git2r", "jqr"]) or []) == {
+        "libgit2-dev",
+        "libssl-dev",
+        "libjq-dev",
+    }
+    assert len(asked) == 1
+
+    # the list could not be read: None, also when only a later half fails
+    def fake_fetch_later_fail(url: str) -> dict[str, Any] | None:
+        names = re.findall(r"(?<=pkgname=)[^&]+", url)
+        if names == ["jqr"]:
+            return None
+        if not all(n in known for n in names):
+            return {"packages": [], "unknown": True}
+        pkgs = [deb for n in names for deb in known[n]]
+        return {"packages": pkgs, "unknown": False}
+
+    monkeypatch.setattr(docker, "_repro_sysreqs_fetch", fake_fetch_later_fail)
+    assert docker._repro_sysreqs(["git2r", "limma", "jqr"]) is None
+
+
+def test_sysreqs_fetch_classifies_unrecognized_package_and_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """_repro_sysreqs_fetch marks Posit's 'unrecognized package id' refusal as unknown=True."""
+    import httpx
+
+    from metacheck import http
+
+    url = "https://packagemanager.posit.co/__api__/repos/cran/sysreqs?distribution=ubuntu&release=24.04&pkgname=limma"
+
+    monkeypatch.setattr(
+        http,
+        "request",
+        lambda m, u, **k: httpx.Response(
+            400,
+            text='{"code": 1, "error": "unrecognized package id: limma"}',
+            request=httpx.Request(m, u),
+        ),
+    )
+    assert docker._repro_sysreqs_fetch(url) == {"packages": [], "unknown": True}
+
+    monkeypatch.setattr(
+        http,
+        "request",
+        lambda m, u, **k: httpx.Response(500, text="server error", request=httpx.Request(m, u)),
+    )
+    assert docker._repro_sysreqs_fetch(url) is None
+
+    monkeypatch.setattr(http, "request", lambda *a, **k: None)
+    assert docker._repro_sysreqs_fetch(url) is None

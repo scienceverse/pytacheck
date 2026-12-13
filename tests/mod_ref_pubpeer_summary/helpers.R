@@ -101,14 +101,7 @@ drop_table_cols <- function(out, cols) {
 # The data of the first report table of a module output, with the arguments
 # scroll_table() passed to metacheck::report_table().
 report_tbl <- function(o) {
-  chunk <- Filter(function(x) grepl("# table data", x, fixed = TRUE), o$report)[[1]]
-  code <- gsub("```[^\n]*", "", chunk)
-  code <- sub("metacheck::report_table(", "report_table(", code, fixed = TRUE)
-  e <- new.env()
-  e$report_table <- function(table, colwidths, maxrows, escape) {
-    list(table = as.data.frame(table), colwidths = colwidths, maxrows = maxrows, escape = escape)
-  }
-  eval(parse(text = code), envir = e)
+  pc_report_tables(o$report, with_args = TRUE)[[1]]
 }
 
 # Set every *_mismatch column of a module output's table to `value`.

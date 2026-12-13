@@ -1,0 +1,43 @@
+{
+  "id": "scales.text_acronym_definitions",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "abbreviation",
+      "base",
+      "name"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "SWLS",
+          "GAD-7",
+          "PHQ-9"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "SWLS",
+          "GAD",
+          "PHQ"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Satisfaction With Life Scale",
+          "Generalized Anxiety Disorder scale",
+          "Patient Health Questionnaire"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

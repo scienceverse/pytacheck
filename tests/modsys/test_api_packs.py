@@ -87,10 +87,11 @@ def test_check_with_a_preset(packs, demo_json) -> None:
 
 
 def test_check_defaults(packs, demo_json, monkeypatch) -> None:
-    from metacheck.api.app import _check_selection
+    from metacheck.api.app import _check_selection, default_modules
 
-    # plumber: every available module (not run here: some built-ins use the network)
-    assert [m for m, _ in _check_selection({})] == available_modules()
+    # plumber (#829): report()'s DEFAULT_MODULES (minus package-only checks); modules=all runs all
+    assert [m for m, _ in _check_selection({})] == default_modules()
+    assert [m for m, _ in _check_selection({"modules": "all"})] == available_modules()
     client = TestClient(create_app())
     monkeypatch.setenv("PYTACHECK_PRESET", "inst::both")  # the server's configured preset
     body = client.post("/paper/check", files=upload(demo_json), data={"report": "false"}).json()

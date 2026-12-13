@@ -101,7 +101,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(text = c(\"Reference 0. https://doi.org/10.9999/pp.none\", \n\"Reference 1. https://doi.org/10.9999/pp.stat\", \"Reference 0. https://doi.org/10.9999/pp.zero\", \n\"Reference 0. https://doi.org/10.9999/pp.one\", \"Reference 1. https://doi.org/10.9999/pp.dup\"\n), pubpeer = c(NA, \"<a href='https://pubpeer.com/publications/PP.MANY' target='_blank'>Link<\/a>\", \nNA, \"<a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>Link<\/a>\", \n\"<a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>Link<\/a>\"\n)), row.names = c(NA, -5L), class = c(\"tbl_df\", \"tbl\", \"data.frame\"\n))\n\n# display table -----------------------------------\nmetacheck::report_table(table, c(0.75, NA), 10, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><col/><\/colgroup><thead><tr><th>text<\/th><th>pubpeer<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.none<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Reference 1. https://doi.org/10.9999/pp.stat<\/td><td><a href='https://pubpeer.com/publications/PP.MANY' target='_blank'>Link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.zero<\/td><td data-na=\"1\"><\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.9999/pp.one<\/td><td><a href='https://pubpeer.com/publications/PP.ONE' target='_blank'>Link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 1. https://doi.org/10.9999/pp.dup<\/td><td><a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>Link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -144,6 +144,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

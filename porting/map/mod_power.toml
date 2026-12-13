@@ -1,12 +1,17 @@
 # R source -> Python location for the power module (see docs/PORTING.md).
 [files]
 "inst/modules/power.R" = ["src/metacheck/modules/power.py", "src/metacheck/modules/_power.py"]
+"R/mod-power.R" = ["src/metacheck/modules/power.py", "src/metacheck/modules/_power.py"]
 
 [functions]
 "module:power" = "metacheck.modules.power:power"
 # internal helpers defined in inst/modules/power.R
 ".power_type_spec" = "metacheck.modules._power:_power_type_spec"
 ".power_llm_extract" = "metacheck.modules._power:_power_llm_extract"
+".power_type_rules" = "metacheck.modules._power:_POWER_TYPE_RULES"
+".power_test_rules" = "metacheck.modules._power:_POWER_TEST_RULES"
+".power_es_rules" = "metacheck.modules._power:_POWER_ES_RULES"
+".power_software_packages" = "metacheck.modules._power:_POWER_SOFTWARE_PACKAGES"
 # the (unused) `schema` string at the bottom of power.R; the fallback path
 # downloads the same schema from https://scienceverse.org/schema/power.json
 "schema" = "metacheck.modules._power:SCHEMA"

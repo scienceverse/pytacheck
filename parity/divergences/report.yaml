@@ -25,6 +25,7 @@
 "report_review/module_report.header_values": *dx_report_130
 "report_review/module_report.length_threshold": *dx_report_130
 "report_review/module_report.two_validations_four_authors": *dx_report_130
+"report_review/module_report.table_in_report": *dx_report_130
 "report/module_report.null_summary": *dx_report_130
 "report/module_report.bad_traffic_light": *dx_report_130
 "report/report_repository.stand_in": *dx_report_130
@@ -48,11 +49,4 @@
   r_text: [["\\n::: \\{\\.callout-note title=\"How It Works\" collapse=\"true\"\\}\\n\\nRead more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n:::\\n", "", "regex"], ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]]
 
 "report_review/report_qmd.na_title_blank_doi": *dx_report_131_both
-
-# U243, U244: metacheck bugs pytacheck fixes -------------------------------------------------
-"report_review/report_qmd.title_doi_fail_summary":
-  kind: r_bug_fixed
-  ref: U244
-  reason: "a title with %s keeps it (R fills the header's placeholders one after the other, so the title's %s gets the version and the DOI line is left as %s)"
-  r_text: [["100% title\\\\\\\\ with [0-9]+(?:\\.[0-9]+)+\"", "100% title\\\\\\\\ with %s\"", "regex"], ["\n%s <!-- doi, if exists -->", "\nDOI: [10.1234/abc](https://doi.org/10.1234/abc) <!-- doi, if exists -->"]]
 

@@ -1,9 +1,45 @@
 {
   "id": "unnest_result.differing_rows",
-  "ok": false,
-  "error": "arguments imply differing number of rows: 2, 3",
+  "ok": true,
+  "error": null,
   "warnings": [],
-  "value": null,
-  "metacheck_version": "0.5.2.26",
+  "value": {
+    "t": "df",
+    "nrow": 1,
+    "names": [
+      "x",
+      "y"
+    ],
+    "v": [
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": null,
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

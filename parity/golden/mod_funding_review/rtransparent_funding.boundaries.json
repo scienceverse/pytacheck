@@ -1,9 +1,28 @@
 {
   "id": "rtransparent_funding.boundaries",
-  "ok": false,
-  "error": "missing value where TRUE/FALSE needed",
+  "ok": true,
+  "error": null,
   "warnings": [],
-  "value": null,
-  "metacheck_version": "0.5.2.26",
+  "value": {
+    "t": "chr",
+    "v": [
+      "The pilot was funded partly by a charity.",
+      "The pilot was funded partly by a charity.",
+      "",
+      "The pilot was funded partly by a charity.",
+      "",
+      "The pilot was funded partly by a charity.",
+      "The pilot was funded partly by a charity.",
+      "The pilot was funded partly by a charity. Financial information: No information about funding was received.",
+      "Financial information: No information about funding was received.",
+      "",
+      "",
+      "Funding",
+      "Funding:",
+      "Acknowledgements and funding",
+      "The work was supported by the NIH. Disclosures: No grants."
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

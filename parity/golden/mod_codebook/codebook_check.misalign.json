@@ -17,6 +17,8 @@
       "codebook_vars",
       "scale_violations",
       "scales_osd",
+      "scale_groups_dropped",
+      "scale_unassigned",
       "na_replace"
     ],
     "v": [
@@ -223,9 +225,9 @@
           "We examined 1 codebook/README/label source and 4 data columns across 1 file.",
           "**A codebook was found and parsed (8 variable definitions), but its variable names do not match the data columns, so the documentation could not be linked automatically (only 0% of columns matched). For example, the codebook documents `neo1`, `neo2`, `neo3` while the data has `id`, `neoImagination`, `neoAnxiety`. This often means the data holds computed scores or subscales while the codebook lists the underlying items. To make the codebook usable automatically, document variables under the exact names used in the data file (one row per data column), with a label and, for rating items, the response scale.**",
           "#### Column Documentation",
-          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Column = c(\"id\", \"neoAnxiety\", \"neoImagination\", \n\"neoWarmth\"), Documented = c(\"no\", \"no\", \"no\", \"no\"), Label = c(NA_character_, \nNA_character_, NA_character_, NA_character_), \"Codebook Variable\" = c(NA_character_, \nNA_character_, NA_character_, NA_character_), Source = c(NA_character_, \nNA_character_, NA_character_, NA_character_), Status = c(\"unlabelled\", \n\"unlabelled\", \"unlabelled\", \"unlabelled\")), row.names = c(NA, \n4L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 25, FALSE)\n```\n\n\n:::",
+          "::: {.panel-tabset}\n\n## s.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Column<\/th><th>Documented<\/th><th>Label<\/th><th>Codebook Variable<\/th><th>Source<\/th><th>Status<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>id<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>neoAnxiety<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"odd\"><td>neoImagination<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><tr class=\"even\"><td>neoWarmth<\/td><td>no<\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td data-na=\"1\"><\/td><td>unlabelled<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Documented but Unused Variables\n\n8 documented variables were not matched to any data column.",
-          "\n```{r}\n#| echo: false\n\n\n# table data --------------------------------------\ntable <- structure(list(Variable = c(\"neo1\", \"neo2\", \"neo3\", \"neo4\", \"neo5\", \n\"neo6\", \"neo7\", \"neo8\"), Label = c(\"NEO item 1\", \"NEO item 2\", \n\"NEO item 3\", \"NEO item 4\", \"NEO item 5\", \"NEO item 6\", \"NEO item 7\", \n\"NEO item 8\"), Source = c(\"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \n\"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \"codebook.csv\", \n\"codebook.csv\")), row.names = c(NA, 8L), class = \"data.frame\")\n\n# display table -----------------------------------\nmetacheck::report_table(table, \"auto\", 15, FALSE)\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Variable<\/th><th>Label<\/th><th>Source<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>neo1<\/td><td>NEO item 1<\/td><td>codebook.csv<\/td><\/tr><tr class=\"even\"><td>neo2<\/td><td>NEO item 2<\/td><td>codebook.csv<\/td><\/tr><tr class=\"odd\"><td>neo3<\/td><td>NEO item 3<\/td><td>codebook.csv<\/td><\/tr><tr class=\"even\"><td>neo4<\/td><td>NEO item 4<\/td><td>codebook.csv<\/td><\/tr><tr class=\"odd\"><td>neo5<\/td><td>NEO item 5<\/td><td>codebook.csv<\/td><\/tr><tr class=\"even\"><td>neo6<\/td><td>NEO item 6<\/td><td>codebook.csv<\/td><\/tr><tr class=\"odd\"><td>neo7<\/td><td>NEO item 7<\/td><td>codebook.csv<\/td><\/tr><tr class=\"even\"><td>neo8<\/td><td>NEO item 8<\/td><td>codebook.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -538,6 +540,33 @@
         "v": []
       },
       {
+        "t": "null"
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "source_file",
+          "n",
+          "columns"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "list",
+            "names": null,
+            "v": []
+          }
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -572,6 +601,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

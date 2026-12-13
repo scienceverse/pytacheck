@@ -5,57 +5,64 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 3,
+    "nrow": 1,
     "names": [
       "text",
       "name",
       "n",
       "tags",
-      "a"
+      "sub"
     ],
     "v": [
       {
         "t": "chr",
         "v": [
-          "single full",
-          "single full",
           "single full"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "s",
-          "s",
           "s"
         ]
       },
       {
         "t": "int",
         "v": [
-          4,
-          4,
           4
         ]
       },
       {
-        "t": "chr",
+        "t": "list",
+        "names": null,
         "v": [
-          "x",
-          "y",
-          null
+          {
+            "t": "chr",
+            "v": [
+              "x",
+              "y",
+              null
+            ]
+          }
         ]
       },
       {
-        "t": "dbl",
+        "t": "list",
+        "names": null,
         "v": [
-          2.5,
-          2.5,
-          2.5
+          {
+            "t": "dbl",
+            "v": [
+              2.5
+            ],
+            "names": [
+              "a"
+            ]
+          }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.26",
+  "metacheck_version": "0.5.2.39",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

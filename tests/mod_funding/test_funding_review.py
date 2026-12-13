@@ -133,6 +133,7 @@ def test_funding_check_oi_section_spelling() -> None:
     metacheck's likely_section spells "acknowledgement", but its section type is
     "acknowledgment", so acknowledgment sections were never favoured.
     """
+    from metacheck.modules.funding_check import _funding_overinclusive
     from tests.mod_funding.parity_support import sectioned
 
     sentences = [
@@ -141,11 +142,18 @@ def test_funding_check_oi_section_spelling() -> None:
         "Unrelated support for the theory in this paper.",
         "The authors declare no funding.",
     ]
-    expected = ["Our study was funded by the ERC.", "The authors declare no funding."]
+    expected_oi = ["Our study was funded by the ERC.", "The authors declare no funding."]
+    expected_all = {
+        "Our study was funded by the ERC.",
+        "The authors declare no funding.",
+        "This work was supported by grant 1.",
+    }
     p = sectioned(sentences, ["intro", "acknowledgement", "discussion", "acknowledgment"])
-    assert run(p, "funding_check_oi").table["text"].tolist() == expected
+    assert _funding_overinclusive(p)["text"].tolist() == expected_oi
+    assert set(run(p, "funding_check_oi").table["text"].tolist()) == expected_all
     p = sectioned(sentences, ["intro", "acknowledgment", "discussion", "acknowledgment"])
-    assert run(p, "funding_check_oi").table["text"].tolist() == expected
+    assert _funding_overinclusive(p)["text"].tolist() == expected_oi
+    assert set(run(p, "funding_check_oi").table["text"].tolist()) == expected_all
 
 
 def test_duplicate_paper_ids_are_separate_papers() -> None:
@@ -163,10 +171,12 @@ def test_duplicate_paper_ids_are_separate_papers() -> None:
     ]
     with pytest.warns(PytacheckWarning):
         mo = run(pc.PaperList([p1, p2]), "funding_check_oi")
-    assert mo.table["text"].tolist() == [
+    assert set(mo.table["text"].tolist()) == {
         "Our study was supported by the ERC.",
         "This research was funded by NIH.",
-    ]
+        "Funding",
+        "We thank NIH.",
+    }
 
 
 @pytest.mark.parametrize("module", ["funding_check", "funding_check_oi"])

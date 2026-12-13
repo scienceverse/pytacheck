@@ -101,6 +101,32 @@ _CALL_TO_ACTION = (
 )
 
 
+def _r_html_table(chunk: str) -> tuple[list[str], list[list[str]]]:
+    """Headers and row cells from an R standalone HTML datatable block."""
+    import html
+    import re
+
+    headers = [
+        html.unescape(re.sub(r"<br\s*/?>", "\n", m))
+        for m in re.findall(r"<th\b[^>]*>(.*?)</th>", chunk, flags=re.S)
+    ]
+    body_m = re.search(r"<tbody>(.*?)</tbody>", chunk, flags=re.S)
+    rows: list[list[str]] = []
+    if body_m:
+        for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", body_m.group(1), flags=re.S):
+            cells = [
+                html.unescape(re.sub(r"<br\s*/?>", "\n", td))
+                for td in re.findall(r"<td\b[^>]*>(.*?)</td>", tr, flags=re.S)
+            ]
+            rows.append(cells)
+    return headers, rows
+
+
+def _is_r_table_block(s: str) -> bool:
+    ls = s.lstrip()
+    return ls.startswith("```{r}") or (ls.startswith("```{=html}") and 'class="datatables' in ls)
+
+
 @pytest.mark.parametrize(("area", "case_id"), _module_cases())
 def test_report_blocks_match_r_exactly(area: str, case_id: str) -> None:
     """Every prose block (the tree's indentation too) and the checklist table."""
@@ -109,24 +135,26 @@ def test_report_blocks_match_r_exactly(area: str, case_id: str) -> None:
     r_report = _element(golden, "report")["v"]
     # the report no longer points to convert_psychds()/convert_codebook(), which
     # pytacheck does not have (metacheck 029bf63; D116)
-    r_text = [
-        s
-        for s in r_report
-        if not s.lstrip().startswith("```{r}") and not s.startswith(_CALL_TO_ACTION)
-    ]
+    r_text = [s for s in r_report if not _is_r_table_block(s) and not s.startswith(_CALL_TO_ACTION)]
     report = out.report if isinstance(out.report, list) else [out.report]
     py_text = [b for b in report if isinstance(b, str)]
     assert py_text == r_text
 
-    r_chunks = [s for s in r_report if s.lstrip().startswith("```{r}")]
+    r_chunks = [s for s in r_report if _is_r_table_block(s)]
     py_tables = [b for b in report if isinstance(b, ReportTable)]
     assert len(py_tables) == len(r_chunks)
     for chunk, table in zip(r_chunks, py_tables, strict=True):
-        assert 'metacheck::report_table(table, "auto", 10, FALSE)' in chunk
         assert table.maxrows == 10
         assert list(table.data.columns) == ["Requirement", "Level", "Status", "Detail"]
-        for col in table.data.columns:
-            assert table.data[col].tolist() == _r_vector(chunk, col), col
+        if chunk.lstrip().startswith("```{r}"):
+            assert 'metacheck::report_table(table, "auto", 10, FALSE)' in chunk
+            for col in table.data.columns:
+                assert table.data[col].tolist() == _r_vector(chunk, col), col
+        else:
+            headers, rows = _r_html_table(chunk)
+            assert headers == list(table.data.columns)
+            for j, col in enumerate(table.data.columns):
+                assert table.data[col].tolist() == [r[j] for r in rows], col
 
 
 def test_traffic_lights_cover_every_branch() -> None:

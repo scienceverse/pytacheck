@@ -1,0 +1,257 @@
+{
+  "id": "figure_table_refs.psychsci",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "module_output",
+    "names": [
+      "module",
+      "title",
+      "section",
+      "table",
+      "report",
+      "traffic_light",
+      "summary_text",
+      "summary_table",
+      "na_replace"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "figure_table_refs"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Figure and Table References"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "general"
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 11,
+        "names": [
+          "kind",
+          "float_id",
+          "label",
+          "caption",
+          "references",
+          "first_text_id",
+          "found_by",
+          "paper_id"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "figure",
+              "figure",
+              "figure",
+              "table",
+              "figure",
+              "figure",
+              "figure",
+              "figure",
+              "figure",
+              "figure",
+              "table"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1",
+              "2",
+              "3",
+              "1",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "1",
+              "2",
+              "3",
+              "1.",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "1."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Fig.1. Example trial sequence for each complexity level. On each trial, an image depicting the context for a subsequent video was displayed for 1,000 ms, followed by a black fixation cross, then the video of a pantomimed action. Participants next saw a response screen, on which three static images were displayed for 4 s or until a response was given. In the simple block, participants chose which one of the three images was a still frame from the action video they had just seen. In the intermediate block, participants were asked to choose the object that best complemented the action pantomimed. The complex block differed from the intermediate block only in that two of the objects on the response screen complemented the action video but only one complemented the context, thus making it necessary for participants to draw on contextual information as well as to observe the pantomimed action in order to choose the correct object. In all three examples depicted here, the correct response was the image on the left.",
+              "Fig.2. Stimulation sites for 1 participant. The crosshairs in (a) and (b) mark the hand area and lip area, respectively, in premotor cortex (PMC) that were stimulated in this participant. The images were used to create a 3-D brain model, depicted in the bottom row, to be utilized in conjunction with the navigation system. In (c), the hand area is at the crosshair, and in (d), the lip area is at the crosshair. The marker illustrates the position and orientation of the coil during cTBS. L = left, R = right.",
+              "Fig 3 Mean hit rate as a function of the action depicted in the video and the area of premotor cortex over which participants received transcranial magnetic stimulation (TMS). Results are shown separately for each complexity level. Error bars represent standard deviations.",
+              "Example Stimuli for Hand-and Mouth-Action Trials in the Intermediate and Complex Blocks",
+              "Fig 1 Examples of scenes from each category. Each scene could be categorized into one of four groups, both at the basic level (shown in boldface) and the subordinate level (shown in regular type). Stimuli consisted of 32 scenes, half of which are shown here.",
+              "Fig.2. Example of what a participant might have seen during the gaze-contingent experiment. Each scene was presented at low spatial frequencies. However, an area 2.5° in diameter appeared in full resolution wherever participants moved their eyes. A Gaussian low-pass filter was applied around the border of the window to avoid perceptual problems resulting from sharp boundaries.",
+              "Fig 3 All fixations made by participants in the basic condition (blue) and subordinate condition (red), during the gaze-contingent experiment. Overlapping areas appear as purple. Results are shown for one scene from each category.",
+              "Fig 4 Distance of fixations from the center of the screen as a function of ordinal fixation, separately for the four basic categories of stimuli. Black circles and crosses represent individual means for each participant in the basic and subordinate conditions, respectively. Means across the basic and subordinate conditions are indicated, respectively, by blue and red circles (lines connecting the condition means are shown for clarity). Errors bars represent ±1 SE.",
+              "Fig 5 Illustration showing fixated scene regions in the basic and subordinate conditions. Each panel shows a low-pass-filtered version of a scene from one of the four categories in which every fixated area in both categorization groups is mapped in full resolution (objects are outlined here for clarity). Blue regions indicate objects significantly fixated in the basic condition, red regions indicate objects significantly fixated in the subordinate condition, and purple areas indicate objects significantly fixated in both conditions.",
+              "Fig 6 Paradigm and results from the validation experiment. Participants were asked to categorize individual scenes, but unlike in the gazecontingent experiment, each scene contained objects identified as diagnostic at either the basic level (example shown on left) or subordinate level (example shown in middle). These objects were revealed at full resolution while the rest of the scene was low-pass filtered. The graph shows mean accuracy as a function of condition and the type of diagnostic information presented. The dashed line indicates chance performance. Error bars represent ±1 SE.",
+              "Results From the Gaze-Contingent Experiment: Means for Key Variables for Each of the Four Scene Categories in Each Condition"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2,
+              1,
+              1,
+              2,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              29,
+              37,
+              99,
+              29,
+              32,
+              37,
+              83,
+              84,
+              92,
+              94,
+              58
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref",
+              "xref"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "0956797613520608",
+              "0956797613520608",
+              "0956797613520608",
+              "0956797613520608",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614522816",
+              "0956797614522816"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          ""
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "info"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "0 of 2 papers have a figure or table that is not referred to in the text."
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "paper_id",
+          "floats",
+          "unreferenced"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "0956797613520608",
+              "0956797614522816"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              4,
+              7
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "list",
+        "names": [
+          "floats",
+          "unreferenced"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.5.2.39",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
