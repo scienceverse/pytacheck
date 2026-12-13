@@ -509,3 +509,100 @@ def test_read_nested_parquet_via_pc_read(tmp_path: Path, monkeypatch: pytest.Mon
     assert paper.title == "Nested Paper"
     assert paper["equation"]["latex"].tolist() == ["y = ax + b"]
     assert paper.extraction["fields"]["title"]["state"] == "extracted"
+
+
+def test_bibr_batch_output_directories_and_force_dedup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    p1_old = _sample_v13("p1", "Old Title", "Old text.")
+    p1_new = _sample_v13("p1", "New Title", "New text.")
+    p2 = _sample_v13("p2", "Second Paper", "Second text.")
+
+    # 1. `bibr batch --format jsonl-zst` root dir (<out>/shards/ + run_info.json + outcomes.jsonl)
+    zst_out = tmp_path / "batch_zst"
+    shards_dir = zst_out / "shards"
+    shards_dir.mkdir(parents=True)
+    (zst_out / "run_info.json").write_text('{"run_id": "abc", "n_inputs": 2}', encoding="utf-8")
+    (zst_out / "outcomes.jsonl").write_text(
+        '{"paper_id": "p1", "status": "ok"}\n', encoding="utf-8"
+    )
+    (zst_out / "runs.jsonl").write_text('{"run_id": "abc"}\n', encoding="utf-8")
+    (shards_dir / "part-00001.jsonl.zst").write_bytes(
+        corpus.zstd_compress(orjson.dumps(p1_old) + b"\n" + orjson.dumps(p2) + b"\n")
+    )
+    (shards_dir / "part-00002.jsonl.zst").write_bytes(
+        corpus.zstd_compress(orjson.dumps(p1_new) + b"\n")
+    )
+    assert corpus.resolve_corpus_source(zst_out) == ("jsonl", shards_dir)
+    assert corpus.is_jsonl_shard_dir(zst_out)
+    assert pc.list_corpus_paper_ids(zst_out) == ["p1", "p2"]
+
+    read_zst = pc.read(zst_out)
+    assert isinstance(read_zst, pc.PaperList)
+    assert [p.paper_id for p in read_zst] == ["p1", "p2"]
+    assert read_zst[0].title == "New Title"  # --force newest shard wins
+
+    subset_zst = pc.read_corpus(zst_out, paper_ids=["p2"])
+    assert [p.paper_id for p in subset_zst] == ["p2"]
+
+    # 2. `bibr batch --format parquet` root dir (<out>/tables/ + run_info.json + outcomes.jsonl)
+    pq_out = tmp_path / "batch_pq"
+    tables_dir = pq_out / "tables"
+    (tables_dir / "paper").mkdir(parents=True)
+    (pq_out / "run_info.json").write_text('{"run_id": "def", "n_inputs": 1}', encoding="utf-8")
+    (pq_out / "outcomes.jsonl").write_text('{"paper_id": "p1", "status": "ok"}\n', encoding="utf-8")
+    part1 = tables_dir / "paper" / "part-00001.parquet"
+    part1.write_bytes(b"PAR1")
+    store: dict[Path, list[dict[str, Any]]] = {
+        part1: [
+            {
+                "paper_id": "p1",
+                "schema_version": "13.0",
+                "file_name": "p1.pdf",
+                "sha256": "a" * 64,
+                "input_format": "pdf",
+                "title": "Batch Parquet Title",
+                "keywords": ["k1"],
+                "producer": "bibr",
+                "producer_version": "1.0.0",
+                "completed_at": dt.datetime(2026, 12, 13, 12, 0, tzinfo=dt.UTC),
+                "extraction_extra_json": None,
+            }
+        ]
+    }
+    _install_fake_pyarrow(monkeypatch, store)
+    assert corpus.resolve_corpus_source(pq_out) == ("parquet", tables_dir)
+    assert corpus.is_parquet_corpus_dir(pq_out)
+    assert pc.list_corpus_paper_ids(pq_out) == ["p1"]
+    read_pq = pc.read(pq_out)
+    assert isinstance(read_pq, pc.Paper)
+    assert read_pq.title == "Batch Parquet Title"
+
+    # 3. `bibr batch --format json` root dir skips run_info.json without warnings
+    json_out = tmp_path / "batch_json"
+    json_out.mkdir()
+    (json_out / "run_info.json").write_text('{"run_id": "ghi", "n_inputs": 1}', encoding="utf-8")
+    (json_out / "outcomes.jsonl").write_text(
+        '{"paper_id": "p2", "status": "ok"}\n', encoding="utf-8"
+    )
+    (json_out / "p2.json").write_bytes(orjson.dumps(p2))
+    import warnings
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        read_json = pc.read(json_out)
+    assert isinstance(read_json, pc.Paper)
+    assert read_json.paper_id == "p2"
+    assert not caught
+
+    # 4. write_jsonl_corpus single file + sharded directory roundtrip
+    out_single = tmp_path / "export.jsonl.zst"
+    pc.write_jsonl_corpus(read_zst, out_single)
+    roundtrip = pc.read_corpus(out_single)
+    assert [p.paper_id for p in roundtrip] == ["p1", "p2"]
+    assert roundtrip[0].title == "New Title"
+
+    out_shards = tmp_path / "export_shards"
+    written = pc.write_jsonl_corpus(read_zst, out_shards, shard_size=1)
+    assert isinstance(written, list) and len(written) == 2
+    assert [p.paper_id for p in pc.read(out_shards)] == ["p1", "p2"]

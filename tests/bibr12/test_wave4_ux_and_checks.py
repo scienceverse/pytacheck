@@ -532,3 +532,57 @@ def test_reference_export_bibtex_ris_csl_json_and_cli(tmp_path: Path, capsys: An
     rc2 = cli.main(["refs", str(paper_json), "-o", str(out_bib), "--prefer", "record"])
     assert rc2 == 0
     assert "10.9999/who.2020" in out_bib.read_text(encoding="utf-8")
+
+    # Extended fields: editors, pmid, arxiv, is_in_press, $, verbatim URL/DOI, check_note
+    p_ext = _make_paper(
+        tables={
+            "bib": pd.DataFrame(
+                [
+                    {
+                        "bib_id": 1,
+                        "bib_type": "conference_paper",
+                        "authors": "Smith, J.",
+                        "editors": "Lee, K.",
+                        "title": "Cost is $50 & Rising",
+                        "container": "Proc. Conf.",
+                        "year": None,
+                        "is_in_press": True,
+                        "pmid": "12345678",
+                        "arxiv": "2601.00001",
+                        "doi": "10.1000/a{b}",
+                        "url": "https://example.org/p?a=1&b=2",
+                        "note": "Printed note",
+                    }
+                ]
+            ),
+            "bib_check": pd.DataFrame(
+                [
+                    {
+                        "bib_id": 1,
+                        "service": "crossref",
+                        "status": "doi_unregistered",
+                    }
+                ]
+            ),
+        }
+    )
+    bib_ext = paper_to_bibtex(p_ext)
+    assert "@inproceedings{Smithinpress," in bib_ext
+    assert r"Cost is \$50 \& Rising" in bib_ext
+    assert "editor = {Lee, K.}" in bib_ext
+    assert "booktitle = {Proc. Conf.}" in bib_ext
+    assert "doi = {10.1000/a%7Bb%7D}" in bib_ext
+    assert "eprint = {2601.00001}" in bib_ext
+    assert "pubstate = {inpress}" in bib_ext
+    assert "doi.org says the printed DOI does not exist" in bib_ext
+    assert "doi.org says the printed DOI does not exist" not in paper_to_bibtex(
+        p_ext, check_note=False
+    )
+    ris_ext = paper_to_ris(p_ext)
+    assert "ED  - Lee, K." in ris_ext
+    assert "N1  - PMID: 12345678" in ris_ext
+    assert "N1  - arXiv: 2601.00001" in ris_ext
+    csl_ext = paper_to_csl_json(p_ext)
+    assert csl_ext[0]["status"] == "in press"
+    assert csl_ext[0]["PMID"] == "12345678"
+    assert csl_ext[0]["citation-key"] == "Smithinpress"

@@ -287,7 +287,8 @@ def _decompress_zstd_bytes(data: bytes) -> bytes:
     try:
         pa = importlib.import_module("pyarrow")
 
-        return bytes(pa.Codec("zstd").decompress(data))
+        with pa.CompressedInputStream(pa.BufferReader(bytes(data)), "zstd") as stream:
+            return bytes(stream.readall())
     except ImportError as exc:
         raise ImportError(
             "Reading .zst / zstd-compressed bibr exports requires Python 3.14+, "
@@ -295,67 +296,36 @@ def _decompress_zstd_bytes(data: bytes) -> bytes:
         ) from exc
 
 
-def read_bibr_parquet(file_path: str | PathLike[str], include_images: bool = False) -> Paper:
-    """Read a single-paper nested bibr v13 Parquet export (``?format=parquet`` or ``write_nested_parquet``)."""
-    try:
-        corpus_mod = importlib.import_module("bibr.export.corpus")
-        read_nested_parquet = getattr(corpus_mod, "read_nested_parquet", None)
-        if callable(read_nested_parquet):
-            payload = read_nested_parquet(file_path)
-            return from_bibr(payload, include_images=include_images)
-    except ImportError:
-        pass
-    try:
-        pq = importlib.import_module("pyarrow.parquet")
-    except ImportError as exc:
-        raise ImportError("Reading bibr Parquet files requires pyarrow.") from exc
+def read_bibr_parquet(
+    file_path: str | PathLike[str], include_images: bool = False
+) -> Paper | PaperList:
+    """Read a nested bibr v13 Parquet export (``?format=parquet`` or ``write_nested_parquet``)."""
+    from metacheck.io.bibr_corpus import read_nested_parquet
 
-    table = pq.read_table(file_path)
-    if table.num_rows == 0:
+    plist = read_nested_parquet(file_path, include_images=include_images)
+    if not len(plist):
         raise ValueError(f"{os.path.basename(file_path)} contains no paper rows")
-    row = table.to_pylist()[0]
-    for json_col in ("source", "metadata", "extraction"):
-        val = row.get(json_col)
-        if isinstance(val, str | bytes):
-            row[json_col] = orjson.loads(val)
-    return from_bibr(row, include_images=include_images)
+    return plist[0] if len(plist) == 1 else plist
 
 
 def read_bibr_parquet_dir(
     dir_path: str | PathLike[str], include_images: bool = False
 ) -> Paper | PaperList:
-    """Read a bibr v13 relational Parquet directory (``<out>/tables/``)."""
-    try:
-        tables_mod = importlib.import_module("bibr.export.tables")
-        iter_papers_from_tables = getattr(tables_mod, "iter_papers_from_tables", None)
-    except ImportError:
-        iter_papers_from_tables = None
-    if not callable(iter_papers_from_tables):
-        raise ImportError(
-            "Reading bibr relational Parquet table directories requires bibr>=0.9 (with pyarrow)."
-        )
+    """Read a bibr v13 relational Parquet directory (``<out>/tables/`` or ``<out>``)."""
+    from metacheck.io.bibr_corpus import read_parquet_corpus
 
-    papers = [
-        from_bibr(p, include_images=include_images) for p in iter_papers_from_tables(dir_path)
-    ]
-    if len(papers) == 1:
-        return papers[0]
-    return PaperList(papers)
+    plist = read_parquet_corpus(dir_path, include_images=include_images)
+    return plist[0] if len(plist) == 1 else plist
 
 
 def read_bibr_jsonl_zst(
     file_path: str | PathLike[str], include_images: bool = False
 ) -> Paper | PaperList:
-    """Read a bibr v13 ``.jsonl.zst`` shard into a :class:`Paper` or :class:`PaperList`."""
-    raw = _decompress_zstd_bytes(Path(file_path).read_bytes())
-    papers = [
-        from_bibr(orjson.loads(line), include_images=include_images)
-        for line in raw.splitlines()
-        if line.strip()
-    ]
-    if len(papers) == 1:
-        return papers[0]
-    return PaperList(papers)
+    """Read a bibr v13 ``.jsonl`` / ``.jsonl.zst`` shard or shard directory."""
+    from metacheck.io.bibr_corpus import read_jsonl
+
+    plist = read_jsonl(file_path, include_images=include_images)
+    return plist[0] if len(plist) == 1 else plist
 
 
 def test_paper(text: Sequence[str] | None = None, url: Sequence[str] = ()) -> Paper:

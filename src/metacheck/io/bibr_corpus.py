@@ -35,10 +35,14 @@ __all__ = [
     "is_parquet_corpus_dir",
     "is_zstd",
     "iter_jsonl",
+    "list_corpus_paper_ids",
     "list_parquet_paper_ids",
+    "read_corpus",
     "read_jsonl",
     "read_nested_parquet",
     "read_parquet_corpus",
+    "resolve_corpus_source",
+    "write_jsonl_corpus",
     "zstd_available",
     "zstd_compress",
     "zstd_decompress",
@@ -46,7 +50,10 @@ __all__ = [
 
 _ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
 _PART_FILE_RE = re.compile(r"^part-(\d+)\.parquet$")
+_SHARD_JSONL_RE = re.compile(r"^part-(\d+)\.jsonl(?:\.zst)?$")
 _PAPER_TABLE = "paper"
+_BATCH_LEDGER_FILES = frozenset({"outcomes.jsonl", "runs.jsonl"})
+_BATCH_META_FILES = frozenset({"run_info.json"})
 
 _SOURCE_FIELDS: tuple[str, ...] = ("file_name", "sha256", "input_format")
 _METADATA_FIELDS: tuple[str, ...] = (
@@ -134,12 +141,23 @@ def zstd_available() -> bool:
     """Whether Zstandard compression/decompression is available in this runtime."""
     try:
         from compression import zstd  # type: ignore[import-not-found]  # noqa: F401
+
+        return True
     except ImportError:
-        try:
-            import zstandard  # type: ignore[import-not-found]  # noqa: F401
-        except ImportError:
-            return False
-    return True
+        pass
+    try:
+        import zstandard  # type: ignore[import-not-found]  # noqa: F401
+
+        return True
+    except ImportError:
+        pass
+    try:
+        import pyarrow as pa  # type: ignore[import-not-found]
+
+        pa.Codec("zstd")
+        return True
+    except Exception:
+        return False
 
 
 def zstd_decompress(data: bytes | bytearray | memoryview) -> bytes:
@@ -156,9 +174,16 @@ def zstd_decompress(data: bytes | bytearray | memoryview) -> bytes:
         dctx = zstandard.ZstdDecompressor()
         with dctx.stream_reader(bytes(data)) as reader:
             return bytes(reader.read())
+    except ImportError:
+        pass
+    try:
+        import pyarrow as pa  # type: ignore[import-not-found]
+
+        with pa.CompressedInputStream(pa.BufferReader(bytes(data)), "zstd") as stream:
+            return bytes(stream.readall())
     except ImportError as exc:
         raise ImportError(
-            "Reading Zstandard-compressed bibr files requires Python 3.14+ or `pip install zstandard`."
+            "Reading Zstandard-compressed bibr files requires Python 3.14+, pyarrow, or `pip install zstandard`."
         ) from exc
 
 
@@ -174,32 +199,97 @@ def zstd_compress(data: bytes | bytearray | memoryview, *, level: int = 3) -> by
         import zstandard  # type: ignore[import-not-found]
 
         return bytes(zstandard.ZstdCompressor(level=level).compress(bytes(data)))
+    except ImportError:
+        pass
+    try:
+        import pyarrow as pa  # type: ignore[import-not-found]
+
+        return bytes(pa.Codec("zstd", compression_level=level).compress(bytes(data), asbytes=True))
     except ImportError as exc:
         raise ImportError(
-            "Writing Zstandard-compressed data requires Python 3.14+ or `pip install zstandard`."
+            "Writing Zstandard-compressed data requires Python 3.14+, pyarrow, or `pip install zstandard`."
         ) from exc
 
 
 # ---------------------------------------------------------------------------
-# Sharded JSONL / JSONL+Zstd
+# Sharded JSONL / JSONL+Zstd & corpus layout detection
 # ---------------------------------------------------------------------------
 
 
-def is_jsonl_shard_dir(path: str | PathLike[str]) -> bool:
-    """Whether *path* is a directory of ``.jsonl`` / ``.jsonl.zst`` shards (and no plain paper files)."""
-    target = Path(path)
-    if not target.is_dir():
-        return False
-    has_jsonl = False
+def _has_plain_paper_files(target: Path) -> bool:
+    """Whether *target* directly holds per-paper JSON/XML/DOCX files (ignoring ``run_info.json``)."""
     for entry in target.iterdir():
         if not entry.is_file() or entry.name.startswith("."):
             continue
         low = entry.name.lower()
+        if low in _BATCH_META_FILES:
+            continue
         if low.endswith((".json", ".xml", ".docx")):
-            return False
-        if low.endswith((".jsonl", ".jsonl.zst")):
-            has_jsonl = True
-    return has_jsonl
+            return True
+    return False
+
+
+def _jsonl_shard_files(target: Path) -> list[Path]:
+    """Return sorted paper JSONL / JSONL+Zstd files in *target*, excluding batch ledger logs."""
+    files = [
+        p
+        for p in target.iterdir()
+        if p.is_file()
+        and not p.name.startswith(".")
+        and p.name.lower() not in _BATCH_LEDGER_FILES
+        and p.name.lower().endswith((".jsonl.zst", ".jsonl"))
+    ]
+    return sorted(
+        files,
+        key=lambda p: (
+            int(match.group(1)) if (match := _SHARD_JSONL_RE.match(p.name)) else 0,
+            p.name,
+        ),
+    )
+
+
+def resolve_corpus_source(path: str | PathLike[str]) -> tuple[str, Path] | None:
+    """Resolve *path* to ``('parquet', tables_dir)``, ``('nested_parquet', file)``, or ``('jsonl', path_or_dir)``.
+
+    Matches ``bibr export-json`` layout discovery: accepts a ``bibr batch``
+    output directory (resolving ``<out>/tables/`` or ``<out>/shards/``), a
+    direct ``tables/`` or ``shards/`` directory, a single nested ``.parquet``
+    archive, or a single ``.jsonl`` / ``.jsonl.zst`` shard.
+    """
+    target = Path(path)
+    if not target.exists():
+        return None
+    if target.is_file():
+        low = target.name.lower()
+        if low.endswith(".parquet"):
+            return ("nested_parquet", target)
+        if low.endswith((".jsonl.zst", ".jsonl")):
+            return ("jsonl", target)
+        return None
+    if not target.is_dir():
+        return None
+    if _table_source_path(target, _PAPER_TABLE) is not None:
+        return ("parquet", target)
+    tables_sub = target / "tables"
+    if tables_sub.is_dir() and _table_source_path(tables_sub, _PAPER_TABLE) is not None:
+        return ("parquet", tables_sub)
+    shards_sub = target / "shards"
+    if shards_sub.is_dir() and _jsonl_shard_files(shards_sub):
+        return ("jsonl", shards_sub)
+    if _jsonl_shard_files(target):
+        return ("jsonl", target)
+    return None
+
+
+def is_jsonl_shard_dir(path: str | PathLike[str]) -> bool:
+    """Whether *path* is a JSONL/JSONL+Zstd shard directory or ``bibr batch --format jsonl-zst`` dir."""
+    target = Path(path)
+    if not target.is_dir() or _has_plain_paper_files(target):
+        return False
+    shards_sub = target / "shards"
+    if shards_sub.is_dir() and _jsonl_shard_files(shards_sub):
+        return True
+    return bool(_jsonl_shard_files(target))
 
 
 def _iter_jsonl_dicts(path: Path) -> Iterator[dict[str, Any]]:
@@ -218,30 +308,89 @@ def _iter_jsonl_dicts(path: Path) -> Iterator[dict[str, Any]]:
         yield payload
 
 
+def _resolve_jsonl_target(path_or_dir: str | PathLike[str]) -> Path:
+    target = Path(path_or_dir)
+    if target.is_dir():
+        shards_sub = target / "shards"
+        if (
+            shards_sub.is_dir()
+            and _jsonl_shard_files(shards_sub)
+            and not _jsonl_shard_files(target)
+        ):
+            return shards_sub
+    return target
+
+
+def _iter_jsonl_payloads(path_or_dir: str | PathLike[str]) -> Iterator[dict[str, Any]]:
+    target = _resolve_jsonl_target(path_or_dir)
+    if target.is_dir():
+        for fp in _jsonl_shard_files(target):
+            yield from _iter_jsonl_dicts(fp)
+        return
+    yield from _iter_jsonl_dicts(target)
+
+
+def _select_payloads(
+    payloads: Iterator[dict[str, Any]],
+    *,
+    paper_ids: Sequence[str] | None = None,
+    deduplicate: bool = True,
+) -> list[dict[str, Any]]:
+    wanted = {str(pid) for pid in paper_ids} if paper_ids is not None else None
+    if not deduplicate:
+        selected = [p for p in payloads if wanted is None or str(p.get("paper_id") or "") in wanted]
+        if paper_ids is not None:
+            order_map = {str(pid): i for i, pid in enumerate(paper_ids)}
+            selected.sort(key=lambda p: order_map.get(str(p.get("paper_id") or ""), len(order_map)))
+        return selected
+
+    by_id: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    anonymous: list[dict[str, Any]] = []
+    for payload in payloads:
+        raw_pid = payload.get("paper_id")
+        pid = str(raw_pid) if raw_pid not in (None, "") else ""
+        if wanted is not None and pid not in wanted:
+            continue
+        if not pid:
+            anonymous.append(payload)
+            continue
+        if pid not in by_id:
+            order.append(pid)
+        by_id[pid] = payload  # latest shard wins (--force re-runs)
+
+    if paper_ids is not None:
+        return [by_id[str(pid)] for pid in paper_ids if str(pid) in by_id]
+    return [by_id[pid] for pid in order] + anonymous
+
+
 def iter_jsonl(
     path_or_dir: str | PathLike[str], *, include_images: bool = False
 ) -> Iterator[Paper]:
-    """Stream :class:`~metacheck.papers.Paper` objects from a ``.jsonl`` / ``.jsonl.zst`` file or shard dir."""
-    target = Path(path_or_dir)
-    if target.is_dir():
-        files = sorted(
-            p
-            for p in target.iterdir()
-            if p.is_file()
-            and not p.name.startswith(".")
-            and p.name.lower().endswith((".jsonl.zst", ".jsonl"))
-        )
-        for fp in files:
-            for payload in _iter_jsonl_dicts(fp):
-                yield from_bibr(payload, include_images=include_images)
-        return
-    for payload in _iter_jsonl_dicts(target):
+    """Stream :class:`~metacheck.papers.Paper` objects from a ``.jsonl`` / ``.jsonl.zst`` file, shard dir, or ``bibr batch`` dir."""
+    for payload in _iter_jsonl_payloads(path_or_dir):
         yield from_bibr(payload, include_images=include_images)
 
 
-def read_jsonl(path_or_dir: str | PathLike[str], *, include_images: bool = False) -> PaperList:
-    """Read all papers from a ``.jsonl`` / ``.jsonl.zst`` file or shard directory."""
-    return PaperList(list(iter_jsonl(path_or_dir, include_images=include_images)))
+def read_jsonl(
+    path_or_dir: str | PathLike[str],
+    *,
+    paper_ids: Sequence[str] | None = None,
+    include_images: bool = False,
+    deduplicate: bool = True,
+) -> PaperList:
+    """Read papers from a ``.jsonl`` / ``.jsonl.zst`` file, shard dir, or ``bibr batch`` dir.
+
+    With ``deduplicate=True`` (default), repeated ``paper_id`` entries across
+    later shards (e.g. ``bibr batch --force``) keep the newest record while
+    preserving first-seen order.
+    """
+    selected = _select_payloads(
+        _iter_jsonl_payloads(path_or_dir),
+        paper_ids=paper_ids,
+        deduplicate=deduplicate,
+    )
+    return PaperList([from_bibr(p, include_images=include_images) for p in selected])
 
 
 # ---------------------------------------------------------------------------
@@ -274,10 +423,28 @@ def _table_source_path(tables_dir: Path, table_name: str) -> Path | None:
     return None
 
 
-def is_parquet_corpus_dir(path: str | PathLike[str]) -> bool:
-    """Whether *path* is a ``bibr batch`` Parquet tables directory (flat or chunk-sharded)."""
+def _resolve_parquet_dir(path: str | PathLike[str]) -> Path:
     target = Path(path)
-    return target.is_dir() and _table_source_path(target, _PAPER_TABLE) is not None
+    if target.is_dir() and _table_source_path(target, _PAPER_TABLE) is None:
+        tables_sub = target / "tables"
+        if tables_sub.is_dir() and _table_source_path(tables_sub, _PAPER_TABLE) is not None:
+            return tables_sub
+    return target
+
+
+def is_parquet_corpus_dir(path: str | PathLike[str]) -> bool:
+    """Whether *path* is a ``bibr batch`` Parquet tables directory (or batch output dir with ``tables/`` and no per-paper files)."""
+    target = Path(path)
+    if not target.is_dir():
+        return False
+    if _table_source_path(target, _PAPER_TABLE) is not None:
+        return True
+    tables_sub = target / "tables"
+    return (
+        not _has_plain_paper_files(target)
+        and tables_sub.is_dir()
+        and _table_source_path(tables_sub, _PAPER_TABLE) is not None
+    )
 
 
 def _sorted_parts(part_dir: Path) -> list[Path]:
@@ -567,9 +734,9 @@ def _reconstruct_paper_dict(
 
 
 def list_parquet_paper_ids(tables_dir: str | PathLike[str]) -> list[str]:
-    """Return every distinct ``paper_id`` in a ``bibr batch`` Parquet tables directory."""
+    """Return every distinct ``paper_id`` in a ``bibr batch`` Parquet tables or batch output directory."""
     ds_mod, _ = _import_pyarrow()
-    root = Path(tables_dir)
+    root = _resolve_parquet_dir(tables_dir)
     src = _table_source_path(root, _PAPER_TABLE)
     if src is None:
         return []
@@ -594,13 +761,13 @@ def read_parquet_corpus(
     paper_ids: Sequence[str] | None = None,
     include_images: bool = False,
 ) -> PaperList:
-    """Read papers from a ``bibr batch`` Parquet tables directory (flat or chunk-sharded).
+    """Read papers from a ``bibr batch`` Parquet tables or batch output directory (flat or chunk-sharded).
 
     *paper_ids* pushes a ``paper_id`` filter down into PyArrow Dataset scans so
     reading a subset from a large corpus avoids scanning unrelated row groups.
     """
     ds_mod, _ = _import_pyarrow()
-    root = Path(tables_dir)
+    root = _resolve_parquet_dir(tables_dir)
     paper_rows_by_id = _read_table_by_paper(ds_mod, root, _PAPER_TABLE, paper_ids=paper_ids)
     if not paper_rows_by_id:
         return PaperList()
@@ -628,23 +795,142 @@ def read_parquet_corpus(
     return PaperList(papers)
 
 
-def read_nested_parquet(path: str | PathLike[str], *, include_images: bool = False) -> PaperList:
+def _normalize_nested_row(row: dict[str, Any]) -> dict[str, Any]:
+    out = dict(row)
+    if "extraction_json" in out:
+        extraction_raw = out.pop("extraction_json", None)
+        out["extraction"] = (
+            orjson.loads(extraction_raw) if isinstance(extraction_raw, str | bytes) else None
+        )
+    else:
+        for json_col in ("source", "metadata", "extraction"):
+            val = out.get(json_col)
+            if isinstance(val, str | bytes):
+                out[json_col] = orjson.loads(val)
+    for key in _CONTENT_ARRAY_TABLES:
+        items = out.get(key)
+        if items is None:
+            out[key] = []
+        elif key in ("bib_match", "metadata_match"):
+            out[key] = [_clean_match_row(dict(item)) for item in items if isinstance(item, Mapping)]
+    return out
+
+
+def read_nested_parquet(
+    path: str | PathLike[str],
+    *,
+    paper_ids: Sequence[str] | None = None,
+    include_images: bool = False,
+    deduplicate: bool = True,
+) -> PaperList:
     """Read a single-file nested ``bibr`` Parquet archive (one row per paper)."""
     _, pq_mod = _import_pyarrow()
     table = pq_mod.read_table(Path(path))
-    papers: list[Paper] = []
-    for row in table.to_pylist():
-        extraction_raw = row.pop("extraction_json", None)
-        row["extraction"] = (
-            orjson.loads(extraction_raw) if isinstance(extraction_raw, str) else None
+    rows = (_normalize_nested_row(row) for row in table.to_pylist())
+    selected = _select_payloads(rows, paper_ids=paper_ids, deduplicate=deduplicate)
+    return PaperList([from_bibr(row, include_images=include_images) for row in selected])
+
+
+def list_corpus_paper_ids(path: str | PathLike[str]) -> list[str]:
+    """Return every distinct ``paper_id`` in any ``bibr`` corpus archive (Parquet, nested Parquet, or JSONL/Zstd)."""
+    resolved = resolve_corpus_source(path)
+    if resolved is None:
+        return []
+    kind, source_path = resolved
+    if kind == "parquet":
+        return list_parquet_paper_ids(source_path)
+    if kind == "nested_parquet":
+        _, pq_mod = _import_pyarrow()
+        table = pq_mod.read_table(source_path, columns=["paper_id"])
+        return list(
+            dict.fromkeys(str(v) for v in table.column("paper_id").to_pylist() if v is not None)
         )
-        for key in _CONTENT_ARRAY_TABLES:
-            items = row.get(key)
-            if items is None:
-                row[key] = []
-            elif key in ("bib_match", "metadata_match"):
-                row[key] = [
-                    _clean_match_row(dict(item)) for item in items if isinstance(item, Mapping)
-                ]
-        papers.append(from_bibr(row, include_images=include_images))
-    return PaperList(papers)
+    seen: dict[str, None] = {}
+    for payload in _iter_jsonl_payloads(source_path):
+        pid = payload.get("paper_id")
+        if pid not in (None, ""):
+            seen[str(pid)] = None
+    return list(seen)
+
+
+def read_corpus(
+    path: str | PathLike[str],
+    *,
+    paper_ids: Sequence[str] | None = None,
+    include_images: bool = False,
+    deduplicate: bool = True,
+) -> PaperList:
+    """Read any ``bibr`` corpus output: batch dir, ``tables/``, ``shards/``, nested ``.parquet``, or ``.jsonl(.zst)``."""
+    resolved = resolve_corpus_source(path)
+    if resolved is None:
+        raise ValueError(
+            f"No bibr Parquet tables, nested Parquet archive, or JSONL(+Zstd) shards found at {path!s}"
+        )
+    kind, source_path = resolved
+    if kind == "parquet":
+        return read_parquet_corpus(source_path, paper_ids=paper_ids, include_images=include_images)
+    if kind == "nested_parquet":
+        return read_nested_parquet(
+            source_path,
+            paper_ids=paper_ids,
+            include_images=include_images,
+            deduplicate=deduplicate,
+        )
+    return read_jsonl(
+        source_path,
+        paper_ids=paper_ids,
+        include_images=include_images,
+        deduplicate=deduplicate,
+    )
+
+
+def write_jsonl_corpus(
+    papers: Paper | PaperList | Sequence[Paper],
+    path: str | PathLike[str],
+    *,
+    schema_version: str = "13.0",
+    compress: bool | None = None,
+    shard_size: int | None = None,
+    compression_level: int = 3,
+) -> Path | list[Path]:
+    """Write *papers* as lossless compact JSONL or Zstd-compressed ``.jsonl.zst`` (single file or shards).
+
+    When *shard_size* is given, *path* is treated as a directory and papers are
+    written into ``part-00001.jsonl.zst`` (or ``.jsonl`` when ``compress=False``)
+    shards. Otherwise *path* is the destination file and compression defaults to
+    ``True`` when the filename ends with ``.zst``.
+    """
+    from metacheck.io.bibr12 import _json_default, _paper_to_bibr12
+
+    if schema_version not in ("12.0", "13.0"):
+        raise ValueError('schema_version must be "12.0" or "13.0"')
+    items = [papers] if isinstance(papers, Paper) else list(papers)
+    lines = [
+        orjson.dumps(
+            _paper_to_bibr12(p, target_version=schema_version, allow_minor=True),
+            default=_json_default,
+            option=orjson.OPT_SERIALIZE_NUMPY | orjson.OPT_NON_STR_KEYS,
+        )
+        + b"\n"
+        for p in items
+    ]
+    dest = Path(path)
+    if shard_size is not None:
+        if shard_size < 1:
+            raise ValueError(f"shard_size must be >= 1, got {shard_size}")
+        use_zst = True if compress is None else bool(compress)
+        dest.mkdir(parents=True, exist_ok=True)
+        ext = ".jsonl.zst" if use_zst else ".jsonl"
+        written: list[Path] = []
+        for idx, start in enumerate(range(0, len(lines), shard_size), start=1):
+            raw = b"".join(lines[start : start + shard_size])
+            shard_path = dest / f"part-{idx:05d}{ext}"
+            shard_path.write_bytes(zstd_compress(raw, level=compression_level) if use_zst else raw)
+            written.append(shard_path)
+        return written
+
+    use_zst = dest.name.lower().endswith(".zst") if compress is None else bool(compress)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    raw = b"".join(lines)
+    dest.write_bytes(zstd_compress(raw, level=compression_level) if use_zst else raw)
+    return dest

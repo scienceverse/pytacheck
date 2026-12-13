@@ -95,7 +95,8 @@ def _read_one(path: str, include_images: bool, bibr_options: dict[str, Any]) -> 
     if name.endswith(".parquet"):
         from metacheck.papers.io import read_bibr_parquet
 
-        return read_bibr_parquet(path, include_images)
+        res = read_bibr_parquet(path, include_images)
+        return res[0] if isinstance(res, PaperList) else res
     if name.endswith(".xml"):
         return _read_xml_fulltext(path)
     if name.endswith(".docx"):
@@ -116,6 +117,22 @@ def _document_extensions() -> frozenset[str]:
 
     ft = file_types()
     return frozenset(ft.loc[ft["type"].isin(["text", "web", "book"]), "ext"].dropna().astype(str))
+
+
+def _is_batch_run_info(path: str) -> bool:
+    """Whether *path* is a ``bibr batch`` ``run_info.json`` metadata file (not a paper)."""
+    if os.path.basename(path).lower() != "run_info.json":
+        return False
+    parent = Path(path).parent
+    if (parent / "outcomes.jsonl").is_file() or (parent / "runs.jsonl").is_file():
+        return True
+    try:
+        import orjson
+
+        data = orjson.loads(Path(path).read_bytes())
+    except Exception:
+        return False
+    return isinstance(data, dict) and "paper_id" not in data and "run_id" in data
 
 
 def _list_papers(dir_path: str, recursive: bool) -> list[str]:
@@ -139,7 +156,7 @@ def _list_papers(dir_path: str, recursive: bool) -> list[str]:
         shown = ", ".join(not_read[:10])
         more = f" and {len(not_read) - 10:d} more" if len(not_read) > 10 else ""
         warnings.warn(f"Not read, as not a JSON, XML or DOCX file: {shown}{more}", stacklevel=3)
-    return [f for f, ok in zip(in_dir, readable, strict=True) if ok]
+    return [f for f, ok in zip(in_dir, readable, strict=True) if ok and not _is_batch_run_info(f)]
 
 
 def read(
@@ -207,10 +224,15 @@ def read(
                 plist = resolve(plist)
             return plist[0] if len(plist) == 1 else plist
         names = _list_papers(names[0], recursive)
-    if len(names) == 1 and names[0].lower().endswith(".jsonl.zst"):
-        from metacheck.papers.io import read_bibr_jsonl_zst
+    if len(names) == 1 and names[0].lower().endswith((".jsonl.zst", ".jsonl")):
+        from metacheck.io.bibr_corpus import read_jsonl
 
-        return read_bibr_jsonl_zst(names[0], include_images)
+        plist = read_jsonl(names[0], include_images=include_images)
+        if len(plist) > 1:
+            from metacheck.papers.ids import resolve
+
+            plist = resolve(plist)
+        return plist[0] if len(plist) == 1 else plist
     if not names:
         from metacheck.utils import message
 

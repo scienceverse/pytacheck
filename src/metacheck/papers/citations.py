@@ -89,12 +89,43 @@ _BIBTEX_ESCAPES = {
     "}": r"\textbraceright{}",
     "%": r"\%",
     "&": r"\&",
+    "$": r"\$",
     "#": r"\#",
     "_": r"\_",
     "~": r"\textasciitilde{}",
     "^": r"\textasciicircum{}",
 }
-_BIBTEX_ESCAPE_RX = re.compile(r"[\\{}%&#_~^]")
+_BIBTEX_ESCAPE_RX = re.compile(r"[\\{}%&$#_~^]")
+_BIBTEX_MONTHS: tuple[str, ...] = (
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+)
+_BIBTEX_AND_COMMA = re.compile(r"\band\b|,", re.IGNORECASE)
+_SERVICE_NAMES: dict[str, str] = {
+    "crossref": "Crossref",
+    "openalex": "OpenAlex",
+    "datacite": "DataCite",
+    "doi.org": "doi.org",
+    "openlibrary": "Open Library",
+    "ror": "ROR",
+}
+_NOTICE_WORDS: dict[str, tuple[str, str]] = {
+    "retraction": ("retraction", "retracted"),
+    "partial_retraction": ("partial retraction", "partly retracted"),
+    "withdrawal": ("withdrawal", "withdrawn"),
+    "removal": ("removal", "removed"),
+}
+_FIELD_WORDS: dict[str, str] = {"first_page": "pages", "last_page": "pages", "container": "journal"}
 
 
 def _papers(paper: Any) -> list[Paper]:
@@ -290,31 +321,99 @@ def _ascii_slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9]", "", s)
 
 
+def _bib_checks(paper: Paper) -> dict[Any, dict[str, Any]]:
+    """Map ``bib_id`` -> ``bib_check`` row when present on *paper*."""
+    bc = paper.get("bib_check")
+    if isinstance(bc, pd.DataFrame) and len(bc) and "bib_id" in bc.columns:
+        return {
+            row["bib_id"]: {str(k): v for k, v in row.items()}
+            for row in bc.to_dict("records")
+            if row.get("bib_id") is not None and not pd.isna(row.get("bib_id"))
+        }
+    if isinstance(bc, list):
+        return {
+            row["bib_id"]: dict(row)
+            for row in bc
+            if isinstance(row, Mapping) and row.get("bib_id") is not None
+        }
+    return {}
+
+
+def _check_notes(check: Mapping[str, Any] | None) -> list[str]:
+    if not check:
+        return []
+    service = _SERVICE_NAMES.get(str(check.get("service")), "registry")
+    status = _str(check.get("status"))
+    notes: list[str] = []
+    if status == "fields_disagree":
+        fields: list[str] = []
+        for note in check.get("notes") or []:
+            name = note.get("field") if isinstance(note, Mapping) else None
+            if isinstance(name, str):
+                word = _FIELD_WORDS.get(name, name.replace("_", " "))
+                if word not in fields:
+                    fields.append(word)
+        record = f"the {service} record" if check.get("service") else "the record its DOI names"
+        detail = f" ({', '.join(fields)})" if fields else ""
+        notes.append(f"bibr reference check: differs from {record}{detail}")
+    elif status == "doi_unregistered":
+        notes.append("bibr reference check: doi.org says the printed DOI does not exist")
+    elif status == "not_found":
+        notes.append("bibr reference check: not found in Crossref")
+    retraction = check.get("retraction")
+    if isinstance(retraction, Mapping):
+        noun, done = _NOTICE_WORDS.get(str(retraction.get("type")), _NOTICE_WORDS["retraction"])
+        notice = f"a {noun} notice"
+        if _str(retraction.get("date")):
+            notice += f" dated {_str(retraction.get('date'))}"
+        rdoi = _clean_doi(retraction.get("doi"))
+        if rdoi:
+            notice += f", https://doi.org/{rdoi}"
+        if status == "matched":
+            notes.append(f"bibr reference check: {done} (the {service} record lists {notice})")
+        else:
+            notes.append(
+                f"bibr reference check: the {service} record matched to this reference "
+                f"lists {notice}"
+            )
+    return notes
+
+
 def _cite_key(
-    authors: list[dict[str, str]], year: int | None, fallback_idx: int, used: set[str]
+    authors: list[dict[str, str]],
+    year: int | None,
+    fallback_idx: int,
+    used: set[str],
+    *,
+    in_press: bool = False,
 ) -> str:
     lead = ""
     if authors:
         first = authors[0]
-        lead = _ascii_slug(first.get("family") or first.get("literal") or "")
-    base = f"{lead or 'ref'}{year if year is not None else fallback_idx}"
-    if base not in used:
-        used.add(base)
+        lead = _ascii_slug(first.get("family") or first.get("literal") or first.get("given") or "")[
+            :40
+        ]
+    when = str(year) if year is not None else ("inpress" if in_press else str(fallback_idx))
+    base = f"{lead or 'ref'}{when}"
+    if base.casefold() not in used:
+        used.add(base.casefold())
         return base
     for n in range(26):
         cand = f"{base}{chr(ord('a') + n)}"
-        if cand not in used:
-            used.add(cand)
+        if cand.casefold() not in used:
+            used.add(cand.casefold())
             return cand
     k = 2
-    while f"{base}_{k}" in used:
+    while f"{base}_{k}".casefold() in used:
         k += 1
     cand = f"{base}_{k}"
-    used.add(cand)
+    used.add(cand.casefold())
     return cand
 
 
-def _collect_entries(paper: Any, prefer: PreferMode = "printed") -> list[dict[str, Any]]:
+def _collect_entries(
+    paper: Any, prefer: PreferMode = "printed", *, check_note: bool = True
+) -> list[dict[str, Any]]:
     if prefer not in ("printed", "record"):
         raise ValueError(f"prefer must be 'printed' or 'record', got {prefer!r}")
     entries: list[dict[str, Any]] = []
@@ -325,11 +424,13 @@ def _collect_entries(paper: Any, prefer: PreferMode = "printed") -> list[dict[st
         if not isinstance(bib, pd.DataFrame) or not len(bib):
             continue
         matches = _best_bib_matches(p) if prefer == "record" else {}
+        checks = _bib_checks(p)
         ba_map = _v13_bib_authors(p)
         for row in bib.to_dict("records"):
             seq += 1
             bid = row.get("bib_id")
             match = matches.get(bid) if prefer == "record" else None
+            check = checks.get(bid)
 
             def pick(
                 field: str, _row: Mapping[Any, Any] = row, _match: dict[str, Any] | None = match
@@ -340,11 +441,15 @@ def _collect_entries(paper: Any, prefer: PreferMode = "printed") -> list[dict[st
                         return mv
                 return _row.get(field)
 
-            # Authors: record authors (prefer="record") -> v13 bib_author -> bib.authors string
+            # Authors: record author/authors (prefer="record") -> v13 bib_author -> bib.authors
             authors: list[dict[str, str]] = []
             et_al = False
-            if match is not None and match.get("authors") is not None:
-                authors, et_al = _parse_author_records(match.get("authors"))
+            if match is not None:
+                raw_m_auth = match.get("author")
+                if raw_m_auth is None:
+                    raw_m_auth = match.get("authors")
+                if raw_m_auth is not None:
+                    authors, et_al = _parse_author_records(raw_m_auth)
             if not authors and bid in ba_map:
                 authors = list(ba_map[bid])
                 raw_a = _str(row.get("authors"))
@@ -352,23 +457,45 @@ def _collect_entries(paper: Any, prefer: PreferMode = "printed") -> list[dict[st
             if not authors:
                 authors, et_al = _parse_author_records(row.get("authors"))
 
+            editors: list[dict[str, str]] = []
+            editors_et_al = False
+            if match is not None and match.get("editor") is not None:
+                editors, editors_et_al = _parse_author_records(match.get("editor"))
+            if not editors:
+                editors, editors_et_al = _parse_author_records(row.get("editors"))
+
             title = _str(pick("title"))
             container = _str(pick("container"))
+            series = _str(row.get("series"))
+            edition = _str(pick("edition"))
+            version = _str(pick("version"))
             volume = _str(pick("volume"))
             issue = _str(pick("issue"))
             fp, lp = expand_page_range(_str(pick("first_page")), _str(pick("last_page")))
             doi = _clean_doi(pick("doi"))
             url = _str(pick("url"))
+            pmid = _str(row.get("pmid"))
+            arxiv = _str(row.get("arxiv"))
+            access_date = _str(row.get("access_date"))
             publisher = _str(pick("publisher"))
             issn = _str(pick("issn"))
             isbn = _str(pick("isbn"))
             dparts = _date_parts(pick("published_date"), pick("year"))
             yr = dparts[0] if dparts else None
+            month = dparts[1] if dparts and len(dparts) >= 2 and 1 <= dparts[1] <= 12 else None
+            day = dparts[2] if dparts and len(dparts) >= 3 and 1 <= dparts[2] <= 31 else None
+            in_press = bool(row.get("is_in_press") is True) and yr is None
             btype_raw = _str(pick("bib_type"))
             if btype_raw == "other" and _str(row.get("bib_type")):
                 btype_raw = _str(row.get("bib_type"))
             btype = _resolve_type(btype_raw, container, volume, issue, fp)
-            key = _cite_key(authors, yr, seq, used_keys)
+            notes: list[str] = []
+            printed_note = _str(row.get("note"))
+            if printed_note:
+                notes.append(printed_note)
+            if check_note:
+                notes.extend(_check_notes(check))
+            key = _cite_key(authors, yr, seq, used_keys, in_press=in_press)
             entries.append(
                 {
                     "id": key,
@@ -376,19 +503,31 @@ def _collect_entries(paper: Any, prefer: PreferMode = "printed") -> list[dict[st
                     "bib_type": btype,
                     "authors": authors,
                     "et_al": et_al,
+                    "editors": editors,
+                    "editors_et_al": editors_et_al,
                     "title": title,
                     "container": container,
+                    "series": series,
+                    "edition": edition,
+                    "version": version,
                     "volume": volume,
                     "issue": issue,
                     "first_page": fp,
                     "last_page": lp,
                     "date_parts": dparts,
                     "year": yr,
+                    "month": month,
+                    "day": day,
+                    "in_press": in_press,
                     "doi": doi,
                     "url": url,
+                    "pmid": pmid,
+                    "arxiv": arxiv,
+                    "access_date": access_date,
                     "publisher": publisher,
                     "issn": issn,
                     "isbn": isbn,
+                    "notes": notes,
                 }
             )
     return entries
@@ -398,34 +537,55 @@ def _bibtex_escape(text: str) -> str:
     return _BIBTEX_ESCAPE_RX.sub(lambda m: _BIBTEX_ESCAPES[m.group(0)], text)
 
 
+def _bibtex_verbatim(text: str) -> str:
+    cleaned = "".join(text.split())
+    return cleaned.replace("\\", "%5C").replace("{", "%7B").replace("}", "%7D").replace("^", "%5E")
+
+
 def _bibtex_author_str(authors: list[dict[str, str]], et_al: bool) -> str | None:
+    def _part(s: str) -> str:
+        esc = _bibtex_escape(s)
+        return "{" + esc + "}" if _BIBTEX_AND_COMMA.search(s) else esc
+
     parts: list[str] = []
     for a in authors:
         if "literal" in a:
             parts.append("{" + _bibtex_escape(a["literal"]) + "}")
         elif "given" in a:
-            parts.append(f"{_bibtex_escape(a['family'])}, {_bibtex_escape(a['given'])}")
+            parts.append(f"{_part(a['family'])}, {_part(a['given'])}")
         else:
-            parts.append(_bibtex_escape(a["family"]))
+            parts.append(_part(a["family"]))
     if et_al:
         parts.append("others")
     return " and ".join(parts) if parts else None
 
 
-def paper_to_csl_json(paper: Any, *, prefer: PreferMode = "printed") -> list[dict[str, Any]]:
+def paper_to_csl_json(
+    paper: Any, *, prefer: PreferMode = "printed", check_note: bool = True
+) -> list[dict[str, Any]]:
     """Convert the references of *paper* into a CSL-JSON item list."""
     items: list[dict[str, Any]] = []
-    for e in _collect_entries(paper, prefer=prefer):
+    for e in _collect_entries(paper, prefer=prefer, check_note=check_note):
         csl_type = _TYPES[e["bib_type"]][0]
-        item: dict[str, Any] = {"id": e["id"], "type": csl_type}
+        item: dict[str, Any] = {"id": e["id"], "citation-key": e["id"], "type": csl_type}
         if e["title"]:
             item["title"] = e["title"]
         if e["authors"]:
             item["author"] = e["authors"]
+        if e["editors"]:
+            item["editor"] = e["editors"]
         if e["date_parts"]:
             item["issued"] = {"date-parts": [e["date_parts"]]}
+        if e["in_press"]:
+            item["status"] = "in press"
         if e["container"]:
             item["container-title"] = e["container"]
+        if e["series"]:
+            item["collection-title"] = e["series"]
+        if e["edition"]:
+            item["edition"] = e["edition"]
+        if e["version"]:
+            item["version"] = e["version"]
         if e["volume"]:
             item["volume"] = e["volume"]
         if e["issue"]:
@@ -438,58 +598,111 @@ def paper_to_csl_json(paper: Any, *, prefer: PreferMode = "printed") -> list[dic
             item["DOI"] = e["doi"]
         if e["url"]:
             item["URL"] = e["url"]
+        if e["pmid"]:
+            item["PMID"] = e["pmid"]
+        if e["access_date"]:
+            aparts = _date_parts(e["access_date"], None)
+            item["accessed"] = {"date-parts": [aparts]} if aparts else {"raw": e["access_date"]}
         if e["publisher"]:
             item["publisher"] = e["publisher"]
         if e["issn"]:
             item["ISSN"] = e["issn"]
         if e["isbn"]:
             item["ISBN"] = e["isbn"]
+        notes = list(e["notes"])
+        if e["arxiv"]:
+            notes.append(f"arXiv: {e['arxiv']}")
+        if notes:
+            item["note"] = "\n".join(notes)
         items.append(item)
     return items
 
 
-def paper_to_bibtex(paper: Any, *, prefer: PreferMode = "printed") -> str:
+def paper_to_bibtex(paper: Any, *, prefer: PreferMode = "printed", check_note: bool = True) -> str:
     """Render the references of *paper* as a BibTeX string."""
     blocks: list[str] = []
-    for e in _collect_entries(paper, prefer=prefer):
+    for e in _collect_entries(paper, prefer=prefer, check_note=check_note):
         btype = _TYPES[e["bib_type"]][1]
         fields: list[tuple[str, str]] = []
         auth = _bibtex_author_str(e["authors"], e["et_al"])
         if auth:
-            fields.append(("author", auth))
+            fields.append(("author", "{" + auth + "}"))
+        ed = _bibtex_author_str(e["editors"], e["editors_et_al"])
+        if ed:
+            fields.append(("editor", "{" + ed + "}"))
         if e["title"]:
-            fields.append(("title", _bibtex_escape(e["title"])))
-        if e["container"]:
-            ckey = "booktitle" if btype in ("incollection", "inproceedings") else "journal"
-            fields.append((ckey, _bibtex_escape(e["container"])))
+            fields.append(("title", "{" + _bibtex_escape(e["title"]) + "}"))
+        container, series, publisher = e["container"], e["series"], e["publisher"]
+        if e["bib_type"] in ("journal_article", "article"):
+            if container:
+                fields.append(("journal", "{" + _bibtex_escape(container) + "}"))
+        elif e["bib_type"] in ("book_chapter", "conference_paper"):
+            if container:
+                fields.append(("booktitle", "{" + _bibtex_escape(container) + "}"))
+        elif e["bib_type"] == "book":
+            series = series or container
+        elif e["bib_type"] == "report":
+            inst = publisher or container
+            if inst:
+                fields.append(("institution", "{" + _bibtex_escape(inst) + "}"))
+            if publisher:
+                series = series or container
+            publisher = None
+        elif e["bib_type"] == "thesis":
+            school = publisher or container
+            if school:
+                fields.append(("school", "{" + _bibtex_escape(school) + "}"))
+            publisher = None
+        elif container:
+            fields.append(("howpublished", "{" + _bibtex_escape(container) + "}"))
+        if series:
+            fields.append(("series", "{" + _bibtex_escape(series) + "}"))
+        if e["edition"]:
+            fields.append(("edition", "{" + _bibtex_escape(e["edition"]) + "}"))
+        if publisher:
+            fields.append(("publisher", "{" + _bibtex_escape(publisher) + "}"))
         if e["year"] is not None:
-            fields.append(("year", str(e["year"])))
+            fields.append(("year", "{" + str(e["year"]) + "}"))
+        if e["month"] is not None:
+            fields.append(("month", _BIBTEX_MONTHS[e["month"] - 1]))
         if e["volume"]:
-            fields.append(("volume", _bibtex_escape(e["volume"])))
+            fields.append(("volume", "{" + _bibtex_escape(e["volume"]) + "}"))
         if e["issue"]:
-            fields.append(("number", _bibtex_escape(e["issue"])))
+            fields.append(("number", "{" + _bibtex_escape(e["issue"]) + "}"))
         if e["first_page"]:
             pg = f"{e['first_page']}--{e['last_page']}" if e["last_page"] else e["first_page"]
-            fields.append(("pages", _bibtex_escape(pg)))
-        if e["publisher"]:
-            fields.append(("publisher", _bibtex_escape(e["publisher"])))
+            fields.append(("pages", "{" + _bibtex_escape(pg) + "}"))
         if e["doi"]:
-            fields.append(("doi", _bibtex_escape(e["doi"])))
+            fields.append(("doi", "{" + _bibtex_verbatim(e["doi"]) + "}"))
         if e["url"]:
-            fields.append(("url", _bibtex_escape(e["url"])))
+            fields.append(("url", "{" + _bibtex_verbatim(e["url"]) + "}"))
+        if e["access_date"] and _ISO_DATE.match(e["access_date"]):
+            fields.append(("urldate", "{" + _bibtex_escape(e["access_date"]) + "}"))
+        if e["pmid"]:
+            fields.append(("pmid", "{" + _bibtex_escape(e["pmid"]) + "}"))
+        if e["arxiv"]:
+            fields.append(("eprint", "{" + _bibtex_verbatim(e["arxiv"]) + "}"))
+            fields.append(("eprinttype", "{arxiv}"))
+            fields.append(("archiveprefix", "{arXiv}"))
+        if e["version"]:
+            fields.append(("version", "{" + _bibtex_escape(e["version"]) + "}"))
+        if e["in_press"]:
+            fields.append(("pubstate", "{inpress}"))
         if e["issn"]:
-            fields.append(("issn", _bibtex_escape(e["issn"])))
+            fields.append(("issn", "{" + _bibtex_escape(e["issn"]) + "}"))
         if e["isbn"]:
-            fields.append(("isbn", _bibtex_escape(e["isbn"])))
-        body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields)
+            fields.append(("isbn", "{" + _bibtex_escape(e["isbn"]) + "}"))
+        if e["notes"]:
+            fields.append(("note", "{" + _bibtex_escape("; ".join(e["notes"])) + "}"))
+        body = ",\n".join(f"  {k} = {v}" for k, v in fields)
         blocks.append(f"@{btype}{{{e['id']},\n{body}\n}}" if body else f"@{btype}{{{e['id']}}}")
     return ("\n\n".join(blocks) + "\n") if blocks else ""
 
 
-def paper_to_ris(paper: Any, *, prefer: PreferMode = "printed") -> str:
+def paper_to_ris(paper: Any, *, prefer: PreferMode = "printed", check_note: bool = True) -> str:
     """Render the references of *paper* as an RIS string."""
     blocks: list[str] = []
-    for e in _collect_entries(paper, prefer=prefer):
+    for e in _collect_entries(paper, prefer=prefer, check_note=check_note):
         ris_type = _TYPES[e["bib_type"]][2]
         lines = [f"TY  - {ris_type}"]
         for a in e["authors"]:
@@ -499,12 +712,24 @@ def paper_to_ris(paper: Any, *, prefer: PreferMode = "printed") -> str:
                 lines.append(f"AU  - {a['family']}, {a['given']}")
             else:
                 lines.append(f"AU  - {a['family']}")
+        for ed in e["editors"]:
+            if "literal" in ed:
+                lines.append(f"ED  - {ed['literal']}")
+            elif "given" in ed:
+                lines.append(f"ED  - {ed['family']}, {ed['given']}")
+            else:
+                lines.append(f"ED  - {ed['family']}")
         if e["title"]:
             lines.append(f"TI  - {e['title']}")
         if e["container"]:
             lines.append(f"T2  - {e['container']}")
+        if e["series"]:
+            lines.append(f"T3  - {e['series']}")
         if e["year"] is not None:
             lines.append(f"PY  - {e['year']}")
+        if e["year"] is not None and e["month"] is not None:
+            day_s = f"/{e['day']:02d}" if e["day"] is not None else ""
+            lines.append(f"DA  - {e['year']}/{e['month']:02d}{day_s}")
         if e["volume"]:
             lines.append(f"VL  - {e['volume']}")
         if e["issue"]:
@@ -513,6 +738,8 @@ def paper_to_ris(paper: Any, *, prefer: PreferMode = "printed") -> str:
             lines.append(f"SP  - {e['first_page']}")
         if e["last_page"]:
             lines.append(f"EP  - {e['last_page']}")
+        if e["edition"]:
+            lines.append(f"ET  - {e['edition']}")
         if e["publisher"]:
             lines.append(f"PB  - {e['publisher']}")
         if e["doi"]:
@@ -521,6 +748,14 @@ def paper_to_ris(paper: Any, *, prefer: PreferMode = "printed") -> str:
             lines.append(f"UR  - {e['url']}")
         if e["issn"] or e["isbn"]:
             lines.append(f"SN  - {e['issn'] or e['isbn']}")
+        notes = list(e["notes"])
+        if e["in_press"]:
+            notes.append("In press")
+        if e["pmid"]:
+            notes.append(f"PMID: {e['pmid']}")
+        if e["arxiv"]:
+            notes.append(f"arXiv: {e['arxiv']}")
+        lines.extend(f"N1  - {note}" for note in notes)
         lines.append("ER  - ")
         blocks.append("\n".join(lines))
     return ("\n\n".join(blocks) + "\n") if blocks else ""
@@ -548,6 +783,7 @@ def export_references(
     *,
     path: str | Path | None = None,
     prefer: PreferMode = "printed",
+    check_note: bool = True,
 ) -> str:
     """Export the references of *paper* to BibTeX, RIS, or CSL-JSON.
 
@@ -557,12 +793,17 @@ def export_references(
     """
     resolved = _normalize_format(fmt, path)
     if resolved == "bibtex":
-        text = paper_to_bibtex(paper, prefer=prefer)
+        text = paper_to_bibtex(paper, prefer=prefer, check_note=check_note)
     elif resolved == "ris":
-        text = paper_to_ris(paper, prefer=prefer)
+        text = paper_to_ris(paper, prefer=prefer, check_note=check_note)
     else:
         text = (
-            json.dumps(paper_to_csl_json(paper, prefer=prefer), indent=2, ensure_ascii=False) + "\n"
+            json.dumps(
+                paper_to_csl_json(paper, prefer=prefer, check_note=check_note),
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n"
         )
     if path is not None:
         dest = Path(path)
