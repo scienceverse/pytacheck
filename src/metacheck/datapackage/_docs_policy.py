@@ -24,6 +24,7 @@ RULES: dict[str, str] = {
     # readme_present
     "readme-missing": "problem",
     "readme-in-subfolder": "suggestion",
+    "readme-in-archive": "info",
     "readme-several": "info",
     "readme-empty": "suggestion",
     # readme_format

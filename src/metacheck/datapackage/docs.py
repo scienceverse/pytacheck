@@ -608,13 +608,65 @@ class _Run:
     def check_present(self, readmes: Any) -> None:
         check, title = "readme_present", "README at the top of the package"
         if len(readmes) == 0:
-            self.add(
-                check,
-                "readme-missing",
-                "The package has no README. Add a README (README.txt or README.md) at the top that "
-                "explains what the package contains and how to use it.",
+            nested_fn = getattr(self.package, "nested_archives", None)
+            nested = nested_fn() if callable(nested_fn) else ()
+            inner_hits = sorted(
+                (r for arc in nested if arc.status == "ok" for r in arc.readmes),
+                key=lambda r: (
+                    1
+                    if any(
+                        p.lower() in {"node_modules", "vendor", "site-packages", "venv", ".venv"}
+                        for p in r.member.split("/")[:-1]
+                    )
+                    else 0,
+                    r.depth,
+                    _format_rank(r.ext),
+                    r.archive.casefold(),
+                    r.member.casefold(),
+                ),
             )
-            self.item(check, title, self.status(check), "No README found.")
+            uninspectable = [arc for arc in nested if arc.status != "ok"]
+            if inner_hits:
+                first_hit = inner_hits[0]
+                self.add(
+                    check,
+                    "readme-missing",
+                    f"The package has no top-level README. A file named {first_hit.member} was "
+                    f"found by filename inside {first_hit.archive} (contents unchecked). Place a "
+                    "plain-text README (README.txt or README.md) at the top of the package so "
+                    "readers see it without unpacking nested archives.",
+                )
+                self.add(
+                    check,
+                    "readme-in-archive",
+                    f"Found {first_hit.member} by filename inside {first_hit.archive} "
+                    "(contents unchecked).",
+                    first_hit.archive,
+                    "file",
+                )
+                detail = (
+                    f"No top-level README found; {first_hit.member} was found by filename inside "
+                    f"{first_hit.archive} (contents unchecked)."
+                )
+            elif uninspectable:
+                arc_names = _listing([a.rel for a in uninspectable], 3)
+                self.add(
+                    check,
+                    "readme-missing",
+                    "The package has no README outside its nested archives, and "
+                    f"{arc_names} could not be inspected for one. Add a plain-text README "
+                    "(README.txt or README.md) at the top of the package.",
+                )
+                detail = f"No README found; nested archive {arc_names} could not be inspected."
+            else:
+                self.add(
+                    check,
+                    "readme-missing",
+                    "The package has no README. Add a README (README.txt or README.md) at the top that "
+                    "explains what the package contains and how to use it.",
+                )
+                detail = "No README found."
+            self.item(check, title, self.status(check), detail)
             return
         top = readmes.loc[readmes["depth"] == 0]
         first = readmes.iloc[0]

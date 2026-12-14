@@ -57,6 +57,8 @@ __all__ = [
     "MAX_RATIO",
     "PACKAGE_ERROR_CODES",
     "AcquisitionProvenance",
+    "NestedArchiveInfo",
+    "NestedArchiveReadme",
     "OpenedPackage",
     "PackageError",
     "is_archive",
@@ -160,6 +162,298 @@ def _is_root_dir_entry(name: str) -> bool:
         return False
     parts = [p for p in name.replace("\\", "/").split("/") if p]
     return not parts or all(p == "." for p in parts)
+
+
+#: Maximum members inspected in one nested archive inventory scan.
+_NESTED_INVENTORY_MAX_MEMBERS = 20_000
+#: Extensions accepted as candidate README documents inside nested archives (rejects executables).
+_NESTED_README_EXTS = frozenset(
+    {
+        "",
+        "md",
+        "markdown",
+        "txt",
+        "rst",
+        "text",
+        "pdf",
+        "docx",
+        "doc",
+        "odt",
+        "rtf",
+        "html",
+        "htm",
+        "org",
+    }
+)
+_NESTED_README_STEM = re.compile(r"^(?:read[ _-]?me|lees[ _-]?mij)(?:[ _.-].*)?$", re.IGNORECASE)
+_NESTED_JUNK_NAMES = frozenset({"__macosx", ".ds_store", "thumbs.db", "desktop.ini"})
+_NESTED_JUNK_ENDINGS = (".tmp", ".bak", ".swp", ".part", ".crdownload")
+_NESTED_VENDOR_DIRS = frozenset({"node_modules", "vendor", "site-packages", "venv", ".venv"})
+
+
+@dataclass(frozen=True)
+class NestedArchiveReadme:
+    """A candidate README discovered by filename inside a nested archive (contents unchecked)."""
+
+    archive: str
+    member: str
+    ext: str
+    depth: int
+
+
+@dataclass(frozen=True)
+class NestedArchiveInfo:
+    """Bounded inventory summary of one archive file sitting inside a data package."""
+
+    rel: str
+    suffix: str
+    compressed: bool
+    status: str  # "ok", "encrypted", "unreadable", or "limit_exceeded"
+    n_files: int = 0
+    n_skipped: int = 0
+    readmes: tuple[NestedArchiveReadme, ...] = ()
+    detail: str = ""
+
+
+def _archive_suffix(name: str) -> str:
+    """Longest matching archive suffix from :data:`ARCHIVE_SUFFIXES`, or ``""``."""
+    low = name.lower()
+    for suffix in sorted(ARCHIVE_SUFFIXES, key=len, reverse=True):
+        if low.endswith(suffix):
+            return suffix
+    return ""
+
+
+def _is_nested_junk(parts: tuple[str, ...]) -> bool:
+    for part in parts:
+        low = part.lower()
+        if (
+            part.startswith((".", "~$", ".~lock", ".#"))
+            or low in _NESTED_JUNK_NAMES
+            or part.endswith("~")
+            or low.endswith(_NESTED_JUNK_ENDINGS)
+        ):
+            return True
+    return False
+
+
+def _readme_ext_rank(ext: str) -> int:
+    return {"md": 0, "markdown": 0, "txt": 1, "": 1}.get(
+        ext, 2 if ext in ("rst", "text", "org") else 3
+    )
+
+
+def _match_nested_readme(archive_rel: str, member_rel: str) -> NestedArchiveReadme | None:
+    parts = PurePosixPath(member_rel).parts
+    if not parts:
+        return None
+    name = parts[-1]
+    stem = name.rsplit(".", 1)[0] if "." in name.lstrip(".") else name
+    ext = name.rsplit(".", 1)[1].lower() if "." in name.lstrip(".") else ""
+    if ext not in _NESTED_README_EXTS:
+        return None
+    if not _NESTED_README_STEM.match(stem):
+        return None
+    return NestedArchiveReadme(
+        archive=archive_rel,
+        member=member_rel,
+        ext=ext,
+        depth=len(parts) - 1,
+    )
+
+
+def _rank_nested_readmes(candidates: list[NestedArchiveReadme]) -> tuple[NestedArchiveReadme, ...]:
+    def key(item: NestedArchiveReadme) -> tuple[int, int, int, str]:
+        parts = PurePosixPath(item.member).parts[:-1]
+        in_vendor = 1 if any(p.lower() in _NESTED_VENDOR_DIRS for p in parts) else 0
+        return (in_vendor, item.depth, _readme_ext_rank(item.ext), item.member.casefold())
+
+    return tuple(sorted(candidates, key=key))
+
+
+def _inspect_nested_zip(path: Path, rel: str, suffix: str) -> NestedArchiveInfo:
+    from metacheck.archives.zip_peek import _zip_name
+
+    try:
+        packed = path.stat().st_size
+        with zipfile.ZipFile(path) as zf:
+            infos = zf.infolist()
+    except (zipfile.BadZipFile, OSError, EOFError, NotImplementedError, RuntimeError):
+        return NestedArchiveInfo(
+            rel=rel,
+            suffix=suffix,
+            compressed=True,
+            status="unreadable",
+            detail="archive could not be opened",
+        )
+    if len(infos) > _NESTED_INVENTORY_MAX_MEMBERS:
+        return NestedArchiveInfo(
+            rel=rel,
+            suffix=suffix,
+            compressed=True,
+            status="limit_exceeded",
+            detail=f"more than {_NESTED_INVENTORY_MAX_MEMBERS:,} members",
+        )
+    declared = sum(i.file_size for i in infos)
+    limits = _Limits()
+    if declared > limits.nested_bytes or limits.over_ratio(declared, packed):
+        return NestedArchiveInfo(
+            rel=rel,
+            suffix=suffix,
+            compressed=True,
+            status="limit_exceeded",
+            detail="declared unpacked size exceeds inspection limits",
+        )
+    if any(i.flag_bits & 0x1 for i in infos):
+        return NestedArchiveInfo(
+            rel=rel,
+            suffix=suffix,
+            compressed=True,
+            status="encrypted",
+            detail="password-protected archive",
+        )
+    n_files = 0
+    n_skipped = 0
+    readmes: list[NestedArchiveReadme] = []
+    seen: set[str] = set()
+    for info in infos:
+        if info.is_dir():
+            continue
+        name = _zip_name(info)
+        member_rel = _safe_relpath(name)
+        mode = info.external_attr >> 16
+        mode_type = stat.S_IFMT(mode)
+        if (
+            member_rel is None
+            or mode_type not in (0, stat.S_IFREG)
+            or member_rel in seen
+            or not _unpackable(member_rel, limits)
+        ):
+            n_skipped += 1
+            continue
+        seen.add(member_rel)
+        parts = PurePosixPath(member_rel).parts
+        if _is_nested_junk(parts):
+            n_skipped += 1
+            continue
+        n_files += 1
+        hit = _match_nested_readme(rel, member_rel)
+        if hit is not None:
+            readmes.append(hit)
+    return NestedArchiveInfo(
+        rel=rel,
+        suffix=suffix,
+        compressed=True,
+        status="ok",
+        n_files=n_files,
+        n_skipped=n_skipped,
+        readmes=_rank_nested_readmes(readmes),
+    )
+
+
+def _inspect_nested_tar(path: Path, rel: str, suffix: str) -> NestedArchiveInfo:
+    compressed = suffix != ".tar"
+    n_files = 0
+    n_skipped = 0
+    seen: set[str] = set()
+    readmes: list[NestedArchiveReadme] = []
+    limits = _Limits()
+    members = 0
+    declared = 0
+    try:
+        try:
+            packed = path.stat().st_size
+        except OSError:
+            packed = 0
+        with open(path, "rb") as raw:
+            counting = _Counting(raw)
+            with tarfile.open(fileobj=counting, mode="r|*") as tf:  # type: ignore[call-overload]
+                for m in tf:
+                    members += 1
+                    if members > _NESTED_INVENTORY_MAX_MEMBERS:
+                        return NestedArchiveInfo(
+                            rel=rel,
+                            suffix=suffix,
+                            compressed=compressed,
+                            status="limit_exceeded",
+                            detail=f"more than {_NESTED_INVENTORY_MAX_MEMBERS:,} members",
+                        )
+                    if m.isdir():
+                        continue
+                    member_rel = _safe_relpath(m.name)
+                    if (
+                        member_rel is None
+                        or not m.isfile()
+                        or member_rel in seen
+                        or not _unpackable(member_rel, limits)
+                    ):
+                        n_skipped += 1
+                        continue
+                    seen.add(member_rel)
+                    declared += m.size
+                    denom = packed if packed > 0 else counting.count
+                    if declared > limits.nested_bytes or (
+                        compressed and denom > 0 and limits.over_ratio(declared, denom)
+                    ):
+                        return NestedArchiveInfo(
+                            rel=rel,
+                            suffix=suffix,
+                            compressed=compressed,
+                            status="limit_exceeded",
+                            detail="declared unpacked size exceeds inspection limits",
+                        )
+                    parts = PurePosixPath(member_rel).parts
+                    if _is_nested_junk(parts):
+                        n_skipped += 1
+                        continue
+                    n_files += 1
+                    hit = _match_nested_readme(rel, member_rel)
+                    if hit is not None:
+                        readmes.append(hit)
+    except (tarfile.TarError, OSError, EOFError, lzma.LZMAError, zlib.error):
+        return NestedArchiveInfo(
+            rel=rel,
+            suffix=suffix,
+            compressed=compressed,
+            status="unreadable",
+            detail="archive could not be opened",
+        )
+    return NestedArchiveInfo(
+        rel=rel,
+        suffix=suffix,
+        compressed=compressed,
+        status="ok",
+        n_files=n_files,
+        n_skipped=n_skipped,
+        readmes=_rank_nested_readmes(readmes),
+    )
+
+
+def _scan_nested_archives(pkg: OpenedPackage) -> tuple[NestedArchiveInfo, ...]:
+    files = pkg.files()
+    if not len(files):
+        return ()
+    out: list[NestedArchiveInfo] = []
+    for rel, path_str, name, in_base, hidden, link in zip(
+        files["rel"].tolist(),
+        files["path"].tolist(),
+        files["name"].tolist(),
+        files["in_base"].tolist(),
+        files["hidden"].tolist(),
+        files["link"].tolist(),
+        strict=True,
+    ):
+        if not bool(in_base) or bool(hidden) or bool(link):
+            continue
+        suffix = _archive_suffix(str(name))
+        if not suffix:
+            continue
+        full = pkg.root / str(path_str)
+        if suffix == ".zip":
+            out.append(_inspect_nested_zip(full, str(rel), suffix))
+        else:
+            out.append(_inspect_nested_tar(full, str(rel), suffix))
+    return tuple(out)
 
 
 @dataclass(frozen=True)
@@ -413,6 +707,12 @@ class OpenedPackage:
                 manifest_sha256=digest,
             )
         return cast("AcquisitionProvenance", self._cache["provenance"])
+
+    def nested_archives(self) -> tuple[NestedArchiveInfo, ...]:
+        """Bounded inventory of archive files contained inside this package (cached)."""
+        if "nested_archives" not in self._cache:
+            self._cache["nested_archives"] = _scan_nested_archives(self)
+        return cast("tuple[NestedArchiveInfo, ...]", self._cache["nested_archives"])
 
 
 def is_archive(path: str | os.PathLike[str]) -> bool:
