@@ -275,6 +275,10 @@ class ComponentSpec:
     formats: tuple[str, ...] = ()
     file_types: frozenset[str] = frozenset()
     when: tuple[str, ...] = ()
+    exclude_names: tuple[re.Pattern[str], ...] = ()
+    exclude_paths: tuple[re.Pattern[str], ...] = ()
+    exclude_folders: tuple[re.Pattern[str], ...] = ()
+    split_camel: bool = False
 
 
 @dataclass(frozen=True)
@@ -284,13 +288,14 @@ class ComponentCatalogue:
     name: str
     source: str
     components: tuple[ComponentSpec, ...]
+    split_camel: bool = False
 
 
 def _ext_set(values: Any) -> frozenset[str]:
     return frozenset(v.lower().lstrip(".") for v in _strings(values))
 
 
-def _component_spec(raw: Mapping[str, Any]) -> ComponentSpec:
+def _component_spec(raw: Mapping[str, Any], *, default_split_camel: bool = False) -> ComponentSpec:
     if "id" not in raw:
         raise ValueError("Component catalogue: a component needs an id")
     cid = str(raw["id"])
@@ -299,6 +304,9 @@ def _component_spec(raw: Mapping[str, Any]) -> ComponentSpec:
     if required not in _REQUIRED:
         raise ValueError(f"{where}: required must be one of {_REQUIRED}, not {required!r}")
     match = raw.get("match") or {}
+    split_raw = match.get("split_camel")
+    if split_raw is None:
+        split_raw = raw.get("split_camel")
     return ComponentSpec(
         id=cid,
         title=str(raw.get("title", cid)),
@@ -308,6 +316,9 @@ def _component_spec(raw: Mapping[str, Any]) -> ComponentSpec:
         names=_regexes(match.get("names"), where),
         paths=_regexes(match.get("paths"), where),
         folders=_regexes(match.get("folders"), where),
+        exclude_names=_regexes(match.get("exclude_names"), where),
+        exclude_paths=_regexes(match.get("exclude_paths"), where),
+        exclude_folders=_regexes(match.get("exclude_folders"), where),
         exts=_ext_set(match.get("exts")),
         data_types=frozenset(_strings(match.get("data_type"))),
         doc_roles=frozenset(_strings(match.get("doc_role"))),
@@ -315,6 +326,7 @@ def _component_spec(raw: Mapping[str, Any]) -> ComponentSpec:
         formats=tuple(_ext_set(raw.get("formats")) and sorted(_ext_set(raw.get("formats")))),
         file_types=frozenset(_strings(raw.get("file_types"))),
         when=_strings(raw.get("when")),
+        split_camel=_flag(split_raw, default_split_camel),
     )
 
 
@@ -334,7 +346,10 @@ def load_components(spec: Any = None) -> ComponentCatalogue:
         raw = {"components": raw}
     if not isinstance(raw, Mapping) or "components" not in raw:
         raise ValueError("Component catalogue: expected an object with a list of components")
-    components = tuple(_component_spec(c) for c in raw["components"])
+    cat_split_camel = _flag(raw.get("split_camel"), False)
+    components = tuple(
+        _component_spec(c, default_split_camel=cat_split_camel) for c in raw["components"]
+    )
     ids = [c.id for c in components]
     if len(set(ids)) != len(ids):
         raise ValueError("Component catalogue: component ids must be unique")
@@ -342,6 +357,7 @@ def load_components(spec: Any = None) -> ComponentCatalogue:
         name=str(raw.get("name", "Component catalogue")),
         source=str(raw.get("source", "")),
         components=components,
+        split_camel=cat_split_camel,
     )
 
 

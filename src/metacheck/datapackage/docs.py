@@ -66,7 +66,7 @@ from __future__ import annotations
 import html
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from metacheck.datapackage._docs_policy import (
@@ -169,6 +169,42 @@ def _type_allowed(spec: ComponentSpec, file_type: str) -> bool:
 _DOCUMENT_EXTS = frozenset({"pdf", "doc", "docx", "odt", "rtf", "txt", "md", "html", "htm"})
 #: Findings listed one by one before the rest are summed up.
 _MAX_LISTED = 10
+#: Bound prefixes kept attached to the following capitalized stem in :func:`_decamel`.
+_BOUND_PREFIXES = frozenset({"un", "non", "pre", "post", "pseudo", "de", "dis", "sub", "re"})
+
+
+def _decamel(text: str) -> str:
+    """Insert spaces at CamelCase boundaries without splitting bound prefixes (``UnProcessed``)."""
+
+    def split_token(match: re.Match[str]) -> str:
+        tok = match.group(0)
+        segs = re.split(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", tok)
+        merged: list[str] = []
+        last_was_prefix = False
+        for seg in segs:
+            if merged and last_was_prefix and seg and seg[0].isupper():
+                merged[-1] += seg
+                last_was_prefix = seg.lower() in _BOUND_PREFIXES
+            else:
+                merged.append(seg)
+                last_was_prefix = seg.lower() in _BOUND_PREFIXES
+        return " ".join(merged)
+
+    return re.sub(r"[A-Za-z0-9]+", split_token, text)
+
+
+def _matches_any(
+    patterns: tuple[re.Pattern[str], ...], text: str, *, split_camel: bool = False
+) -> bool:
+    if not patterns:
+        return False
+    if any(p.search(text) for p in patterns):
+        return True
+    if split_camel:
+        norm = _decamel(text)
+        if norm != text and any(p.search(norm) for p in patterns):
+            return True
+    return False
 
 
 # --------------------------------------------------------------------------
@@ -439,6 +475,7 @@ class DocsResult:
     fields: Any = None
     components: Any = None
     human_participants: bool | None = None
+    component_evidence: dict[str, dict[str, tuple[str, ...]]] = field(default_factory=dict)
 
     @property
     def traffic_light(self) -> str:
@@ -591,7 +628,7 @@ class _Run:
         self.check_contact()
         self.check_file_list(files, readmes)
         self.check_licence(files)
-        components = self.check_components(files)
+        components, evidence = self.check_components(files)
         return DocsResult(
             findings=findings_frame(self.rows),
             checklist=checklist_frame(self.items),
@@ -601,6 +638,7 @@ class _Run:
             fields=self.fields,
             components=components,
             human_participants=self.human_participants,
+            component_evidence=evidence,
         )
 
     # -- readme_present, readme_format -------------------------------------
@@ -1023,7 +1061,7 @@ class _Run:
 
     # -- components --------------------------------------------------------
 
-    def check_components(self, files: Any) -> Any:
+    def check_components(self, files: Any) -> tuple[Any, dict[str, dict[str, tuple[str, ...]]]]:
         import pandas as pd
 
         from metacheck.fileinfo.category import filetype
@@ -1035,15 +1073,39 @@ class _Run:
         types = [str(v) for v in cand["data_type"]] if len(cand) else []
         roles = [str(v) for v in cand["doc_role"]] if len(cand) else []
         folder_hits: dict[tuple[int, str], bool] = {}
+        folder_excl: dict[tuple[int, str], bool] = {}
+
+        def _parent_parts(rel: str) -> tuple[str, list[str]]:
+            parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+            return parent, [part for part in parent.split("/") if part]
 
         def in_folder(spec_index: int, spec: ComponentSpec, rel: str) -> bool:
-            parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+            parent, parts = _parent_parts(rel)
             key = (spec_index, parent)
             if key not in folder_hits:
                 folder_hits[key] = any(
-                    p.search(part) for part in parent.split("/") if part for p in spec.folders
+                    _matches_any(spec.folders, part, split_camel=spec.split_camel) for part in parts
                 )
             return folder_hits[key]
+
+        def excluded_by_folder(spec_index: int, spec: ComponentSpec, rel: str) -> bool:
+            if not spec.exclude_folders:
+                return False
+            parent, parts = _parent_parts(rel)
+            key = (spec_index, parent)
+            if key not in folder_excl:
+                folder_excl[key] = any(
+                    _matches_any(spec.exclude_folders, part, split_camel=spec.split_camel)
+                    for part in parts
+                )
+            return folder_excl[key]
+
+        def is_excluded(spec_index: int, spec: ComponentSpec, name: str, rel: str) -> bool:
+            return (
+                _matches_any(spec.exclude_names, name, split_camel=spec.split_camel)
+                or _matches_any(spec.exclude_paths, rel, split_camel=spec.split_camel)
+                or excluded_by_folder(spec_index, spec, rel)
+            )
 
         sec_found: dict[str, tuple[str, int]] = {}
         for _, row in self.sections.iterrows():
@@ -1056,19 +1118,31 @@ class _Run:
         ext_of = dict(zip(rels, exts, strict=True))
         ftypes = ["NA" if pd.isna(t) else str(t) for t in filetype(names)] if names else []
         named: dict[str, set[str]] = {}
+        reasons: dict[str, dict[str, list[str]]] = {c.id: {} for c in self.catalogue.components}
+        excluded_map: dict[str, set[str]] = {c.id: set() for c in self.catalogue.components}
         for index, spec in enumerate(self.catalogue.components):
-            named[spec.id] = {
-                rel
-                for k, rel in enumerate(rels)
-                if _type_allowed(spec, ftypes[k])
-                and (
-                    exts[k] in spec.exts
-                    or roles[k] in spec.doc_roles
-                    or any(p.search(names[k]) for p in spec.names)
-                    or any(p.search(rel) for p in spec.paths)
-                    or (spec.folders and in_folder(index, spec, rel))
-                )
-            }
+            hits_set: set[str] = set()
+            for k, rel in enumerate(rels):
+                if is_excluded(index, spec, names[k], rel):
+                    excluded_map[spec.id].add(rel)
+                    continue
+                if not _type_allowed(spec, ftypes[k]):
+                    continue
+                hit_reasons: list[str] = []
+                if exts[k] in spec.exts:
+                    hit_reasons.append("ext")
+                if roles[k] in spec.doc_roles:
+                    hit_reasons.append("doc_role")
+                if _matches_any(spec.names, names[k], split_camel=spec.split_camel):
+                    hit_reasons.append("name")
+                if _matches_any(spec.paths, rel, split_camel=spec.split_camel):
+                    hit_reasons.append("path")
+                if spec.folders and in_folder(index, spec, rel):
+                    hit_reasons.append("folder")
+                if hit_reasons:
+                    hits_set.add(rel)
+                    reasons[spec.id][rel] = hit_reasons
+            named[spec.id] = hits_set
         matched: dict[str, list[str]] = {}
         via_readme: dict[str, str] = {}
         for spec in self.catalogue.components:
@@ -1079,20 +1153,26 @@ class _Run:
                 for rel in v
                 if ext_of[rel] in _DOCUMENT_EXTS
             }
-            matched[spec.id] = [
-                rel
-                for k, rel in enumerate(rels)
-                if rel in named[spec.id]
-                or (
+            comp_hits: list[str] = []
+            for k, rel in enumerate(rels):
+                if rel in excluded_map[spec.id]:
+                    continue
+                in_named = rel in named[spec.id]
+                is_dtype = (
                     types[k] in spec.data_types
                     and rel not in taken
                     and _type_allowed(spec, ftypes[k])
                 )
-            ]
+                if in_named or is_dtype:
+                    comp_hits.append(rel)
+                    if is_dtype:
+                        reasons[spec.id].setdefault(rel, []).append("data_type")
+            matched[spec.id] = comp_hits
             for sid in spec.readme_sections:
                 if sid in sec_found and self.readme_rel:
                     title_, line = sec_found[sid]
                     via_readme[spec.id] = f"{self.readme_rel} (section “{title_}”, line {line})"
+                    reasons[spec.id].setdefault(via_readme[spec.id], []).append("readme_section")
                     break
         present = {c.id for c in self.catalogue.components if matched[c.id] or c.id in via_readme}
 
@@ -1129,7 +1209,10 @@ class _Run:
         self._components_item(rows)
         for r in rows:
             self.item(f"component:{r['id']}", r["title"], r["status"], r["detail"])
-        return table
+        evidence = {
+            cid: {rel: tuple(rs) for rel, rs in by_rel.items()} for cid, by_rel in reasons.items()
+        }
+        return table, evidence
 
     def _missing(self, check: str, rule: str, detail: str) -> str:
         """Add a finding about a missing part; the status follows its severity."""
