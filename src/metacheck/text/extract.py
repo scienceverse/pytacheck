@@ -593,13 +593,13 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     whose header names a p-value (a header of the family "p", as the readers of statistical
     output type it), written as "p = .03" or "p < .001" with the cell's own comparison. A bare 0
     or 1 is left out: in a p column it is as often a count. Each row stands at its table's line
-    in the text (``text_id``, the caption) with place "table_cell". Honors ``table.header_rows``
-    and ``table.html`` ``<thead>`` for multi-row headers.
+    in the text (``text_id``, the caption) with place "table_cell". The printed header depth only
+    applies to raw grids, since bibr already flattens the header in contents.
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
     from metacheck.statout.match_reported import _stat_family
-    from metacheck.statout.match_table import _split_table_header
+    from metacheck.statout.match_table import _contents_header_rows, _split_table_header
 
     if not isinstance(paper, Paper | PaperList):
         return None
@@ -610,7 +610,7 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     cell_rx = compile_r(_CELL_VALUE_NEGATIVE if negative else _CELL_VALUE, perl=True)
     hit_rx = compile_r(pattern, perl=True)
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
-    hdr_rows_col = tb["header_rows"].tolist() if "header_rows" in tb.columns else [None] * len(tb)
+    hdr_rows_col = _contents_header_rows(paper, tb)
     html_col = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
     rows: list[tuple[Any, Any, Any, str]] = []
     for ct, tid, sid, pid, hdr_n, tbl_html in zip(

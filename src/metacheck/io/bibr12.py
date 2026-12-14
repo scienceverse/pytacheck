@@ -1235,6 +1235,15 @@ _EMPTY_NAMES = pd.DataFrame(
 )
 
 
+def _repair_ufffe(val: Any) -> Any:
+    """Replace legacy PDFium U+FFFE line-end hyphen markers with ASCII '-'."""
+    if isinstance(val, str):
+        return val.replace("\ufffe", "-") if "\ufffe" in val else val
+    if isinstance(val, list):
+        return [_repair_ufffe(x) for x in val]
+    return val
+
+
 def _bibr12_paper(
     paper_id: Any,
     info: pd.DataFrame,
@@ -1270,6 +1279,15 @@ def _bibr12_paper(
     for tbl, name in table_map.items():
         records = list(tables.get(tbl) or [])
         columns = list(col_map[tbl])
+        if tbl == "table" and records:
+            records = [
+                {
+                    **r,
+                    **({"html": _repair_ufffe(r["html"])} if "html" in r else {}),
+                    **({"contents": _repair_ufffe(r["contents"])} if "contents" in r else {}),
+                }
+                for r in records
+            ]
         if tbl in names:
             records = [
                 {**r, "authors": a, "editors": e}

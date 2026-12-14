@@ -1532,12 +1532,35 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
     }
 
 
+_DASH_VARIANTS_RE = re.compile(r"[\u2010-\u2015\u2212\ufe63\uff0d]")
+
+
+def _norm_stat_rhs(val: Any) -> str:
+    if is_missing(val):
+        return ""
+    s = _DASH_VARIANTS_RE.sub("-", str(val).strip())
+    s = re.sub(r"^\s*([-+])\s+", r"\1", s)
+    return re.sub(r"\s+", " ", s)
+
+
+def _norm_stat_df(val: Any) -> str:
+    if is_missing(val):
+        return ""
+    s = str(val).strip()
+    if s.startswith("(") and s.endswith(")"):
+        s = s[1:-1]
+    return re.sub(r"\s+", "", s)
+
+
 def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
     """Supplement ``extract_eq(paper)`` with bibr's structured ``stat`` / ``eq`` rows.
 
-    Deduplicates against ``eq`` on ``(paper_id, text_id, lhs, comp, rhs)`` and skips
-    rows outside ``text_tbl`` (which already excludes ``section_type == "references"``).
+    Deduplicates against ``eq`` with multiplicity on ``(paper_id, text_id, lhs, df, comp, rhs)``
+    (normalizing dash variants) and skips rows outside ``text_tbl`` (which already excludes
+    ``section_type == "references"``).
     """
+    from collections import Counter
+
     from metacheck._r.frames import bind_rows
     from metacheck.papers.model import Paper, PaperList
 
@@ -1548,20 +1571,20 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
         (_key(pid), _key(tid))
         for pid, tid in zip(text_tbl["paper_id"], text_tbl["text_id"], strict=True)
     }
-    seen: set[tuple[Any, Any, str, str, str]] = set()
+    eq_counts: Counter[tuple[Any, Any, str, str, str, str]] = Counter()
+    eq_nodf_counts: Counter[tuple[Any, Any, str, str, str]] = Counter()
     if len(eq):
-        for pid, tid, l_v, c_v, r_v in zip(
-            eq["paper_id"], eq["text_id"], eq["lhs"], eq["comp"], eq["rhs"], strict=True
+        eq_dfs = eq["df"].tolist() if "df" in eq.columns else [None] * len(eq)
+        for pid, tid, l_v, d_v, c_v, r_v in zip(
+            eq["paper_id"], eq["text_id"], eq["lhs"], eq_dfs, eq["comp"], eq["rhs"], strict=True
         ):
-            seen.add(
-                (
-                    _key(pid),
-                    _key(tid),
-                    "" if is_missing(l_v) else str(l_v).strip().lower(),
-                    "" if is_missing(c_v) else str(c_v).strip(),
-                    "" if is_missing(r_v) else str(r_v).strip(),
-                )
-            )
+            lhs_n = "" if is_missing(l_v) else str(l_v).strip().lower()
+            df_n = _norm_stat_df(d_v)
+            comp_n = "" if is_missing(c_v) else str(c_v).strip()
+            rhs_n = _norm_stat_rhs(r_v)
+            eq_counts[(_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)] += 1
+            if not df_n:
+                eq_nodf_counts[(_key(pid), _key(tid), lhs_n, comp_n, rhs_n)] += 1
     extra_rows: list[dict[str, Any]] = []
     for p in papers:
         src = p.get("stat")
@@ -1582,6 +1605,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
         dfs = src["df"].tolist() if "df" in src.columns else [None] * len(src)
         grps = src[grp_col].tolist() if grp_col is not None else [1] * len(src)
         starts = src["start"].tolist() if "start" in src.columns else [None] * len(src)
+        seen_src_offsets: set[tuple[Any, Any, int, str, str, str]] = set()
         for tid, l_v, d_v, c_v, r_v, g_v, st_v in zip(
             src["text_id"].tolist(),
             src["lhs"].tolist(),
@@ -1597,18 +1621,31 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             if (_key(pid), _key(tid)) not in valid_tids:
                 continue
             # Clean PDF line-wrap whitespace inside numbers (e.g. "-\r\n3.37" -> "-3.37")
-            rhs_clean = re.sub(r"^\s*([-+\u2212\u2013])\s+", r"\1", str(r_v).strip())
-            rhs_clean = re.sub(r"\s+", " ", rhs_clean)
-            sig = (
-                _key(pid),
-                _key(tid),
-                str(l_v).strip().lower(),
-                str(c_v).strip(),
-                rhs_clean,
+            rhs_clean = re.sub(
+                r"^\s*([-+\u2010-\u2015\u2212\ufe63\uff0d])\s+", r"\1", str(r_v).strip()
             )
-            if sig in seen:
+            rhs_clean = re.sub(r"\s+", " ", rhs_clean)
+            lhs_n = str(l_v).strip().lower()
+            df_n = _norm_stat_df(d_v)
+            comp_n = str(c_v).strip()
+            rhs_n = _norm_stat_rhs(rhs_clean)
+            sig = (_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)
+            sig_nodf = (_key(pid), _key(tid), lhs_n, comp_n, rhs_n)
+            if eq_counts[sig] > 0:
+                eq_counts[sig] -= 1
+                if not df_n and eq_nodf_counts[sig_nodf] > 0:
+                    eq_nodf_counts[sig_nodf] -= 1
                 continue
-            seen.add(sig)
+            # When one side lacks df (e.g. structured row without df matching extract_eq),
+            # still consume an unmatched df-less eq entry before adding.
+            if not df_n and eq_nodf_counts[sig_nodf] > 0:
+                eq_nodf_counts[sig_nodf] -= 1
+                continue
+            if not is_missing(st_v):
+                off_key = (_key(pid), _key(tid), int(st_v), lhs_n, comp_n, rhs_n)
+                if off_key in seen_src_offsets:
+                    continue
+                seen_src_offsets.add(off_key)
             df_str: Any = None
             if not is_missing(d_v):
                 ds = str(d_v).strip()

@@ -30,7 +30,13 @@
 "report/module_report.bad_traffic_light": *dx_report_130
 "report/report_repository.stand_in": *dx_report_130
 "report_review/report_qmd.zero_row_info": *dx_report_130
-"report_review/report_qmd.demo.real_modules": *dx_report_130
+"report_review/report_qmd.demo.real_modules":
+  kind: deliberate
+  ref: D131
+  reason: "a module that is not one of metacheck's own has no chapter in the online manual (D131), and p-value module descriptions document table_cell extraction (U275)"
+  r_text:
+    - ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]
+    - ["This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables.", "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."]
 "report_review/report_qmd.no_doi_column": *dx_report_130
 "report_review/report_qmd.vector_summary": *dx_report_130
 # a module without details has no "How It Works" callout at all here: R's holds the link alone
