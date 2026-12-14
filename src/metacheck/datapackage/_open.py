@@ -30,8 +30,12 @@ from __future__ import annotations
 import bz2
 import contextlib
 import gzip
+import hashlib
+import html
+import json
 import lzma
 import os
+import re
 import shutil
 import stat
 import tarfile
@@ -41,7 +45,7 @@ import zlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import IO, Any
+from typing import IO, Any, cast
 
 from metacheck.datapackage._limits import setting
 
@@ -52,6 +56,7 @@ __all__ = [
     "MAX_FILES",
     "MAX_RATIO",
     "PACKAGE_ERROR_CODES",
+    "AcquisitionProvenance",
     "OpenedPackage",
     "PackageError",
     "is_archive",
@@ -137,6 +142,185 @@ class PackageError(Exception):
         self.code = code
 
 
+def _clean_utf8(text: str) -> str:
+    """Replace lone surrogates so metadata serializes cleanly to UTF-8 JSON."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
+def _safe_inline(text: str) -> str:
+    """Escape a filename or ref for single-line Markdown/HTML report bullets."""
+    cleaned = _clean_utf8(text)
+    collapsed = re.sub(r"[\r\n\t\x00-\x1f\x7f]+", " ", cleaned).strip()
+    return html.escape(collapsed, quote=False).replace("`", "'")
+
+
+def _is_root_dir_entry(name: str) -> bool:
+    """Whether an archive directory entry refers only to the archive root (e.g. ``./``)."""
+    if name.startswith(("/", "\\")):
+        return False
+    parts = [p for p in name.replace("\\", "/").split("/") if p]
+    return not parts or all(p == "." for p in parts)
+
+
+@dataclass(frozen=True)
+class AcquisitionProvenance:
+    """How a data package was obtained and whether the inspected file set is complete.
+
+    Captured when opening a folder, unpacking an archive, or downloading from a
+    remote repository so reports and run records can explain differences between
+    a local upload and a repository link (different versions, wrapper folders,
+    skipped archive members, or truncated remote listings).
+    """
+
+    source_kind: str  # "folder", "archive", or "remote"
+    source: str
+    repository_kind: str | None = None
+    requested_ref: str | None = None
+    resolved_ref: str | None = None
+    archive_size: int | None = None
+    archive_sha256: str | None = None
+    wrapper: str = ""
+    skipped_members: tuple[str, ...] = ()
+    declared_files: int | None = None
+    fetched_files: int | None = None
+    truncated_files: int | None = None
+    skipped_remote: tuple[str, ...] = ()
+    manifest_files: int = 0
+    manifest_sha256: str | None = None
+
+    @property
+    def incomplete(self) -> bool:
+        """Whether part of the source archive or remote deposit was not inspected."""
+        if self.skipped_members or self.truncated_files is not None or self.skipped_remote:
+            return True
+        return (
+            self.declared_files is not None
+            and self.fetched_files is not None
+            and self.fetched_files < self.declared_files
+        )
+
+    def as_dict(self) -> dict[str, Any]:
+        """JSON-serializable representation for run records and diagnostics."""
+        out: dict[str, Any] = {
+            "source_kind": self.source_kind,
+            "source": _clean_utf8(self.source),
+            "wrapper": _clean_utf8(self.wrapper),
+            "incomplete": self.incomplete,
+            "manifest_files": self.manifest_files,
+            "manifest_sha256": self.manifest_sha256,
+        }
+        if self.repository_kind is not None:
+            out["repository_kind"] = self.repository_kind
+        if self.requested_ref is not None:
+            out["requested_ref"] = _clean_utf8(self.requested_ref)
+        if self.resolved_ref is not None:
+            out["resolved_ref"] = _clean_utf8(self.resolved_ref)
+        if self.archive_size is not None:
+            out["archive_size"] = self.archive_size
+        if self.archive_sha256 is not None:
+            out["archive_sha256"] = self.archive_sha256
+        if self.skipped_members:
+            out["skipped_members"] = [_clean_utf8(m) for m in self.skipped_members]
+        if self.declared_files is not None:
+            out["declared_files"] = self.declared_files
+        if self.fetched_files is not None:
+            out["fetched_files"] = self.fetched_files
+        if self.truncated_files is not None:
+            out["truncated_files"] = self.truncated_files
+        if self.skipped_remote:
+            out["skipped_remote"] = [_clean_utf8(m) for m in self.skipped_remote]
+        return out
+
+    def summary_lines(self) -> list[str]:
+        """Short human-readable provenance and coverage notes for reports."""
+        lines: list[str] = []
+        if self.source_kind == "remote":
+            repo = _safe_inline(self.repository_kind or "remote repository")
+            ref = self.resolved_ref or self.requested_ref
+            ref_part = f" (version/ref `{_safe_inline(ref)}`)" if ref else ""
+            size_part = f", {_size(self.archive_size)}" if self.archive_size is not None else ""
+            lines.append(f"Acquired from {repo}{ref_part}{size_part}.")
+        elif self.source_kind == "archive":
+            size_part = f" ({_size(self.archive_size)})" if self.archive_size is not None else ""
+            lines.append(f"Unpacked from a local archive{size_part}.")
+        else:
+            lines.append("Inspected directly from a local folder.")
+        if self.wrapper:
+            lines.append(
+                f"Single top-level archive folder `{_safe_inline(self.wrapper)}/` was stepped into."
+            )
+        if self.truncated_files is not None:
+            if self.declared_files is not None:
+                lines.append(
+                    f"Incomplete remote coverage: only the first {self.truncated_files} of "
+                    f"{self.declared_files} repository files were fetched."
+                )
+            else:
+                lines.append(
+                    f"Incomplete remote coverage: the repository download was capped at "
+                    f"{self.truncated_files} files."
+                )
+        elif (
+            self.declared_files is not None
+            and self.fetched_files is not None
+            and self.fetched_files < self.declared_files
+        ):
+            lines.append(
+                f"Incomplete remote coverage: fetched {self.fetched_files} of "
+                f"{self.declared_files} repository files."
+            )
+        if self.skipped_remote:
+            shown = ", ".join(f"`{_safe_inline(m)}`" for m in self.skipped_remote[:5])
+            more = (
+                f" and {len(self.skipped_remote) - 5} more" if len(self.skipped_remote) > 5 else ""
+            )
+            lines.append(
+                f"Incomplete remote coverage: {len(self.skipped_remote)} repository "
+                f"entr{'y was' if len(self.skipped_remote) == 1 else 'ies were'} not downloadable "
+                f"({shown}{more})."
+            )
+        if self.skipped_members:
+            shown = ", ".join(f"`{_safe_inline(m)}`" for m in self.skipped_members[:5])
+            more = (
+                f" and {len(self.skipped_members) - 5} more"
+                if len(self.skipped_members) > 5
+                else ""
+            )
+            lines.append(
+                f"Incomplete archive extraction: skipped {len(self.skipped_members)} unsafe or "
+                f"unsupported archive member{'' if len(self.skipped_members) == 1 else 's'} "
+                f"({shown}{more})."
+            )
+        return lines
+
+
+def _sha256_file(path: Path) -> str | None:
+    """Hex SHA-256 of *path* read in 1 MiB chunks, or ``None`` if unreadable."""
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as fh:
+            while chunk := fh.read(1 << 20):
+                h.update(chunk)
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+def _manifest_digest(files: Any) -> tuple[int, str]:
+    """Deterministic count and SHA-256 over the normalized ``in_base`` file listing."""
+    if not len(files):
+        return 0, hashlib.sha256(b"").hexdigest()
+    in_base = files.loc[files["in_base"].astype(bool)]
+    entries = sorted(
+        (str(rel), int(size), bool(link))
+        for rel, size, link in zip(in_base["rel"], in_base["size"], in_base["link"], strict=True)
+    )
+    h = hashlib.sha256()
+    for rel, size, link in entries:
+        h.update((json.dumps([rel, size, link], ensure_ascii=True) + "\n").encode("ascii"))
+    return len(entries), h.hexdigest()
+
+
 @dataclass
 class OpenedPackage:
     """A data package ready to be listed.
@@ -155,6 +339,15 @@ class OpenedPackage:
     skipped: tuple[str, ...] = ()
     label: str = ""
     remote: bool = False
+    repository_kind: str | None = None
+    requested_ref: str | None = None
+    resolved_ref: str | None = None
+    archive_size: int | None = None
+    archive_sha256: str | None = None
+    declared_files: int | None = None
+    fetched_files: int | None = None
+    truncated_files: int | None = None
+    skipped_remote: tuple[str, ...] = ()
     _cache: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     @property
@@ -193,6 +386,33 @@ class OpenedPackage:
 
             self._cache["dirs"] = list_dirs(self.root, base=self.base, files=self.files())
         return self._cache["dirs"]
+
+    def provenance(self) -> AcquisitionProvenance:
+        """Acquisition provenance and coverage metadata for this opened package."""
+        if "provenance" not in self._cache:
+            count, digest = _manifest_digest(self.files())
+            source_kind = "remote" if self.remote else ("archive" if self.archive else "folder")
+            source = (
+                self.source if self.remote else os.path.abspath(os.path.expanduser(self.source))
+            )
+            self._cache["provenance"] = AcquisitionProvenance(
+                source_kind=source_kind,
+                source=source,
+                repository_kind=self.repository_kind,
+                requested_ref=self.requested_ref,
+                resolved_ref=self.resolved_ref,
+                archive_size=self.archive_size,
+                archive_sha256=self.archive_sha256,
+                wrapper=self.base,
+                skipped_members=self.skipped,
+                declared_files=self.declared_files,
+                fetched_files=self.fetched_files,
+                truncated_files=self.truncated_files,
+                skipped_remote=self.skipped_remote,
+                manifest_files=count,
+                manifest_sha256=digest,
+            )
+        return cast("AcquisitionProvenance", self._cache["provenance"])
 
 
 def is_archive(path: str | os.PathLike[str]) -> bool:
@@ -313,6 +533,8 @@ def unpack_package(
         base=_wrapper(target),
         archive=True,
         skipped=tuple(skipped),
+        archive_size=p.stat().st_size,
+        archive_sha256=_sha256_file(p),
     )
 
 
@@ -464,6 +686,8 @@ def _extract_zip(archive: Path, dest: Path, limits: _Limits) -> list[str]:
         for info in infos:
             limits.tick()
             name = _zip_name(info)
+            if info.is_dir() and _is_root_dir_entry(name):
+                continue
             rel = _safe_relpath(name)
             mode = info.external_attr >> 16
             if rel is None or stat.S_ISLNK(mode) or not _unpackable(rel, limits) or rel in seen:
@@ -518,6 +742,8 @@ def _extract_tar(archive: Path, dest: Path, limits: _Limits) -> list[str]:
                 members += 1
                 if members > limits.max_files:
                     raise limits.too_many()
+                if m.isdir() and _is_root_dir_entry(m.name):
+                    continue
                 rel = _safe_relpath(m.name)
                 if (
                     rel is None

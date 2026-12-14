@@ -68,6 +68,7 @@ __all__ = [
     "CHECK_TITLES",
     "DEFAULT_SEVERITY",
     "JunkScan",
+    "acquisition_report_block",
     "check_files",
     "convention_findings",
     "files_checklist",
@@ -1344,6 +1345,37 @@ _SECTION = {
 }
 
 
+def acquisition_report_block(pkg: Any, *, always: bool = False) -> list[Any]:
+    """Report callout summarizing how *pkg* was acquired and any incomplete coverage."""
+    from metacheck.report import collapse_section
+
+    prov_fn = getattr(pkg, "provenance", None)
+    if not callable(prov_fn):
+        return []
+    prov = prov_fn()
+    lines = prov.summary_lines()
+    if not lines:
+        return []
+    body = "\n".join(f"- {line}" for line in lines)
+    if prov.incomplete:
+        block = collapse_section(
+            [body],
+            title="Incomplete package coverage",
+            callout="warning",
+            collapse=False,
+        )
+        return block if isinstance(block, list) else [block]
+    if always:
+        block = collapse_section(
+            [body],
+            title="Package source and coverage",
+            callout="note",
+            collapse=True,
+        )
+        return block if isinstance(block, list) else [block]
+    return []
+
+
 def files_report(
     pkg: Any, findings: Any, checklist: Any, *, formats: PolicySource = None
 ) -> list[Any]:
@@ -1370,6 +1402,7 @@ def files_report(
     if (findings["check"] == "junk_files").any():
         overview += "\n\nJunk and temporary files are left out of the other checks."
     report: list[Any] = [overview]
+    report.extend(acquisition_report_block(pkg))
 
     source = load_formats(formats)["source"]
     for check, (title, intro, fix) in _SECTION.items():
