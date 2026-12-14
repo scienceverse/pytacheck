@@ -43,6 +43,7 @@ from metacheck.datapackage._open import (
 )
 from metacheck.datapackage._remote import (
     ALLOWED_HOSTS,
+    FOURTU_MAX_FILES,
     ZENODO_MAX_FILES,
     FetchedArchive,
     RepositoryLink,
@@ -62,6 +63,7 @@ __all__ = [
     "DIR_COLUMNS",
     "FILE_COLUMNS",
     "FINDING_COLUMNS",
+    "FOURTU_MAX_FILES",
     "PACKAGE_ERROR_CODES",
     "ZENODO_MAX_FILES",
     "AcquisitionProvenance",

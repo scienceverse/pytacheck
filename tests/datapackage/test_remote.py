@@ -69,6 +69,7 @@ def hermetic(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.delenv("GITHUB_PAT_GITHUB_COM", raising=False)
     monkeypatch.delenv("GITLAB_PAT", raising=False)
     monkeypatch.delenv("OSF_PAT", raising=False)
+    monkeypatch.delenv("RESEARCHDATA4TU_PAT", raising=False)
     monkeypatch.setattr("metacheck.archives.github._TOKEN_CACHE", {"token": None})
     monkeypatch.setattr(socket, "getaddrinfo", lookup({}))
     http.close_client()
@@ -373,6 +374,9 @@ def test_a_public_name_passes_and_a_proxy_decides_for_itself(
         ("osf", "https://files.de-1.osf.io/v1/resources/abc12/providers/osfstorage/?zip="),
         ("zenodo", "https://zenodo.org/api/records/12345/files-archive"),
         ("zenodo", "https://files.zenodo.org/records/12345/data.zip"),
+        ("4tu", "https://data.4tu.nl/v2/articles/16766929"),
+        ("4tu", "https://www.data.4tu.nl/datasets/decee3aa-f7e7-4cbe-b320-15c0d3fc8504"),
+        ("4tu", "https://files.data.4tu.nl/file/abc/def"),
     ],
 )
 def test_per_kind_allowlist_accepts_permitted_hosts(kind: str, url: str) -> None:
@@ -392,6 +396,10 @@ def test_per_kind_allowlist_accepts_permitted_hosts(kind: str, url: str) -> None
         ("osf", "https://zenodo.org/api/records/1/files-archive"),
         ("zenodo", "https://codeload.github.com/o/r/zip/main"),
         ("zenodo", "https://evilzenodo.org/files-archive"),
+        ("4tu", "https://doi.org/api/handles/10.4121/1"),
+        ("4tu", "https://4tu.nl/file/1"),
+        ("4tu", "https://evil-data.4tu.nl/file/1"),
+        ("4tu", "https://zenodo.org/api/records/1/files-archive"),
     ],
 )
 def test_per_kind_allowlist_refuses_cross_host_or_unknown_hosts(kind: str, url: str) -> None:

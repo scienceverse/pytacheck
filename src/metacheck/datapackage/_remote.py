@@ -39,6 +39,7 @@ is careful about it (:func:`fetch_archive`, :func:`fetch_archive_info`):
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import ipaddress
 import json
 import os
@@ -71,6 +72,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "ALLOWED_HOSTS",
+    "FOURTU_MAX_FILES",
     "MAX_DOWNLOAD",
     "SUPPORTED",
     "ZENODO_MAX_FILES",
@@ -96,18 +98,23 @@ _READ_SECONDS = 60.0
 _CONNECT_SECONDS = 20.0
 #: Maximum number of files downloaded in the Zenodo per-file fallback.
 ZENODO_MAX_FILES = 50
+#: Maximum number of files downloaded for a multi-file 4TU.ResearchData dataset.
+FOURTU_MAX_FILES = 50
 #: Maximum bytes read for a Zenodo file-listing JSON response.
 _ZENODO_LISTING_MAX_BYTES = 10 * 1024 * 1024
+#: Maximum bytes read for a 4TU.ResearchData metadata or handle JSON response.
+_FOURTU_LISTING_MAX_BYTES = 10 * 1024 * 1024
 #: The statuses that are tried again (with the server's ``Retry-After`` when it gives one), and how often.
 RETRY_STATUSES = (429, 500, 502, 503, 504)
 #: bytes between two progress reports of a download
 _TICK_BYTES = 1 << 20
 TRIES = 3
 
-SUPPORTED = "GitHub, GitLab, OSF or Zenodo"
+SUPPORTED = "GitHub, GitLab, OSF, Zenodo or 4TU.ResearchData"
 HELP = (
-    "Give the link of a public repository on GitHub, GitLab, OSF or Zenodo, for example "
-    "https://github.com/owner/repo or https://zenodo.org/records/1234567."
+    "Give the link of a public repository on GitHub, GitLab, OSF, Zenodo or 4TU.ResearchData, "
+    "for example https://github.com/owner/repo, https://zenodo.org/records/1234567 or "
+    "https://data.4tu.nl/datasets/<uuid>."
 )
 
 #: host -> repository kind
@@ -120,16 +127,25 @@ HOSTS = {
     "www.osf.io": "osf",
     "zenodo.org": "zenodo",
     "www.zenodo.org": "zenodo",
+    "data.4tu.nl": "4tu",
+    "www.data.4tu.nl": "4tu",
     "doi.org": "doi",
     "dx.doi.org": "doi",
 }
-NAMES = {"github": "GitHub", "gitlab": "GitLab", "osf": "OSF", "zenodo": "Zenodo"}
+NAMES = {
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "osf": "OSF",
+    "zenodo": "Zenodo",
+    "4tu": "4TU.ResearchData",
+}
 #: the host of each kind's API, the only one a token is sent to
 API_HOSTS = {
     "github": "api.github.com",
     "gitlab": "gitlab.com",
     "osf": "files.osf.io",
     "zenodo": "zenodo.org",
+    "4tu": "data.4tu.nl",
 }
 #: Per-kind host allowlist for initial requests and every redirect hop.
 #: Exact hostnames match as written; a leading dot (``".example.com"``) matches subdomains only.
@@ -153,6 +169,7 @@ ALLOWED_HOSTS: dict[str, tuple[str, ...]] = {
         "idvyorynw6xy.compat.objectstorage.ca-montreal-1.oraclecloud.com",
     ),
     "zenodo": ("zenodo.org", ".zenodo.org"),
+    "4tu": ("data.4tu.nl", "www.data.4tu.nl", ".data.4tu.nl"),
 }
 
 _PART = re.compile(r"[A-Za-z0-9_.-]+")
@@ -176,6 +193,43 @@ _OSF_PAGES = {
 }
 _ZENODO_DOI = re.compile(r"10\.5281/zenodo\.(\d+)", re.IGNORECASE)
 _ZENODO_FILES_ARCHIVE = re.compile(r"^https://zenodo\.org/api/records/(\d+)/files-archive$")
+_FOURTU_UUID = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
+)
+_FOURTU_LEGACY_DOI = re.compile(
+    r"10\.4121/uuid:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\.v(\d+))?",
+    re.IGNORECASE,
+)
+_FOURTU_DOI = re.compile(
+    r"10\.4121/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)(?:\.v(\d+))?",
+    re.IGNORECASE,
+)
+_FOURTU_ARTICLE_TYPE = re.compile(r"[A-Za-z_]+")
+_FOURTU_ARTICLE_API = re.compile(
+    r"^https://data\.4tu\.nl/v2/articles/"
+    r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)"
+    r"(?:/versions/(\d+))?$",
+    re.IGNORECASE,
+)
+_FOURTU_HANDLE_API = re.compile(
+    r"^https://doi\.org/api/handles/"
+    r"10\.4121%2Fuuid%3A([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+    r"\?type=URL$",
+    re.IGNORECASE,
+)
+_FOURTU_HANDLE_TARGET_ARTICLE = re.compile(
+    r"^https?://(?:www\.)?data\.4tu\.nl/articles/"
+    r"(?:_/|[A-Za-z_]+/[^/?#\s]+/)?(\d+)(?:/(\d+))?/?$",
+    re.IGNORECASE,
+)
+_FOURTU_HANDLE_TARGET_DATASET = re.compile(
+    r"^https?://(?:www\.)?data\.4tu\.nl/datasets/"
+    r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:/(\d+))?/?$",
+    re.IGNORECASE,
+)
+_FOURTU_DOI_VERSION = re.compile(r"\.v(\d+)$", re.IGNORECASE)
+_MD5_HEX = re.compile(r"^[0-9a-f]{32}$")
+_HTML_EXTS = (".html", ".htm", ".xhtml")
 _GITHUB_CODELOAD_REF = re.compile(
     r"^/[^/]+/[^/]+/(?:legacy\.(?:zip|tar\.gz)|zip|tar\.gz)/(?:refs/(?:heads|tags)/)?(.+)$"
 )
@@ -188,7 +242,7 @@ _PAGE = {"text/html", "application/xhtml+xml"}
 class RepositoryLink:
     """A repository found in a link: where its page is and where its archive is downloaded from."""
 
-    kind: str  # "github", "gitlab", "osf" or "zenodo"
+    kind: str  # "github", "gitlab", "osf", "zenodo" or "4tu"
     url: str  # the link, as https
     name: str  # a name for the package: the repository's, or the archive file's
     archive_url: str
@@ -277,15 +331,29 @@ def parse_link(text: str) -> RepositoryLink:
     segments = [seg for seg in parts.path.split("/") if seg]
     page = f"https://{host}{parts.path}" + (f"?{parts.query}" if parts.query else "")
     if kind == "doi":
-        found = _ZENODO_DOI.fullmatch("/".join(segments))
-        if found is None:
-            raise PackageError(
-                "Only a Zenodo DOI (10.5281/zenodo.<number>) can be followed from here. "
-                f"For another DOI, give the link of the repository itself. {HELP}",
-                code="refused_link",
-            )
-        return _zenodo(found.group(1))
-    builders = {"github": _github, "gitlab": _gitlab, "osf": _osf, "zenodo": _zenodo_link}
+        doi_path = "/".join(segments)
+        found = _ZENODO_DOI.fullmatch(doi_path)
+        if found is not None:
+            return _zenodo(found.group(1))
+        found_legacy_4tu = _FOURTU_LEGACY_DOI.fullmatch(doi_path)
+        if found_legacy_4tu is not None:
+            return _fourtu_legacy_uuid(found_legacy_4tu.group(1), found_legacy_4tu.group(2))
+        found_4tu = _FOURTU_DOI.fullmatch(doi_path)
+        if found_4tu is not None:
+            return _fourtu(found_4tu.group(1), found_4tu.group(2))
+        raise PackageError(
+            "Only a Zenodo DOI (10.5281/zenodo.<number>) or 4TU.ResearchData DOI "
+            "(10.4121/...) can be followed from here. "
+            f"For another DOI, give the link of the repository itself. {HELP}",
+            code="refused_link",
+        )
+    builders = {
+        "github": _github,
+        "gitlab": _gitlab,
+        "osf": _osf,
+        "zenodo": _zenodo_link,
+        "4tu": _fourtu_link,
+    }
     return builders[kind](segments, page)
 
 
@@ -302,6 +370,7 @@ def _direct(kind: str, segments: list[str], page: str) -> RepositoryLink | None:
         "gitlab": "-" in segments and "archive" in segments,
         "zenodo": "files" in segments or "record" in segments or "records" in segments,
         "osf": False,
+        "4tu": len(segments) >= 2 and segments[0] in ("file", "ndownloader"),
     }
     if not deeper[kind]:
         return None
@@ -411,6 +480,117 @@ def _zenodo_link(segments: list[str], page: str) -> RepositoryLink:
     )
 
 
+def _is_ascii_digits(text: str) -> bool:
+    return bool(text) and text.isascii() and text.isdigit()
+
+
+def _looks_like_html_page(head: bytes) -> bool:
+    prefix = head.lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    return prefix.startswith((b"<!doctype html", b"<html"))
+
+
+def _fourtu_version(version: str | None) -> str | None:
+    if version is None:
+        return None
+    ver = version.strip()
+    if not _is_ascii_digits(ver) or int(ver) <= 0:
+        raise PackageError(
+            "A 4TU.ResearchData version must be a positive number.", code="refused_link"
+        )
+    return str(int(ver))
+
+
+def _fourtu(article_id: str, version: str | None = None) -> RepositoryLink:
+    ident = article_id.lower()
+    ver = _fourtu_version(version)
+    api_url = f"https://data.4tu.nl/v2/articles/{ident}"
+    if ver is not None:
+        api_url += f"/versions/{ver}"
+    if _FOURTU_UUID.fullmatch(ident):
+        page = f"https://data.4tu.nl/datasets/{ident}" + (f"/{ver}" if ver else "")
+    else:
+        page = f"https://data.4tu.nl/articles/_/{ident}" + (f"/{ver}" if ver else "")
+    return RepositoryLink(
+        "4tu", page, _clean_name(f"4tu-{ident}"), api_url, ref=f"v{ver}" if ver else None
+    )
+
+
+def _fourtu_legacy_uuid(uuid_value: str, version: str | None = None) -> RepositoryLink:
+    """Legacy ``10.4121/uuid:<uuid>`` DOI: resolved via doi.org's handle API before v2 fetch."""
+    ident = uuid_value.lower()
+    ver = _fourtu_version(version)
+    handle = quote(f"10.4121/uuid:{ident}", safe="")
+    api_url = f"https://doi.org/api/handles/{handle}?type=URL"
+    page = f"https://doi.org/10.4121/uuid:{ident}" + (f".v{ver}" if ver else "")
+    return RepositoryLink(
+        "4tu", page, _clean_name(f"4tu-{ident}"), api_url, ref=f"v{ver}" if ver else None
+    )
+
+
+def _fourtu_link(segments: list[str], page: str) -> RepositoryLink:
+    direct = _direct("4tu", segments, page)
+    if direct is not None:
+        return direct
+    if (
+        segments[:1] == ["datasets"]
+        and len(segments) in (2, 3)
+        and _FOURTU_UUID.fullmatch(segments[1])
+    ):
+        if len(segments) == 2:
+            return _fourtu(segments[1])
+        if _is_ascii_digits(segments[2]):
+            return _fourtu(segments[1], segments[2])
+    if segments[:2] == ["v2", "articles"] and len(segments) in (3, 5):
+        ident = segments[2]
+        if _is_ascii_digits(ident) or _FOURTU_UUID.fullmatch(ident):
+            if len(segments) == 3:
+                return _fourtu(ident)
+            if segments[3] == "versions" and _is_ascii_digits(segments[4]):
+                return _fourtu(ident, segments[4])
+    if segments[:1] == ["articles"]:
+        if len(segments) == 2 and _is_ascii_digits(segments[1]):
+            return _fourtu(segments[1])
+        if len(segments) == 3 and _is_ascii_digits(segments[1]) and _is_ascii_digits(segments[2]):
+            return _fourtu(segments[1], segments[2])
+        if len(segments) == 3 and segments[1] == "_" and _is_ascii_digits(segments[2]):
+            return _fourtu(segments[2])
+        if (
+            len(segments) == 4
+            and segments[1] == "_"
+            and _is_ascii_digits(segments[2])
+            and _is_ascii_digits(segments[3])
+        ):
+            return _fourtu(segments[2], segments[3])
+        if (
+            len(segments) == 4
+            and segments[1] != "_"
+            and _FOURTU_ARTICLE_TYPE.fullmatch(segments[1])
+            and _is_ascii_digits(segments[3])
+        ):
+            return _fourtu(segments[3])
+        if (
+            len(segments) == 5
+            and segments[1] != "_"
+            and _FOURTU_ARTICLE_TYPE.fullmatch(segments[1])
+            and _is_ascii_digits(segments[3])
+            and _is_ascii_digits(segments[4])
+        ):
+            return _fourtu(segments[3], segments[4])
+    if segments[:1] == ["doi"]:
+        doi_path = "/".join(segments[1:])
+        found_legacy = _FOURTU_LEGACY_DOI.fullmatch(doi_path)
+        if found_legacy is not None:
+            return _fourtu_legacy_uuid(found_legacy.group(1), found_legacy.group(2))
+        found = _FOURTU_DOI.fullmatch(doi_path)
+        if found is not None:
+            return _fourtu(found.group(1), found.group(2))
+    raise PackageError(
+        "A 4TU.ResearchData link is the address of a published dataset or article, like "
+        "https://data.4tu.nl/datasets/<uuid> or https://doi.org/10.4121/<id>.",
+        code="refused_link",
+    )
+
+
 # -- a link is only followed to where a link may lead ----------------------------------------
 
 
@@ -434,9 +614,10 @@ def _proxied(host: str) -> bool:
     return _proxy() is not None and not urllib.request.proxy_bypass(host)
 
 
-def _host_allowed(host: str, kind: str) -> bool:
-    """Whether *host* is on the allowlist for repository *kind*."""
-    for rule in ALLOWED_HOSTS.get(kind, ()):
+def _host_allowed(host: str, kind: str, *, rules: tuple[str, ...] | None = None) -> bool:
+    """Whether *host* is on the allowlist for repository *kind* (or explicit *rules*)."""
+    allow = ALLOWED_HOSTS.get(kind, ()) if rules is None else rules
+    for rule in allow:
         if rule.startswith("."):
             if host.endswith(rule) and len(host) > len(rule):
                 return True
@@ -526,7 +707,12 @@ def _check_hop(url: str, kind: str, *, allowlist: bool = True) -> str | None:
 
 
 def _hop_addresses(
-    url: str, kind: str, *, allowlist: bool = True, deadline: float | None = None
+    url: str,
+    kind: str,
+    *,
+    allowlist: bool = True,
+    allowed_hosts: tuple[str, ...] | None = None,
+    deadline: float | None = None,
 ) -> list[str] | None:
     """Validate an address a download may be sent to, returning the validated IPs to pin.
 
@@ -559,7 +745,7 @@ def _hop_addresses(
         raise refusal
     if host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
         raise refusal
-    if allowlist and not _host_allowed(host, kind):
+    if allowlist and not _host_allowed(host, kind, rules=allowed_hosts):
         raise refusal
     if _proxied(host):
         return None
@@ -618,6 +804,11 @@ def _tokens(link: RepositoryLink) -> dict[str, str]:
 
             osf = osf_pat()
             return {"Authorization": f"Bearer {osf}"} if osf else {}
+        if link.kind == "4tu":
+            from metacheck.archives.fourtu import researchdata4tu_pat
+
+            fourtu = researchdata4tu_pat()
+            return {"Authorization": f"token {fourtu}"} if fourtu else {}
     except Exception:
         return {}
     return {}
@@ -731,6 +922,7 @@ def _open_response(
     deadline: float,
     pinned_client: httpx.Client,
     proxied_client: httpx.Client | None,
+    allowed_hosts: tuple[str, ...] | None = None,
 ) -> tuple[httpx.Response, str | None]:
     """Send GET to *url*, validating every hop, pinning IP when unproxied, and retrying 429/5xx.
 
@@ -754,7 +946,9 @@ def _open_response(
             raise _too_long()
         resp: httpx.Response | None = None
         try:
-            addresses = _hop_addresses(url, link.kind, deadline=deadline)
+            addresses = _hop_addresses(
+                url, link.kind, allowed_hosts=allowed_hosts, deadline=deadline
+            )
             if addresses is not None:
                 resp = _send_pinned(pinned_client, url, addresses, headers, deadline)
             else:
@@ -1196,6 +1390,463 @@ def _fetch_zenodo_files(
     )
 
 
+def _resolve_fourtu_legacy_uuid(
+    link: RepositoryLink,
+    *,
+    max_bytes: int,
+    deadline: float,
+    pinned_client: httpx.Client,
+    proxied_client: httpx.Client | None,
+) -> tuple[str, str | None]:
+    """Resolve a legacy ``10.4121/uuid:<uuid>`` DOI through doi.org's handle API.
+
+    Returns ``(article_id, registered_version)`` where *article_id* is the numeric article ID or
+    dataset UUID accepted by ``data.4tu.nl/v2/articles/<id>``.
+    """
+    resp, _ = _open_response(
+        link.archive_url,
+        link,
+        accept="application/json",
+        credentials=False,
+        deadline=deadline,
+        pinned_client=pinned_client,
+        proxied_client=proxied_client,
+        allowed_hosts=("doi.org",),
+    )
+    try:
+        if resp.status_code in (404, 410):
+            raise PackageError(
+                "4TU.ResearchData did not find the repository. "
+                "Check the link, and that the repository is public.",
+                code="not_found",
+            )
+        if resp.status_code >= 400:
+            raise _failure(link, resp, credentials=False)
+        if resp.status_code != 200:
+            raise PackageError(
+                f"doi.org did not answer well ({resp.status_code}). Try again in a few minutes.",
+                code="unreachable",
+            )
+        payload = _read_json_capped(
+            resp, min(max_bytes, _FOURTU_LISTING_MAX_BYTES), deadline, "doi.org"
+        )
+    finally:
+        resp.close()
+
+    if not isinstance(payload, dict):
+        raise PackageError(
+            "Could not resolve this legacy 4TU.ResearchData DOI to a dataset record.",
+            code="unreachable",
+        )
+    response_code = payload.get("responseCode")
+    if response_code == 100:
+        raise PackageError(
+            "4TU.ResearchData did not find the repository. "
+            "Check the link, and that the repository is public.",
+            code="not_found",
+        )
+    if response_code != 1:
+        raise PackageError(
+            "Could not resolve this legacy 4TU.ResearchData DOI to a dataset record.",
+            code="unreachable",
+        )
+    values = payload.get("values")
+    if isinstance(values, list):
+        for entry in values:
+            if not isinstance(entry, dict) or str(entry.get("type") or "").upper() != "URL":
+                continue
+            data = entry.get("data")
+            target = data.get("value") if isinstance(data, dict) else None
+            if not isinstance(target, str):
+                continue
+            cleaned = target.strip()
+            for pattern in (_FOURTU_HANDLE_TARGET_ARTICLE, _FOURTU_HANDLE_TARGET_DATASET):
+                matched = pattern.fullmatch(cleaned)
+                if matched is not None:
+                    return matched.group(1).lower(), matched.group(2)
+    raise PackageError(
+        "Could not resolve this legacy 4TU.ResearchData DOI to a 4TU.ResearchData dataset.",
+        code="not_found",
+    )
+
+
+def _fourtu_resolved_version(payload: dict[str, Any], queried_version: str | None) -> str | None:
+    raw_ver = payload.get("version")
+    if isinstance(raw_ver, int) and not isinstance(raw_ver, bool) and raw_ver > 0:
+        return f"v{raw_ver}"
+    if isinstance(raw_ver, str) and _is_ascii_digits(raw_ver.strip()) and int(raw_ver.strip()) > 0:
+        return f"v{int(raw_ver.strip())}"
+    doi = payload.get("doi")
+    if isinstance(doi, str):
+        matched = _FOURTU_DOI_VERSION.search(doi.strip())
+        if matched is not None and int(matched.group(1)) > 0:
+            return f"v{int(matched.group(1))}"
+    if queried_version is not None:
+        return f"v{int(queried_version)}"
+    return None
+
+
+def _parse_fourtu_manifest(
+    payload: Any,
+    *,
+    requested_ref: str | None,
+    queried_version: str | None,
+) -> tuple[
+    list[tuple[str, str, int | None, str | None]],
+    int,
+    tuple[str, ...],
+    str | None,
+]:
+    """Validate a 4TU.ResearchData article JSON record and extract downloadable files."""
+    if not isinstance(payload, dict):
+        raise PackageError(
+            "4TU.ResearchData did not return a readable dataset record.", code="unreachable"
+        )
+    if str(payload.get("status") or "").strip().lower() == "maintenance":
+        raise PackageError(
+            "4TU.ResearchData is currently in maintenance mode. Try again later.",
+            code="unreachable",
+        )
+    if (
+        payload.get("is_embargoed") is True
+        or payload.get("is_confidential") is True
+        or (bool(payload.get("embargo_type")) and "files" not in payload)
+    ):
+        raise PackageError(
+            "4TU.ResearchData did not let this fetch the repository: it is embargoed or "
+            "restricted. Only public repositories can be checked from a link; download it "
+            "and give the archive.",
+            code="private",
+        )
+
+    resolved_ref = _fourtu_resolved_version(payload, queried_version)
+    if requested_ref is not None and resolved_ref is not None and resolved_ref != requested_ref:
+        raise PackageError(
+            f"4TU.ResearchData returned {resolved_ref} instead of requested version "
+            f"{requested_ref}.",
+            code="not_found",
+        )
+
+    raw_files = payload.get("files")
+    items = raw_files if isinstance(raw_files, list) else []
+    declared_files = 0
+    downloadable: list[tuple[str, str, int | None, str | None]] = []
+    skipped_remote: list[str] = []
+
+    for idx, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            continue
+        declared_files += 1
+        raw_name = item.get("name")
+        name = raw_name.strip() if isinstance(raw_name, str) and raw_name.strip() else f"file_{idx}"
+        if item.get("is_link_only") is True:
+            skipped_remote.append(f"{name} (external link only)")
+            continue
+        if item.get("is_incomplete") is True:
+            skipped_remote.append(f"{name} (incomplete on repository)")
+            continue
+        dl_url = item.get("download_url")
+        if not isinstance(dl_url, str) or not dl_url.strip():
+            skipped_remote.append(f"{name} (no download URL)")
+            continue
+        raw_size = item.get("size")
+        size = (
+            raw_size
+            if isinstance(raw_size, int) and not isinstance(raw_size, bool) and raw_size >= 0
+            else None
+        )
+        raw_md5 = item.get("computed_md5")
+        md5_str = raw_md5.strip().lower() if isinstance(raw_md5, str) else ""
+        expected_md5 = md5_str if _MD5_HEX.fullmatch(md5_str) else None
+        downloadable.append((name, dl_url.strip(), size, expected_md5))
+
+    if payload.get("is_metadata_record") is True and not downloadable:
+        raise PackageError(
+            "4TU.ResearchData record is metadata-only and has no files to download.",
+            code="not_archive",
+        )
+    if declared_files == 0:
+        raise PackageError("4TU.ResearchData record has no files to download.", code="not_archive")
+    if not downloadable:
+        raise PackageError(
+            "4TU.ResearchData record has no downloadable files (only external links or "
+            "incomplete entries).",
+            code="not_archive",
+        )
+
+    return downloadable, declared_files, tuple(skipped_remote), resolved_ref
+
+
+def _fetch_fourtu(
+    link: RepositoryLink,
+    folder: Path,
+    part: Path,
+    *,
+    max_bytes: int,
+    deadline: float,
+    credentials: bool,
+    tick: Callable[[float, str], None],
+    pinned_client: httpx.Client,
+    proxied_client: httpx.Client | None,
+) -> FetchedArchive:
+    """Fetch a 4TU.ResearchData dataset using Djehuty's Figshare-compatible v2 API."""
+    from metacheck import http
+
+    requested_ref = link.ref
+    queried_version: str | None = None
+    article_url = link.archive_url
+
+    if _FOURTU_HANDLE_API.fullmatch(article_url):
+        resolved_id, registered_ver = _resolve_fourtu_legacy_uuid(
+            link,
+            max_bytes=max_bytes,
+            deadline=deadline,
+            pinned_client=pinned_client,
+            proxied_client=proxied_client,
+        )
+        queried_version = requested_ref.lstrip("v") if requested_ref else registered_ver
+        article_url = f"https://data.4tu.nl/v2/articles/{resolved_id}"
+        if queried_version is not None:
+            article_url += f"/versions/{int(queried_version)}"
+    else:
+        matched_api = _FOURTU_ARTICLE_API.fullmatch(article_url)
+        if matched_api is not None:
+            queried_version = matched_api.group(2)
+
+    resp, _ = _open_response(
+        article_url,
+        link,
+        accept="application/json",
+        credentials=credentials,
+        deadline=deadline,
+        pinned_client=pinned_client,
+        proxied_client=proxied_client,
+    )
+    try:
+        if resp.status_code in (404, 410) and requested_ref is not None:
+            raise PackageError(
+                f"4TU.ResearchData did not find version {requested_ref} of this dataset. "
+                "Check the link and version number.",
+                code="not_found",
+            )
+        if resp.status_code >= 400:
+            raise _failure(link, resp, credentials)
+        if resp.status_code != 200:
+            raise PackageError(
+                f"{link.host_name} did not answer well ({resp.status_code}). "
+                "Try again in a few minutes.",
+                code="unreachable",
+            )
+        payload = _read_json_capped(
+            resp, min(max_bytes, _FOURTU_LISTING_MAX_BYTES), deadline, link.host_name
+        )
+    finally:
+        resp.close()
+
+    downloadable, declared_files, skipped_remote, resolved_ref = _parse_fourtu_manifest(
+        payload,
+        requested_ref=requested_ref,
+        queried_version=queried_version,
+    )
+
+    truncated_files = FOURTU_MAX_FILES if len(downloadable) > FOURTU_MAX_FILES else None
+    selected = downloadable[:FOURTU_MAX_FILES]
+
+    announced_total = sum(s for _, _, s, _ in selected if s is not None and s > 0)
+    if announced_total > max_bytes:
+        raise PackageError(
+            f"The download is {_size(announced_total)}, more than the {_size(max_bytes)} "
+            "this takes from a link. Download it yourself and give the archive.",
+            code="too_large",
+        )
+
+    # Single archive file: stream directly without double-wrapping in another zip.
+    if (
+        len(selected) == 1
+        and truncated_files is None
+        and any(selected[0][0].lower().endswith(s) for s in ARCHIVE_SUFFIXES)
+    ):
+        _name, file_url, _hint, expected_md5 = selected[0]
+        resp, _ = _open_response(
+            file_url,
+            link,
+            accept="*/*",
+            credentials=credentials,
+            deadline=deadline,
+            pinned_client=pinned_client,
+            proxied_client=proxied_client,
+        )
+        try:
+            if resp.status_code >= 400:
+                raise _failure(link, resp, credentials)
+            if resp.status_code != 200:
+                raise PackageError(
+                    f"{link.host_name} did not answer well ({resp.status_code}). "
+                    "Try again in a few minutes.",
+                    code="unreachable",
+                )
+            _check_encoding(resp, link.host_name)
+            media = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+            if media in _PAGE:
+                raise PackageError(
+                    f"{link.host_name} gave a web page, not an archive. {HELP}",
+                    code="not_archive",
+                )
+            announced = resp.headers.get("content-length", "")
+            if _is_ascii_digits(announced) and int(announced) > max_bytes:
+                raise PackageError(
+                    f"The download is {_size(int(announced))}, more than the {_size(max_bytes)} "
+                    "this takes from a link. Download it yourself and give the archive.",
+                    code="too_large",
+                )
+            _stream(
+                resp,
+                part,
+                max_bytes,
+                deadline,
+                announced,
+                tick,
+                expected_md5=expected_md5,
+                host_name=link.host_name,
+            )
+        finally:
+            resp.close()
+
+        with open(part, "rb") as fh:
+            head = fh.read(8)
+            fh.seek(257)
+            ustar = fh.read(8)
+        suffix = _suffix(head, ustar)
+        if suffix is None:
+            part.unlink(missing_ok=True)
+            raise PackageError(
+                f"{link.host_name} did not give an archive (a zip or tar file). {HELP}",
+                code="not_archive",
+            )
+        target = folder / f"{link.name}{suffix}"
+        part.replace(target)
+        return FetchedArchive(
+            path=target,
+            link=link,
+            size=target.stat().st_size,
+            ref=resolved_ref,
+            truncated_files=None,
+            requested_ref=requested_ref,
+            declared_files=declared_files,
+            fetched_files=1,
+            skipped_remote=skipped_remote,
+        )
+
+    written = 0
+    seen: set[str] = set()
+    with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as zf:
+        for idx, (name, file_url, _hint, expected_md5) in enumerate(selected, 1):
+            http.check_interrupt()
+            if time.monotonic() > deadline:
+                raise _too_long()
+            member = _unique_member(name, idx, seen)
+            resp, _ = _open_response(
+                file_url,
+                link,
+                accept="*/*",
+                credentials=credentials,
+                deadline=deadline,
+                pinned_client=pinned_client,
+                proxied_client=proxied_client,
+            )
+            try:
+                if resp.status_code >= 400:
+                    raise _failure(link, resp, credentials)
+                if resp.status_code != 200:
+                    raise PackageError(
+                        f"{link.host_name} did not answer well ({resp.status_code}). "
+                        "Try again in a few minutes.",
+                        code="unreachable",
+                    )
+                _check_encoding(resp, link.host_name)
+                media = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                is_html_file = name.lower().endswith(_HTML_EXTS)
+                if media in _PAGE and not is_html_file:
+                    raise PackageError(
+                        f"{link.host_name} gave a web page instead of a dataset file. {HELP}",
+                        code="not_archive",
+                    )
+                announced = resp.headers.get("content-length", "")
+                if _is_ascii_digits(announced) and written + int(announced) > max_bytes:
+                    raise PackageError(
+                        f"The download is {_size(written + int(announced))}, more than the "
+                        f"{_size(max_bytes)} this takes from a link. Download it yourself "
+                        "and give the archive.",
+                        code="too_large",
+                    )
+                digest = hashlib.md5(usedforsecurity=False) if expected_md5 else None
+                sniff = bytearray()
+                sniff_checked = is_html_file
+                with zf.open(member, "w", force_zip64=True) as out:
+                    reported = written
+                    for chunk in resp.iter_bytes():
+                        http.check_interrupt()
+                        written += len(chunk)
+                        if written > max_bytes:
+                            raise PackageError(
+                                f"The download is bigger than the {_size(max_bytes)} this "
+                                "takes from a link. Download it yourself and give the archive.",
+                                code="too_large",
+                            )
+                        if time.monotonic() > deadline:
+                            raise _too_long()
+                        if not sniff_checked:
+                            sniff.extend(chunk[: 512 - len(sniff)])
+                            if len(sniff) >= 64:
+                                sniff_checked = True
+                                if _looks_like_html_page(bytes(sniff)):
+                                    raise PackageError(
+                                        f"{link.host_name} gave a web page instead of a dataset "
+                                        f"file. {HELP}",
+                                        code="not_archive",
+                                    )
+                        if digest is not None:
+                            digest.update(chunk)
+                        out.write(chunk)
+                        if written - reported >= _TICK_BYTES:
+                            reported = written
+                            tick(
+                                idx / len(selected),
+                                f"Downloading file {idx} of {len(selected)} ({_size(written)})",
+                            )
+                    if not sniff_checked and _looks_like_html_page(bytes(sniff)):
+                        raise PackageError(
+                            f"{link.host_name} gave a web page instead of a dataset file. {HELP}",
+                            code="not_archive",
+                        )
+                    if digest is not None and digest.hexdigest().lower() != expected_md5:
+                        raise PackageError(
+                            f"A file from {link.host_name} did not match its expected checksum. "
+                            "Try again later.",
+                            code="unreachable",
+                        )
+                    tick(
+                        idx / len(selected),
+                        f"Downloading file {idx} of {len(selected)} ({_size(written)})",
+                    )
+            finally:
+                resp.close()
+
+    target = folder / f"{link.name}.zip"
+    part.replace(target)
+    return FetchedArchive(
+        path=target,
+        link=link,
+        size=target.stat().st_size,
+        ref=resolved_ref,
+        truncated_files=truncated_files,
+        requested_ref=requested_ref,
+        declared_files=declared_files,
+        fetched_files=len(selected),
+        skipped_remote=skipped_remote,
+    )
+
+
 def fetch_archive_info(
     link: RepositoryLink,
     folder: str | os.PathLike[str],
@@ -1218,112 +1869,139 @@ def fetch_archive_info(
     tick = progress or (lambda _fraction, _text: None)
     dest = Path(folder)
     dest.mkdir(parents=True, exist_ok=True)
-    part = dest / "download.part"
+    fd, tmp_name = tempfile.mkstemp(prefix=".download-", suffix=".part", dir=dest)
+    os.close(fd)
+    part = Path(tmp_name)
     deadline = time.monotonic() + timeout
     watchdog = _Watchdog(deadline)
     context = watchdog.ssl_context()
     proxy = _proxy()
     # Unproxied hops pin the TCP connection to a validated IP with explicit Host and TLS SNI;
     # proxied ones go through the proxy, named explicitly.
-    with (
-        watchdog,
-        _pinned_client(context) as pinned_client,
-        _proxied_client(proxy, context) if proxy else contextlib.nullcontext() as proxied_client,
-    ):
-        resp, detected_ref = _open_response(
-            link.archive_url,
-            link,
-            accept="*/*",
-            credentials=credentials,
-            deadline=deadline,
-            pinned_client=pinned_client,
-            proxied_client=proxied_client,
-        )
-        fallback_record: str | None = None
-        try:
-            status = resp.status_code
-            # a 403 that is the host's limit on requests is reported as one, not worked round
-            if status == 403 and not _rate_limited(resp):
-                matched = _ZENODO_FILES_ARCHIVE.fullmatch(link.archive_url)
-                if matched is not None:
-                    fallback_record = matched.group(1)
-            if fallback_record is None:
-                if status >= 400:
-                    raise _failure(link, resp, credentials)
-                _check_encoding(resp, link.host_name)
-                media = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-                if media in _PAGE:
-                    raise PackageError(
-                        f"{link.host_name} gave a web page, not an archive. {HELP}",
-                        code="not_archive",
-                    )
-                announced = resp.headers.get("content-length", "")
-                if announced.isdigit() and int(announced) > max_bytes:
-                    raise PackageError(
-                        f"The download is {_size(int(announced))}, more than the {_size(max_bytes)} "
-                        "this takes from a link. Download it yourself and give the archive.",
-                        code="too_large",
-                    )
+    try:
+        with (
+            watchdog,
+            _pinned_client(context) as pinned_client,
+            _proxied_client(proxy, context)
+            if proxy
+            else contextlib.nullcontext() as proxied_client,
+        ):
+            if link.kind == "4tu" and (
+                _FOURTU_ARTICLE_API.fullmatch(link.archive_url)
+                or _FOURTU_HANDLE_API.fullmatch(link.archive_url)
+            ):
                 try:
-                    _stream(resp, part, max_bytes, deadline, announced, tick)
+                    return _fetch_fourtu(
+                        link,
+                        dest,
+                        part,
+                        max_bytes=max_bytes,
+                        deadline=deadline,
+                        credentials=credentials,
+                        tick=tick,
+                        pinned_client=pinned_client,
+                        proxied_client=proxied_client,
+                    )
                 except (httpx.TransportError, httpx.TimeoutException):
-                    part.unlink(missing_ok=True)
                     if time.monotonic() >= deadline:  # the watchdog shut the connection down
                         raise _too_long() from None
                     raise PackageError(
                         f"Could not reach {link.host_name}. Check the internet connection and try again.",
                         code="unreachable",
                     ) from None
-                except BaseException:
-                    part.unlink(missing_ok=True)
-                    raise
-        finally:
-            resp.close()
 
-        if fallback_record is not None:
+            resp, detected_ref = _open_response(
+                link.archive_url,
+                link,
+                accept="*/*",
+                credentials=credentials,
+                deadline=deadline,
+                pinned_client=pinned_client,
+                proxied_client=proxied_client,
+            )
+            fallback_record: str | None = None
             try:
-                return _fetch_zenodo_files(
-                    link,
-                    fallback_record,
-                    dest,
-                    part,
-                    max_bytes=max_bytes,
-                    deadline=deadline,
-                    credentials=credentials,
-                    tick=tick,
-                    pinned_client=pinned_client,
-                    proxied_client=proxied_client,
-                )
-            except (httpx.TransportError, httpx.TimeoutException):
-                # a connection lost while a listing or a file was being read
-                if time.monotonic() >= deadline:  # the watchdog shut the connection down
-                    raise _too_long() from None
-                raise PackageError(
-                    f"Could not reach {link.host_name}. Check the internet connection and try again.",
-                    code="unreachable",
-                ) from None
+                status = resp.status_code
+                # a 403 that is the host's limit on requests is reported as one, not worked round
+                if status == 403 and not _rate_limited(resp):
+                    matched = _ZENODO_FILES_ARCHIVE.fullmatch(link.archive_url)
+                    if matched is not None:
+                        fallback_record = matched.group(1)
+                if fallback_record is None:
+                    if status >= 400:
+                        raise _failure(link, resp, credentials)
+                    _check_encoding(resp, link.host_name)
+                    media = resp.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+                    if media in _PAGE:
+                        raise PackageError(
+                            f"{link.host_name} gave a web page, not an archive. {HELP}",
+                            code="not_archive",
+                        )
+                    announced = resp.headers.get("content-length", "")
+                    if announced.isdigit() and int(announced) > max_bytes:
+                        raise PackageError(
+                            f"The download is {_size(int(announced))}, more than the {_size(max_bytes)} "
+                            "this takes from a link. Download it yourself and give the archive.",
+                            code="too_large",
+                        )
+                    try:
+                        _stream(resp, part, max_bytes, deadline, announced, tick)
+                    except (httpx.TransportError, httpx.TimeoutException):
+                        if time.monotonic() >= deadline:  # the watchdog shut the connection down
+                            raise _too_long() from None
+                        raise PackageError(
+                            f"Could not reach {link.host_name}. Check the internet connection and try again.",
+                            code="unreachable",
+                        ) from None
+            finally:
+                resp.close()
 
-    with open(part, "rb") as fh:
-        head = fh.read(8)
-        fh.seek(257)
-        ustar = fh.read(8)
-    suffix = _suffix(head, ustar)
-    if suffix is None:
-        part.unlink(missing_ok=True)
-        raise PackageError(
-            f"{link.host_name} did not give an archive (a zip or tar file). {HELP}",
-            code="not_archive",
+            if fallback_record is not None:
+                try:
+                    return _fetch_zenodo_files(
+                        link,
+                        fallback_record,
+                        dest,
+                        part,
+                        max_bytes=max_bytes,
+                        deadline=deadline,
+                        credentials=credentials,
+                        tick=tick,
+                        pinned_client=pinned_client,
+                        proxied_client=proxied_client,
+                    )
+                except (httpx.TransportError, httpx.TimeoutException):
+                    # a connection lost while a listing or a file was being read
+                    if time.monotonic() >= deadline:  # the watchdog shut the connection down
+                        raise _too_long() from None
+                    raise PackageError(
+                        f"Could not reach {link.host_name}. Check the internet connection and try again.",
+                        code="unreachable",
+                    ) from None
+
+        with open(part, "rb") as fh:
+            head = fh.read(8)
+            fh.seek(257)
+            ustar = fh.read(8)
+        suffix = _suffix(head, ustar)
+        if suffix is None:
+            raise PackageError(
+                f"{link.host_name} did not give an archive (a zip or tar file). {HELP}",
+                code="not_archive",
+            )
+        target = dest / f"{link.name}{suffix}"
+        part.replace(target)
+        return FetchedArchive(
+            path=target,
+            link=link,
+            size=target.stat().st_size,
+            ref=detected_ref,
+            truncated_files=None,
+            requested_ref=link.ref,
         )
-    target = dest / f"{link.name}{suffix}"
-    part.replace(target)
-    return FetchedArchive(
-        path=target,
-        link=link,
-        size=target.stat().st_size,
-        ref=detected_ref,
-        truncated_files=None,
-        requested_ref=link.ref,
-    )
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
 
 
 def fetch_archive(
@@ -1362,12 +2040,16 @@ def _stream(
     deadline: float,
     announced: str,
     tick: Callable[[float, str], None],
+    *,
+    expected_md5: str | None = None,
+    host_name: str = "the repository",
 ) -> None:
     """Write the body to *part*, counting what arrives (the announced size may be a lie)."""
     from metacheck import http
 
     written = reported = 0
     total = int(announced) if announced.isdigit() else 0
+    digest = hashlib.md5(usedforsecurity=False) if expected_md5 else None
 
     def report() -> None:
         # the share of the announced size; 0.0 when the host announced none
@@ -1386,10 +2068,17 @@ def _stream(
                 )
             if time.monotonic() > deadline:
                 raise _too_long()
+            if digest is not None:
+                digest.update(chunk)
             out.write(chunk)
             if written - reported >= _TICK_BYTES:
                 reported = written
                 report()
+    if digest is not None and digest.hexdigest().lower() != expected_md5:
+        raise PackageError(
+            f"The archive from {host_name} did not match its expected checksum. Try again later.",
+            code="unreachable",
+        )
     if written > reported:
         report()
 
