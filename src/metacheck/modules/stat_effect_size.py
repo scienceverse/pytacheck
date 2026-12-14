@@ -1559,7 +1559,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
                     _key(tid),
                     "" if is_missing(l_v) else str(l_v).strip().lower(),
                     "" if is_missing(c_v) else str(c_v).strip(),
-                    "" if is_missing(r_v) else str(r_v).strip(),
+                    "" if is_missing(r_v) else str(r_v).strip().replace("−", "-"),
                 )
             )
     extra_rows: list[dict[str, Any]] = []
@@ -1604,7 +1604,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
                 _key(tid),
                 str(l_v).strip().lower(),
                 str(c_v).strip(),
-                rhs_clean,
+                rhs_clean.replace("−", "-"),
             )
             if sig in seen:
                 continue

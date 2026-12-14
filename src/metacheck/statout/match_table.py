@@ -151,6 +151,26 @@ _THEAD_RX = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.IGNORECASE | re.DOTALL
 _TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
 
 
+def _contents_header_rows(paper: Any, tables: pd.DataFrame) -> list[Any]:
+    """bibr flattens the HTML header in contents[0], including 12.6 backports."""
+    from metacheck.papers.model import PaperList
+
+    def flattened(p: Any) -> bool:
+        info = p.get("info")
+        if not isinstance(info, pd.DataFrame) or info.empty or "schema_version" not in info:
+            return False
+        version = str(info["schema_version"].iloc[0])
+        return version in ("12.6", "12.7") or version.startswith("13.")
+
+    depths = tables["header_rows"].tolist() if "header_rows" in tables else [None] * len(tables)
+    if not isinstance(paper, PaperList):
+        return [1] * len(tables) if flattened(paper) else depths
+    ids = {p.paper_id for p in paper if flattened(p)}
+    return [
+        1 if pid in ids else depth for pid, depth in zip(tables["paper_id"], depths, strict=True)
+    ]
+
+
 def _header_row_count(n_rows: int, header_rows: Any = None, html: Any = None) -> int:
     """How many leading rows of *rows* form the table header (default 1)."""
     if n_rows < 2:
@@ -418,9 +438,7 @@ def _table_tests(paper: Any) -> list[dict[str, Any]]:
     # caption is unknown (R fails, dropping every table test; U142).
     v12 = is_bibr12(paper)
     captions = tab["caption"].tolist() if "caption" in tab.columns else [None] * len(tab)
-    header_rows_col = (
-        tab["header_rows"].tolist() if "header_rows" in tab.columns else [None] * len(tab)
-    )
+    header_rows_col = _contents_header_rows(paper, tab)
     html_col = tab["html"].tolist() if "html" in tab.columns else [None] * len(tab)
     out: list[dict[str, Any]] = []
     for i in range(len(tab)):

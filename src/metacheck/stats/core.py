@@ -100,7 +100,7 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     """Extract table cells that contain digits and a comparator for statcheck scanning."""
     from metacheck._values import is_missing
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_table import _split_table_header
+    from metacheck.statout.match_table import _contents_header_rows, _split_table_header
     from metacheck.text.extract import _cells
 
     tb = paper_table(paper, "table")
@@ -109,7 +109,7 @@ def _table_cell_stat_rows(paper: Any) -> pd.DataFrame | None:
     pids = tb["paper_id"].tolist()
     sids = tb["section_id"].tolist() if "section_id" in tb.columns else [None] * len(tb)
     tids = tb["text_id"].tolist() if "text_id" in tb.columns else [None] * len(tb)
-    hdrs = tb["header_rows"].tolist() if "header_rows" in tb.columns else [None] * len(tb)
+    hdrs = _contents_header_rows(paper, tb)
     htmls = tb["html"].tolist() if "html" in tb.columns else [None] * len(tb)
     rows: list[tuple[Any, Any, Any, str]] = []
     for pid, sid, tid, ct, hdr_n, tbl_html in zip(

@@ -836,3 +836,26 @@ def test_hedges_corrected_d_eta_squared_in_words_and_a_t_counter() -> None:
     assert t["eta_coherence"][t["text_id"] == 3].tolist() == ["match_under_assumptions"]
     # a counter is no test
     assert not t["text_id"].isin([4, 5]).any()
+
+
+@pytest.mark.parametrize("source", ["stat", "eq"])
+def test_minus_variants_merge_only_within_the_same_text(source: str) -> None:
+    paper = pc.test_paper(["A, t(364) = −9.04, p < .001.", "B, t(364) = −9.04, p < .001."])
+    paper[source] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "t", "df": "364", "comp": "=", "rhs": "−9.04"},
+            {"text_id": 2, "lhs": "t", "df": "364", "comp": "=", "rhs": "−\n9.04"},
+        ]
+    )
+    result = module_run(paper, MODULE).table
+    assert result["text_id"].tolist() == [1, 2]
+    assert result["test_text"].tolist() == ["t(364) = -9.04"] * 2
+
+
+def test_sign_difference_is_not_a_duplicate() -> None:
+    paper = pc.test_paper("A, t(364) = 9.04, p < .001.")
+    paper["stat"] = pd.DataFrame(
+        [{"text_id": 1, "lhs": "t", "df": "364", "comp": "=", "rhs": "−9.04"}]
+    )
+    result = module_run(paper, MODULE).table
+    assert set(result["test_text"]) == {"t(364) = 9.04", "t(364) = −9.04"}

@@ -1033,3 +1033,32 @@ def test_datapackage_animal_filter_and_readme_paper_prefill(tmp_path: Path) -> N
     assert "ada@example.org" in draft_with.text
     assert "CC-BY-4.0" in draft_with.text
     assert "# <" in draft_stand_in.text
+
+
+def test_flattened_bibr_header_keeps_first_result_in_every_module() -> None:
+    for version in ("12.6", "12.7", "13.0"):
+        p = _make_paper(
+            ["Table 1. Regression models."],
+            info_extra={"schema_version": version},
+            tables={
+                "table": pd.DataFrame(
+                    [
+                        {
+                            "table_id": 1,
+                            "section_id": 1,
+                            "text_id": 1,
+                            "caption": "Regression models",
+                            "header_rows": 2,
+                            "contents": [
+                                ["Variable", "Model / t", "Model / p"],
+                                ["Speed", "2.45", ".018"],
+                                ["Accuracy", "1.25", ".214"],
+                            ],
+                        }
+                    ]
+                )
+            },
+        )
+        assert extract_p_values(p)["p_value"].tolist() == [0.018, 0.214]
+        assert len(_table_tests(p)) == 2
+        assert p.table["header_rows"].tolist() == [2]
