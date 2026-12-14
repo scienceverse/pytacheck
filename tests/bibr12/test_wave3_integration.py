@@ -1036,7 +1036,7 @@ def test_datapackage_animal_filter_and_readme_paper_prefill(tmp_path: Path) -> N
 
 
 def test_flattened_bibr_header_keeps_first_result_in_every_module() -> None:
-    for version in ("12.6", "12.7", "13.0"):
+    for version in ("12.6", "12.7", "13", 13, "13.0", "14.0"):
         p = _make_paper(
             ["Table 1. Regression models."],
             info_extra={"schema_version": version},
@@ -1062,3 +1062,137 @@ def test_flattened_bibr_header_keeps_first_result_in_every_module() -> None:
         assert extract_p_values(p)["p_value"].tolist() == [0.018, 0.214]
         assert len(_table_tests(p)) == 2
         assert p.table["header_rows"].tolist() == [2]
+
+
+def test_contents_header_rows_handles_int_ids_duplicate_ids_and_unflattened_jats() -> None:
+    from metacheck.papers.model import PaperList
+
+    # 1. Integer paper_id in PaperList still resolves flattened bibr headers.
+    p_int = _make_paper(
+        ["Table 1. Results."],
+        info_extra={"schema_version": "13.0"},
+        tables={
+            "table": pd.DataFrame(
+                [
+                    {
+                        "table_id": 1,
+                        "section_id": 1,
+                        "text_id": 1,
+                        "caption": "Results",
+                        "header_rows": 2,
+                        "contents": [["Var", "M / p"], ["X", ".011"]],
+                    }
+                ]
+            )
+        },
+    )
+    p_int["paper_id"] = 123
+    pv_int = extract_p_values(PaperList([p_int]))
+    assert pv_int["p_value"].tolist() == [0.011]
+
+    # 2. Duplicate paper_id with mixed schemas aligns by row position, not by ID.
+    p_raw = _make_paper(
+        ["Table 1. Raw."],
+        info_extra={"schema_version": "12.5"},
+        tables={
+            "table": pd.DataFrame(
+                [
+                    {
+                        "table_id": 1,
+                        "section_id": 1,
+                        "text_id": 1,
+                        "caption": "Raw",
+                        "header_rows": 2,
+                        "contents": [
+                            ["Var", "Model"],
+                            ["Var", "p"],
+                            ["X", ".021"],
+                        ],
+                    }
+                ]
+            )
+        },
+    )
+    p_raw["paper_id"] = "dup"
+    p_flat = _make_paper(
+        ["Table 1. Flat."],
+        info_extra={"schema_version": "13.0"},
+        tables={
+            "table": pd.DataFrame(
+                [
+                    {
+                        "table_id": 1,
+                        "section_id": 1,
+                        "text_id": 1,
+                        "caption": "Flat",
+                        "header_rows": 2,
+                        "contents": [
+                            ["Var", "Model / p"],
+                            ["X", ".032"],
+                        ],
+                    }
+                ]
+            )
+        },
+    )
+    p_flat["paper_id"] = "dup"
+    pv_dup = extract_p_values(PaperList([p_raw, p_flat]))
+    assert sorted(pv_dup["p_value"].dropna().tolist()) == [0.021, 0.032]
+
+    # 3. JATS-extras fallback: schema_version=12.6 with unflattened contents matching HTML <tr> count.
+    p_jats_unflat = _make_paper(
+        ["Table 1. Unflattened JATS fallback."],
+        info_extra={"schema_version": "12.6"},
+        tables={
+            "table": pd.DataFrame(
+                [
+                    {
+                        "table_id": 1,
+                        "section_id": 1,
+                        "text_id": 1,
+                        "caption": "Unflattened JATS fallback",
+                        "header_rows": 2,
+                        "html": (
+                            "<table><thead><tr><th>Var</th><th>Model</th></tr>"
+                            "<tr><th>Var</th><th>p</th></tr></thead>"
+                            "<tbody><tr><td>X</td><td>.043</td></tr></tbody></table>"
+                        ),
+                        "contents": [
+                            ["Var", "Model"],
+                            ["Var", "p"],
+                            ["X", ".043"],
+                        ],
+                    }
+                ]
+            )
+        },
+    )
+    assert extract_p_values(p_jats_unflat)["p_value"].tolist() == [0.043]
+    assert len(_table_tests(p_jats_unflat)) == 1
+
+
+def test_read_bibr12_repairs_legacy_pdfium_ufffe_in_tables(tmp_path) -> None:
+    import json
+
+    from metacheck.io.bibr12 import read_bibr12
+
+    payload = {
+        "schema_version": "12.7",
+        "metadata": {"title": "Legacy hyphen"},
+        "text": [{"text_id": 1, "section_id": 1, "text": "Table 1."}],
+        "table": [
+            {
+                "table_id": 1,
+                "section_id": 1,
+                "text_id": 1,
+                "html": "<table><tr><th>p\ufffevalue</th></tr></table>",
+                "contents": [["well\ufffebeing", "p\ufffevalue"], ["\u22122", ".041"]],
+            }
+        ],
+    }
+    path = tmp_path / "legacy_ufffe.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    p = read_bibr12(path)
+    assert p.table["html"].iloc[0] == "<table><tr><th>p-value</th></tr></table>"
+    assert p.table["contents"].iloc[0] == [["well-being", "p-value"], ["\u22122", ".041"]]
+    assert extract_p_values(p)["p_value"].tolist() == [0.041]

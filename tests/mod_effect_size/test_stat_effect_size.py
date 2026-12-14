@@ -859,3 +859,37 @@ def test_sign_difference_is_not_a_duplicate() -> None:
     )
     result = module_run(paper, MODULE).table
     assert set(result["test_text"]) == {"t(364) = 9.04", "t(364) = −9.04"}
+
+
+def test_dash_variants_df_and_repeated_tests_in_structured_merge() -> None:
+    # 1. En-dash and em-dash variants deduplicate against extract_eq's hyphen.
+    p_dash = pc.test_paper("A, t(50) = -2.15, p = .036.")
+    p_dash["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "t", "df": "50", "comp": "=", "rhs": "\u20132.15"},
+            {"text_id": 1, "lhs": "t", "df": "50", "comp": "=", "rhs": "\u20142.15"},
+        ]
+    )
+    # Only the genuine extra repeat (second structured row) survives; first matches extract_eq.
+    res_dash = module_run(p_dash, MODULE).table
+    assert len(res_dash) == 2
+
+    # 2. Distinct df with identical rhs is preserved, not collapsed.
+    p_df = pc.test_paper("A, t(10) = -2.10, p = .04.")
+    p_df["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "t", "df": "10", "comp": "=", "rhs": "\u22122.10"},
+            {"text_id": 1, "lhs": "t", "df": "20", "comp": "=", "rhs": "\u22122.10"},
+        ]
+    )
+    res_df = module_run(p_df, MODULE).table
+    assert len(res_df) == 2
+    assert set(res_df["test_text"]) == {"t(10) = -2.10", "t(20) = \u22122.10"}
+
+    # 3. Single en-dash structured row matching extract_eq produces zero duplicates.
+    p_single = pc.test_paper("A, t(50) = -2.15, p = .036.")
+    p_single["stat"] = pd.DataFrame(
+        [{"text_id": 1, "lhs": "t", "df": "50", "comp": "=", "rhs": "\u20132.15"}]
+    )
+    res_single = module_run(p_single, MODULE).table
+    assert len(res_single) == 1

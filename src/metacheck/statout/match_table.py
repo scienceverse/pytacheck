@@ -149,25 +149,97 @@ def _last_segment(h: Any, trim: bool = False) -> str | None:
 
 _THEAD_RX = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.IGNORECASE | re.DOTALL)
 _TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
+_SCHEMA_VER_RX = re.compile(r"^\s*(\d+)(?:\.(\d+))?")
+
+
+def _schema_ge_126(paper: Any) -> bool:
+    info = paper.get("info")
+    if not isinstance(info, pd.DataFrame) or info.empty or "schema_version" not in info:
+        return False
+    val = info["schema_version"].iloc[0]
+    if val is None or pd.isna(val):
+        return False
+    m = _SCHEMA_VER_RX.match(str(val))
+    if m is None:
+        return False
+    return (int(m.group(1)), int(m.group(2) or 0)) >= (12, 6)
+
+
+def _row_effective_header_depth(content: Any, depth: Any, html: Any, schema_flattened: bool) -> Any:
+    """Resolve effective header depth for one table's ``contents`` grid.
+
+    When HTML ``<tr>`` counts are present, detect whether ``contents`` is
+    already flattened directly from row counts (covering bibr 12.0+ and
+    protecting JATS-extras unflattened fallbacks). Fall back to numeric
+    ``schema_version >= 12.6`` only when HTML is absent or uninformative.
+    """
+    rows = _as_rows(content)
+    n_rows = len(rows) if rows is not None else 0
+
+    raw_h: int | None = None
+    if depth is not None and not isinstance(depth, bool):
+        try:
+            if not pd.isna(depth):
+                n = int(depth)
+                if n >= 1:
+                    raw_h = n
+        except (TypeError, ValueError):
+            pass
+
+    html_thead_h: int | None = None
+    n_tr = 0
+    if isinstance(html, str) and "<tr" in html.lower():
+        n_tr = len(_TR_RX.findall(html))
+        if "<thead" in html.lower():
+            m = _THEAD_RX.search(html)
+            if m is not None:
+                c = len(_TR_RX.findall(m.group(1)))
+                if c >= 1:
+                    html_thead_h = c
+
+    effective_raw = raw_h if raw_h is not None else (html_thead_h or 1)
+    if effective_raw <= 1:
+        return 1 if raw_h == 1 else depth
+
+    if n_tr > 0 and n_rows > 0:
+        if n_rows == n_tr:
+            return effective_raw
+        if n_rows <= n_tr - effective_raw + 1:
+            return 1
+
+    return 1 if schema_flattened else effective_raw
 
 
 def _contents_header_rows(paper: Any, tables: pd.DataFrame) -> list[Any]:
-    """bibr flattens the HTML header in contents[0], including 12.6 backports."""
+    """Effective header depth per row of *tables*, aligned by position."""
     from metacheck.papers.model import PaperList
 
-    def flattened(p: Any) -> bool:
-        info = p.get("info")
-        if not isinstance(info, pd.DataFrame) or info.empty or "schema_version" not in info:
-            return False
-        version = str(info["schema_version"].iloc[0])
-        return version in ("12.6", "12.7") or version.startswith("13.")
+    n = len(tables)
+    if n == 0:
+        return []
+    depths = tables["header_rows"].tolist() if "header_rows" in tables else [None] * n
+    contents = tables["contents"].tolist() if "contents" in tables else [None] * n
+    htmls = tables["html"].tolist() if "html" in tables else [None] * n
 
-    depths = tables["header_rows"].tolist() if "header_rows" in tables else [None] * len(tables)
     if not isinstance(paper, PaperList):
-        return [1] * len(tables) if flattened(paper) else depths
-    ids = {p.paper_id for p in paper if flattened(p)}
+        schema_flags = [_schema_ge_126(paper)] * n
+    else:
+        pos_flags: list[bool] = []
+        for p in paper:
+            pt = p.get("table")
+            cnt = len(pt) if isinstance(pt, pd.DataFrame) else 0
+            if cnt:
+                pos_flags.extend([_schema_ge_126(p)] * cnt)
+        if len(pos_flags) == n:
+            schema_flags = pos_flags
+        else:
+            by_id = {str(p.paper_id): _schema_ge_126(p) for p in paper}
+            pids = tables["paper_id"].tolist() if "paper_id" in tables else [None] * n
+            schema_flags = [by_id.get(str(pid), False) for pid in pids]
+
     return [
-        1 if pid in ids else depth for pid, depth in zip(tables["paper_id"], depths, strict=True)
+        _row_effective_header_depth(ct, d, h, sf)
+        for ct, d, h, sf in zip(contents, depths, htmls, schema_flags, strict=True)
     ]
 
 
