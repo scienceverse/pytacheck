@@ -174,8 +174,11 @@ _FMT_TAG_HINT = re.compile(r"<(?:sup|sub)\b", re.IGNORECASE)
 _FMT_TEN_SUP = re.compile(
     r"(?<!\d)10\s*<sup>\s*([−–\u2212\u2013+-]?\s*\d+)\s*</sup>", re.IGNORECASE
 )
+_FMT_STAT_SQ_SUB = re.compile(
+    r"([ηΗχΧRrωΩεΕ])\s*<sup>\s*2\s*</sup>\s*<sub>\s*([A-Za-z0-9.,+-]{1,6})\s*</sub>"
+)
 _FMT_STAT_SQ = re.compile(
-    r"([ηΗχΧRrωΩεΕ])(?:\s*<sub>\s*([A-Za-z0-9.,+-]{1,6})\s*</sub>)?\s*<sup>\s*2\s*</sup>"
+    r"([ηΗχΧRrωΩεΕ])(?:\s*<sub>\s*([A-Za-z0-9.,+-]{1,6})\s*</sub>|([pPgG]))?\s*<sup>\s*2\s*</sup>"
 )
 _FMT_ES_SUB = re.compile(
     r"(?<![A-Za-z])([gdGD])\s*<sub>\s*(av|rm|z|s|p|w|g)\s*</sub>", re.IGNORECASE
@@ -189,7 +192,8 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
     """Repair statistical notation flattened from ``text.formatted`` (``<sup>``/``<sub>``).
 
     Preserves scientific exponents (``10<sup>-4</sup>`` -> ``10^-4``), squared
-    statistic/effect-size symbols (``η<sub>p</sub><sup>2</sup>`` -> ``ηp²``,
+    statistic/effect-size symbols (``η<sub>p</sub><sup>2</sup>``,
+    ``η<sup>2</sup><sub>p</sub>``, ``ηp<sup>2</sup>`` -> ``ηp²``,
     ``χ<sup>2</sup>`` -> ``χ²``, ``R<sup>2</sup>`` -> ``R²``), and subscripted
     effect sizes / adjusted p-values (``g<sub>av</sub>`` -> ``g_av``,
     ``p<sub>adj</sub>`` -> ``p_adj``). Leaves *plain* unchanged when *formatted*
@@ -197,8 +201,8 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
     """
     if not _FMT_TAG_HINT.search(formatted):
         return plain
-    # Strip italic/bold wrappers first so e.g. <i>R</i><sup>2</sup> and <i>g</i><sub>av</sub>
-    # expose the bare symbol right before <sup>/<sub>.
+    # Strip italic/bold wrappers first so e.g. <i>R</i><sup>2</sup>, η<i><sub>p</sub></i><sup>2</sup>,
+    # and <i>g</i><sub>av</sub> expose the bare symbol right before <sup>/<sub>.
     s = _FMT_STYLE_TAGS.sub("", _html.unescape(formatted))
     changed = False
 
@@ -208,15 +212,27 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         exp = re.sub(r"\s+", "", m.group(1)).replace("\u2212", "-").replace("\u2013", "-")
         return f"10^{exp}"
 
-    def _sq_repl(m: re.Match[str]) -> str:
+    def _sq_sub_repl(m: re.Match[str]) -> str:
         nonlocal changed
         changed = True
         sym, sub_txt = m.group(1), m.group(2)
+        low = sub_txt.lower()
+        if sym in ("η", "Η", "ω", "Ω") and low == "p":
+            return f"{sym}p\u00b2"
+        return f"{sym}_{sub_txt}\u00b2"
+
+    def _sq_repl(m: re.Match[str]) -> str:
+        nonlocal changed
+        changed = True
+        sym = m.group(1)
+        sub_txt = m.group(2) or m.group(3)
         if not sub_txt:
             return f"{sym}\u00b2"
         low = sub_txt.lower()
-        if sym in ("η", "Η") and low == "p":
+        if sym in ("η", "Η", "ω", "Ω") and low == "p":
             return f"{sym}p\u00b2"
+        if m.group(3):
+            return f"{sym}{sub_txt}\u00b2"
         return f"{sym}_{sub_txt}\u00b2"
 
     def _es_repl(m: re.Match[str]) -> str:
@@ -230,6 +246,7 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         return f"{m.group(1)}_{m.group(2)}"
 
     s = _FMT_TEN_SUP.sub(_ten_repl, s)
+    s = _FMT_STAT_SQ_SUB.sub(_sq_sub_repl, s)
     s = _FMT_STAT_SQ.sub(_sq_repl, s)
     s = _FMT_ES_SUB.sub(_es_repl, s)
     s = _FMT_P_SUB.sub(_p_repl, s)

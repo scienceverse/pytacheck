@@ -530,6 +530,25 @@ def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
     pids = p["paper_id"].tolist() if "paper_id" in p.columns else [None] * len(p)
     tids = p["text_id"].tolist() if "text_id" in p.columns else [None] * len(p)
     sids = p["section_id"].tolist() if "section_id" in p.columns else None
+    # In bibr 12+/13+ exports, a captionless table/figure (text_id=None) carries the
+    # enclosing prose section's section_id (e.g. "results"); never let the pre-12.x
+    # section_id fallback relabel body prose sections as table_note / figure_caption.
+    _FLOAT_SECTION_TYPES = {"table", "figure", "foot", "footnote"}
+    non_float_sections: set[tuple[str, str]] = set()
+    secs = paper_table(paper, "section")
+    if len(secs) and {"paper_id", "section_id", "section_type"} <= set(secs.columns):
+        for spid, ssid, stype in zip(
+            secs["paper_id"].tolist(),
+            secs["section_id"].tolist(),
+            secs["section_type"].tolist(),
+            strict=True,
+        ):
+            if (
+                not is_missing(ssid)
+                and not is_missing(stype)
+                and str(stype).strip().lower() not in _FLOAT_SECTION_TYPES
+            ):
+                non_float_sections.add((_key_part(spid), _key_part(ssid)))
 
     def mark(rows: pd.DataFrame, label: str) -> None:
         if not len(rows):
@@ -543,7 +562,9 @@ def _p_place(p: pd.DataFrame, paper: Any) -> list[str]:
         by_section = {
             (_key_part(a), _key_part(s))
             for a, b, s in zip(rp, rt, rs, strict=True)
-            if is_missing(b) and not is_missing(s)
+            if is_missing(b)
+            and not is_missing(s)
+            and (_key_part(a), _key_part(s)) not in non_float_sections
         }
         for i in range(len(p)):
             if place[i] != "body":
