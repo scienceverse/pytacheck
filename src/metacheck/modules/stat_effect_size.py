@@ -1533,6 +1533,23 @@ def stat_effect_size(paper: Any) -> dict[str, Any]:
 
 
 _DASH_VARIANTS_RE = re.compile(r"[\u2010-\u2015\u2212\ufe63\uff0d]")
+_VALID_TF_DF_RE = re.compile(r"\d+(?:\.\d+)?(?:,\d+(?:\.\d+)?)?")
+_MOD_DF_RE = re.compile(r"\bmod\b", re.IGNORECASE)
+
+
+def _norm_stat_lhs(val: Any) -> str:
+    """Canonical dedup key for LHS names across plain ``stat[]`` and formatted ``extract_eq()``.
+
+    Folds Unicode superscripts/subscripts (e.g. ``ηp²`` vs ``ηp2``, ``R²`` vs ``R2``,
+    ``g_av`` vs ``gav``) so bibr's plain ``stat[]`` never duplicates an effect size
+    already extracted with superscripts from ``text.formatted``.
+    """
+    if is_missing(val):
+        return ""
+    import unicodedata
+
+    s = unicodedata.normalize("NFKC", str(val)).strip().lower()
+    return re.sub(r"[\s_]+", "", s)
 
 
 def _norm_stat_rhs(val: Any) -> str:
@@ -1578,7 +1595,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
         for pid, tid, l_v, d_v, c_v, r_v in zip(
             eq["paper_id"], eq["text_id"], eq["lhs"], eq_dfs, eq["comp"], eq["rhs"], strict=True
         ):
-            lhs_n = "" if is_missing(l_v) else str(l_v).strip().lower()
+            lhs_n = _norm_stat_lhs(l_v)
             df_n = _norm_stat_df(d_v)
             comp_n = "" if is_missing(c_v) else str(c_v).strip()
             rhs_n = _norm_stat_rhs(r_v)
@@ -1625,9 +1642,17 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
                 r"^\s*([-+\u2010-\u2015\u2212\ufe63\uff0d])\s+", r"\1", str(r_v).strip()
             )
             rhs_clean = re.sub(r"\s+", " ", rhs_clean)
-            lhs_n = str(l_v).strip().lower()
+            lhs_n = _norm_stat_lhs(l_v)
             df_n = _norm_stat_df(d_v)
             comp_n = str(c_v).strip()
+            # Reject pseudocode / modular-arithmetic stat rows from older cached exports
+            # (e.g. "if t (mod 10) == 0 then" -> lhs="t", df="mod 10").
+            if comp_n == "==":
+                continue
+            if not is_missing(d_v) and _MOD_DF_RE.search(str(d_v)):
+                continue
+            if lhs_n in ("t", "f") and df_n and not _VALID_TF_DF_RE.fullmatch(df_n):
+                continue
             rhs_n = _norm_stat_rhs(rhs_clean)
             sig = (_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)
             sig_nodf = (_key(pid), _key(tid), lhs_n, comp_n, rhs_n)

@@ -893,3 +893,62 @@ def test_dash_variants_df_and_repeated_tests_in_structured_merge() -> None:
     )
     res_single = module_run(p_single, MODULE).table
     assert len(res_single) == 1
+
+
+def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_superscripts() -> None:
+    # 1. Modular arithmetic / pseudocode stat[] row (e.g. t (mod 10) == 0) is rejected.
+    p_mod = pc.test_paper("16: if t (mod 10) == 0 then update centroids.")
+    p_mod["stat"] = pd.DataFrame(
+        [{"text_id": 1, "lhs": "t", "df": "mod 10", "comp": "=", "rhs": "0"}]
+    )
+    res_mod = module_run(p_mod, MODULE)
+    assert len(res_mod.table) == 0
+    assert res_mod.traffic_light == "na"
+
+    # 2. bibr formatted superscripts (ηp<sup>2</sup>, η<i><sub>p</sub></i><sup>2</sup>,
+    #    η<sup>2</sup><sub>p</sub>) repair to ηp² and deduplicate cleanly against plain stat[] ηp2.
+    p_sup = pc.test_paper(
+        [
+            "Accuracy differed, F(1, 54) = 5.79, p = 0.020, ηp2 = 0.10.",
+            "RT differed, F(1, 49) = 15.45, p < .001, ηp2 = .240.",
+            "Order flipped, F(2, 40) = 6.10, p = .005, η2p = .23.",
+        ]
+    )
+    p_sup.text["formatted"] = [
+        "Accuracy differed, <i>F</i>(1, 54) = 5.79, <i>p</i> = 0.020, ηp<sup>2</sup> = 0.10.",
+        "RT differed, <i>F</i>(1, 49) = 15.45, <i>p</i> &lt; .001, η<i><sub>p</sub></i><sup>2</sup> = .240.",
+        "Order flipped, <i>F</i>(2, 40) = 6.10, <i>p</i> = .005, η<sup>2</sup><sub>p</sub> = .23.",
+    ]
+    p_sup["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "ηp2", "df": None, "comp": "=", "rhs": "0.10"},
+            {"text_id": 2, "lhs": "ηp2", "df": None, "comp": "=", "rhs": ".240"},
+        ]
+    )
+    res_sup = module_run(p_sup, MODULE).table
+    assert len(res_sup) == 3
+    assert res_sup["es"].tolist() == ["ηp² = 0.10", "ηp² = .240", "ηp² = .23"]
+
+
+def test_captionless_table_in_results_section_does_not_relabel_prose_as_table_note() -> None:
+    from metacheck.text.extract import extract_p_values
+
+    p = pc.test_paper("The interaction was nonsignificant, F(1, 49) = 1.95, p = .169.")
+    p.text["section_id"] = 14
+    p["section"] = pd.DataFrame(
+        [{"paper_id": p.paper_id, "section_id": 14, "header": "Results", "section_type": "results"}]
+    )
+    p["table"] = pd.DataFrame(
+        [
+            {
+                "paper_id": p.paper_id,
+                "table_id": 1,
+                "section_id": 14,
+                "text_id": pd.NA,
+                "contents": None,
+            }
+        ]
+    )
+    ev = extract_p_values(p)
+    assert len(ev) == 1
+    assert ev["place"].tolist() == ["body"]
