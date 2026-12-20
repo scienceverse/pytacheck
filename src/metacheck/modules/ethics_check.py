@@ -346,9 +346,12 @@ def _summarise(
         only as counts, and open resources the paper does not call open.
     """,
     keywords=["general"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself (it reads the result of the power check), so the value has no effect yet",
+    },
 )
-def ethics_check(paper: Any) -> dict[str, Any]:
+def ethics_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/ethics_check.R::ethics_check()``.
 
     Searches *paper* (a paper or paper list) for ethics approval, IRB,

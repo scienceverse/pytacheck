@@ -85,7 +85,6 @@
               "randomization",
               "existing_data",
               "data_collection_procedures",
-              "sample_size",
               "sample_size_rationale",
               "stopping_rule",
               "manipulated_variables",
@@ -95,6 +94,7 @@
               "data_exclusion_criteria",
               "missing_data_handling",
               "exploratory_analyses",
+              "sample_size_text",
               "paper_id"
             ]
           },
@@ -117,7 +117,6 @@
               "We randomly assign to conditions",
               "Registration prior to creation of data",
               "We will include all scientists who are willing to participate.",
-              "We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.",
               "Based on an a-priori power analysis for an independent t-test, with an expected effect size of d = 0.6, an alpha of 0.05, and a desired power of 0.85, we needed to collect at least 50 participants per group.",
               "We will stop after data from 100 researchers has been collected.",
               "Two conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.",
@@ -127,6 +126,7 @@
               "No exclusions are expected.",
               "No missing data is expected.",
               "We also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).",
+              "We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.",
               "p_mixed"
             ]
           }
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

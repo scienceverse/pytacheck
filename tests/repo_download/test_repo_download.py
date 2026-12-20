@@ -1737,3 +1737,549 @@ def test_budget_counted_counts_the_kinds_of_files_the_checks_download() -> None:
     )
     assert dlm._budget_counted(listing) == [True] * 10 + [False] * 4
     assert dlm._budget_counted(listing.iloc[0:0]) == []
+
+
+# -- Per-repository time limits, priority, session budget cache (#839, #890) --
+
+
+def test_time_limits_are_read_from_their_options() -> None:
+    with local_options({"metacheck.max_download_time": None, "metacheck.max_read_time": None}):
+        assert dlm._download_time_limit() == 15 * 60
+        assert dlm._read_time_limit() == 15 * 60
+    with local_options({"metacheck.max_download_time": 2, "metacheck.max_read_time": 0.5}):
+        assert dlm._download_time_limit() == 120
+        assert dlm._read_time_limit() == 30
+    with local_options(
+        {"metacheck.max_download_time": math.inf, "metacheck.max_read_time": math.inf}
+    ):
+        assert dlm._download_time_limit() == math.inf
+        assert dlm._read_time_limit() == math.inf
+    # nonsense falls back to the default
+    with local_options({"metacheck.max_download_time": "soon", "metacheck.max_read_time": -1}):
+        assert dlm._download_time_limit() == 15 * 60
+        assert dlm._read_time_limit() == 15 * 60
+
+
+def test_files_are_left_out_once_repo_time_is_used_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    n_asked = [0]
+
+    def slow_one(
+        url: str,
+        dest: str,
+        skip_on_api_limit: bool = False,
+        expected_bytes: float = math.nan,
+    ) -> None:
+        n_asked[0] += 1
+        time.sleep(0.2)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        Path(dest).write_bytes(b"\x00")
+        return None
+
+    monkeypatch.setattr(dlm, "_download_one", slow_one)
+    files = make_dl_files(tmp_path, sizes=(100, 100, 100))
+    with (
+        local_options({"metacheck.max_download_time": 0.05 / 60}),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        dl = download_repo_files(files, max_file_size=10, max_download_size=100)
+    err_out = capsys.readouterr().err
+    assert "2 files not downloaded, because the 0 minutes for downloading" in err_out
+    assert n_asked[0] == 1
+    assert int(dl["file_location"].notna().sum()) == 1
+    refused = [v for v in dl.attrs["limit_refused"].tolist() if not pd.isna(v)]
+    assert sum("metacheck.max_download_time" in v for v in refused) == 2
+    assert len(dl.attrs["failed"]) == 0
+    assert any("metacheck.max_download_time" in str(m) for m in dl.attrs["gated"]["message"])
+
+    # no limit: every file is asked for
+    n_asked[0] = 0
+    files2 = make_dl_files(tmp_path, sizes=(100, 100, 100))
+    with local_options({"metacheck.max_download_time": math.inf}):
+        dl2 = download_repo_files(files2, max_file_size=10, max_download_size=100)
+    assert n_asked[0] == 3
+    assert int(dl2["file_location"].notna().sum()) == 3
+    assert len(dl2.attrs["gated"]) == 0
+
+
+def test_checks_of_one_run_share_repo_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, messages: list[str]
+) -> None:
+    from metacheck.module import run_session
+
+    n_asked = [0]
+
+    def slow_one(
+        url: str,
+        dest: str,
+        skip_on_api_limit: bool = False,
+        expected_bytes: float = math.nan,
+    ) -> None:
+        n_asked[0] += 1
+        time.sleep(0.2)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        Path(dest).write_bytes(b"\x00")
+        return None
+
+    monkeypatch.setattr(dlm, "_download_one", slow_one)
+    files = make_dl_files(tmp_path, sizes=(100, 100))
+    other = make_dl_files(tmp_path, sizes=(100,))
+    with (
+        local_options({"metacheck.max_download_time": 0.05 / 60}),
+        warnings.catch_warnings(),
+        run_session(),
+    ):
+        warnings.simplefilter("ignore")
+        dl1 = download_repo_files(files.iloc[[0]], max_file_size=10, max_download_size=100)
+        # the second call of the run finds the repository's time used up
+        dl2 = download_repo_files(files.iloc[[1]], max_file_size=10, max_download_size=100)
+        # another repository has its own time
+        dl3 = download_repo_files(other, max_file_size=10, max_download_size=100)
+    assert pd.notna(dl1["file_location"].iloc[0])
+    assert pd.isna(dl2["file_location"].iloc[0])
+    assert "metacheck.max_download_time" in str(dl2.attrs["limit_refused"].iloc[0])
+    assert pd.notna(dl3["file_location"].iloc[0])
+    assert n_asked[0] == 2
+
+
+def test_report_module_run_shares_download_clock_without_outer_session(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Direct report_module_run() must enter run_session() so modules share the download clock."""
+    from metacheck.module import module
+    from metacheck.papers.io import test_paper
+    from metacheck.report.report import report_module_run
+
+    n_asked = [0]
+
+    def slow_one(
+        url: str,
+        dest: str,
+        skip_on_api_limit: bool = False,
+        expected_bytes: float = math.nan,
+    ) -> None:
+        n_asked[0] += 1
+        time.sleep(0.2)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        Path(dest).write_bytes(b"\x00")
+        return None
+
+    monkeypatch.setattr(dlm, "_download_one", slow_one)
+    files = make_dl_files(tmp_path, sizes=(100, 100))
+    dl_results: list[pd.DataFrame] = []
+
+    @module(title="DL1", description="First downloader")
+    def dl_mod_one(paper: Any) -> dict[str, Any]:
+        dl_results.append(
+            download_repo_files(files.iloc[[0]], max_file_size=10, max_download_size=100)
+        )
+        return {"traffic_light": "green", "summary_text": "one"}
+
+    @module(title="DL2", description="Second downloader")
+    def dl_mod_two(paper: Any) -> dict[str, Any]:
+        dl_results.append(
+            download_repo_files(files.iloc[[1]], max_file_size=10, max_download_size=100)
+        )
+        return {"traffic_light": "green", "summary_text": "two"}
+
+    with (
+        local_options({"metacheck.max_download_time": 0.05 / 60}),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        report_module_run(test_paper(["x"]), [dl_mod_one, dl_mod_two])
+
+    assert len(dl_results) == 2
+    assert pd.notna(dl_results[0]["file_location"].iloc[0])
+    assert pd.isna(dl_results[1]["file_location"].iloc[0])
+    assert "metacheck.max_download_time" in str(dl_results[1].attrs["limit_refused"].iloc[0])
+    assert n_asked[0] == 1
+
+
+def test_many_files_are_fetched_in_priority_groups(
+    monkeypatch: pytest.MonkeyPatch, messages: list[str]
+) -> None:
+    groups: list[list[str]] = []
+
+    def fake_parallel(
+        urls: list[str],
+        dests: list[str],
+        sizes: list[float],
+        skip_on_api_limit: bool = False,
+    ) -> list[None]:
+        groups.append(list(urls))
+        time.sleep(0.2)
+        for d in dests:
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            Path(d).write_bytes(b"\x00")
+        return [None] * len(urls)
+
+    monkeypatch.setattr(dlm, "_download_many_parallel", fake_parallel)
+    repo = "https://osf.io/tmlmt"
+    names = [f"img{i:03d}.png" for i in range(1, 120)] + ["analysis.R"]
+    urls = [f"https://osf.io/download/img{i:03d}/" for i in range(1, 120)] + [
+        "https://osf.io/download/script/"
+    ]
+    files = pd.DataFrame(
+        {
+            "repo_url": repo,
+            "file_name": names,
+            "file_path": names,
+            "file_url": urls,
+            # the script is the largest, so by size alone it would be fetched last
+            "file_size": [100.0] * 119 + [5000.0],
+            "file_location": pd.Series([None] * 120, dtype="string"),
+            "provider": "osfstorage",
+        }
+    )
+    with (
+        local_options({"metacheck.max_download_time": 0.05 / 60}),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        dl = download_repo_files(files, max_file_size=10, max_download_size=100)
+    # one group of 50, then the time is used up
+    assert len(groups) == 1
+    assert len(groups[0]) == 50
+    assert "https://osf.io/download/script/" in groups[0]
+    assert int(dl["file_location"].notna().sum()) == 50
+    script_loc = dl.loc[dl["file_name"] == "analysis.R", "file_location"].iloc[0]
+    assert pd.notna(script_loc)
+    refused = [v for v in dl.attrs["limit_refused"].tolist() if not pd.isna(v)]
+    assert sum("metacheck.max_download_time" in v for v in refused) == 70
+
+
+def test_download_priority_orders_code_and_docs_then_tables_then_rest() -> None:
+    files = pd.DataFrame(
+        {
+            "repo_url": "https://example.org/prio",
+            "file_name": [
+                "photo.png",
+                "data.csv",
+                "analysis.R",
+                "README.md",
+                "codebook.xlsx",
+                "movie.mp4",
+            ],
+            "file_path": [
+                "stim/photo.png",
+                "data/data.csv",
+                "analysis.R",
+                "README.md",
+                "codebook.xlsx",
+                "movie.mp4",
+            ],
+        }
+    )
+    assert dlm._download_priority(files) == [3, 2, 1, 1, 1, 3]
+    assert dlm._download_priority(files.iloc[0:0]) == []
+
+
+def test_hundreds_of_files_wanted_from_github_take_the_archive(
+    monkeypatch: pytest.MonkeyPatch, messages: list[str]
+) -> None:
+    from metacheck.archives import github as gh
+
+    def make_files(n: int, repo: str) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "repo_url": repo,
+                "file_name": [f"f{i:04d}.csv" for i in range(1, n + 1)],
+                "file_path": [f"data/f{i:04d}.csv" for i in range(1, n + 1)],
+                "file_url": [
+                    f"https://raw.githubusercontent.com/owner/repo/main/data/f{i:04d}.csv"
+                    for i in range(1, n + 1)
+                ],
+                "file_size": [1024.0] * n,
+                "file_location": pd.Series([None] * n, dtype="string"),
+            }
+        )
+
+    def listing_of(files: pd.DataFrame) -> pd.DataFrame:
+        extra = pd.DataFrame(
+            {
+                "repo_url": [files["repo_url"].iloc[0]],
+                "file_name": ["big.bin"],
+                "file_path": ["big.bin"],
+                "file_url": ["https://raw.githubusercontent.com/owner/repo/main/big.bin"],
+                "file_size": [50.0 * 1024 * 1024],
+                "file_location": pd.Series([None], dtype="string"),
+            }
+        )
+        return pd.concat([files, extra], ignore_index=True)
+
+    archive_n = [0]
+    one_n = [0]
+
+    def fake_zip(
+        files: pd.DataFrame,
+        row_idx: list[int],
+        *_: Any,
+        **__: Any,
+    ) -> pd.DataFrame:
+        archive_n[0] += 1
+        out = files.copy()
+        for r in row_idx:
+            out.loc[r, "file_location"] = out.loc[r, ".cache_path"]
+        return out
+
+    def fake_one(
+        url: str,
+        dest: str,
+        skip_on_api_limit: bool = False,
+        expected_bytes: float = math.nan,
+    ) -> None:
+        one_n[0] += 1
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        Path(dest).write_bytes(b"\x00")
+        return None
+
+    monkeypatch.setattr(gh, "github_repo", lambda repo: "owner/repo")
+    monkeypatch.setattr(dlm, "_download_zip_to_cache", fake_zip)
+    monkeypatch.setattr(dlm, "_download_one", fake_one)
+
+    files501 = make_files(501, "https://github.com/owner/repo-many")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dl = download_repo_files(
+            files501,
+            max_file_size=10,
+            max_download_size=100,
+            repo_listing=listing_of(files501),
+        )
+    assert archive_n[0] == 1
+    assert one_n[0] == 0
+    assert int(dl["file_location"].notna().sum()) == 501
+
+    # 60 files wanted: one request each, as before
+    files60 = make_files(60, "https://github.com/owner/repo-some")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dl2 = download_repo_files(
+            files60,
+            max_file_size=10,
+            max_download_size=100,
+            repo_listing=listing_of(files60),
+        )
+    assert archive_n[0] == 1
+    assert one_n[0] == 60
+    assert int(dl2["file_location"].notna().sum()) == 60
+
+
+def test_budget_is_not_worked_out_for_files_already_on_disk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    files = make_dl_files(tmp_path, sizes=(100, 100, 100))
+    dl1 = download_repo_files(files, max_file_size=10, max_download_size=100)
+    assert int(dl1["file_location"].notna().sum()) == 3
+
+    def forbid_budget(*_: Any, **__: Any) -> None:
+        raise AssertionError("the budget should not be worked out")
+
+    monkeypatch.setattr(dlm, "_repo_budget", forbid_budget)
+    dl2 = download_repo_files(
+        files.iloc[1:3],
+        max_file_size=10,
+        max_download_size=100,
+        repo_listing=files,
+    )
+    assert dl2["file_location"].tolist() == dl1["file_location"].iloc[1:3].tolist()
+    assert len(dl2.attrs["gated"]) == 0
+
+
+def test_budget_place_caches_within_run_session() -> None:
+    from metacheck.module import run_session
+
+    n = [0]
+
+    def make() -> str:
+        n[0] += 1
+        return "a/place"
+
+    assert dlm._budget_place("key", make) == "a/place"
+    assert dlm._budget_place("key", make) == "a/place"
+    assert n[0] == 2
+    with run_session():
+        assert dlm._budget_place("key", make) == "a/place"
+        assert dlm._budget_place("key", make) == "a/place"
+        assert dlm._budget_place("other", make) == "a/place"
+    assert n[0] == 4
+    # a place that cannot be used (None) is kept as well
+    m = [0]
+    with run_session():
+        for _ in range(2):
+            assert dlm._budget_place("gone", lambda: (m.__setitem__(0, m[0] + 1), None)[1]) is None
+    assert m[0] == 1
+
+
+def test_repo_budget_gives_same_budget_within_run_session(tmp_path: Path) -> None:
+    from metacheck.module import run_session
+
+    files = make_dl_files(tmp_path, sizes=(100, 200, 300))
+
+    def budget_dict() -> dict[str, Any]:
+        b = dlm._repo_budget(files["repo_url"].iloc[0], files, max_download_size=100)
+        return {"cap": b.cap, "disk": b.disk, "reserve": b.reserve, "pick": set(b.pick)}
+
+    before = budget_dict()
+    assert before["reserve"] == float(files["file_size"].sum())
+    download_repo_files(
+        files.iloc[0:2], max_file_size=10, max_download_size=100, repo_listing=files
+    )
+    plain = budget_dict()
+    assert plain["reserve"] == float(files["file_size"].iloc[2])
+    assert plain["disk"] == float(files["file_size"].iloc[0:2].sum())
+    with run_session():
+        first = budget_dict()
+        again = budget_dict()
+    assert first == plain
+    assert again == plain
+
+
+def test_archive_members_not_fetched_for_lack_of_time_are_left_out_not_failed(
+    monkeypatch: pytest.MonkeyPatch, messages: list[str]
+) -> None:
+    from metacheck.archives import zip_peek as zp
+
+    def make_members() -> pd.DataFrame:
+        repo = "https://example.org/repo-arch-" + secrets.token_hex(6)
+        return pd.DataFrame(
+            {
+                "repo_url": [repo],
+                "file_name": ["data.csv"],
+                "file_path": ["data.csv"],
+                "file_url": pd.Series([None], dtype="string"),
+                "file_size": [100.0],
+                "file_location": pd.Series([None], dtype="string"),
+                "archive_url": [f"{repo}/archive.zip"],
+                "archive_member": ["data.csv"],
+                "paper_id": ["p.1"],
+            }
+        )
+
+    def timed_out(url: str, names: list[str], dest: str, **_: Any) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "name": names,
+                "path": pd.Series([None] * len(names), dtype="string"),
+                "size": [100.0] * len(names),
+                "ok": [False] * len(names),
+                "error": [dlm._DOWNLOAD_TIME_ERROR] * len(names),
+            }
+        )
+
+    monkeypatch.setattr(zp, "_zip_fetch_members", timed_out)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dl = download_repo_files(make_members())
+    assert pd.isna(dl["file_location"].iloc[0])
+    assert len(dl.attrs["failed"]) == 0
+    assert "metacheck.max_download_time" in str(dl.attrs["limit_refused"].iloc[0])
+    assert "1 file not downloaded" in str(dl.attrs["gated"]["message"].iloc[0])
+
+    # with no time left, the archive is not asked for at all
+    def forbid(*_: Any, **__: Any) -> None:
+        raise AssertionError("the archive should not be asked for")
+
+    monkeypatch.setattr(zp, "_zip_fetch_members", forbid)
+    with (
+        local_options({"metacheck.max_download_time": 0}),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        dl2 = download_repo_files(make_members())
+    assert pd.isna(dl2["file_location"].iloc[0])
+    assert len(dl2.attrs["failed"]) == 0
+    assert "metacheck.max_download_time" in str(dl2.attrs["limit_refused"].iloc[0])
+
+
+def test_members_of_large_archive_get_priority_with_time_limit(
+    monkeypatch: pytest.MonkeyPatch, messages: list[str]
+) -> None:
+    from metacheck.archives import zip_peek as zp
+
+    repo = "https://example.org/repo-prio-" + secrets.token_hex(6)
+    names = [f"img{i:03d}.png" for i in range(1, 119)] + ["data.csv", "analysis.R"]
+    files = pd.DataFrame(
+        {
+            "repo_url": repo,
+            "file_name": names,
+            "file_path": names,
+            "file_url": pd.Series([None] * 120, dtype="string"),
+            "file_size": [100.0] * 120,
+            "file_location": pd.Series([None] * 120, dtype="string"),
+            "archive_url": f"{repo}/archive.zip",
+            "archive_member": names,
+            "paper_id": "p.1",
+        }
+    )
+    given: list[dict[str, Any]] = []
+
+    def fake_fetch(
+        url: str,
+        names: list[str],
+        dest: str,
+        *,
+        priority: list[int] | None = None,
+        **_: Any,
+    ) -> pd.DataFrame:
+        given.append({"names": list(names), "priority": priority})
+        os.makedirs(dest, exist_ok=True)
+        paths: list[str] = []
+        for nm in names:
+            p = os.path.join(dest, nm)
+            Path(p).write_bytes(b"\x00" * 100)
+            paths.append(p)
+        return pd.DataFrame(
+            {
+                "name": names,
+                "path": pd.Series(paths, dtype="string"),
+                "size": [100.0] * len(names),
+                "ok": [True] * len(names),
+                "error": pd.Series([None] * len(names), dtype="string"),
+            }
+        )
+
+    monkeypatch.setattr(zp, "_zip_fetch_members", fake_fetch)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dl = download_repo_files(files)
+    assert len(given) == 1
+    order_of = dict(zip(given[0]["names"], given[0]["priority"], strict=True))
+    assert order_of["analysis.R"] == 1
+    assert order_of["data.csv"] == 2
+    assert {v for k, v in order_of.items() if k.endswith(".png")} == {3}
+    assert int(dl["file_location"].notna().sum()) == 120
+
+    # without a time limit, no order is given
+    given.clear()
+    files2 = files.copy()
+    files2["repo_url"] = "https://example.org/repo-prio-" + secrets.token_hex(6)
+    files2["archive_url"] = files2["repo_url"] + "/archive.zip"
+    with (
+        local_options({"metacheck.max_download_time": math.inf}),
+        warnings.catch_warnings(),
+    ):
+        warnings.simplefilter("ignore")
+        dl2 = download_repo_files(files2)
+    assert len(given) == 1
+    assert given[0]["priority"] is None
+    assert int(dl2["file_location"].notna().sum()) == 120
+
+
+def test_download_failed_reason() -> None:
+    assert (
+        dlm._download_failed_reason(
+            "Failed to perform HTTP request.\nCaused by error in `curl::curl_fetch_disk()`:\n"
+            "! Timeout was reached:"
+        )
+        == "Timeout was reached"
+    )
+    assert dlm._download_failed_reason("HTTP 404 Not Found") == "HTTP 404 Not Found"
+    assert dlm._download_failed_reason(["! HTTP 429 Too Many Requests:", None, ""]) == [
+        "HTTP 429 Too Many Requests",
+        "no reason given",
+        "no reason given",
+    ]

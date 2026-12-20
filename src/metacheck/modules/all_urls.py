@@ -386,9 +386,12 @@ def _merge(links: pd.DataFrame, found: pd.DataFrame) -> pd.DataFrame:
     """,
     keywords=["general"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def all_urls(paper: Any) -> dict[str, Any]:
+def all_urls(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """List every URL in the main text of *paper* (a paper or paper list).
 
     One row per URL, in document order: the links in bibr's ``url`` table

@@ -583,3 +583,57 @@ def test_fixture_folder_is_the_r_fixture(tmp_path: Path) -> None:
     ]
     assert (d / "data" / "scores.csv").read_text().splitlines()[:2] == ['"id","score"', "1,2.1"]
     assert (d / "data" / "bom.csv").read_bytes().startswith(BOM)
+
+
+def test_fair_repo_r_data_kind_models_s4_and_nested(tmp_path: Path) -> None:
+    """Port of test-fair-repo.R (#826): new model classes, LANGSXP call, S4, and nested tables."""
+    from metacheck.fair.repo import _FAIR_repo_r_data_kind
+    from tests.fair.rds_writer import (
+        _NILVALUE,
+        _attributes,
+        _flags,
+        _int,
+        _list,
+        _strsxp,
+        _symbol,
+        data_frame_bytes,
+        list_bytes,
+        write_rds,
+        write_table_rds,
+    )
+
+    # S4 object with uninstalled package and a nested data frame slot -> "other"
+    cls_with_pkg = (
+        _flags(16, attr=True)
+        + _int(1)
+        + _strsxp(["Holder"])[8:]
+        + _attributes({"package": _strsxp(["notapkgxyz"])})
+    )
+    s4_holder = _flags(25, attr=True, obj=True) + _attributes(
+        {"samples": data_frame_bytes({"id": [1, 2, 3]}), "class": cls_with_pkg}
+    )
+    assert _FAIR_repo_r_data_kind(str(write_rds(tmp_path / "holder.rds", s4_holder))) == "other"
+
+    # S4 object whose `call` slot is NOT a LANGSXP -> "other"; with LANGSXP -> "model"
+    s4_str_call = _flags(25, attr=True, obj=True) + _attributes(
+        {"call": _strsxp(["not a call"]), "class": _strsxp(["CustomS4"])}
+    )
+    assert _FAIR_repo_r_data_kind(str(write_rds(tmp_path / "s4_str.rds", s4_str_call))) == "other"
+    langsxp_call = _flags(6) + _symbol("lm") + _int(_NILVALUE)
+    s4_lang_call = _flags(25, attr=True, obj=True) + _attributes(
+        {"call": langsxp_call, "class": _strsxp(["CustomS4"])}
+    )
+    assert _FAIR_repo_r_data_kind(str(write_rds(tmp_path / "s4_call.rds", s4_lang_call))) == "model"
+
+    # 7 new model classes added in 0.6.1.2
+    for cls_name in ("mlm", "nlmerMod", "clmm", "aov", "Arima", "mira", "mipo"):
+        p = write_rds(tmp_path / f"{cls_name}.rds", list_bytes({"x": [1.0]}, klass=[cls_name]))
+        assert _FAIR_repo_r_data_kind(str(p)) == "model", cls_name
+
+    # Top-level data frame -> "table"; nested data frame in a list -> "other"
+    assert (
+        _FAIR_repo_r_data_kind(str(write_table_rds(tmp_path / "table.rds", {"x": [1, 2, 3]})))
+        == "table"
+    )
+    nested = _list({"d": data_frame_bytes({"x": [1, 2, 3]})}, None, {})
+    assert _FAIR_repo_r_data_kind(str(write_rds(tmp_path / "nested.rds", nested))) == "other"

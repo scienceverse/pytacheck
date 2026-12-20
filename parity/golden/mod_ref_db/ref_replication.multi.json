@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -169,9 +170,9 @@
             "v": [
               null,
               null,
+              "10.31234/osf.io/ht2ej",
               null,
-              null,
-              null,
+              "10.31235/osf.io/4hmb6",
               null,
               null,
               null,
@@ -211,7 +212,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 4 references with DOIs. We found 9 replications for 3 originals you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "We checked 4 of 5 references; 1 had no DOI. We found 9 replications for 3 originals you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>Kidd, D., & Castano, E. (2018). Reading Literary Fiction and Theory of Mind: Three Preregistered Replications and Extensions of Kidd and Castano (2013). Social Psychological and Personality Science, 10(4), 522–531. <a href='https://doi.org/10.1177/1948550618775410' target='_blank'>doi:10.1177/1948550618775410<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>Samur, D., Tops, M., & Koole, S. L. (2017). Does a single session of reading literary fiction prime enhanced mentalising performance? Four replication experiments of Kidd and Castano (2013). Cognition and Emotion, 32(1), 130–144. <a href='https://doi.org/10.1080/02699931.2017.1279591' target='_blank'>doi:10.1080/02699931.2017.1279591<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>van Kuijk, I., Verkoeijen, P., Dijkstra, K., & Zwaan, R. A. (2018). The Effect of Reading a Short Passage of Literary Fiction on Theory of Mind: A Replication of Kidd and Castano (2013). Collabra: Psychology, 4(1). <a href='https://doi.org/10.1525/collabra.117' target='_blank'>doi:10.1525/collabra.117<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>Panero, M. E., Weisberg, D. S., Black, J., Goldstein, T. R., Barnes, J. L., Brownell, H., & Winner, E. (2016). Does reading a single passage of literary fiction really improve theory of mind? An attempt at replication. Journal of Personality and Social Psychology, 111(5), e46–e54. <a href='https://doi.org/10.1037/pspa0000064' target='_blank'>doi:10.1037/pspa0000064<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://osf.io/s73x6' target='_blank'>osf.io/s73x6<\/a> <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 0. https://doi.org/10.1126/science.1239918<\/td><td>Dijkstra, K., Verkoeijen, P., van Kuijk, I., Yee Chow, S., Bakker, A., & Zwaan, R. (2015). Leidt het lezen van literaire fictie tot meer empathie? : een replicatiestudie van Kidd en Castano (2013). De Psycholoog, 50(10), 10–21. Retrieved from <a href='https://www.tijdschriftdepsycholoog.nl/wp-content/uploads/2015/10/Dijkstra-K.-Verkoeijen-P.-Van-Kuijk-I.-Soke-Yee-Chow-Bakker-A.-Zwaan-R.-2015.-Leidt-het-lezen-van-literaire-fictie-tot-meer-emphatie.-De-Psycholoog-10-10-21..pdf' target='_blank'>www.tijdschriftdepsycholoog.nl/wp-content/uploads/2015/10/Dijkstra-K.-Verkoeijen-P.-Van-Kuijk-I.-Soke-Yee-Chow-Bakker-A.-Zwaan-R.-2015.-Leidt-het-lezen-van-literaire-fictie-tot-meer-emphatie.-De-Psycholoog-10-10-21..pdf<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 2. https://doi.org/10.1016/j.biopsycho.2018.08.007<\/td><td>Bischoff, M. (2024). Evaluating the reliability of relative frontal alpha asymmetry as a state-dependent correlate of the stress response in a mixed-sex sample: A replication study (Master's thesis, University of Twente). Retrieved from <a href='https://purl.utwente.nl/essays/100571' target='_blank'>purl.utwente.nl/essays/100571<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 4. https://doi.org/10.1037/0022-3514.71.2.230<\/td><td>Doyen, S., Klein, O., Pichon, C.-L., & Cleeremans, A. (2012). Behavioral Priming: It’s All in the Mind, but Whose Mind? PLoS ONE, 7(1), e29081. <a href='https://doi.org/10.1371/journal.pone.0029081' target='_blank'>doi:10.1371/journal.pone.0029081<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 4. https://doi.org/10.1037/0022-3514.71.2.230<\/td><td>Pashler, H., Harris, C., & Coburn, N.. Elderly-Related Words Prime Slow Walking . (2011, September 15). Retrieved from <a href='https://drive.google.com/file/d/1i2aa1erQ9i9knP8Z5bgGiSt6DXX7U7Fa/view?usp=drivesdk' target='_blank'>drive.google.com/file/d/1i2aa1erQ9i9knP8Z5bgGiSt6DXX7U7Fa/view?usp=drivesdk<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -250,6 +251,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -257,6 +264,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

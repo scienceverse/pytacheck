@@ -65,6 +65,7 @@
 #define ALTREP_SXP 238
 
 #define LATIN1_MASK (1 << 2)
+#define S4_OBJECT_MASK 0x10
 #define HAS_ATTR (1 << 9)
 #define HAS_TAG (1 << 10)
 
@@ -82,7 +83,7 @@ static PyObject *np_empty = NULL;      /* numpy.empty */
 static PyObject *dt_int32 = NULL, *dt_float64 = NULL, *dt_complex128 = NULL;
 
 /* interned names */
-static PyObject *s_type, *s_value, *s_attrs, *s_name, *s_raw;
+static PyObject *s_type, *s_value, *s_attrs, *s_name, *s_is_s4, *s_raw;
 static PyObject *s_enclos, *s_frame, *s_hashtab, *s_colon, *s_empty;
 static PyObject *s_emptyenv, *s_baseenv, *s_globalenv, *s_base;
 
@@ -94,7 +95,8 @@ typedef struct {
     Py_ssize_t pos;
     int big; /* XDR: big-endian */
     int depth;
-    PyObject *refs; /* list */
+    PyObject *refs;       /* list */
+    PyObject *namespaces; /* optional list of NAMESPACESXP package names (borrowed) */
 } Stream;
 
 static PyObject *read_item(Stream *s);
@@ -145,7 +147,7 @@ static int read_length(Stream *s, Py_ssize_t *out) {
     return 0;
 }
 
-/* An RObject with its four fields set (references are borrowed; NULL is None). */
+/* An RObject with its five fields set (references are borrowed; NULL is None). */
 static PyObject *robject(int type, PyObject *value, PyObject *attrs, PyObject *name) {
     PyObject *o = PyObject_Call(object_new, new_args, NULL);
     if (o == NULL)
@@ -159,7 +161,8 @@ static PyObject *robject(int type, PyObject *value, PyObject *attrs, PyObject *n
     if (t == NULL || a == NULL || PyObject_SetAttr(o, s_type, t) < 0 ||
         PyObject_SetAttr(o, s_value, value ? value : Py_None) < 0 ||
         PyObject_SetAttr(o, s_attrs, a) < 0 ||
-        PyObject_SetAttr(o, s_name, name ? name : Py_None) < 0) {
+        PyObject_SetAttr(o, s_name, name ? name : Py_None) < 0 ||
+        PyObject_SetAttr(o, s_is_s4, Py_False) < 0) {
         Py_XDECREF(t);
         Py_XDECREF(a);
         Py_DECREF(o);
@@ -168,6 +171,10 @@ static PyObject *robject(int type, PyObject *value, PyObject *attrs, PyObject *n
     Py_DECREF(t);
     Py_DECREF(a);
     return o;
+}
+
+static int set_s4(PyObject *o) {
+    return PyObject_SetAttr(o, s_is_s4, Py_True);
 }
 
 static int is_robject(PyObject *o) {
@@ -424,6 +431,7 @@ static PyObject *read_pairlist(Stream *s, int32_t flags) {
     PyObject *items = PyList_New(0);
     PyObject *attrs = NULL, *tail = NULL, *head = NULL;
     int first = -1;
+    int first_s4 = 0;
     if (items == NULL)
         return NULL;
     int t = flags & 0xFF;
@@ -447,6 +455,7 @@ static PyObject *read_pairlist(Stream *s, int32_t flags) {
         }
         if (first < 0) {
             first = t;
+            first_s4 = (((uint32_t)flags >> 12) & S4_OBJECT_MASK) != 0;
             attrs = attrs_of(a ? a : Py_None);
             if (attrs == NULL) {
                 Py_XDECREF(a);
@@ -486,6 +495,8 @@ static PyObject *read_pairlist(Stream *s, int32_t flags) {
         Py_DECREF(cell);
     }
     head = robject(first, items, attrs, NULL);
+    if (head != NULL && first_s4 && set_s4(head) < 0)
+        Py_CLEAR(head);
 error:
     Py_XDECREF(tail);
     Py_XDECREF(attrs);
@@ -796,6 +807,7 @@ static PyObject *read_payload(Stream *s, int t, PyObject **made) {
 
 static PyObject *read_item_flags(Stream *s, int32_t flags) {
     int t = flags & 0xFF;
+    int s4 = ((((uint32_t)flags >> 12) & S4_OBJECT_MASK) != 0) || (t == OBJSXP);
     PyObject *out = NULL;
     if (++s->depth > MAX_DEPTH) {
         fail("nested too deeply for the C reader");
@@ -854,6 +866,8 @@ static PyObject *read_item_flags(Stream *s, int32_t flags) {
         Py_XDECREF(info);
         Py_XDECREF(state);
         Py_XDECREF(attr);
+        if (out != NULL && s4 && is_robject(out) && set_s4(out) < 0)
+            Py_CLEAR(out);
         goto done;
     }
     case SYMSXP: {
@@ -871,6 +885,15 @@ static PyObject *read_item_flags(Stream *s, int32_t flags) {
         PyObject *names = read_string_vec(s);
         if (names == NULL)
             goto done;
+        if (t == NAMESPACESXP && s->namespaces != NULL && PyList_Size(names) > 0) {
+            PyObject *pkg = PyList_GetItem(names, 0);
+            if (PyUnicode_Check(pkg) && PyUnicode_GetLength(pkg) > 0) {
+                if (PyList_Append(s->namespaces, pkg) < 0) {
+                    Py_DECREF(names);
+                    goto done;
+                }
+            }
+        }
         PyObject *name = join_names(names);
         Py_DECREF(names);
         if (name == NULL)
@@ -890,10 +913,10 @@ static PyObject *read_item_flags(Stream *s, int32_t flags) {
         PyObject *env = robject(ENVSXP, NULL, NULL, NULL);
         if (env == NULL)
             goto done;
-        if (append_ref(s, env) < 0 || (enclos = read_item(s)) == NULL ||
-            (frame = read_item(s)) == NULL || (hashtab = read_item(s)) == NULL ||
-            (attrib = read_item(s)) == NULL || (value = PyDict_New()) == NULL ||
-            PyDict_SetItem(value, s_enclos, enclos) < 0 ||
+        if ((s4 && set_s4(env) < 0) || append_ref(s, env) < 0 ||
+            (enclos = read_item(s)) == NULL || (frame = read_item(s)) == NULL ||
+            (hashtab = read_item(s)) == NULL || (attrib = read_item(s)) == NULL ||
+            (value = PyDict_New()) == NULL || PyDict_SetItem(value, s_enclos, enclos) < 0 ||
             PyDict_SetItem(value, s_frame, frame) < 0 ||
             PyDict_SetItem(value, s_hashtab, hashtab) < 0 ||
             PyObject_SetAttr(env, s_value, value) < 0 || (attrs = attrs_of(attrib)) == NULL ||
@@ -955,6 +978,8 @@ static PyObject *read_item_flags(Stream *s, int32_t flags) {
         Py_DECREF(payload);
     }
     Py_XDECREF(attrs);
+    if (out != NULL && s4 && set_s4(out) < 0)
+        Py_CLEAR(out);
 done:
     s->depth--;
     return out;
@@ -993,12 +1018,19 @@ static PyObject *rdata_setup(PyObject *self, PyObject *args) {
     Py_RETURN_NONE;
 }
 
-/* unserialize(data, offset=0): the object serialized at data[offset:]. */
+/* unserialize(data, offset=0, namespaces=None): the object serialized at data[offset:]. */
 static PyObject *rdata_unserialize(PyObject *self, PyObject *args) {
     PyObject *data;
     Py_ssize_t offset = 0;
-    if (!PyArg_ParseTuple(args, "O!|n", &PyBytes_Type, &data, &offset))
+    PyObject *ns_list = Py_None;
+    if (!PyArg_ParseTuple(args, "O!|nO", &PyBytes_Type, &data, &offset, &ns_list))
         return NULL;
+    if (ns_list == Py_None) {
+        ns_list = NULL;
+    } else if (!PyList_Check(ns_list)) {
+        PyErr_SetString(PyExc_TypeError, "namespaces must be a list or None");
+        return NULL;
+    }
     if (RObject_cls == NULL) {
         PyErr_SetString(PyExc_RuntimeError, "setup() has not been called");
         return NULL;
@@ -1009,7 +1041,7 @@ static PyObject *rdata_unserialize(PyObject *self, PyObject *args) {
         return NULL;
     if (offset < 0 || offset > len)
         return (fail("read error"), NULL);
-    Stream s = {(const unsigned char *)buf + offset, len - offset, 0, 0, 0, NULL};
+    Stream s = {(const unsigned char *)buf + offset, len - offset, 0, 0, 0, NULL, ns_list};
     if (s.n < 2)
         return (fail("unknown input format"), NULL);
     if (s.p[0] == 'X' && s.p[1] == '\n')
@@ -1068,11 +1100,12 @@ PyMODINIT_FUNC PyInit__rdata_c(void) {
     host_big_endian = *(unsigned char *)&probe == 0;
     if (intern(&s_type, "type") < 0 || intern(&s_value, "value") < 0 ||
         intern(&s_attrs, "attrs") < 0 || intern(&s_name, "name") < 0 ||
-        intern(&s_raw, "raw") < 0 || intern(&s_enclos, "enclos") < 0 ||
-        intern(&s_frame, "frame") < 0 || intern(&s_hashtab, "hashtab") < 0 ||
-        intern(&s_colon, ":") < 0 || intern(&s_empty, "") < 0 ||
-        intern(&s_emptyenv, "emptyenv") < 0 || intern(&s_baseenv, "baseenv") < 0 ||
-        intern(&s_globalenv, "globalenv") < 0 || intern(&s_base, "base") < 0)
+        intern(&s_is_s4, "is_s4") < 0 || intern(&s_raw, "raw") < 0 ||
+        intern(&s_enclos, "enclos") < 0 || intern(&s_frame, "frame") < 0 ||
+        intern(&s_hashtab, "hashtab") < 0 || intern(&s_colon, ":") < 0 ||
+        intern(&s_empty, "") < 0 || intern(&s_emptyenv, "emptyenv") < 0 ||
+        intern(&s_baseenv, "baseenv") < 0 || intern(&s_globalenv, "globalenv") < 0 ||
+        intern(&s_base, "base") < 0)
         return NULL;
     return PyModule_Create(&module);
 }

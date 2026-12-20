@@ -567,6 +567,8 @@ def _bibr_submit(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
 ) -> str:
     """``POST /papers/jobs``: 202 ``{job_id, status, status_url}``. Returns the job id."""
     resp = _bibr_call(
@@ -586,6 +588,8 @@ def _bibr_submit(
             ref_seg=ref_seg,
             include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
+            enrich_references=enrich_references,
+            ocr_mode=ocr_mode,
         ),
         timeout=60,
     )
@@ -728,8 +732,7 @@ def _bibr_await_result(
                 raise TimeoutError(
                     f"Job {shown} timed out after {as_character(sess.timeout)}s "
                     f"(last status: {as_character(state) if state is not None else ''}); "
-                    "it may still finish on the server, and counts against your limit on active "
-                    "jobs there until it does"
+                    "cancellation was requested on the server"
                 )
             # the last wait ends at the deadline, so that one final poll can still see the job done
             sess.sleep(min(delay, max(sess.timeout - sess.elapsed, 0.0)))
@@ -759,6 +762,8 @@ def _bibr_request_bibr(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
     tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> bytes:
@@ -786,6 +791,8 @@ def _bibr_request_bibr(
         ref_seg=ref_seg,
         include_region_meta=include_region_meta,
         include_diagnostics=include_diagnostics,
+        enrich_references=enrich_references,
+        ocr_mode=ocr_mode,
     )
     return _bibr_await_result(
         sess,
@@ -817,6 +824,8 @@ def _bibr_bulk_convert(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
     tables: Sequence[str] | str | None = None,
     output_format: str = "json",
     concurrency: int = 4,
@@ -861,6 +870,8 @@ def _bibr_bulk_convert(
                 ref_seg=ref_seg,
                 include_region_meta=include_region_meta,
                 include_diagnostics=include_diagnostics,
+                enrich_references=enrich_references,
+                ocr_mode=ocr_mode,
             )
             return jid, None
         except Exception as exc:
@@ -1042,6 +1053,8 @@ def convert_bibr(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
     tables: Sequence[str] | str | None = None,
     output_format: str = "json",
     bulk: bool = True,
@@ -1137,7 +1150,12 @@ def convert_bibr(
     if len(paths) == 1 and Path(paths[0]).is_dir():
         from metacheck.io._files import list_files
 
-        paths = list_files(paths[0], r"\.(docx?|pdf)$")
+        pat = (
+            r"\.(docx?|pdf|x?html?|epub|nxml)$"
+            if backend in ("bibr", "selfhosted")
+            else r"\.(docx?|pdf)$"
+        )
+        paths = list_files(paths[0], pat, ignore_case=True)
 
     if len(paths) > 1:
         zb_start_b: float | None = start_page - 1 if start_page > 1 else None
@@ -1162,6 +1180,8 @@ def convert_bibr(
                 ref_seg=ref_seg,
                 include_region_meta=include_region_meta,
                 include_diagnostics=include_diagnostics,
+                enrich_references=enrich_references,
+                ocr_mode=ocr_mode,
                 tables=tables,
                 output_format=output_format,
                 concurrency=concurrency,
@@ -1191,6 +1211,8 @@ def convert_bibr(
                         ref_seg=ref_seg,
                         include_region_meta=include_region_meta,
                         include_diagnostics=include_diagnostics,
+                        enrich_references=enrich_references,
+                        ocr_mode=ocr_mode,
                         tables=tables,
                         output_format=output_format,
                         bulk=bulk,
@@ -1244,6 +1266,8 @@ def convert_bibr(
             ref_seg=ref_seg,
             include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
+            enrich_references=enrich_references,
+            ocr_mode=ocr_mode,
             tables=tables,
             output_format=output_format,
         )
@@ -1265,6 +1289,8 @@ def convert_bibr(
             ref_seg=ref_seg,
             include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
+            enrich_references=enrich_references,
+            ocr_mode=ocr_mode,
             tables=tables,
             output_format=output_format,
         )
@@ -1299,6 +1325,8 @@ def _form(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
 ) -> list[tuple[str, Any]]:
     fields: list[tuple[str, Any]] = [
         ("file", (Path(file_path).name, Path(file_path).read_bytes())),
@@ -1322,6 +1350,10 @@ def _form(
         fields.append(("include_region_meta", (None, str(bool(include_region_meta)).lower())))
     if include_diagnostics is not None:
         fields.append(("include_diagnostics", (None, str(bool(include_diagnostics)).lower())))
+    if enrich_references is not None:
+        fields.append(("enrich_references", (None, str(bool(enrich_references)).lower())))
+    if ocr_mode is not None and str(ocr_mode).strip():
+        fields.append(("ocr_mode", (None, str(ocr_mode).strip())))
     return fields
 
 
@@ -1418,6 +1450,8 @@ def _bibr_request_selfhosted(
     ref_seg: str | None = None,
     include_region_meta: bool | None = None,
     include_diagnostics: bool | None = None,
+    enrich_references: bool | None = None,
+    ocr_mode: str | None = None,
     tables: Sequence[str] | str | None = None,
     output_format: str = "json",
 ) -> bytes:
@@ -1457,6 +1491,8 @@ def _bibr_request_selfhosted(
             ref_seg=ref_seg,
             include_region_meta=include_region_meta,
             include_diagnostics=include_diagnostics,
+            enrich_references=enrich_references,
+            ocr_mode=ocr_mode,
         ),
         timeout=300,
     )

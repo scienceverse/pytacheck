@@ -113,6 +113,7 @@ def test_offline_no_code(stub_repo_check: list[dict[str, Any]]) -> None:
             # the download limits go to repo_check, for ResearchBox boxes (#699)
             "max_file_size": 100,
             "max_download_size": 500,
+            "llm": None,
         }
     ]
     assert mo.traffic_light == "na"
@@ -870,6 +871,7 @@ def test_local_path_forces_a_fresh_repo_check(stub_repo_check: list[dict[str, An
             "skip_on_api_limit": False,
             "max_file_size": 100,
             "max_download_size": 500,
+            "llm": None,
         }
     ]
     assert mo.table["file_name"].tolist() == ["helper.R"]
@@ -1549,3 +1551,54 @@ def test_a_missing_file_may_be_in_a_repository_not_listed_in_full(tmp_path: Path
     report = " ".join(str(x) for x in mo.report)
     assert "could not be automatically identified in the repository. Check if" in report
     assert "not listed in full" not in report
+
+
+def test_code_check_returns_download_failed_and_forwards_llm(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from metacheck.archives import download as dlm
+    from metacheck.modules import _code_check as cc_helpers
+
+    p = pc.test_paper()
+    tbl = pd.DataFrame(
+        {
+            "paper_id": [p.paper_id],
+            "repo_url": ["https://osf.io/abcde"],
+            "file_name": ["analysis.R"],
+            "file_path": ["analysis.R"],
+            "file_url": ["https://files.osf.io/analysis.R"],
+            "file_size": [100.0],
+            "file_type": ["code"],
+            "file_location": pd.Series([None], dtype="string"),
+        }
+    )
+    prev = ModuleOutput(
+        module="repo_check",
+        title="Repository Check",
+        section="general",
+        table=tbl,
+        paper=p,
+        summary_table=pd.DataFrame({"paper_id": [p.paper_id]}),
+    )
+
+    def fake_dl(files: pd.DataFrame, **_: Any) -> pd.DataFrame:
+        out = files.copy()
+        out.attrs["failed"] = pd.DataFrame(
+            {
+                "repo_url": ["https://osf.io/abcde", "https://osf.io/abcde"],
+                "file_name": ["analysis.R", "analysis.R"],
+                "file_url": ["https://files.osf.io/analysis.R", "https://files.osf.io/analysis.R"],
+                "error": ["HTTP 503 Service Unavailable", "HTTP 503 Service Unavailable"],
+            }
+        )
+        return out
+
+    monkeypatch.setattr(dlm, "download_repo_files", fake_dl)
+    monkeypatch.setattr(cc_helpers, "_code_fetch_capped", lambda *a, **k: None)
+    mo = module_run(prev, "code_check", download=True, llm=False)
+    assert mo["llm"] is False
+    df_failed = mo["download_failed"]
+    assert isinstance(df_failed, pd.DataFrame)
+    assert {"repo_url", "file_name", "error"} <= set(df_failed.columns)
+    assert len(df_failed) == 1
+    assert df_failed["file_name"].iloc[0] == "analysis.R"

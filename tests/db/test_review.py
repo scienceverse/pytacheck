@@ -198,8 +198,8 @@ def test_doi_lookup_pastes_missing_names_as_empty() -> None:
     with respx.mock() as router:
         router.get("https://doi.org/10.1%2Fx").mock(return_value=httpx.Response(200, json=csl))
         out = doi_lookup("10.1/x")
-    # U12: an organisation is named by its literal (R pastes "character(0)")
-    assert out["author"].tolist() == ["Solo; , Only; Org"]
+    # Matches upstream R/doi.R: given-only without family yields ""
+    assert out["author"].tolist() == ["Solo; ; Org"]
 
 
 def test_doi_resolves_compares_codes_like_r() -> None:

@@ -75,7 +75,7 @@
       },
       {
         "t": "df",
-        "nrow": 45,
+        "nrow": 46,
         "names": [
           "Field",
           "Preregistration 1",
@@ -102,6 +102,7 @@
               "field",
               "additional_comments",
               "numbers_flags",
+              "sample_size_text",
               "description",
               "q2",
               "q3",
@@ -148,10 +149,11 @@
               "https://archive.org/details/osf-registrations-blkss-v1",
               "H1: people like cake. RQ: why?",
               "Option A Option B",
-              "We will collect 200 participants.",
+              null,
               "ida idb a.csv b.csv https://osf.io/h/a https://osf.io/h/b https://osf.io/d/a https://osf.io/d/b shaa shab",
               "Ann Bo NA 0000-1",
               "1 2.5 1 3e+09",
+              "We will collect 200 participants.",
               null,
               null,
               null,
@@ -196,6 +198,7 @@
               "2024-01-04T03:04:05.000001",
               "",
               "https://archive.org/details/osf-registrations-wdrwn-v1",
+              null,
               null,
               null,
               null,
@@ -248,10 +251,11 @@
               "https://archive.org/details/osf-registrations-pagss-v1",
               null,
               null,
+              null,
+              null,
+              null,
+              null,
               "120 students N = 50",
-              null,
-              null,
-              null,
               null,
               "long-title answer",
               "idc c.csv https://osf.io/h/c https://osf.io/d/c shac",
@@ -302,6 +306,7 @@
               null,
               "additional comments",
               null,
+              "150",
               null,
               null,
               null,
@@ -338,6 +343,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

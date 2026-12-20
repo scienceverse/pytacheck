@@ -58,6 +58,7 @@ _DTYPES: dict[str, str] = {
     "contributor_orcids": "string",
     "contributor_families": "string",
     "n_contributors": "Int64",
+    "license_id": "string",
     "primary_file": "string",
     "orcid": "string",
     "osf_url": "string",
@@ -570,12 +571,14 @@ def _osf_info_ids(osf_id: Any, pb: Any, cache: bool) -> pd.DataFrame:
     if cache is True:
         for i, ident in enumerate(all_ids):
             hit = _repo_info_cache_get("osf", ident)
-            # a project, registration or preprint stored before its contributors were read is
-            # asked for again; so is a refusal (401/403, "private"), which is not kept any more
+            # a project, registration or preprint stored before its contributors or licence number
+            # were read is asked for again; so is a refusal (401/403, "private"), which is not kept
+            # any more
             if isinstance(hit, pd.DataFrame):
                 kinds = set(hit["osf_type"].dropna()) if "osf_type" in hit else set()
                 if (
-                    kinds & {"nodes", "registrations", "preprints"} and "contributors" not in hit
+                    kinds & {"nodes", "registrations", "preprints"}
+                    and ("contributors" not in hit or "license_id" not in hit)
                 ) or "private" in kinds:
                     hit = None
             if hit is not None:
@@ -1288,6 +1291,8 @@ def _osf_complete_table(tbl: Any) -> Any:
 
 def _osf_node_data(data: Any, _context: list[dict[str, Any]] | None = None) -> pd.DataFrame:
     """Port of R/archive-osf-helpers.R::.osf_node_data(): node records -> a table."""
+    from metacheck.archives.osf_metadata import _osf_license_id
+
     recs = _records(data)
     if not recs:
         return pd.DataFrame()
@@ -1316,6 +1321,8 @@ def _osf_node_data(data: Any, _context: list[dict[str, Any]] | None = None) -> p
             "contributor_orcids": cb[1],
             "contributor_families": cb[2],
             "n_contributors": cb[3],
+            # the licence's number (_osf_license_id()), which repo_check names
+            "license_id": [_osf_license_id(r) for r in recs],
         },
         len(recs),
     )
@@ -1412,6 +1419,8 @@ def _osf_file_data(
 
 def _osf_preprint_data(data: Any, _context: list[dict[str, Any]] | None = None) -> pd.DataFrame:
     """Port of R/archive-osf-helpers.R::.osf_preprint_data(): preprint records -> a table."""
+    from metacheck.archives.osf_metadata import _osf_license_id
+
     recs = _records(data)
     if not recs:
         return pd.DataFrame()
@@ -1438,6 +1447,8 @@ def _osf_preprint_data(data: Any, _context: list[dict[str, Any]] | None = None) 
             "contributor_orcids": cb[1],
             "contributor_families": cb[2],
             "n_contributors": cb[3],
+            # the licence's number (_osf_license_id()), which repo_check names
+            "license_id": [_osf_license_id(r) for r in recs],
         },
         len(recs),
     )
@@ -1445,6 +1456,8 @@ def _osf_preprint_data(data: Any, _context: list[dict[str, Any]] | None = None) 
 
 def _osf_reg_data(data: Any, _context: list[dict[str, Any]] | None = None) -> pd.DataFrame:
     """Port of R/archive-osf-helpers.R::.osf_reg_data(): registration records -> a table."""
+    from metacheck.archives.osf_metadata import _osf_license_id
+
     recs = _records(data)
     if not recs:
         return pd.DataFrame()
@@ -1474,6 +1487,8 @@ def _osf_reg_data(data: Any, _context: list[dict[str, Any]] | None = None) -> pd
             "contributor_orcids": cb[1],
             "contributor_families": cb[2],
             "n_contributors": cb[3],
+            # the licence's number (_osf_license_id()), which repo_check names
+            "license_id": [_osf_license_id(r) for r in recs],
         },
         len(recs),
     )

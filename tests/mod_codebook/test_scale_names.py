@@ -422,3 +422,247 @@ def test_scale_names_helpers_and_paper_list() -> None:
     out = _scale_names_from_text(g, cdf, plist)
     assert out is not None
     assert _na_list(out["scale"]) == ["Rosenberg Self-Esteem Scale", "Beck Anxiety Inventory"]
+
+
+def test_scale_name_key_standard_names_topics_and_dash_abbreviations(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Port of test-scale-names.R (#850 and dash abbreviations)."""
+    from metacheck.datacheck.columns import _osd_code_and_provenance
+    from metacheck.datacheck.scale_names import (
+        _is_dash_abbreviation,
+        _scale_name_is_topic,
+        _scale_name_key,
+        _scale_source_topics,
+        _scale_standard_names,
+        _text_dash_abbreviations,
+    )
+
+    assert _scale_name_key("Big Five Aspects Scale") == _scale_name_key("big five aspect scales")
+    assert _scale_name_key("Generalized Self Efficacy Scale") == _scale_name_key(
+        "Generalized Self-Efficacy Scale"
+    )
+    assert _scale_name_key("Patient Health Questionnaire 8") == _scale_name_key(
+        "Patient Health Questionnaire-8"
+    )
+    assert _scale_name_key("Raven's Matrices") == _scale_name_key("Ravens Matrices")
+    assert _scale_name_key("Short Grit Scale version") == _scale_name_key("Short Grit Scale")
+    assert _scale_name_key("Big Five Inventory-2") != _scale_name_key("Big Five Inventory")
+    assert _scale_name_key("Revised Life Orientation Test") != _scale_name_key(
+        "Life Orientation Test"
+    )
+    assert _scale_name_key("Perceived Stress Scale") == "perceived stress scale"
+    assert _scale_name_key([None, ""]) == [None, ""]
+
+    custom_dict = [
+        pd.DataFrame(
+            {
+                "name": [
+                    "Social Dominance Orientation",
+                    "Generalized Self-Efficacy Scale",
+                    "Big Five Inventory",
+                    "boston naming test",
+                    "Boston Naming Test",
+                ]
+            }
+        )
+    ]
+    assert _scale_standard_names(
+        [
+            "social dominance orientation",
+            "Generalized Self Efficacy Scale",
+            "Big Five Inventory-2",
+            "Depression Anxiety Stress Scales: Stress",
+            None,
+            "",
+        ],
+        custom_dict,
+    ) == [
+        "Social Dominance Orientation",
+        "Generalized Self-Efficacy Scale",
+        "Big Five Inventory-2",
+        "Depression Anxiety Stress Scales: Stress",
+        None,
+        "",
+    ]
+    assert _scale_standard_names("boston naming tests", custom_dict) == "Boston Naming Test"
+    assert _scale_standard_names([], custom_dict) == []
+    assert (
+        _scale_standard_names("Alcohol Use Disorders Identification test")
+        == "Alcohol Use Disorders Identification Test"
+    )
+
+    # _osd_code_and_provenance matches normalised name and records topics
+    d1 = pd.DataFrame(
+        {
+            "name": ["Generalized Self-Efficacy Scale"],
+            "acronym": ["GSE"],
+            "code": ["GSE"],
+            "source": ["curated"],
+        }
+    )
+    assert (
+        _osd_code_and_provenance("generalized self efficacy scales", "gse", "manuscript", d1)[
+            "source"
+        ]
+        == "dictionary"
+    )
+    assert (
+        _osd_code_and_provenance("Generalized Efficacy Scale", "gse", "manuscript", d1)["source"]
+        == "manuscript"
+    )
+    cp_topic = _osd_code_and_provenance(
+        "artificial intelligence", "ai", "topic", pd.DataFrame({"name": []})
+    )
+    assert cp_topic["source"] == "topic"
+    assert "NOT a recognised instrument" in cp_topic["provenance"]
+
+    assert _scale_name_is_topic(
+        [
+            "artificial intelligence",
+            "attention deficit hyperactivity disorder",
+            "cardiac output: Base",
+        ]
+    ) == [True, True, True]
+    assert _scale_name_is_topic(
+        [
+            "Big Five Aspect Scales: Compassion",
+            "Beck Depression Inventory-II",
+            "Sibling Type Questionnaire",
+            "Power of Food Scale",
+        ]
+    ) == [False, False, False, False]
+    assert _scale_name_is_topic("Social Dominance Orientation") is False
+    assert _scale_name_is_topic("social dominance orientations") is False
+    assert _scale_name_is_topic([None, ""]) == [False, False]
+
+    assert _scale_source_topics(
+        [
+            "artificial intelligence",
+            "artificial intelligence",
+            "Need Scale",
+            None,
+            "artificial intelligence",
+        ],
+        ["manuscript", "self_generated", "manuscript", "manuscript", None],
+    ) == ["topic", "self_generated", "manuscript", "manuscript", None]
+    assert _scale_source_topics([], []) == []
+
+    # _scale_names_llm replaces a topic only with an instrument named in the paper
+    def fake_llm(**_kwargs: Any) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "sets.id": ["S1", "S2", "S3"],
+                "sets.name": [
+                    "General Attitudes towards Artificial Intelligence Scale",
+                    "attitudes to AI",
+                    "attention deficit hyperactivity disorder",
+                ],
+                "sets.subscale": ["", "", ""],
+                "sets.named_in": ["paper", "column names", "paper"],
+                "sets.confidence": ["high", "high", "high"],
+            }
+        )
+
+    monkeypatch.setattr(sn, "_llm", fake_llm)
+    monkeypatch.setattr(sn, "_llm_use", lambda: True)
+    g_top = pd.DataFrame(
+        {
+            "source_file": ["f.csv"] * 3,
+            "prefix": ["AI", "AT", "ADHD"],
+            "scale": [
+                "artificial intelligence",
+                "artificial intelligence",
+                "attention deficit hyperactivity disorder",
+            ],
+            "scale_source": ["topic"] * 3,
+            "confidence": ["high"] * 3,
+            "columns": [
+                [f"ai_{i}" for i in range(1, 4)],
+                [f"at_{i}" for i in range(1, 4)],
+                [f"adhd_{i}" for i in range(1, 4)],
+            ],
+        }
+    )
+    cdf_top = pd.DataFrame(
+        {
+            "source_file": ["f.csv"] * 9,
+            "column_name": [c for cols in g_top["columns"] for c in cols],
+            "min": [1] * 9,
+            "max": [5] * 9,
+        }
+    )
+    paper_top = pc.test_paper(
+        [
+            "Attitudes were measured with the General Attitudes towards Artificial Intelligence Scale.",
+            "Symptoms of attention deficit hyperactivity disorder (ADHD) were reported by parents.",
+        ]
+    )
+    out_llm = _scale_names_llm(g_top, cdf_top, None, paper_top)
+    assert out_llm is not None
+    assert _na_list(out_llm["scale"]) == [
+        "General Attitudes towards Artificial Intelligence Scale",
+        "artificial intelligence",
+        "attention deficit hyperactivity disorder",
+    ]
+    assert _na_list(out_llm["scale_source"]) == ["manuscript", "topic", "topic"]
+
+    # Dash abbreviations
+    paper_dash = pc.test_paper(
+        [
+            "Depression with the Quick Inventory of Depressive Symptomatology (QIDS); here the QIDS-SR16.",
+            "Motor signs with the Movement Disorders Society-Unified Parkinson's Disease Rating Scale (MDS-UPDRS).",
+            "Autonomic symptoms with the SCOPA-AUT; trust in artificial intelligence (AI) with the WADD-AI.",
+        ]
+    )
+    g_dash = pd.DataFrame(
+        {
+            "source_file": ["f.csv"] * 5,
+            "columns": [
+                [f"t1_qidssr16_{i}" for i in range(1, 17)],
+                [f"updrs{i}_score" for i in range(1, 4)],
+                ["scopa_gi", "scopa_ur", "scopa_cv"],
+                [f"wadd_{i}" for i in range(1, 4)],
+                [f"Q{i}" for i in range(1, 4)],
+            ],
+        }
+    )
+    out_dash = _scale_names_from_text(g_dash, None, paper_dash)
+    assert out_dash is not None
+    assert _na_list(out_dash["scale"]) == [
+        "Quick Inventory of Depressive Symptomatology",
+        "Movement Disorders Society-Unified Parkinson's Disease Rating Scale",
+        "SCOPA-AUT",
+        "WADD-AI",
+        None,
+    ]
+    assert _na_list(out_dash["scale_source"]) == ["manuscript"] * 4 + [None]
+
+    paper_conflict = pc.test_paper(["We used the SCOPA-AUT and the SCOPA-COG."])
+    out_conf = _scale_names_from_text(g_dash.iloc[[2]], None, paper_conflict)
+    assert out_conf is not None and pd.isna(out_conf["scale"].iat[0])
+
+    ab = _text_dash_abbreviations(
+        [
+            "The QIDS-SR16 and QIDS-SR16, the COVID-19 and Hyposmia-DEB.",
+            "Items SDR2-SDR4 were reversed.",
+        ]
+    )
+    assert [t["token"] for t in ab] == ["QIDS-SR16"]
+    assert ab[0]["keys"] == ["qidssr", "qids"]
+    assert _scale_name_is_topic(["TABS-R", "COVID-19", "SDR2-SDR4", "sense of coherence"]) == [
+        False,
+        True,
+        True,
+        True,
+    ]
+    assert _is_dash_abbreviation(
+        ["MDS-UPDRS", "QIDS-C16", "DSM-5-TR", "Q1-Q5", "SDR2-SDR4", None]
+    ) == [
+        True,
+        True,
+        True,
+        False,
+        False,
+        False,
+    ]

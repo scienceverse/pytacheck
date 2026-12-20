@@ -286,8 +286,21 @@ def test_repository_cases_pass_the_folder_with_slashes() -> None:
     )
 
 
+# Modules pinned in the September 2026 snapshots that were intentionally removed
+# from the offline accuracy matrix later (ref_accuracy gained requires=["network"]
+# in metacheck 0.6.1.2). Explicit so accidental matrix removals fail this test.
+_SNAPSHOT_MODULES_EXCLUDED_FROM_MATRIX = frozenset({"ref_accuracy"})
+
+
 @pytest.mark.slow
-@pytest.mark.parametrize("module", [*inputs.PAPER_MODULES, *inputs.REPOSITORY_MODULES])
+@pytest.mark.parametrize(
+    "module",
+    [
+        m
+        for m in (*inputs.PAPER_MODULES, *inputs.REPOSITORY_MODULES)
+        if m not in _SNAPSHOT_MODULES_EXCLUDED_FROM_MATRIX
+    ],
+)
 def test_the_matrix_cases_equal_the_accuracy_reports_outputs(
     upstream_dir: Path, module: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -295,6 +308,10 @@ def test_the_matrix_cases_equal_the_accuracy_reports_outputs(
     Rows added to the matrix later are not cases (the inputs are pinned)."""
     monkeypatch.setenv("PYTACHECK_CACHE_DIR", str(tmp_path))  # a folder that exists
     pinned = set(oracle.cases("modules", module=module))
+    matrix_modules = {o.module for o in A.load_matrix()}
+    assert module in matrix_modules, (
+        f"{module} unexpectedly missing from parity/accuracy/matrix.toml"
+    )
     outputs = [o for o in A.load_matrix() if o.module == module and o.id in pinned]
     assert outputs
     theirs = A.run_python(outputs)

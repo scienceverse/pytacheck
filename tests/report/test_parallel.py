@@ -433,3 +433,55 @@ def test_cli_parallel_and_serial_flags() -> None:
     assert ns_run.parallel == "4" and ns_run.serial is False
     ns_ser = parser.parse_args(["report", "paper.json", "--serial"])
     assert ns_ser.serial is True
+
+
+@pytest.mark.parametrize("parallel_mode", [False, 2, "auto"])
+def test_qualified_builtin_names_preserve_parallel_dependencies(
+    parallel_mode: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """``["metacheck::codebook_check", "scale_check"]`` must chain codebook_check -> scale_check in all modes."""
+    from metacheck.modules import codebook_check as cb_mod
+    from metacheck.modules import scale_check as sc_mod
+
+    cb_calls = 0
+    real_cb = cb_mod.codebook_check
+
+    def spy_cb(paper: Any, **kwargs: Any) -> dict[str, Any]:
+        nonlocal cb_calls
+        cb_calls += 1
+        return {
+            "scales_extracted": True,
+            "scale_groups": pd.DataFrame(),
+            "scale_report": [],
+            "scales_osd": [],
+            "scale_unassigned": pd.DataFrame(),
+            "scale_groups_dropped": pd.DataFrame(),
+            "traffic_light": "na",
+            "summary_text": "none",
+        }
+
+    monkeypatch.setattr(cb_mod, "codebook_check", spy_cb)
+    # Re-resolve through module_find (decorated func reference on module attr)
+    from metacheck.module import ModuleSpec, module_find, spec_of
+
+    orig_find = module_find
+    orig_spec = spec_of(real_cb)
+    assert isinstance(orig_spec, ModuleSpec)
+    spy_spec = ModuleSpec(**{**orig_spec.__dict__, "func": spy_cb})
+    monkeypatch.setattr(
+        "metacheck.module.module_find",
+        lambda name: (
+            spy_spec if name in ("codebook_check", "metacheck::codebook_check") else orig_find(name)
+        ),
+    )
+
+    paper = pc.test_paper(["No repos."])
+    out = report_module_run(
+        paper,
+        ["metacheck::codebook_check", "scale_check"],
+        args={"metacheck::codebook_check": {"extract_scales": True, "local_only": True}},
+        parallel=parallel_mode,
+    )
+    assert "scale_check" in out
+    assert cb_calls == 1, f"codebook_check ran {cb_calls} times under parallel={parallel_mode!r}"
+    assert sc_mod is not None

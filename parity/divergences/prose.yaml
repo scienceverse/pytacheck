@@ -6,12 +6,19 @@
 # matches R. Cases in hand-written case files carry the same r_text inline; a
 # case that also differs for another reason stays in its lane's file.
 
-# U83: typos -------------------------------------------------------------------
+# D179: Python module_help() usage line prints Python defaults (True/None) -----
 "mod_ref_accuracy_review/ref_accuracy.module_help":
-  kind: r_bug_fixed
-  ref: U83
-  reason: "the help text says 'or mistakes in citations. You will need to check the original source.' (metacheck: 'of mistakes ... You will need check ...')"
-  r_text: [["AI generated references, of mistakes in citations. You will need check the original source.", "AI generated references, or mistakes in citations. You will need to check the original source."]]
+  kind: deliberate
+  ref: D179
+  reason: "Python module_help() prints Python defaults (`semantic_scholar = True, llm = None`) rather than R defaults (`semantic_scholar = TRUE, llm = llm_use()`)"
+  r_text:
+    - ["semantic_scholar = TRUE, llm = llm_use()", "semantic_scholar = True, llm = None"]
+"mod_ref_accuracy_review/ref_consistency.module_help":
+  kind: deliberate
+  ref: D179
+  reason: "Python module_help() prints Python defaults (`llm = None`) rather than R's `llm = llm_use()`"
+  r_text:
+    - ["llm = llm_use()", "llm = None"]
 
 # U82: a count of one takes the singular ---------------------------------------
 "mod_data_check/data_check.careless_two":

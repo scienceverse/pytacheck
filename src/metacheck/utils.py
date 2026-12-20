@@ -58,6 +58,9 @@ _DEFAULTS: dict[str, Any] = {
 _options: dict[str, Any] = {}
 _options_lock = threading.Lock()
 _MISSING = object()
+_LOCAL_OPTIONS: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+    "metacheck_local_options", default=None
+)
 
 #: old spellings of the Python-only options (read and set as the new name)
 _OPTION_ALIASES = {
@@ -74,6 +77,10 @@ def _canon(name: str) -> str:
 def get_option(name: str, default: Any = None) -> Any:
     """R ``getOption(name, default)`` over metacheck's option store."""
     name = _canon(name)
+    local = _LOCAL_OPTIONS.get()
+    if local is not None and name in local:
+        val = local[name]
+        return _DEFAULTS.get(name, default) if val is _MISSING else val
     with _options_lock:
         if name in _options:
             return _options[name]
@@ -95,14 +102,28 @@ def options(values: Mapping[str, Any] | None = None, /, **kwargs: Any) -> dict[s
     new = dict(values or {})
     new.update({k.replace("_", "."): v for k, v in kwargs.items()})
     old: dict[str, Any] = {}
+    local = _LOCAL_OPTIONS.get()
+    updated_local: dict[str, Any] | None = None
     with _options_lock:
         for key in new:
-            old[key] = _options.get(_canon(key))
-        for key, value in new.items():
-            if value is None:
-                _options.pop(_canon(key), None)
+            ck = _canon(key)
+            if local is not None and ck in local:
+                v = local[ck]
+                old[key] = None if v is _MISSING else v
             else:
-                _options[_canon(key)] = value
+                old[key] = _options.get(ck)
+        for key, value in new.items():
+            ck = _canon(key)
+            if local is not None and ck in local:
+                if updated_local is None:
+                    updated_local = dict(local)
+                updated_local[ck] = _MISSING if value is None else value
+            elif value is None:
+                _options.pop(ck, None)
+            else:
+                _options[ck] = value
+    if updated_local is not None:
+        _LOCAL_OPTIONS.set(updated_local)
     return old
 
 
@@ -126,20 +147,41 @@ def _init_default_model() -> None:
 @contextlib.contextmanager
 def local_options(values: Mapping[str, Any]) -> Iterator[None]:
     """Temporarily set options (``withr::local_options``)."""
-    with _options_lock:
-        saved: dict[str, Any] = {}
-        for k in values:
-            saved.setdefault(_canon(k), _options.get(_canon(k), _MISSING))
-    options(values)
+    old = options(values)
     try:
         yield
     finally:
-        with _options_lock:
-            for key, value in saved.items():
-                if value is _MISSING:
-                    _options.pop(key, None)
-                else:
-                    _options[key] = value
+        options(old)
+
+
+@contextlib.contextmanager
+def _context_options(values: Mapping[str, Any]) -> Iterator[None]:
+    """Thread/context-isolated option overrides (for per-module ``llm`` in parallel runs)."""
+    cur = _LOCAL_OPTIONS.get()
+    nxt = dict(cur) if cur is not None else {}
+    for k, v in values.items():
+        nxt[_canon(k)] = _MISSING if v is None else v
+    token = _LOCAL_OPTIONS.set(nxt)
+    try:
+        yield
+    finally:
+        _LOCAL_OPTIONS.reset(token)
+
+
+def _active_metacheck_options() -> dict[str, Any]:
+    """Snapshot of active ``metacheck.*`` options (global + context-local overrides)."""
+    with _options_lock:
+        out = {k: v for k, v in _options.items() if k.startswith("metacheck.")}
+    local = _LOCAL_OPTIONS.get()
+    if local:
+        for k, v in local.items():
+            if not k.startswith("metacheck."):
+                continue
+            if v is _MISSING:
+                out.pop(k, None)
+            else:
+                out[k] = v
+    return out
 
 
 def match_arg(arg: Any, choices: Sequence[str]) -> str:

@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -46,22 +47,42 @@
           "year.orig",
           "authors.orig",
           "container.orig",
+          "bib_type.orig",
           "doi.match",
           "title.match",
           "year.match",
           "authors.match",
           "container.match",
-          "text",
+          "bib_type.match",
           "score",
+          "service",
+          "text",
+          "doi_exists",
+          "doi_ra",
+          "read_problem",
+          "doi_alias",
           "doi_mismatch",
           "year_mismatch",
           "container_mismatch",
           "title_mismatch",
+          "title_starts_same",
+          "title_agrees",
+          "year_note",
+          "published_doi",
+          "preprint_only",
+          "author_note",
+          "name_note",
           "author_mismatch",
           "tier",
           "no_match",
+          "record_note",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "search_failed",
+          "record_source",
+          "record_url"
         ],
         "v": [
           {
@@ -109,6 +130,12 @@
           {
             "t": "chr",
             "v": [
+              "journal_article"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               null
             ]
           },
@@ -142,11 +169,137 @@
           {
             "t": "chr",
             "v": [
-              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+              null
             ]
           },
           {
             "t": "dbl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "A DOI is printed in this reference (10.0000/0123456789), but it was not read from the PDF, so it was not looked up."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unreadable"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
             "v": [
               null
             ]
@@ -184,25 +337,13 @@
           {
             "t": "chr",
             "v": [
-              "none"
+              null
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
-              true
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              false
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              true
+              null
             ]
           }
         ]
@@ -211,21 +352,21 @@
         "t": "chr",
         "v": [
           "",
-          "### References without a DOI\n",
-          "These references have no DOI, so they could not be checked here, and they also cannot be checked by the other reference modules (retraction, PubPeer, and replication checks all rely on the DOI). We searched CrossRef for a matching DOI; where a confident match was found it is suggested below. We recommend adding a DOI to every reference that has one: it lets these checks run and makes each cited work easier to find and verify.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:70%\"/><col style=\"width:30%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Suggested DOI<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "### Entries that could not be read reliably\n",
+          "These entries were not read correctly from the PDF, so they were not checked: check them by hand against the original source. A reading problem is usually a limitation of the PDF reading, not an error in the reference list.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:40%\"/><\/colgroup><thead><tr><th>Entry<\/th><th>Problem<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td>A DOI is printed in this reference (10.0000/0123456789), but it was not read from the PDF, so it was not looked up.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "green"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We checked the 0 references that supplied a DOI against the record that DOI points to, and found 0 incoherent references to check for parsing errors or mistakes. 1 reference had no DOI and could not be checked. Incoherent references are mostly PDF parsing errors (we are working on improving reference parsing). Adding a DOI to every reference that has one lets the other reference checks (retraction, PubPeer, and replication) run on them too."
+          "Of 1 reference, none differs from its record. 0 include a DOI. 1 entry could not be read reliably from the PDF and is listed in the report."
         ]
       },
       {
@@ -235,7 +376,10 @@
           "paper_id",
           "refs_checked",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -259,9 +403,33 @@
           {
             "t": "int",
             "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
               1
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -272,6 +440,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

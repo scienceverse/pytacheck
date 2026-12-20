@@ -12,21 +12,28 @@ Smaller files are read directly with zero subprocess overhead.
 
 from __future__ import annotations
 
+import ctypes
 import math
 import multiprocessing
 import os
 import pickle
 import re
+import subprocess
 import sys
 import tempfile
 import warnings
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from metacheck._env import ENV_VARS, env_get
 from metacheck._r import r_round
 from metacheck._values import as_float
 from metacheck.utils import get_option
+
+if TYPE_CHECKING:
+    from multiprocessing.context import BaseContext
+
+_T = TypeVar("_T")
 
 __all__ = [
     "OutOfMemoryError",
@@ -37,6 +44,7 @@ __all__ = [
     "_in_memory_guard",
     "_memory_available",
     "_memory_guard_bytes",
+    "_memory_guard_min_use",
     "_memory_guard_needed",
     "_memory_limit",
     "_memory_reserve_bytes",
@@ -192,15 +200,65 @@ def _system_memory() -> tuple[float, float]:
         if math.isnan(avail) and "MemFree" in info:
             avail = info["MemFree"] + info.get("Buffers", 0.0) + info.get("Cached", 0.0)
         return total, avail
+    if sys.platform == "win32":
+        try:
+
+            class _MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            stat = _MEMORYSTATUSEX()
+            stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+            windll = getattr(ctypes, "windll", None)
+            if windll is not None and windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+                return float(stat.ullTotalPhys), float(stat.ullAvailPhys)
+        except (OSError, ValueError, AttributeError):
+            return math.nan, math.nan
+        return math.nan, math.nan
+    total = math.nan
+    avail = math.nan
     if hasattr(os, "sysconf"):
         try:
             pages = os.sysconf("SC_PHYS_PAGES")
             page_size = os.sysconf("SC_PAGE_SIZE")
             if pages > 0 and page_size > 0:
-                return float(pages * page_size), math.nan
+                total = float(pages * page_size)
         except (ValueError, OSError):
             pass
-    return math.nan, math.nan
+    if sys.platform == "darwin":
+        try:
+            proc = subprocess.run(
+                ["/usr/bin/vm_stat"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=2,
+            )
+            if proc.returncode == 0 and proc.stdout:
+                m_ps = re.search(r"page size of (\d+) bytes", proc.stdout)
+                vm_page = int(m_ps.group(1)) if m_ps else os.sysconf("SC_PAGE_SIZE")
+                counts: dict[str, int] = {}
+                for line in proc.stdout.splitlines():
+                    m_kv = re.match(r"^([^:]+):\s*(\d+)", line.strip())
+                    if m_kv:
+                        counts[m_kv.group(1).strip().lower()] = int(m_kv.group(2))
+                avail_pages = counts.get("pages free", 0) + counts.get("pages inactive", 0)
+                if avail_pages > 0 and vm_page > 0:
+                    avail = float(avail_pages * vm_page)
+                    if not math.isnan(total):
+                        avail = min(avail, total)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            avail = math.nan
+    return total, avail
 
 
 def _memory_limit() -> dict[str, float]:
@@ -295,12 +353,24 @@ def _proc_rss_bytes(pid: int | None) -> float:
     return math.nan
 
 
+def _memory_guard_min_use() -> float:
+    """Memory (bytes) a watched child must use before a low-memory stop triggers.
+
+    Port of ``R/memory_guard.R::.memory_guard_min_use()``: option
+    ``metacheck.memory_guard_min_gb`` (in GB), 1 GB by default. Stopping a small
+    child when other programs filled memory frees too little to matter.
+    """
+    gb = get_option("metacheck.memory_guard_min_gb", 1)
+    if not isinstance(gb, int | float) or isinstance(gb, bool) or math.isnan(gb):
+        gb = 1
+    return float(gb) * (1024**3)
+
+
 def _active_metacheck_options() -> dict[str, Any]:
     """Snapshot of active ``metacheck.*`` options to pass into a child process."""
-    from metacheck import utils
+    from metacheck.utils import _active_metacheck_options as active_opts
 
-    with utils._options_lock:
-        return {k: v for k, v in utils._options.items() if k.startswith("metacheck.")}
+    return active_opts()
 
 
 def _oom_message(what: str, peak: float, avail: float, reserve: float) -> str:
@@ -358,28 +428,33 @@ def _guarded_worker(
 
 
 def _run_memory_guarded(
-    fun: Callable[..., Any],
+    fun: Callable[..., _T],
     args: Sequence[Any] = (),
     kwargs: Mapping[str, Any] | None = None,
     *,
     what: str = "the file",
     reserve: float | None = None,
     interval: float = 0.2,
-) -> Any:
+    min_use: float | None = None,
+) -> _T:
     """Run ``fun(*args, **kwargs)`` in a separate watched process.
 
     Port of ``R/memory_guard.R::.run_memory_guarded()``: watches available system /
     cgroup memory every *interval* seconds and kills the child process with
-    :class:`OutOfMemoryError` if free memory drops below *reserve* bytes. Already
-    inside a watched process, runs *fun* directly.
+    :class:`OutOfMemoryError` if free memory drops below *reserve* bytes while the
+    process uses at least *min_use* bytes (default :func:`_memory_guard_min_use`).
+    Already inside a watched process, runs *fun* directly.
     """
     kw = dict(kwargs or {})
     if _in_memory_guard():
         return fun(*args, **kw)
 
     reserve_bytes = _memory_reserve_bytes() if reserve is None else float(reserve)
+    min_use_bytes = _memory_guard_min_use() if min_use is None else float(min_use)
     avail0 = _memory_available()
-    if not math.isnan(avail0) and avail0 < reserve_bytes:
+    # Gate the pre-spawn check on min_use_bytes <= 0: when min_use is positive (1 GB
+    # by default), a small child must not be stopped just because free memory is low.
+    if min_use_bytes <= 0 and not math.isnan(avail0) and avail0 < reserve_bytes:
         raise OutOfMemoryError(
             _oom_message(what, 0.0, avail0, reserve_bytes),
             file=what,
@@ -397,6 +472,7 @@ def _run_memory_guarded(
     except Exception:
         can_pickle = False
 
+    ctx: BaseContext
     if can_pickle:
         ctx = multiprocessing.get_context("spawn")
     elif sys.platform != "win32":
@@ -418,7 +494,12 @@ def _run_memory_guarded(
             if not math.isnan(used) and used > peak:
                 peak = used
             avail = _memory_available()
-            if not math.isnan(avail) and avail < reserve_bytes:
+            # (a process whose memory could not be read counts as using enough)
+            if (
+                not math.isnan(avail)
+                and avail < reserve_bytes
+                and (math.isnan(used) or used >= min_use_bytes)
+            ):
                 proc.kill()
                 proc.join()
                 raise OutOfMemoryError(
@@ -449,7 +530,7 @@ def _run_memory_guarded(
             )
         if status == "err":
             raise RuntimeError(payload)
-        return payload
+        return cast(_T, payload)
     finally:
         if proc.is_alive():
             proc.kill()

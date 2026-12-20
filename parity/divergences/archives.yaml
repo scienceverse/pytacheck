@@ -71,3 +71,17 @@
   ref: D146
   reason: ".zenodo_info() reads the host of one id with a scalar `if`, so a vector of ids stops; _zenodo_info() takes several as before"
 "archives_gz_review/.zenodo_info.review.vector_urls": *d148_zenodo_vector
+
+# U276 (metacheck 0.6.1.2: osf_preprint_list stamps row 1's license_id onto every preprint on the page)
+"archives_osf_review/osf_preprint_list.default": &u276_osf_preprint_license
+  kind: r_bug_fixed
+  ref: U276
+  reason: "each preprint gets its own license_id; R's .osf_license_id(pp) takes [1] over the whole page and stamps row 1's license_id onto every row"
+"archives_osf_review/osf_preprint_list.psyarxiv": *u276_osf_preprint_license
+"archives_osf_review/osf_preprint_list.page_end": *u276_osf_preprint_license
+"archives_osf_review/osf_preprint_list.page_start": *u276_osf_preprint_license
+"archives_osf_review/osf_preprint_list.created_range": *u276_osf_preprint_license
+"archives_osf_review/osf_preprint_list.modified_range": *u276_osf_preprint_license
+"archives_osf_review/osf_get_all_pages.preprints_pages_1": *u276_osf_preprint_license
+"archives_osf_review/osf_get_all_pages.preprints_page5": *u276_osf_preprint_license
+"archives_osf_review/osf_get_all_pages.preprints_2pages": *u276_osf_preprint_license

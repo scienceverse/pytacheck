@@ -43,6 +43,7 @@ import inspect
 import os
 import pkgutil
 import re
+import stat
 import sys
 import textwrap
 import threading
@@ -299,6 +300,9 @@ class RunSession:
 
     def __init__(self) -> None:
         self._memo: dict[tuple[Any, ...], ModuleOutput] = {}
+        self._files: dict[tuple[Any, ...], list[tuple[Any, Any]]] = {}
+        self.download_clock: dict[str, float] = {}
+        self.budget_places: dict[str, Any] = {}
         self._lock = threading.Lock()
         self.hits = 0
         self.misses = 0
@@ -322,11 +326,65 @@ class RunSession:
     def clear(self) -> None:
         with self._lock:
             self._memo.clear()
+            self._files.clear()
+            self.download_clock.clear()
+            self.budget_places.clear()
 
 
 _SESSION: contextvars.ContextVar[RunSession | None] = contextvars.ContextVar(
     "pytacheck_run_session", default=None
 )
+
+
+def _current_session() -> RunSession | None:
+    """The active :class:`RunSession`, or ``None`` outside :func:`run_session`."""
+    return _SESSION.get()
+
+
+def _session_active() -> bool:
+    """Port of ``.session_active()``: whether a run session is active."""
+    return _SESSION.get() is not None
+
+
+def _session_file_memo(
+    tag: str,
+    path: Any,
+    extra: Any,
+    fn: Callable[[], Any],
+    *,
+    max_entries: int = 256,
+    cache_null: bool = True,
+) -> Any:
+    """Port of ``.session_file_memo()``: memoise a read-only file computation per session."""
+    session = _SESSION.get()
+    if session is None or not isinstance(path, str | os.PathLike):
+        return fn()
+    raw = os.fspath(path)
+    if not raw:
+        return fn()
+    try:
+        st = os.stat(raw)
+    except OSError:
+        return fn()
+    if stat.S_ISDIR(st.st_mode):
+        return fn()
+    norm = Path(os.path.realpath(raw)).as_posix()
+    key = (tag, norm, st.st_mtime_ns, st.st_size)
+    with session._lock:
+        bucket = session._files.get(key)
+        if bucket is not None:
+            for entry_extra, entry_val in bucket:
+                if _same(entry_extra, extra):
+                    return entry_val
+    val = fn()
+    if val is None and not cache_null:
+        return val
+    with session._lock:
+        bucket = session._files.setdefault(key, [])
+        if len(bucket) >= max_entries:
+            bucket.pop(0)
+        bucket.append((extra, val))
+    return val
 
 
 @contextlib.contextmanager
@@ -431,6 +489,7 @@ def _paper_key(paper: Any) -> tuple[Any, ...] | None:
 _MEMO_OPTIONS = (
     "metacheck.llm.use",
     "metacheck.llm.model",
+    "metacheck.llm.scale_names",
     "metacheck.llm_reasoning",
     "metacheck.llm_max_tokens",
     "metacheck.concepts",
@@ -442,7 +501,12 @@ _MEMO_OPTIONS = (
 def _memo_options() -> Any:
     from metacheck.utils import get_option
 
-    return _freeze([get_option(k) for k in _MEMO_OPTIONS])
+    return _freeze(
+        [
+            *(get_option(k) for k in _MEMO_OPTIONS),
+            bool(use_setting("offline", False)),
+        ]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -806,6 +870,7 @@ class ModuleOutput:
     summary_table: pd.DataFrame | None = None
     paper: Any = None
     prev_outputs: dict[str, ModuleOutput] = field(default_factory=dict)
+    llm: bool | None = None
     extras: dict[str, Any] = field(default_factory=dict)
     #: which module/pack/rev/args produced this output (see :mod:`metacheck.provenance`);
     #: not an element: excluded from ``keys()``, ``results()``, equality and parity.
@@ -823,6 +888,7 @@ class ModuleOutput:
         "summary_table",
         "paper",
         "prev_outputs",
+        "llm",
     )
 
     @property
@@ -990,6 +1056,29 @@ def _check_unused_args(spec: ModuleSpec, kwargs: Mapping[str, Any]) -> None:
     raise _UnusedArgumentError(f"unused argument{plural} ({args})")
 
 
+def _module_llm_set(llm: Any) -> bool | None:
+    """Validate a per-module ``llm`` value (port of ``.module_llm_set()``, #894).
+
+    Returns ``None`` when omitted, ``True``/``False`` when valid, or raises
+    ``ValueError`` when not a single logical value.
+    """
+    if llm is None:
+        return None
+    if isinstance(llm, bool) or (type(llm).__module__ == "numpy" and type(llm).__name__ == "bool_"):
+        return bool(llm)
+    raise ValueError("`llm` must be TRUE or FALSE.")
+
+
+def _chain_with_prev(paper: Any) -> Any:
+    """Wrap *paper* so a nested ``module_run()`` inherits the caller's ``_PREV_OUTPUTS``."""
+    prev = _PREV_OUTPUTS.get()
+    if not prev or isinstance(paper, ModuleOutput):
+        return paper
+    return ModuleOutput(
+        module="__chain__", title="", section="general", paper=paper, prev_outputs=dict(prev)
+    )
+
+
 def module_run(
     paper: Any, module: str | Path | ModuleSpec | Callable[..., Any], **kwargs: Any
 ) -> ModuleOutput:
@@ -1005,6 +1094,7 @@ def module_run(
     Inside :func:`run_session`, runs on plain papers are memoised.
     """
     from metacheck.provenance import bind_args, module_identity, module_provenance
+    from metacheck.utils import _context_options, get_option
 
     spec = module_find(module)
     if isinstance(module, str):
@@ -1012,171 +1102,198 @@ def module_run(
         module_label = qualified[1] if qualified is not None else module
     else:
         module_label = spec.name
-    bound = bind_args(spec.func, paper, kwargs)
-    try:
-        # an unbindable call raises below, exactly as before; record what was asked for
-        effective = bound
-        if effective is None:
-            effective = {**dict(list(spec.arg_defaults.items())[1:]), **kwargs}
-        provenance: dict[str, Any] | None = module_provenance(spec, effective)
-    except Exception:  # pragma: no cover - provenance must never break a run
-        provenance = None
-    session = _SESSION.get()
-    memo: tuple[Any, ...] | None = None  # the memo key, minus the paper's state
-    pkey = _paper_key(paper) if session is not None else None
-    if session is not None and bound is not None and provenance is not None and pkey is not None:
-        try:
-            memo = (
-                str(module_label),
-                module_identity(spec, provenance),
-                _freeze(bound),
-                _memo_options(),
-            )
-        except _Unfreezable:
-            memo = None
-        if memo is not None:
-            hit = session.get((*memo, pkey))
-            if hit is not None:
-                return hit
-    prev_outputs: dict[str, ModuleOutput] = {}
 
-    if isinstance(paper, ModuleOutput):
-        prev = paper
-        paper = prev.paper
-        summary_table = (
-            prev.summary_table.copy()
-            if prev.summary_table is not None
-            else pd.DataFrame({"paper_id": pd.Series([], dtype="string")})
-        )
-        prev_outputs = dict(prev.prev_outputs)
-        stripped = replace(prev, paper=None, summary_table=None, prev_outputs={})
-        prev_outputs[prev.module] = stripped
-    elif isinstance(paper, PaperList):
-        paper = resolve(paper)  # F6: one rule for repeated IDs, so the join below is 1:1
-        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
-    elif isinstance(paper, Paper):
-        summary_table = pd.DataFrame({"paper_id": pd.Series([paper.paper_id], dtype=_STRING_DTYPE)})
-    elif isinstance(paper, list | tuple) and all(isinstance(p, Paper) for p in paper):
-        paper = resolve(PaperList(paper))
-        summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
-    elif isinstance(paper, pd.DataFrame):
-        # a text table: data.frame(paper_id = paper$paper_id) has one row per table
-        # row, or no columns at all when the table has no paper_id column
-        summary_table = (
-            pd.DataFrame(
-                {"paper_id": paper["paper_id"].astype(_STRING_DTYPE).reset_index(drop=True)}
-            )
-            if "paper_id" in paper.columns
-            else pd.DataFrame()
-        )
-    else:
-        summary_table = pd.DataFrame(
-            {"paper_id": pd.Series([getattr(paper, "paper_id", None)], dtype=_STRING_DTYPE)}
-        )
-
-    token = _PREV_OUTPUTS.set(prev_outputs)
-    try:
-        _check_unused_args(spec, kwargs)
-        results = spec.func(paper, **kwargs)
-        if isinstance(results, Mapping) and isinstance(results.get("files"), Mapping):
-            _checked_files(results["files"])  # a bad `files` result fails this module
-    except StaleDocumentError:
-        raise  # the CI mutation check: a failed module would hide it
-    except Exception as exc:
-        from metacheck.log import logger
-
-        ids = paper.names if isinstance(paper, PaperList) else [getattr(paper, "paper_id", None)]
-        logger(spec.name, {"paper": ids, "error": str(exc), "details": repr(exc)})
-        raise ModuleError(f"Running the module '{spec.name}' produced errors: {exc}") from exc
-    finally:
-        _PREV_OUTPUTS.reset(token)
-
-    if isinstance(results, pd.DataFrame):
-        results = {"table": results}
-    results = dict(results or {})
-
-    # A key (an API key, an access token) that a module read from a file is
-    # replaced by "[key removed]" in its result, so pytacheck never copies one
-    # into its report, tables or saved results (metacheck #607). data_check
-    # warns about the key itself, by its first characters only.
-    from metacheck.keys import _key_remove
-
-    results, _ = _key_remove(results)
-
-    # the description of the repository's files in the metadata cache (metadata-cache.R); it
-    # never stops a module
-    from metacheck.archives.metadata_cache import _metadata_after_module
-
-    _metadata_after_module(spec.name, results, kwargs)
-
-    traffic_light = results.pop("traffic_light", None) or "info"
-    summary_text = results.pop("summary_text", None)
-    report = results.pop("report", None)
-    if report is None:
-        report = summary_text if summary_text is not None else ""
-
-    mod_summary = results.pop("summary_table", None)
-    na_replace = results.get("na_replace")
-    if isinstance(mod_summary, pd.DataFrame) and "paper_id" in mod_summary.columns:
-        if "paper_id" not in summary_table.columns:
-            # dplyr::left_join() (e.g. after a failed module in a paper-list report)
-            raise ValueError("Join columns in `x` must be present in the data.")
-        suffix = "." + (Path(spec.path).stem if spec.path else spec.name)
-        before = set(summary_table.columns)
-        # Fast path for single-paper runs (99% of report calls): avoid pandas merge overhead.
-        if (
-            len(summary_table) == 1
-            and len(mod_summary) == 1
-            and summary_table.index.equals(mod_summary.index)
-            and summary_table.columns.is_unique
-            and mod_summary.columns.is_unique
-            and (
-                (lp := summary_table["paper_id"].iloc[0]) is not pd.NA
-                and (rp := mod_summary["paper_id"].iloc[0]) is not pd.NA
-                and lp is not None
-                and rp is not None
-                and str(lp) == str(rp)
-            )
-        ):
-            cols: dict[Any, Any] = {c: summary_table[c] for c in summary_table.columns}
-            for col in mod_summary.columns:
-                if col == "paper_id":
-                    continue
-                target_col = f"{col}{suffix}" if col in before else col
-                cols[target_col] = mod_summary[col]
-            summary_table = pd.DataFrame(cols, index=summary_table.index)
-        else:
-            mod_summary = mod_summary.copy()
-            mod_summary["paper_id"] = mod_summary["paper_id"].astype(_STRING_DTYPE)
-            summary_table = summary_table.merge(
-                mod_summary, on="paper_id", how="left", suffixes=("", suffix)
-            )
-        if na_replace is not None:
-            own = [c for c in summary_table.columns if c not in before]
-            summary_table = _apply_na_replace(summary_table, na_replace, own, suffix)
-
-    table = results.pop("table", None)
-    out = ModuleOutput(
-        module=str(module_label),
-        title=spec.title,
-        section=spec.section,
-        table=table,
-        report=report,
-        traffic_light=traffic_light,
-        summary_text=summary_text,
-        summary_table=summary_table,
-        paper=paper,
-        prev_outputs=prev_outputs,
-        extras=results,
-        run_provenance=provenance,
+    # A module's own `llm` value (#894) is the setting llm_use() reads while
+    # that module runs, and for nothing after it. Validate before entering the
+    # module error wrapper, matching R's module_run().
+    llm_override = _module_llm_set(kwargs.get("llm"))
+    spec_params = inspect.signature(spec.func).parameters
+    accepts_llm = "llm" in spec_params or any(
+        p.kind is inspect.Parameter.VAR_KEYWORD for p in spec_params.values()
     )
-    if memo is not None and session is not None and pkey is not None:
-        # keyed on the paper's state after the run (lazy tables are now built),
-        # unless the module changed the paper itself
-        after = _paper_key(paper)
-        if after is not None and after[:3] == pkey[:3] and after[4] == pkey[4]:
-            session.put((*memo, after), out)
-    return out
+    call_kwargs = (
+        {k: v for k, v in kwargs.items() if k != "llm"}
+        if "llm" in kwargs and not accepts_llm
+        else kwargs
+    )
+
+    offline_mode = bool(use_setting("offline", False))
+    effective_llm = (
+        False
+        if offline_mode
+        else (llm_override if llm_override is not None else get_option("metacheck.llm.use"))
+    )
+    with run_session() as session, _context_options({"metacheck.llm.use": effective_llm}):
+        bound = bind_args(spec.func, paper, call_kwargs)
+        try:
+            # an unbindable call raises below, exactly as before; record what was asked for
+            effective = bound
+            if effective is None:
+                effective = {**dict(list(spec.arg_defaults.items())[1:]), **call_kwargs}
+            provenance: dict[str, Any] | None = module_provenance(spec, effective)
+        except Exception:  # pragma: no cover - provenance must never break a run
+            provenance = None
+        memo: tuple[Any, ...] | None = None  # the memo key, minus the paper's state
+        pkey = _paper_key(paper)
+        if bound is not None and provenance is not None and pkey is not None:
+            try:
+                memo = (
+                    str(module_label),
+                    module_identity(spec, provenance),
+                    _freeze(bound),
+                    _memo_options(),
+                )
+            except _Unfreezable:
+                memo = None
+            if memo is not None:
+                hit = session.get((*memo, pkey))
+                if hit is not None:
+                    return hit
+        prev_outputs: dict[str, ModuleOutput] = {}
+
+        if isinstance(paper, ModuleOutput):
+            prev = paper
+            paper = prev.paper
+            summary_table = (
+                prev.summary_table.copy()
+                if prev.summary_table is not None
+                else pd.DataFrame({"paper_id": pd.Series([], dtype="string")})
+            )
+            prev_outputs = dict(prev.prev_outputs)
+            if prev.module != "__chain__":
+                stripped = replace(prev, paper=None, summary_table=None, prev_outputs={})
+                prev_outputs[prev.module] = stripped
+        elif isinstance(paper, PaperList):
+            paper = resolve(paper)  # F6: one rule for repeated IDs, so the join below is 1:1
+            summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
+        elif isinstance(paper, Paper):
+            summary_table = pd.DataFrame(
+                {"paper_id": pd.Series([paper.paper_id], dtype=_STRING_DTYPE)}
+            )
+        elif isinstance(paper, list | tuple) and all(isinstance(p, Paper) for p in paper):
+            paper = resolve(PaperList(paper))
+            summary_table = pd.DataFrame({"paper_id": pd.Series(paper.names, dtype=_STRING_DTYPE)})
+        elif isinstance(paper, pd.DataFrame):
+            # a text table: data.frame(paper_id = paper$paper_id) has one row per table
+            # row, or no columns at all when the table has no paper_id column
+            summary_table = (
+                pd.DataFrame(
+                    {"paper_id": paper["paper_id"].astype(_STRING_DTYPE).reset_index(drop=True)}
+                )
+                if "paper_id" in paper.columns
+                else pd.DataFrame()
+            )
+        else:
+            summary_table = pd.DataFrame(
+                {"paper_id": pd.Series([getattr(paper, "paper_id", None)], dtype=_STRING_DTYPE)}
+            )
+
+        token = _PREV_OUTPUTS.set(prev_outputs)
+        try:
+            _check_unused_args(spec, call_kwargs)
+            results = spec.func(paper, **call_kwargs)
+            if isinstance(results, Mapping) and isinstance(results.get("files"), Mapping):
+                _checked_files(results["files"])  # a bad `files` result fails this module
+        except StaleDocumentError:
+            raise  # the CI mutation check: a failed module would hide it
+        except Exception as exc:
+            from metacheck.log import logger
+
+            ids = (
+                paper.names if isinstance(paper, PaperList) else [getattr(paper, "paper_id", None)]
+            )
+            logger(spec.name, {"paper": ids, "error": str(exc), "details": repr(exc)})
+            raise ModuleError(f"Running the module '{spec.name}' produced errors: {exc}") from exc
+        finally:
+            _PREV_OUTPUTS.reset(token)
+
+        if isinstance(results, pd.DataFrame):
+            results = {"table": results}
+        results = dict(results or {})
+
+        # A key (an API key, an access token) that a module read from a file is
+        # replaced by "[key removed]" in its result, so pytacheck never copies one
+        # into its report, tables or saved results (metacheck #607). data_check
+        # warns about the key itself, by its first characters only.
+        from metacheck.keys import _key_remove
+
+        results, _ = _key_remove(results)
+
+        # the description of the repository's files in the metadata cache (metadata-cache.R); it
+        # never stops a module
+        from metacheck.archives.metadata_cache import _metadata_after_module
+
+        _metadata_after_module(spec.name, results, call_kwargs)
+
+        traffic_light = results.pop("traffic_light", None) or "info"
+        summary_text = results.pop("summary_text", None)
+        report = results.pop("report", None)
+        if report is None:
+            report = summary_text if summary_text is not None else ""
+
+        mod_summary = results.pop("summary_table", None)
+        na_replace = results.get("na_replace")
+        if isinstance(mod_summary, pd.DataFrame) and "paper_id" in mod_summary.columns:
+            if "paper_id" not in summary_table.columns:
+                # dplyr::left_join() (e.g. after a failed module in a paper-list report)
+                raise ValueError("Join columns in `x` must be present in the data.")
+            suffix = "." + (Path(spec.path).stem if spec.path else spec.name)
+            before = set(summary_table.columns)
+            # Fast path for single-paper runs (99% of report calls): avoid pandas merge overhead.
+            if (
+                len(summary_table) == 1
+                and len(mod_summary) == 1
+                and summary_table.index.equals(mod_summary.index)
+                and summary_table.columns.is_unique
+                and mod_summary.columns.is_unique
+                and (
+                    (lp := summary_table["paper_id"].iloc[0]) is not pd.NA
+                    and (rp := mod_summary["paper_id"].iloc[0]) is not pd.NA
+                    and lp is not None
+                    and rp is not None
+                    and str(lp) == str(rp)
+                )
+            ):
+                cols: dict[Any, Any] = {c: summary_table[c] for c in summary_table.columns}
+                for col in mod_summary.columns:
+                    if col == "paper_id":
+                        continue
+                    target_col = f"{col}{suffix}" if col in before else col
+                    cols[target_col] = mod_summary[col]
+                summary_table = pd.DataFrame(cols, index=summary_table.index)
+            else:
+                mod_summary = mod_summary.copy()
+                mod_summary["paper_id"] = mod_summary["paper_id"].astype(_STRING_DTYPE)
+                summary_table = summary_table.merge(
+                    mod_summary, on="paper_id", how="left", suffixes=("", suffix)
+                )
+            if na_replace is not None:
+                own = [c for c in summary_table.columns if c not in before]
+                summary_table = _apply_na_replace(summary_table, na_replace, own, suffix)
+
+        table = results.pop("table", None)
+        out = ModuleOutput(
+            module=str(module_label),
+            title=spec.title,
+            section=spec.section,
+            table=table,
+            report=report,
+            traffic_light=traffic_light,
+            summary_text=summary_text,
+            summary_table=summary_table,
+            paper=paper,
+            prev_outputs=prev_outputs,
+            llm=bool(get_option("metacheck.llm.use")),
+            extras=results,
+            run_provenance=provenance,
+        )
+        if memo is not None and session is not None and pkey is not None:
+            # keyed on the paper's state after the run (lazy tables are now built),
+            # unless the module changed the paper itself
+            after = _paper_key(paper)
+            if after is not None and after[:3] == pkey[:3] and after[4] == pkey[4]:
+                session.put((*memo, after), out)
+        return out
 
 
 def _detach(x: Any) -> Any:

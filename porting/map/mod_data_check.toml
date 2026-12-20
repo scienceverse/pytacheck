@@ -16,6 +16,7 @@
 # R's format() display widths in the data tree.
 [files]
 "inst/modules/data_check.R" = ["src/metacheck/modules/data_check.py", "src/metacheck/modules/_data_check.py"]
+"R/data_validate_helpers.R" = ["src/metacheck/modules/_data_check.py"]
 "R/data_read_file.R" = ["src/metacheck/datacheck/_read_file.py"]
 "R/memory_guard.R" = ["src/metacheck/datacheck/_memory_guard.py"]
 "R/spreadsheet_blocks.R" = ["src/metacheck/datacheck/_spreadsheet_blocks.py"]
@@ -75,6 +76,16 @@
 ".dv_rds_workspace_findings" = "metacheck.modules._data_check:dv_rds_workspace_findings"
 ".dv_rds_workspace_summary_text" = "metacheck.modules._data_check:dv_rds_workspace_summary_text"
 ".dv_space_csv_summary_text" = "metacheck.modules._data_check:dv_space_csv_summary_text"
+# metacheck 0.6.1.2 (163b0a4f)
+# (.metacheck_libpaths and .xlsx_range are R-only internals: guarded children use
+# sys.executable, and .xlsx block streaming uses lxml.etree.iterparse)
+".memory_guard_min_use" = "metacheck.datacheck._memory_guard:_memory_guard_min_use"
+".r_object_what" = "metacheck.modules._data_check:r_object_what"
+".r_packages_text" = "metacheck.modules._data_check:r_packages_text"
+".r_object_missing_text" = "metacheck.modules._data_check:r_object_missing_text"
+".r_object_not_read" = "metacheck.modules._data_check:r_object_not_read"
+".dv_r_object_findings" = "metacheck.modules._data_check:dv_r_object_findings"
+".dv_r_object_summary_text" = "metacheck.modules._data_check:dv_r_object_summary_text"
 
 # R/keys.R: keys in text and files (#607); module_run() calls .key_remove() on every result
 ".key_rules" = "metacheck.keys:_key_rules"

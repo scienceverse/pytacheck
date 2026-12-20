@@ -540,6 +540,7 @@ def test_module_metadata() -> None:
         "tables_dir",
         "workers",
         "results_dir",
+        "llm",
     ]
     assert sig.parameters["timeout"].default == 600
     assert sig.parameters["total_timeout"].default == 3600
@@ -983,3 +984,56 @@ def test_module_output_pickles(paper: pc.Paper, repro_fixture: Any) -> None:
     back = pickle.loads(pickle.dumps(mo))
     pd.testing.assert_frame_equal(back.table, mo.table)
     assert back.summary_text == mo.summary_text
+
+
+def test_repro_metacheck_options_uses_active_scoped_options() -> None:
+    from metacheck.utils import local_options
+
+    with local_options({"metacheck.llm.use": True, "metacheck.custom_test_opt": "scoped"}):
+        opts = h._metacheck_options()
+        assert opts.get("metacheck.llm.use") is True
+        assert opts.get("metacheck.custom_test_opt") == "scoped"
+    assert "metacheck.custom_test_opt" not in h._metacheck_options()
+
+
+def test_repro_run_missing_sets_per_module_llm_false_without_mutating_global(
+    paper: pc.Paper, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.llm import llm_use
+    from metacheck.utils import local_options
+
+    seen_args: dict[str, Any] = {}
+
+    def fake_module_run(cur: Any, mod: str, **kwargs: Any) -> Any:
+        seen_args[mod] = dict(kwargs)
+        return pc.module.ModuleOutput(
+            module=mod,
+            title=mod,
+            section="general",
+            traffic_light="na",
+            summary_text="",
+            paper=paper,
+        )
+
+    monkeypatch.setattr("metacheck.module.module_run", fake_module_run)
+    with local_options({"metacheck.llm.use": True}):
+        for mod in ("repo_check", "data_check", "code_check"):
+            h.run_missing(
+                paper,
+                mod,
+                local_path=None,
+                local_only=True,
+                model=None,
+                params=None,
+                cache=True,
+                skip_on_api_limit=True,
+                download="none",
+                skip_types=None,
+                peek_zips=False,
+                max_file_size=100,
+                max_download_size=100,
+            )
+        assert llm_use() is True
+    assert seen_args["repo_check"]["llm"] is False
+    assert seen_args["data_check"]["llm"] is False
+    assert seen_args["code_check"]["llm"] is False

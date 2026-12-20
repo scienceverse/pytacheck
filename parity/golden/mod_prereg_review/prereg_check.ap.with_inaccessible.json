@@ -14,7 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "na_replace"
+      "llm",
+      "na_replace",
+      "registrations"
     ],
     "v": [
       {
@@ -58,6 +60,7 @@
           "exploratory_analyses",
           "sample_size",
           "additional_comments",
+          "sample_size_text",
           "paper_id",
           "counted"
         ],
@@ -182,10 +185,10 @@
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
               null,
-              "We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist."
+              null
             ]
           },
           {
@@ -193,6 +196,13 @@
             "v": [
               null,
               "We also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful)."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist."
             ]
           },
           {
@@ -220,7 +230,7 @@
           "<a href='https://osf.io/8c3kb' target='_blank'>osf.io/8c3kb<\/a> is an Open-Ended Registration. This template is also used to store a fixed copy of files, and the article does not say the study was preregistered, so it is not counted as a preregistration.",
           "These AsPredicted preregistrations were read from AsPredicted's web pages, because no ResearchBox API key is set. AsPredicted asks for a captcha after several pages, after which no more are read. Set a key with `rbox_token()` (make one at https://researchbox.org/api).",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>id<\/th><th>sample_<wbr>size<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>by8i8v<\/td><td>We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>AsPredicted<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>To err is human<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>by8i8v<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2025/11/27 23:20 (PT)<\/td><\/tr><tr class=\"even\"><td>date_registered<\/td><td>2025-11-27<\/td><\/tr><tr class=\"odd\"><td>existing_data_explanation<\/td><td>No, no data have been collected for this study yet.<\/td><\/tr><tr class=\"even\"><td>research_questions<\/td><td>Automation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.<\/td><\/tr><tr class=\"odd\"><td>design_dependent_variables<\/td><td>We will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.<\/td><\/tr><tr class=\"even\"><td>study_design_overview<\/td><td>Two conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.<\/td><\/tr><tr class=\"odd\"><td>statistical_tests<\/td><td>We will perform an independent t-test on the number of mistakes in each group.<\/td><\/tr><tr class=\"even\"><td>outliers_and_exclusions<\/td><td>none are expected.<\/td><\/tr><tr class=\"odd\"><td>sample_size<\/td><td>We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.<\/td><\/tr><tr class=\"even\"><td>additional_comments<\/td><td>We also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).<\/td><\/tr><tr class=\"odd\"><td>paper_id<\/td><td>p_ap_inacc<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n",
+          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>AsPredicted<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>To err is human<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>by8i8v<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://aspredicted.org/by8i8v.pdf<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2025/11/27 23:20 (PT)<\/td><\/tr><tr class=\"even\"><td>date_registered<\/td><td>2025-11-27<\/td><\/tr><tr class=\"odd\"><td>existing_data_explanation<\/td><td>No, no data have been collected for this study yet.<\/td><\/tr><tr class=\"even\"><td>research_questions<\/td><td>Automation can be used to check for errors in scientific manuscripts, and inform authors about possible corrections. In this study we examine the usefulness of metacheck to improve best practices.<\/td><\/tr><tr class=\"odd\"><td>design_dependent_variables<\/td><td>We will code all manuscripts for mistakes, and count the total number of mistakes per manuscript.<\/td><\/tr><tr class=\"even\"><td>study_design_overview<\/td><td>Two conditions. In one, researchers receive automated feedback. In the control condition, they do not receive feedback.<\/td><\/tr><tr class=\"odd\"><td>statistical_tests<\/td><td>We will perform an independent t-test on the number of mistakes in each group.<\/td><\/tr><tr class=\"even\"><td>outliers_and_exclusions<\/td><td>none are expected.<\/td><\/tr><tr class=\"odd\"><td>additional_comments<\/td><td>We also measured the expertise of researchers (in years) to explore whether the automated tool would be more useful, the less research experience researchers had. We also asked researchers to rate how useful they found the checklist or app on a scale from 1 (not at all) to 7 (extremely useful).<\/td><\/tr><tr class=\"even\"><td>sample_size_text<\/td><td>We randomly assigned 50 scientists to a condition where their manuscript was automatically checked for errors, and 50 scientists to a control condition with a checklist.<\/td><\/tr><tr class=\"odd\"><td>paper_id<\/td><td>p_ap_inacc<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate of deviations from preregistrations, see:\n\nvan den Akker O, Bakker M, van Assen M, Pennington C, Verweij L, Elsherif M, Claesen A, Gaillard S, Yeung S, Frankenberger J, Krautter K, Cockcroft J, Kreuer K, Evans T, Heppel F, Schoch S, Korbmacher M, Yamada Y, Albayrak-Aydemir N, Wicherts J (2024). &ldquo;The potential of preregistration in psychology: Assessing preregistration producibility and preregistration-study consistency.&rdquo; <em>Psychological Methods<\/em>. <a href=\"https://doi.org/10.1037/met0000687\">doi:10.1037/met0000687<\/a>.\n\nFor educational material on how to report deviations from preregistrations, see:\n\nLakens, Daniël (2024). &ldquo;When and How to Deviate From a Preregistration.&rdquo; <em>Collabra: Psychology<\/em>, <b>10<\/b>(1), 117094. <a href=\"https://doi.org/10.1525/collabra.117094\">doi:10.1525/collabra.117094<\/a>.\n\n:::\n"
         ],
         "names": [
@@ -256,7 +266,10 @@
           "open_ended_not_counted",
           "not_preregistered",
           "not_preregistered_statement",
-          "registered_report"
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
         ],
         "v": [
           {
@@ -300,7 +313,31 @@
             "v": [
               false
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -308,9 +345,72 @@
         "v": [
           0
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

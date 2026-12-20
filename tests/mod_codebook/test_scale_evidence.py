@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from metacheck.datacheck.scale_evidence import (
     _code_measurement_models,
@@ -461,3 +463,188 @@ def test_internal_evidence_helpers() -> None:
     w = _code_words('rowMeans(select(., contains("mood"), paste("m", 1:2, sep = "")))', "r")
     assert "mood" in w["contains"]
     assert w["sequences"] == [{"names": ["m1", "m2"]}]
+
+
+def test_code_score_only_counts_excludes_comparisons_and_counts(tmp_path: Path) -> None:
+    """Port of test-scale-evidence.R: .code_score_only_counts."""
+    from metacheck.datacheck.scale_evidence import _code_score_only_counts
+
+    p = tmp_path / "a.R"
+    p.write_text(
+        "\n".join(
+            [
+                "share_agree <- mean(agree$sentence_tobii == agree$sentence_corrected)",
+                "n_miss <- sum(is.na(dat$q1))",
+                'n_q <- sum(grepl("^q", names(dat)))',
+                "hits <- dat %>% filter(sum(q1 > 3) > 0)",
+                "dat$m <- mean(c(dat$q1, dat$q2), na.rm = TRUE)",
+                'dat$s <- rowSums(dat[, c("q1", "q2")] == 1)',
+                "dat <- dat |> mutate(t = mean(c(q1, q2))) |> select(id, t)",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    st = _code_score_statements([p])
+    assert st["target"].tolist() == ["m", "s", "t"]
+    assert _code_score_only_counts("x <- mean(a$p == a$q)") is True
+    assert _code_score_only_counts("x <- sum(a %in% c(1, 2))") is True
+    assert _code_score_only_counts("x <- mean(c(a, b))") is False
+    assert _code_score_only_counts("x <- sum(a == 1) + mean(c(a, b))") is False
+    assert _code_score_only_counts("COMPUTE x = MEAN(a, b).") is False
+    assert _code_score_only_counts("x <- y") is False
+
+
+def test_code_score_statements_dedup_memo_budget_and_empty_ipynb(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Port of test-scale-evidence.R: copies, session memo, max_total, and #891 notebooks."""
+    import metacheck.datacheck.scale_evidence as se
+    from metacheck.module import run_session
+
+    script = '# Financial actions\ndat$act <- rowMeans(dat[, c("ACT1_1", "ACT1_2")])\n'
+    paths = []
+    for folder in ("1A", "1B", "2A"):
+        (tmp_path / folder).mkdir()
+        fp = tmp_path / folder / "score.R"
+        fp.write_text(script, encoding="utf-8")
+        paths.append(str(fp))
+    other = tmp_path / "other.R"
+    other.write_text(script.replace("ACT1_2", "ACT1_9"), encoding="utf-8")
+    paths.append(str(other))
+
+    assert se._same_file_before(paths) == [False, True, True, False]
+    assert se._same_file_before([]) == []
+    st = _code_score_statements(paths)
+    assert st["code_file"].tolist() == [paths[0], paths[3]]
+    assert st["target"].tolist() == ["act", "act"]
+    st2 = _code_score_statements(paths, max_files=2)
+    assert st2["code_file"].tolist() == [paths[0], paths[3]]
+
+    # Session memoisation and set cancellation across files
+    fa = tmp_path / "a.R"
+    fb = tmp_path / "b.R"
+    fa.write_text(
+        'items <- c("rse1", "rse2")\ndat$rse <- rowMeans(dat[, items])\n', encoding="utf-8"
+    )
+    fb.write_text(
+        'items <- 3\nmore <- c("k1", "k2")\ndat$k <- rowMeans(dat[, more])\n', encoding="utf-8"
+    )
+    pair = [str(fa), str(fb)]
+    plain = _code_score_statements(pair)
+    assert plain["target"].tolist() == ["rse", "k"]
+    assert plain.attrs["sets"] == {"more": ["k1", "k2"]}
+    assert _code_score_statements([pair[0]]).attrs["sets"] == {"items": ["rse1", "rse2"]}
+
+    n_read = 0
+    real_fn = se._code_file_statements
+
+    def counting(p: str) -> dict[str, Any]:
+        nonlocal n_read
+        n_read += 1
+        return real_fn(p)
+
+    monkeypatch.setattr(se, "_code_file_statements", counting)
+    with run_session():
+        first = _code_score_statements(pair)
+        again = _code_score_statements(pair)
+    assert n_read == 2
+    pd.testing.assert_frame_equal(first, plain)
+    pd.testing.assert_frame_equal(again, plain)
+
+    # max_total keeps smallest scripts in original order
+    big = tmp_path / "big.R"
+    small = tmp_path / "small.R"
+    tiny = tmp_path / "tiny.R"
+    big.write_text(
+        'dat$a <- rowMeans(dat[, c("a1", "a2")])\n' + "# generated\n" * 200, encoding="utf-8"
+    )
+    small.write_text('dat$b <- rowMeans(dat[, c("b1", "b2")])\n', encoding="utf-8")
+    tiny.write_text('dat$c <- rowMeans(dat[, c("c1", "c2")])\n', encoding="utf-8")
+    p3 = [str(big), str(small), str(tiny)]
+    assert _code_score_statements(p3)["target"].tolist() == ["a", "b", "c"]
+    room = small.stat().st_size + tiny.stat().st_size + 10
+    assert _code_score_statements(p3, max_total=room)["target"].tolist() == ["b", "c"]
+    assert _code_score_statements(p3, max_size=1000, max_total=room)["target"].tolist() == [
+        "b",
+        "c",
+    ]
+    assert len(_code_score_statements(p3, max_total=0)) == 0
+
+    # #891: empty / markdown-only notebooks do not fail; code notebook still read
+    nb_empty = tmp_path / "empty.ipynb"
+    nb_text = tmp_path / "text.ipynb"
+    nb_code = tmp_path / "code.ipynb"
+    nb_empty.write_text(
+        '{"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}', encoding="utf-8"
+    )
+    nb_text.write_text(
+        '{"cells": [{"cell_type": "markdown", "source": ["# Notes"]}], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}',
+        encoding="utf-8",
+    )
+    nb_code.write_text(
+        json.dumps(
+            {
+                "cells": [
+                    {
+                        "cell_type": "code",
+                        "source": ['df$wb <- rowMeans(df[, c("wb_1", "wb_2", "wb_3")])'],
+                    }
+                ],
+                "metadata": {},
+                "nbformat": 4,
+                "nbformat_minor": 5,
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert len(_code_score_statements([nb_empty, nb_text])) == 0
+    st_nb = _code_score_statements([nb_empty, nb_code])
+    assert len(st_nb) == 1
+    assert {"wb_1", "wb_2", "wb_3"} <= set(st_nb["words"].iat[0])
+
+
+def test_scale_structure_fills_code_locations_and_appends_deposit_files(tmp_path: Path) -> None:
+    """Port of test-scale-evidence.R: .scale_structure."""
+    from metacheck.datacheck.scale_candidates import _scale_file_features
+    from metacheck.datacheck.scale_evidence import _scale_structure
+
+    script = tmp_path / "score.R"
+    script.write_text("x <- 1\n", encoding="utf-8")
+    sdf = pd.DataFrame(
+        {
+            "repo_url": ["https://osf.io/abcde"] * 3,
+            "file_path": ["data.csv", "code/score.R", "code/gone.R"],
+            "file_name": ["data.csv", "score.R", "gone.R"],
+            "data_type": ["data", "code", "code"],
+            "file_location": [str(tmp_path / "data.csv"), pd.NA, pd.NA],
+        }
+    )
+    code_tbl = pd.DataFrame(
+        {
+            "repo_url": ["https://osf.io/abcde"] * 2,
+            "file_path": ["code/score.R", "code/gone.R"],
+            "file_location": [str(script), str(tmp_path / "not there.R")],
+        }
+    )
+    got = _scale_structure(sdf, code_tbl, ["docs/Supplementary Materials.docx", "data.csv", None])
+    assert got is not None
+    assert got["file_location"].iloc[:2].tolist() == [str(tmp_path / "data.csv"), str(script)]
+    assert pd.isna(got["file_location"].iat[2])
+    assert got["file_name"].tolist() == [
+        "data.csv",
+        "score.R",
+        "gone.R",
+        "Supplementary Materials.docx",
+    ]
+    assert all(pd.isna(got.loc[3, c]) for c in got.columns if c != "file_name")
+
+    pd.testing.assert_frame_equal(_scale_structure(sdf), sdf)
+    pd.testing.assert_frame_equal(_scale_structure(sdf, code_tbl.iloc[:0]), sdf)
+    assert _scale_structure(None, code_tbl, "a.docx") is None
+
+    sdf2 = sdf.copy()
+    sdf2.loc[1, "file_location"] = str(tmp_path / "own.R")
+    assert _scale_structure(sdf2, code_tbl)["file_location"].iat[1] == str(tmp_path / "own.R")
+    assert _scale_file_features(sdf.iloc[:0], "", got["file_name"].tolist())["docs"] is True
+    assert _scale_file_features(sdf.iloc[:0], "", sdf["file_name"].tolist())["docs"] is False

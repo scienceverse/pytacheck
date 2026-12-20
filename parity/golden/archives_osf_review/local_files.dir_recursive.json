@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 129,
+    "nrow": 132,
     "names": [
       "repo_url",
       "file_name",
@@ -146,6 +146,9 @@
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures",
+          "upstream/metacheck/tests/testthat/fixtures",
+          "upstream/metacheck/tests/testthat/fixtures",
+          "upstream/metacheck/tests/testthat/fixtures",
           "upstream/metacheck/tests/testthat/fixtures"
         ]
       },
@@ -154,6 +157,7 @@
         "v": [
           "bibr-export-v12.6.schema.json",
           "bibr-export-v12.schema.json",
+          "bibr-export-v13.schema.json",
           "full.json",
           "platform_12_1.json",
           "PMC4383902.json",
@@ -162,6 +166,8 @@
           "probe_html.json",
           "publisher_xml_12_6.json",
           "publisher_xml_full_12_6.json",
+          "v13_full.json",
+          "v13_publisher_xml.json",
           "analysis_no_comments.R",
           "analysis.R",
           "data.csv",
@@ -414,6 +420,9 @@
           null,
           null,
           null,
+          null,
+          null,
+          null,
           null
         ]
       },
@@ -422,6 +431,7 @@
         "v": [
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/bibr-export-v12.6.schema.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/bibr-export-v12.schema.json",
+          "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/bibr-export-v13.schema.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/full.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/platform_12_1.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/PMC4383902.json",
@@ -430,6 +440,8 @@
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/probe_html.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_12_6.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/publisher_xml_full_12_6.json",
+          "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/v13_full.json",
+          "<repo>/upstream/metacheck/tests/testthat/fixtures/bibr12/v13_publisher_xml.json",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/analysis_no_comments.R",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/analysis.R",
           "<repo>/upstream/metacheck/tests/testthat/fixtures/code_files/data.csv",
@@ -556,6 +568,7 @@
         "v": [
           183280,
           134950,
+          182369,
           10221,
           129548,
           110717,
@@ -564,6 +577,8 @@
           8770,
           4541,
           6118,
+          12470,
+          4713,
           85,
           166,
           12,
@@ -698,6 +713,9 @@
           "data",
           "data",
           "data",
+          "data",
+          "data",
+          "data",
           "code",
           "code",
           "data",
@@ -821,6 +839,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

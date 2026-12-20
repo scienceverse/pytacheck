@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -112,7 +113,7 @@
             "t": "chr",
             "v": [
               null,
-              null
+              "10.31235/osf.io/4hmb6"
             ]
           },
           {
@@ -134,7 +135,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 77 references with DOIs. We found 2 replications for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "We checked 77 of 78 references; 1 had no DOI. We found 2 replications for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313<\/td><td>Pillaud, N., Chassaing-Monjou, C., & Cottin, A. (2026). I react to bodies but not faces, a replication and extension of Aviezer et al. (2012). Emotion. <a href='https://doi.org/10.1037/emo0001621' target='_blank'>doi:10.1037/emo0001621<\/a><\/td><\/tr><tr class=\"even\"><td>Aviezer, H., Trope, Y., & Todorov, A. (2012). Body cues, not facial expressions, discriminate between intense positive and negative emotions. Science, 338(6111), 1225-1229. https://doi.org/10.1126/science.1224313<\/td><td>Camerer, C. F., Dreber, A., Holzmeister, F., Ho, T.-H., Huber, J., Johannesson, M., Kirchler, M., Nave, G., Nosek, B. A., Pfeiffer, T., Altmejd, A., Buttrick, N., Chan, T., Chen, Y., Forsell, E., Gampa, A., Heikensten, E., Hummer, L., Imai, T., … Wu, H. (2018). Evaluating the replicability of social science experiments in Nature and Science between 2010 and 2015. Nature Human Behaviour, 2(9), 637–644. https://doi.org/10.1038/s41562-018-0399-z Individual report available at <a href='https://osf.io/367yu' target='_blank'>osf.io/367yu<\/a> <a href='https://doi.org/10.1038/s41562-018-0399-z' target='_blank'>doi:10.1038/s41562-018-0399-z<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -173,6 +174,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -180,6 +187,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

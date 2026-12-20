@@ -12,7 +12,11 @@ tp_seed_pps <- function(source_kind = "pps", date_str = "2026-04-01") {
   dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
   df <- metacheck:::.pps_read_csv(tp_fixture_csv())
   attr(df, "date") <- as.Date(date_str)
-  urls <- metacheck:::.pps_tortured_urls
+  urls <- c(
+    pps = metacheck:::.pps_tortured_url,
+    snapshot = "https://raw.githubusercontent.com/scienceverse/snapshots/data/databases/pps/tortured.csv",
+    backup = "https://raw.githubusercontent.com/scienceverse/problematic-paper-screener-backup/main/data/tortured.csv"
+  )
   attr(df, "source") <- urls[[source_kind]]
   saveRDS(df, file.path(data_dir, "pps_tortured.Rds"), compress = "xz")
   rm(list = ls(metacheck:::.pps_cache, all.names = TRUE), envir = metacheck:::.pps_cache)

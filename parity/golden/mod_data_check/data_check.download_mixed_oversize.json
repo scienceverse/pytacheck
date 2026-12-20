@@ -14,6 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
       "findings",
       "careless",
       "demographics",
@@ -594,9 +597,9 @@
           "#### Data Tree",
           "Where the files sit within each repository. Each file is followed by how it was classified, which study it belongs to; junk files, hidden files and empty folders are marked.",
           "**Repository: https://osf.io/abcde**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── data/\n│   └── study.csv     📊 data      ex1\n├── materials/\n│   └── stimulus.png  📁 materials ex1\n├── analysis.R        💻 code      ex1\n└── README.md         📄 readme\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── data/\n│   └── study.csv     📊 data      repo 1\n├── materials/\n│   └── stimulus.png  📁 materials repo 1\n├── analysis.R        💻 code      repo 1\n└── README.md         📄 readme\n```\n:::",
           "**Repository: https://osf.io/gated**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    └── messy.csv  📊 data ex2\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    └── messy.csv  📊 data repo 2\n```\n:::",
           "#### Data Files",
           "::: {.panel-tabset}\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><th>gender<\/th><th class=\"dt-right\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">23<\/td><td>Male<\/td><td class=\"dt-right\">0.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">35<\/td><td>Female<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">41<\/td><td>Male<\/td><td class=\"dt-right\">1.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">29<\/td><td>Female<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">30<\/td><td>Male<\/td><td class=\"dt-right\">2.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">22<\/td><td>Female<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">19<\/td><td>Male<\/td><td class=\"dt-right\">3.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">55<\/td><td>Female<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">61<\/td><td>Male<\/td><td class=\"dt-right\">4.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">44<\/td><td>Female<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">38<\/td><td>Male<\/td><td class=\"dt-right\">5.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">27<\/td><td>Female<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">33<\/td><td>Male<\/td><td class=\"dt-right\">6.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">25<\/td><td>Female<\/td><td class=\"dt-right\">7<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">48<\/td><td>Male<\/td><td class=\"dt-right\">7.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">52<\/td><td>Female<\/td><td class=\"dt-right\">8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">36<\/td><td>Male<\/td><td class=\"dt-right\">8.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">40<\/td><td>Female<\/td><td class=\"dt-right\">9<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">21<\/td><td>Male<\/td><td class=\"dt-right\">9.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">26<\/td><td>Female<\/td><td class=\"dt-right\">10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
@@ -712,6 +715,74 @@
             "t": "int",
             "v": [
               0
+            ]
+          }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_url",
+          "paper_id",
+          "error"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "repo_url",
+          "file_name",
+          "file_size"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "https://osf.io/gated"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "messy.csv"
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              2128
             ]
           }
         ]
@@ -857,9 +928,11 @@
           "data_format",
           "group",
           "referenced_by",
+          "group_by_repo",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -1004,6 +1077,16 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "README.md",
@@ -1021,6 +1104,16 @@
               true,
               true,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -1345,6 +1438,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -30,9 +30,13 @@ _HOST = "data.4tu.nl"
 # first, so 10.4121/7f866e02-... gave the id "7" (U41)
 _ID_PATTERNS = (
     r"10\.4121/uuid:([0-9a-f-]{36})",
-    r"10\.4121/([0-9a-f-]{36})",
-    r"10\.4121/([0-9]+)",
+    r"10\.4121/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
     r"data\.4tu\.nl/datasets/([0-9a-f-]{36})",
+    # Guard the end of a numeric DOI (with an atomic version suffix) so neither
+    # a truncated hex UUID starting with digits ("10.4121/6ec9e536-afd3-") nor
+    # a malformed version suffix ("10.4121/123.v1-extra", "10.4121/123.vXYZ")
+    # falls back to a prefix numeric ID
+    r"10\.4121/([0-9]+)(?>\.v[0-9]+)?(?![0-9a-z_-])(?!\.v)",
     # figshare-style article URLs: articles/<id>, articles/_/<id>/<version> and
     # articles/<type>/<title>/<id>/<version> (metacheck knows only the dataset type)
     r"data\.4tu\.nl/articles/(?:_/|[a-z_]+/[^/?#\s]+/)?([0-9]+)(?![^/?#\s])",
@@ -54,7 +58,7 @@ def researchdata4tu_links(paper: Any) -> pd.DataFrame:
     bare = (
         r"(?:https?://)?(?:www\.)?data\.4tu\.nl/(?:articles|datasets)/"
         r"[A-Za-z0-9/_.-]*"
-        r"|(?:https?://)?(?:doi\.org/)?10\.4121/(?:uuid:)?[A-Za-z0-9-]+(?:\.v[0-9]+)?"
+        r"|(?:https?://)?(?:doi\.org/)?10\.4121/(?:uuid:)?(?>[A-Za-z0-9-]+)(?>\.v[0-9]+)?(?![A-Za-z0-9_-])(?!\.v)"
     )
     other = _scan_links(paper, bare, ["data.4tu.nl/", "10.4121/"])
     links = _collect_links([found_href, other])

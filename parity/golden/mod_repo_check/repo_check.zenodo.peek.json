@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -64,10 +65,12 @@
           "archive_member",
           "archive_format",
           "archive_size",
+          "archive_file_path",
           "data_type",
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -230,6 +233,19 @@
           {
             "t": "chr",
             "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              "stimuli.zip",
+              "stimuli.zip",
+              "stimuli.zip"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "unknown",
               "data",
               "output",
@@ -277,6 +293,19 @@
               "ex1",
               "ex1",
               null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
             ]
           },
           {
@@ -478,6 +507,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -493,10 +528,12 @@
           "archive_member",
           "archive_format",
           "archive_size",
+          "archive_file_path",
           "data_type",
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -565,6 +602,14 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -1163,6 +1208,7 @@
           "archive_member",
           "archive_format",
           "archive_size",
+          "archive_file_path",
           "data_type",
           "doc_role",
           "file_kind"
@@ -1214,6 +1260,10 @@
           },
           {
             "t": "dbl",
+            "v": []
+          },
+          {
+            "t": "chr",
             "v": []
           },
           {
@@ -1336,6 +1386,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

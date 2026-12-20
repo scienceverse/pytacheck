@@ -294,10 +294,11 @@ def test_ap_schema() -> None:
         "template_name", "id", "link", "title", "date_created", "date_registered",
         "existing_data_explanation", "research_questions", "design_dependent_variables",
         "study_design_overview", "statistical_tests", "outliers_and_exclusions",
-        "exploratory_analyses", "sample_size", "additional_comments",
+        "exploratory_analyses", "sample_size", "additional_comments", "sample_size_text",
     ]  # fmt: skip
     assert out["date_registered"].isna().tolist() == [True, True]
-    assert out["sample_size"].tolist() == ["10", "20"]
+    assert out["sample_size"].tolist() == [10, 20]
+    assert out["sample_size_text"].tolist() == ["10", "20"]
     assert out["id"].tolist() == ["nq4xa3", "by8i8v"]
     assert pr.frame_schema(out)["title"] == "One\n\nNA"
     assert pr.ap_schema(table.iloc[0:0]).shape == (0, 0)
@@ -305,8 +306,10 @@ def test_ap_schema() -> None:
 
 def test_prereg_schema_template() -> None:
     df = pr.prereg_schema()
-    assert df.shape == (1, 69)
+    assert df.shape == (1, 70)
     assert list(df.columns[:3]) == ["id", "date_created", "template_name"]
+    assert pd.api.types.is_integer_dtype(df["sample_size"])
+    assert pd.api.types.is_string_dtype(df["sample_size_text"])
     assert df.isna().all().all()
 
 

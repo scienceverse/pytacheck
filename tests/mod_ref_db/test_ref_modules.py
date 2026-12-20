@@ -58,13 +58,14 @@ def test_ref_miscitation_all_matched_papers_reported(demo: pc.Paper) -> None:
         }
     )
     out = module_run(demo, "ref_miscitation", db=db)
-    assert len(out.report) == 2
+    assert out.report[0] == "We checked 5 references with DOIs."
+    assert len(out.report) == 3
 
 
 def test_ref_miscitation_default_db(demo: pc.Paper) -> None:
     out = module_run(demo, "ref_miscitation")
     assert out.traffic_light == "na"  # nothing to check (metacheck 0.4), not green
-    assert out.report == "We detected no miscited papers"
+    assert out.report == "We checked 5 references with DOIs. We detected no miscited papers"
     assert list(out.table.columns) == [
         "paper_id",
         "bib_id",
@@ -85,7 +86,8 @@ def test_ref_miscitation_instances() -> None:
     out = module_run(paper, "ref_miscitation")
     assert out.traffic_light == "yellow"
     assert out.summary_text == "We found 8 citations to papers that are commonly miscited."
-    first, second, third = out.report
+    header, first, second, third = out.report
+    assert header == "We checked 3 references with DOIs."
     assert "*5 of 6 Instances:*" in first
     assert first.count("\n> ") == 5
     assert "*1 Instance:*\n\n> Body sentence 3 cites 0 and 1." in second
@@ -117,7 +119,8 @@ def test_ref_miscitation_counts_only_citation_xrefs(demo: pc.Paper) -> None:
     assert out.table["citation"].isna().tolist() == [True]
     # the uncited reference is still reported, without an "NA" quote
     assert out.report == [
-        "**10.1037/0003-066x.54.6.408**\n\nR\n\nW\n\n*No in-text citations were detected.*"
+        "We checked 5 references with DOIs.",
+        "**10.1037/0003-066x.54.6.408**\n\nR\n\nW\n\n*No in-text citations were detected.*",
     ]
 
 
@@ -132,7 +135,8 @@ def test_ref_miscitation_paperlist_instances_skip_uncited_papers() -> None:
         ]
     )
     out = module_run(papers, "ref_miscitation")
-    (rep,) = out.report
+    header, rep = out.report
+    assert header == "We checked 3 references with DOIs."
     assert rep.endswith("*1 Instance:*\n\n> Body sentence 1 cites 0.")
     assert "> NA" not in rep
     assert out.summary_text == "We found 3 citations to papers that are commonly miscited."
@@ -313,9 +317,8 @@ def test_ref_retraction_paperlist_order() -> None:
 def test_ref_retraction_no_hits() -> None:
     out = module_run(ref_paper(["10.1000/not.in.rw", None, ""]), "ref_retraction")
     assert out.traffic_light == "na"
-    # U82: metacheck says "1 references"
     assert out.report == (
-        "We checked 1 reference with DOIs. "
+        "We checked 1 of 3 references; 2 had no DOI. "
         "No citations to articles in the RetractionWatch database were found."
     )
 
@@ -461,7 +464,8 @@ def test_ref_miscitation_na_doi_rows_are_not_instances() -> None:
             "warning": ["WX", "WN", "WA"],
         }
     )
-    x, a = module_run(paper, "ref_miscitation", db=db).report
+    header, x, a = module_run(paper, "ref_miscitation", db=db).report
+    assert header == "We checked 2 of 3 references; 1 had no DOI."
     assert x.endswith(
         "*5 Instances:*\n\n> Body sentence 1 cites 1.\n\n> Body sentence 3 cites 1.\n\n"
         "> Body sentence 6 cites 1.\n\n> Body sentence 7 cites 1.\n\n> Body sentence 9 cites 1."
@@ -490,11 +494,12 @@ def test_ref_miscitation_many_citations_is_fast_and_exact() -> None:
     start = time.perf_counter()
     out = module_run(paper, "ref_miscitation", db=db)
     assert time.perf_counter() - start < 5
-    assert len(out.report) == 200
+    assert len(out.report) == 201
+    assert out.report[0] == "We checked 400 references with DOIs."
     assert out.summary_table.shape == (1, 201)
     # compare the instance counts with a naive scan of the detailed table
     table = out.table
-    for doi, rep in zip(dict.fromkeys(table["doi"]), out.report, strict=True):
+    for doi, rep in zip(dict.fromkeys(table["doi"]), out.report[1:], strict=True):
         n = len(_naive_instances(table, doi))
         if n == 0:
             assert rep.endswith("*No in-text citations were detected.*")

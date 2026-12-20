@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from metacheck._r.base import as_character, trimws
-from metacheck._r.regex import compile_r, sub
-from metacheck._values import field, is_missing
+from metacheck._r.regex import compile_r
+from metacheck._values import is_missing
 from metacheck.db._utils import (
     NA_character,
     NA_real,
@@ -24,22 +26,68 @@ if TYPE_CHECKING:
 
 __all__ = ["doi_clean", "doi_lookup", "doi_resolves", "doi_valid_format"]
 
-# doi_clean() substitutions, in order (pattern, replacement, ignore.case, perl)
-_CLEAN_STEPS = (
-    (r"^https?://(dx\.)?doi\.org/", "", True, False),
-    (r"^doi\s*:\s*", "", True, False),
-    # journal-specific "doi" like
-    # http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0004153
-    (r"^.*?(10\.\d{3,}.*)$", r"\1", False, True),
-    (r"#.*$", "", False, False),  # section markers
-    (r"/full$", "", False, False),  # /full at the end
-)
+# glibc iswspace(): Unicode whitespace excluding NBSP (U+00A0, U+2007, U+202F) and U+0085
+_TRE_SPACE = "\t\n\v\f\r \u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000"
+_TRE_SPACE_RE = re.compile(f"[{_TRE_SPACE}]+")
+_PREFIX_URL_RE = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
+_PREFIX_DOI_RE = re.compile(rf"^doi[{_TRE_SPACE}]*:[{_TRE_SPACE}]*", re.IGNORECASE)
+_EMBEDDED_DOI_RE = re.compile(r"^.*?(10\.[0-9]{3,}.*)$")
+_HASH_FRAG_RE = re.compile(r"(?<!;2-)#.*$")
+_TRAIL_FULL_RE = re.compile(r"/full$")
+_TRAIL_PUNCT_RE = re.compile(r"[.,;:]+$")
+
+_ENT_LT_RE = re.compile(r"&lt;", re.IGNORECASE)
+_ENT_GT_RE = re.compile(r"&gt;", re.IGNORECASE)
+_ENT_DASH_RE = re.compile(r"&(?:ndash|mdash|minus);", re.IGNORECASE)
+_ENT_NBSP_RE = re.compile(r"&(?:nbsp|#160|#x0*a0|x0*a0);?", re.IGNORECASE)
+_ENT_AMP_RE = re.compile(r"&amp;", re.IGNORECASE)
+
+_HAS_PCT_RE = re.compile(r"%[0-9A-Fa-f]{2}")
+_PCT_RUN_RE = re.compile(r"(?:%(?!(?:0[0-9A-Fa-f]|1[0-9A-Fa-f]|20|23|25|7[Ff]))[0-9A-Fa-f]{2})+")
 
 _VALID_DOI = (
-    r"^10\.\d{3,9}\/"  # 10.
-    r"[-._;()/:<>A-Za-z0-9]*"  # valid characters
-    r"[A-Za-z0-9]$"  # must end in a number/letter
+    r"^10\.\d{3,9}/"  # 10.
+    r"[-._;()/:<>\[\]+&A-Za-z0-9]*"  # valid characters (incl. SICI [], +, &)
+    r"(?:[A-Za-z0-9]|(?<=;2-)#)$"  # must end in a letter/number (or SICI ";2-#")
 )
+
+
+def _json_chr(x: Any, default: str | None = None) -> str | None:
+    """Safe scalar character extraction from parsed JSON (port of ``.json_chr()``)."""
+    if x is None:
+        return default
+    if isinstance(x, list | tuple | Mapping):
+        flat = unlist(x)
+        if not flat or is_missing(flat[0]):
+            return default
+        val = flat[0]
+    else:
+        if is_missing(x):
+            return default
+        val = x
+    s = val if isinstance(val, str) else as_character(val)
+    return default if s is None else s
+
+
+def _json_int(x: Any, default: int | None = None) -> int | None:
+    """Safe scalar integer extraction from parsed JSON (port of ``.json_int()``)."""
+    if x is None:
+        return default
+    if isinstance(x, list | tuple | Mapping):
+        flat = unlist(x)
+        if not flat or is_missing(flat[0]):
+            return default
+        val = flat[0]
+    else:
+        if is_missing(x):
+            return default
+        val = x
+    if isinstance(val, bool):
+        return int(val)
+    try:
+        return int(float(val))
+    except (TypeError, ValueError):
+        return default
 
 
 def _is_scalar(x: Any) -> bool:
@@ -85,19 +133,85 @@ def _chr_values(x: Any) -> list[str | None]:
     return out
 
 
+def _decode_doi_entities(s: str) -> str:
+    if "&" not in s:
+        return s
+    s = _ENT_LT_RE.sub("<", s)
+    s = _ENT_GT_RE.sub(">", s)
+    s = _ENT_DASH_RE.sub("-", s)
+    s = _ENT_NBSP_RE.sub("", s)
+    s = _ENT_AMP_RE.sub("&", s)
+    return s
+
+
+def _strip_wrapping(s: str) -> str:
+    while True:
+        before = s
+        s = _TRAIL_PUNCT_RE.sub("", s)
+        for open_c, close_c in (("(", ")"), ("<", ">"), ("[", "]")):
+            if s.endswith(close_c) and s.count(close_c) > s.count(open_c):
+                s = s[:-1]
+        if s == before:
+            break
+    return s
+
+
+def _decode_percent(s: str) -> str:
+    if not _HAS_PCT_RE.search(s):
+        return s
+
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        try:
+            return bytes.fromhex(tok.replace("%", "")).decode("utf-8")
+        except ValueError:
+            return tok
+
+    s = _PCT_RUN_RE.sub(_repl, s)
+    return _decode_doi_entities(s)
+
+
+def _norm_dashes(s: str) -> str:
+    if s.isascii():
+        return s
+    return "".join("-" if unicodedata.category(ch) == "Pd" else ch for ch in s)
+
+
+def _clean_one(raw: str) -> str:
+    # Guard invalid UTF-8 / lone surrogates just like R's validUTF8() check
+    try:
+        raw.encode("utf-8")
+    except UnicodeEncodeError:
+        return raw
+    s = trimws(raw)
+    if s is None:
+        return raw
+    s = _PREFIX_URL_RE.sub("", s)
+    s = _PREFIX_DOI_RE.sub("", s)
+    s = _EMBEDDED_DOI_RE.sub(r"\1", s)
+    s = _decode_doi_entities(s)
+    s = _HASH_FRAG_RE.sub("", s)
+    s = _TRAIL_FULL_RE.sub("", s)
+    s = _TRE_SPACE_RE.sub("", s)
+    s = _strip_wrapping(s)
+    s = _decode_percent(s)
+    s = _norm_dashes(s)
+    s = _strip_wrapping(s)
+    return s
+
+
 def _clean(values: list[str | None]) -> list[str | None]:
-    out: list[str | None] = trimws(values)
-    for pattern, repl, ignore_case, perl in _CLEAN_STEPS:
-        out = sub(pattern, repl, out, ignore_case=ignore_case, perl=perl)
-    return trimws(out)  # type: ignore[no-any-return]
+    return [None if v is None else _clean_one(v) for v in values]
 
 
 def doi_clean(doi: Any) -> Any:
     """Clean DOIs (port of ``doi_clean()``).
 
-    Removes ``https://doi.org/`` / ``doi:`` prefixes, anything before the
-    first ``10.NNN`` (journal-specific URLs), ``#`` section markers and a
-    trailing ``/full``. Nested lists are flattened as by ``unlist()``.
+    Removes surrounding ``doi.org`` or journal URLs, a ``doi:`` label, HTML
+    entities, ``#`` section markers (preserving SICI ``;2-#``), trailing
+    ``/full``, whitespace, trailing punctuation and unmatched closing brackets;
+    decodes valid UTF-8 percent-encoded sequences safely and normalises Unicode
+    dashes to ASCII hyphens.
 
     >>> doi_clean("https://doi.org/10.1038/nphys1170")
     '10.1038/nphys1170'
@@ -123,18 +237,19 @@ def doi_valid_format(doi: Any) -> Any:
 
 
 def _resolves(resp: Any) -> bool | None:
-    # metacheck checks inherits(resp, "error"), but .batch_query() returns
-    # NULL for connection failures, which then crashes (`NULL$status_code`);
-    # the documented intent is NA ("the check failed").
+    # connection failure -> NA
     if resp is None:
         return None
-    if resp.status_code != 200:
+    status = resp.status_code
+    if status == 429 or status >= 500:
+        return None
+    if status != 200:
         return False
     try:
         body = resp_body_json(resp)
     except Exception:  # tryCatch(error = ) catches every error
         body = None
-    code = field(body, "responseCode")
+    code = body.get("responseCode") if isinstance(body, Mapping) else None
     if code is None or (isinstance(code, list | dict) and len(code) != 1):
         return None
     if isinstance(code, list | dict):  # a length-1 list compares as its element
@@ -165,8 +280,8 @@ def doi_resolves(doi: Any, timeout: float = 10) -> Any:
     Queries ``https://doi.org/api/handles/<doi>?type=URL``: ``True`` if the
     DOI is registered with a URL, ``False`` if it does not exist or has no
     URL (or is clearly invalid, i.e. not of the form ``10.xxx/...``, which is
-    decided without a request), and ``None`` (NA) if the check failed or the
-    DOI is missing/empty.
+    decided without a request), and ``None`` (NA) if the check failed (including
+    HTTP 429/5xx) or the DOI is missing/empty.
     """
     from metacheck import http
 
@@ -222,87 +337,73 @@ def _info_value(x: Any) -> Any:
 
 
 def _author_name(a: Any) -> str:
-    """One author as ``family, given`` (``vapply(..., character(1))`` in R).
+    """One author as ``family, given`` (matching R/doi.R).
 
-    An organisation has a ``name`` or ``literal`` instead of ``family``; a missing part is
-    ``""`` and the comma is left out without a given name (metacheck 0.4.3.7).
+    An organisation has a ``name`` or ``literal`` instead of ``family``; when
+    ``family`` is missing, returns ``""`` even if ``given`` is present.
     """
-
-    def part(*keys: str) -> str:
-        for key in keys:
-            v = field(a, key)
-            if v is None:
-                continue
-            if isinstance(v, list | dict):
-                if len(v) != 1:
-                    raise ValueError(
-                        f"values must be length 1,\n but FUN(X[[i]]) result is length {len(v)}"
-                    )
-                v = unlist(v)[0]
-            s = as_character(v)
-            return "NA" if s is None else s
+    if not isinstance(a, Mapping):
         return ""
-
-    fam = part("family", "name", "literal")
-    giv = part("given")
-    return f"{fam}, {giv}" if giv else fam
+    fam = _json_chr(a.get("family"), "") or ""
+    if not fam:
+        fam = _json_chr(a.get("name"), "") or ""
+    if not fam:
+        fam = _json_chr(a.get("literal"), "") or ""
+    giv = _json_chr(a.get("given"), "") or ""
+    return f"{fam}, {giv}" if (giv and fam) else fam
 
 
 def _lookup_row(bd: Any) -> dict[str, Any]:
+    if not isinstance(bd, Mapping):
+        bd = {}
+
     first_page: Any = None
     last_page: Any = None
-    page = field(bd, "page")
-    if page is not None:
-        from metacheck._r.regex import strsplit
+    page_val = _json_chr(bd.get("page"))
+    if page_val is not None and page_val != "":
+        pages = page_val.split("-")
+        first_page = pages[0]
+        if len(pages) > 1:
+            last_page = pages[1]
 
-        pages = strsplit(as_character(unlist(page)[0]) if isinstance(page, list) else page, "-")
-        pages = pages[0] if pages and isinstance(pages[0], list) else pages
-        # an empty page is no page (metacheck: "subscript out of bounds")
-        if pages:
-            first_page = pages[0]
-            if len(pages) > 1:
-                last_page = pages[1]
-
-    author_list = field(bd, "author")
-    if author_list is None:
-        authors = ""
+    raw_authors = bd.get("author")
+    if isinstance(raw_authors, list | tuple) and raw_authors:
+        authors = "; ".join(_author_name(a) for a in raw_authors)
+    elif isinstance(raw_authors, Mapping) and raw_authors:
+        authors = "; ".join(_author_name(a) for a in raw_authors.values())
     else:
-        items = list(author_list.values()) if isinstance(author_list, Mapping) else author_list
-        authors = "; ".join(
-            _author_name(a) for a in (items if isinstance(items, list) else [items])
-        )
+        authors = ""
 
-    def get(key: str) -> Any:
-        return bd.get(key) if isinstance(bd, Mapping) else None
-
-    published = get("published")
+    published = bd.get("published")
+    pub_dp = published.get("date-parts") if isinstance(published, Mapping) else None
     year: Any = None
-    date_parts = field(published, "date-parts")
-    if date_parts is not None:
-        first = date_parts[0] if isinstance(date_parts, list) and date_parts else None
-        if isinstance(first, list):
-            year = first[0] if first else None
-        else:
-            year = first
+    if (
+        isinstance(pub_dp, list)
+        and pub_dp
+        and isinstance(pub_dp[0], list)
+        and pub_dp[0]
+        and pub_dp[0][0] is not None
+    ):
+        yr_int = _json_int(pub_dp[0][0])
+        if yr_int is not None:
+            year = float(yr_int)
 
+    raw_doi = bd.get("DOI") if bd.get("DOI") is not None else bd.get("doi")
     info = {
-        "doi": get("DOI") if get("DOI") is not None else get("doi"),
-        "type": get("type"),
-        "title": get("title"),
-        "container": get("container-title"),
+        "doi": _json_chr(raw_doi),
+        "type": _json_chr(bd.get("type")),
+        "title": _json_chr(bd.get("title")),
+        "container": _json_chr(bd.get("container-title")),
         "year": year,
         "author": authors,
-        "volume": get("volume"),
-        "issue": get("issue"),
+        "volume": _json_chr(bd.get("volume")),
+        "issue": _json_chr(bd.get("issue")),
         "first_page": first_page,
         "last_page": last_page,
-        "editor": get("editor"),
-        "publisher": get("publisher"),
-        "url": get("URL"),
+        "editor": bd.get("editor"),
+        "publisher": _json_chr(bd.get("publisher")),
+        "url": _json_chr(bd.get("URL")),
     }
-    # `%||% NA_character_` / `NA_real_`: typed missing values for bind_rows();
-    # values are text (a volume can be 12 in one record and "12a" in another,
-    # which failed metacheck's bind_rows(); U12), the year a number
     return {
         k: (NA_real if k == "year" else NA_character) if v is None else _typed_value(k, v)
         for k, v in info.items()
@@ -331,11 +432,6 @@ def doi_lookup(doi: Any) -> pd.DataFrame | None:
     ``issue``, ``first_page``, ``last_page``, ``editor``, ``publisher`` and
     ``url``. Missing DOIs give an all-``NA`` row, DOIs whose lookup fails a row
     with only their ``doi``.
-
-    Differs from metacheck (U12): there an HTTP error for any DOI made the
-    whole lookup return ``NULL`` (a ``return()`` inside ``tryCatch()``), a
-    response that is not JSON removed that DOI's row (shifting later rows),
-    and a numeric field next to a text one failed ``bind_rows()``.
     """
     import pandas as pd
 

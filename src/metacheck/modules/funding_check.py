@@ -253,10 +253,10 @@ def _funding_from_info_match(paper: Any, skip: set[str]) -> pd.DataFrame:
         for item in raw:
             if not isinstance(item, Mapping):
                 continue
-            name = item.get("name")
+            name = item.get("name") or item.get("funder")
             if not isinstance(name, str) or not name.strip():
                 continue
-            doi_v = item.get("doi")
+            doi_v = item.get("doi") or item.get("funder_doi")
             aw_v = item.get("award") or item.get("award_ids") or []
             if isinstance(aw_v, str):
                 aw_list = [aw_v] if aw_v.strip() else []
@@ -618,9 +618,14 @@ def _funders_block(funders: pd.DataFrame) -> list[Any]:
     params={
         "paper": "a paper object or paperlist object",
         "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def funding_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
+def funding_check(
+    paper: Any,
+    overinclusive: bool = False,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/funding_check.R::funding_check()``.
 
     Runs the rtransparent funding detector

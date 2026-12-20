@@ -1,5 +1,9 @@
 # R source -> Python location for the db area (see docs/PORTING.md).
 [files]
+"R/db-online.R" = ["src/metacheck/db/online.py"]
+"R/db-journals.R" = ["src/metacheck/db/journals.py"]
+"R/db-scienceverse.R" = ["src/metacheck/db/scienceverse.py"]
+"R/db-semanticscholar.R" = ["src/metacheck/db/semanticscholar.py"]
 "R/doi.R" = ["src/metacheck/db/doi.py"]
 "R/db-crossref.R" = ["src/metacheck/db/crossref.py"]
 "R/db-pubpeer.R" = ["src/metacheck/db/pubpeer.py"]
@@ -13,20 +17,65 @@
 "inst/databases/FLoRA.Rds" = ["src/metacheck/resources/databases/FLoRA.json.gz", "scripts/convert_databases.R"]
 "inst/databases/retractionwatch.Rds" = ["src/metacheck/resources/databases/retractionwatch.json.gz", "scripts/convert_databases.R"]
 "inst/databases/miscite.Rds" = ["src/metacheck/resources/databases/miscite.json.gz", "scripts/convert_databases.R"]
+"inst/databases/journal_names.Rds" = ["src/metacheck/resources/databases/journal_names.json.gz", "scripts/convert_databases.R"]
+"inst/databases/journal_successions.Rds" = ["src/metacheck/resources/databases/journal_successions.json.gz", "scripts/convert_databases.R"]
 "data-raw/retractionwatch.R" = ["src/metacheck/db/retractionwatch.py"]
 "data-raw/miscite.R" = ["src/metacheck/resources/databases/miscite.json.gz", "src/metacheck/db/databases.py"]
+"data-raw/journal_names.R" = ["src/metacheck/db/journals.py"]
+"data-raw/journal_successions.R" = ["src/metacheck/db/journals.py"]
 # the bundled RegCheck server app: regenerate the archive with
 # `python -c "from metacheck.db.regcheck_local import _build_app_archive; _build_app_archive('upstream/metacheck/inst/regcheck')"`
 "inst/regcheck" = ["src/metacheck/db/regcheck_app.tar.gz", "src/metacheck/db/regcheck_local.py"]
 
 [functions]
+# R/db-online.R
+".db_snapshot_bases" = "metacheck.db.online:_db_snapshot_bases"
+".db_check_due" = "metacheck.db.online:_db_check_due"
+".db_stamp" = "metacheck.db.online:_db_stamp"
+".db_fetch" = "metacheck.db.online:_db_fetch"
+".db_fetch_json" = "metacheck.db.online:_db_fetch_json"
+".db_head" = "metacheck.db.online:_db_head"
+".db_snapshot_entry" = "metacheck.db.online:_db_snapshot_entry"
+# R/db-journals.R
+".journal_sparql" = "metacheck.db.journals:_journal_sparql"
+".journal_literal" = "metacheck.db.journals:_journal_literal"
+".journal_qid" = "metacheck.db.journals:_journal_qid"
+".journal_names_query" = "metacheck.db.journals:_journal_names_query"
+".journal_names_list" = "metacheck.db.journals:_journal_names_list"
+".journal_successions_query" = "metacheck.db.journals:_journal_successions_query"
+".journal_successions_list" = "metacheck.db.journals:_journal_successions_list"
+".journal_lists" = "metacheck.db.journals:_journal_lists"
+".journal_builtin" = "metacheck.db.journals:_journal_builtin"
+".journal_local_path" = "metacheck.db.journals:_journal_local_path"
+".journal_date" = "metacheck.db.journals:_journal_date"
+".journal_usable" = "metacheck.db.journals:_journal_usable"
+".journal_sources" = "metacheck.db.journals:_journal_sources"
+".journal_refresh" = "metacheck.db.journals:_journal_refresh"
+".journal_from_snapshot" = "metacheck.db.journals:_journal_from_snapshot"
+".journal_from_qlever" = "metacheck.db.journals:_journal_from_qlever"
+# R/db-scienceverse.R
+".scienceverse_api_url" = "metacheck.db.scienceverse:_scienceverse_api_url"
+".scienceverse_get" = "metacheck.db.scienceverse:_scienceverse_get"
+".scienceverse_df" = "metacheck.db.scienceverse:_scienceverse_df"
+scienceverse_search = "metacheck.db.scienceverse:scienceverse_search"
+scienceverse_table = "metacheck.db.scienceverse:scienceverse_table"
+scienceverse_sql = "metacheck.db.scienceverse:scienceverse_sql"
+# R/db-semanticscholar.R
+semanticscholar_query = "metacheck.db.semanticscholar:semanticscholar_query"
 # R/doi.R
 doi_clean = "metacheck.db.doi:doi_clean"
 doi_valid_format = "metacheck.db.doi:doi_valid_format"
 doi_resolves = "metacheck.db.doi:doi_resolves"
 doi_lookup = "metacheck.db.doi:doi_lookup"
 # R/db-crossref.R
+".json_chr" = "metacheck.db.doi:_json_chr"
+".json_int" = "metacheck.db.doi:_json_int"
+".crossref_api_select" = "metacheck.db.crossref:_crossref_api_select"
+".chunk_by_length" = "metacheck.db.crossref:_chunk_by_length"
 datacite_doi = "metacheck.db.crossref:datacite_doi"
+doi_ra = "metacheck.db.crossref:doi_ra"
+doi_csl = "metacheck.db.crossref:doi_csl"
+datacite_query = "metacheck.db.crossref:datacite_query"
 ".bibtype_convert" = "metacheck.db.crossref:_bibtype_convert"
 crossref_doi = "metacheck.db.crossref:crossref_doi"
 ".crossref_parse_item" = "metacheck.db.crossref:_crossref_parse_item"
@@ -34,24 +83,58 @@ crossref_query = "metacheck.db.crossref:crossref_query"
 ".crossref_query_parse" = "metacheck.db.crossref:_crossref_query_parse"
 add_bib_match = "metacheck.db.crossref:add_bib_match"
 openalex_doi = "metacheck.db.crossref:openalex_doi"
+".openalex_headers" = "metacheck.db.crossref:_openalex_headers"
+".openalex_key_check" = "metacheck.db.crossref:_openalex_key_check"
+".openalex_limit" = "metacheck.db.crossref:_openalex_limit"
 ".openalex_add_abstract" = "metacheck.db.crossref:_openalex_add_abstract"
 openalex_query = "metacheck.db.crossref:openalex_query"
 # R/db-pubpeer.R
 pubpeer_comments = "metacheck.db.pubpeer:pubpeer_comments"
 # R/db-retractionwatch.R
+".rw_usable" = "metacheck.db.retractionwatch:_rw_usable"
 retractionwatch = "metacheck.db.retractionwatch:retractionwatch"
 rw = "metacheck.db.retractionwatch:rw"
 rw_date = "metacheck.db.retractionwatch:rw_date"
 rw_update = "metacheck.db.retractionwatch:rw_update"
+".rw_local_path" = "metacheck.db.retractionwatch:_rw_local_path"
+".rw_sources" = "metacheck.db.retractionwatch:_rw_sources"
+".rw_refresh" = "metacheck.db.retractionwatch:_rw_refresh"
+".rw_from_snapshot" = "metacheck.db.retractionwatch:_rw_from_snapshot"
+".rw_from_gitlab" = "metacheck.db.retractionwatch:_rw_from_gitlab"
+".rw_from_labs" = "metacheck.db.retractionwatch:_rw_from_labs"
+".rw_read_raw" = "metacheck.db.retractionwatch:_rw_read_raw"
+".rw_label" = "metacheck.db.retractionwatch:_rw_label"
 ".rw_summarise" = "metacheck.db.retractionwatch:_rw_summarise"
 # R/db-pps.R
+".pps_sources" = "metacheck.db.pps:_pps_sources"
 pps_tortured = "metacheck.db.pps:pps_tortured"
 pps_date = "metacheck.db.pps:pps_date"
 pps_update = "metacheck.db.pps:pps_update"
+".pps_local_path" = "metacheck.db.pps:_pps_local_path"
+".pps_refresh" = "metacheck.db.pps:_pps_refresh"
+".pps_from_snapshot" = "metacheck.db.pps:_pps_from_snapshot"
+".pps_from_screener" = "metacheck.db.pps:_pps_from_screener"
+".pps_label" = "metacheck.db.pps:_pps_label"
+".pps_read_csv" = "metacheck.db.pps:_pps_read_csv"
+".pps_index" = "metacheck.db.pps:_pps_index"
+".pps_words" = "metacheck.db.pps:_pps_words"
+".pps_term_words" = "metacheck.db.pps:_pps_term_words"
+".pps_parse" = "metacheck.db.pps:_pps_parse"
+".pps_match" = "metacheck.db.pps:_pps_match"
+".pps_as_written" = "metacheck.db.pps:_pps_as_written"
+".pps_match_paper" = "metacheck.db.pps:_pps_match_paper"
 # R/db-replications.R
 FLoRA = "metacheck.db.replications:FLoRA"
 FLoRA_date = "metacheck.db.replications:FLoRA_date"
 FLoRA_update = "metacheck.db.replications:FLoRA_update"
+".FLoRA_local_path" = "metacheck.db.replications:_FLoRA_local_path"
+".FLoRA_sources" = "metacheck.db.replications:_FLoRA_sources"
+".FLoRA_refresh" = "metacheck.db.replications:_FLoRA_refresh"
+".FLoRA_read_csv" = "metacheck.db.replications:_FLoRA_read_csv"
+".FLoRA_from_snapshot" = "metacheck.db.replications:_FLoRA_from_snapshot"
+".FLoRA_from_forrt" = "metacheck.db.replications:_FLoRA_from_forrt"
+".FLoRA_from_zenodo" = "metacheck.db.replications:_FLoRA_from_zenodo"
+".FLoRA_label" = "metacheck.db.replications:_FLoRA_label"
 ".FLoRA_summarise" = "metacheck.db.replications:_summarise"
 ".ref_replication_year" = "metacheck.db.replications:_ref_replication_year"
 ".miscite_db" = "metacheck.modules.ref_miscitation:_miscite_db"

@@ -36,6 +36,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r.base import r_sort_key
+from metacheck._values import is_true
 from metacheck.utils import _is_web_address
 
 __all__ = [
@@ -83,14 +84,30 @@ def _na(x: Any) -> bool:
         return False
 
 
-def _col(df: pd.DataFrame | None, name: str) -> list[Any]:
-    """``df[[name]]`` as a list with ``None`` for NA; NAs for a missing column."""
-    if df is None:
+def _col(df: Any, name: str) -> list[Any]:
+    """``df[[name]]`` as a list with ``None`` for NA; empty for a non-DataFrame (e.g. JSON ``[]``)."""
+    if not isinstance(df, pd.DataFrame):
         return []
     if name not in df.columns:
         return [None] * len(df)
     pos = [j for j, c in enumerate(df.columns) if c == name]
     return [None if _na(v) else v for v in df.iloc[:, pos[0]].tolist()]
+
+
+def _group_label(group: Any, by_repo: Any) -> str | None:
+    """Format a study group label, showing repository-only groups as ``repo N``."""
+    if _na(group):
+        return None
+    flag = is_true(by_repo)
+    try:
+        from metacheck.datacheck.files import _data_group_label
+    except ImportError:
+        label = str(group)
+        return re.sub(r"^ex", "repo ", label) if flag else label
+    res = _data_group_label(str(group), by_repo=flag)
+    if isinstance(res, list):
+        res = res[0] if res else None
+    return None if _na(res) else str(res)
 
 
 # ---------------------------------------------------------------------------
@@ -404,7 +421,11 @@ def file_tree_entries(
             first[p] = j
     hit = [first.get(p) for p in e_path]
     types, roles = _col(sub, "data_type"), _col(sub, "doc_role")
-    groups, fnames = _col(sub, "group"), _col(sub, "file_name")
+    groups, by_repos, fnames = (
+        _col(sub, "group"),
+        _col(sub, "group_by_repo"),
+        _col(sub, "file_name"),
+    )
 
     def at(values: list[Any], h: int | None) -> Any:
         return values[h] if h is not None and values else None
@@ -423,8 +444,8 @@ def file_tree_entries(
             # nothing for a file that was not classified (a table without data_type): "NA NA"
             # was printed after it
             type_txt.append("" if label is None else f"{'NA' if icon is None else icon} {label}")
-        group = at(groups, h)
-        study.append("" if h is None or group is None else str(group))
+        group_lbl = None if h is None else _group_label(at(groups, h), at(by_repos, h))
+        study.append("" if group_lbl is None else group_lbl)
         file_name.append(at(fnames, h))
         jk, n = kind[i], e_n[i]
         if jk is not None and n is not None:
@@ -469,8 +490,8 @@ def file_tree_block(
     """
     from metacheck.modules._data_check import _pad  # the width R's format() pads to
 
-    has_files = files is not None and "repo_url" in files.columns
-    has_useless = useless_files is not None and "repo_url" in useless_files.columns
+    has_files = isinstance(files, pd.DataFrame) and "repo_url" in files.columns
+    has_useless = isinstance(useless_files, pd.DataFrame) and "repo_url" in useless_files.columns
     f_repo = _col(files, "repo_url") if has_files else []
     u_repo = _col(useless_files, "repo_url") if has_useless else []
     repo_urls = _unique([r for r in (*f_repo, *u_repo) if r is not None and str(r) != ""])
@@ -548,7 +569,11 @@ def file_tree_block(
     for b in blocks:
         # a local folder by its own name: its full path is the place on the
         # computer that ran the check, on a server its job folder
-        label = b["repo"] if _is_web_address(b["repo"]) else os.path.basename(b["repo"].rstrip("/"))
+        label = (
+            re.sub(r"[?#].*$", "", b["repo"])
+            if _is_web_address(b["repo"])
+            else os.path.basename(b["repo"].rstrip("/"))
+        )
         sections.append(f"**Repository: {label}**")
         # a fenced block with no language, in a box of about 30 lines with its
         # own scroll bar; one element, so the report's blank-line joins do not

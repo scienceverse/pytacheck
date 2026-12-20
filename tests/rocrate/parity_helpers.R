@@ -107,6 +107,7 @@ rc_clean <- function(x, base) {
   if (is.character(x)) {
     for (r in unique(c(normalizePath(base, winslash = "/", mustWork = FALSE), base)))
       x <- gsub(r, "<tmp>", x, fixed = TRUE)
+    x <- sub("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "<datetime>", x)
     x <- gsub(format(Sys.Date(), "%Y-%m-%d"), "<date>", x, fixed = TRUE)
     x <- sub("described by metacheck [^ ]+[.]$", "described by metacheck <version>.", x)
     return(x)

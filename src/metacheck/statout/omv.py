@@ -32,9 +32,9 @@ from metacheck.statout.jasp import (
     _frame_from_columns,
     _jasp_binary_labels,
     _r_chr,
+    _read_archive_json,
     _read_doubles,
     _read_int32s,
-    _read_json,
 )
 from metacheck.statout.spv import _unzip
 
@@ -83,8 +83,8 @@ def import_omv(path: str | os.PathLike[str]) -> dict[str, Any]:
                 "Unrecognised .omv: no 'metadata.json'/'data.bin' entry in "
                 f"{os.path.basename(path)}."
             )
-        meta = _read_json(files[base.index("metadata.json")])
-        xdat = _read_json(files[base.index("xdata.json")]) if "xdata.json" in base else {}
+        meta = _read_archive_json(files[base.index("metadata.json")])
+        xdat = _read_archive_json(files[base.index("xdata.json")]) if "xdata.json" in base else {}
         ds = field(meta, "dataSet")
         fields = _field_list(field(ds, "fields"))
         nrow = field(ds, "rowCount")

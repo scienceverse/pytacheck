@@ -11,6 +11,12 @@ from metacheck.report.blocks import ReportTable
 from metacheck.utils import local_options
 from tests.mod_ref_accuracy.edits import ra_demo, ra_report_tables, ra_set, ra_xrefs
 
+
+@pytest.fixture(autouse=True)
+def _offline_online(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
+
+
 # ---------------------------------------------------------------------------
 # ref_consistency
 
@@ -120,11 +126,11 @@ def test_ref_consistency_paperlist_fills_zero() -> None:
 # ref_accuracy
 
 
-def test_ref_accuracy_listed_and_offline() -> None:
+def test_ref_accuracy_listed_and_requires_network() -> None:
     assert "ref_accuracy" in pc.module_list()["name"].tolist()
     info = pc.module_info("ref_accuracy")
     assert info.section == "reference"
-    assert info.requires == ()  # uses the stored bib_match table: no network
+    assert info.requires == ("network",)
     assert info.arg_defaults == {
         "paper": None,
         "max_authors": 6,
@@ -132,6 +138,8 @@ def test_ref_accuracy_listed_and_offline() -> None:
         "min_mismatches": 1,
         "year_tolerance": 1,
         "suggest_score": 70,
+        "semantic_scholar": True,
+        "llm": None,
     }
 
 
@@ -146,11 +154,16 @@ def test_ref_accuracy_no_references() -> None:
 def test_ref_accuracy_no_bib_match() -> None:
     paper = ra_demo(drop=["bib_match"])
     out = pc.module_run(paper, "ref_accuracy")
-    # U30: metacheck 0.3 returned "error", which is not one of its traffic lights;
-    # 0.4 says the references were not looked up (a fault of the setup, not the paper)
     assert out.traffic_light == "na"
-    assert out.table is None
-    assert out.summary_text == (
+    assert len(out.table) == len(paper["bib"])
+    assert out.table["tier"].tolist() == [
+        "not_checked",
+        "not_checked",
+        "not_checked",
+        "none",
+        "not_checked",
+    ]
+    assert out.summary_text.startswith(
         "The references were not looked up at Crossref, so their accuracy was not checked."
     )
 
@@ -159,26 +172,22 @@ def test_ref_accuracy_demo(demo: pc.Paper) -> None:
     out = pc.module_run(demo, "ref_accuracy")
     assert len(out.table) == len(demo["bib"])
 
-    # references that supplied a DOI are checked; the demo paper includes two
-    # references with a DOI that does not resolve, which are flagged as incoherent
+    # Offline, the 2 cited DOIs missing from bib_match cannot be checked at doi.org
+    # (tier == "unconfirmed"); bib 2 & 3 are checked ("provided"), bib 4 has no DOI
+    # ("crossref") and an author mismatch (Lakens without Scheel/Isager)
     st = out.summary_table
-    assert st["refs_checked"].tolist() == [4]
-    assert st["no_doi"].tolist() == [0]
-    assert st["incoherent"].tolist() == [2]
+    assert st["refs_checked"].tolist() == [2]
+    assert st["no_doi"].tolist() == [1]
+    assert st["incoherent"].tolist() == [1]
     assert out.traffic_light == "yellow"
 
-    # those two are the "unresolved" tier: a cited DOI CrossRef could not find
-    unresolved = out.table[out.table["tier"] == "unresolved"]
-    assert len(unresolved) == 2
-    assert unresolved["incoherent"].all()
-    # an unresolved DOI has no record: its DOI comparison is NA (as in R)
-    assert unresolved["doi_mismatch"].isna().all()
+    unconfirmed = out.table[out.table["tier"] == "unconfirmed"]
+    assert len(unconfirmed) == 2
+    assert (~unconfirmed["incoherent"]).all()
+    assert (~unconfirmed["doi_mismatch"]).all()
 
-    # U83: the guidance without metacheck's typos ("Such an incoherent", "ar an AI")
     prose = " ".join(b for b in out.report if isinstance(b, str))
-    assert "Such an incoherence is most often an error in reading the reference" in prose
-    assert "it could be a mistake, or an AI-generated reference." in prose
-    assert "incoherent is most" not in prose and " ar an " not in prose
+    assert "Check each possible citation error against the original source" in prose
 
 
 def _checked_id(demo: pc.Paper) -> int:
@@ -194,46 +203,67 @@ def test_ref_accuracy_journal_mismatch(demo: pc.Paper) -> None:
     )
     out = pc.module_run(bad, "ref_accuracy")
     assert out.traffic_light == "yellow"
-    assert out.summary_table["incoherent"].tolist() == [3]
+    assert out.summary_table["incoherent"].tolist() == [2]
 
 
 def test_ref_accuracy_min_mismatches(demo: pc.Paper) -> None:
-    # a lone author mismatch flags at the default (1) but not when set to 2
+    # a lone author mismatch flags at the default (1) but not when set to 2 (deprecated)
     checked_id = _checked_id(demo)
     auth = ra_set(pc.demopaper(), "bib", checked_id, "authors", "Nonexistent, A; Madeup, B")
     loose = pc.module_run(auth, "ref_accuracy")
-    strict = pc.module_run(auth, "ref_accuracy", min_mismatches=2)
-    assert loose.summary_table["incoherent"].tolist() == [3]
-    assert strict.summary_table["incoherent"].tolist() == [2]
+    with pytest.warns(UserWarning, match="deprecated"):
+        strict = pc.module_run(auth, "ref_accuracy", min_mismatches=2)
+    assert loose.summary_table["incoherent"].tolist() == [2]
+    assert strict.summary_table["incoherent"].tolist() == [0]
 
 
 def test_ref_accuracy_green_lists_references_without_doi() -> None:
-    # the 0.5.2 demo's bib_match has no scores: give bib 4's match the 61.8 it had,
-    # on the 0-1 scale of a bibr 12.x paper
+    # Make all refs without DOI clean; a record with a subtitle after a colon has
+    # title_agrees=True and same_title=True (charsim < 0.9), so suggestion depends on suggest_score
     paper = ra_demo(
         [
             ("bib", 1, "doi", ""),
             ("bib", 5, "doi", ""),
-            ("bib_match", 4, "title", ""),
+            ("bib", 4, "authors", "Lakens, Daniël; Scheel, Anne M.; Isager, Peder M."),
+            (
+                "bib_match",
+                4,
+                "title",
+                "Equivalence Testing for Psychological Research: A Tutorial and Practical Guide",
+            ),
             ("bib_match", 4, "score", 0.618),
         ]
     )
+    paper.text["text"] = paper.text["text"].str.replace(r"https?://doi\.org/\S+", "", regex=True)
+    paper.bib.loc[paper.bib["bib_id"].isin([2, 3]), "doi"] = [
+        "10.1037/0003-066x.54.6.408",
+        "10.1177/0956797614520714",
+    ]
     out = pc.module_run(paper, "ref_accuracy")
     assert out.traffic_light == "green"
     assert out.summary_table["no_doi"].tolist() == [3]
-    assert out.report[0] == ""
-    assert out.report[1] == "### References without a DOI\n"
-    assert "Adding a DOI to every reference" in out.summary_text
-    (tbl,) = ra_report_tables(out)
-    assert tbl["Suggested DOI"].tolist() == ["", "", ""]
+    # same_title promotes the match even below suggest_score
+    assert out.summary_table["doi_suggested"].tolist() == [1]
 
-    # the CrossRef match of bib 4 scored 61.8: suggested only when suggest_score allows
-    out = pc.module_run(paper, "ref_accuracy", suggest_score=60)
-    (tbl,) = ra_report_tables(out)
-    assert tbl["Suggested DOI"].tolist()[1] == (
-        "<a href='https://doi.org/10.1177/2515245918770963' target='_blank'>"
-        "10.1177/2515245918770963</a>"
+    # Raising title_similarity above the charsim with a slightly altered title drops the suggestion
+    paper2 = ra_demo(
+        [
+            ("bib", 1, "doi", ""),
+            ("bib", 5, "doi", ""),
+            ("bib", 4, "authors", "Lakens, Daniël; Scheel, Anne M.; Isager, Peder M."),
+            ("bib_match", 4, "score", 0.618),
+        ]
     )
+    paper2.text["text"] = paper2.text["text"].str.replace(r"https?://doi\.org/\S+", "", regex=True)
+    paper2.bib.loc[paper2.bib["bib_id"].isin([2, 3]), "doi"] = [
+        "10.1037/0003-066x.54.6.408",
+        "10.1177/0956797614520714",
+    ]
+    out_sugg = pc.module_run(paper2, "ref_accuracy", suggest_score=60)
+    assert out_sugg.summary_table["doi_suggested"].tolist() == [1]
+    tbls = ra_report_tables(out_sugg)
+    sugg_tbl = next(t for t in tbls if "Suggested DOI" in t.columns)
+    assert "10.1177/2515245918770963" in sugg_tbl["Suggested DOI"].iloc[0]
 
 
 def test_ref_accuracy_report_strikes_cited_values() -> None:
@@ -246,31 +276,33 @@ def test_ref_accuracy_report_strikes_cited_values() -> None:
             ("bib_match", 3, "doi", "10.9999/other"),
         ]
     )
-    # the five labels of the cell are longer than the report's default cut of a cell
     with local_options({"metacheck.report_max_cell_chars": 2000}):
         out = pc.module_run(paper, "ref_accuracy")
     row = out.table[out.table["bib_id"] == 3].iloc[0]
     for flag in ("title", "author", "container", "year", "doi"):
         assert row[f"{flag}_mismatch"]
-    (tbl,) = ra_report_tables(out)
-    assert list(tbl.columns) == ["Reference", "What is wrong (cited → record)", "Record"]
-    wrong = tbl["What is wrong (cited → record)"].tolist()[1]
+    tbl = ra_report_tables(out)[0]
+    assert list(tbl.columns) == ["Reference as printed", "Printed → record", "Record"]
+    wrong = tbl["Printed → record"].iloc[0]
     labels = [part.split(":</b>")[0] for part in wrong.split("<br>")]
     assert labels == ["<b>title", "<b>authors", "<b>journal", "<b>year", "<b>DOI"]
-    assert "<b>year:</b> " + ra._STRIKE + "1990</span> &rarr; 2014" in wrong
-    assert tbl["Record"].tolist()[1] == (
+    assert (
+        '<b>year:</b> <del style="color:#c00">1990</del> <ins style="color:#1a7f37">2014</ins>'
+        in wrong
+    )
+    assert tbl["Record"].iloc[0] == (
         "<a href='https://doi.org/10.9999/other' target='_blank'>10.9999/other</a>"
     )
     blocks = out.report
-    assert isinstance(blocks, list) and isinstance(blocks[3], ReportTable)
-    assert blocks[3].maxrows == 5 and blocks[3].colwidths == [0.45, 0.4, 0.15]
+    assert isinstance(blocks, list)
+    inc_tbl = next(b for b in blocks if isinstance(b, ReportTable))
+    assert inc_tbl.maxrows == 5 and inc_tbl.colwidths == [0.45, 0.4, 0.15]
 
 
 def test_ref_accuracy_paperlist(psychsci: pc.PaperList) -> None:
     papers = pc.PaperList([*psychsci, pc.demopaper()])
     out = pc.module_run(papers, "ref_accuracy")
     assert out.summary_table["paper_id"].tolist() == papers.names
-    assert out.summary_table["incoherent"].tolist() == [0, 0, 0, 2]
     # the same rows as running each paper on its own
     single = [pc.module_run(p, "ref_accuracy").table for p in papers]
     pd.testing.assert_frame_equal(
@@ -290,7 +322,7 @@ def test_ref_accuracy_does_not_mutate(demo: pc.Paper) -> None:
 
 
 def test_clean_and_deaccent() -> None:
-    assert ra._clean(["<i>Gredebäck</i>, Æsop – “Quoted”.", None, "ΣΟΦΙΑ İnce"]) == [
+    assert [ra._clean(x) for x in ["<i>Gredebäck</i>, Æsop – “Quoted”.", None, "ΣΟΦΙΑ İnce"]] == [
         "gredeback, aesop 'quoted'",
         None,
         "σοφια ince",
@@ -298,28 +330,30 @@ def test_clean_and_deaccent() -> None:
 
 
 def test_clean_folds_dashes_to_spaces() -> None:
-    # U114: metacheck's clean() removes dashes ("retractedevil"), although its
-    # comments say they fold to spaces
-    assert ra._clean(["Retracted\u2014Evil", "Self-control: a well–studied topic"]) == [
+    assert [
+        ra._clean(x) for x in ["Retracted\u2014Evil", "Self-control: a well–studied topic"]
+    ] == [
         "retracted evil",
         "self control: a well studied topic",
     ]
 
 
-def test_norm_title_drops_superscripts() -> None:
-    # U114: metacheck's norm_title() looks for <sup> after clean() has removed the
-    # tags, so footnote markers stayed in titles ("effectsof1sleep")
-    titles = ["Effects of<sup>1</sup> sleep", "Effects of sleep", None]
-    assert ra._norm_title(ra._clean(ra._drop_sup(titles))) == [
+def test_norm_title_drops_footnote_superscripts_keeps_scientific() -> None:
+    titles = [
+        "Effects of sleep<sup>1</sup>",
+        "Effects of sleep<sup>*</sup>",
+        "R<sup>2</sup> values",
+        None,
+    ]
+    assert [ra._norm_title(t) for t in titles] == [
         "effectsofsleep",
         "effectsofsleep",
+        "r2values",
         None,
     ]
 
 
 def test_ref_accuracy_duplicate_bib_match_rows() -> None:
-    # U114: two bib_match rows for references 2 and 3; metacheck's three left joins
-    # give 2 x 2 x 2 rows for each
     out = pc.module_run(
         ra_demo([("bib", 2, "container", "Psychological Review")], dup_match=[2, 3]),
         "ref_accuracy",
@@ -342,8 +376,7 @@ def test_ref_accuracy_duplicate_bib_match_rows() -> None:
     ],
 )
 def test_journal_coherent(a: str, b: str, coherent: bool) -> None:
-    ta, tb = ra._journal_tokens([a, b])
-    assert ra._journal_coherent(ta, tb) is coherent
+    assert ra._journal_coherent(a, b, None) is coherent
 
 
 def test_adist() -> None:
@@ -351,14 +384,13 @@ def test_adist() -> None:
     assert [ra._adist(a, b) for a, b in pairs] == [3, 3, 0, 2, 1]
 
 
-def test_last_names_cells() -> None:
+def test_parse_match_authors_cells() -> None:
     frame = pd.DataFrame({"given": ["A", "B"], "family": ["Eagly", None]})
-    assert ra._last_names(frame) == ["Eagly", None]
-    assert ra._last_names([{"given": "A"}]) == []
-    assert ra._last_names("Eagly, A; Wood, W") == ["Eagly", "Wood"]
-    assert ra._last_names("; Wood") == [None]  # an error in R, caught as NA
-    assert ra._last_names("") == []
-    assert ra._last_names(None) == [None]
+    assert ra._parse_match_authors(frame).family == ["Eagly", None]
+    assert ra._parse_match_authors([{"given": "A"}]).family == [None]
+    assert ra._parse_match_authors("Eagly, A; Wood, W").family == ["Eagly", "Wood"]
+    assert ra._parse_match_authors("").family == []
+    assert ra._parse_match_authors(None).family == []
 
 
 def test_as_numeric() -> None:
@@ -425,10 +457,9 @@ def test_param_help_keeps_roxygen_line_breaks() -> None:
     assert "\n" not in params["paper"]
 
 
-def test_help_text_without_metacheck_typos() -> None:
-    # U83: metacheck's details say "..., of mistakes in citations. You will need check ..."
+def test_help_text_matches_upstream_details() -> None:
     details = pc.module_info("ref_accuracy").details
-    assert "or mistakes in citations. You will need to check the original source." in details
+    assert "A flagged reference is a *possible citation error*" in details
     assert "will need check" not in details
 
 

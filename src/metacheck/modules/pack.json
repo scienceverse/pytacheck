@@ -34,6 +34,7 @@
     "reg_check",
     "repo_check",
     "reproducibility_check",
+    "scale_check",
     "stat_check",
     "stat_effect_size",
     "stat_p_exact",

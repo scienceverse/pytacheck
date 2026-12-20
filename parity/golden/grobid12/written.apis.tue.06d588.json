@@ -1230,10 +1230,10 @@
       "      \"authors\": \"Debruine, L M\",",
       "      \"editors\": null,",
       "      \"publisher\": null,",
-      "      \"year\": 2004,",
-      "      \"year_suffix\": \"a\",",
+      "      \"year\": null,",
+      "      \"year_suffix\": null,",
       "      \"date\": null,",
-      "      \"published_date\": \"2004\",",
+      "      \"published_date\": null,",
       "      \"container\": \"Proc. R. Soc. B\",",
       "      \"volume\": \"271\",",
       "      \"issue\": null,",
@@ -1258,10 +1258,10 @@
       "      \"authors\": \"Debruine, L M\",",
       "      \"editors\": null,",
       "      \"publisher\": null,",
-      "      \"year\": 2004,",
-      "      \"year_suffix\": \"b\",",
+      "      \"year\": null,",
+      "      \"year_suffix\": null,",
       "      \"date\": null,",
-      "      \"published_date\": \"2004\",",
+      "      \"published_date\": null,",
       "      \"container\": \"Evol. Hum. Behav\",",
       "      \"volume\": \"25\",",
       "      \"issue\": null,",
@@ -2358,6 +2358,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -185,6 +185,111 @@ def _report_limit_option(name: str, default: int) -> int:
     return n if n >= 1 else default
 
 
+_LINK = re.compile(r"<a\b", re.IGNORECASE)
+_HTML_OR_ENT = re.compile(
+    r"<(?:del|ins|b|i|em|strong|span|code|br|sub|sup)\b"
+    r"|&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);",
+    re.IGNORECASE,
+)
+_HTML_TAG_RE = re.compile(r"</?[A-Za-z][A-Za-z0-9:-]*(?:\s[^<>]*)?/?>")
+_HTML_ENT_RE = re.compile(r"&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);")
+_HTML_OPEN_NAME = re.compile(r"^<\s*([A-Za-z][A-Za-z0-9:-]*)")
+_HTML_CLOSE_NAME = re.compile(r"^</\s*([A-Za-z][A-Za-z0-9:-]*)")
+_VOID_TAGS = frozenset({"br", "hr", "img", "wbr"})
+
+
+def _report_cut_html(s: str, max_chars: int) -> tuple[str, bool]:
+    """Port of ``.report_cut_html()``: truncate HTML/entity text cleanly to *max_chars* visible chars."""
+    tags: list[str] = []
+    texts: list[str] = []
+    pos = 0
+    for m in _HTML_TAG_RE.finditer(s):
+        texts.append(s[pos : m.start()])
+        tags.append(m.group(0))
+        pos = m.end()
+    texts.append(s[pos:])
+
+    out: list[str] = []
+    stack: list[str] = []
+    vis = 0
+    cut = False
+
+    for i, txt in enumerate(texts):
+        if txt:
+            ents: list[str] = []
+            plains: list[str] = []
+            epos = 0
+            for em in _HTML_ENT_RE.finditer(txt):
+                plains.append(txt[epos : em.start()])
+                ents.append(em.group(0))
+                epos = em.end()
+            plains.append(txt[epos:])
+
+            for k, p in enumerate(plains):
+                np = len(p)
+                if vis + np > max_chars:
+                    keep = max_chars - vis
+                    if keep > 0:
+                        out.append(p[:keep])
+                    vis = max_chars
+                    cut = True
+                    break
+                if np > 0:
+                    out.append(p)
+                    vis += np
+                if k < len(ents):
+                    if vis + 1 > max_chars:
+                        cut = True
+                        break
+                    out.append(ents[k])
+                    vis += 1
+            if cut:
+                break
+        if i < len(tags):
+            tg = tags[i]
+            out.append(tg)
+            if tg.startswith("</"):
+                cm = _HTML_CLOSE_NAME.match(tg)
+                if cm:
+                    nm = cm.group(1).lower()
+                    for idx in range(len(stack) - 1, -1, -1):
+                        if stack[idx] == nm:
+                            del stack[idx]
+                            break
+            elif not tg.endswith("/>"):
+                om = _HTML_OPEN_NAME.match(tg)
+                if om:
+                    nm = om.group(1).lower()
+                    if nm not in _VOID_TAGS:
+                        stack.append(nm)
+
+    if not cut:
+        return s, False
+    close_tags = "".join(f"</{nm}>" for nm in reversed(stack))
+    return "".join(out) + "\u2026" + close_tags, True
+
+
+def _report_cut_cell(x: str, keys: Sequence[Any], max_chars: int) -> str:
+    """Port of ``.report_cut_cell()``: cut a long cell around a sibling cell's key (#846)."""
+    length = len(x)
+    clean_keys = [k.strip() for k in keys if isinstance(k, str) and not is_missing(k)]
+    clean_keys = [k for k in clean_keys if 3 <= len(k) < length]
+    for k in clean_keys:
+        at = x.find(k)
+        if at < 0:
+            continue
+        kl = len(k)
+        if at + kl <= max_chars:
+            break
+        start = max(0, at - (max_chars - min(kl, max_chars)) // 2)
+        end = min(length, start + max_chars)
+        start = max(0, end - max_chars)
+        prefix = "\u2026" if start > 0 else ""
+        suffix = "\u2026" if end < length else ""
+        return f"{prefix}{x[start:end]}{suffix}"
+    return x[:max_chars] + "\u2026"
+
+
 def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]:
     """Port of ``.report_table_limits()``: what a report shows of a table.
 
@@ -210,20 +315,45 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
         table = table.iloc[:max_rows]
     table = table.copy()
     cut = False
-    for j in range(table.shape[1]):
+    text_cols = [
+        j
+        for j in range(table.shape[1])
+        if (
+            isinstance(table.iloc[:, j].dtype, pd.CategoricalDtype)
+            or table.iloc[:, j].dtype == object
+            or pd.api.types.is_string_dtype(table.iloc[:, j].dtype)
+        )
+    ]
+    uncut: dict[int, list[Any]] = {}
+    for j in text_cols:
+        s = table.iloc[:, j]
+        uncut[j] = (
+            s.astype(object).tolist() if isinstance(s.dtype, pd.CategoricalDtype) else s.tolist()
+        )
+    for j in text_cols:
         s = table.iloc[:, j]
         categorical = isinstance(s.dtype, pd.CategoricalDtype)
-        if not (categorical or s.dtype == object or pd.api.types.is_string_dtype(s.dtype)):
-            continue
-        values = s.astype(object).tolist() if categorical else s.tolist()
-        long = [isinstance(v, str) and len(v) > max_chars and not _LINK.search(v) for v in values]
-        if any(long):
-            values = [
-                v[:max_chars] + "\u2026" if lg else v for v, lg in zip(values, long, strict=True)
-            ]
+        values = list(uncut[j])
+        changed = False
+        for i, v in enumerate(values):
+            if not isinstance(v, str) or len(v) <= max_chars:
+                continue
+            if _LINK.search(v):
+                continue
+            if _HTML_OR_ENT.search(v):
+                new_v, did_cut = _report_cut_html(v, max_chars)
+                if did_cut:
+                    values[i] = new_v
+                    changed = True
+                    cut = True
+            else:
+                keys = [uncut[o][i] for o in text_cols if o != j]
+                values[i] = _report_cut_cell(v, keys, max_chars)
+                changed = True
+                cut = True
+        if changed:
             keep = s.dtype if pd.api.types.is_string_dtype(s.dtype) and not categorical else None
             table.isetitem(j, pd.Series(values, index=s.index, dtype=keep).array)
-            cut = True
     shown = [
         *([f"the first {max_rows:d} of {n_rows:d} rows"] if n_rows > max_rows else []),
         *([f"the first {max_cols:d} of {n_cols:d} columns"] if n_cols > max_cols else []),
@@ -233,9 +363,6 @@ def _report_table_limits(table: pd.DataFrame) -> tuple[pd.DataFrame, str | None]
         *([f"Cells longer than {max_chars:d} characters are cut (\u2026)."] if cut else []),
     ]
     return table, (f"*{' '.join(note)}*" if note else None)
-
-
-_LINK = re.compile(r"<a\b", re.IGNORECASE)
 
 
 def scroll_table(
@@ -426,6 +553,51 @@ def cap_gate_count(
         f"the `{param}` cap of {_cap_num(current)}. "
         f"Set `{param} >= {n_needed:d}` to {action} them; {context if context else 'this unit'} was skipped."
     )
+
+
+_INERT_CHUNK_RE = re.compile(r"(?m)^([\t >]*`{3,})(?=\s*\{[a-zA-Z0-9_])")
+_INERT_INLINE_RE = re.compile(r"`(?=r[ #]|\{[a-zA-Z0-9_])")
+_INERT_SC_CLOSE_RE = re.compile(
+    r"(?<!\{\{< meta metacheck\.version )(?<!\{\{< meta metacheck\.report-created )>\}\}"
+)
+_INERT_SC_OPEN_RE = re.compile(r"\{\{<(?! meta metacheck\.(?:version|report-created) >\}\})")
+
+
+def _report_inert_shortcodes(x: Any) -> Any:
+    """Port of ``.report_inert_shortcodes()``: escape Quarto shortcodes except own meta (#854)."""
+
+    def _one(s: str) -> str:
+        if "{{<" not in s:
+            return s
+        s = _INERT_SC_CLOSE_RE.sub(">}}}", s)
+        return _INERT_SC_OPEN_RE.sub("{{{<", s)
+
+    if isinstance(x, str):
+        return _one(x)
+    return [_one(v) if isinstance(v, str) else v for v in x]
+
+
+def _report_inert_code(x: Any, quarto: bool = False) -> Any:
+    """Port of ``.report_inert_code()``: defang knitr chunks/inline code and Quarto shortcodes (#854)."""
+    zw = "\u200b"
+
+    def _one(s: str) -> str:
+        s = _INERT_CHUNK_RE.sub(r"\1" + zw, s)
+        s = _INERT_INLINE_RE.sub("`" + zw, s)
+        return _report_inert_shortcodes(s) if quarto else s
+
+    if isinstance(x, str):
+        return _one(x)
+    return [_one(v) if isinstance(v, str) else v for v in x]
+
+
+def _ref_checked_text(n_doi: int, n_all: int) -> str:
+    """Port of ``.ref_checked_text()``: opening sentence for DOI reference checks (#716)."""
+    n_doi_i = int(n_doi)
+    n_all_i = max(int(n_all), n_doi_i)
+    if n_all_i == n_doi_i:
+        return f"We checked {n_doi_i:d} reference{plural(n_doi_i)} with DOIs."
+    return f"We checked {n_doi_i:d} of {n_all_i:d} references; {n_all_i - n_doi_i:d} had no DOI."
 
 
 def report_table(

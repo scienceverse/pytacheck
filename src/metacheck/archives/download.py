@@ -38,7 +38,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 from urllib.parse import unquote, urlsplit
 
 from metacheck._env import env_get
@@ -627,6 +627,36 @@ def _storage_request(
     return resp
 
 
+def _download_failed_reason_one(error: Any) -> str:
+    if error is None or is_missing(error):
+        return "no reason given"
+    text = str(error)
+    if not text:
+        return "no reason given"
+    lines = [re.sub(r"^! ", "", ln).strip(" \t\r\n") for ln in text.split("\n")]
+    keep = [
+        ln
+        for ln in lines
+        if ln != "" and not re.search(r"^Failed to perform HTTP request\.?$|^Caused by error", ln)
+    ]
+    first = keep[0] if keep else (lines[0] if lines else "")
+    return re.sub(r":$", "", first) or "no reason given"
+
+
+def _download_failed_reason(error: Any) -> Any:
+    """Port of ``R/repo-download.R::.download_failed_reason()``: one-line download failure reason.
+
+    For each error message of :func:`download_repo_files`'s ``failed`` attribute,
+    returns the first line that says why (httr2 starts with ``"Failed to perform
+    HTTP request."`` and ``"Caused by error in ...:"``, and gives the reason after
+    them). Accepts a sequence/Series (returning a ``list[str]``) or a single
+    value (returning a ``str``).
+    """
+    if error is None or isinstance(error, str | bytes) or not isinstance(error, Iterable):
+        return _download_failed_reason_one(error)
+    return [_download_failed_reason_one(e) for e in error]
+
+
 def _download_failed_text(failed: Any) -> dict[str, Any]:
     """Port of ``R/repo-download.R::.download_failed_text()`` (metacheck #667).
 
@@ -656,22 +686,7 @@ def _download_failed_text(failed: Any) -> dict[str, Any]:
         rows.append((as_str(f) or "NA", as_str(e) or ""))
     n = len(rows)
 
-    # the first line that says why: httr2 starts with "Failed to perform HTTP
-    # request." and "Caused by error in ...:", and gives the reason after them
-    def why_of(error: str) -> str:
-        lines = [re.sub(r"^! ", "", ln).strip(" \t\r\n") for ln in error.split("\n")]
-        keep = [
-            ln
-            for ln in lines
-            if ln != ""
-            and not re.search(r"^Failed to perform HTTP request\.?$|^Caused by error", ln)
-        ]
-        first = keep[0] if keep else (lines[0] if lines else "")
-        # an empty or missing error text: metacheck stops on "" ("subscript out of bounds")
-        # and gives a blank reason for NA (U256)
-        return re.sub(r":$", "", first) or "no reason given"
-
-    errs = [why_of(e) for _, e in rows]
+    errs = _download_failed_reason([e for _, e in rows])
     counts: dict[str, int] = {}
     for e in errs:
         counts[e] = counts.get(e, 0) + 1
@@ -1571,6 +1586,111 @@ def _download_for_run() -> bool:
     return get_option("metacheck.download_for_run") is True
 
 
+# -- A time limit for downloading from one repository (#839, #890) ----------
+
+#: What ``_zip_fetch_members()`` records for a member not asked for after its deadline.
+_DOWNLOAD_TIME_ERROR = "the time for downloading was used up"
+_download_time_error = _DOWNLOAD_TIME_ERROR
+
+
+def _time_limit_option(name: str, default_minutes: float = 15.0) -> float:
+    from metacheck.utils import get_option
+
+    raw = get_option(name, default_minutes)
+    if isinstance(raw, Sequence) and not isinstance(raw, str | bytes):
+        if len(raw) != 1:
+            return default_minutes * 60.0
+        raw = raw[0]
+    minutes = as_float(raw)
+    if minutes is None or math.isnan(minutes) or minutes < 0:
+        minutes = default_minutes
+    return minutes * 60.0
+
+
+def _download_time_limit() -> float:
+    """Port of ``R/repo-download.R::.download_time_limit()``: seconds allowed per repository (#839).
+
+    Reads ``options("metacheck.max_download_time")`` in minutes (15 by default;
+    ``math.inf`` for no limit).
+    """
+    return _time_limit_option("metacheck.max_download_time", 15.0)
+
+
+def _read_time_limit() -> float:
+    """Port of ``R/repo-download.R::.read_time_limit()``: seconds data_check may spend reading (#839).
+
+    Reads ``options("metacheck.max_read_time")`` in minutes (15 by default;
+    ``math.inf`` for no limit).
+    """
+    return _time_limit_option("metacheck.max_read_time", 15.0)
+
+
+def _download_clock() -> dict[str, float]:
+    """Port of ``R/repo-download.R::.download_clock()``: seconds spent per repository (#839).
+
+    Kept for the active :func:`~metacheck.run_session`, so checks in one run
+    share the limit as they share the byte budget; without a session, a fresh
+    dict for one call.
+    """
+    from metacheck.module import _current_session
+
+    sess = _current_session()
+    if sess is None:
+        return {}
+    return sess.download_clock
+
+
+def _download_priority(files: pd.DataFrame | None) -> list[int]:
+    """Port of ``R/repo-download.R::.download_priority()``: fetch order when there are many files.
+
+    Code, output, readmes and codebooks first (1), then tabular data (2), then
+    the rest (3). Order within each priority is preserved.
+    """
+    if files is None or len(files) == 0:
+        return []
+    from metacheck.codecheck.core import code_lang
+    from metacheck.datacheck._strings import file_ext1
+    from metacheck.datacheck.files import _data_doc_role, data_classify_files, data_format
+
+    n = len(files)
+    names_col = files["file_name"].tolist() if "file_name" in files.columns else None
+    paths_col = files["file_path"].tolist() if "file_path" in files.columns else None
+    if names_col is None:
+        names_col = [
+            None if is_missing(p) else os.path.basename(str(p)) for p in (paths_col or [None] * n)
+        ]
+    if paths_col is None:
+        paths_col = list(names_col)
+    name = [None if is_missing(x) else str(x) for x in names_col]
+    path = [None if is_missing(x) else str(x) for x in paths_col]
+    repo_col = files["repo_url"].tolist() if "repo_url" in files.columns else [None] * n
+    types: Sequence[str | None]
+    try:
+        types = data_classify_files(name, path, group=[as_str(x) for x in repo_col])
+    except Exception:
+        types = [None] * n
+    ext = [file_ext1(x).lower() if x is not None else "" for x in name]
+    fmts = data_format(ext)
+    roles = _data_doc_role([x or "" for x in name])
+    langs = code_lang(name)
+    lang_list = langs if isinstance(langs, list) else [langs]
+    out: list[int] = []
+    for i in range(n):
+        t = types[i]
+        first = (
+            t in ("code", "output")
+            or lang_list[i] is not None
+            or (t == "documentation" and roles[i] in ("codebook", "readme"))
+        )
+        if first:
+            out.append(1)
+        elif t == "data" and fmts[i] == "tabular":
+            out.append(2)
+        else:
+            out.append(3)
+    return out
+
+
 _MEDIA_RX = re.compile(
     r"\.(png|jpe?g|gif|bmp|svg|eps|ps|ico|webp|heic|wav|mp3|flac|ogg|m4a|aac|mp4|avi|mov|mkv"
     r"|wmv|webm|pdf|docx?|pptx?|odt|odp|key|pages)$",
@@ -1679,11 +1799,13 @@ def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
     path = [None if is_missing(x) else str(x) for x in paths_col]
     repo_col = column("repo_url") or [None] * n
     url_col = column("file_url") or [None] * n
+    similar_col = column("similar_to") or [None] * n
+    similar = [as_str(x) for x in similar_col]
     run = _download_for_run()
     key = hashlib.sha1(
-        repr((name, path, [as_str(x) for x in repo_col], [as_str(x) for x in url_col], run)).encode(
-            "utf-8", "surrogateescape"
-        ),
+        repr(
+            (name, path, [as_str(x) for x in repo_col], [as_str(x) for x in url_col], run, similar)
+        ).encode("utf-8", "surrogateescape"),
         usedforsecurity=False,
     ).hexdigest()
     with _STATE_LOCK:
@@ -1711,9 +1833,13 @@ def _budget_counted(listing: pd.DataFrame | None) -> list[bool]:
                 and re.search(r"[.](txt|iqdat|html?)$", nm, re.IGNORECASE) is not None
             )
             or bool(arch[i])
-            or want_run[i]
         )
-        counted.append(bool(c) and not renv[i])
+        # A file taken to be like a sampled one (similar_to, #864) is not
+        # downloaded, so it does not count against the budget.
+        c = bool(c) and similar[i] is None
+        if run:
+            c = c or want_run[i]
+        counted.append(c and not renv[i])
     with _STATE_LOCK:
         _BUDGET_COUNTED_MEMO[key] = counted
     return list(counted)
@@ -1842,6 +1968,30 @@ def _archive_member_paths(arc: Any, repo: Any, cache: bool = False) -> tuple[str
     return arc_path, member_dest
 
 
+_T = TypeVar("_T")
+
+
+def _budget_place(key: str, make: Callable[[], _T]) -> _T:
+    """Port of ``R/repo-download.R::.budget_place()``: memoise a disk path for the run (#839).
+
+    Kept in the active :class:`~metacheck.module.RunSession`'s ``budget_places``
+    dict; without a session, *make* is evaluated each time. ``None`` (``NA``)
+    results are cached too.
+    """
+    from metacheck.module import _current_session
+
+    sess = _current_session()
+    if sess is None:
+        return make()
+    with sess._lock:
+        if key in sess.budget_places:
+            return cast(_T, sess.budget_places[key])
+    place = make()
+    with sess._lock:
+        sess.budget_places.setdefault(key, place)
+        return cast(_T, sess.budget_places[key])
+
+
 class _Budget:
     """The download budget of one repository (:func:`_repo_budget`).
 
@@ -1932,24 +2082,48 @@ def _repo_budget(
     # under the names download_repo_files() stores them by (#700)
     rel = _case_clash_rename([repo] * n, rel)
     storage_col = col("provider")
+    # Where a chosen file is kept, and where a member of an archive is: the
+    # same in every call of a run, so worked out once per run (.budget_place()).
     subdir = _repo_cache_subdir(repo, cache)
 
-    def on_disk(j: int) -> bool:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            p = _safe_write_path(
-                str(_repo_cache_path(repo, rel[j], cache=cache, storage=storage_col[j])),
-                root=subdir,
+    def _file_place(j: int) -> str | None:
+        def _make() -> str | None:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                return _safe_write_path(
+                    str(_repo_cache_path(repo, rel[j], cache=cache, storage=storage_col[j])),
+                    root=subdir,
+                )
+
+        return _budget_place(
+            f"file\r{subdir}\r{as_str(storage_col[j]) or 'NA'}\r{as_str(rel[j]) or 'NA'}",
+            _make,
+        )
+
+    def _member_place(j: int) -> str | None:
+        def _make_member() -> str | None:
+            rel_m = _safe_member_path(str(mem_col[j]))
+            if rel_m is None:
+                return None
+            dest = _budget_place(
+                f"archive\r{subdir}\r{as_str(arc_col[j]) or 'NA'}",
+                lambda: _archive_member_paths(arc_col[j], repo, cache)[1],
             )
+            return _file_path(dest, rel_m)
+
+        return _budget_place(
+            f"member\r{subdir}\r{as_str(arc_col[j]) or 'NA'}\r{as_str(mem_col[j]) or 'NA'}",
+            _make_member,
+        )
+
+    def on_disk(j: int) -> bool:
+        p = _file_place(j)
         if p and os.path.isfile(p) and os.path.getsize(p) > 0:
             return True
         if not is_mem[j]:
             return False
-        rel_m = _safe_member_path(str(mem_col[j]))
-        if rel_m is None:
-            return False
-        m = _file_path(_archive_member_paths(arc_col[j], repo, cache)[1], rel_m)
-        return os.path.isfile(m) and os.path.getsize(m) > 0
+        m = _member_place(j)
+        return bool(m and os.path.isfile(m) and os.path.getsize(m) > 0)
 
     chosen = [j for j in range(n) if pick[j]]
     st.pick = {keys[j] for j in chosen}
@@ -2556,6 +2730,7 @@ def download_repo_files(
     """
     import pandas as pd
 
+    from metacheck._r import r_round
     from metacheck.report.blocks import _cap_num
     from metacheck.utils import _safe_write_path, get_option, options
 
@@ -2642,6 +2817,40 @@ def download_repo_files(
     refused_budget = (
         "it was not downloaded, because the "
         f"{_cap_num(max_download_size)} MB budget for its repository was spent (max_download_size)"
+    )
+    # The time limit per repository (.download_time_limit(), #839): the seconds
+    # each repository's requests have taken in this run, and what is left of
+    # them. A file not fetched because they were used up is left out with
+    # `refused_time`, like a file over the byte budget.
+    time_limit = _download_time_limit()
+    clock = _download_clock()
+
+    def clock_key(repo: Any) -> str:
+        return f"repo:{'NA' if is_missing(repo) else repo}"
+
+    def time_left(repo: Any) -> float:
+        if not math.isfinite(time_limit):
+            return math.inf
+        with _STATE_LOCK:
+            spent = clock.get(clock_key(repo), 0.0)
+        return time_limit - spent
+
+    def time_spend(repos_arg: Any, since: float, share: float = 1.0) -> None:
+        secs = (time.monotonic() - since) * share
+        items = (
+            [repos_arg]
+            if isinstance(repos_arg, str) or not isinstance(repos_arg, Iterable)
+            else list(repos_arg)
+        )
+        with _STATE_LOCK:
+            for r in dict.fromkeys(items):
+                k = clock_key(r)
+                clock[k] = clock.get(k, 0.0) + secs
+
+    refused_time = (
+        "it was not downloaded, because the "
+        f"{_cap_num(float(r_round(time_limit / 60.0, 1)))} minutes for downloading the files of "
+        "one repository were used up (options(metacheck.max_download_time))"
     )
     # defined before the archive-member block, which records into it too (#429)
     failed_rows: list[tuple[Any, Any, Any, Any, str | None]] = []
@@ -2851,10 +3060,12 @@ def download_repo_files(
             # What the repository's folder holds counts first; then the missing members, smallest
             # first: a member of the repository's choice of files while the folder stays within
             # the budget, any other member from what is left after the whole choice (see
-            # budget_of() above, #699)
-            st = budget_of(repo)
-            chosen = [files_key[i] in st.pick for i in cand]
+            # budget_of() above, #699). Worked out only when a member is missing (#839).
             miss = [j for j, v in enumerate(saved) if not v]
+            st = budget_of(repo) if miss else None
+            chosen = (
+                [files_key[i] in st.pick for i in cand] if st is not None else [False] * len(cand)
+            )
             miss = [
                 miss[o]
                 for o in _r_order(
@@ -2862,8 +3073,9 @@ def download_repo_files(
                 )
             ]
             take = [False] * len(cand)
-            for j in miss:
-                take[j] = _budget_take(st, cand_size[j], chosen[j])
+            if st is not None:
+                for j in miss:
+                    take[j] = _budget_take(st, cand_size[j], chosen[j])
             for j, i in enumerate(cand):
                 if not saved[j] and not take[j]:
                     limit_refused[i] = refused_budget
@@ -2882,6 +3094,13 @@ def download_repo_files(
 
             for arc in dict.fromkeys(arcs[i] for i in to_fetch):
                 idx = [i for i in to_fetch if arcs[i] == arc]
+                # no time left for this repository (#839)
+                if time_left(repo) <= 0:
+                    for k in idx:
+                        limit_refused[k] = refused_time
+                    continue
+                arc_t0 = time.monotonic()
+                arc_deadline = time.time() + time_left(repo) if math.isfinite(time_limit) else None
                 arc_path, member_dest = arc_paths(arc, repo)
                 _dir_create(member_dest)
                 had_copy = os.path.exists(arc_path)
@@ -2899,6 +3118,7 @@ def download_repo_files(
                 # (#699): an OSF zip of 20.5 MB, reported as left out by a 20 MB limit, was still
                 # downloaded whole to take its members. A larger archive has its members fetched
                 # by byte range.
+                assert st is not None
                 whole_bytes = _budget_free(st)
                 if math.isfinite(max_file_size):
                     whole_bytes = min(whole_bytes, max_file_size * _MB)
@@ -2922,6 +3142,11 @@ def download_repo_files(
                             skip_on_api_limit=skip_on_api_limit,
                         )
                     else:
+                        arc_priority = (
+                            _download_priority(df.iloc[idx])
+                            if arc_deadline is not None and len(idx) > 100
+                            else None
+                        )
                         fetched = _zip_fetch_members(
                             str(arc),
                             names=[str(members[i]) for i in idx],
@@ -2932,12 +3157,15 @@ def download_repo_files(
                             archive_path=arc_path,
                             request_bytes=_whole_request_bytes(arc),
                             size=None if arc_sizes is None else arc_sizes[idx[0]],
+                            deadline=arc_deadline,
+                            priority=arc_priority,
                         )
                 except Exception as e:
                     why: str | None = str(e)
                     fetched = None
                 else:
                     why = "could not list the archive (host may not support range requests)"
+                time_spend(repo, arc_t0)
                 # a whole copy of the archive kept by this fetch counts against the budget, beside
                 # its members (#698, #699)
                 if not had_copy and os.path.exists(arc_path):
@@ -2976,6 +3204,10 @@ def download_repo_files(
                         continue
                     if f_ok[j] is not True or is_missing(f_path[j]):
                         why = "unknown failure" if f_error is None else as_str(f_error[j])
+                        # not asked for, because the repository's time was used up (#839)
+                        if why == _DOWNLOAD_TIME_ERROR:
+                            limit_refused[k] = refused_time
+                            continue
                         # a file whose path would leave its folder ("../escape.txt") is refused on
                         # purpose: reported as "failed after retries ... Re-run to retry", which
                         # cannot help (#700), it is named with its reason among the files left
@@ -3036,17 +3268,23 @@ def download_repo_files(
         # What the repository's folder holds counts first (cached files, archive members and
         # archive copies, those fetched above included); then the missing files, smallest first:
         # a file of the repository's choice while the folder stays within the budget, any other
-        # file from what is left after the whole choice (see budget_of() above, #698, #699)
-        st = budget_of(repo)
-        chosen = [files_key[c_idx[k]] in st.pick for k in range(len(c_idx))]
+        # file from what is left after the whole choice (see budget_of() above, #698, #699).
+        # Worked out only when a file is missing (#839).
         missing = [k for k, cc in enumerate(c_cached) if not cc]
+        st = budget_of(repo) if missing else None
+        chosen = (
+            [files_key[c_idx[k]] in st.pick for k in range(len(c_idx))]
+            if st is not None
+            else [False] * len(c_idx)
+        )
         order = _r_order([(c_size[k], cache_paths[c_idx[k]]) for k in missing])
         missing_order = [missing[o] for o in order]
         take_missing: list[int] = []
-        for k in missing_order:
-            if _budget_take(st, c_size[k], chosen[k]):
-                take_missing.append(k)  # noqa: PERF401 - each take changes the budget
-            # keep scanning: a later, smaller file may still fit under the budget
+        if st is not None:
+            for k in missing_order:
+                if _budget_take(st, c_size[k], chosen[k]):
+                    take_missing.append(k)  # noqa: PERF401 - each take changes the budget
+                # keep scanning: a later, smaller file may still fit under the budget
         to_get.extend(c_idx[k] for k in take_missing)
 
         # A still-missing file whose size neither the listing nor the host gives is
@@ -3061,7 +3299,7 @@ def download_repo_files(
             if not over[k] and is_missing(sizes[k]) and not is_cached[k]
         ]
         if unknown_rows:
-            left = _budget_free(st)
+            left = _budget_free(budget_of(repo))
             lim = min(max_file_size * _MB if math.isfinite(max_file_size) else math.inf, left)
             if lim > 0:
                 for i in unknown_rows:
@@ -3189,6 +3427,9 @@ def download_repo_files(
             archive_bytes = _archive_size_estimate(listing, repo)
             if _archive_worth_it(n_wanted, record_n, wanted_bytes, archive_bytes):
                 return None
+            # hundreds of files wanted: the archive, whatever else it holds (#890).
+            if n_wanted > 500 and math.isfinite(archive_bytes):
+                return None
             if n_wanted > 1 and archive_bytes <= 5 * _MB:
                 return None
 
@@ -3221,7 +3462,14 @@ def download_repo_files(
 
         def run_zip(rows: list[int], zip_url: str, **kw: Any) -> None:
             nonlocal df
-            df = _download_zip_to_cache(df, rows, zip_url, _inplace=True, **kw)
+            zip_repo = repo_urls[rows[0]]
+            if time_left(zip_repo) <= 0:
+                return
+            zip_t0 = time.monotonic()
+            try:
+                df = _download_zip_to_cache(df, rows, zip_url, _inplace=True, **kw)
+            finally:
+                time_spend(zip_repo, zip_t0)
             remaining_set.difference_update(filled(rows))
 
         def flush_zips() -> None:
@@ -3237,9 +3485,16 @@ def download_repo_files(
 
                 def _exec_zip(job: tuple[list[int], str, dict[str, Any]]) -> pd.DataFrame:
                     rows, zip_url, kw = job
-                    return _download_zip_to_cache(
-                        base_df.copy(), rows, zip_url, _inplace=True, **kw
-                    )
+                    zip_repo = repo_urls[rows[0]]
+                    if time_left(zip_repo) <= 0:
+                        return base_df
+                    zip_t0 = time.monotonic()
+                    try:
+                        return _download_zip_to_cache(
+                            base_df.copy(), rows, zip_url, _inplace=True, **kw
+                        )
+                    finally:
+                        time_spend(zip_repo, zip_t0)
 
                 results = map_ordered(_exec_zip, zip_jobs, workers=4)
                 df_loc = _loc(df)
@@ -3255,9 +3510,23 @@ def download_repo_files(
             zip_dests.clear()
 
         def queue_zip(rows: list[int], zip_url: str, **kw: Any) -> None:
+            zip_repo = repo_urls[rows[0]]
+            if time_left(zip_repo) <= 0:
+                return
             dests = {cache_paths[i] for i in rows}
-            if zip_jobs and not dests.isdisjoint(zip_dests):
+            same_repo = math.isfinite(time_limit) and any(
+                (is_missing(zip_repo) and is_missing(repo_urls[jrows[0]]))
+                or (
+                    not is_missing(zip_repo)
+                    and not is_missing(repo_urls[jrows[0]])
+                    and repo_urls[jrows[0]] == zip_repo
+                )
+                for jrows, _, _ in zip_jobs
+            )
+            if zip_jobs and (not dests.isdisjoint(zip_dests) or same_repo):
                 flush_zips()
+                if time_left(zip_repo) <= 0:
+                    return
             zip_jobs.append((rows, zip_url, kw))
             zip_claimed.update(rows)
             zip_dests.update(dests)
@@ -3490,6 +3759,28 @@ def download_repo_files(
 
                 pb = make_pb(len(remaining), "Downloading files [:bar] :current/:total")
             try:
+                # With many files to fetch, those the checks need most come first, so
+                # that the time limit leaves out the others (.download_priority(), #839)
+                if math.isfinite(time_limit) and len(remaining) > 100:
+                    repo_rank: dict[Any, int] = {}
+                    for i in remaining:
+                        rk = ("\0na",) if is_missing(repo_urls[i]) else repo_urls[i]
+                        if rk not in repo_rank:
+                            repo_rank[rk] = len(repo_rank)
+                    prio = _download_priority(df.iloc[remaining])
+                    order_idx = sorted(
+                        range(len(remaining)),
+                        key=lambda k: (
+                            repo_rank[
+                                ("\0na",)
+                                if is_missing(repo_urls[remaining[k]])
+                                else repo_urls[remaining[k]]
+                            ],
+                            prio[k],
+                        ),
+                    )
+                    remaining = [remaining[k] for k in order_idx]
+
                 cache_now = df[".cache_path"].tolist()
                 zen = grepl(
                     r"zenodo\.org", [as_str(file_urls[i]) for i in remaining], ignore_case=True
@@ -3507,18 +3798,6 @@ def download_repo_files(
                         (repo_urls[i], file_names[i], file_urls[i], paper_id(i), err)
                     )
 
-                # Known-size throttled files are safe to fetch concurrently across hosts:
-                # _download_one() applies the thread-safe per-host Throttle(10, 10) and host
-                # concurrency slot, and budgets were already reserved above. Files of unknown
-                # size (byte_cap) stay sequential so each gets the exact remaining budget.
-                remaining_throttled = [i for i in remaining_seq if i not in byte_cap]
-                seen_dests: set[str] = set()
-                throttled_unique: list[int] = []
-                for i in remaining_throttled:
-                    if cache_now[i] not in seen_dests:
-                        seen_dests.add(cache_now[i])
-                        throttled_unique.append(i)
-
                 def _fetch_throttled_one(i: int) -> str | None:
                     return _download_one(
                         str(file_urls[i]),
@@ -3527,130 +3806,356 @@ def download_repo_files(
                         expected_bytes=_num(sizes_col[i]) if sizes_col is not None else math.nan,
                     )
 
-                def _run_parallel_batch() -> list[str | None]:
-                    return _download_many_parallel(
-                        [file_urls[i] for i in remaining_parallel],
-                        [cache_now[i] for i in remaining_parallel],
-                        [
-                            _num(sizes_col[i]) if sizes_col is not None else math.nan
-                            for i in remaining_parallel
-                        ],
-                        skip_on_api_limit=skip_on_api_limit,
-                    )
-
                 def _host_of(i: int) -> str:
                     try:
                         return (urlsplit(str(file_urls[i])).hostname or "").lower()
                     except ValueError:
                         return ""
 
-                def _run_throttled_batch() -> dict[int, str | None]:
-                    if len(throttled_unique) <= 1:
-                        return {i: _fetch_throttled_one(i) for i in throttled_unique}
-                    from metacheck.archives._parallel import map_ordered
+                def _repo_key_of(i: int) -> Any:
+                    return ("\0na",) if is_missing(repo_urls[i]) else repo_urls[i]
 
-                    # With skip_on_api_limit, keep same-host requests sequential so the first
-                    # 429 records the host reset before subsequent files hit it, while still
-                    # running distinct hosts concurrently.
-                    if skip_on_api_limit is True:
-                        by_host: dict[str, list[int]] = {}
-                        for i in throttled_unique:
-                            by_host.setdefault(_host_of(i), []).append(i)
-                        groups = list(by_host.values())
-
-                        def _run_host_group(group: list[int]) -> list[tuple[int, str | None]]:
-                            return [(idx, _fetch_throttled_one(idx)) for idx in group]
-
-                        if len(groups) == 1:
-                            return dict(_run_host_group(groups[0]))
-                        return {
-                            idx: err
-                            for pairs in map_ordered(_run_host_group, groups, workers=8)
-                            for idx, err in pairs
-                        }
-
-                    return dict(
-                        zip(
-                            throttled_unique,
-                            map_ordered(_fetch_throttled_one, throttled_unique, workers=8),
-                            strict=True,
-                        )
-                    )
-
-                parallel_errs: list[str | None] = []
-                throttled_errs: dict[int, str | None] = {}
-                disjoint_hosts = {_host_of(i) for i in remaining_parallel}.isdisjoint(
-                    {_host_of(i) for i in throttled_unique}
-                )
-                if remaining_parallel and throttled_unique and disjoint_hosts:
-                    from concurrent.futures import ThreadPoolExecutor
-                    from contextvars import copy_context
-
-                    with ThreadPoolExecutor(max_workers=2) as pool:
-                        fut_par = pool.submit(copy_context().run, _run_parallel_batch)
-                        fut_thr = pool.submit(copy_context().run, _run_throttled_batch)
-                        parallel_errs = fut_par.result()
-                        throttled_errs = fut_thr.result()
-                else:
+                if math.isfinite(time_limit):
+                    # In groups of 50 when there are more, so that the time limit can be
+                    # looked at between them (#839); the time of a group is shared by its
+                    # repositories by their number of files.
                     if remaining_parallel:
-                        parallel_errs = _run_parallel_batch()
-                    if throttled_unique:
-                        throttled_errs = _run_throttled_batch()
+                        parallel_groups = (
+                            [
+                                remaining_parallel[k : k + 50]
+                                for k in range(0, len(remaining_parallel), 50)
+                            ]
+                            if len(remaining_parallel) > 50
+                            else [remaining_parallel]
+                        )
+                        for group_rows in parallel_groups:
+                            if not group_rows:
+                                continue
+                            active_rows: list[int] = []
+                            for i in group_rows:
+                                if time_left(repo_urls[i]) <= 0:
+                                    limit_refused[i] = refused_time
+                                    if pb is not None:
+                                        pb.tick()
+                                else:
+                                    active_rows.append(i)
+                            if not active_rows:
+                                continue
+                            group_t0 = time.monotonic()
+                            errs = _download_many_parallel(
+                                [file_urls[i] for i in active_rows],
+                                [cache_now[i] for i in active_rows],
+                                [
+                                    _num(sizes_col[i]) if sizes_col is not None else math.nan
+                                    for i in active_rows
+                                ],
+                                skip_on_api_limit=skip_on_api_limit,
+                            )
+                            n_active = len(active_rows)
+                            for r in dict.fromkeys(repo_urls[i] for i in active_rows):
+                                cnt = sum(
+                                    1
+                                    for i in active_rows
+                                    if (is_missing(r) and is_missing(repo_urls[i]))
+                                    or (
+                                        not is_missing(r)
+                                        and not is_missing(repo_urls[i])
+                                        and repo_urls[i] == r
+                                    )
+                                )
+                                time_spend(r, group_t0, share=cnt / n_active)
+                            for i, err in zip(active_rows, errs, strict=True):
+                                if err is None:
+                                    df.iat[i, _loc(df)] = cache_now[i]
+                                else:
+                                    fail(i, err)
+                                if pb is not None:
+                                    pb.tick()
 
-                if remaining_parallel:
-                    for i, err in zip(remaining_parallel, parallel_errs, strict=True):
-                        if err is None:
+                    # Same-repo requests in remaining_throttled MUST run sequentially per repo
+                    # so files don't launch concurrently before an earlier one uses up the
+                    # repository's time limit (#839). Distinct repos without byte_cap files
+                    # can still run concurrently when hosts don't conflict under skip_on_api_limit.
+                    byte_cap_repos = {_repo_key_of(i) for i in remaining_seq if i in byte_cap}
+                    remaining_throttled = [
+                        i
+                        for i in remaining_seq
+                        if i not in byte_cap and _repo_key_of(i) not in byte_cap_repos
+                    ]
+                    seen_dests_t: set[str] = set()
+                    throttled_unique_t: list[int] = []
+                    for i in remaining_throttled:
+                        if cache_now[i] not in seen_dests_t:
+                            seen_dests_t.add(cache_now[i])
+                            throttled_unique_t.append(i)
+
+                    throttled_results: dict[int, tuple[str | None, bool]] = {}
+                    by_repo: dict[Any, list[int]] = {}
+                    for i in throttled_unique_t:
+                        by_repo.setdefault(_repo_key_of(i), []).append(i)
+
+                    def _run_repo_group(group: list[int]) -> list[tuple[int, str | None, bool]]:
+                        out_grp: list[tuple[int, str | None, bool]] = []
+                        for idx in group:
+                            if time_left(repo_urls[idx]) <= 0:
+                                out_grp.append((idx, None, True))
+                                continue
+                            t0 = time.monotonic()
+                            e = _fetch_throttled_one(idx)
+                            time_spend(repo_urls[idx], t0)
+                            out_grp.append((idx, e, False))
+                        return out_grp
+
+                    repo_groups = list(by_repo.values())
+                    if len(repo_groups) > 1:
+                        hosts_overlap = False
+                        if skip_on_api_limit is True:
+                            seen_hosts: set[str] = set()
+                            for grp in repo_groups:
+                                gh = {_host_of(i) for i in grp}
+                                if not gh.isdisjoint(seen_hosts):
+                                    hosts_overlap = True
+                                    break
+                                seen_hosts.update(gh)
+                        if hosts_overlap:
+                            for grp in repo_groups:
+                                for row_i, row_err, late in _run_repo_group(grp):
+                                    throttled_results[row_i] = (row_err, late)
+                        else:
+                            from metacheck.archives._parallel import map_ordered
+
+                            for pairs in map_ordered(_run_repo_group, repo_groups, workers=8):
+                                for row_i, row_err, late in pairs:
+                                    throttled_results[row_i] = (row_err, late)
+                    elif len(repo_groups) == 1:
+                        for row_i, row_err, late in _run_repo_group(repo_groups[0]):
+                            throttled_results[row_i] = (row_err, late)
+
+                    for i in remaining_seq:
+                        if i in throttled_results:
+                            err, was_late = throttled_results[i]
+                            if was_late:
+                                limit_refused[i] = refused_time
+                            elif err is None:
+                                df.iat[i, _loc(df)] = cache_now[i]
+                            else:
+                                fail(i, err)
+                            if pb is not None:
+                                pb.tick()
+                            continue
+                        # no time left for this file's repository (#839)
+                        if time_left(repo_urls[i]) <= 0:
+                            limit_refused[i] = refused_time
+                            if pb is not None:
+                                pb.tick()
+                            continue
+                        file_t0 = time.monotonic()
+                        over_cap, got_bytes = False, 0
+                        st_i = budget_of(repo_urls[i]) if i in byte_cap else None
+                        if st_i is not None:
+                            byte_cap[i] = min(byte_cap[i], _budget_free(st_i))
+                            if byte_cap[i] <= 0:
+                                limit_refused[i] = refused_budget
+                                if pb is not None:
+                                    pb.tick()
+                                continue
+                        if i in byte_cap:
+                            err, over_cap, got_bytes = _download_capped(
+                                str(file_urls[i]),
+                                cache_now[i],
+                                max_bytes=byte_cap[i],
+                                skip_on_api_limit=skip_on_api_limit,
+                            )
+                        else:
+                            err = _fetch_throttled_one(i)
+                        if over_cap:
+                            limit_refused[i] = (
+                                refused_budget
+                                if byte_cap[i] < max_file_size * _MB
+                                else refused_size
+                            )
+                            oversize_rows.append((repo_urls[i], file_names[i], float(got_bytes)))
+                            _message(
+                                f"{as_str(file_names[i]) or 'NA'} in {as_str(repo_urls[i]) or 'NA'} "
+                                "had no known size and was larger than its "
+                                f"{_cap_num(_rround(byte_cap[i] / _MB))} MB limit, so it was not "
+                                "kept. Raise max_file_size (or max_download_size) to include it."
+                            )
+                        elif err is None:
                             df.iat[i, _loc(df)] = cache_now[i]
+                            if st_i is not None:
+                                st_i.disk += file_bytes(cache_now[i])
+                        else:
+                            fail(i, err)
+                        time_spend(repo_urls[i], file_t0)
+                        if pb is not None:
+                            pb.tick()
+                else:
+                    # Known-size throttled files are safe to fetch concurrently across hosts:
+                    # _download_one() applies the thread-safe per-host Throttle(10, 10) and host
+                    # concurrency slot, and budgets were already reserved above. Files of unknown
+                    # size (byte_cap) stay sequential so each gets the exact remaining budget.
+                    remaining_throttled = [i for i in remaining_seq if i not in byte_cap]
+                    seen_dests: set[str] = set()
+                    throttled_unique: list[int] = []
+                    for i in remaining_throttled:
+                        if cache_now[i] not in seen_dests:
+                            seen_dests.add(cache_now[i])
+                            throttled_unique.append(i)
+
+                    def _run_parallel_batch() -> list[str | None]:
+                        return _download_many_parallel(
+                            [file_urls[i] for i in remaining_parallel],
+                            [cache_now[i] for i in remaining_parallel],
+                            [
+                                _num(sizes_col[i]) if sizes_col is not None else math.nan
+                                for i in remaining_parallel
+                            ],
+                            skip_on_api_limit=skip_on_api_limit,
+                        )
+
+                    def _run_throttled_batch() -> dict[int, str | None]:
+                        if len(throttled_unique) <= 1:
+                            return {i: _fetch_throttled_one(i) for i in throttled_unique}
+                        from metacheck.archives._parallel import map_ordered
+
+                        # With skip_on_api_limit, keep same-host requests sequential so the first
+                        # 429 records the host reset before subsequent files hit it, while still
+                        # running distinct hosts concurrently.
+                        if skip_on_api_limit is True:
+                            by_host: dict[str, list[int]] = {}
+                            for i in throttled_unique:
+                                by_host.setdefault(_host_of(i), []).append(i)
+                            groups = list(by_host.values())
+
+                            def _run_host_group(group: list[int]) -> list[tuple[int, str | None]]:
+                                return [(idx, _fetch_throttled_one(idx)) for idx in group]
+
+                            if len(groups) == 1:
+                                return dict(_run_host_group(groups[0]))
+                            return {
+                                idx: err
+                                for pairs in map_ordered(_run_host_group, groups, workers=8)
+                                for idx, err in pairs
+                            }
+
+                        return dict(
+                            zip(
+                                throttled_unique,
+                                map_ordered(_fetch_throttled_one, throttled_unique, workers=8),
+                                strict=True,
+                            )
+                        )
+
+                    parallel_errs: list[str | None] = []
+                    throttled_errs: dict[int, str | None] = {}
+                    disjoint_hosts = {_host_of(i) for i in remaining_parallel}.isdisjoint(
+                        {_host_of(i) for i in throttled_unique}
+                    )
+                    if remaining_parallel and throttled_unique and disjoint_hosts:
+                        from concurrent.futures import ThreadPoolExecutor
+                        from contextvars import copy_context
+
+                        with ThreadPoolExecutor(max_workers=2) as pool:
+                            fut_par = pool.submit(copy_context().run, _run_parallel_batch)
+                            fut_thr = pool.submit(copy_context().run, _run_throttled_batch)
+                            parallel_errs = fut_par.result()
+                            throttled_errs = fut_thr.result()
+                    else:
+                        if remaining_parallel:
+                            parallel_errs = _run_parallel_batch()
+                        if throttled_unique:
+                            throttled_errs = _run_throttled_batch()
+
+                    if remaining_parallel:
+                        for i, err in zip(remaining_parallel, parallel_errs, strict=True):
+                            if err is None:
+                                df.iat[i, _loc(df)] = cache_now[i]
+                            else:
+                                fail(i, err)
+                            if pb is not None:
+                                pb.tick()
+                    for i in remaining_seq:
+                        over_cap, got_bytes = False, 0
+                        # A file of unknown size gets what is left after the files of unknown size
+                        # before it (#699)
+                        st_i = budget_of(repo_urls[i]) if i in byte_cap else None
+                        if st_i is not None:
+                            byte_cap[i] = min(byte_cap[i], _budget_free(st_i))
+                            if byte_cap[i] <= 0:
+                                limit_refused[i] = refused_budget
+                                if pb is not None:
+                                    pb.tick()
+                                continue
+                        if i in byte_cap:
+                            err, over_cap, got_bytes = _download_capped(
+                                str(file_urls[i]),
+                                cache_now[i],
+                                max_bytes=byte_cap[i],
+                                skip_on_api_limit=skip_on_api_limit,
+                            )
+                        else:
+                            err = (
+                                throttled_errs[i]
+                                if i in throttled_errs
+                                else _fetch_throttled_one(i)
+                            )
+                        if over_cap:
+                            # a file of unknown size that passed its limit: reported as over
+                            # the limit, like a file whose listed size is over it. Its limit was
+                            # the per-file limit, or what the budget had left when that is less.
+                            limit_refused[i] = (
+                                refused_budget
+                                if byte_cap[i] < max_file_size * _MB
+                                else refused_size
+                            )
+                            oversize_rows.append((repo_urls[i], file_names[i], float(got_bytes)))
+                            _message(
+                                f"{as_str(file_names[i]) or 'NA'} in {as_str(repo_urls[i]) or 'NA'} "
+                                "had no known size and was larger than its "
+                                f"{_cap_num(_rround(byte_cap[i] / _MB))} MB limit, so it was not "
+                                "kept. Raise max_file_size (or max_download_size) to include it."
+                            )
+                        elif err is None:
+                            df.iat[i, _loc(df)] = cache_now[i]
+                            if st_i is not None:
+                                st_i.disk += file_bytes(cache_now[i])
                         else:
                             fail(i, err)
                         if pb is not None:
                             pb.tick()
-                for i in remaining_seq:
-                    over_cap, got_bytes = False, 0
-                    # A file of unknown size gets what is left after the files of unknown size
-                    # before it (#699)
-                    st_i = budget_of(repo_urls[i]) if i in byte_cap else None
-                    if st_i is not None:
-                        byte_cap[i] = min(byte_cap[i], _budget_free(st_i))
-                        if byte_cap[i] <= 0:
-                            limit_refused[i] = refused_budget
-                            if pb is not None:
-                                pb.tick()
-                            continue
-                    if i in byte_cap:
-                        err, over_cap, got_bytes = _download_capped(
-                            str(file_urls[i]),
-                            cache_now[i],
-                            max_bytes=byte_cap[i],
-                            skip_on_api_limit=skip_on_api_limit,
-                        )
-                    else:
-                        err = throttled_errs[i] if i in throttled_errs else _fetch_throttled_one(i)
-                    if over_cap:
-                        # a file of unknown size that passed its limit: reported as over
-                        # the limit, like a file whose listed size is over it. Its limit was
-                        # the per-file limit, or what the budget had left when that is less.
-                        limit_refused[i] = (
-                            refused_budget if byte_cap[i] < max_file_size * _MB else refused_size
-                        )
-                        oversize_rows.append((repo_urls[i], file_names[i], float(got_bytes)))
-                        _message(
-                            f"{as_str(file_names[i]) or 'NA'} in {as_str(repo_urls[i]) or 'NA'} "
-                            "had no known size and was larger than its "
-                            f"{_cap_num(_rround(byte_cap[i] / _MB))} MB limit, so it was not "
-                            "kept. Raise max_file_size (or max_download_size) to include it."
-                        )
-                    elif err is None:
-                        df.iat[i, _loc(df)] = cache_now[i]
-                        if st_i is not None:
-                            st_i.disk += file_bytes(cache_now[i])
-                    else:
-                        fail(i, err)
-                    if pb is not None:
-                        pb.tick()
             finally:
                 if own_pb and pb is not None:
                     pb.terminate()
+
+    # -- report files left out because a repository's time was used up (#839) -
+    timed_out = [
+        limit_refused[i] == refused_time and is_missing(df.iat[i, _loc(df)]) for i in range(n)
+    ]
+    if any(timed_out):
+        mins_txt = _cap_num(float(r_round(time_limit / 60.0, 1)))
+        for repo in dict.fromkeys(repo_urls[i] for i in range(n) if timed_out[i]):
+            n_late = sum(
+                1
+                for i in range(n)
+                if timed_out[i]
+                and (
+                    (is_missing(repo) and is_missing(repo_urls[i]))
+                    or (
+                        not is_missing(repo)
+                        and not is_missing(repo_urls[i])
+                        and repo_urls[i] == repo
+                    )
+                )
+            )
+            msg = (
+                f"Repository {as_str(repo) or 'NA'}: {n_late} file{plural(n_late)} not "
+                f"downloaded, because the {mins_txt} minutes for downloading the files of one "
+                "repository were used up. Raise `options(metacheck.max_download_time = )` to "
+                "include more."
+            )
+            _cap_report(msg)
+            gated_rows.append((repo, msg))
 
     # -- report failures ------------------------------------------------------
     if failed_rows:

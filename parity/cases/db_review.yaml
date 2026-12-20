@@ -233,7 +233,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(doi_lookup(c(\"10.9999/partialpage\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.doi.doi_lookup', ['10.9999/partialpage'])"
 - "id": "doi_lookup.mock.emptypage"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row (NA when its lookup fails), organisations are named, fields are text and the year a number (R: NULL, shifted rows, character(0) authors, bind_rows() type errors)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -242,7 +241,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(doi_lookup(c(\"10.9999/emptypage\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.doi.doi_lookup', ['10.9999/emptypage'])"
 - "id": "doi_lookup.mock.numvol"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row (NA when its lookup fails), organisations are named, fields are text and the year a number (R: NULL, shifted rows, character(0) authors, bind_rows() type errors)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -251,7 +249,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(doi_lookup(c(\"10.9999/numvol\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.doi.doi_lookup', ['10.9999/numvol'])"
 - "id": "doi_lookup.mock.numvol_mixed"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row (NA when its lookup fails), organisations are named, fields are text and the year a number (R: NULL, shifted rows, character(0) authors, bind_rows() type errors)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -276,7 +273,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(doi_lookup(c(\"10.9999/html\", NA, \"10.9999/org\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.doi.doi_lookup', ['10.9999/html', None, '10.9999/org'])"
 - "id": "doi_lookup.mock.all"
-  "known_divergence": {"kind": "deliberate", "ref": "D81", "reason": "`page` is matched exactly (R reads the longer name `page-first` for it; metacheck 0.4.3.7 fixed the other differences, U12)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -301,7 +297,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(datacite_doi(c(\"10.9999/dc1\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.crossref.datacite_doi', ['10.9999/dc1'])"
 - "id": "datacite_doi.mock.dc2"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "title and container are the title fields and the year a number (R: the title language \"en\" as the title, the container type \"Series\" as the container and the year as text)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -310,7 +305,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(datacite_doi(c(\"10.9999/dc2\")), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.crossref.datacite_doi', ['10.9999/dc2'])"
 - "id": "datacite_doi.mock.both"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row, fields are text and the year a number, and title and container are the title fields (R: a bind_rows() type error, the title language \"en\" as the title and the container type \"Series\" as the container)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -787,7 +781,6 @@
         "r": "lapply(unlist(jsonlite::read_json(file.path(root, \"tests/db/data/orcid_fuzz.json\"))), \\(o) pc_catch(check_orcid(o)))"
         "py": "(lambda catch, o: [catch(lambda s=s: o.check_orcid(s)) for s in __import__('json').load(open('tests/db/data/orcid_fuzz.json', encoding='utf-8'))])(__import__('parity.pyhelpers', fromlist=['x']).catch, __import__('metacheck.db.orcid', fromlist=['x']))"
 - "id": "doi_lookup.mock.na_numvol"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row (NA when its lookup fails), organisations are named, fields are text and the year a number (R: NULL, shifted rows, character(0) authors, bind_rows() type errors)"}
   "r": "identity"
   "py": "copy.copy"
   "args":
@@ -804,7 +797,6 @@
         "r": "source(file.path(root, \"tests/db/replay.R\")); x <- db_replay(doi_lookup(c(NA, NA)), dir = file.path(root, \"tests/db/data/mock_review\")); x"
         "py": "__import__('tests.db.review_helpers', fromlist=['x']).call_mock('metacheck.db.doi.doi_lookup', [None, None])"
 - "id": "datacite_doi.mock.na_dc2"
-  "known_divergence": {"kind": "r_bug_fixed", "ref": "U12", "reason": "each DOI gets its own row, fields are text and the year a number, and title and container are the title fields (R: a bind_rows() type error, the title language \"en\" as the title and the container type \"Series\" as the container)"}
   "r": "identity"
   "py": "copy.copy"
   "args":

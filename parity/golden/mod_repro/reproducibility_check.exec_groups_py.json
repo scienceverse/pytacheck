@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace",
       "brief",
       "run_results",
@@ -348,7 +349,7 @@
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The Python code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 4 scripts: 1 ran without error, 2 errored, 0 timed out, 1 could not run because one of its own dependencies is unavailable, 0 did not parse, and 0 are written for Python 2 and not run. Running against current package versions: a break can reflect version drift, which argues for pinning versions (e.g. in a `requirements.txt`).",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>colab.py<\/td><td>dependency_unavailable<\/td><td>dependency_unavailable<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>errors.py<\/td><td>errored<\/td><td>RuntimeError<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td>ok.py<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>relative.py<\/td><td>errored<\/td><td>ImportError<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>colab.py<\/td><td>dependency_unavailable<\/td><td>dependency_unavailable<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>errors.py<\/td><td>errored<\/td><td>RuntimeError<\/td><td class=\"dt-right\">0.1<\/td><\/tr><tr class=\"odd\"><td>ok.py<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.1<\/td><\/tr><tr class=\"even\"><td>relative.py<\/td><td>errored<\/td><td>ImportError<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**Dependency-unavailable errors**",
           "**1 script could not run because its own dependency is unavailable** — the package failed to `pip install`. This is an infrastructure limitation, not a defect in the paper's code, so it does **not** force the traffic light red.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>colab.py<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -594,6 +595,12 @@
               1
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -981,7 +988,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.39"
+              "0.6.1.2"
             ]
           },
           {
@@ -1094,6 +1101,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

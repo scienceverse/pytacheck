@@ -1,7 +1,7 @@
 {
 "crossref_query.replay.data_frame": {"r": "e9d20de1b007604f", "py": "da1211a99af74a78", "diff": ["ref[]"]},
-"crossref_query.replay.paper": {"r": "7a88e135ff14f0a1", "py": "91ce8f36312f047c", "diff": ["ref[]"]},
-"crossref_query.replay.psychsci_bib": {"r": "294159e144bdb4b4", "py": "8654e8aacd561f41", "diff": ["ref[]"]},
+"crossref_query.replay.paper": {"r": "15fca79b60b48c97", "py": "41d18a163e4b4504", "diff": ["ref[]"]},
+"crossref_query.replay.psychsci_bib": {"r": "b1c6ee455e446ecd", "py": "970f4e01f2c09c21", "diff": ["ref[]"]},
 "crossref_query.replay.unrecorded": {"r": "65427e018dcf1ddb", "py": "80e73187c296c4b4", "diff": ["error[]"]},
 "pubpeer_comments.replay.empty": {"r": "f86aa4d8b3f7fd3e", "py": "ea191268b162e046", "diff": ["<root>"]}
 }

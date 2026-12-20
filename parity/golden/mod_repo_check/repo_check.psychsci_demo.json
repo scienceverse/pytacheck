@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -70,6 +71,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -1114,6 +1116,71 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "to_err_is_human",
@@ -1197,7 +1264,7 @@
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### Unclassified Files\n\n1 file is of a kind metacheck does not know, so it is not counted as data, code or documentation: DESCRIPTION. This is no problem in itself.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (29 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>good-example.R<\/td><td>ex2<\/td><td>good-example.R<\/td><\/tr><tr class=\"even\"><td>code.zip<\/td><td>ex2<\/td><td>code.zip<\/td><\/tr><tr class=\"odd\"><td>01.R<\/td><td>ex2<\/td><td>code/01.R<\/td><\/tr><tr class=\"even\"><td>02.R<\/td><td>ex2<\/td><td>code/02.R<\/td><\/tr><tr class=\"odd\"><td>03.R<\/td><td>ex2<\/td><td>code/03.R<\/td><\/tr><tr class=\"even\"><td>04.R<\/td><td>ex2<\/td><td>code/04.R<\/td><\/tr><tr class=\"odd\"><td>05.R<\/td><td>ex2<\/td><td>code/05.R<\/td><\/tr><tr class=\"even\"><td>06.R<\/td><td>ex2<\/td><td>code/06.R<\/td><\/tr><tr class=\"odd\"><td>07.R<\/td><td>ex2<\/td><td>code/07.R<\/td><\/tr><tr class=\"even\"><td>08.R<\/td><td>ex2<\/td><td>code/08.R<\/td><\/tr><tr class=\"odd\"><td>09.R<\/td><td>ex2<\/td><td>code/09.R<\/td><\/tr><tr class=\"even\"><td>10.R<\/td><td>ex2<\/td><td>code/10.R<\/td><\/tr><tr class=\"odd\"><td>11.R<\/td><td>ex2<\/td><td>code/11.R<\/td><\/tr><tr class=\"even\"><td>12.R<\/td><td>ex2<\/td><td>code/12.R<\/td><\/tr><tr class=\"odd\"><td>13.R<\/td><td>ex2<\/td><td>code/13.R<\/td><\/tr><tr class=\"even\"><td>14.R<\/td><td>ex2<\/td><td>code/14.R<\/td><\/tr><tr class=\"odd\"><td>15.R<\/td><td>ex2<\/td><td>code/15.R<\/td><\/tr><tr class=\"even\"><td>16.R<\/td><td>ex2<\/td><td>code/16.R<\/td><\/tr><tr class=\"odd\"><td>17.R<\/td><td>ex2<\/td><td>code/17.R<\/td><\/tr><tr class=\"even\"><td>18.R<\/td><td>ex2<\/td><td>code/18.R<\/td><\/tr><tr class=\"odd\"><td>19.R<\/td><td>ex2<\/td><td>code/19.R<\/td><\/tr><tr class=\"even\"><td>20.R<\/td><td>ex2<\/td><td>code/20.R<\/td><\/tr><tr class=\"odd\"><td>21.R<\/td><td>ex2<\/td><td>code/21.R<\/td><\/tr><tr class=\"even\"><td>22.R<\/td><td>ex2<\/td><td>code/22.R<\/td><\/tr><tr class=\"odd\"><td>23.R<\/td><td>ex2<\/td><td>code/23.R<\/td><\/tr><tr class=\"even\"><td>24.R<\/td><td>ex2<\/td><td>code/24.R<\/td><\/tr><tr class=\"odd\"><td>25.R<\/td><td>ex2<\/td><td>code/25.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (17 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>ex1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>processed-data.csv<\/td><td>ex2<\/td><td>processed-data.csv<\/td><\/tr><tr class=\"odd\"><td>data-13.csv<\/td><td>ex2<\/td><td>data-13.csv<\/td><\/tr><tr class=\"even\"><td>data-12.csv<\/td><td>ex2<\/td><td>data-12.csv<\/td><\/tr><tr class=\"odd\"><td>data-11.csv<\/td><td>ex2<\/td><td>data-11.csv<\/td><\/tr><tr class=\"even\"><td>data-10.csv<\/td><td>ex2<\/td><td>data-10.csv<\/td><\/tr><tr class=\"odd\"><td>data-09.csv<\/td><td>ex2<\/td><td>data-09.csv<\/td><\/tr><tr class=\"even\"><td>data-08.csv<\/td><td>ex2<\/td><td>data-08.csv<\/td><\/tr><tr class=\"odd\"><td>data-07.csv<\/td><td>ex2<\/td><td>data-07.csv<\/td><\/tr><tr class=\"even\"><td>data-06.csv<\/td><td>ex2<\/td><td>data-06.csv<\/td><\/tr><tr class=\"odd\"><td>data-04.csv<\/td><td>ex2<\/td><td>data-04.csv<\/td><\/tr><tr class=\"even\"><td>data-05.csv<\/td><td>ex2<\/td><td>data-05.csv<\/td><\/tr><tr class=\"odd\"><td>data-02.csv<\/td><td>ex2<\/td><td>data-02.csv<\/td><\/tr><tr class=\"even\"><td>data-03.csv<\/td><td>ex2<\/td><td>data-03.csv<\/td><\/tr><tr class=\"odd\"><td>data-14.csv<\/td><td>ex2<\/td><td>data-14.csv<\/td><\/tr><tr class=\"even\"><td>data-01.csv<\/td><td>ex2<\/td><td>data-01.csv<\/td><\/tr><tr class=\"odd\"><td>data.xlsx<\/td><td>ex2<\/td><td>data.xlsx<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (10 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"even\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"odd\"><td>file.txt<\/td><td>ex2<\/td><td>folder/file.txt<\/td><\/tr><tr class=\"even\"><td>test-1.txt<\/td><td>ex2<\/td><td>nest-1/test-1.txt<\/td><\/tr><tr class=\"odd\"><td>README<\/td><td>—<\/td><td>nest-1/README<\/td><\/tr><tr class=\"even\"><td>test-2.txt<\/td><td>ex2<\/td><td>nest-1/nest-2/test-2.txt<\/td><\/tr><tr class=\"odd\"><td>test-3.txt<\/td><td>ex2<\/td><td>nest-1/nest-2/nest-3/test-3.txt<\/td><\/tr><tr class=\"even\"><td>test-4.txt<\/td><td>ex2<\/td><td>nest-1/nest-2/nest-3/nest-4/test-4.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**materials** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>papercheck.png<\/td><td>ex2<\/td><td>papercheck.png<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (3 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex1<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>DESCRIPTION<\/td><td>ex2<\/td><td>DESCRIPTION<\/td><\/tr><tr class=\"odd\"><td>Archive.zip<\/td><td>ex2<\/td><td>folder/Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (29 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>repo 1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>repo 1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>good-example.R<\/td><td>repo 2<\/td><td>good-example.R<\/td><\/tr><tr class=\"even\"><td>code.zip<\/td><td>repo 2<\/td><td>code.zip<\/td><\/tr><tr class=\"odd\"><td>01.R<\/td><td>repo 2<\/td><td>code/01.R<\/td><\/tr><tr class=\"even\"><td>02.R<\/td><td>repo 2<\/td><td>code/02.R<\/td><\/tr><tr class=\"odd\"><td>03.R<\/td><td>repo 2<\/td><td>code/03.R<\/td><\/tr><tr class=\"even\"><td>04.R<\/td><td>repo 2<\/td><td>code/04.R<\/td><\/tr><tr class=\"odd\"><td>05.R<\/td><td>repo 2<\/td><td>code/05.R<\/td><\/tr><tr class=\"even\"><td>06.R<\/td><td>repo 2<\/td><td>code/06.R<\/td><\/tr><tr class=\"odd\"><td>07.R<\/td><td>repo 2<\/td><td>code/07.R<\/td><\/tr><tr class=\"even\"><td>08.R<\/td><td>repo 2<\/td><td>code/08.R<\/td><\/tr><tr class=\"odd\"><td>09.R<\/td><td>repo 2<\/td><td>code/09.R<\/td><\/tr><tr class=\"even\"><td>10.R<\/td><td>repo 2<\/td><td>code/10.R<\/td><\/tr><tr class=\"odd\"><td>11.R<\/td><td>repo 2<\/td><td>code/11.R<\/td><\/tr><tr class=\"even\"><td>12.R<\/td><td>repo 2<\/td><td>code/12.R<\/td><\/tr><tr class=\"odd\"><td>13.R<\/td><td>repo 2<\/td><td>code/13.R<\/td><\/tr><tr class=\"even\"><td>14.R<\/td><td>repo 2<\/td><td>code/14.R<\/td><\/tr><tr class=\"odd\"><td>15.R<\/td><td>repo 2<\/td><td>code/15.R<\/td><\/tr><tr class=\"even\"><td>16.R<\/td><td>repo 2<\/td><td>code/16.R<\/td><\/tr><tr class=\"odd\"><td>17.R<\/td><td>repo 2<\/td><td>code/17.R<\/td><\/tr><tr class=\"even\"><td>18.R<\/td><td>repo 2<\/td><td>code/18.R<\/td><\/tr><tr class=\"odd\"><td>19.R<\/td><td>repo 2<\/td><td>code/19.R<\/td><\/tr><tr class=\"even\"><td>20.R<\/td><td>repo 2<\/td><td>code/20.R<\/td><\/tr><tr class=\"odd\"><td>21.R<\/td><td>repo 2<\/td><td>code/21.R<\/td><\/tr><tr class=\"even\"><td>22.R<\/td><td>repo 2<\/td><td>code/22.R<\/td><\/tr><tr class=\"odd\"><td>23.R<\/td><td>repo 2<\/td><td>code/23.R<\/td><\/tr><tr class=\"even\"><td>24.R<\/td><td>repo 2<\/td><td>code/24.R<\/td><\/tr><tr class=\"odd\"><td>25.R<\/td><td>repo 2<\/td><td>code/25.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (17 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>repo 1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>processed-data.csv<\/td><td>repo 2<\/td><td>processed-data.csv<\/td><\/tr><tr class=\"odd\"><td>data-13.csv<\/td><td>repo 2<\/td><td>data-13.csv<\/td><\/tr><tr class=\"even\"><td>data-12.csv<\/td><td>repo 2<\/td><td>data-12.csv<\/td><\/tr><tr class=\"odd\"><td>data-11.csv<\/td><td>repo 2<\/td><td>data-11.csv<\/td><\/tr><tr class=\"even\"><td>data-10.csv<\/td><td>repo 2<\/td><td>data-10.csv<\/td><\/tr><tr class=\"odd\"><td>data-09.csv<\/td><td>repo 2<\/td><td>data-09.csv<\/td><\/tr><tr class=\"even\"><td>data-08.csv<\/td><td>repo 2<\/td><td>data-08.csv<\/td><\/tr><tr class=\"odd\"><td>data-07.csv<\/td><td>repo 2<\/td><td>data-07.csv<\/td><\/tr><tr class=\"even\"><td>data-06.csv<\/td><td>repo 2<\/td><td>data-06.csv<\/td><\/tr><tr class=\"odd\"><td>data-04.csv<\/td><td>repo 2<\/td><td>data-04.csv<\/td><\/tr><tr class=\"even\"><td>data-05.csv<\/td><td>repo 2<\/td><td>data-05.csv<\/td><\/tr><tr class=\"odd\"><td>data-02.csv<\/td><td>repo 2<\/td><td>data-02.csv<\/td><\/tr><tr class=\"even\"><td>data-03.csv<\/td><td>repo 2<\/td><td>data-03.csv<\/td><\/tr><tr class=\"odd\"><td>data-14.csv<\/td><td>repo 2<\/td><td>data-14.csv<\/td><\/tr><tr class=\"even\"><td>data-01.csv<\/td><td>repo 2<\/td><td>data-01.csv<\/td><\/tr><tr class=\"odd\"><td>data.xlsx<\/td><td>repo 2<\/td><td>data.xlsx<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (10 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"even\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"odd\"><td>file.txt<\/td><td>repo 2<\/td><td>folder/file.txt<\/td><\/tr><tr class=\"even\"><td>test-1.txt<\/td><td>repo 2<\/td><td>nest-1/test-1.txt<\/td><\/tr><tr class=\"odd\"><td>README<\/td><td>—<\/td><td>nest-1/README<\/td><\/tr><tr class=\"even\"><td>test-2.txt<\/td><td>repo 2<\/td><td>nest-1/nest-2/test-2.txt<\/td><\/tr><tr class=\"odd\"><td>test-3.txt<\/td><td>repo 2<\/td><td>nest-1/nest-2/nest-3/test-3.txt<\/td><\/tr><tr class=\"even\"><td>test-4.txt<\/td><td>repo 2<\/td><td>nest-1/nest-2/nest-3/nest-4/test-4.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**materials** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>papercheck.png<\/td><td>repo 2<\/td><td>papercheck.png<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (3 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>repo 1<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>DESCRIPTION<\/td><td>repo 2<\/td><td>DESCRIPTION<\/td><\/tr><tr class=\"odd\"><td>Archive.zip<\/td><td>repo 2<\/td><td>folder/Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -1431,6 +1498,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -1450,6 +1523,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -1518,6 +1592,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -1674,9 +1752,9 @@
         "t": "df",
         "nrow": 4,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -1702,28 +1780,28 @@
           {
             "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "https://osf.io/5tbm9",
               "https://osf.io/629bx",
               "https://osf.io/pngda",
               "https://github.com/Lak-ens/to_err_is_human"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              "CC-By Attribution 4.0 International",
+              null
             ]
           },
           {
@@ -2567,10 +2645,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -2578,10 +2653,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -2659,6 +2731,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

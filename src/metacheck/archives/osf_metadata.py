@@ -12,6 +12,7 @@ import csv
 import json
 import math
 import os
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, cast
 
@@ -20,6 +21,7 @@ import pandas as pd
 from metacheck._r import plural
 from metacheck._values import is_missing
 from metacheck.archives._atomic import atomic_write
+from metacheck.archives._memo import session_memo
 
 #: R/archive-osf-metadata.R::.osf_meta_dir
 _OSF_META_DIR = "_osf_metadata"
@@ -216,19 +218,105 @@ def _osf_node_record(osf_id: str, query: str = "") -> Any:
     return None
 
 
-def _osf_license(osf_id: str) -> str | None:
-    """Port of R/archive-osf-metadata.R::.osf_license(): a project's licence name.
+def _osf_license_id(data: Any) -> str | None:
+    """Port of R/archive-osf-metadata.R::.osf_license_id(): the licence number of an OSF record.
 
-    One request (``?embed=license``; a second, to ``/registrations/``, for a registration);
-    ``None`` when no licence is set or the record could not be read.
+    A project's, registration's or preprint's record names its licence by the OSF's number for
+    it (``relationships$license$data$id``), so the record ``osf_info()`` asks for anyway holds
+    it, at no extra request. :func:`_osf_license_name` gives the name.
     """
     from metacheck.archives.osf_helpers import _get
 
-    node = _osf_node_record(osf_id, "?embed=license")
-    name = _get(node, "embeds", "license", "data", "attributes", "name")
-    if isinstance(name, list):
-        return cast("str | None", name[0] if name else None)
-    return cast("str | None", name)
+    val = _get(data, "relationships", "license", "data", "id")
+    if isinstance(val, list):
+        val = val[0] if val else None
+    if val is None or is_missing(val):
+        return None
+    s = str(val)
+    return s if s else None
+
+
+#: The OSF's licences by number (port of ``.osf_license_list``): the 19 licences of ``/licenses/``
+#: plus two of 2018 that projects still carry (CC-BY-SA 4.0 and CC-BY-NC-ND 4.0).
+_OSF_LICENSE_LIST: dict[str, str] = {
+    "563c1cf88c5e4a3877f9e970": "Academic Free License (AFL) 3.0",
+    "563c1cf88c5e4a3877f9e96d": "Apache License 2.0",
+    "563c1cf88c5e4a3877f9e96b": "Artistic License 2.0",
+    "563c1cf88c5e4a3877f9e968": 'BSD 2-Clause "Simplified" License',
+    "563c1cf88c5e4a3877f9e967": 'BSD 3-Clause "New"/"Revised" License',
+    "563c1cf88c5e4a3877f9e96a": "CC-By Attribution 4.0 International",
+    "60bf983b58510b0009a5a9a4": "CC-BY Attribution-No Derivatives 4.0 International",
+    "60bf992258510b0009a5a9a6": "CC-BY Attribution-NonCommercial 4.0 International",
+    "5ad7979bc69830002d8190e3": "CC-By Attribution-NonCommercial-NoDerivatives 4.0 International",
+    "60bf99e058510b0009a5a9a9": "CC-BY Attribution-NonCommercial-ShareAlike 4.0 International",
+    "5ad7979bc69830002d8190e2": "CC-By Attribution-ShareAlike 4.0 International",
+    "563c1cf88c5e4a3877f9e96c": "CC0 1.0 Universal",
+    "563c1cf88c5e4a3877f9e971": "Eclipse Public License 1.0",
+    "563c1cf88c5e4a3877f9e974": "GNU General Public License (GPL) 2.0",
+    "563c1cf88c5e4a3877f9e973": "GNU General Public License (GPL) 3.0",
+    "563c1cf88c5e4a3877f9e969": "GNU Lesser General Public License (LGPL) 2.1",
+    "563c1cf88c5e4a3877f9e966": "GNU Lesser General Public License (LGPL) 3.0",
+    "563c1cf88c5e4a3877f9e972": "MIT License",
+    "563c1cf88c5e4a3877f9e96f": "Mozilla Public License 2.0",
+    "563c1cf88c5e4a3877f9e965": "No license",
+    "563c1cf88c5e4a3877f9e96e": "Other",
+}
+
+#: Session cache of licence names not in :data:`_OSF_LICENSE_LIST` (R: ``.osf_license_names``).
+#: Cleared by :func:`metacheck.archives.osf.osf_cache_clear`.
+_OSF_LICENSE_NAMES: dict[str, str] = session_memo()
+
+
+def _osf_license_name(ids: Any) -> Any:
+    """Port of R/archive-osf-metadata.R::.osf_license_name(): OSF licence names from their numbers.
+
+    Looks up numbers in :data:`_OSF_LICENSE_LIST` without a request; unknown numbers are asked
+    from ``/licenses/<id>/`` once per session (failures are not cached). A single string/``None``
+    returns ``str | None``; a sequence/Series returns ``list[str | None]``.
+    """
+    from metacheck.archives.osf_helpers import _get, _resp_body_json
+
+    scalar = (
+        isinstance(ids, str) or ids is None or not isinstance(ids, Sequence | pd.Series | pd.Index)
+    )
+    raw_list = [ids] if scalar else list(ids)
+    str_ids: list[str | None] = [None if (v is None or is_missing(v)) else str(v) for v in raw_list]
+
+    osf_api = _api()
+    unknown: list[str] = []
+    seen_unk: set[str] = set()
+    for ident in str_ids:
+        if (
+            ident
+            and ident not in _OSF_LICENSE_LIST
+            and ident not in _OSF_LICENSE_NAMES
+            and ident not in seen_unk
+        ):
+            seen_unk.add(ident)
+            unknown.append(ident)
+
+    for ident in unknown:
+        resp = _get_request(f"{osf_api}/licenses/{ident}/")
+        if resp is None or resp.status_code != 200:
+            continue
+        try:
+            nm = _get(_resp_body_json(resp), "data", "attributes", "name")
+        except Exception:
+            nm = None
+        if isinstance(nm, str) and nm:
+            _OSF_LICENSE_NAMES[ident] = nm
+
+    out: list[str | None] = []
+    for ident in str_ids:
+        if ident is None:
+            out.append(None)
+        elif ident in _OSF_LICENSE_LIST:
+            out.append(_OSF_LICENSE_LIST[ident])
+        elif ident in _OSF_LICENSE_NAMES:
+            out.append(_OSF_LICENSE_NAMES[ident])
+        else:
+            out.append(None)
+    return out[0] if scalar else out
 
 
 def _osf_node_metadata(osf_id: str) -> dict[str, Any]:

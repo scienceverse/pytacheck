@@ -36,4 +36,4 @@
 ".paper_type_name" = "metacheck.modules._paper_type:type_name"
 ".paper_skipped_types" = "metacheck.modules._paper_type:skipped_type"
 ".paper_notice_with_bibr" = "metacheck.modules.funding_check:_paper_notice_with_bibr"
-".funding_bibr_statements" = "metacheck.modules.funding_check:_funding_declared_statement"
+# .funding_bibr_statements() was removed from R/paper-type.R in metacheck 0.6.x

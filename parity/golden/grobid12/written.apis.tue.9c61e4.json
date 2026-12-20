@@ -2400,10 +2400,10 @@
       "      \"authors\": \"Penton-Voak, I S; Perrett, D I; Peirce, J W\",",
       "      \"editors\": null,",
       "      \"publisher\": null,",
-      "      \"year\": 1999,",
-      "      \"year_suffix\": \"a\",",
+      "      \"year\": null,",
+      "      \"year_suffix\": null,",
       "      \"date\": null,",
-      "      \"published_date\": \"1999\",",
+      "      \"published_date\": null,",
       "      \"container\": \"Curr. Psychol\",",
       "      \"volume\": \"18\",",
       "      \"issue\": null,",
@@ -2428,10 +2428,10 @@
       "      \"authors\": \"Penton-Voak, I S; Perrett, D I; Castles, D L; Kobayashi, T; Burt, D M; Murray, L K; Minamisawa, R\",",
       "      \"editors\": null,",
       "      \"publisher\": null,",
-      "      \"year\": 1999,",
-      "      \"year_suffix\": \"b\",",
+      "      \"year\": null,",
+      "      \"year_suffix\": null,",
       "      \"date\": null,",
-      "      \"published_date\": \"1999\",",
+      "      \"published_date\": null,",
       "      \"container\": \"Nature\",",
       "      \"volume\": \"399\",",
       "      \"issue\": null,",
@@ -3430,6 +3430,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

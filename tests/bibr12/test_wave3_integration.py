@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import pytest
 
 import metacheck as pc
 from metacheck.archives.ownership import _own_paper_facts, _own_reference_links, _own_text_context
@@ -386,7 +387,12 @@ def test_extract_tests_uses_v13_stat_excludes_references_and_keeps_groups() -> N
 # ── Pillar 3: Reference modules ──────────────────────────────────────────────
 
 
-def test_ref_accuracy_bib_author_in_press_multi_match_and_diagnostics() -> None:
+def test_ref_accuracy_bib_author_in_press_multi_match_and_diagnostics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from metacheck import utils
+
+    monkeypatch.setattr(utils, "online", lambda *a, **k: False)
     p = _make_paper(
         tables={
             "text": pd.DataFrame(
@@ -504,6 +510,114 @@ def test_ref_accuracy_bib_author_in_press_multi_match_and_diagnostics() -> None:
     assert "did not complete" in rep_str
     assert "Unregistered DOIs" in rep_str
     assert "Locator verification" in rep_str
+
+
+def test_ref_accuracy_title_search_respects_in_press_and_bib_author(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """No-DOI title-search comparison must also honour bib.is_in_press and bib_author."""
+    from metacheck import utils
+    from metacheck.db import crossref as cr
+
+    monkeypatch.setattr(utils, "online", lambda *a, **k: True)
+    p = _make_paper(
+        tables={
+            "text": pd.DataFrame(
+                {
+                    "text_id": pd.Series([1], dtype="Int64"),
+                    "paragraph_id": pd.Series([1], dtype="Int64"),
+                    "section_id": pd.Series([1], dtype="Int64"),
+                    "text": pd.Series(
+                        ["World Health Organization (in press). Global Health Report. Lancet."],
+                        dtype="string",
+                    ),
+                }
+            ),
+            "section": pd.DataFrame(
+                {
+                    "section_id": pd.Series([1], dtype="Int64"),
+                    "header": ["References"],
+                    "section_type": ["references"],
+                }
+            ),
+            "bib": pd.DataFrame(
+                [
+                    {
+                        "bib_id": 1,
+                        "text_id": 1,
+                        "doi": None,
+                        "title": "Global Health Report",
+                        "year": 2020,
+                        "authors": None,
+                        "container": "Lancet",
+                        "is_in_press": True,
+                    }
+                ]
+            ),
+            "bib_author": pd.DataFrame(
+                [
+                    {
+                        "bib_author_id": 1,
+                        "bib_id": 1,
+                        "position": 1,
+                        "family": None,
+                        "given": None,
+                        "literal": "World Health Organization",
+                    }
+                ]
+            ),
+        }
+    )
+    empty_bm = pd.DataFrame(
+        columns=["paper_id", "bib_id", "doi", "title", "year", "authors", "container", "score"]
+    )
+    empty_bm.attrs["looked_up"] = True
+    p["bib_match"] = empty_bm
+
+    monkeypatch.setattr(
+        cr,
+        "crossref_query",
+        lambda refs, **_k: pd.DataFrame(
+            {
+                "ref": pd.array(list(refs), dtype="string"),
+                "DOI": pd.array(["10.1000/who2024"], dtype="string"),
+                "title": pd.array(["Global Health Report"], dtype="string"),
+                "score": pd.array([95.0], dtype="float64"),
+                "author": pd.Series([[{"literal": "World Health Organization"}]], dtype="object"),
+                "year": pd.array([2024], dtype="Int64"),
+                "type": pd.array(["journal-article"], dtype="string"),
+                "container-title": pd.array(["Lancet"], dtype="string"),
+                "error": pd.array([None], dtype="string"),
+            }
+        ),
+    )
+    out = pc.module_run(p, "ref_accuracy", semantic_scholar=False)
+    assert bool(out.table["year_mismatch"].iloc[0]) is False
+    assert bool(out.table["author_mismatch"].iloc[0]) is False
+    assert bool(out.table["incoherent"].iloc[0]) is False
+
+
+def test_accuracy_d176_and_d177_pinned_values() -> None:
+    """Pin the exact D176 recovered tests and D177 diagnostic notes covered by expected.yaml."""
+    root = Path(__file__).resolve().parents[2]
+    preprint = pc.read(root / "upstream/metacheck/tests/testthat/fixtures/bibr12/preprint.json")
+    es = pc.module_run(preprint, "stat_effect_size")
+    assert es.summary_table["ttests_with_es"].tolist() == [51]
+    assert len(es.table) == 117
+    t_rows = es.table[es.table["test"] == "t-test"]
+    by_text_id = set(zip(t_rows["text_id"].tolist(), t_rows["test_text"].tolist(), strict=True))
+    assert (285, "t(97) = -3.37") in by_text_id
+    assert (422, "t(491) = -2.79") in by_text_id
+
+    expected_diag = {
+        "PMC4383902.json": "6 of 23 inline citation candidate(s) were not linked",
+        "preprint.json": "120 of 258 inline citation candidate(s) were not linked",
+    }
+    for name, needle in expected_diag.items():
+        p = pc.read(root / "upstream/metacheck/tests/testthat/fixtures/bibr12" / name)
+        rc = pc.module_run(p, "ref_consistency")
+        rep = "\n".join(str(x) for x in (rc.report if isinstance(rc.report, list) else [rc.report]))
+        assert needle in rep
 
 
 def test_ref_consistency_incomplete_gating_and_citation_linking() -> None:

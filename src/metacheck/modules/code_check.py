@@ -160,6 +160,9 @@ _COL_LABELS = {
         "it manually) (see [manifest_merge()]), preserving any `files`/`provenance` written by "
         "`data_check`. A directory resolves to `<paper_id>.manifest.json` inside it; the "
         "manifest is created if it does not yet exist.",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default "
+        "copies the global setting `llm_use()`. This check calls no model itself, so the value "
+        "has no effect yet",
     },
 )
 def code_check(
@@ -175,6 +178,7 @@ def code_check(
     cache: bool = False,
     skip_on_api_limit: bool = False,
     manifest: str | os.PathLike[str] | None = None,
+    llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of ``inst/modules/code_check.R::code_check()``.
 
@@ -227,7 +231,9 @@ def code_check(
         get_prev_outputs("repo_check", "archive_deposits") if local_path is None else None
     )
     if all_files is None:
-        from metacheck.module import module_run
+        from metacheck.module import module_run, use_setting
+
+        effective_local_only = bool(local_only) or bool(use_setting("offline", False))
 
         # skip_on_api_limit is forwarded too: repo_check's own zip peeking can
         # hit the same rate limit as a download (metacheck issue #427)
@@ -236,23 +242,25 @@ def code_check(
                 paper,
                 "repo_check",
                 local_path=local_path,
-                local_only=local_only,
+                local_only=effective_local_only,
                 cache=cache,
                 osf_max_requests=osf_max_requests,
                 skip_on_api_limit=skip_on_api_limit,
                 max_file_size=max_file_size,
                 max_download_size=max_download_size,
+                llm=llm,
             )
         else:
             mo = module_run(
                 paper,
                 "repo_check",
-                local_only=local_only,
+                local_only=effective_local_only,
                 cache=cache,
                 osf_max_requests=osf_max_requests,
                 skip_on_api_limit=skip_on_api_limit,
                 max_file_size=max_file_size,
                 max_download_size=max_download_size,
+                llm=llm,
             )
         listing_partial = mo.get("partial_repos")
         listing_gated = mo.get("gated_repos")
@@ -426,11 +434,15 @@ def code_check(
             out["report"] = not_listed["report"]
         return out
 
+    from metacheck.module import use_setting
+
+    offline_mode = bool(use_setting("offline", False))
+    effective_download = False if offline_mode else download
     # Why a row was left out by a download limit (None for the others), from the download below:
     # such a file is not read from the web instead (#699)
     limit_refused: list[str | None] = [None] * len(checked_files)
     # download the code files the pre-pass could not classify yet
-    if download is True and "file_url" in checked_files.columns:
+    if effective_download is True and "file_url" in checked_files.columns:
         need_dl = _need_download(checked_files)
         if any(need_dl):
             from metacheck.archives.download import download_repo_files
@@ -704,8 +716,14 @@ def code_check(
                 f"{a}: {c}"
                 for a, c in zip(ad["archive"].tolist(), ad["accession"].tolist(), strict=True)
             )
+            standalone = archive_deposits.attrs.get("standalone") is True
+            lead = (
+                f"This check includes raw data in {arch}."
+                if standalone
+                else f"The paper deposited raw data in {arch}."
+            )
             report_missingfiles = (
-                f"{report_missingfiles} The paper deposited raw data in {arch}. If some of these "
+                f"{report_missingfiles} {lead} If some of these "
                 "files were made from those raw data by a processing pipeline (for example OTU, "
                 "ASV or count tables, alignments, or genotype files), deposit them as well, so "
                 "the analysis can be rerun without the pipeline."
@@ -763,12 +781,26 @@ def code_check(
     )
     env_pinned = _code_env_pinned(version_pin, col(code_files, "language"))
 
-    ## manifest: packages and failed downloads, one file per paper ----
-    if manifest is not None:
-        merge_manifests(manifest, code_files, paper, all_packages, _bind(failed_parts))
-
     # code files whose download failed: not checked (metacheck #667)
     failed_files = _bind(failed_parts)
+    if failed_files is not None and len(failed_files) > 0:
+        f_repos = col(failed_files, "repo_url")
+        f_names = col(failed_files, "file_name")
+        seen_failed: set[str] = set()
+        keep_failed: list[bool] = []
+        for r, nm in zip(f_repos, f_names, strict=True):
+            failed_key = f"{'NA' if r is None else r} {'NA' if nm is None else nm}"
+            if failed_key in seen_failed:
+                keep_failed.append(False)
+            else:
+                seen_failed.add(failed_key)
+                keep_failed.append(True)
+        failed_files = failed_files.loc[keep_failed].reset_index(drop=True)
+
+    ## manifest: packages and failed downloads, one file per paper ----
+    if manifest is not None:
+        merge_manifests(manifest, code_files, paper, all_packages, failed_files)
+
     failed_text = _download_failed_text(failed_files)
     report = [
         _INTRO,
@@ -866,6 +898,9 @@ def code_check(
         "version_pin": version_pin,
         # repositories refused for their number of files, for reproducibility_check (#706)
         "count_refused": count_refused,
+        # the code files whose download failed (repo_url, file_name, error), which
+        # the report names; for the RO-Crate (repo_file_metadata(results = ))
+        "download_failed": failed_files,
     }
 
 

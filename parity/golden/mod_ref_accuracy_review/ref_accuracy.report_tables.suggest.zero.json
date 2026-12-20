@@ -9,25 +9,52 @@
     "v": [
       {
         "t": "df",
-        "nrow": 3,
+        "nrow": 2,
         "names": [
-          "Reference",
-          "Suggested DOI"
+          "Entry",
+          "Problem"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
               "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
-              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
               "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
             ]
           },
           {
             "t": "chr",
             "v": [
-              "",
-              "",
+              "A DOI is printed in this reference (10.5281/10.5281/zenodo.2669586), but it was not read from the PDF, so it was not looked up.",
+              "A DOI is printed in this reference (10.0000/0123456789), but it was not read from the PDF, so it was not looked up."
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Reference as printed",
+          "Why not suggested",
+          "Closest record"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The title search failed: run the module again."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               ""
             ]
           }
@@ -35,6 +62,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

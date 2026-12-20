@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -64,6 +65,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -284,6 +286,24 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p_cache",
@@ -319,7 +339,7 @@
           "File names should be machine-parseable: no spaces or special characters, and every file should be classifiable by name or extension. We found 1 naming problem that should be fixed, and 0 files with a naming suggestion (not required, but a good habit).",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Rule<\/th><th>Severity<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>study 1.csv<\/td><td>spaces<\/td><td>Required<\/td><td>contains a space<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>ex1<\/td><td>code/analysis.R<\/td><\/tr><tr class=\"even\"><td>run.py<\/td><td>ex2<\/td><td>src/run.py<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (5 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>study 1.csv<\/td><td>ex1<\/td><td>data/study 1.csv<\/td><\/tr><tr class=\"even\"><td>config.json<\/td><td>ex1<\/td><td>code/config.json<\/td><\/tr><tr class=\"odd\"><td>d1.csv<\/td><td>ex2<\/td><td>data/d1.csv<\/td><\/tr><tr class=\"even\"><td>x.json<\/td><td>ex2<\/td><td>x.json<\/td><\/tr><tr class=\"odd\"><td>data.csv<\/td><td>ex3<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (4 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>LICENSE<\/td><td>—<\/td><td>LICENSE<\/td><\/tr><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>notes.txt<\/td><td>ex3<\/td><td>notes.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>archive.tar.gz<\/td><td>ex1<\/td><td>archive.tar.gz<\/td><\/tr><tr class=\"even\"><td>weird.file-name<\/td><td>ex1<\/td><td>weird.file-name<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>ex1<\/td><td>code/analysis.R<\/td><\/tr><tr class=\"even\"><td>run.py<\/td><td>repo 2<\/td><td>src/run.py<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (5 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>study 1.csv<\/td><td>ex1<\/td><td>data/study 1.csv<\/td><\/tr><tr class=\"even\"><td>config.json<\/td><td>ex1<\/td><td>code/config.json<\/td><\/tr><tr class=\"odd\"><td>d1.csv<\/td><td>repo 2<\/td><td>data/d1.csv<\/td><\/tr><tr class=\"even\"><td>x.json<\/td><td>repo 2<\/td><td>x.json<\/td><\/tr><tr class=\"odd\"><td>data.csv<\/td><td>repo 3<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (4 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>LICENSE<\/td><td>—<\/td><td>LICENSE<\/td><\/tr><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>notes.txt<\/td><td>repo 3<\/td><td>notes.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>archive.tar.gz<\/td><td>ex1<\/td><td>archive.tar.gz<\/td><\/tr><tr class=\"even\"><td>weird.file-name<\/td><td>ex1<\/td><td>weird.file-name<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -490,6 +510,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -505,6 +531,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -557,6 +584,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -1430,9 +1461,7 @@
           {
             "t": "chr",
             "v": [
-              "ex1",
-              "ex2",
-              "ex3"
+              "ex1"
             ]
           },
           {
@@ -1442,9 +1471,7 @@
           {
             "t": "chr",
             "v": [
-              "ex1",
-              "ex2",
-              "ex3"
+              "ex1"
             ]
           },
           {
@@ -1523,6 +1550,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

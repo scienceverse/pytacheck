@@ -1,5 +1,5 @@
 {
-"all_p_values.duplicate_paragraph": {"r": "3faa5a552b78c482", "py": "4036aa843e79db5d", "diff": ["summary_table.p_values[]", "summary_text[]", "table"]},
-"stat_p_exact.duplicate_paragraph": {"r": "a7139d4ef0806914", "py": "1d2c189dd6974b5d", "diff": ["summary_table.n_imprecise[]", "summary_text[]", "table"]},
-"stat_p_nonsig.duplicate_paragraph": {"r": "5598d24d66852320", "py": "7e52100c8ac52dc7", "diff": ["summary_table.n_nonsignificant[]", "summary_text[]", "table"]}
+"all_p_values.duplicate_paragraph": {"r": "18f2d8b1f502b03c", "py": "5fb534028a243a45", "diff": ["summary_table.p_values[]", "summary_text[]", "table"]},
+"stat_p_exact.duplicate_paragraph": {"r": "705aea95d59cc8a2", "py": "7a3a6ba5af157cee", "diff": ["summary_table.n_imprecise[]", "summary_text[]", "table"]},
+"stat_p_nonsig.duplicate_paragraph": {"r": "eec80070606f7277", "py": "97bd05597657640a", "diff": ["summary_table.n_nonsignificant[]", "summary_text[]", "table"]}
 }

@@ -3821,10 +3821,10 @@
       "      \"authors\": null,",
       "      \"editors\": null,",
       "      \"publisher\": null,",
-      "      \"year\": 1093,",
+      "      \"year\": null,",
       "      \"year_suffix\": null,",
       "      \"date\": null,",
-      "      \"published_date\": \"1093\",",
+      "      \"published_date\": null,",
       "      \"container\": \"Biometrika\",",
       "      \"volume\": \"69\",",
       "      \"issue\": \"3\",",
@@ -7354,6 +7354,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

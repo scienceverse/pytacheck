@@ -326,9 +326,9 @@ def _scale_number_groups(
         marked_set = set(marked)
         first_unmarked = next(c for c in cols if c not in marked_set)
         j = names.index(first_unmarked)
-        i = pick_i[j]
-        assert i is not None
-        s, e = spans[j][i]
+        span_i = pick_i[j]
+        assert span_i is not None
+        s, e = spans[j][span_i]
         before = str(sub("[^A-Za-z0-9]+$", "", names[j][:s]))
         after = str(sub("^[^A-Za-z0-9]+", "", names[j][e:]))
 

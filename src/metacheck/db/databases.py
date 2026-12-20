@@ -42,9 +42,9 @@ __all__ = [
 ]
 
 _FORMAT = 1
-# further attributes a database may carry beside its date (FLoRA: its release's version
-# and DOI); optional keys of the file, absent when the database has none
-_EXTRA_ATTRS = ("version", "doi")
+# further attributes a database may carry beside its date (FLoRA / Retraction Watch:
+# release version, DOI, source URL and source SHA-256); optional keys of the file
+_EXTRA_ATTRS = ("version", "doi", "source", "source_sha256")
 _DTYPES = {"string": "string", "integer": "Int64", "number": "float64", "boolean": "boolean"}
 
 

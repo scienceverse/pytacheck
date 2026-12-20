@@ -14,7 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "na_replace"
+      "llm",
+      "na_replace",
+      "registrations"
     ],
     "v": [
       {
@@ -60,6 +62,7 @@
           "statistical_tests",
           "data_exclusion_criteria",
           "missing_data_handling",
+          "sample_size_text",
           "via_project",
           "paper_id",
           "counted"
@@ -162,9 +165,9 @@
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "7007 participants, 4 target ratings per participant, 41 countries, ~11 regions (will be clearer when we code using the full data)"
+              null
             ]
           },
           {
@@ -194,6 +197,12 @@
           {
             "t": "chr",
             "v": [
+              "7007 participants, 4 target ratings per participant, 41 countries, ~11 regions (will be clearer when we code using the full data)"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               null
             ]
           },
@@ -218,7 +227,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>id<\/th><th>title<\/th><th>template<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/g59u6' target='_blank'>g59u6<\/a><\/td><td>Preregistered Replication: Little Between-Region and Between-Country Variance When Forming Impressions of Others<\/td><td>OSF Preregistration<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "Meta-scientific research has shown that deviations from preregistrations are often not reported or checked, and that the most common deviations concern the sample size. We recommend manually checking the full preregistration at the link above, and have provided the preregistered sample size.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>id<\/th><th>sample_<wbr>size<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>g59u6<\/td><td>7007 participants, 4 target ratings per participant, 41 countries, ~11 regions (will be clearer when we code using the full data)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
-          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>OSF Preregistration<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>Preregistered Replication: Little Between-Region and Between-Country Variance When Forming Impressions of Others<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>g59u6<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://osf.io/g59u6<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2020-12-02T15:19:39.427393<\/td><\/tr><tr class=\"even\"><td>date_modified<\/td><td>2020-09-23T20:31:04.221845<\/td><\/tr><tr class=\"odd\"><td>date_registered<\/td><td>2020-12-02T15:19:39.350806<\/td><\/tr><tr class=\"even\"><td>embargo_end_date<\/td><td><\/td><\/tr><tr class=\"odd\"><td>ia_url<\/td><td>https://archive.org/details/osf-registrations-g59u6-v1<\/td><\/tr><tr class=\"even\"><td>research_questions<\/td><td>Region, region*target, country, and country*target will account for no more than 8% of the total variance in ratings across traits (.08 summed ICC).<\/td><\/tr><tr class=\"odd\"><td>study_type<\/td><td>Experiment - A researcher randomly assigns treatments to study subjects, this includes field or lab experiments. This is also known as an intervention experiment and includes randomized controlled trials.<\/td><\/tr><tr class=\"even\"><td>blinding<\/td><td>No blinding is involved in this study.<\/td><\/tr><tr class=\"odd\"><td>study_design_overview<\/td><td>The data that we are analyzing did originally include manipulations of (a) crying, (b) situational valence, and c) social context. See https://osf.io/p62v8/ for details. Our analyses will not include any of these manipulations.<\/td><\/tr><tr class=\"even\"><td>existing_data<\/td><td>Registration prior to accessing the data<\/td><\/tr><tr class=\"odd\"><td>existing_data_explanation<\/td><td>The data is not publicly accessible, but instead has been offered to us for replication by one of the reviewers of our manuscript. We will only gain access to the data after our preregistration is filed.<\/td><\/tr><tr class=\"even\"><td>data_collection_procedures<\/td><td>The data already exists. See https://osf.io/p62v8/ for more details.<\/td><\/tr><tr class=\"odd\"><td>sample_size<\/td><td>7007 participants, 4 target ratings per participant, 41 countries, ~11 regions (will be clearer when we code using the full data)<\/td><\/tr><tr class=\"even\"><td>measured_variables<\/td><td>Measured outcomes (all perceptions of traits in faces):<br><br>Competent<br>Capable<br>Warm<br>Friendly<br>Honest<br>Reliable<br>Dominant<br>Attractive<br><br>Measured predictors (as included in our model):<br><br>Participant ID<br>Target ID<br>Participant Country<br>Participant Region (coded following the method of PSA001; see https://psyarxiv.c…<\/td><\/tr><tr class=\"odd\"><td>statistical_tests<\/td><td>TRAIT_model &lt;- lmer(TRAIT ~ 1 + (1|MTurkCode) + (1|StimNum) + (1|country) + (1|country*StimNum) + (1|region) + (1|region*StimNum), data=data)<br><br>TRAIT = {Competent, Capable, Warm, Friendly, Honest, Reliable, Dominant, Attractive}<br><br>***NOTE: This model does not include an MTurkCode*StimNum (i.e., per…<\/td><\/tr><tr class=\"even\"><td>data_exclusion_criteria<\/td><td>We do not plan on excluding any data.<\/td><\/tr><tr class=\"odd\"><td>missing_data_handling<\/td><td>Missing data will be excluded listwise from the analysis by default.<\/td><\/tr><tr class=\"even\"><td>paper_id<\/td><td>p_g59u6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
+          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>OSF Preregistration<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>Preregistered Replication: Little Between-Region and Between-Country Variance When Forming Impressions of Others<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>g59u6<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://osf.io/g59u6<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2020-12-02T15:19:39.427393<\/td><\/tr><tr class=\"even\"><td>date_modified<\/td><td>2020-09-23T20:31:04.221845<\/td><\/tr><tr class=\"odd\"><td>date_registered<\/td><td>2020-12-02T15:19:39.350806<\/td><\/tr><tr class=\"even\"><td>embargo_end_date<\/td><td><\/td><\/tr><tr class=\"odd\"><td>ia_url<\/td><td>https://archive.org/details/osf-registrations-g59u6-v1<\/td><\/tr><tr class=\"even\"><td>research_questions<\/td><td>Region, region*target, country, and country*target will account for no more than 8% of the total variance in ratings across traits (.08 summed ICC).<\/td><\/tr><tr class=\"odd\"><td>study_type<\/td><td>Experiment - A researcher randomly assigns treatments to study subjects, this includes field or lab experiments. This is also known as an intervention experiment and includes randomized controlled trials.<\/td><\/tr><tr class=\"even\"><td>blinding<\/td><td>No blinding is involved in this study.<\/td><\/tr><tr class=\"odd\"><td>study_design_overview<\/td><td>The data that we are analyzing did originally include manipulations of (a) crying, (b) situational valence, and c) social context. See https://osf.io/p62v8/ for details. Our analyses will not include any of these manipulations.<\/td><\/tr><tr class=\"even\"><td>existing_data<\/td><td>Registration prior to accessing the data<\/td><\/tr><tr class=\"odd\"><td>existing_data_explanation<\/td><td>The data is not publicly accessible, but instead has been offered to us for replication by one of the reviewers of our manuscript. We will only gain access to the data after our preregistration is filed.<\/td><\/tr><tr class=\"even\"><td>data_collection_procedures<\/td><td>The data already exists. See https://osf.io/p62v8/ for more details.<\/td><\/tr><tr class=\"odd\"><td>measured_variables<\/td><td>Measured outcomes (all perceptions of traits in faces):<br><br>Competent<br>Capable<br>Warm<br>Friendly<br>Honest<br>Reliable<br>Dominant<br>Attractive<br><br>Measured predictors (as included in our model):<br><br>Participant ID<br>Target ID<br>Participant Country<br>Participant Region (coded following the method of PSA001; see https://psyarxiv.c…<\/td><\/tr><tr class=\"even\"><td>statistical_tests<\/td><td>TRAIT_model &lt;- lmer(TRAIT ~ 1 + (1|MTurkCode) + (1|StimNum) + (1|country) + (1|country*StimNum) + (1|region) + (1|region*StimNum), data=data)<br><br>TRAIT = {Competent, Capable, Warm, Friendly, Honest, Reliable, Dominant, Attractive}<br><br>***NOTE: This model does not include an MTurkCode*StimNum (i.e., percei…<\/td><\/tr><tr class=\"odd\"><td>data_exclusion_criteria<\/td><td>We do not plan on excluding any data.<\/td><\/tr><tr class=\"even\"><td>missing_data_handling<\/td><td>Missing data will be excluded listwise from the analysis by default.<\/td><\/tr><tr class=\"odd\"><td>sample_size_text<\/td><td>7007 participants, 4 target ratings per participant, 41 countries, ~11 regions (will be clearer when we code using the full data)<\/td><\/tr><tr class=\"even\"><td>paper_id<\/td><td>p_g59u6<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate of deviations from preregistrations, see:\n\nvan den Akker O, Bakker M, van Assen M, Pennington C, Verweij L, Elsherif M, Claesen A, Gaillard S, Yeung S, Frankenberger J, Krautter K, Cockcroft J, Kreuer K, Evans T, Heppel F, Schoch S, Korbmacher M, Yamada Y, Albayrak-Aydemir N, Wicherts J (2024). &ldquo;The potential of preregistration in psychology: Assessing preregistration producibility and preregistration-study consistency.&rdquo; <em>Psychological Methods<\/em>. <a href=\"https://doi.org/10.1037/met0000687\">doi:10.1037/met0000687<\/a>.\n\nFor educational material on how to report deviations from preregistrations, see:\n\nLakens, Daniël (2024). &ldquo;When and How to Deviate From a Preregistration.&rdquo; <em>Collabra: Psychology<\/em>, <b>10<\/b>(1), 117094. <a href=\"https://doi.org/10.1525/collabra.117094\">doi:10.1525/collabra.117094<\/a>.\n\n:::\n"
         ]
       },
@@ -244,7 +253,10 @@
           "open_ended_not_counted",
           "not_preregistered",
           "not_preregistered_statement",
-          "registered_report"
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
         ],
         "v": [
           {
@@ -288,7 +300,31 @@
             "v": [
               false
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -296,9 +332,72 @@
         "v": [
           0
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

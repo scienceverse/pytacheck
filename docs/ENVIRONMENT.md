@@ -130,7 +130,8 @@ A test stops any other module from spelling a variable name as a string.
 
 These are shared with R or with other tools, and they are read as before:
 
-* `SCIVRS_API_KEY`, `BIBR_URL`, `BIBR_API_URL` and `BIBR_API_KEY` (the bibr clients);
+* `SCIVRS_API_KEY`, `BIBR_URL`, `BIBR_API_URL`, `BIBR_API_KEY`, `SCIENCEVERSE_API_URL` and
+  `SEMANTIC_SCHOLAR_API_KEY` (the bibr, Scienceverse and Semantic Scholar clients);
 * the LLM provider keys, read by the provider SDKs' back end (`metacheck[llm]`): `GROQ_API_KEY`,
   `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY` (either one means
   Gemini, and `GOOGLE_API_KEY` ranks first, as in the Google SDK), `MISTRAL_API_KEY`,

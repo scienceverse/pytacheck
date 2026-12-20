@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -46,22 +47,42 @@
           "year.orig",
           "authors.orig",
           "container.orig",
+          "bib_type.orig",
           "doi.match",
           "title.match",
           "year.match",
           "authors.match",
           "container.match",
-          "text",
+          "bib_type.match",
           "score",
+          "service",
+          "text",
+          "doi_exists",
+          "doi_ra",
+          "read_problem",
+          "doi_alias",
           "doi_mismatch",
           "year_mismatch",
           "container_mismatch",
           "title_mismatch",
+          "title_starts_same",
+          "title_agrees",
+          "year_note",
+          "published_doi",
+          "preprint_only",
+          "author_note",
+          "name_note",
           "author_mismatch",
           "tier",
           "no_match",
+          "record_note",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "search_failed",
+          "record_source",
+          "record_url"
         ],
         "v": [
           {
@@ -104,6 +125,12 @@
             "t": "chr",
             "v": [
               "Journal of Things"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "journal_article"
             ]
           },
           {
@@ -161,13 +188,55 @@
           {
             "t": "chr",
             "v": [
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+              null
             ]
           },
           {
             "t": "dbl",
             "v": [
               0.98
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "crossref"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           },
           {
@@ -203,7 +272,61 @@
           {
             "t": "chr",
             "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           },
           {
@@ -221,7 +344,25 @@
           {
             "t": "lgl",
             "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           }
         ]
@@ -230,21 +371,21 @@
         "t": "chr",
         "v": [
           "",
-          "### References without a DOI\n",
-          "These references have no DOI, so they could not be checked here, and they also cannot be checked by the other reference modules (retraction, PubPeer, and replication checks all rely on the DOI). We searched CrossRef for a matching DOI; where a confident match was found it is suggested below. We recommend adding a DOI to every reference that has one: it lets these checks run and makes each cited work easier to find and verify.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:70%\"/><col style=\"width:30%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Suggested DOI<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>It replicated prior work [1], t(28) = 3.42, see Table 1 and data.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "### Other references without a DOI\n",
+          "These references have no DOI, and no record found for them matches the reference closely enough for its DOI to be suggested; the table gives the reason. Where the closest record is linked, check whether it is the cited work before using its DOI; one marked (?) is Crossref's best guess and is more likely to be another work.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>It replicated prior work [1], t(28) = 3.42, see Table 1 and data.<\/td><td>The title search failed: run the module again.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "green"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We checked the 0 references that supplied a DOI against the record that DOI points to, and found 0 incoherent references to check for parsing errors or mistakes. 1 reference had no DOI and could not be checked. Incoherent references are mostly PDF parsing errors (we are working on improving reference parsing). Adding a DOI to every reference that has one lets the other reference checks (retraction, PubPeer, and replication) run on them too."
+          "Of 1 reference, none differs from its record. 0 include a DOI and 1 does not. The title search failed for 1 reference, so it was not checked; run the check again later."
         ]
       },
       {
@@ -254,7 +395,10 @@
           "paper_id",
           "refs_checked",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -280,7 +424,31 @@
             "v": [
               1
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -291,6 +459,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

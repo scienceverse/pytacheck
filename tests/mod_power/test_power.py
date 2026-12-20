@@ -497,18 +497,19 @@ def test_power_fallback_json_expand_details(
     # columns follow the canonicalised ones (metacheck 0.4).
     # after the text table's own columns (with section_type since metacheck 0.5.2)
     cols = list(mo.table.columns)
-    assert cols[:9] == [
+    assert cols[:10] == [
         "text",
         "text_id",
         "paragraph_id",
         "section_id",
         "page_number",
         "formatted",
+        "kind",
         "paper_id",
         "header",
         "section_type",
     ]
-    assert cols[9:] == [
+    assert cols[10:] == [
         "answer",
         "text.power",
         "power_type",
@@ -743,18 +744,19 @@ def test_power_structured_only_some_keys(llm_on: None, mock_chat: MockChat) -> N
     mo = module_run(pc.test_paper([SIMPLE]), "power")
     # after the text table's own columns (with section_type since metacheck 0.5.2)
     cols = list(mo.table.columns)
-    assert cols[:9] == [
+    assert cols[:10] == [
         "text",
         "text_id",
         "paragraph_id",
         "section_id",
         "page_number",
         "formatted",
+        "kind",
         "paper_id",
         "header",
         "section_type",
     ]
-    assert cols[9:] == [
+    assert cols[10:] == [
         "power_type",
         "statistical_test",
         "sample_size",

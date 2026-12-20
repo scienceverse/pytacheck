@@ -570,13 +570,14 @@ def test_bibr_batch_output_directories_and_force_dedup(
             }
         ]
     }
-    _install_fake_pyarrow(monkeypatch, store)
-    assert corpus.resolve_corpus_source(pq_out) == ("parquet", tables_dir)
-    assert corpus.is_parquet_corpus_dir(pq_out)
-    assert pc.list_corpus_paper_ids(pq_out) == ["p1"]
-    read_pq = pc.read(pq_out)
-    assert isinstance(read_pq, pc.Paper)
-    assert read_pq.title == "Batch Parquet Title"
+    with monkeypatch.context() as mp:
+        _install_fake_pyarrow(mp, store)
+        assert corpus.resolve_corpus_source(pq_out) == ("parquet", tables_dir)
+        assert corpus.is_parquet_corpus_dir(pq_out)
+        assert pc.list_corpus_paper_ids(pq_out) == ["p1"]
+        read_pq = pc.read(pq_out)
+        assert isinstance(read_pq, pc.Paper)
+        assert read_pq.title == "Batch Parquet Title"
 
     # 3. `bibr batch --format json` root dir skips run_info.json without warnings
     json_out = tmp_path / "batch_json"

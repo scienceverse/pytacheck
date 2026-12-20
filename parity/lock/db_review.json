@@ -7,15 +7,5 @@
 "crossref_query.replay.df_list_author_two": {"r": "ac5146cf65ca52a8", "py": "2c980870ca426977", "diff": ["<R error, Python value>"]},
 "crossref_query.replay.df_no_author": {"r": "ac5146cf65ca52a8", "py": "e2be00ef74295e93", "diff": ["<R error, Python value>"]},
 "crossref_query.replay.df_no_container": {"r": "ac5146cf65ca52a8", "py": "6819cf3ede34ff24", "diff": ["<R error, Python value>"]},
-"datacite_doi.mock.both": {"r": "ac5146cf65ca52a8", "py": "4b9fa8a543972adb", "diff": ["<R error, Python value>"]},
-"datacite_doi.mock.dc2": {"r": "e6bb47c3a85527b1", "py": "1c2852ebb86c2feb", "diff": ["container[]", "title[]", "year"]},
-"datacite_doi.mock.na_dc2": {"r": "ac5146cf65ca52a8", "py": "429bc350ccb70245", "diff": ["<R error, Python value>"]},
-"doi_lookup.mock.all": {"r": "5ef34917fe4a0087", "py": "8140e90d8e419bfd", "diff": ["first_page[]"]},
-"doi_lookup.mock.emptypage": {"r": "ac5146cf65ca52a8", "py": "5aa6dc69d3f83e8a", "diff": ["<R error, Python value>"]},
-"doi_lookup.mock.na_numvol": {"r": "ac5146cf65ca52a8", "py": "a5e977eb26283a20", "diff": ["<R error, Python value>"]},
-"doi_lookup.mock.numvol": {"r": "8e70ad85e9981f7d", "py": "91c3b42a07898bf2", "diff": ["volume"]},
-"doi_lookup.mock.numvol_mixed": {"r": "ac5146cf65ca52a8", "py": "6c624b4af2066353", "diff": ["<R error, Python value>"]},
-"doi_lookup.mock.partialpage": {"r": "907248a5ed4c9a81", "py": "b57494d57184c9ed", "diff": ["first_page[]"]},
-"doi_resolves.mock.codes": {"r": "ebe99a57b5a296d6", "py": "5e16c15d300fabd6", "diff": ["[]"]},
 "pubpeer_comments.mock.na_id": {"r": "7019d17a6dad3a6f", "py": "34c994573901f3db", "diff": ["<root>"]}
 }

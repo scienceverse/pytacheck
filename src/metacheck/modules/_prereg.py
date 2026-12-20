@@ -17,6 +17,7 @@ of the base-R operations the module applies to them (``unlist()``, ``c()``,
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -28,6 +29,8 @@ import pandas as pd
 __all__ = [
     "OSF_LABEL_FIELD",
     "PREREG_SCHEMA_FIELDS",
+    "_prereg_sample_count",
+    "_prereg_split_sample_size",
     "ap_schema",
     "common_osf",
     "osf_blocks_labels",
@@ -475,10 +478,85 @@ Schema = dict[str, RValue]
 SchemaFetcher = Callable[[str], Any]
 
 
+def _prereg_sample_count_one(x: Any) -> int | None:
+    if x is None or (not isinstance(x, str) and pd.isna(x)):
+        return None
+    t = re.sub(r"\.$", "", str(x).strip()).strip()
+    if re.fullmatch(r"[1-9][0-9]{0,2}([,. ][0-9]{3})+", t):
+        t = re.sub(r"[,. ]", "", t)
+    if re.fullmatch(r"[0-9]{1,7}", t):
+        return int(t)
+    return None
+
+
+def _prereg_sample_count(text: Any) -> Any:
+    """Port of ``R/mod-prereg_check.R::.prereg_sample_count()`` (#889).
+
+    Returns the sample size as an integer when the whole answer is a single
+    count (up to 7 digits, optional thousands separator and trailing period),
+    else ``None``. Accepts a scalar or a sequence/Series.
+    """
+    if (
+        isinstance(text, str)
+        or text is None
+        or not isinstance(text, Sequence | pd.Series | pd.Index)
+    ):
+        return _prereg_sample_count_one(text)
+    return [_prereg_sample_count_one(v) for v in text]
+
+
+def _prereg_split_sample_size(x: Any) -> Any:
+    """Port of ``R/mod-prereg_check.R::.prereg_split_sample_size()`` (#889).
+
+    Moves the written sample size answer into ``sample_size_text`` and sets
+    ``sample_size`` to :func:`_prereg_sample_count`. Works on data frames,
+    internal ``Schema`` dicts (``RValue``), and plain Python dicts.
+    """
+    if isinstance(x, pd.DataFrame):
+        if "sample_size" not in x.columns or "sample_size_text" in x.columns:
+            return x
+        out_df = x.copy()
+        out_df["sample_size_text"] = out_df["sample_size"].astype("string")
+        out_df["sample_size"] = pd.Series(
+            _prereg_sample_count(out_df["sample_size_text"]),
+            dtype="Int64",
+            index=out_df.index,
+        )
+        return out_df
+    if isinstance(x, Mapping):
+        if x.get("sample_size") is None or x.get("sample_size_text") is not None:
+            return x
+        out_d = dict(x)
+        ss = out_d["sample_size"]
+        if isinstance(ss, RVec | RList | RFrame | RMatrix):
+            if isinstance(ss, RVec):
+                text_vals: tuple[str | None, ...] = tuple(
+                    None if v is None else _elem_chr(v, ss.type) for v in ss.values
+                )
+            else:
+                text_vals = tuple(_chr_values(ss))
+            out_d["sample_size_text"] = RVec("character", text_vals)
+            out_d["sample_size"] = RVec(
+                "integer", tuple(_prereg_sample_count_one(v) for v in text_vals)
+            )
+        elif isinstance(ss, list | tuple):
+            ss_list = [
+                None if v is None or (not isinstance(v, str) and pd.isna(v)) else str(v) for v in ss
+            ]
+            out_d["sample_size_text"] = ss_list
+            out_d["sample_size"] = [_prereg_sample_count_one(v) for v in ss_list]
+        else:
+            s_val = None if ss is None or (not isinstance(ss, str) and pd.isna(ss)) else str(ss)
+            out_d["sample_size_text"] = s_val
+            out_d["sample_size"] = _prereg_sample_count_one(s_val)
+        return out_d
+    return x
+
+
 def osf_prereg_extract(
     info: Mapping[str, Any], fetch_schema: SchemaFetcher | None = None
 ) -> Schema:
-    """Port of inst/modules/prereg_check.R::osf_prereg_extract().
+    """Port of R/mod-prereg_check.R::osf_prereg_extract().
 
     Identify a registration by its ``schema_id`` and extract its responses:
     withdrawn registrations are marked, a few deeply nested schemas have
@@ -491,8 +569,8 @@ def osf_prereg_extract(
     schema_id = _schema_id(info)
     handler = osf_special_handlers().get(schema_id) if schema_id is not None else None
     if handler is not None:
-        return handler(info)
-    return osf_pr_schema(info, fetch_schema)
+        return _prereg_split_sample_size(handler(info))  # type: ignore[no-any-return]
+    return _prereg_split_sample_size(osf_pr_schema(info, fetch_schema))  # type: ignore[no-any-return]
 
 
 def osf_special_handlers() -> dict[str, Callable[[Mapping[str, Any]], Schema]]:
@@ -530,6 +608,8 @@ def _schema_href(info: Mapping[str, Any]) -> str | None:
 
 def needs_schema(info: Mapping[str, Any]) -> str | None:
     """The schema URL :func:`osf_prereg_extract` will fetch for *info* (``None`` if none)."""
+    from metacheck.archives.osf import _osf_snapshot_schema
+
     if _withdrawn(info):
         return None
     schema_id = _schema_id(info)
@@ -537,6 +617,8 @@ def needs_schema(info: Mapping[str, Any]) -> str | None:
         return None
     responses = _path(info, "attributes", "registration_responses")
     if not _r_length(responses):
+        return None
+    if schema_id is not None and _osf_snapshot_schema(schema_id) is not None:
         return None
     return _schema_href(info)
 
@@ -596,12 +678,26 @@ _MISSING = object()
 def osf_schema_labels(
     info: Mapping[str, Any], fetch_schema: SchemaFetcher | None = None
 ) -> dict[str, str | None]:
-    """Port of inst/modules/prereg_check.R::osf_schema_labels().
+    """Port of R/mod-prereg_check.R::osf_schema_labels().
 
-    Fetch the registration's schema and map each possible response key to its
-    human-readable label (``None`` for a label R has as ``NA``); empty when the
-    schema cannot be fetched or has neither format.
+    Fetch the registration's schema (checking the online snapshot of OSF
+    templates first) and map each possible response key to its human-readable
+    label (``None`` for a label R has as ``NA``); empty when the schema cannot
+    be fetched or has neither format.
     """
+    from metacheck.archives.osf import _osf_snapshot_schema
+
+    # the template as the online snapshot of the OSF's registrations has it;
+    # the OSF is asked for a template that is not there
+    snap_schema = _osf_snapshot_schema(_schema_id(info))
+    if snap_schema is not None:
+        blocks = dollar(snap_schema, "blocks")
+        if blocks is not None:
+            return osf_blocks_labels(blocks)
+        pages = dollar(snap_schema, "pages")
+        if pages is not None:
+            return osf_pages_labels(pages)
+
     schema_url = _schema_href(info)
     if schema_url is None:
         return {}
@@ -884,7 +980,7 @@ def ap_schema(table_ap: pd.DataFrame) -> pd.DataFrame:
         else:
             values = [None] * n
         out[name] = pd.Series(values, dtype="string")
-    return pd.DataFrame(out)
+    return _prereg_split_sample_size(pd.DataFrame(out))  # type: ignore[no-any-return]
 
 
 def schema_rows(df: pd.DataFrame) -> list[dict[str, str | None]]:
@@ -903,9 +999,15 @@ def frame_schema(df: pd.DataFrame) -> dict[str, str]:
     }
 
 
-def flatten_schema(schema: Schema) -> dict[str, str]:
-    """``lapply(x, paste, collapse = "\\n\\n")``: each field as one string."""
-    return {k: paste_collapse(v, "\n\n") for k, v in schema.items()}
+def flatten_schema(schema: Schema) -> dict[str, str | None]:
+    """``lapply(x, collapse_field)``: each field as one string (all-NA -> ``None``)."""
+    out: dict[str, str | None] = {}
+    for k, v in schema.items():
+        if isinstance(v, RVec) and len(v.values) > 0 and all(e is None for e in v.values):
+            out[k] = None
+        else:
+            out[k] = paste_collapse(v, "\n\n")
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1117,7 +1219,7 @@ PREREG_SCHEMA_FIELDS: tuple[str, ...] = (
     "design_covariates_moderators", "blinding", "randomization", "manipulated_variables",
     "measured_variables", "indices", "existing_data", "existing_data_explanation",
     "data_collection_procedures", "data_collection_location", "data_collection_started",
-    "data_looked", "sample_size", "sample_size_rationale", "stopping_rule",
+    "data_looked", "sample_size", "sample_size_text", "sample_size_rationale", "stopping_rule",
     "fail_safe_exclusion_levels", "statistical_tests", "additional_analyses",
     "transformations", "inference_criteria", "multiple_testing_correction",
     "assumptions_and_contingencies", "variables_roles_in_analyses", "rationale_covariate",
@@ -1135,4 +1237,9 @@ PREREG_SCHEMA_FIELDS: tuple[str, ...] = (
 
 def prereg_schema() -> pd.DataFrame:
     """R's ``prereg_schema``: a one-row, all-``NA`` template of the standard fields."""
-    return pd.DataFrame({f: pd.Series([None], dtype="string") for f in PREREG_SCHEMA_FIELDS})
+    return pd.DataFrame(
+        {
+            f: pd.Series([None], dtype="Int64" if f == "sample_size" else "string")
+            for f in PREREG_SCHEMA_FIELDS
+        }
+    )

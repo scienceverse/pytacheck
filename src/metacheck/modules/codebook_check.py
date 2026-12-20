@@ -84,6 +84,13 @@ _INTRO = (
         to still-unmatched codebook variables, and merging conflicting label
         definitions into a single canonical label.
 
+        The language model steps that FIND scales (the instruments the paper names,
+        matching groups of columns to them, and scales the model makes up from the
+        columns) are blocked for now, whatever `llm_use()` or the `llm` argument
+        says: measured on 2026-12-13, the model found scales no better than the
+        rules. Naming the scales the rules found still uses the model, with
+        `llm_use(TRUE)`, `llm = TRUE` or `llm_scale_names = TRUE`.
+
         **Finding and naming scales: what works.** What authors can do so that
         the scales in their data are found and named (`extract_scales = TRUE`),
         with how often each worked on 1,361 scales labelled by hand in 303 shared
@@ -152,6 +159,18 @@ _INTRO = (
         "`llm_use(TRUE)` the scales are named with it anyway). The default is taken from "
         "`options(metacheck.llm.scale_names = )`, so that a run of several checks "
         "(repo_file_metadata(), for one) can set it.",
+        "deposit_files": "names (or paths) of files of the deposit that are known from elsewhere "
+        "and are not among the files checked: a repository's full list of files, when only the "
+        "files that were downloaded are checked (as [repo_file_metadata()] does). Only the names "
+        "are used, by the scale steps (`extract_scales = TRUE`): whether the deposit has a "
+        "document whose name suggests a questionnaire, materials or a codebook is one of the "
+        "signs the selection rule weighs. Default NULL.",
+        "scale_report": "if FALSE, the scales found (`extract_scales = TRUE`) are returned but "
+        "the sections about them are left out of this module's report: the `scale_check` module, "
+        "which reports them, asks for that. Default TRUE.",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default copies "
+        "the global setting `llm_use()`; give TRUE or FALSE to set it for this check only. A "
+        "check that this check starts itself gets the same value",
     },
 )
 def codebook_check(
@@ -164,6 +183,9 @@ def codebook_check(
     model: Any = None,
     params: Mapping[str, Any] | None = None,
     llm_scale_names: bool | None = None,
+    deposit_files: Any = None,
+    scale_report: bool = True,
+    llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of ``inst/modules/codebook_check.R::codebook_check()``.
 
@@ -176,11 +198,25 @@ def codebook_check(
     manuscript, the ``scales`` / ``tasks`` dictionaries, column names, or an
     LLM). *model* defaults to :func:`~metacheck.llm_model`.
     """
-    from metacheck.module import get_prev_outputs, module_run
-    from metacheck.utils import get_option, match_arg
+    import contextlib
+
+    from metacheck.datacheck.scale_evidence import _scale_structure
+    from metacheck.module import (
+        _chain_with_prev,
+        _module_llm_set,
+        get_prev_outputs,
+        module_run,
+        use_setting,
+    )
+    from metacheck.utils import _context_options, get_option, match_arg
 
     scale_method = match_arg(scale_method, ("rule", "groups"))
-    if llm_scale_names is None:
+    offline_mode = bool(use_setting("offline", False))
+    effective_local_only = bool(local_only) or offline_mode
+    llm_explicit = _module_llm_set(llm)
+    if offline_mode or llm_explicit is False:
+        llm_scale_names = False
+    elif llm_scale_names is None:
         llm_scale_names = is_true(get_option("metacheck.llm.scale_names", False))
     else:
         llm_scale_names = is_true(llm_scale_names)
@@ -192,14 +228,23 @@ def codebook_check(
     doc_sheets = get_prev_outputs("data_check", "doc_sheets")
     mo: Any = None
     if columns_df is None or structure_df is None:
-        kwargs: dict[str, Any] = {"local_only": local_only}
+        kwargs: dict[str, Any] = {"local_only": effective_local_only}
         if local_path is not None:
-            kwargs = {"local_path": local_path, "local_only": local_only}
-        mo = module_run(paper, "data_check", **kwargs)
+            kwargs = {"local_path": local_path, "local_only": effective_local_only}
+        if llm is not None:
+            kwargs["llm"] = llm
+        mo = module_run(_chain_with_prev(paper), "data_check", **kwargs)
         columns_df = mo.table
         structure_df = mo.get("structure")
         previews = mo.get("previews")
         doc_sheets = mo.get("doc_sheets")
+
+    # What the scale steps know of the deposit's files besides the data: where
+    # the authors' scripts are on disk, also when only code_check downloaded
+    # them, and the names of the files that were not checked.
+    scale_structure_df = _scale_structure(
+        structure_df, get_prev_outputs("code_check", "table"), deposit_files
+    )
 
     # repositories data_check refused for their number of files (#706)
     count_refused = get_prev_outputs("data_check", "count_refused")
@@ -213,20 +258,27 @@ def codebook_check(
             structure_df,
             "We found no extracted data columns to check against a codebook.",
             count_refused,
+            extract_scales=extract_scales is True,
         )
-    return _codebook_check(
-        paper,
-        columns_df,
-        structure_df,
-        previews,
-        codebook_max_calls,
-        model,
-        params,
-        extract_scales=extract_scales is True,
-        doc_sheets=doc_sheets,
-        scale_method=scale_method,
-        llm_scale_names=llm_scale_names,
+    llm_ctx: Any = (
+        _context_options({"metacheck.llm.use": False}) if offline_mode else contextlib.nullcontext()
     )
+    with llm_ctx:
+        return _codebook_check(
+            paper,
+            columns_df,
+            structure_df,
+            previews,
+            codebook_max_calls,
+            model,
+            params,
+            extract_scales=extract_scales is True,
+            doc_sheets=doc_sheets,
+            scale_method=scale_method,
+            llm_scale_names=llm_scale_names,
+            scale_structure_df=scale_structure_df,
+            scale_report=is_true(scale_report),
+        )
 
 
 def _pid(paper: Any, *dfs: Any) -> Any:
@@ -248,7 +300,12 @@ def _pid(paper: Any, *dfs: Any) -> Any:
 
 
 def _empty_summary(
-    paper: Any, columns_df: Any, structure_df: Any, text: str, count_refused: Any = None
+    paper: Any,
+    columns_df: Any,
+    structure_df: Any,
+    text: str,
+    count_refused: Any = None,
+    extract_scales: bool = False,
 ) -> dict[str, Any]:
     """``empty_summary()``: the ``na`` result when there are no data columns (yellow, naming
     them, when data_check refused a repository for its number of files, #706)."""
@@ -273,6 +330,7 @@ def _empty_summary(
         "na_replace": dict(_NA_REPLACE_EMPTY),
         "traffic_light": refused_note["traffic_light"] if refused_note else "na",
         "summary_text": refused_note["summary_text"] if refused_note else text,
+        "scales_extracted": bool(extract_scales),
         "report": [],
     }
 
@@ -309,6 +367,8 @@ def _codebook_check(
     doc_sheets: Any = None,
     scale_method: str = "rule",
     llm_scale_names: bool = False,
+    scale_structure_df: Any = None,
+    scale_report: bool = True,
 ) -> dict[str, Any]:
     import pandas as pd
 
@@ -325,6 +385,7 @@ def _codebook_check(
     )
     from metacheck.datacheck.scale_candidates import (
         _scale_groups_by_rule,
+        _scale_groups_mark_totals,
         _scale_unassigned_items,
     )
     from metacheck.datacheck.scale_evidence import _scale_groups_add_evidence
@@ -332,12 +393,18 @@ def _codebook_check(
         _scale_names_from_columns,
         _scale_names_from_text,
         _scale_names_llm,
+        _scale_source_topics,
+        _scale_standard_names,
     )
+    from metacheck.datacheck.scale_occasions import _osd_merge_occasions
     from metacheck.llm.cap_prompt import cap_report
     from metacheck.modules import _codebook as cb
     from metacheck.report import scroll_table
     from metacheck.report.blocks import cap_gate_count
-    from metacheck.utils import local_options
+    from metacheck.utils import _context_options
+
+    if scale_structure_df is None:
+        scale_structure_df = structure_df
 
     _ok, _vals, _unique, _key, _pstr = cb._ok, cb._vals, cb._unique, cb._key, cb._pstr
     llm_on = cb._llm_use()
@@ -612,7 +679,9 @@ def _codebook_check(
         n_task_files = tkr.attrs.get("n_detected") or 0
 
     # Stage 3: LLM self-generated construct labels
-    if llm_on and have_previews:
+    # BLOCKED: the LLM steps that find scales do not add enough to run them
+    # currently, see _scale_llm_find()
+    if cb._scale_llm_find() and have_previews:
         sg = cb._identify_scales_selfgen(
             scale_previews,
             state["labels_df"],
@@ -659,16 +728,16 @@ def _codebook_check(
         if have_previews:
             code_files_df: pd.DataFrame | None = None
             if (
-                isinstance(structure_df, pd.DataFrame)
-                and len(structure_df) > 0
-                and all(c in structure_df.columns for c in ("data_type", "file_location"))
+                isinstance(scale_structure_df, pd.DataFrame)
+                and len(scale_structure_df) > 0
+                and all(c in scale_structure_df.columns for c in ("data_type", "file_location"))
             ):
-                s_dt = _vals(structure_df, "data_type") or []
-                s_fl = _vals(structure_df, "file_location") or []
-                s_pi = _vals(structure_df, "paper_id") or [None] * len(structure_df)
+                s_dt = _vals(scale_structure_df, "data_type") or []
+                s_fl = _vals(scale_structure_df, "file_location") or []
+                s_pi = _vals(scale_structure_df, "paper_id") or [None] * len(scale_structure_df)
                 cf_rows = [
                     (s_pi[k], s_fl[k])
-                    for k in range(len(structure_df))
+                    for k in range(len(scale_structure_df))
                     if s_dt[k] == "code" and s_fl[k] is not None
                 ]
                 code_files_df = pd.DataFrame(
@@ -690,16 +759,39 @@ def _codebook_check(
                 scale_input["previews"],
                 scale_columns_df,
                 labels_df,
-                structure_df,
+                scale_structure_df,
                 paper,
             )
         scale_groups_dropped = (
             scale_groups.attrs.get("dropped") if scale_groups is not None else None
         )
+        # A chosen set whose columns mostly look like totals or means on their own
+        # values is a set of scores, not the items of one scale (#850).
+        if have_previews:
+            scale_groups = _scale_groups_mark_totals(scale_groups, scale_input["previews"])
+            if scale_groups is not None:
+                scale_groups.attrs["dropped"] = scale_groups_dropped
         if have_previews:
             scale_groups = _scale_names_from_text(scale_groups, columns_df, paper)
+            # a name from the paper that names what is measured, not an
+            # instrument, is a topic (#850); the language model may still give
+            # the instrument's name
+            if (
+                isinstance(scale_groups, pd.DataFrame)
+                and len(scale_groups) > 0
+                and "scale_source" in scale_groups.columns
+            ):
+                scale_groups = scale_groups.copy()
+                scale_groups["scale_source"] = pd.Series(
+                    _scale_source_topics(
+                        scale_groups["scale"].tolist(),
+                        scale_groups["scale_source"].tolist(),
+                    ),
+                    index=scale_groups.index,
+                    dtype="string",
+                )
             if llm_naming:
-                with local_options({"metacheck.llm.use": True}):
+                with _context_options({"metacheck.llm.use": True}):
                     scale_groups = _scale_names_llm(
                         scale_groups,
                         columns_df,
@@ -740,16 +832,117 @@ def _codebook_check(
                 )
                 labels_df["scale_source"] = pd.Series(lss, index=labels_df.index, dtype="string")
 
+        # Standardise names against the instrument/task lists and mark topics (#850)
+        if (
+            isinstance(scale_groups, pd.DataFrame)
+            and len(scale_groups) > 0
+            and "scale" in scale_groups.columns
+        ):
+            sg_attrs = dict(scale_groups.attrs)
+            scale_groups = scale_groups.copy()
+            scale_groups["scale"] = pd.Series(
+                _scale_standard_names(scale_groups["scale"].tolist()),
+                index=scale_groups.index,
+                dtype="string",
+            )
+            if "scale_source" in scale_groups.columns:
+                scale_groups["scale_source"] = pd.Series(
+                    _scale_source_topics(
+                        scale_groups["scale"].tolist(),
+                        scale_groups["scale_source"].tolist(),
+                    ),
+                    index=scale_groups.index,
+                    dtype="string",
+                )
+            scale_groups.attrs = sg_attrs
+        if (
+            isinstance(labels_df, pd.DataFrame)
+            and len(labels_df) > 0
+            and "scale" in labels_df.columns
+        ):
+            labels_df = labels_df.copy()
+            labels_df["scale"] = pd.Series(
+                _scale_standard_names(labels_df["scale"].tolist()),
+                index=labels_df.index,
+                dtype="string",
+            )
+            if "scale_source" in labels_df.columns:
+                labels_df["scale_source"] = pd.Series(
+                    _scale_source_topics(
+                        labels_df["scale"].tolist(),
+                        labels_df["scale_source"].tolist(),
+                    ),
+                    index=labels_df.index,
+                    dtype="string",
+                )
+
         scales_osd = (
             cb._scales_to_osd(scale_groups, scale_columns_df, labels_df)
             if scale_groups is not None and len(scale_groups) > 0
             else []
         )
         scales_osd = cb._osd_add_reliability(scales_osd, scale_input["previews"])
+        scales_osd = _osd_merge_occasions(scales_osd)
         if have_previews:
             scale_unassigned = _scale_unassigned_items(
                 scale_groups, scale_columns_df, labels_df=labels_df
             )
+
+        # Preserve per-paper attribution across multi-paper runs so scale_check
+        # and orphan-score reporting do not collapse every paper onto paper 1.
+        file_pid_map: dict[str, str] = {}
+        for src_df in (columns_df, structure_df):
+            if (
+                isinstance(src_df, pd.DataFrame)
+                and len(src_df) > 0
+                and "source_file" in src_df.columns
+                and "paper_id" in src_df.columns
+            ):
+                for sf, pid_v in zip(
+                    _vals(src_df, "source_file") or [],
+                    _vals(src_df, "paper_id") or [],
+                    strict=True,
+                ):
+                    if _ok(sf) and _ok(pid_v):
+                        file_pid_map.setdefault(_pstr(sf), _pstr(pid_v))
+        from metacheck.papers.model import PaperList
+
+        distinct_pids = _unique(file_pid_map.values())
+        is_multi_paper = len(distinct_pids) > 1 or (isinstance(paper, PaperList) and len(paper) > 1)
+        if is_multi_paper and file_pid_map:
+            fallback_pid = _pid(paper, columns_df, structure_df)
+            if (
+                isinstance(scale_groups, pd.DataFrame)
+                and len(scale_groups) > 0
+                and "paper_id" not in scale_groups.columns
+                and "source_file" in scale_groups.columns
+            ):
+                sg_attrs = dict(scale_groups.attrs)
+                scale_groups = scale_groups.copy()
+                scale_groups["paper_id"] = pd.Series(
+                    [
+                        file_pid_map.get(_pstr(sf), fallback_pid) if _ok(sf) else fallback_pid
+                        for sf in (_vals(scale_groups, "source_file") or [])
+                    ],
+                    index=scale_groups.index,
+                    dtype="string",
+                )
+                scale_groups.attrs = sg_attrs
+            if (
+                isinstance(scale_unassigned, pd.DataFrame)
+                and len(scale_unassigned) > 0
+                and "paper_id" not in scale_unassigned.columns
+                and "source_file" in scale_unassigned.columns
+            ):
+                scale_unassigned = scale_unassigned.copy()
+                scale_unassigned["paper_id"] = pd.Series(
+                    [
+                        file_pid_map.get(_pstr(sf), fallback_pid) if _ok(sf) else fallback_pid
+                        for sf in (_vals(scale_unassigned, "source_file") or [])
+                    ],
+                    index=scale_unassigned.index,
+                    dtype="string",
+                )
 
         l_scale = _vals(labels_df, "scale") or []
         l_ssrc = _vals(labels_df, "scale_source") or []
@@ -759,7 +952,8 @@ def _codebook_check(
         files_named = _unique(f for f, nm in zip(l_file, named, strict=True) if nm)
         n_scale_unnamed = max(0, n_scale_files - len(files_named))
 
-        tasks_in_paper = cb._scan_paper_for_tasks(paper)
+        raw_tasks = cb._scan_paper_for_tasks(paper)
+        tasks_in_paper = _unique(_scale_standard_names(raw_tasks)) if raw_tasks else []
         tasks_in_data = set(
             _unique(
                 s
@@ -783,7 +977,6 @@ def _codebook_check(
         l_mv = _vals(labels_df, "missing_values")
         # name -> first position (R's df[[cn]]), per preview, built once
         pos_of: dict[Any, dict[str, int]] = {}
-        j: int | None
         for i in range(len(labels_df)):
             f, cn = l_file[i], l_col[i]
             if f is None or cn is None or previews.get(f) is None:
@@ -791,16 +984,16 @@ def _codebook_check(
             df_i = previews[f]
             if f not in pos_of:
                 first: dict[str, int] = {}
-                for j, nm in enumerate(cb._names(df_i)):
-                    first.setdefault(nm, j)
+                for col_idx, nm in enumerate(cb._names(df_i)):
+                    first.setdefault(nm, col_idx)
                 pos_of[f] = first
-            j = pos_of[f].get(cn)
-            if j is None:
+            col_pos = pos_of[f].get(cn)
+            if col_pos is None:
                 continue
             valid = _codes_as_numeric(_decode_value_labels(l_vl[i]))
             if len(valid) < 2:
                 continue
-            x = cb._num_via_chr(df_i.iloc[:, j])
+            x = cb._num_via_chr(df_i.iloc[:, col_pos])
             if all(v is None or math.isnan(v) for v in x):
                 continue
             declared = _codes_as_numeric(
@@ -1060,8 +1253,9 @@ def _codebook_check(
         ]
 
     # ── scales and tasks (only with extract_scales) ──────────────────────────
+    scale_lines: list[Any] = []
     if extract_scales:
-        report += _scales_and_tasks_report(
+        scale_lines = _scales_section_report(
             scale_groups,
             cb,
             scale_method=scale_method,
@@ -1069,6 +1263,11 @@ def _codebook_check(
             no_llm_note=not llm_naming and previews is not None and len(previews) > 0,
             text_scales=text_scales,
             matched=_unique(sv for sv, nm in zip(l_scale, named, strict=True) if nm),
+        )
+        if scale_report:
+            report += scale_lines
+        report += _tasks_section_report(
+            cb,
             n_task_files=n_task_files,
             n_tasks_found=n_tasks_found,
             tasks_paper_only=tasks_paper_only,
@@ -1134,6 +1333,9 @@ def _codebook_check(
         "codebook_vars": codebook_vars_df,
         "scale_violations": scale_violation_df,
         "scales_osd": scales_osd,
+        "scales_extracted": bool(extract_scales),
+        "scale_groups": scale_groups,
+        "scale_report": scale_lines,
         "scale_groups_dropped": scale_groups_dropped,
         "scale_unassigned": scale_unassigned,
         "summary_table": summary,
@@ -1335,6 +1537,12 @@ def _scales_report(sg: Any, cb: Any, scale_method: str = "rule") -> list[Any]:
         }
     )
     n_named = sum(_ok(s) for s in scale)
+    # matched to a named instrument: a name from the paper or the dictionary,
+    # not one made from the column names, a topic, or by the LLM (#859)
+    n_matched = sum(
+        _ok(s) and ss in ("dictionary", "matched", "task_matched", "manuscript")
+        for s, ss in zip(scale, src, strict=True)
+    )
     how = (
         "judged from their names, answers, labels and the authors' scripts"
         if scale_method == "rule"
@@ -1343,7 +1551,7 @@ def _scales_report(sg: Any, cb: Any, scale_method: str = "rule") -> list[Any]:
     out: list[Any] = [
         "#### Scales",
         f"We detected {n:d} column group{plural(n)} ({how}) that look like "
-        f"scales; {n_named:d} {'was' if n_named == 1 else 'were'} matched to a named instrument "
+        f"scales; {n_matched:d} {'was' if n_matched == 1 else 'were'} matched to a named instrument "
         "from the paper text or dictionary. Groups we could not name are listed too — they are "
         "real scale-like column families whose instrument the manuscript did not identify. "
         "Identified scales are exported in the OpenScales OSD structure.",
@@ -1353,8 +1561,16 @@ def _scales_report(sg: Any, cb: Any, scale_method: str = "rule") -> list[Any]:
         tots = _vals(sg, "totals_only") or [None] * n
         tot = [bool(t) if t is not None else False for t in tots]
         tot = [t and _ok(s) for t, s in zip(tot, scale, strict=True)]
-        have_items = {_pstr(s).lower() for s, t in zip(scale, tot, strict=True) if not t and _ok(s)}
-        orphan = [t and _pstr(s).lower() not in have_items for t, s in zip(tot, scale, strict=True)]
+        sg_pids = _vals(sg, "paper_id") if "paper_id" in sg.columns else [None] * n
+        have_items = {
+            (pid, _pstr(s).lower())
+            for pid, s, t in zip(sg_pids or [None] * n, scale, tot, strict=True)
+            if not t and _ok(s)
+        }
+        orphan = [
+            t and (pid, _pstr(s).lower()) not in have_items
+            for pid, t, s in zip(sg_pids or [None] * n, tot, scale, strict=True)
+        ]
         if any(orphan):
             files = _vals(sg, "source_file") or [None] * n
             cols = sg["columns"].tolist()
@@ -1374,19 +1590,45 @@ def _scales_report(sg: Any, cb: Any, scale_method: str = "rule") -> list[Any]:
             ]
     n_unnamed = n - n_named
     n_low = sum(c in ("medium", "low") for c in conf)
-    if n_unnamed > 0 or n_low > 0:
+    n_topic = sum(ss == "topic" for ss in src)
+    if n_unnamed > 0 or n_low > 0 or n_topic > 0:
         out.append(
-            "To let this tool (and anyone reusing the data) identify these scales with **high "
-            "confidence**:"
-            '\n- **Name the instrument in the manuscript with its abbreviation** — e.g. "the '
-            'Breakup Distress Scale (BDS)" — matching the column prefix.'
-            '\n- **Add a codebook** giving the item wording, or state the number of items ("a '
-            '15-item scale").'
+            "To let metacheck (and anyone reusing the data) find and name these scales:"
+            "\n- **Number the items, with one shared start**, and keep a scale's columns next to "
+            "each other: `DASS_1`, `DASS_2`, ... `DASS_21`. Scales named this way were found 84% "
+            "of the time, other scales 43%."
+            "\n- **Define the instrument in the paper with its abbreviation, and begin the column "
+            'names with it**: "the Depression Anxiety Stress Scales (DASS-21)" with columns '
+            "`DASS_1`, `DASS_2`, .... Scales whose abbreviation the paper does not define were "
+            "named correctly 1% of the time or less."
+            "\n- **Give the wording of each item**: as variable labels in an SPSS, Stata, jamovi "
+            "or JASP file, in a codebook table with a column of variable names and a column of "
+            "labels, or in the Qualtrics (.qsf) or LimeSurvey (.lss) survey file."
+            "\n- **Share the script that scores the scales.** metacheck reads R, R Markdown, "
+            "Quarto, Python, SPSS and Stata scripts in the deposit. A line that averages or sums "
+            "columns (`rowMeans()` or `rowSums()` in R, `COMPUTE ... = MEAN(...)` in SPSS, `egen "
+            "... = rowmean()` in Stata, `.mean(axis=1)` in pandas), a reliability test "
+            "(`alpha()`, `omega()`, SPSS `RELIABILITY`) or a factor model (`F =~ a + b + c` in "
+            "lavaan) tells it that those columns are the items of one scale. The columns can be "
+            "named one by one, as a range (`a:b`, `a TO b`) or with `starts_with()`. A mean or "
+            "sum that only compares or counts, such as `mean(x == 1)`, is not taken as a score. "
+            "The line also tells metacheck whether the scale is scored as a mean or a sum. In a "
+            "jamovi (.omv) file, the columns a computed variable's formula uses (`MEAN(a, b, c)`) "
+            "count in the same way."
+            "\n- **Or store each scale score in the data**, as the exact mean or sum of its "
+            "items: a column that equals the mean or sum of other columns in at least 95% of the "
+            "complete rows tells metacheck that those columns are its items, also when some items "
+            "are reversed."
+            "\n- **Mark measurement occasions in the column names**, with T and a number "
+            "(`T1_anx_1`, `T2_anx_1`), with wave or session and a number (`wave1_anx_1`), or with "
+            "pre, post or baseline (`anx_1_pre`, `anx_1_post`). metacheck then knows these are "
+            "one scale answered at several times, not two scales. A bare number (`anx1_1`, "
+            "`anx2_1`) can as well number different questions, so it is not read as a time."
         )
     return out
 
 
-def _scales_and_tasks_report(
+def _scales_section_report(
     scale_groups: Any,
     cb: Any,
     *,
@@ -1395,13 +1637,8 @@ def _scales_and_tasks_report(
     no_llm_note: bool,
     text_scales: Any,
     matched: list[Any],
-    n_task_files: int,
-    n_tasks_found: int,
-    tasks_paper_only: list[Any],
 ) -> list[Any]:
-    """The "Scales" and "Tasks" report sections (``extract_scales=True`` only)."""
-    from metacheck._r.base import plural
-
+    """The "Scales" report section (returned as ``scale_report`` for ``scale_check``)."""
     _pstr = cb._pstr
     report: list[Any] = []
     if scale_groups is not None and len(scale_groups) > 0:
@@ -1409,9 +1646,7 @@ def _scales_and_tasks_report(
     elif no_llm_note:
         report += [
             "#### Scales",
-            "Scale naming from the manuscript needs an LLM (enable with `llm_use(TRUE)`); the "
-            "dictionary rules matcher still names instruments whose abbreviation matches a "
-            "known scale.",
+            "No set of columns in the data files was recognised as a scale.",
         ]
     if scale_unassigned is not None and len(scale_unassigned) > 0:
         u_files = cb._vals(scale_unassigned, "source_file") or []
@@ -1432,6 +1667,21 @@ def _scales_and_tasks_report(
             *u_lines,
         ]
     report += cb._scale_text_report(text_scales, matched=matched)
+    return report
+
+
+def _tasks_section_report(
+    cb: Any,
+    *,
+    n_task_files: int,
+    n_tasks_found: int,
+    tasks_paper_only: list[Any],
+) -> list[Any]:
+    """The "Tasks" report section (``extract_scales=True`` only)."""
+    from metacheck._r.base import plural
+
+    _pstr = cb._pstr
+    report: list[Any] = []
     n_tasks_paper_only = len(tasks_paper_only)
     if n_task_files > 0 or n_tasks_paper_only > 0:
         task_lines: list[str] = []

@@ -214,6 +214,7 @@ def _data_check_outputs(
     params: Mapping[str, Any] | None,
     cache: Any,
     skip_on_api_limit: bool,
+    llm: bool | None = None,
 ) -> tuple[Any, Any, Any, Any]:
     """``structure``/``table``/``group_no_evidence``/``count_refused`` of a chained or fresh
     ``data_check``."""
@@ -227,7 +228,7 @@ def _data_check_outputs(
     mo: Any = None
     if structure_df is None:
         # data_check did not run earlier in this chain: run it now, forwarding
-        # this call's own cache/skip_on_api_limit settings
+        # this call's own cache/skip_on_api_limit/llm settings
         if model is None:
             from metacheck.llm.core import llm_model
 
@@ -241,6 +242,7 @@ def _data_check_outputs(
             params=dict(params or {}),
             cache=cache,
             skip_on_api_limit=skip_on_api_limit,
+            llm=llm,
         )
         mo = module_run(paper, "data_check", **args)
         structure_df = mo.get("structure")
@@ -312,6 +314,7 @@ def _data_check_outputs(
         "local_only": "if TRUE, skip online repository lookups (see `repo_check`)",
         "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`) used only when\n`llm_use(TRUE)`",
         "params": "a named list passed to `llm()`, used only when `llm_use(TRUE)`",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default copies the global setting `llm_use()`; give TRUE or FALSE to set it for this check only. A check that this check starts itself gets the same value",
     },
 )
 def psychds_check(
@@ -322,20 +325,21 @@ def psychds_check(
     params: Mapping[str, Any] | None = None,
     cache: Any = False,
     skip_on_api_limit: bool = False,
+    llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of inst/modules/psychds_check.R::psychds_check().
 
     Reads ``data_check``'s ``structure``/``table``/``group_no_evidence`` from
     the current chain (running ``data_check`` with *local_path*,
-    *local_only*, *model*, *params*, *cache* and *skip_on_api_limit* when it
-    has not run yet) and ``codebook_check``'s ``table`` when available.
+    *local_only*, *model*, *params*, *cache*, *skip_on_api_limit* and *llm*
+    when it has not run yet) and ``codebook_check``'s ``table`` when available.
     ``model=None`` means ``llm_model()``, R's default.
     """
     from metacheck.module import get_prev_outputs
 
     # 1. Inputs from data_check (+ codebook_check for documentation) ----------
     structure_df, columns_df, group_no_evidence, count_refused = _data_check_outputs(
-        paper, local_path, local_only, model, params, cache, skip_on_api_limit
+        paper, local_path, local_only, model, params, cache, skip_on_api_limit, llm=llm
     )
     no_evidence = _is_true(group_no_evidence)
     labels_df = get_prev_outputs("codebook_check", "table")
@@ -548,18 +552,21 @@ def _check_one(
     report += ["#### Target Psych-DS Structure", _TREE_INTRO, tree_html]
 
     if no_evidence:
+        from metacheck.datacheck.files import _data_llm_classify
         from metacheck.llm.core import llm_use
 
-        use = llm_use()
+        # (neither LLM remark while data_check's LLM study grouping is
+        # blocked, see _data_llm_classify(), #893)
+        show_llm = _data_llm_classify() and not llm_use()
         report.append(
             "*Study subgrouping could not be detected: no file path or "
             "repository split names a study"
-            + ("" if use else ", and no LLM was used")
+            + (", and no LLM was used" if show_llm else "")
             + ". Every file was placed in a single default study (`ex1`) rather "
             "than from real evidence. If this repository contains multiple "
             "studies, name the study in the file or folder names "
             "(`study1/`, `experiment2_data.csv`)"
-            + ("" if use else " or run with `llm_use(TRUE)`")
+            + (" or run with `llm_use(TRUE)`" if show_llm else "")
             + " so a multi-study Psych-DS layout can be modelled.*"
         )
 

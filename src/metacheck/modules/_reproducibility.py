@@ -307,7 +307,7 @@ def run_missing(
     ``code_check``, the other download arguments only to ``data_check``; LLM use is switched off for the call (this module never
     uses the LLM-refined results) and restored afterwards.
     """
-    from metacheck.llm.core import llm_model, llm_use
+    from metacheck.llm.core import llm_model
     from metacheck.module import module_run
 
     args: dict[str, Any] = {"local_only": local_only}
@@ -325,12 +325,10 @@ def run_missing(
         args.update(max_file_size=max_file_size, max_download_size=max_download_size)
     if mod == "data_check":
         args.update(download=download, skip_types=skip_types, peek_zips=peek_zips)
-    prev_llm_use = llm_use()
-    llm_use(False)
-    try:
-        return module_run(_repro_chain_paper(paper), mod, **args)
-    finally:
-        llm_use(prev_llm_use)
+    # Fallback upstream runs never use LLM-refined results; module_run() scopes
+    # llm=False to this call only (#894).
+    args["llm"] = False
+    return module_run(_repro_chain_paper(paper), mod, **args)
 
 
 # -- SPSS / Stata data without syntax --------------------------------------------------
@@ -891,11 +889,10 @@ def _batch_worker(paper1: Any, args: Mapping[str, Any], opts: Mapping[str, Any])
 
 
 def _metacheck_options() -> dict[str, Any]:
-    """Every ``metacheck.*`` option the caller set (R ``options()[grep("^metacheck\\.", ...)]``)."""
+    """Every ``metacheck.*`` option active for the caller (global + context-local overrides)."""
     from metacheck import utils
 
-    with utils._options_lock:
-        return {k: v for k, v in utils._options.items() if k.startswith("metacheck.")}
+    return utils._active_metacheck_options()
 
 
 def _process_executor(workers: int) -> Any:

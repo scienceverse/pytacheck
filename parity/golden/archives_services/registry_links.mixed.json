@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 6,
+    "nrow": 7,
     "names": [
       "paper_id",
       "href",
@@ -26,6 +26,7 @@
           "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
+          "6c4258abe0fec3",
           "6c4258abe0fec3"
         ]
       },
@@ -36,6 +37,7 @@
           "https://www.ebi.ac.uk/pride/archive/projects/PXD000001",
           "https://www.ccdc.cam.ac.uk/solutions/software/csd/entry/1",
           "https://www.ncbi.nlm.nih.gov/clinvar/variation/1",
+          "https://www.wwpdb.org/",
           "https://ukdataservice.ac.uk/",
           "https://www.proteomexchange.org/"
         ]
@@ -43,6 +45,7 @@
       {
         "t": "chr",
         "v": [
+          "registry",
           "registry",
           "registry",
           "registry",
@@ -58,6 +61,7 @@
           "r3d100010137",
           "r3d100010197",
           "r3d100013331",
+          "r3d100011104",
           "r3d100010230",
           "r3d100010692"
         ]
@@ -69,6 +73,7 @@
           "PRoteomics IDEntifications Database",
           "Cambridge Structural Database",
           "ClinVar",
+          "Worldwide Protein Data Bank",
           "UK Data Service",
           "ProteomeXchange"
         ]
@@ -80,6 +85,7 @@
           "open|restricted",
           "embargoed|open|restricted",
           "open",
+          "embargoed|open",
           "embargoed|restricted",
           "open|restricted"
         ]
@@ -92,6 +98,7 @@
           false,
           false,
           true,
+          true,
           true
         ]
       },
@@ -103,6 +110,7 @@
           "https://www.ccdc.cam.ac.uk/solutions/software/csd/entry/1",
           "https://www.ncbi.nlm.nih.gov/clinvar/variation/1.",
           null,
+          null,
           null
         ]
       },
@@ -113,12 +121,13 @@
           3,
           5,
           7,
+          1,
           2,
           5
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -14,9 +14,11 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace",
       "version_pin",
-      "count_refused"
+      "count_refused",
+      "download_failed"
     ],
     "v": [
       {
@@ -53,6 +55,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "language",
           "checked",
@@ -148,6 +151,12 @@
             "t": "chr",
             "v": [
               "ex1"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           },
           {
@@ -426,6 +435,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -638,9 +653,12 @@
             "v": []
           }
         ]
+      },
+      {
+        "t": "null"
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

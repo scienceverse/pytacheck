@@ -12,10 +12,13 @@
 # parity/golden/mod_codebook_review/.
 [files]
 "inst/modules/codebook_check.R" = ["src/metacheck/modules/codebook_check.py", "src/metacheck/modules/_codebook.py"]
+"inst/modules/scale_check.R" = ["src/metacheck/modules/scale_check.py", "src/metacheck/modules/_scale_check.py"]
 "R/mod-codebook_check.R" = ["src/metacheck/modules/_codebook.py"]
+"R/scale-check.R" = ["src/metacheck/modules/_scale_check.py"]
 "R/scale-candidates.R" = ["src/metacheck/datacheck/scale_candidates.py"]
 "R/scale-evidence.R" = ["src/metacheck/datacheck/scale_evidence.py"]
 "R/scale-names.R" = ["src/metacheck/datacheck/scale_names.py"]
+"R/scale-occasions.R" = ["src/metacheck/datacheck/scale_occasions.py"]
 "R/scale-reliability.R" = ["src/metacheck/datacheck/scale_reliability.py"]
 "R/scale-rule-weights.R" = ["src/metacheck/datacheck/scale_rule_weights.py"]
 "R/scale_items.R" = ["src/metacheck/datacheck/scale_items.py"]
@@ -25,6 +28,8 @@
 
 [functions]
 "module:codebook_check" = "metacheck.modules.codebook_check:codebook_check"
+"module:scale_check" = "metacheck.modules.scale_check:scale_check"
+".scale_check_result" = "metacheck.modules._scale_check:_scale_check_result"
 # closures inside codebook_check()
 ".pid" = "metacheck.modules.codebook_check:_pid"
 "empty_summary" = "metacheck.modules.codebook_check:_empty_summary"
@@ -79,6 +84,112 @@
 ".identify_scales_selfgen" = "metacheck.modules._codebook:_identify_scales_selfgen"
 ".selfgen_merge_synonyms" = "metacheck.modules._codebook:_selfgen_merge_synonyms"
 "codebook_match_llm" = "metacheck.modules._codebook:codebook_match_llm"
+".scale_llm_find" = "metacheck.modules._codebook:_scale_llm_find"
+".scale_split_by_correlation" = "metacheck.modules._codebook:_scale_split_by_correlation"
+".scale_number_groups" = "metacheck.modules._codebook:_scale_number_groups"
+".scale_marked_join_ok" = "metacheck.modules._codebook:_scale_marked_join_ok"
+".osd_problems" = "metacheck.modules._codebook:_osd_problems"
+".osd_add_reliability" = "metacheck.modules._codebook:_osd_add_reliability"
+".osd_reliability_in" = "metacheck.modules._codebook:_osd_reliability_in"
+".scale_groups_filter" = "metacheck.modules._codebook:_scale_groups_filter"
+".drop_derived_columns" = "metacheck.modules._codebook:_drop_derived_columns"
+".scale_numbers_from_answers" = "metacheck.modules._codebook:_scale_numbers_from_answers"
+# R/scale-candidates.R
+".scale_candidate_sources" = "metacheck.datacheck.scale_candidates:_SCALE_CANDIDATE_SOURCES"
+".scale_candidate_sets" = "metacheck.datacheck.scale_candidates:_scale_candidate_sets"
+".scale_candidates_pool" = "metacheck.datacheck.scale_candidates:_scale_candidates_pool"
+".jaccard_matrix" = "metacheck.datacheck.scale_candidates:_jaccard_matrix"
+".jaccard" = "metacheck.datacheck.scale_candidates:_jaccard"
+".norm_name" = "metacheck.datacheck.scale_candidates:_norm_name"
+".name_parts" = "metacheck.datacheck.scale_candidates:_name_parts"
+".name_first_part" = "metacheck.datacheck.scale_candidates:_name_first_part"
+".name_all_but_last" = "metacheck.datacheck.scale_candidates:_name_all_but_last"
+".two_letters" = "metacheck.datacheck.scale_candidates:_two_letters"
+".name_template" = "metacheck.datacheck.scale_candidates:_name_template"
+".runs_of" = "metacheck.datacheck.scale_candidates:_runs_of"
+".runs_gap" = "metacheck.datacheck.scale_candidates:_runs_gap"
+".label_start_sets" = "metacheck.datacheck.scale_candidates:_label_start_sets"
+".number_pos_sets" = "metacheck.datacheck.scale_candidates:_number_pos_sets"
+".score_of_columns" = "metacheck.datacheck.scale_candidates:_score_of_columns"
+".omv_formulas" = "metacheck.datacheck.scale_candidates:_omv_formulas"
+".analysis_item_sets" = "metacheck.datacheck.scale_candidates:_analysis_item_sets"
+".jasp_item_sets" = "metacheck.datacheck.scale_candidates:_jasp_item_sets"
+".omv_item_sets" = "metacheck.datacheck.scale_candidates:_omv_item_sets"
+".call_name_lists" = "metacheck.datacheck.scale_candidates:_call_name_lists"
+".formula_names" = "metacheck.datacheck.scale_candidates:_formula_names"
+".scale_candidate_properties" = "metacheck.datacheck.scale_candidates:_scale_candidate_properties"
+".code_name_index" = "metacheck.datacheck.scale_candidates:_code_name_index"
+".code_uses_name" = "metacheck.datacheck.scale_candidates:_code_uses_name"
+".scale_file_features" = "metacheck.datacheck.scale_candidates:_scale_file_features"
+".scale_doc_re" = "metacheck.datacheck.scale_candidates:_SCALE_DOC_RE"
+".waves_set" = "metacheck.datacheck.scale_candidates:_waves_set"
+".numeric_matrix" = "metacheck.datacheck.scale_candidates:_numeric_matrix"
+".decimals_of" = "metacheck.datacheck.scale_candidates:_decimals_of"
+".stored_score_of" = "metacheck.datacheck.scale_candidates:_stored_score_of"
+".scale_weak_sources" = "metacheck.datacheck.scale_candidates:_SCALE_WEAK_SOURCES"
+".scale_rule_signals" = "metacheck.datacheck.scale_candidates:_scale_rule_signals"
+".scale_rule_probability" = "metacheck.datacheck.scale_candidates:_scale_rule_probability"
+".scale_candidates_select" = "metacheck.datacheck.scale_candidates:_scale_candidates_select"
+".scale_groups_by_rule" = "metacheck.datacheck.scale_candidates:_scale_groups_by_rule"
+".common_start" = "metacheck.datacheck.scale_candidates:_common_start"
+".scale_unassigned_items" = "metacheck.datacheck.scale_candidates:_scale_unassigned_items"
+".scale_set_is_scores" = "metacheck.datacheck.scale_candidates:_scale_set_is_scores"
+".scale_groups_mark_totals" = "metacheck.datacheck.scale_candidates:_scale_groups_mark_totals"
+# R/scale-evidence.R
+".code_score_re" = "metacheck.datacheck.scale_evidence:_CODE_SCORE_RE"
+".code_reliability_re" = "metacheck.datacheck.scale_evidence:_CODE_RELIABILITY_RE"
+".code_row_summary_re" = "metacheck.datacheck.scale_evidence:_CODE_ROW_SUMMARY_RE"
+".code_rowwise_re" = "metacheck.datacheck.scale_evidence:_CODE_ROWWISE_RE"
+".code_score_only_counts" = "metacheck.datacheck.scale_evidence:_code_score_only_counts"
+".scale_structure" = "metacheck.datacheck.scale_evidence:_scale_structure"
+".code_score_statements" = "metacheck.datacheck.scale_evidence:_code_score_statements"
+".code_file_statements" = "metacheck.datacheck.scale_evidence:_code_file_statements"
+".same_file_before" = "metacheck.datacheck.scale_evidence:_same_file_before"
+".code_statements_of" = "metacheck.datacheck.scale_evidence:_code_statements_of"
+".code_target" = "metacheck.datacheck.scale_evidence:_code_target"
+".code_name_vector" = "metacheck.datacheck.scale_evidence:_code_name_vector"
+".code_written_sums" = "metacheck.datacheck.scale_evidence:_code_written_sums"
+".code_measurement_models" = "metacheck.datacheck.scale_evidence:_code_measurement_models"
+".code_words" = "metacheck.datacheck.scale_evidence:_code_words"
+".code_statement_columns" = "metacheck.datacheck.scale_evidence:_code_statement_columns"
+".scale_groups_add_evidence" = "metacheck.datacheck.scale_evidence:_scale_groups_add_evidence"
+# R/scale-names.R
+".acronym_skip_words" = "metacheck.datacheck.scale_names:_ACRONYM_SKIP_WORDS"
+".acronym_version_re" = "metacheck.datacheck.scale_names:_ACRONYM_VERSION_RE"
+".text_acronym_definitions" = "metacheck.datacheck.scale_names:_text_acronym_definitions"
+".acronym_long_form" = "metacheck.datacheck.scale_names:_acronym_long_form"
+".acronym_bare_name" = "metacheck.datacheck.scale_names:_acronym_bare_name"
+".acronym_pick_name" = "metacheck.datacheck.scale_names:_acronym_pick_name"
+".acronym_expand_name" = "metacheck.datacheck.scale_names:_acronym_expand_name"
+".column_name_parts" = "metacheck.datacheck.scale_names:_column_name_parts"
+".is_dash_abbreviation" = "metacheck.datacheck.scale_names:_is_dash_abbreviation"
+".text_dash_abbreviations" = "metacheck.datacheck.scale_names:_text_dash_abbreviations"
+".scale_names_from_text" = "metacheck.datacheck.scale_names:_scale_names_from_text"
+".scale_items_scored_correct" = "metacheck.datacheck.scale_names:_scale_items_scored_correct"
+".column_name_generic_words" = "metacheck.datacheck.scale_names:_COLUMN_NAME_GENERIC_WORDS"
+".column_name_words" = "metacheck.datacheck.scale_names:_column_name_words"
+".scale_names_from_columns" = "metacheck.datacheck.scale_names:_scale_names_from_columns"
+".scale_names_llm" = "metacheck.datacheck.scale_names:_scale_names_llm"
+".scale_name_key" = "metacheck.datacheck.scale_names:_scale_name_key"
+".scale_name_keys_of" = "metacheck.datacheck.scale_names:_scale_name_keys_of"
+".scale_standard_names" = "metacheck.datacheck.scale_names:_scale_standard_names"
+".scale_kind_words" = "metacheck.datacheck.scale_names:_SCALE_KIND_WORDS"
+".scale_name_is_topic" = "metacheck.datacheck.scale_names:_scale_name_is_topic"
+".scale_source_topics" = "metacheck.datacheck.scale_names:_scale_source_topics"
+# R/scale-occasions.R
+".occasion_number_words" = "metacheck.datacheck.scale_occasions:_OCCASION_NUMBER_WORDS"
+".occasion_words" = "metacheck.datacheck.scale_occasions:_OCCASION_WORDS"
+".occasion_pieces" = "metacheck.datacheck.scale_occasions:_occasion_pieces"
+".occasion_marker" = "metacheck.datacheck.scale_occasions:_occasion_marker"
+".occasion_wording" = "metacheck.datacheck.scale_occasions:_occasion_wording"
+".occasion_pair" = "metacheck.datacheck.scale_occasions:_occasion_pair"
+".occasion_name_rank" = "metacheck.datacheck.scale_occasions:_occasion_name_rank"
+".osd_merge_occasions" = "metacheck.datacheck.scale_occasions:_osd_merge_occasions"
+".osd_occasion_views" = "metacheck.datacheck.scale_occasions:_osd_occasion_views"
+# R/scale-reliability.R & R/scale-rule-weights.R
+".scale_reliability" = "metacheck.datacheck.scale_reliability:_scale_reliability"
+".scale_versions" = "metacheck.datacheck.scale_reliability:_scale_versions"
+".scale_rule_weights" = "metacheck.datacheck.scale_rule_weights:_SCALE_RULE_WEIGHTS"
 
 # Not ported: dead code in the upstream module file.
 # * codebook_identify_scales(): never called, and its body references
