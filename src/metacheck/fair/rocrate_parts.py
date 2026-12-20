@@ -18,13 +18,39 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import sys
 import tempfile
+import threading
+import time
+import weakref
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     import pandas as pd
+
+
+class _PathLock:
+    """Weakref-capable wrapper around ``threading.Lock`` (portable across Python 3.11+)."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+
+
+_REPLACE_LOCKS_GUARD = threading.Lock()
+_REPLACE_LOCKS: weakref.WeakValueDictionary[str, _PathLock] = weakref.WeakValueDictionary()
+
+
+def _replace_lock_for(target: str) -> _PathLock:
+    key = os.path.normcase(os.path.abspath(target))
+    with _REPLACE_LOCKS_GUARD:
+        holder = _REPLACE_LOCKS.get(key)
+        if holder is None:
+            holder = _PathLock()
+            _REPLACE_LOCKS[key] = holder
+        return holder
+
 
 __all__ = [
     "_rocrate_part",
@@ -91,7 +117,16 @@ def _rocrate_parts_save(parts: Mapping[str, Any], path: str | os.PathLike[str]) 
             tmp_path = fh.name
             json.dump(payload, fh, ensure_ascii=False)
             fh.flush()
-        os.replace(tmp_path, target)
+        holder = _replace_lock_for(target)
+        with holder.lock:
+            for attempt in range(5):
+                try:
+                    os.replace(tmp_path, target)
+                    break
+                except PermissionError:
+                    if sys.platform != "win32" or attempt == 4:
+                        raise
+                    time.sleep(0.01 * (attempt + 1))
         tmp_path = None
     finally:
         if tmp_path is not None:

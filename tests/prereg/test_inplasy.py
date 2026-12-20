@@ -90,6 +90,23 @@ def test_inplasy_sections_and_columns() -> None:
     assert "left 4\n" in txt
     assert txt.index("left 4") < txt.index("right 1")
 
+    # narrow 2-space gutter on one line must not slice mid-word when scores tie
+    narrow = "\n".join(
+        [
+            "    INTRODUCTION                              Condition being studied: Functional",
+            "                                              constipation (FC) is a prevalent",
+            "    Review question / Objective: Is massage  disease that affects a considerable",
+            "    treatment effectiveness and safe for      proportion of the population.",
+            "    patients?                                 Persistent FC reduces quality",
+            "                                              of life and influences physical",
+        ]
+    )
+    narrow_sec = _inplasy_sections(_inplasy_pdf_text(narrow), [*labels, "Condition being studied"])
+    assert (
+        narrow_sec["Review question / Objective"]
+        == "Is massage treatment effectiveness and safe for patients?"
+    )
+
 
 def test_inplasy_info_reads_protocol_pdf() -> None:
     with replay("apis"):

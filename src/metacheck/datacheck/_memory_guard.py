@@ -332,24 +332,82 @@ def _warn_out_of_memory(exc: OutOfMemoryError) -> None:
 
 
 def _proc_rss_bytes(pid: int | None) -> float:
-    """Resident set size of *pid* in bytes on Linux, or ``math.nan``."""
+    """Resident set size of *pid* in bytes on Linux/macOS/Windows, or ``math.nan``."""
     if pid is None:
         return math.nan
     status = f"/proc/{pid}/status"
-    if not os.path.isfile(status):
+    if os.path.isfile(status):
+        try:
+            with open(status, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    if line.startswith("VmRSS:"):
+                        parts = line.split()
+                        if len(parts) >= 2:
+                            val = as_float(parts[1])
+                            if val is not None and not math.isnan(val):
+                                return float(val) * 1024.0
+                        break
+        except OSError:
+            pass
         return math.nan
-    try:
-        with open(status, encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                if line.startswith("VmRSS:"):
-                    parts = line.split()
-                    if len(parts) >= 2:
-                        val = as_float(parts[1])
-                        if val is not None and not math.isnan(val):
-                            return float(val) * 1024.0
-                    break
-    except OSError:
-        pass
+    if sys.platform == "darwin":
+        try:
+            proc = subprocess.run(  # noqa: S603 - fixed argument list, no shell
+                ["/bin/ps", "-o", "rss=", "-p", str(int(pid))],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=2,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                val = as_float(proc.stdout.strip())
+                if val is not None and not math.isnan(val):
+                    return float(val) * 1024.0
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return math.nan
+        return math.nan
+    if sys.platform == "win32":
+        try:
+
+            class _PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("cb", ctypes.c_ulong),
+                    ("PageFaultCount", ctypes.c_ulong),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            win_dll = getattr(ctypes, "WinDLL", None)
+            if win_dll is not None:
+                k32 = win_dll("kernel32")
+                k32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+                k32.OpenProcess.restype = ctypes.c_void_p
+                k32.K32GetProcessMemoryInfo.argtypes = [
+                    ctypes.c_void_p,
+                    ctypes.c_void_p,
+                    ctypes.c_uint32,
+                ]
+                k32.K32GetProcessMemoryInfo.restype = ctypes.c_int
+                k32.CloseHandle.argtypes = [ctypes.c_void_p]
+                k32.CloseHandle.restype = ctypes.c_int
+                # PROCESS_QUERY_LIMITED_INFORMATION (0x1000)
+                handle = k32.OpenProcess(0x1000, 0, int(pid))
+                if handle:
+                    try:
+                        pmc = _PROCESS_MEMORY_COUNTERS()
+                        pmc.cb = ctypes.sizeof(_PROCESS_MEMORY_COUNTERS)
+                        if k32.K32GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
+                            return float(pmc.WorkingSetSize)
+                    finally:
+                        k32.CloseHandle(handle)
+        except (OSError, ValueError, AttributeError):
+            return math.nan
     return math.nan
 
 

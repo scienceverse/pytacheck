@@ -130,7 +130,8 @@ def _inplasy_pdf_pages(raw: bytes) -> list[str] | None:
                 pass
         if res.returncode != 0:
             return None
-        pages = res.stdout.decode("utf-8", "replace").split("\f")
+        text = res.stdout.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+        pages = text.split("\f")
         if pages and pages[-1] == "":
             pages = pages[:-1]
         return pages
@@ -161,14 +162,20 @@ def _inplasy_pdf_text(pages: str | Sequence[str]) -> str:
             return "\n".join(line.strip() for line in lines)
         best_k = 30
         best_score = -1.0
+        best_clean = -1.0
         for k in range(30, hi + 1):
             past = [line for line in lines if regex.search(r"\S", line[k + 1 :])]
             if len(past) < 3:
                 score = 0.0
+                clean = 0.0
             else:
                 score = sum(line[k - 2 : k + 1] == "   " for line in past) / len(past)
-            if score > best_score:
+                clean = sum(
+                    len(line) <= k or line[k - 1] == " " or line[k] == " " for line in past
+                ) / len(past)
+            if score > best_score or (score == best_score and clean > best_clean):
                 best_score = score
+                best_clean = clean
                 best_k = k
         if best_score < 0.5:
             return "\n".join(line.strip() for line in lines)
