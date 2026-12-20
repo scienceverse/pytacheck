@@ -397,6 +397,12 @@ def test_run_memory_guarded_values_errors_and_stop(monkeypatch: pytest.MonkeyPat
 
     # A child using less than 1 GB is not stopped however little memory is free
     assert mg._run_memory_guarded(_mg_sleep_short_return, reserve=math.inf) == 7
+    # If RSS becomes unreadable (NaN) while the child exits after a low peak was observed,
+    # it must not be falsely killed as exceeding min_use.
+    rss_reads = iter([50 * 1024**2, math.nan, math.nan])
+    with monkeypatch.context() as mp:
+        mp.setattr(mg, "_proc_rss_bytes", lambda _pid: next(rss_reads, math.nan))
+        assert mg._run_memory_guarded(_mg_sleep_short_return, reserve=math.inf, interval=0.05) == 7
     with local_options({"metacheck.memory_guard_min_gb": 0.5}):
         assert mg._memory_guard_min_use() == 0.5 * 1024**3
     with local_options({"metacheck.memory_guard_min_gb": None}):

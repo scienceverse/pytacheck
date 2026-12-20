@@ -551,6 +551,15 @@ def _run_memory_guarded(
             used = _proc_rss_bytes(proc.pid)
             if not math.isnan(used) and used > peak:
                 peak = used
+            elif math.isnan(used):
+                # An exiting/zombie child loses its VmRSS line before join()
+                # reaps it: re-check liveness before treating RSS as unknown,
+                # and fall back to the last measured peak when available.
+                proc.join(timeout=0)
+                if not proc.is_alive():
+                    break
+                if peak > 0.0:
+                    used = peak
             avail = _memory_available()
             # (a process whose memory could not be read counts as using enough)
             if (

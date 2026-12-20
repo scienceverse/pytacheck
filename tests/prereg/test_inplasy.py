@@ -107,6 +107,17 @@ def test_inplasy_sections_and_columns() -> None:
         == "Is massage treatment effectiveness and safe for patients?"
     )
 
+    # running banner split at any point across columns must strip cleanly without eating value
+    for frag in (
+        "of Registered Systematic Review and Meta-analysis Protocols Title",
+        "f Registered Systematic Review and Meta-analysis Protocols Title",
+        "Registered Systematic Review and Meta-analysis Protocols Title",
+        "tered Systematic Review and Meta-analysis Protocols Title",
+        "Systematic Review and Meta-analysis Protocols Title",
+    ):
+        got = _inplasy_sections(f"Conflicts of interest: No. {frag}", labels)
+        assert got["Conflicts of interest"] == "No."
+
 
 def test_inplasy_info_reads_protocol_pdf() -> None:
     with replay("apis"):

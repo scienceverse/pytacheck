@@ -44,6 +44,13 @@ _INPLASY_DOI_RE = regex.compile(
 )
 _INPLASY_ID_RE = regex.compile(r"^INPLASY\d{9,10}$")
 
+_INPLASY_BANNER_RE = regex.compile(
+    r"(?:^|\s+)(?:"
+    r"(?:(?:Platform|latform|atform|tform|form|orm|rm|m)\s+of\s+|of\s+|f\s+)?Registered\s+|"
+    r"(?:egistered|gistered|istered|stered|tered|ered|red|ed|d)\s+"
+    r")?Systematic Review and Meta-analysis Protocols.*$"
+)
+
 _INPLASY_LIGATURES: dict[str, str] = {
     "\ufb00": "ff",
     "\ufb01": "fi",
@@ -241,9 +248,7 @@ def _inplasy_sections(txt: str, labels: Sequence[str]) -> dict[str, str]:
         if matched_lab is None:
             continue
         val = regex.sub(r"\s+", " ", txt[m.end() : end]).strip()
-        val = regex.sub(
-            r"\S*\s*Registered Systematic Review and Meta-analysis Protocols.*$", "", val
-        ).strip()
+        val = _INPLASY_BANNER_RE.sub("", val).strip()
         if val:
             out[matched_lab] = val
     return out
