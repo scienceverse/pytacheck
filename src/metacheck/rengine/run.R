@@ -380,13 +380,21 @@ local({
         restore <- function() NULL
       }
 
-      # the head ends where the template's setup chunk starts; the chunk is left out and what
-      # follows is the body
+      # the head ends where the template's setup chunk starts (older metacheck) or
+      # right after </header> before ::: {.mc-main} (metacheck >= 0.5.2.39, which
+      # removed the R setup chunk when tables became static HTML / #854)
       setup <- "```{r, include=FALSE}\nmetacheck::report_type(\"checklist\")\n```"
       at <- regexpr(setup, text, fixed = TRUE)
-      if (at < 0) stop("unexpected checklist report layout")
-      head <- substr(text, 1L, at - 1L)
-      body <- substr(text, at + nchar(setup), nchar(text))
+      if (at >= 0) {
+        head <- substr(text, 1L, at - 1L)
+        body <- substr(text, at + nchar(setup), nchar(text))
+      } else {
+        bat <- regexpr("</header>[ \t]*\r?\n\r?\n::: \\{\\.mc-main\\}", text, perl = TRUE)
+        if (bat < 0) stop("unexpected checklist report layout")
+        head_end <- bat + nchar("</header>") - 1L
+        head <- substr(text, 1L, head_end)
+        body <- substr(text, head_end + 1L, nchar(text))
+      }
       if (grepl(title_mark, body, fixed = TRUE) || grepl(doi_mark, body, fixed = TRUE)) {
         stop("unexpected checklist report layout")
       }

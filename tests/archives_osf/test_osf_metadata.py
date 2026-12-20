@@ -134,28 +134,103 @@ def test_write_readme_formats(tmp_path: Path) -> None:
     assert "2 activity log entries, 2019-01-02 to 2020-05-01" in text
 
 
-def test_osf_license_reads_a_registrations_licence_from_registrations() -> None:
+def test_osf_node_record_asks_registrations_when_nodes_answers_404() -> None:
     # Reported 2026-10-15 (metacheck #486): /nodes/tp78a/ answers 404 for the registration
-    # 10.17605/OSF.IO/TP78A, and /registrations/tp78a/ holds its licence.
-    from metacheck.archives.osf_metadata import _osf_license
+    # 10.17605/OSF.IO/TP78A, and /registrations/tp78a/ holds its record.
+    from metacheck.archives.osf_metadata import _osf_node_record
     from metacheck.utils import get_option
 
     api = str(get_option("metacheck.osf.api"))
-    body = (
-        '{"data":{"id":"tp78a","type":"registrations","embeds":{"license":'
-        '{"data":{"attributes":{"name":"CC-By Attribution 4.0 International"}}}}}}'
-    )
+    body = '{"data":{"id":"tp78a","type":"registrations"}}'
     with respx.mock(assert_all_called=False) as router:
         router.get(f"{api}/nodes/tp78a/", params={"embed": "license"}).respond(404)
         router.get(f"{api}/registrations/tp78a/", params={"embed": "license"}).respond(
             200, content=body.encode(), headers={"Content-Type": "application/vnd.api+json"}
         )
-        assert _osf_license("tp78a") == "CC-By Attribution 4.0 International"
+        assert _osf_node_record("tp78a", "?embed=license")["type"] == "registrations"
         urls = [str(c.request.url).removeprefix(api) for c in router.calls]
         assert urls == ["/nodes/tp78a/?embed=license", "/registrations/tp78a/?embed=license"]
 
     # any other failure is not retried
     with respx.mock(assert_all_called=False) as router:
         router.route().respond(503)
-        assert _osf_license("tp78a") is None
+        assert _osf_node_record("tp78a") is None
         assert len(router.calls) == 1
+
+
+def test_osf_license_id_reads_the_licence_number_an_osf_record_holds() -> None:
+    from metacheck.archives.osf_metadata import _osf_license_id
+
+    rec = json.loads(
+        '{"id":"5bv8r","type":"nodes","relationships":{"license":{"data":'
+        '{"id":"563c1cf88c5e4a3877f9e96a","type":"licenses"}}}}'
+    )
+    assert _osf_license_id(rec) == "563c1cf88c5e4a3877f9e96a"
+    # a project without a licence: the relation is null
+    assert (
+        _osf_license_id(
+            json.loads('{"id":"wrjt4","type":"nodes","relationships":{"license":null}}')
+        )
+        is None
+    )
+    assert _osf_license_id({"id": "abcde", "type": "files"}) is None
+    assert _osf_license_id(None) is None
+
+
+def test_osf_license_name_names_the_osfs_licences_without_a_request() -> None:
+    from metacheck.archives.osf import osf_cache_clear
+    from metacheck.archives.osf_metadata import _OSF_LICENSE_LIST, _osf_license_name
+    from metacheck.utils import get_option
+
+    osf_cache_clear()
+    api = str(get_option("metacheck.osf.api"))
+    seen: list[str] = []
+    fail = False
+
+    def handler(request):  # type: ignore[no-untyped-def]
+        import httpx
+
+        url = str(request.url)
+        seen.append(url)
+        if fail:
+            return httpx.Response(503)
+        lic_id = url.rstrip("/").rsplit("/", 1)[-1]
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "application/vnd.api+json"},
+            content=f'{{"data":{{"id":"{lic_id}","attributes":{{"name":"Licence {lic_id}"}}}}}}'.encode(),
+        )
+
+    try:
+        with respx.mock(assert_all_called=False) as router:
+            router.route().mock(side_effect=handler)
+            # numbers in the fixed list, also the two of 2018 the OSF's list leaves out
+            assert _osf_license_name(
+                ["563c1cf88c5e4a3877f9e96a", None, "5ad7979bc69830002d8190e3"]
+            ) == [
+                "CC-By Attribution 4.0 International",
+                None,
+                "CC-By Attribution-NonCommercial-NoDerivatives 4.0 International",
+            ]
+            assert len(seen) == 0
+            assert len(_OSF_LICENSE_LIST) == 21
+            assert len(set(_OSF_LICENSE_LIST.keys())) == 21
+
+            # a number not in the list is asked for once a session
+            assert _osf_license_name(["aa", "aa", "563c1cf88c5e4a3877f9e96c"]) == [
+                "Licence aa",
+                "Licence aa",
+                "CC0 1.0 Universal",
+            ]
+            assert [u.removeprefix(f"{api}/") for u in seen] == ["licenses/aa/"]
+            assert _osf_license_name("aa") == "Licence aa"
+            assert len(seen) == 1
+
+            # a name the OSF did not give is None, and asked again next time
+            fail = True
+            assert _osf_license_name("cc") is None
+            assert _osf_license_name("cc") is None
+            assert len(seen) == 3
+            assert _osf_license_name([]) == []
+    finally:
+        osf_cache_clear()

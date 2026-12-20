@@ -178,11 +178,11 @@
           "in press 2019b",
           "",
           "1999",
-          "Journal no year no note. Another Journal."
+          "no year"
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

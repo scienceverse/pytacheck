@@ -22,7 +22,7 @@ import math
 import re
 import statistics
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import Any, cast, overload
+from typing import Any, TypeGuard, cast, overload
 
 import pandas as pd
 
@@ -1914,6 +1914,16 @@ _TEXT_SCALES_PROMPT = " ".join(
 )
 
 
+def _scale_llm_find() -> bool:
+    """Whether the LLM steps that FIND scales are enabled (currently blocked).
+
+    Port of ``R/mod-codebook_check.R::.scale_llm_find()``: returns ``False``
+    regardless of :func:`llm_use` or the module's ``llm`` argument. Naming the
+    scales found by rules (:func:`_scale_names_llm`) is NOT blocked.
+    """
+    return False
+
+
 def _identify_scales_text_llm(
     paper: Any, model: Any = None, params: Mapping[str, Any] | None = None
 ) -> pd.DataFrame | None:
@@ -1925,7 +1935,8 @@ def _identify_scales_text_llm(
     """
     from metacheck.llm.types import type_array, type_object, type_string
 
-    if not _llm_use() or not _is_paper(paper):
+    # BLOCKED: this LLM step does not add enough to run it currently, see _scale_llm_find()
+    if not _scale_llm_find() or not _is_paper(paper):
         return None
     sents = _scale_description_sentences(paper, max_sent=30)
     if not sents:
@@ -2147,7 +2158,9 @@ def _identify_scales_prefix_llm(
     n_calls = 0
     sg_index = _scale_group_index(labels_df)
     entries: list[tuple[str, dict[str, Any], str | None]] = []
-    use_llm = _llm_use()
+    # BLOCKED: this LLM step does not add enough to run it currently, see _scale_llm_find();
+    # the groups of columns are made as before, without the model's names
+    use_llm = _scale_llm_find()
     for file, df in previews.items():
         if df is None or _ncol(df) == 0:
             continue
@@ -2312,8 +2325,8 @@ def _prefix_llm_text(
 class OsdDefinition(dict):  # type: ignore[type-arg]
     """An OpenScales OSD object (R list) with R's attributes in :attr:`attrs`.
 
-    ``attrs`` holds ``write`` (whether a file writer should write it),
-    ``code``, ``orphan_total``, ``scale`` and ``dedup_key``.
+    ``attrs`` holds ``code``, ``orphan_total``, ``scale``, ``dedup_key``,
+    and (for occasion views) ``occasion`` and ``osd``.
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -2452,6 +2465,7 @@ class _LikertLookup:
 
     def __call__(self, cols: Sequence[Any], source_file: Any) -> dict[str, Any]:
         from metacheck.datacheck.columns import _decode_value_labels
+        from metacheck.fair.metadata import _FAIR_repo_decode_missing
 
         def likert_range(lo: float, hi: float) -> bool:
             return (
@@ -2499,15 +2513,24 @@ class _LikertLookup:
                 if names is None:
                     continue
                 values = _decoded_values(vl)
-                miss = _decode_value_labels(self.mvs[i] if self.mvs is not None else None)
-                miss_names = set(_decoded_names(miss) or []) if miss is not None else set()
+                # the missing-value codes, written with reasons ({"99":"Refused"}) or
+                # as a bare list (["99"], a codebook's or SPSS's codes without labels)
+                miss_pairs = _FAIR_repo_decode_missing(
+                    self.mvs[i] if self.mvs is not None else None
+                )
+                miss_names = {k for k, _ in (miss_pairs or ())}
+                miss_nums = {
+                    mf for k in miss_names if (mf := as_float(k)) is not None and math.isfinite(mf)
+                }
                 codes: list[int] = []
                 vals: list[str] = []
                 seen_codes: set[int] = set()
                 for nm, val in zip(names, values, strict=True):
-                    if nm in miss_names:
-                        continue
                     cf = as_float(nm)
+                    if nm in miss_names or (
+                        cf is not None and math.isfinite(cf) and cf in miss_nums
+                    ):
+                        continue
                     if cf is None or not math.isfinite(cf) or not float(cf).is_integer():
                         continue
                     ci = int(cf)
@@ -2578,7 +2601,6 @@ def _scales_to_osd(
     instrument scoring when matched, and top-level ``_metacheck`` provenance.
     Same-scale objects from several files are merged (:func:`_osd_dedup_by_source`).
     """
-    from metacheck.datacheck.checks import _scale_block_is_ratinglike
     from metacheck.datacheck.columns import _osd_safe_code, _scale_match_items
     from metacheck.datacheck.scale_names import _scale_items_scored_correct
 
@@ -2646,11 +2668,10 @@ def _scales_to_osd(
         named = _ok(scale)
         totals_only = g_tot is not None and bool(g_tot[i])
         redundant_total = totals_only and named and scale.lower() in has_items_for
-        by_columns = named and g_source[i] == "column_names"
-        rating_like = ((not named) or by_columns) and bool(
-            _scale_block_is_ratinglike(cols, file, columns_df)
-        )
-        eff_source = g_source[i] if named else ("unnamed_block" if rating_like else g_source[i])
+        # A group without a name is recorded as unnamed, whatever its answers
+        # (0/1, -3 to 3, a 1 to 5 scale): which groups are scales the selection
+        # rule decided (.scale_groups_by_rule()).
+        eff_source = g_source[i] if named else "unnamed_block"
         cp = _osd_code_and_provenance_cb(scale, g_prefix[i], eff_source, dict_df)
         wording = {c: label_of(file, c) for c in cols}
         documented = {c: _ok(w) for c, w in wording.items()}
@@ -2779,15 +2800,6 @@ def _scales_to_osd(
             translations={"default": text},
         )
         osd["_metacheck"] = mc
-
-        n_items_block = len([c for c in _unique(cols) if c in translations_en])
-        if n_items_block == 0:
-            n_items_block = len(cols)
-        inferred = eff_source in ("self_generated", "unnamed_block", "column_names")
-        too_small = inferred and n_items_block < _SCALE_MIN_ITEMS
-        osd.attrs["write"] = (
-            ((named and not by_columns) or rating_like) and not redundant_total and not too_small
-        )
         osd.attrs["code"] = code
         osd.attrs["orphan_total"] = orphan_total
         osd.attrs["scale"] = scale if named else None
@@ -2883,10 +2895,10 @@ def _osd_problems(osd: Any) -> list[str]:
     """
     out: list[str] = []
 
-    def str1(x: Any) -> bool:
+    def str1(x: Any) -> TypeGuard[str]:
         return isinstance(x, str)
 
-    def whole(x: Any) -> bool:
+    def whole(x: Any) -> TypeGuard[int | float]:
         return (
             isinstance(x, int | float)
             and not isinstance(x, bool)
@@ -2926,30 +2938,31 @@ def _osd_problems(osd: Any) -> list[str]:
     for it in items:
         it_map = it if isinstance(it, Mapping) else {}
         it_id = it_map.get("id")
-        if not str1(it_id):
+        if str1(it_id):
+            ids.append(it_id)
+        else:
             out.append("an item without an id")
             ids.append("")
-        else:
-            ids.append(it_id)
         it_type = it_map.get("type")
         if not str1(it_type) or it_type not in _OSD_ITEM_TYPES:
             out.append(f"item {it_id or ''}: type is missing or unknown")
         if it_type != "section":
             tk = it_map.get("text_key")
-            if not str1(tk):
-                out.append(f"item {it_id or ''}: text_key is missing")
-            else:
+            if str1(tk):
                 keys.append(tk)
+            else:
+                out.append(f"item {it_id or ''}: text_key is missing")
     if len(ids) != len(set(ids)):
         out.append("item ids are not unique")
     lo = d.get("likert_options")
     if lo is not None:
         lo_map = lo if isinstance(lo, Mapping) else {}
         pts, lo_min, lo_max = lo_map.get("points"), lo_map.get("min"), lo_map.get("max")
-        if not (whole(pts) and whole(lo_min) and whole(lo_max)):
+        if whole(pts) and whole(lo_min) and whole(lo_max):
+            if float(lo_max) != float(lo_min) + float(pts) - 1:
+                out.append("likert_options: max is not min + points - 1")
+        else:
             out.append("likert_options: points, min and max must be whole numbers")
-        elif float(lo_max) != float(lo_min) + float(pts) - 1:
-            out.append("likert_options: max is not min + points - 1")
         lo_labels = lo_map.get("labels")
         expected_len = int(pts) if whole(pts) else -1
         if not isinstance(lo_labels, list) or len(lo_labels) != expected_len:
@@ -3506,7 +3519,7 @@ def _scale_numbers_from_answers(
             v_set = pd.NA if _na(val) else int(val)
         else:
             v_set = math.nan if _na(val) else float(val)
-        cols_out.iat[r, cols_out.columns.get_loc(field_name)] = v_set
+        cols_out.iat[r, cast(int, cols_out.columns.get_loc(field_name))] = v_set
 
     copied_dfs: set[str] = set()
     for r in rows:
@@ -3747,7 +3760,7 @@ def codebook_identify_scales(
             cf_s = "" if _na(cf_raw) else str(trimws(as_character(cf_raw))).lower()
             if not sc_s or sc_s.lower() in ("unknown", "unclear", "na") or cf_s == "low":
                 continue
-            cols_raw = resp["columns"].iat[k] if "columns" in resp.columns else []
+            cols_raw: Any = resp["columns"].iat[k] if "columns" in resp.columns else []
             cols_k = [
                 str(c)
                 for c in (cols_raw if isinstance(cols_raw, list | tuple) else [cols_raw])

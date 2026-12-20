@@ -482,6 +482,8 @@ def _reproducibility_check_bullets(mo: Any) -> list[str]:
             files = ", ".join(grouped[r][0] for r in rows)
             out.append(f"- The following file{plural(len(rows))} {label}: {files}")
         for file, outcome in with_output:
+            from metacheck.modules.reproducibility_check import _repro_safe_title
+
             what = (
                 "timed out when run" if outcome == "timed_out" else "resulted in an error when run"
             )
@@ -489,7 +491,11 @@ def _reproducibility_check_bullets(mo: Any) -> list[str]:
                 f"- The following file {what} (see Error details below for more "
                 f"information): {file}"
             )
-            callout = _report_find_callout(mo.report, f"Output — {file} ({outcome})")
+            # the title is written with _repro_safe_title() (_repro_output_blocks()),
+            # which drops " { } and backticks from the file name: look it up the same way
+            callout = _report_find_callout(
+                mo.report, f"Output — {_repro_safe_title(file)} ({outcome})"
+            )
             if callout is not None:
                 body = callout[1].replace("\n", "\n    ")
                 bullet += (

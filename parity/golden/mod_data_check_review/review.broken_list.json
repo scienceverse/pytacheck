@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "findings",
       "na_replace",
       "keys",
@@ -59,9 +60,9 @@
           "#### Data Tree",
           "Where the files sit within each repository. Each file is followed by how it was classified, which study it belongs to; junk files, hidden files and empty folders are marked.",
           "**Repository: https://osf.io/nod01**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── code/\n│   └── analysis.R  💻 code          ex1\n├── paper.pdf       📖 documentation ex1\n└── README.md       📄 readme\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── code/\n│   └── analysis.R  💻 code          repo 1\n├── paper.pdf       📖 documentation repo 1\n└── README.md       📄 readme\n```\n:::",
           "**Repository: https://osf.io/brok2**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── broken.xlsx  📊 data ex2\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── broken.xlsx  📊 data repo 2\n```\n:::",
           "#### Spreadsheet Formatting",
           "We examined 1 spreadsheet file in the repository; 1 has at least one formatting issue.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Sheet<\/th><th>Issue<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td data-na=\"1\"><\/td><td>Unreadable<\/td><td>The file could not be parsed as a .xlsx workbook.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -174,6 +175,12 @@
               0
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -338,9 +345,11 @@
           "data_format",
           "group",
           "referenced_by",
+          "group_by_repo",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -470,6 +479,15 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "README.md",
@@ -485,6 +503,15 @@
               true,
               true,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -591,6 +618,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

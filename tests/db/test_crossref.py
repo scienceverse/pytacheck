@@ -549,7 +549,7 @@ def test_crossref_doi_connection_failure_is_a_network_error(monkeypatch) -> None
         with pytest.warns(UserWarning, match="1 of 1 reference lookups did not complete"):
             cr.add_bib_match(paper)
     assert out["DOI"].tolist() == ["10.1098/rspb.2002.2034"]
-    assert out["error"].tolist() == ["connection failed"]
+    assert out["error"].tolist() == ["connection error"]
 
 
 def test_openalex_query_colon_retry() -> None:
@@ -605,8 +605,9 @@ def test_crossref_parse_item_authors_and_year() -> None:
     assert row["title"].iat[0] == "T1"
     assert row["year"].iat[0] == 1999
     assert row["author"].iat[0] == [
-        {"family": "Solo", "given": None, "ORCID": None},
-        {"family": "B", "given": "A.", "ORCID": "o"},
+        {"given": None, "family": "Solo", "ORCID": None},
+        {"given": "A.", "family": "B", "ORCID": "o"},
+        {"given": None, "family": None, "ORCID": None},
     ]
     # U13/U12: a JSON null is dropped; a list of values, or of people, is one value
     # joined with "; " (metacheck 0.4.3.x)
@@ -670,6 +671,7 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
         "10.1000/missing",
         "10.1000/a",
         "10.1000/c",
+        "10.1000/d",
     ]
     with respx.mock() as router:
         router.route().mock(side_effect=handler)
@@ -688,16 +690,17 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
         None,
         "Title 10.1000/a",
         "Title 10.1000/c",
+        "Title 10.1000/d",
     ]
     assert out["year"].iloc[0] == 2024
     assert out["error"].iloc[2] == "HTTP 404"
 
-    # Explicit non-year selectable columns still send valid select=
+    # Explicit non-year selectable columns still send valid select= (>= 5 unique DOIs)
     seen_urls.clear()
     with respx.mock() as router:
         router.route().mock(side_effect=handler)
         out_narrow = cr.crossref_doi(
-            ["10.1000/a", "10.1000/b", "10.1000/c"],
+            ["10.1000/a", "10.1000/b", "10.1000/c", "10.1000/d", "10.1000/e"],
             select=["DOI", "title", "author"],
         )
     assert len(seen_urls) == 1
@@ -705,7 +708,13 @@ def test_crossref_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyP
         "select=DOI%2Ctitle%2Cauthor" in seen_urls[0] or "select=DOI,title,author" in seen_urls[0]
     )
     assert "journal-issue" not in seen_urls[0]
-    assert out_narrow["title"].tolist() == ["Title 10.1000/a", "Title 10.1000/b", "Title 10.1000/c"]
+    assert out_narrow["title"].tolist() == [
+        "Title 10.1000/a",
+        "Title 10.1000/b",
+        "Title 10.1000/c",
+        "Title 10.1000/d",
+        "Title 10.1000/e",
+    ]
 
 
 def test_crossref_doi_batch_short_circuits_fallback_on_total_failure(
@@ -719,10 +728,10 @@ def test_crossref_doi_batch_short_circuits_fallback_on_total_failure(
 
     monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
     monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
-    out = cr.crossref_doi(["10.1000/a", "10.1000/b", "10.1000/c", "10.1000/d"])
+    out = cr.crossref_doi(["10.1000/a", "10.1000/b", "10.1000/c", "10.1000/d", "10.1000/e"])
     # Only the single multi-DOI batch call should have been attempted (no N fallback requests)
     assert len(calls) == 1
-    assert out["error"].tolist() == ["connection failed"] * 4
+    assert out["error"].tolist() == ["connection error"] * 5
 
 
 def test_openalex_doi_batches_and_falls_back_on_miss(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -951,3 +960,154 @@ def test_crossref_and_datacite_host_caps_and_throttle(monkeypatch: pytest.Monkey
     cr.datacite_doi(["10.1000/a", "10.1000/b", "10.1000/c"])
     monkeypatch.setattr(http, "batch_query", orig_bq)
     assert seen_caps == [3, 3]
+
+
+def test_datacite_query_missing_title_and_boolean_operators(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from urllib.parse import unquote
+
+    seen_urls: list[str] = []
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+
+    def fake_batch(urls, **kwargs):
+        seen_urls.extend(urls)
+        return [
+            httpx.Response(
+                200,
+                headers={"content-type": "application/json"},
+                content=b'{"data":[{"id":"10.5281/x","attributes":{"titles":[],"publicationYear":2020,"creators":[]}}]}',
+            )
+        ]
+
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    dc = cr.datacite_query("To be or NOT to be")
+    assert len(dc) == 1
+    assert pd.isna(dc["title"].iloc[0])
+    assert "NOT" not in unquote(seen_urls[0])
+
+
+def test_datacite_query_empty_creators_and_malformed_hits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = (
+        b'{"data":['
+        b'  "not-an-object",'
+        b'  {"id":"10.57647/j.jrs.2024.1401.07","attributes":{'
+        b'    "titles":[{"title":"Example Study"}],'
+        b'    "publicationYear":2024,'
+        b'    "types":{"resourceTypeGeneral":"JournalArticle"},'
+        b'    "creators":['
+        b'      {"affiliation":[],"nameIdentifiers":[]},'
+        b'      {"familyName":"Smith","givenName":"Ada"},'
+        b'      {"name":"Open Science Consortium"}'
+        b"    ]"
+        b"  }}"
+        b"]}"
+    )
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    monkeypatch.setattr(
+        "metacheck.http.batch_query",
+        lambda urls, **kwargs: [
+            httpx.Response(200, headers={"content-type": "application/json"}, content=payload)
+        ],
+    )
+    dc = cr.datacite_query("Example Study")
+    assert len(dc) == 1
+    assert dc["doi"].iloc[0] == "10.57647/j.jrs.2024.1401.07"
+    assert dc["authors"].iloc[0] == "; Smith, Ada; Open Science Consortium"
+
+
+def test_doi_csl_null_date_parts_and_empty_author_fields(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = (
+        b'{"DOI":"10.5281/x","title":"T","issued":{"date-parts":[[null]]},'
+        b'"author":[{"given":[],"family":[]},{"literal":"Org"}]}'
+    )
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    monkeypatch.setattr(
+        "metacheck.http.batch_query",
+        lambda urls, **kwargs: [
+            httpx.Response(
+                200,
+                headers={"content-type": "application/vnd.citationstyles.csl+json"},
+                content=payload,
+            )
+        ],
+    )
+    res = cr.doi_csl("10.5281/x")
+    assert res["title"].iloc[0] == "T"
+    assert pd.isna(res["year"].iloc[0])
+    auths = res["authors"].iloc[0]
+    assert len(auths) == 2
+    assert pd.isna(auths["family"].iloc[0])
+    assert auths["family"].iloc[1] == "Org"
+
+
+def test_doi_ra_matches_by_identifier_and_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = (
+        b'[{"DOI":"10.1037/B","RA":"DataCite"},'
+        b'{"DOI":"10.1037/GONE","status":"DOI does not exist"},'
+        b'{"DOI":"10.1037/A","RA":"Crossref"}]'
+    )
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+    with respx.mock() as router:
+        router.route(host="doi.org").mock(
+            return_value=httpx.Response(
+                200, headers={"content-type": "application/json"}, content=payload
+            )
+        )
+        out = cr.doi_ra(["10.1037/a", "10.1037/omitted", "10.1037/gone", "10.1037/b"])
+    assert [None if pd.isna(v) else v for v in out["ra"].tolist()] == [
+        "Crossref",
+        None,
+        None,
+        "DataCite",
+    ]
+    assert [None if pd.isna(v) else bool(v) for v in out["exists"].tolist()] == [
+        True,
+        None,
+        False,
+        True,
+    ]
+
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: False)
+    off = cr.doi_ra(["10.1037/a", "10.1037/b"])
+    assert len(off) == 2
+    assert off["exists"].isna().all()
+
+
+def test_crossref_query_parse_skips_null_score_sibling() -> None:
+    items = [
+        {"DOI": "10.1/bad", "title": ["Bad"], "score": [None]},
+        {
+            "DOI": "10.1/ok",
+            "title": ["Good Paper"],
+            "score": 95,
+            "author": [{"given": "Ada", "family": "Lovelace"}],
+        },
+    ]
+    out = cr._crossref_query_parse(items, select=["DOI", "title", "score", "author"], min_score=0)
+    assert out["DOI"].tolist() == ["10.1/ok"]
+    assert out["title"].tolist() == ["Good Paper"]
+
+
+def test_crossref_doi_score_disables_batching(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen_urls: list[str] = []
+    monkeypatch.setattr(cr._utils, "online", lambda *_a, **_k: True)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        doi = request.url.path.split("/works/", 1)[1].replace("%2F", "/")
+        return httpx.Response(
+            200, json={"status": "ok", "message": {"DOI": doi, "title": [f"T {doi}"], "score": 1.0}}
+        )
+
+    dois = [f"10.1000/d{i}" for i in range(6)]
+    with respx.mock() as router:
+        router.route(host="api.crossref.org").mock(side_effect=handler)
+        out = cr.crossref_doi(dois, select=["DOI", "title", "score"])
+    assert len(seen_urls) == 6
+    assert all("filter=" not in u for u in seen_urls)
+    assert out["DOI"].tolist() == dois

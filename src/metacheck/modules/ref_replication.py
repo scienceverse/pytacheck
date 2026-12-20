@@ -232,13 +232,13 @@ def _summarise_n(table: pd.DataFrame, name: str) -> pd.DataFrame:
 
         It is possible the original study was cited for other reasons than the empirical claim tested, or that the replication/reproduction in the FLoRA database is for only one of the studies in the paper, and not the study the authors discuss.
 
-        The database can be manually updated with the `FLoRA_update()` function. For more information, see <https://forrt.org/replication-hub/flora/>.
+        metacheck looks for a newer FLoRA once a day (see `FLoRA()`), and `FLoRA_update()` looks at once. For more information, see <https://forrt.org/replication-hub/flora/>.
     """,
     keywords=["reference"],
     author=[
         "Daniel Lakens <D.Lakens@tue.nl>",
         "Lisa DeBruine <lisa.debruine@glasgow.ac.uk>",
-        "Lukas Wallrich <lukas.wallrich@gmail.com>",
+        "Lukas Wallrich <l.wallrich@bbk.ac.uk>",
     ],
     params={
         "paper": "a paper object or paperlist object",
@@ -246,9 +246,18 @@ def _summarise_n(table: pd.DataFrame, name: str) -> pd.DataFrame:
             "logical. If TRUE, include the replication or\n"
             "reproduction outcome in the report table. Default is FALSE."
         ),
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
     },
 )
-def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
+def ref_replication(
+    paper: Any,
+    show_outcomes: bool = False,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/ref_replication.R::ref_replication()``.
 
     Joins the paper's references (with their ``bib_match``-fixed DOIs, via
@@ -258,9 +267,11 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
     """
     from metacheck.db.replications import FLoRA, _ref_replication_year
     from metacheck.papers.tables import paper_table, ref_table
+    from metacheck.report.blocks import _ref_checked_text
 
     # create table ----
     refs = ref_table(paper)
+    n_refs = len(refs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     bib = _with_doi(refs)
 
     # If there are no rows, return immediately
@@ -469,6 +480,7 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
 
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
+    checked_text = _ref_checked_text(n_doi, n_refs)
     report: Any
     if len(table) == 0:
         if n_matched > 0:
@@ -478,10 +490,7 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
             )
         else:
             summary_text = "No citations to articles in the FLoRA database were found."
-        # plural() as in the other branch (metacheck: "1 references", U82)
-        report = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}{later_text}"
-        )
+        report = f"{checked_text} {summary_text}{later_text}"
     else:
         ## summary_text ----
         types = table["replication_type"].loc[first]
@@ -520,8 +529,7 @@ def ref_replication(paper: Any, show_outcomes: bool = False) -> dict[str, Any]:
             col_header = "Replication/Reproduction"
 
         report_text = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. "
-            f"{summary_text}{later_text}\n\n"
+            f"{checked_text} {summary_text}{later_text}\n\n"
             f"Check if you are aware of the {study_type_text}, and cite them where appropriate."
         )
 

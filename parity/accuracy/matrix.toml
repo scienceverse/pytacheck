@@ -18,7 +18,6 @@ modules = [
     "funding_check",
     "marginal",
     "open_practices",
-    "ref_accuracy",
     "ref_consistency",
     "ref_miscitation",
     "ref_replication",
@@ -62,7 +61,7 @@ inputs = [
 [repositories]
 # run on the demo paper with local_path = the repository and local_only = TRUE
 # (nothing is downloaded or looked up)
-modules = ["code_check", "data_check", "repo_check", "codebook_check"]
+modules = ["code_check", "data_check", "repo_check", "codebook_check", "scale_check"]
 inputs = [
     "tests/mod_data_check/fixtures/repos/basic",
     "tests/mod_data_check/fixtures/repos/careless",

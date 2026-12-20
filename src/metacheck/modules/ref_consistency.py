@@ -128,9 +128,16 @@ def _flag_counts(table: pd.DataFrame, flag: pd.Series, papers: pd.Series) -> pd.
     """,
     keywords=["reference"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
+    },
 )
-def ref_consistency(paper: Any) -> dict[str, Any]:
+def ref_consistency(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/ref_consistency.R::ref_consistency()``."""
     from metacheck._r.frames import count
     from metacheck.io.bibr12 import _bibr12_paper_ids

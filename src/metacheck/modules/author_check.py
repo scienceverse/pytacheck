@@ -156,9 +156,12 @@ def _problems(table: pd.DataFrame) -> list[str]:
     """,
     keywords=["general"],
     author=["Jakub Werner <jakub@jakubwerner.com>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def author_check(paper: Any) -> dict[str, Any]:
+def author_check(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Check the author information of *paper* (a paper or paper list).
 
     ``table`` has one row per author: ``author_id``, ``name``, ``person``

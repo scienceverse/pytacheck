@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 4,
+    "nrow": 5,
     "names": [
       "paper_id",
       "href",
@@ -24,12 +24,14 @@
           "6c4258abe0fec3",
           "6c4258abe0fec3",
           "6c4258abe0fec3",
+          "6c4258abe0fec3",
           "6c4258abe0fec3"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "https://www.wwpdb.org/",
           "https://ukdataservice.ac.uk/",
           "https://www.proteomexchange.org/",
           "https://www.ebi.ac.uk/pride/",
@@ -42,12 +44,14 @@
           "registry",
           "registry",
           "registry",
+          "registry",
           "registry"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "r3d100011104",
           "r3d100010230",
           "r3d100010692",
           "r3d100010137",
@@ -57,6 +61,7 @@
       {
         "t": "chr",
         "v": [
+          "Worldwide Protein Data Bank",
           "UK Data Service",
           "ProteomeXchange",
           "PRoteomics IDEntifications Database",
@@ -66,6 +71,7 @@
       {
         "t": "chr",
         "v": [
+          "embargoed|open",
           "embargoed|restricted",
           "open|restricted",
           "open|restricted",
@@ -78,6 +84,7 @@
           true,
           true,
           true,
+          true,
           true
         ]
       },
@@ -87,12 +94,14 @@
           null,
           null,
           null,
+          null,
           null
         ]
       },
       {
         "t": "int",
         "v": [
+          1,
           2,
           5,
           5,
@@ -101,6 +110,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -1323,6 +1323,13 @@ def match_reported_output(
             "match_reported_output() takes one paper (or an extract_tests() or eq "
             "table): call it for each paper of a paper list"
         )
+
+    def _paper_stat_tbl(p: Any) -> Any:
+        st = p.get("stat")
+        if isinstance(st, pd.DataFrame) and len(st):
+            return st
+        return p.get("eq")
+
     tests: list[dict[str, Any]] | None = None
     if isinstance(paper, pd.DataFrame) and {"test_no", "components"} <= set(paper.columns):
         tests = _tests_from_extract(paper)
@@ -1336,9 +1343,9 @@ def match_reported_output(
         if tt is not None and len(tt):
             tests = _tests_from_extract(tt)
         else:
-            tests = _recompose_eq(paper.get("eq"))
+            tests = _recompose_eq(_paper_stat_tbl(paper))
     if tests is None:
-        tests = _recompose_eq(paper.get("eq") if isinstance(paper, Paper) else paper)
+        tests = _recompose_eq(_paper_stat_tbl(paper) if isinstance(paper, Paper) else paper)
 
     # isTRUE(include_tables): a single logical TRUE only
     if isinstance(include_tables, bool | np.bool_) and include_tables and isinstance(paper, Paper):

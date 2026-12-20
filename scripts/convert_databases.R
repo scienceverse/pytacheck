@@ -50,9 +50,77 @@ col_values <- function(x) {
   I(x)
 }
 
+write_gz_json <- function(obj, dest) {
+  json <- jsonlite::toJSON(
+    obj,
+    auto_unbox = TRUE, null = "null", na = "null",
+    digits = NA, pretty = FALSE
+  )
+  con <- gzfile(dest, open = "wb", compression = 9)
+  writeLines(enc2utf8(as.character(json)), con, useBytes = TRUE, sep = "")
+  close(con)
+  b <- readBin(dest, "raw", file.size(dest))
+  b[5:8] <- as.raw(0)
+  writeBin(b, dest)
+}
+
+convert_journal_names <- function(x, dest) {
+  obj <- list(
+    format = 1L,
+    name = "journal_names",
+    date = if (is.null(x$date)) NULL else format(as.Date(x$date), "%Y-%m-%d"),
+    source = if (is.null(x$source)) NULL else enc2utf8(as.character(x$source)),
+    titles = I(enc2utf8(as.character(x$titles))),
+    acronyms = I(enc2utf8(as.character(x$acronyms)))
+  )
+  write_gz_json(obj, dest)
+  cat(sprintf("journal_names: %d titles, %d acronyms -> %s (%s bytes)\n",
+              length(x$titles), length(x$acronyms), dest, format(file.size(dest))))
+}
+
+convert_journal_successions <- function(x, dest) {
+  links <- x$links
+  pairs <- if (is.matrix(links) && nrow(links) > 0) {
+    lapply(seq_len(nrow(links)), function(i) I(as.integer(links[i, ])))
+  } else {
+    list()
+  }
+  obj <- list(
+    format = 1L,
+    name = "journal_successions",
+    date = if (is.null(x$date)) NULL else format(as.Date(x$date), "%Y-%m-%d"),
+    source = if (is.null(x$source)) NULL else enc2utf8(as.character(x$source)),
+    names = I(enc2utf8(as.character(x$names))),
+    size = I(as.integer(x$size)),
+    links = pairs
+  )
+  write_gz_json(obj, dest)
+  cat(sprintf("journal_successions: %d names, %d groups, %d links -> %s (%s bytes)\n",
+              length(x$names), length(x$size), length(pairs), dest, format(file.size(dest))))
+}
+
+convert_spelling_variants <- function(x, dest) {
+  nms <- enc2utf8(as.character(names(x)))
+  vals <- enc2utf8(as.character(unname(x)))
+  variants <- stats::setNames(as.list(vals), nms)
+  obj <- list(
+    format = 1L,
+    name = "spelling_variants",
+    source = if (is.null(attr(x, "source"))) NULL else enc2utf8(as.character(attr(x, "source"))),
+    variants = variants
+  )
+  write_gz_json(obj, dest)
+  cat(sprintf("spelling_variants: %d variants -> %s (%s bytes)\n",
+              length(x), dest, format(file.size(dest))))
+}
+
 convert <- function(path) {
   name <- sub("\\.Rds$", "", basename(path))
   df <- readRDS(path)
+  dest <- file.path(out, paste0(name, ".json.gz"))
+  if (name == "journal_names") return(convert_journal_names(df, dest))
+  if (name == "journal_successions") return(convert_journal_successions(df, dest))
+  if (name == "spelling_variants") return(convert_spelling_variants(df, dest))
   # key_patterns.Rds is a list, converted by scripts/convert_key_patterns.R
   if (!is.data.frame(df)) {
     message("skipping ", path, ": not a data frame")
@@ -70,21 +138,12 @@ convert <- function(path) {
     columns = lapply(df, col_type),
     data = lapply(df, col_values)
   )
-  # FLoRA's release version and DOI (attr(FLoRA(), "version") / "doi")
-  for (key in c("version", "doi")) {
+  # FLoRA / Retraction Watch metadata attributes
+  for (key in c("version", "doi", "source", "source_sha256")) {
     if (!is.null(attr(df_attrs, key))) obj[[key]] <- as.character(attr(df_attrs, key))
   }
 
-  json <- jsonlite::toJSON(
-    obj,
-    auto_unbox = TRUE, null = "null", na = "null",
-    digits = NA, pretty = FALSE
-  )
-
-  dest <- file.path(out, paste0(name, ".json.gz"))
-  con <- gzfile(dest, open = "wb", compression = 9)
-  writeLines(enc2utf8(as.character(json)), con, useBytes = TRUE, sep = "")
-  close(con)
+  write_gz_json(obj, dest)
   cat(sprintf("%s: %d rows x %d columns -> %s (%s bytes)\n",
               name, nrow(df), ncol(df), dest, format(file.size(dest))))
 }

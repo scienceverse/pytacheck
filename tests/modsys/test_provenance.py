@@ -47,7 +47,7 @@ def test_builtin_provenance(paper) -> None:
         },
         "sha256": hashlib.sha256(Path(spec.path).read_bytes()).hexdigest(),
         "modified": False,
-        "args": {},
+        "args": {"llm": None},
         "requires": [],
     }
 

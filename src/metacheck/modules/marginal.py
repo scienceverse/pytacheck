@@ -82,8 +82,12 @@ _HANKINS = (
     """,
     keywords=["results"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def marginal(paper: Any) -> dict[str, Any]:
+def marginal(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     if paper_is_empty(paper):
         return empty_input_result(paper)
     table = text_search(paper, _PATTERN, perl=True)

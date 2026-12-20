@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -64,6 +65,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -152,6 +154,13 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p_z1",
@@ -171,7 +180,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://zenodo.org/records/17754445<\/td><td><a href='https://zenodo.org/api/records/17754445/files/ResearchBox_4377.zip/content' target='_blank'>ResearchBox_4377.zip<\/a><\/td><td>1.8 kB<\/td><td>archive<\/td><\/tr><tr class=\"even\"><td>https://zenodo.org/records/123456789<\/td><td><a href='https://files.example/f1' target='_blank'>data.csv<\/a><\/td><td>101 B<\/td><td>data<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**data** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>data.csv<\/td><td>ex2<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>ResearchBox_4377.zip<\/td><td>ex1<\/td><td>ResearchBox_4377.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**data** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>data.csv<\/td><td>repo 2<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>ResearchBox_4377.zip<\/td><td>repo 1<\/td><td>ResearchBox_4377.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -363,6 +372,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -378,6 +393,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -430,6 +446,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -1153,10 +1173,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -1164,10 +1181,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -1245,6 +1259,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

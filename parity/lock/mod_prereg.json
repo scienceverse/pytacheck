@@ -1,3 +1,3 @@
 {
-"prereg_check.synthetic.prsp": {"r": "a2b9b038dad65089", "py": "67a3abf1256e479c", "diff": ["table.design_dependent_variables[]", "table.fail_safe_exclusion_levels[]"]}
+"prereg_check.synthetic.prsp": {"r": "75e422d0ec9fb550", "py": "8b6d48e7e80e1c9d", "diff": ["table.design_dependent_variables[]", "table.fail_safe_exclusion_levels[]"]}
 }

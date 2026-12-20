@@ -61,14 +61,32 @@ def _first_key_wins(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def _read_json(path: str) -> Any:
-    """``jsonlite::fromJSON(path, simplifyVector = FALSE)``.
+def _read_archive_json(x: str | os.PathLike[str] | bytes | bytearray | Any) -> Any:
+    """Port of R/jasp.R::.read_archive_json().
+
+    A JSON file of a JASP or jamovi archive (a path, raw bytes, or binary
+    file-like object), parsed. Both programs write UTF-8, but JASP can cut a
+    long text in the middle of a character (a Polish label ending in the first
+    byte of a two-byte letter), and strict UTF-8 decoding then refuses the whole
+    file. Invalid UTF-8 bytes are dropped first.
 
     Like jsonlite: a UTF-8 byte-order mark is accepted, ``NaN``/``Infinity``
     tokens are errors, and with duplicate keys ``x$key`` sees the first one.
     """
-    with open(path, encoding="utf-8-sig") as fh:
-        return json.load(fh, parse_constant=_reject_constant, object_pairs_hook=_first_key_wins)
+    if isinstance(x, bytes | bytearray):
+        raw = bytes(x)
+    elif hasattr(x, "read"):
+        data = x.read()
+        raw = data.encode("utf-8", errors="ignore") if isinstance(data, str) else bytes(data)
+    else:
+        raw = Path(x).read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raw = raw[3:]
+    txt = raw.decode("utf-8", errors="ignore")
+    return json.loads(txt, parse_constant=_reject_constant, object_pairs_hook=_first_key_wins)
+
+
+_read_json = _read_archive_json
 
 
 def _r_chr(x: Any) -> str | None:
@@ -266,7 +284,7 @@ def import_jasp(path: str | os.PathLike[str]) -> dict[str, Any]:
         aj = [f for f, b in zip(files, base, strict=True) if b == "analyses.json"]
         if aj:
             try:
-                analyses = _read_json(aj[0])
+                analyses = _read_archive_json(aj[0])
             except Exception:
                 analyses = None
 
@@ -292,8 +310,8 @@ def _read_jasp_binary(files: list[str]) -> dict[str, Any]:
     base = [os.path.basename(f) for f in files]
     if "metadata.json" not in base:
         raise IndexError("subscript out of bounds")
-    meta = _read_json(files[base.index("metadata.json")])
-    xdat = _read_json(files[base.index("xdata.json")]) if "xdata.json" in base else {}
+    meta = _read_archive_json(files[base.index("metadata.json")])
+    xdat = _read_archive_json(files[base.index("xdata.json")]) if "xdata.json" in base else {}
     ds = field(meta, "dataSet")
     fields = _field_list(field(ds, "fields"))
     nrow = field(ds, "rowCount")

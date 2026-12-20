@@ -53,7 +53,7 @@
  },
  ".FAIR_repo_added_libraries": {
   "file": "R/fair-repo.R",
-  "line": 843,
+  "line": 839,
   "python": "metacheck.fair.repo:_FAIR_repo_added_libraries"
  },
  ".FAIR_repo_adjust_plan": {
@@ -63,37 +63,37 @@
  },
  ".FAIR_repo_authors": {
   "file": "R/fair-repo-metadata.R",
-  "line": 485,
+  "line": 486,
   "python": "metacheck.fair.metadata:_FAIR_repo_authors"
  },
  ".FAIR_repo_change_lines": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1174,
+  "line": 1175,
   "python": "metacheck.fair.metadata:_FAIR_repo_change_lines"
  },
  ".FAIR_repo_collect": {
   "file": "R/fair-repo-metadata.R",
-  "line": 661,
+  "line": 662,
   "python": "metacheck.fair.metadata:_FAIR_repo_collect"
  },
  ".FAIR_repo_copy": {
   "file": "R/fair-repo.R",
-  "line": 638,
+  "line": 634,
   "python": "metacheck.fair.repo:_FAIR_repo_copy"
  },
  ".FAIR_repo_copy_no_bom": {
   "file": "R/fair-repo.R",
-  "line": 1006,
+  "line": 1002,
   "python": "metacheck.fair.repo:_FAIR_repo_copy_no_bom"
  },
  ".FAIR_repo_credit_entities": {
   "file": "R/fair-repo-metadata.R",
-  "line": 463,
+  "line": 464,
   "python": "metacheck.fair.metadata:_FAIR_repo_credit_entities"
  },
  ".FAIR_repo_credit_slug": {
   "file": "R/fair-repo-metadata.R",
-  "line": 456,
+  "line": 457,
   "python": "metacheck.fair.metadata:_FAIR_repo_credit_slug"
  },
  ".FAIR_repo_dataset_description": {
@@ -108,7 +108,7 @@
  },
  ".FAIR_repo_decode_missing": {
   "file": "R/fair-repo-metadata.R",
-  "line": 701,
+  "line": 702,
   "python": "metacheck.fair.metadata:_FAIR_repo_decode_missing"
  },
  ".FAIR_repo_doi_url": {
@@ -128,27 +128,27 @@
  },
  ".FAIR_repo_file_entities": {
   "file": "R/fair-repo-metadata.R",
-  "line": 805,
+  "line": 806,
   "python": "metacheck.fair.metadata:_FAIR_repo_file_entities"
  },
  ".FAIR_repo_file_list": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1090,
+  "line": 1091,
   "python": "metacheck.fair.metadata:_FAIR_repo_file_list"
  },
  ".FAIR_repo_fix_readme_links": {
   "file": "R/fair-repo.R",
-  "line": 934,
+  "line": 930,
   "python": "metacheck.fair.repo:_FAIR_repo_fix_readme_links"
  },
  ".FAIR_repo_formats": {
   "file": "R/fair-repo-metadata.R",
-  "line": 561,
+  "line": 562,
   "python": "metacheck.fair.metadata:_FAIR_repo_formats"
  },
  ".FAIR_repo_funding": {
   "file": "R/fair-repo-metadata.R",
-  "line": 531,
+  "line": 532,
   "python": "metacheck.fair.metadata:_FAIR_repo_funding"
  },
  ".FAIR_repo_id": {
@@ -158,12 +158,12 @@
  },
  ".FAIR_repo_identical": {
   "file": "R/fair-repo.R",
-  "line": 575,
+  "line": 571,
   "python": "metacheck.fair.repo:_FAIR_repo_identical"
  },
  ".FAIR_repo_identical_table": {
   "file": "R/fair-repo.R",
-  "line": 614,
+  "line": 610,
   "python": "metacheck.fair.repo:_FAIR_repo_identical_table"
  },
  ".FAIR_repo_info": {
@@ -178,7 +178,7 @@
  },
  ".FAIR_repo_join_path": {
   "file": "R/fair-repo.R",
-  "line": 989,
+  "line": 985,
   "python": "metacheck.fair.repo:_FAIR_repo_join_path"
  },
  ".FAIR_repo_keywords": {
@@ -193,17 +193,17 @@
  },
  ".FAIR_repo_lang_id": {
   "file": "R/fair-repo-metadata.R",
-  "line": 870,
+  "line": 871,
   "python": "metacheck.fair.metadata:_FAIR_repo_lang_id"
  },
  ".FAIR_repo_libraries_for": {
   "file": "R/fair-repo.R",
-  "line": 833,
+  "line": 829,
   "python": "metacheck.fair.repo:_FAIR_repo_libraries_for"
  },
  ".FAIR_repo_lifecycle_entities": {
   "file": "R/fair-repo-metadata.R",
-  "line": 428,
+  "line": 429,
   "python": "metacheck.fair.metadata:_FAIR_repo_lifecycle_entities"
  },
  ".FAIR_repo_merge_description": {
@@ -213,7 +213,7 @@
  },
  ".FAIR_repo_messages": {
   "file": "R/fair-repo.R",
-  "line": 1064,
+  "line": 1060,
   "python": "metacheck.fair.repo:_FAIR_repo_messages"
  },
  ".FAIR_repo_missing_columns": {
@@ -223,17 +223,17 @@
  },
  ".FAIR_repo_missing_scheme_entity": {
   "file": "R/fair-repo-metadata.R",
-  "line": 713,
+  "line": 714,
   "python": "metacheck.fair.metadata:_FAIR_repo_missing_scheme_entity"
  },
  ".FAIR_repo_neutralise_setwd": {
   "file": "R/fair-repo.R",
-  "line": 863,
+  "line": 859,
   "python": "metacheck.fair.repo:_FAIR_repo_neutralise_setwd"
  },
  ".FAIR_repo_not_included": {
   "file": "R/fair-repo-metadata.R",
-  "line": 620,
+  "line": 621,
   "python": "metacheck.fair.metadata:_FAIR_repo_not_included"
  },
  ".FAIR_repo_only_listed": {
@@ -243,7 +243,7 @@
  },
  ".FAIR_repo_point_to_new_paths": {
   "file": "R/fair-repo.R",
-  "line": 897,
+  "line": 893,
   "python": "metacheck.fair.repo:_FAIR_repo_point_to_new_paths"
  },
  ".FAIR_repo_prereg_field": {
@@ -253,32 +253,32 @@
  },
  ".FAIR_repo_provenance_entities": {
   "file": "R/fair-repo-metadata.R",
-  "line": 752,
+  "line": 753,
   "python": "metacheck.fair.metadata:_FAIR_repo_provenance_entities"
  },
  ".FAIR_repo_r_data_kind": {
   "file": "R/fair-repo.R",
-  "line": 541,
+  "line": 544,
   "python": "metacheck.fair.repo:_FAIR_repo_r_data_kind"
  },
  ".FAIR_repo_readme_study": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1507,
+  "line": 1508,
   "python": "metacheck.fair.metadata:_FAIR_repo_readme_study"
  },
  ".FAIR_repo_readme_title": {
   "file": "R/fair-repo-metadata.R",
-  "line": 636,
+  "line": 637,
   "python": "metacheck.fair.metadata:_FAIR_repo_readme_title"
  },
  ".FAIR_repo_readme_top": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1418,
+  "line": 1419,
   "python": "metacheck.fair.metadata:_FAIR_repo_readme_top"
  },
  ".FAIR_repo_resolve_ref": {
   "file": "R/fair-repo-metadata.R",
-  "line": 738,
+  "line": 739,
   "python": "metacheck.fair.metadata:_FAIR_repo_resolve_ref"
  },
  ".FAIR_repo_reused_by_group": {
@@ -288,7 +288,7 @@
  },
  ".FAIR_repo_rocrate_json": {
   "file": "R/fair-repo-metadata.R",
-  "line": 882,
+  "line": 883,
   "python": "metacheck.fair.metadata:_FAIR_repo_rocrate_json"
  },
  ".FAIR_repo_roots": {
@@ -303,27 +303,27 @@
  },
  ".FAIR_repo_sheet_key": {
   "file": "R/fair-repo.R",
-  "line": 1024,
+  "line": 1020,
   "python": "metacheck.fair.repo:_FAIR_repo_sheet_key"
  },
  ".FAIR_repo_sheet_target": {
   "file": "R/fair-repo.R",
-  "line": 1038,
+  "line": 1034,
   "python": "metacheck.fair.repo:_FAIR_repo_sheet_target"
  },
  ".FAIR_repo_software": {
   "file": "R/fair-repo-metadata.R",
-  "line": 585,
+  "line": 586,
   "python": "metacheck.fair.metadata:_FAIR_repo_software"
  },
  ".FAIR_repo_software_for": {
   "file": "R/fair-repo-metadata.R",
-  "line": 865,
+  "line": 866,
   "python": "metacheck.fair.metadata:_FAIR_repo_software_for"
  },
  ".FAIR_repo_still_unknown": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1401,
+  "line": 1402,
   "python": "metacheck.fair.metadata:_FAIR_repo_still_unknown"
  },
  ".FAIR_repo_study_design_entity": {
@@ -333,12 +333,12 @@
  },
  ".FAIR_repo_tree": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1330,
+  "line": 1331,
   "python": "metacheck.fair.metadata:_FAIR_repo_tree"
  },
  ".FAIR_repo_utf8": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1318,
+  "line": 1319,
   "python": "metacheck.fair.metadata:_FAIR_repo_utf8"
  },
  ".FAIR_repo_variable_measured": {
@@ -348,7 +348,7 @@
  },
  ".FAIR_repo_variable_tables": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1352,
+  "line": 1353,
   "python": "metacheck.fair.metadata:_FAIR_repo_variable_tables"
  },
  ".FAIR_repo_work_copy": {
@@ -358,22 +358,22 @@
  },
  ".FAIR_repo_write_data_csv": {
   "file": "R/fair-repo.R",
-  "line": 1051,
+  "line": 1047,
   "python": "metacheck.fair.repo:_FAIR_repo_write_data_csv"
  },
  ".FAIR_repo_write_json": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1024,
+  "line": 1025,
   "python": "metacheck.fair.metadata:_FAIR_repo_write_json"
  },
  ".FAIR_repo_write_lines": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1309,
+  "line": 1310,
   "python": "metacheck.fair.metadata:_FAIR_repo_write_lines"
  },
  ".FAIR_repo_write_logs": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1121,
+  "line": 1122,
   "python": "metacheck.fair.metadata:_FAIR_repo_write_logs"
  },
  ".FAIR_repo_write_metadata": {
@@ -383,22 +383,70 @@
  },
  ".FAIR_repo_write_readme_changes": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1257,
+  "line": 1258,
   "python": "metacheck.fair.metadata:_FAIR_repo_write_readme_changes"
  },
  ".FAIR_repo_write_requirements": {
   "file": "R/fair-repo-metadata.R",
-  "line": 1158,
+  "line": 1159,
   "python": "metacheck.fair.metadata:_FAIR_repo_write_requirements"
  },
  ".FAIR_repo_write_script": {
   "file": "R/fair-repo.R",
-  "line": 773,
+  "line": 769,
   "python": "metacheck.fair.repo:_FAIR_repo_write_script"
+ },
+ ".FLoRA_from_forrt": {
+  "file": "R/db-replications.R",
+  "line": 188,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_from_forrt"
+ },
+ ".FLoRA_from_snapshot": {
+  "file": "R/db-replications.R",
+  "line": 171,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_from_snapshot"
+ },
+ ".FLoRA_from_zenodo": {
+  "file": "R/db-replications.R",
+  "line": 204,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_from_zenodo"
+ },
+ ".FLoRA_label": {
+  "file": "R/db-replications.R",
+  "line": 223,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_label"
+ },
+ ".FLoRA_local_path": {
+  "file": "R/db-replications.R",
+  "line": 109,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_local_path"
+ },
+ ".FLoRA_read_csv": {
+  "file": "R/db-replications.R",
+  "line": 162,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_read_csv"
+ },
+ ".FLoRA_refresh": {
+  "file": "R/db-replications.R",
+  "line": 132,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_refresh"
+ },
+ ".FLoRA_sources": {
+  "file": "R/db-replications.R",
+  "line": 117,
+  "ported": true,
+  "python": "metacheck.db.replications:_FLoRA_sources"
  },
  ".FLoRA_summarise": {
   "file": "R/db-replications.R",
-  "line": 156,
+  "line": 244,
   "ported": true,
   "python": "metacheck.db.replications:_summarise"
  },
@@ -597,26 +645,66 @@
  ".acronym_bare_name": {
   "file": "R/scale-names.R",
   "line": 164,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_acronym_bare_name"
  },
  ".acronym_expand_name": {
   "file": "R/scale-names.R",
   "line": 197,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_acronym_expand_name"
  },
  ".acronym_long_form": {
   "file": "R/scale-names.R",
   "line": 109,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_acronym_long_form"
  },
  ".acronym_pick_name": {
   "file": "R/scale-names.R",
   "line": 178,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_acronym_pick_name"
+ },
+ ".acronym_skip_words": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_ACRONYM_SKIP_WORDS"
+ },
+ ".acronym_version_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_ACRONYM_VERSION_RE"
+ },
+ ".aea_date": {
+  "file": "R/prereg-aea.R",
+  "line": 22,
+  "ported": true,
+  "python": "metacheck.prereg.aea:_aea_date"
+ },
+ ".aea_fetch": {
+  "file": "R/prereg-aea.R",
+  "line": 12,
+  "ported": true,
+  "python": "metacheck.prereg.aea:_aea_fetch"
+ },
+ ".aea_key": {
+  "file": "R/prereg-aea.R",
+  "line": 6,
+  "ported": true,
+  "python": "metacheck.prereg.aea:_aea_key"
+ },
+ ".aea_record_row": {
+  "file": "R/prereg-aea.R",
+  "line": 33,
+  "ported": true,
+  "python": "metacheck.prereg.aea:_aea_record_row"
  },
  ".all_omitted_table": {
   "file": "R/repo-download.R",
-  "line": 631,
+  "line": 637,
   "ported": true,
   "python": "metacheck.archives.dataverse:_download_file_table"
  },
@@ -664,7 +752,7 @@
  },
  ".all_urls_merge": {
   "file": "R/mod-all_urls.R",
-  "line": 258,
+  "line": 277,
   "ported": true,
   "python": "metacheck.modules.all_urls:_merge"
  },
@@ -676,7 +764,7 @@
  },
  ".all_urls_run": {
   "file": "R/mod-all_urls.R",
-  "line": 307,
+  "line": 326,
   "ported": true,
   "python": "metacheck.modules.all_urls:all_urls"
  },
@@ -698,6 +786,12 @@
   "ported": true,
   "python": "metacheck.modules.all_urls:_whole_links"
  },
+ ".analysis_item_sets": {
+  "file": "R/scale-candidates.R",
+  "line": 367,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_analysis_item_sets"
+ },
  ".announce_rate_limit_wait": {
   "file": "R/http.R",
   "line": 117,
@@ -717,7 +811,7 @@
  },
  ".any_host_online": {
   "file": "R/repo-download.R",
-  "line": 480,
+  "line": 486,
   "ported": true,
   "python": "metacheck.archives.download:_any_host_online"
  },
@@ -819,6 +913,12 @@
   "ported": true,
   "python": "metacheck.archives.archive_pack:_archive_contents_file"
  },
+ ".archive_data_signature": {
+  "file": "R/similar-files.R",
+  "line": 241,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_archive_data_signature"
+ },
  ".archive_default_level": {
   "file": "R/repo-archive.R",
   "line": 853,
@@ -827,12 +927,12 @@
  },
  ".archive_dest": {
   "file": "R/zip-peek.R",
-  "line": 1983,
+  "line": 2006,
   "python": "metacheck.archives.zip_peek:_archive_dest"
  },
  ".archive_disk_path": {
   "file": "R/zip-peek.R",
-  "line": 1575,
+  "line": 1598,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_archive_disk_path"
  },
@@ -868,12 +968,12 @@
  },
  ".archive_keep": {
   "file": "R/zip-peek.R",
-  "line": 1832,
+  "line": 1855,
   "python": "metacheck.archives.zip_peek:_archive_keep"
  },
  ".archive_label": {
   "file": "R/zip-peek.R",
-  "line": 1909,
+  "line": 1932,
   "python": "metacheck.archives.zip_peek:_archive_label"
  },
  ".archive_left_out": {
@@ -908,7 +1008,7 @@
  },
  ".archive_member_paths": {
   "file": "R/repo-download.R",
-  "line": 1775,
+  "line": 1849,
   "python": "metacheck.archives.download:_archive_member_paths"
  },
  ".archive_member_wanted": {
@@ -949,7 +1049,7 @@
  },
  ".archive_rows": {
   "file": "R/zip-peek.R",
-  "line": 1923,
+  "line": 1946,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_archive_rows"
  },
@@ -961,13 +1061,13 @@
  },
  ".archive_size_estimate": {
   "file": "R/repo-download.R",
-  "line": 656,
+  "line": 662,
   "ported": true,
   "python": "metacheck.archives.download:_archive_size_estimate"
  },
  ".archive_size_refusal": {
   "file": "R/repo-download.R",
-  "line": 777,
+  "line": 783,
   "ported": true,
   "python": "metacheck.archives.download:_archive_size_refusal"
  },
@@ -989,7 +1089,7 @@
  },
  ".archive_unopened": {
   "file": "R/zip-peek.R",
-  "line": 1752,
+  "line": 1775,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_archive_unopened"
  },
@@ -1007,13 +1107,13 @@
  },
  ".archive_verify_downloads": {
   "file": "R/repo-download.R",
-  "line": 569,
+  "line": 575,
   "ported": true,
   "python": "metacheck.archives.download:_archive_verify_downloads"
  },
  ".archive_worth_it": {
   "file": "R/repo-download.R",
-  "line": 686,
+  "line": 692,
   "python": "metacheck.archives.download:_archive_worth_it"
  },
  ".archive_xz_level": {
@@ -1024,7 +1124,7 @@
  },
  ".archive_zip_members": {
   "file": "R/repo-download.R",
-  "line": 519,
+  "line": 525,
   "ported": true,
   "python": "metacheck.archives.download:_archive_zip_members"
  },
@@ -1062,9 +1162,27 @@
   "ported": true,
   "python": "metacheck.archives.aspredicted:_warn_if_no_key"
  },
+ ".asr_fetch": {
+  "file": "R/prereg-asr.R",
+  "line": 13,
+  "ported": true,
+  "python": "metacheck.prereg.asr:_asr_fetch"
+ },
+ ".asr_key": {
+  "file": "R/prereg-asr.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.asr:_asr_key"
+ },
+ ".asr_record_row": {
+  "file": "R/prereg-asr.R",
+  "line": 28,
+  "ported": true,
+  "python": "metacheck.prereg.asr:_asr_record_row"
+ },
  ".auth_for_url": {
   "file": "R/repo-download.R",
-  "line": 802,
+  "line": 808,
   "ported": true,
   "python": "metacheck.archives.download:_auth_for_url"
  },
@@ -1100,7 +1218,7 @@
  },
  ".batch_query": {
   "file": "R/http.R",
-  "line": 222,
+  "line": 225,
   "ported": true,
   "python": "metacheck.http:batch_query"
  },
@@ -1118,43 +1236,43 @@
  },
  ".bibr12_bib_type": {
   "file": "R/import-bibr12.R",
-  "line": 620,
+  "line": 790,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_bib_type"
  },
  ".bibr12_df": {
   "file": "R/import-bibr12.R",
-  "line": 220,
+  "line": 244,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_df"
  },
  ".bibr12_doi": {
   "file": "R/import-bibr12.R",
-  "line": 608,
+  "line": 779,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_doi"
  },
  ".bibr12_info": {
   "file": "R/import-bibr12.R",
-  "line": 269,
+  "line": 293,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_info"
  },
  ".bibr12_paper": {
   "file": "R/import-bibr12.R",
-  "line": 294,
+  "line": 318,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_paper"
  },
  ".bibr12_paper_ids": {
   "file": "R/import-bibr12.R",
-  "line": 204,
+  "line": 228,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_paper_ids"
  },
  ".bibr12_rows": {
   "file": "R/import-bibr12.R",
-  "line": 255,
+  "line": 279,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_rows"
  },
@@ -1166,7 +1284,7 @@
  },
  ".bibr12_sha256": {
   "file": "R/import-bibr12.R",
-  "line": 648,
+  "line": 818,
   "ported": true,
   "python": "metacheck.io.bibr12:_bibr12_sha256"
  },
@@ -1176,118 +1294,412 @@
   "ported": true,
   "python": "metacheck.io.grobid_bibr12:_bibr12_utc"
  },
+ ".bibr13_fill_text_kind": {
+  "file": "R/import-bibr12.R",
+  "line": 720,
+  "ported": true,
+  "python": "metacheck.io.bibr12:_fill_v13_text_kind"
+ },
+ ".bibr_add_serve_opts": {
+  "file": "R/import-bibr.R",
+  "line": 879,
+  "ported": true,
+  "python": "metacheck.io.bibr_convert:_form"
+ },
+ ".bibr_arrow_val": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 432,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_format_timestamp"
+ },
+ ".bibr_ascii_slug": {
+  "file": "R/export-bibr.R",
+  "line": 555,
+  "ported": true,
+  "python": "metacheck.papers.citations:_ascii_slug"
+ },
+ ".bibr_best_bib_matches": {
+  "file": "R/export-bibr.R",
+  "line": 423,
+  "ported": true,
+  "python": "metacheck.papers.citations:_best_bib_matches"
+ },
+ ".bibr_bib_checks_map": {
+  "file": "R/export-bibr.R",
+  "line": 478,
+  "ported": true,
+  "python": "metacheck.papers.citations:_bib_checks"
+ },
+ ".bibr_bibtex_escape": {
+  "file": "R/export-bibr.R",
+  "line": 770,
+  "ported": true,
+  "python": "metacheck.papers.citations:_bibtex_escape"
+ },
+ ".bibr_bibtex_names": {
+  "file": "R/export-bibr.R",
+  "line": 798,
+  "ported": true,
+  "python": "metacheck.papers.citations:_bibtex_author_str"
+ },
+ ".bibr_bibtex_verbatim": {
+  "file": "R/export-bibr.R",
+  "line": 790,
+  "ported": true,
+  "python": "metacheck.papers.citations:_bibtex_verbatim"
+ },
  ".bibr_call": {
   "file": "R/import-bibr.R",
-  "line": 782,
+  "line": 809,
   "python": "metacheck.io.bibr_convert:_bibr_call"
+ },
+ ".bibr_cancel_job": {
+  "file": "R/import-bibr.R",
+  "line": 895,
+  "ported": true,
+  "python": "metacheck.io.bibr_convert:_bibr_cancel"
+ },
+ ".bibr_check_notes": {
+  "file": "R/export-bibr.R",
+  "line": 497,
+  "ported": true,
+  "python": "metacheck.papers.citations:_check_notes"
  },
  ".bibr_check_target": {
   "file": "R/import-bibr.R",
-  "line": 598,
+  "line": 625,
   "python": "metacheck.io.bibr_convert:_bibr_check_target"
+ },
+ ".bibr_cite_key": {
+  "file": "R/export-bibr.R",
+  "line": 570,
+  "ported": true,
+  "python": "metacheck.papers.citations:_cite_key"
+ },
+ ".bibr_clean_match_row": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 482,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_clean_match_row"
  },
  ".bibr_clean_text": {
   "file": "R/import-bibr.R",
-  "line": 625,
+  "line": 652,
   "python": "metacheck.io.bibr_convert:_bibr_clean_text"
+ },
+ ".bibr_collect_ref_entries": {
+  "file": "R/export-bibr.R",
+  "line": 612,
+  "ported": true,
+  "python": "metacheck.papers.citations:_collect_entries"
+ },
+ ".bibr_df_to_records": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 458,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_read_table_by_paper"
  },
  ".bibr_elapsed": {
   "file": "R/import-bibr.R",
-  "line": 772,
+  "line": 799,
   "python": "metacheck.io.bibr_convert:_bibr_elapsed"
  },
  ".bibr_env": {
   "file": "R/import-bibr.R",
-  "line": 586,
+  "line": 613,
   "python": "metacheck.io.bibr_convert:_bibr_env"
  },
  ".bibr_env_url": {
   "file": "R/import-bibr.R",
-  "line": 590,
+  "line": 617,
   "python": "metacheck.io.bibr_convert:_bibr_env_url"
+ },
+ ".bibr_expand_page_range": {
+  "file": "R/export-bibr.R",
+  "line": 322,
+  "ported": true,
+  "python": "metacheck.papers.citations:expand_page_range"
+ },
+ ".bibr_format_bibtex_entry": {
+  "file": "R/export-bibr.R",
+  "line": 817,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_bibtex"
+ },
+ ".bibr_format_csl_item": {
+  "file": "R/export-bibr.R",
+  "line": 928,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_csl_json"
+ },
+ ".bibr_format_ris_entry": {
+  "file": "R/export-bibr.R",
+  "line": 887,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_ris"
+ },
+ ".bibr_has_plain_paper_files": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 160,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_has_plain_paper_files"
  },
  ".bibr_http_error": {
   "file": "R/import-bibr.R",
-  "line": 683,
+  "line": 710,
   "python": "metacheck.io.bibr_convert:_bibr_http_error"
+ },
+ ".bibr_is_batch_run_info": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 170,
+  "ported": true,
+  "python": "metacheck.io.read:_is_batch_run_info"
+ },
+ ".bibr_is_corpus_dir_for_read": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 248,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:resolve_corpus_source"
+ },
+ ".bibr_is_corpus_file": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 264,
+  "ported": true,
+  "python": "metacheck.io.read:_is_corpus_archive"
+ },
+ ".bibr_is_zstd_file": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 271,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:is_zstd"
  },
  ".bibr_isalive": {
   "file": "R/import-bibr.R",
-  "line": 304,
+  "line": 331,
   "ported": true,
   "python": "metacheck.io.bibr_convert:_bibr_isalive"
  },
  ".bibr_job_error": {
   "file": "R/import-bibr.R",
-  "line": 837,
+  "line": 864,
   "python": "metacheck.io.bibr_convert:_bibr_job_error"
  },
  ".bibr_json_obj": {
   "file": "R/import-bibr.R",
-  "line": 633,
+  "line": 660,
   "python": "metacheck.io.bibr_convert:_bibr_json_obj"
+ },
+ ".bibr_list_parquet_ids": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 513,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:list_parquet_paper_ids"
+ },
+ ".bibr_normalize_nested_row": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 827,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_normalize_nested_row"
+ },
+ ".bibr_normalize_ref_format": {
+  "file": "R/export-bibr.R",
+  "line": 263,
+  "ported": true,
+  "python": "metacheck.papers.citations:_normalize_format"
+ },
+ ".bibr_parse_ref_authors": {
+  "file": "R/export-bibr.R",
+  "line": 345,
+  "ported": true,
+  "python": "metacheck.papers.citations:_parse_author_records"
+ },
+ ".bibr_payload_to_paper": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 395,
+  "ported": true,
+  "python": "metacheck.io.bibr12:_read_bibr12_from_list"
+ },
+ ".bibr_read_jsonl_corpus": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 406,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:read_jsonl"
+ },
+ ".bibr_read_jsonl_payloads": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 343,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_iter_jsonl_payloads"
+ },
+ ".bibr_read_lines_maybe_zst": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 278,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_iter_jsonl_dicts"
+ },
+ ".bibr_read_nested_parquet": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 855,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:read_nested_parquet"
+ },
+ ".bibr_read_parquet_corpus": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 792,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:read_parquet_corpus"
+ },
+ ".bibr_read_parquet_file": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 495,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_read_table_by_paper"
+ },
+ ".bibr_read_table_by_paper": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 531,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_read_table_by_paper"
+ },
+ ".bibr_reconstruct_paper_list": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 556,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_reconstruct_paper_dict"
  },
  ".bibr_redact": {
   "file": "R/import-bibr.R",
-  "line": 620,
+  "line": 647,
   "python": "metacheck.io.bibr_convert:_bibr_redact"
+ },
+ ".bibr_ref_clean_doi": {
+  "file": "R/export-bibr.R",
+  "line": 295,
+  "ported": true,
+  "python": "metacheck.papers.citations:_clean_doi"
+ },
+ ".bibr_ref_date_parts": {
+  "file": "R/export-bibr.R",
+  "line": 302,
+  "ported": true,
+  "python": "metacheck.papers.citations:_date_parts"
+ },
+ ".bibr_ref_str": {
+  "file": "R/export-bibr.R",
+  "line": 286,
+  "ported": true,
+  "python": "metacheck.papers.citations:_str"
  },
  ".bibr_request_bibr": {
   "file": "R/import-bibr.R",
-  "line": 854,
+  "line": 915,
   "python": "metacheck.io.bibr_convert:_bibr_request_bibr"
  },
  ".bibr_request_scivrs": {
   "file": "R/import-bibr.R",
-  "line": 398,
+  "line": 425,
   "ported": true,
   "python": "metacheck.io.bibr_convert:_bibr_request_scivrs"
  },
  ".bibr_request_selfhosted": {
   "file": "R/import-bibr.R",
-  "line": 983,
+  "line": 1048,
   "ported": true,
   "python": "metacheck.io.bibr_convert:_bibr_request_selfhosted"
  },
  ".bibr_request_surf": {
   "file": "R/import-bibr.R",
-  "line": 551,
+  "line": 578,
   "python": "metacheck.io.bibr_convert:_bibr_request_surf"
+ },
+ ".bibr_require_arrow": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 423,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_import_pyarrow"
+ },
+ ".bibr_resolve_corpus_source": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 219,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:resolve_corpus_source"
+ },
+ ".bibr_resolve_ref_type": {
+  "file": "R/export-bibr.R",
+  "line": 601,
+  "ported": true,
+  "python": "metacheck.papers.citations:_resolve_type"
  },
  ".bibr_retry_after": {
   "file": "R/import-bibr.R",
-  "line": 739,
+  "line": 766,
   "python": "metacheck.io.bibr_convert:_bibr_retry_after"
  },
  ".bibr_save_result": {
   "file": "R/import-bibr.R",
-  "line": 1021,
+  "line": 1090,
   "ported": true,
   "python": "metacheck.io.bibr_convert:_bibr_save_result"
  },
+ ".bibr_select_payloads": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 361,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_select_payloads"
+ },
  ".bibr_server_detail": {
   "file": "R/import-bibr.R",
-  "line": 646,
+  "line": 673,
   "python": "metacheck.io.bibr_convert:_bibr_server_detail"
  },
  ".bibr_sess_sleep": {
   "file": "R/import-bibr.R",
-  "line": 776,
+  "line": 803,
   "python": "metacheck.io.bibr_convert:_bibr_sess_sleep"
  },
  ".bibr_session": {
   "file": "R/import-bibr.R",
-  "line": 758,
+  "line": 785,
   "python": "metacheck.io.bibr_convert:_bibr_session"
  },
  ".bibr_sleep": {
   "file": "R/import-bibr.R",
-  "line": 751,
+  "line": 778,
   "python": "metacheck.io.bibr_convert:_bibr_sleep"
+ },
+ ".bibr_sorted_jsonl_shards": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 205,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_jsonl_shard_files"
+ },
+ ".bibr_sorted_parquet_parts": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 192,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_sorted_parts"
+ },
+ ".bibr_table_source_path": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 181,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:_table_source_path"
+ },
+ ".bibr_v13_bib_authors_map": {
+  "file": "R/export-bibr.R",
+  "line": 448,
+  "ported": true,
+  "python": "metacheck.papers.citations:_v13_bib_authors"
+ },
+ ".bibr_write_bytes_zst": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 315,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:zstd_compress"
  },
  ".bibtype_convert": {
   "file": "R/db-crossref.R",
-  "line": 110,
+  "line": 441,
   "ported": true,
   "python": "metacheck.db.crossref:_bibtype_convert"
  },
@@ -1398,7 +1810,7 @@
  },
  ".bound": {
   "file": "R/mod-funding_check.R",
-  "line": 550,
+  "line": 602,
   "ported": true,
   "python": "metacheck.modules._funding:_bound"
  },
@@ -1416,22 +1828,28 @@
  },
  ".budget_counted": {
   "file": "R/repo-download.R",
-  "line": 1727,
+  "line": 1793,
   "python": "metacheck.archives.download:_budget_counted"
  },
  ".budget_free": {
   "file": "R/repo-download.R",
-  "line": 1850,
+  "line": 1957,
   "python": "metacheck.archives.download:_budget_free"
+ },
+ ".budget_place": {
+  "file": "R/repo-download.R",
+  "line": 1871,
+  "ported": true,
+  "python": "metacheck.archives.download:_budget_place"
  },
  ".budget_row_key": {
   "file": "R/repo-download.R",
-  "line": 1764,
+  "line": 1838,
   "python": "metacheck.archives.download:_budget_row_key"
  },
  ".budget_take": {
   "file": "R/repo-download.R",
-  "line": 1854,
+  "line": 1961,
   "python": "metacheck.archives.download:_budget_take"
  },
  ".cache_rds_clear": {
@@ -1449,9 +1867,15 @@
   "line": 58,
   "python": "metacheck.archives.cache:_cache_rds_put"
  },
+ ".call_name_lists": {
+  "file": "R/scale-candidates.R",
+  "line": 446,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_call_name_lists"
+ },
  ".cap_num": {
   "file": "R/report-helpers.R",
-  "line": 1668,
+  "line": 1837,
   "ported": true,
   "python": "metacheck.report.blocks:_cap_num"
  },
@@ -1474,13 +1898,13 @@
  },
  ".case_clash_rename": {
   "file": "R/repo-download.R",
-  "line": 240,
+  "line": 246,
   "ported": true,
   "python": "metacheck.archives.download:_case_clash_rename"
  },
  ".cb_is_definition_line": {
   "file": "R/data-codebooks.R",
-  "line": 1063,
+  "line": 1070,
   "ported": true,
   "python": "metacheck.datacheck.columns:_cb_is_definition_line"
  },
@@ -1578,6 +2002,12 @@
   "ported": true,
   "python": "metacheck.report.checklist:_section_id"
  },
+ ".chunk_by_length": {
+  "file": "R/db-crossref.R",
+  "line": 53,
+  "ported": true,
+  "python": "metacheck.db.crossref:_chunk_by_length"
+ },
  ".citavi_parse_citation": {
   "file": "R/import-docx-refs-citavi.R",
   "line": 23,
@@ -1635,43 +2065,43 @@
  },
  ".code_blank_mplus_savedata": {
   "file": "R/code_check.R",
-  "line": 2943,
+  "line": 2947,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_blank_mplus_savedata"
  },
  ".code_blank_write_opens": {
   "file": "R/code_check.R",
-  "line": 2888,
+  "line": 2892,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_blank_write_opens"
  },
  ".code_calls_of": {
   "file": "R/code_check.R",
-  "line": 1492,
+  "line": 1496,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_calls_of"
  },
  ".code_char_vector_vars": {
   "file": "R/code_check.R",
-  "line": 2281,
+  "line": 2285,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_char_vector_vars"
  },
  ".code_comment_flags": {
   "file": "R/code_check.R",
-  "line": 1758,
+  "line": 1762,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_comment_flags"
  },
  ".code_drop_block_comments": {
   "file": "R/code_check.R",
-  "line": 1616,
+  "line": 1620,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_drop_block_comments"
  },
  ".code_env_pinned": {
   "file": "R/code_check.R",
-  "line": 2800,
+  "line": 2804,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_env_pinned"
  },
@@ -1683,7 +2113,7 @@
  },
  ".code_expand_inner_zips": {
   "file": "R/code_check.R",
-  "line": 872,
+  "line": 876,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_expand_inner_zips"
  },
@@ -1724,50 +2154,64 @@
  },
  ".code_fetches_unnamed": {
   "file": "R/code_check.R",
-  "line": 2969,
+  "line": 2973,
   "python": "metacheck.codecheck.core:_code_fetches_unnamed"
+ },
+ ".code_file_statements": {
+  "file": "R/scale-evidence.R",
+  "line": 193,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_code_file_statements"
  },
  ".code_has_docstring": {
   "file": "R/code_check.R",
-  "line": 1848,
+  "line": 1852,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_has_docstring"
  },
  ".code_is_abs_path": {
   "file": "R/code_check.R",
-  "line": 1334,
+  "line": 1338,
   "python": "metacheck.codecheck.core:_code_is_abs_path"
  },
  ".code_literal_strings": {
   "file": "R/code_check.R",
-  "line": 2320,
+  "line": 2324,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_literal_strings"
  },
  ".code_loader_functions": {
   "file": "R/code_check.R",
-  "line": 2335,
+  "line": 2339,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_loader_functions"
  },
  ".code_measurement_models": {
   "file": "R/scale-evidence.R",
-  "line": 226,
+  "line": 377,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_measurement_models"
  },
  ".code_missing_files": {
   "file": "R/code_check.R",
-  "line": 2990,
+  "line": 2994,
   "python": "metacheck.codecheck.core:_code_missing_files"
+ },
+ ".code_name_index": {
+  "file": "R/scale-candidates.R",
+  "line": 587,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_code_name_index"
  },
  ".code_name_match": {
   "file": "R/code_check.R",
-  "line": 3042,
+  "line": 3046,
   "python": "metacheck.codecheck.core:_code_name_match"
  },
  ".code_name_vector": {
   "file": "R/scale-evidence.R",
-  "line": 184,
+  "line": 334,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_name_vector"
  },
  ".code_not_text": {
@@ -1778,31 +2222,31 @@
  },
  ".code_notebook_cell": {
   "file": "R/code_check.R",
-  "line": 1069,
+  "line": 1073,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_notebook_cell"
  },
  ".code_notebook_parts": {
   "file": "R/code_check.R",
-  "line": 1039,
+  "line": 1043,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_notebook_parts"
  },
  ".code_open_calls": {
   "file": "R/code_check.R",
-  "line": 2824,
+  "line": 2828,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_open_calls"
  },
  ".code_pin_dates": {
   "file": "R/code_check.R",
-  "line": 2748,
+  "line": 2752,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_pin_dates"
  },
  ".code_pos_in_string": {
   "file": "R/code_check.R",
-  "line": 1545,
+  "line": 1549,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_pos_in_string"
  },
@@ -1812,80 +2256,122 @@
   "ported": true,
   "python": "metacheck.codecheck.core:_code_predownload"
  },
+ ".code_reliability_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_CODE_RELIABILITY_RE"
+ },
  ".code_renv_remote": {
   "file": "R/code_check.R",
-  "line": 2666,
+  "line": 2670,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_renv_remote"
  },
+ ".code_row_summary_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_CODE_ROW_SUMMARY_RE"
+ },
+ ".code_rowwise_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_CODE_ROWWISE_RE"
+ },
+ ".code_score_only_counts": {
+  "file": "R/scale-evidence.R",
+  "line": 46,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_code_score_only_counts"
+ },
+ ".code_score_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_CODE_SCORE_RE"
+ },
  ".code_score_statements": {
   "file": "R/scale-evidence.R",
-  "line": 64,
+  "line": 153,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_score_statements"
  },
  ".code_session_packages": {
   "file": "R/code_check.R",
-  "line": 2689,
+  "line": 2693,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_session_packages"
  },
  ".code_statement_columns": {
   "file": "R/scale-evidence.R",
-  "line": 309,
+  "line": 460,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_statement_columns"
  },
  ".code_statements_of": {
   "file": "R/scale-evidence.R",
-  "line": 128,
+  "line": 271,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_statements_of"
  },
  ".code_strip_inline_comment": {
   "file": "R/code_check.R",
-  "line": 1564,
+  "line": 1568,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_strip_inline_comment"
  },
  ".code_strip_inline_comments": {
   "file": "R/code_check.R",
-  "line": 1596,
+  "line": 1600,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_strip_inline_comments"
  },
  ".code_target": {
   "file": "R/scale-evidence.R",
-  "line": 167,
+  "line": 317,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_target"
+ },
+ ".code_uses_name": {
+  "file": "R/scale-candidates.R",
+  "line": 609,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_code_uses_name"
  },
  ".code_version_pin_check": {
   "file": "R/code_check.R",
-  "line": 2473,
+  "line": 2477,
   "ported": true,
   "python": "metacheck.codecheck.core:_code_version_pin_check"
  },
  ".code_words": {
   "file": "R/scale-evidence.R",
-  "line": 249,
+  "line": 400,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_words"
  },
  ".code_write_regex": {
   "file": "R/code_check.R",
-  "line": 3098,
+  "line": 3102,
   "python": "metacheck.codecheck.core:_code_write_regex"
  },
  ".code_written_sums": {
   "file": "R/scale-evidence.R",
-  "line": 206,
+  "line": 357,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_code_written_sums"
  },
  ".codebook_duplicate_name_warnings": {
   "file": "R/mod-codebook_check.R",
-  "line": 1198,
+  "line": 1196,
   "ported": true,
   "python": "metacheck.modules._codebook:_codebook_duplicate_name_warnings"
  },
  ".codebook_label_machinery": {
   "file": "R/mod-codebook_check.R",
-  "line": 1164,
+  "line": 1162,
   "ported": true,
   "python": "metacheck.modules._codebook:_codebook_label_machinery"
  },
@@ -1925,7 +2411,7 @@
  },
  ".col_looks_like_total": {
   "file": "R/mod-codebook_check.R",
-  "line": 826,
+  "line": 824,
   "ported": true,
   "python": "metacheck.modules._codebook:_col_looks_like_total"
  },
@@ -1958,19 +2444,28 @@
   "ported": true,
   "python": "metacheck.datacheck.checks:_coltype_to_facets"
  },
+ ".column_name_generic_words": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_COLUMN_NAME_GENERIC_WORDS"
+ },
  ".column_name_parts": {
   "file": "R/scale-names.R",
   "line": 224,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_column_name_parts"
  },
  ".column_name_words": {
   "file": "R/scale-names.R",
-  "line": 378,
+  "line": 456,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_column_name_words"
  },
  ".common_start": {
   "file": "R/scale-candidates.R",
-  "line": 836,
+  "line": 1051,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_common_start"
  },
  ".complement_empty": {
@@ -2075,7 +2570,7 @@
  },
  ".copy_into_place": {
   "file": "R/repo-download.R",
-  "line": 1664,
+  "line": 1670,
   "ported": true,
   "python": "metacheck.archives._atomic:atomic_write"
  },
@@ -2093,13 +2588,13 @@
  },
  ".count_refused_add": {
   "file": "R/repo-download.R",
-  "line": 301,
+  "line": 307,
   "ported": true,
   "python": "metacheck.modules._count_refused:_count_refused_add"
  },
  ".count_refused_note": {
   "file": "R/repo-download.R",
-  "line": 310,
+  "line": 316,
   "ported": true,
   "python": "metacheck.modules._count_refused:_count_refused_note"
  },
@@ -2125,19 +2620,25 @@
  },
  ".create_synonyms": {
   "file": "R/mod-funding_check.R",
-  "line": 253,
+  "line": 305,
   "ported": true,
   "python": "metacheck.modules._funding:_create_synonyms"
  },
+ ".crossref_api_select": {
+  "file": "R/db-crossref.R",
+  "line": 45,
+  "ported": true,
+  "python": "metacheck.db.crossref:_crossref_api_select"
+ },
  ".crossref_parse_item": {
   "file": "R/db-crossref.R",
-  "line": 285,
+  "line": 680,
   "ported": true,
   "python": "metacheck.db.crossref:_crossref_parse_item"
  },
  ".crossref_query_parse": {
   "file": "R/db-crossref.R",
-  "line": 504,
+  "line": 912,
   "ported": true,
   "python": "metacheck.db.crossref:_crossref_query_parse"
  },
@@ -2153,6 +2654,42 @@
   "ported": true,
   "python": "metacheck.datacheck.files:_csv_is_space_separated"
  },
+ ".ctgov_date": {
+  "file": "R/prereg-ctgov.R",
+  "line": 43,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_ctgov_date"
+ },
+ ".ctgov_fetch": {
+  "file": "R/prereg-ctgov.R",
+  "line": 63,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_ctgov_fetch"
+ },
+ ".ctgov_prospective": {
+  "file": "R/prereg-ctgov.R",
+  "line": 51,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_ctgov_prospective"
+ },
+ ".ctis_fetch": {
+  "file": "R/prereg-ctis.R",
+  "line": 13,
+  "ported": true,
+  "python": "metacheck.prereg.ctis:_ctis_fetch"
+ },
+ ".ctis_key": {
+  "file": "R/prereg-ctis.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.ctis:_ctis_key"
+ },
+ ".ctis_record_row": {
+  "file": "R/prereg-ctis.R",
+  "line": 22,
+  "ported": true,
+  "python": "metacheck.prereg.ctis:_ctis_record_row"
+ },
  ".data_check_write_manifest": {
   "file": "R/data-study-grouping.R",
   "line": 42,
@@ -2161,7 +2698,7 @@
  },
  ".data_code_refs": {
   "file": "R/data-study-grouping.R",
-  "line": 555,
+  "line": 685,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_code_refs"
  },
@@ -2173,57 +2710,75 @@
  },
  ".data_doc_role": {
   "file": "R/data-files-classify.R",
-  "line": 948,
+  "line": 955,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_doc_role"
  },
  ".data_file_sheets": {
   "file": "R/data-read.R",
-  "line": 1087,
+  "line": 1323,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_file_sheets"
  },
+ ".data_file_signature": {
+  "file": "R/similar-files.R",
+  "line": 220,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_data_file_signature"
+ },
  ".data_group_check_roster": {
   "file": "R/data-study-grouping.R",
-  "line": 525,
+  "line": 655,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_check_roster"
  },
  ".data_group_from_path": {
   "file": "R/data-study-grouping.R",
-  "line": 600,
+  "line": 730,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_from_path"
  },
  ".data_group_from_repo": {
   "file": "R/data-study-grouping.R",
-  "line": 744,
+  "line": 874,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_from_repo"
  },
  ".data_group_from_short_label": {
   "file": "R/data-study-grouping.R",
-  "line": 657,
+  "line": 787,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_from_short_label"
  },
+ ".data_group_label": {
+  "file": "R/data-study-grouping.R",
+  "line": 910,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_data_group_label"
+ },
  ".data_group_llm_impl": {
   "file": "R/data-study-grouping.R",
-  "line": 779,
+  "line": 915,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_llm_impl"
  },
  ".data_group_normalize": {
   "file": "R/data-study-grouping.R",
-  "line": 712,
+  "line": 842,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_normalize"
  },
  ".data_group_sort": {
   "file": "R/data-study-grouping.R",
-  "line": 513,
+  "line": 643,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_group_sort"
+ },
+ ".data_llm_classify": {
+  "file": "R/data-study-grouping.R",
+  "line": 341,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_data_llm_classify"
  },
  ".data_missing_sentinels": {
   "file": "",
@@ -2238,8 +2793,14 @@
  },
  ".data_read_head_impl": {
   "file": "R/data-read.R",
-  "line": 738,
+  "line": 740,
   "python": "metacheck.datacheck.files:_data_read_head_impl"
+ },
+ ".data_sample_similar": {
+  "file": "R/similar-files.R",
+  "line": 272,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_data_sample_similar"
  },
  ".data_source": {
   "file": "R/data-source.R",
@@ -2249,9 +2810,21 @@
  },
  ".data_source_keys": {
   "file": "R/data-files-classify.R",
-  "line": 912,
+  "line": 919,
   "ported": true,
   "python": "metacheck.datacheck.files:_data_source_keys"
+ },
+ ".data_study_mentions": {
+  "file": "R/data-study-grouping.R",
+  "line": 581,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_data_study_mentions"
+ },
+ ".data_study_roster_text": {
+  "file": "R/data-study-grouping.R",
+  "line": 544,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_data_study_roster_text"
  },
  ".dataone_host": {
   "file": "R/archive-dataone.R",
@@ -2318,7 +2891,7 @@
  },
  ".dataverse_guestbook_hint": {
   "file": "R/repo-download.R",
-  "line": 1228,
+  "line": 1234,
   "ported": true,
   "python": "metacheck.archives.download:_dataverse_guestbook_hint"
  },
@@ -2375,14 +2948,57 @@
   "ported": true,
   "python": "metacheck.archives.dataverse:_dataverse_resolve_doi_host"
  },
+ ".db_check_due": {
+  "file": "R/db-online.R",
+  "line": 28,
+  "ported": true,
+  "python": "metacheck.db.online:_db_check_due"
+ },
+ ".db_fetch": {
+  "file": "R/db-online.R",
+  "line": 46,
+  "ported": true,
+  "python": "metacheck.db.online:_db_fetch"
+ },
+ ".db_fetch_json": {
+  "file": "R/db-online.R",
+  "line": 64,
+  "ported": true,
+  "python": "metacheck.db.online:_db_fetch_json"
+ },
+ ".db_head": {
+  "file": "R/db-online.R",
+  "line": 75,
+  "ported": true,
+  "python": "metacheck.db.online:_db_head"
+ },
+ ".db_snapshot_bases": {
+  "file": "R/db-online.R",
+  "line": 16,
+  "ported": true,
+  "python": "metacheck.db.online:_db_snapshot_bases"
+ },
+ ".db_snapshot_entry": {
+  "file": "R/db-online.R",
+  "line": 96,
+  "ported": true,
+  "python": "metacheck.db.online:_db_snapshot_entry"
+ },
+ ".db_stamp": {
+  "file": "R/db-online.R",
+  "line": 37,
+  "ported": true,
+  "python": "metacheck.db.online:_db_stamp"
+ },
  ".decimals_of": {
   "file": "R/scale-candidates.R",
-  "line": 500,
+  "line": 692,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_decimals_of"
  },
  ".decode_value_labels": {
   "file": "R/data-codebooks.R",
-  "line": 336,
+  "line": 343,
   "ported": true,
   "python": "metacheck.datacheck.columns:_decode_value_labels"
  },
@@ -2626,41 +3242,90 @@
  },
  ".download_capped": {
   "file": "R/repo-download.R",
-  "line": 1073,
+  "line": 1079,
   "python": "metacheck.archives.download:_download_capped"
+ },
+ ".download_clock": {
+  "file": "R/repo-download.R",
+  "line": 1719,
+  "ported": true,
+  "python": "metacheck.archives.download:_download_clock"
+ },
+ ".download_failed_reason": {
+  "file": "R/repo-download.R",
+  "line": 198,
+  "ported": true,
+  "python": "metacheck.archives.download:_download_failed_reason"
  },
  ".download_failed_text": {
   "file": "R/repo-download.R",
-  "line": 201,
+  "line": 216,
   "python": "metacheck.archives.download:_download_failed_text"
  },
  ".download_for_run": {
   "file": "R/repo-download.R",
-  "line": 1679,
+  "line": 1685,
   "ported": true,
   "python": "metacheck.archives.download:_download_for_run"
  },
  ".download_many_parallel": {
   "file": "R/repo-download.R",
-  "line": 1267,
+  "line": 1273,
   "ported": true,
   "python": "metacheck.archives.download:_download_many_parallel"
  },
  ".download_one": {
   "file": "R/repo-download.R",
-  "line": 1137,
+  "line": 1143,
   "ported": true,
   "python": "metacheck.archives.download:_download_one"
  },
+ ".download_priority": {
+  "file": "R/repo-download.R",
+  "line": 1734,
+  "ported": true,
+  "python": "metacheck.archives.download:_download_priority"
+ },
+ ".download_time_error": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.archives.download:_DOWNLOAD_TIME_ERROR"
+ },
+ ".download_time_limit": {
+  "file": "R/repo-download.R",
+  "line": 1699,
+  "ported": true,
+  "python": "metacheck.archives.download:_download_time_limit"
+ },
  ".download_zip_to_cache": {
   "file": "R/repo-download.R",
-  "line": 1473,
+  "line": 1479,
   "ported": true,
   "python": "metacheck.archives.download:_download_zip_to_cache"
  },
+ ".drks_fetch": {
+  "file": "R/prereg-drks.R",
+  "line": 13,
+  "ported": true,
+  "python": "metacheck.prereg.drks:_drks_fetch"
+ },
+ ".drks_key": {
+  "file": "R/prereg-drks.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.drks:_drks_key"
+ },
+ ".drks_record_row": {
+  "file": "R/prereg-drks.R",
+  "line": 21,
+  "ported": true,
+  "python": "metacheck.prereg.drks:_drks_record_row"
+ },
  ".drop_derived_columns": {
   "file": "R/mod-codebook_check.R",
-  "line": 2696,
+  "line": 2701,
+  "ported": true,
   "python": "metacheck.modules._codebook:_drop_derived_columns"
  },
  ".drop_trailing_blank_cols": {
@@ -2671,7 +3336,7 @@
  },
  ".dryad_401_hint": {
   "file": "R/repo-download.R",
-  "line": 983,
+  "line": 989,
   "ported": true,
   "python": "metacheck.archives.dryad:_dryad_401_hint"
  },
@@ -2936,13 +3601,13 @@
  },
  ".dv_excel_colored_styles": {
   "file": "R/data_validate_helpers.R",
-  "line": 875,
+  "line": 973,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_excel_colored_styles"
  },
  ".dv_excel_inspect": {
   "file": "R/data_validate_helpers.R",
-  "line": 816,
+  "line": 914,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_excel_inspect"
  },
@@ -2978,37 +3643,37 @@
  },
  ".dv_ods_col_letter": {
   "file": "R/data_validate_helpers.R",
-  "line": 986,
+  "line": 1084,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_ods_col_letter"
  },
  ".dv_ods_colored_styles": {
   "file": "R/data_validate_helpers.R",
-  "line": 968,
+  "line": 1066,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_ods_colored_styles"
  },
  ".dv_ods_facts_combine": {
   "file": "R/data_validate_helpers.R",
-  "line": 1087,
+  "line": 1185,
   "ported": true,
   "python": "metacheck.datacheck._spreadsheet_blocks:_dv_ods_facts_combine"
  },
  ".dv_ods_inspect": {
   "file": "R/data_validate_helpers.R",
-  "line": 918,
+  "line": 1016,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_ods_inspect"
  },
  ".dv_ods_inspect_sheet": {
   "file": "R/data_validate_helpers.R",
-  "line": 1004,
+  "line": 1102,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_ods_inspect_sheet"
  },
  ".dv_ods_sheet_facts": {
   "file": "R/data_validate_helpers.R",
-  "line": 1015,
+  "line": 1113,
   "ported": true,
   "python": "metacheck.datacheck._spreadsheet_blocks:_dv_ods_sheet_facts"
  },
@@ -3035,6 +3700,18 @@
   "line": 243,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_qualtrics_summary"
+ },
+ ".dv_r_object_findings": {
+  "file": "R/data_validate_helpers.R",
+  "line": 637,
+  "ported": true,
+  "python": "metacheck.modules._data_check:dv_r_object_findings"
+ },
+ ".dv_r_object_summary_text": {
+  "file": "R/data_validate_helpers.R",
+  "line": 671,
+  "ported": true,
+  "python": "metacheck.modules._data_check:dv_r_object_summary_text"
  },
  ".dv_rds_workspace_findings": {
   "file": "R/data_validate_helpers.R",
@@ -3068,7 +3745,7 @@
  },
  ".dv_space_csv_summary_text": {
   "file": "R/data_validate_helpers.R",
-  "line": 589,
+  "line": 687,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_space_csv_summary_text"
  },
@@ -3080,25 +3757,25 @@
  },
  ".dv_spreadsheet_findings": {
   "file": "R/data_validate_helpers.R",
-  "line": 603,
+  "line": 701,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_spreadsheet_findings"
  },
  ".dv_spreadsheet_offset_header": {
   "file": "R/data_validate_helpers.R",
-  "line": 760,
+  "line": 858,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_spreadsheet_offset_header"
  },
  ".dv_spreadsheet_report": {
   "file": "R/data_validate_helpers.R",
-  "line": 738,
+  "line": 836,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_spreadsheet_report"
  },
  ".dv_spreadsheet_summary_text": {
   "file": "R/data_validate_helpers.R",
-  "line": 729,
+  "line": 827,
   "ported": true,
   "python": "metacheck.modules._data_check:dv_spreadsheet_summary_text"
  },
@@ -3140,7 +3817,7 @@
  },
  ".empty_input_result": {
   "file": "R/paper.R",
-  "line": 731,
+  "line": 723,
   "ported": true,
   "python": "metacheck.modules._empty:empty_input_result"
  },
@@ -3152,19 +3829,19 @@
  },
  ".encase": {
   "file": "R/mod-funding_check.R",
-  "line": 545,
+  "line": 597,
   "ported": true,
   "python": "metacheck.modules._funding:_encase"
  },
  ".encode_missing_values": {
   "file": "R/data-codebooks.R",
-  "line": 346,
+  "line": 353,
   "ported": true,
   "python": "metacheck.datacheck.columns:_encode_missing_values"
  },
  ".encode_value_labels": {
   "file": "R/data-codebooks.R",
-  "line": 325,
+  "line": 332,
   "ported": true,
   "python": "metacheck.datacheck.columns:_encode_value_labels"
  },
@@ -3226,6 +3903,30 @@
   "ported": true,
   "python": "metacheck.modules.ethics_check:_ethics_declared"
  },
+ ".euctr_fetch": {
+  "file": "R/prereg-euctr.R",
+  "line": 54,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:_euctr_fetch"
+ },
+ ".euctr_key": {
+  "file": "R/prereg-euctr.R",
+  "line": 8,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:_euctr_key"
+ },
+ ".euctr_parse": {
+  "file": "R/prereg-euctr.R",
+  "line": 16,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:_euctr_parse"
+ },
+ ".euctr_record_row": {
+  "file": "R/prereg-euctr.R",
+  "line": 78,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:_euctr_record_row"
+ },
  ".europepmc_peer_reviews": {
   "file": "R/peer-review.R",
   "line": 135,
@@ -3240,77 +3941,83 @@
  },
  ".exact_double_json": {
   "file": "R/paper.R",
-  "line": 883,
+  "line": 874,
   "python": "metacheck.papers:_exact_double_json"
  },
  ".excel_sheets_safe": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 531,
+  "line": 562,
   "python": "metacheck.datacheck._spreadsheet_blocks:_excel_sheets_safe"
  },
  ".expand_compressed": {
   "file": "R/zip-peek.R",
-  "line": 2275,
+  "line": 2298,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_expand_compressed"
  },
  ".expand_tar": {
   "file": "R/zip-peek.R",
-  "line": 2128,
+  "line": 2151,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_expand_tar"
  },
  ".expand_zip": {
   "file": "R/zip-peek.R",
-  "line": 2051,
+  "line": 2074,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_expand_zip"
  },
  ".extract_codebook_positional": {
   "file": "R/data-codebooks.R",
-  "line": 692,
+  "line": 699,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_codebook_positional"
  },
  ".extract_haven_labels": {
   "file": "R/data-codebooks.R",
-  "line": 1032,
+  "line": 1039,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_haven_labels"
  },
  ".extract_json_codebook": {
   "file": "R/data-codebooks.R",
-  "line": 842,
+  "line": 849,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_json_codebook"
  },
  ".extract_markdown_codebook": {
   "file": "R/data-codebooks.R",
-  "line": 752,
+  "line": 759,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_markdown_codebook"
  },
  ".extract_rich_text": {
   "file": "R/data-codebooks.R",
-  "line": 1198,
+  "line": 1205,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_rich_text"
  },
  ".extract_spreadsheet_codebook": {
   "file": "R/data-codebooks.R",
-  "line": 903,
+  "line": 910,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_spreadsheet_codebook"
  },
  ".extract_structured_codebook": {
   "file": "R/data-codebooks.R",
-  "line": 938,
+  "line": 945,
   "ported": true,
   "python": "metacheck.datacheck.columns:_extract_structured_codebook"
  },
+ ".extraction_quality_one": {
+  "file": "R/paper-extraction.R",
+  "line": 36,
+  "ported": true,
+  "python": "metacheck.papers.extraction:_extraction_quality_one"
+ },
  ".fallback_extract_doi": {
   "file": "R/import-docx-refs-fallback.R",
-  "line": 64,
+  "line": 83,
   "ported": true,
   "python": "metacheck.io.docx:_fallback_extract_doi"
  },
@@ -3328,7 +4035,7 @@
  },
  ".fallback_split_authors": {
   "file": "R/import-docx-refs-fallback.R",
-  "line": 72,
+  "line": 91,
   "ported": true,
   "python": "metacheck.io.docx:_fallback_split_authors"
  },
@@ -3437,7 +4144,7 @@
  },
  ".figure_table_refs_run": {
   "file": "R/mod-bibr-extras.R",
-  "line": 526,
+  "line": 554,
   "ported": true,
   "python": "metacheck.modules.figure_table_refs:figure_table_refs"
  },
@@ -3528,19 +4235,19 @@
  },
  ".file_tree": {
   "file": "R/file-tree.R",
-  "line": 371,
+  "line": 373,
   "ported": true,
   "python": "metacheck.report.file_tree:file_tree"
  },
  ".file_tree_block": {
   "file": "R/file-tree.R",
-  "line": 232,
+  "line": 233,
   "ported": true,
   "python": "metacheck.report.file_tree:file_tree_block"
  },
  ".file_tree_drop_from_report": {
   "file": "R/file-tree.R",
-  "line": 359,
+  "line": 361,
   "ported": true,
   "python": "metacheck.report.file_tree:file_tree_drop_from_report"
  },
@@ -3552,13 +4259,13 @@
  },
  ".file_tree_from_report": {
   "file": "R/file-tree.R",
-  "line": 351,
+  "line": 353,
   "ported": true,
   "python": "metacheck.report.file_tree:file_tree_from_report"
  },
  ".file_tree_report_range": {
   "file": "R/file-tree.R",
-  "line": 338,
+  "line": 340,
   "ported": true,
   "python": "metacheck.report.file_tree:file_tree_report_range"
  },
@@ -3576,25 +4283,25 @@
  },
  ".find_coding_instruction_col": {
   "file": "R/data-codebooks.R",
-  "line": 659,
+  "line": 666,
   "ported": true,
   "python": "metacheck.datacheck.columns:_find_coding_instruction_col"
  },
  ".find_missing_value_col": {
   "file": "R/data-codebooks.R",
-  "line": 590,
+  "line": 597,
   "ported": true,
   "python": "metacheck.datacheck.columns:_find_missing_value_col"
  },
  ".find_question_col": {
   "file": "R/data-codebooks.R",
-  "line": 630,
+  "line": 637,
   "ported": true,
   "python": "metacheck.datacheck.columns:_find_question_col"
  },
  ".find_value_label_col": {
   "file": "R/data-codebooks.R",
-  "line": 601,
+  "line": 608,
   "ported": true,
   "python": "metacheck.datacheck.columns:_find_value_label_col"
  },
@@ -3610,7 +4317,7 @@
  },
  ".fit_budget": {
   "file": "R/zip-peek.R",
-  "line": 1892,
+  "line": 1915,
   "python": "metacheck.archives.zip_peek:_fit_budget"
  },
  ".format_wait_duration": {
@@ -3621,7 +4328,8 @@
  },
  ".formula_names": {
   "file": "R/scale-candidates.R",
-  "line": 329,
+  "line": 466,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_formula_names"
  },
  ".fsd_ddi_xml": {
@@ -3644,33 +4352,27 @@
  },
  ".ftr_escape_regex": {
   "file": "R/mod-bibr-extras.R",
-  "line": 412,
+  "line": 440,
   "ported": true,
   "python": "metacheck.modules.figure_table_refs:_mention"
  },
  ".ftr_float_name": {
   "file": "R/mod-bibr-extras.R",
-  "line": 422,
+  "line": 450,
   "ported": true,
   "python": "metacheck.modules.figure_table_refs:_name"
  },
  ".ftr_mention_pattern": {
   "file": "R/mod-bibr-extras.R",
-  "line": 416,
+  "line": 444,
   "ported": true,
   "python": "metacheck.modules.figure_table_refs:_mention"
  },
  ".ftr_paper_rows": {
   "file": "R/mod-bibr-extras.R",
-  "line": 427,
+  "line": 455,
   "ported": true,
   "python": "metacheck.modules.figure_table_refs:_paper_rows"
- },
- ".funding_bibr_statements": {
-  "file": "R/paper-type.R",
-  "line": 61,
-  "ported": true,
-  "python": "metacheck.modules.funding_check:_funding_declared_statement"
  },
  ".funding_declared": {
   "file": "R/mod-funding_check.R",
@@ -3680,7 +4382,7 @@
  },
  ".funding_declared_statement": {
   "file": "R/mod-funding_check.R",
-  "line": 92,
+  "line": 144,
   "ported": true,
   "python": "metacheck.modules.funding_check:_funding_declared_statement"
  },
@@ -3692,13 +4394,13 @@
  },
  ".funding_section_statement": {
   "file": "R/mod-funding_check.R",
-  "line": 113,
+  "line": 165,
   "ported": true,
   "python": "metacheck.modules.funding_check:_funding_section_statement"
  },
  ".gb": {
   "file": "R/memory_guard.R",
-  "line": 178,
+  "line": 210,
   "python": "metacheck.datacheck._memory_guard:_gb"
  },
  ".generic_key": {
@@ -3760,7 +4462,7 @@
  },
  ".github_raw_parts": {
   "file": "R/repo-download.R",
-  "line": 756,
+  "line": 762,
   "python": "metacheck.archives.download:_github_raw_parts"
  },
  ".github_repo_name": {
@@ -3875,13 +4577,13 @@
  },
  ".haven_value_labels": {
   "file": "R/data-codebooks.R",
-  "line": 431,
+  "line": 438,
   "ported": true,
   "python": "metacheck.datacheck.columns:_haven_value_labels"
  },
  ".head_keep_attrs": {
   "file": "R/data-read.R",
-  "line": 1070,
+  "line": 1306,
   "python": "metacheck.datacheck.files:_head_keep_attrs"
  },
  ".head_size": {
@@ -3974,44 +4676,80 @@
   "line": 21,
   "python": "metacheck.archives.icpsr:_icpsr_doi_of"
  },
+ ".ictrp_date": {
+  "file": "R/prereg-ictrp.R",
+  "line": 110,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_date"
+ },
+ ".ictrp_key": {
+  "file": "R/prereg-ictrp.R",
+  "line": 22,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_key"
+ },
+ ".ictrp_online": {
+  "file": "R/prereg-ictrp.R",
+  "line": 63,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_online"
+ },
+ ".ictrp_record_row": {
+  "file": "R/prereg-ictrp.R",
+  "line": 138,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_record_row"
+ },
+ ".ictrp_registries": {
+  "file": "R/prereg-ictrp.R",
+  "line": 13,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_registries"
+ },
+ ".ictrp_snapshot": {
+  "file": "R/prereg-ictrp.R",
+  "line": 34,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_ictrp_snapshot"
+ },
  ".id_from_patterns": {
   "file": "R/repo-download.R",
-  "line": 431,
+  "line": 437,
   "python": "metacheck.archives.download:_id_from_patterns"
  },
  ".identify_scales_prefix_llm": {
   "file": "R/mod-codebook_check.R",
-  "line": 1738,
+  "line": 1761,
   "ported": true,
   "python": "metacheck.modules._codebook:_identify_scales_prefix_llm"
  },
  ".identify_scales_rules": {
   "file": "R/mod-codebook_check.R",
-  "line": 400,
+  "line": 398,
   "ported": true,
   "python": "metacheck.modules._codebook:_identify_scales_rules"
  },
  ".identify_scales_selfgen": {
   "file": "R/mod-codebook_check.R",
-  "line": 2513,
+  "line": 2518,
   "ported": true,
   "python": "metacheck.modules._codebook:_identify_scales_selfgen"
  },
  ".identify_scales_text_llm": {
   "file": "R/mod-codebook_check.R",
-  "line": 1615,
+  "line": 1636,
   "ported": true,
   "python": "metacheck.modules._codebook:_identify_scales_text_llm"
  },
  ".identify_tasks_rules": {
   "file": "R/mod-codebook_check.R",
-  "line": 563,
+  "line": 561,
   "ported": true,
   "python": "metacheck.modules._codebook:_identify_tasks_rules"
  },
  ".in_download_folder": {
   "file": "R/zip-peek.R",
-  "line": 1992,
+  "line": 2015,
   "ported": true,
   "python": "metacheck.report.html_output:_in_download_folder"
  },
@@ -4086,9 +4824,63 @@
  },
  ".inner_file_type": {
   "file": "R/zip-peek.R",
-  "line": 1967,
+  "line": 1990,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_ext_type"
+ },
+ ".inplasy_date": {
+  "file": "R/prereg-inplasy.R",
+  "line": 120,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_date"
+ },
+ ".inplasy_fetch": {
+  "file": "R/prereg-inplasy.R",
+  "line": 104,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_fetch"
+ },
+ ".inplasy_key": {
+  "file": "R/prereg-inplasy.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_key"
+ },
+ ".inplasy_ligatures": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_INPLASY_LIGATURES"
+ },
+ ".inplasy_pdf_text": {
+  "file": "R/prereg-inplasy.R",
+  "line": 24,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_pdf_text"
+ },
+ ".inplasy_record_row": {
+  "file": "R/prereg-inplasy.R",
+  "line": 123,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_record_row"
+ },
+ ".inplasy_sections": {
+  "file": "R/prereg-inplasy.R",
+  "line": 75,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_sections"
+ },
+ ".inplasy_stops": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_INPLASY_STOPS"
+ },
+ ".inplasy_url": {
+  "file": "R/prereg-inplasy.R",
+  "line": 14,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_inplasy_url"
  },
  ".invenio_doi_prefixes": {
   "file": "R/repo-tables.R",
@@ -4180,19 +4972,31 @@
  },
  ".is_archive_name": {
   "file": "R/zip-peek.R",
-  "line": 1800,
+  "line": 1823,
   "python": "metacheck.archives.zip_peek:_is_archive_name"
  },
  ".is_bibr12": {
   "file": "R/import-bibr12.R",
-  "line": 195,
+  "line": 210,
   "ported": true,
   "python": "metacheck.io.bibr12:is_bibr12"
  },
  ".is_bibr12_paper_object_data": {
   "file": "R/import-bibr12.R",
-  "line": 364,
+  "line": 411,
   "python": "metacheck.io.bibr12:_is_bibr12_paper_object_data"
+ },
+ ".is_bibr13": {
+  "file": "R/import-bibr12.R",
+  "line": 219,
+  "ported": true,
+  "python": "metacheck.io.bibr12:is_bibr13"
+ },
+ ".is_dash_abbreviation": {
+  "file": "R/scale-names.R",
+  "line": 248,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_is_dash_abbreviation"
  },
  ".is_geotiff": {
   "file": "R/data-files-classify.R",
@@ -4220,7 +5024,7 @@
  },
  ".is_login_page": {
   "file": "R/repo-download.R",
-  "line": 1004,
+  "line": 1010,
   "ported": true,
   "python": "metacheck.archives.download:_is_login_page"
  },
@@ -4255,19 +5059,19 @@
  },
  ".is_r_package_file": {
   "file": "R/data-files-classify.R",
-  "line": 823,
+  "line": 830,
   "ported": true,
   "python": "metacheck.datacheck.files:_is_r_package_file"
  },
  ".is_r_package_service_file": {
   "file": "R/data-files-classify.R",
-  "line": 756,
+  "line": 763,
   "ported": true,
   "python": "metacheck.datacheck.files:_is_r_package_service_file"
  },
  ".is_readable_archive": {
   "file": "R/zip-peek.R",
-  "line": 1793,
+  "line": 1816,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_is_readable_archive"
  },
@@ -4279,7 +5083,7 @@
  },
  ".is_single_compress": {
   "file": "R/zip-peek.R",
-  "line": 1790,
+  "line": 1813,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_is_single_compress"
  },
@@ -4297,7 +5101,7 @@
  },
  ".is_tar_archive": {
   "file": "R/zip-peek.R",
-  "line": 1785,
+  "line": 1808,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_is_tar_archive"
  },
@@ -4321,7 +5125,7 @@
  },
  ".is_zip": {
   "file": "R/zip-peek.R",
-  "line": 1783,
+  "line": 1806,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_is_zip"
  },
@@ -4331,6 +5135,36 @@
   "ported": true,
   "python": "metacheck.io.xml_records:_isc_to_bibr12"
  },
+ ".isrctn_contacts": {
+  "file": "R/prereg-isrctn.R",
+  "line": 37,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_isrctn_contacts"
+ },
+ ".isrctn_fetch": {
+  "file": "R/prereg-isrctn.R",
+  "line": 16,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_isrctn_fetch"
+ },
+ ".isrctn_fields": {
+  "file": "R/prereg-isrctn.R",
+  "line": 154,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_isrctn_fields"
+ },
+ ".isrctn_key": {
+  "file": "R/prereg-isrctn.R",
+  "line": 9,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_isrctn_key"
+ },
+ ".isrctn_record_row": {
+  "file": "R/prereg-isrctn.R",
+  "line": 57,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_isrctn_record_row"
+ },
  ".item_runs": {
   "file": "R/data-formats-heuristics.R",
   "line": 1027,
@@ -4339,29 +5173,31 @@
  },
  ".item_text_key": {
   "file": "R/data-codebooks.R",
-  "line": 275,
+  "line": 282,
   "ported": true,
   "python": "metacheck.datacheck.columns:_item_text_key"
  },
  ".jaccard": {
   "file": "R/scale-candidates.R",
-  "line": 207,
+  "line": 237,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_jaccard"
  },
  ".jaccard_matrix": {
   "file": "R/scale-candidates.R",
-  "line": 191,
+  "line": 221,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_jaccard_matrix"
  },
  ".jasp_analyses_summary": {
   "file": "R/jasp.R",
-  "line": 302,
+  "line": 314,
   "ported": true,
   "python": "metacheck.statout.jasp:_jasp_analyses_summary"
  },
  ".jasp_binary_labels": {
   "file": "R/jasp.R",
-  "line": 142,
+  "line": 154,
   "ported": true,
   "python": "metacheck.statout.jasp:_jasp_binary_labels"
  },
@@ -4370,6 +5206,12 @@
   "line": 164,
   "ported": true,
   "python": "metacheck.statout.stat_tables:_jasp_clean_colname"
+ },
+ ".jasp_item_sets": {
+  "file": "R/scale-candidates.R",
+  "line": 382,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_jasp_item_sets"
  },
  ".jasp_structured_tables": {
   "file": "R/stat-tables.R",
@@ -4569,9 +5411,111 @@
   "ported": true,
   "python": "metacheck.statout.stat_tables:_jmv_table_to_df"
  },
+ ".journal_builtin": {
+  "file": "R/db-journals.R",
+  "line": 228,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_builtin"
+ },
+ ".journal_date": {
+  "file": "R/db-journals.R",
+  "line": 237,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_date"
+ },
+ ".journal_from_qlever": {
+  "file": "R/db-journals.R",
+  "line": 320,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_from_qlever"
+ },
+ ".journal_from_snapshot": {
+  "file": "R/db-journals.R",
+  "line": 292,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_from_snapshot"
+ },
+ ".journal_lists": {
+  "file": "R/db-journals.R",
+  "line": 213,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_lists"
+ },
+ ".journal_literal": {
+  "file": "R/db-journals.R",
+  "line": 42,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_literal"
+ },
+ ".journal_local_path": {
+  "file": "R/db-journals.R",
+  "line": 233,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_local_path"
+ },
+ ".journal_names_list": {
+  "file": "R/db-journals.R",
+  "line": 97,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_names_list"
+ },
+ ".journal_names_query": {
+  "file": "R/db-journals.R",
+  "line": 61,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_names_query"
+ },
+ ".journal_qid": {
+  "file": "R/db-journals.R",
+  "line": 43,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_qid"
+ },
+ ".journal_refresh": {
+  "file": "R/db-journals.R",
+  "line": 261,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_refresh"
+ },
+ ".journal_sources": {
+  "file": "R/db-journals.R",
+  "line": 251,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_sources"
+ },
+ ".journal_sparql": {
+  "file": "R/db-journals.R",
+  "line": 30,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_sparql"
+ },
+ ".journal_successions_list": {
+  "file": "R/db-journals.R",
+  "line": 203,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_successions_list"
+ },
+ ".journal_successions_query": {
+  "file": "R/db-journals.R",
+  "line": 124,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_successions_query"
+ },
+ ".journal_usable": {
+  "file": "R/db-journals.R",
+  "line": 242,
+  "ported": true,
+  "python": "metacheck.db.journals:_journal_usable"
+ },
+ ".json_chr": {
+  "file": "R/db-crossref.R",
+  "line": 4,
+  "ported": true,
+  "python": "metacheck.db.doi:_json_chr"
+ },
  ".json_exact_doubles": {
   "file": "R/paper.R",
-  "line": 895,
+  "line": 886,
   "python": "metacheck.papers:_json_exact_doubles"
  },
  ".json_extract_first_object": {
@@ -4582,14 +5526,26 @@
  },
  ".json_field": {
   "file": "R/data-codebooks.R",
-  "line": 794,
+  "line": 801,
   "ported": true,
   "python": "metacheck.datacheck.columns:_json_field"
  },
  ".json_get": {
   "file": "R/repo-download.R",
-  "line": 458,
+  "line": 464,
   "python": "metacheck.archives.download:_json_get"
+ },
+ ".json_int": {
+  "file": "R/db-crossref.R",
+  "line": 11,
+  "ported": true,
+  "python": "metacheck.db.doi:_json_int"
+ },
+ ".json_path": {
+  "file": "R/prereg-ctgov.R",
+  "line": 22,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_json_path"
  },
  ".json_strings": {
   "file": "R/json-text.R",
@@ -4603,7 +5559,7 @@
  },
  ".json_value_labels": {
   "file": "R/data-codebooks.R",
-  "line": 815,
+  "line": 822,
   "ported": true,
   "python": "metacheck.datacheck.columns:_json_value_labels"
  },
@@ -4783,7 +5739,8 @@
  },
  ".label_start_sets": {
   "file": "R/scale-candidates.R",
-  "line": 261,
+  "line": 291,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_label_start_sets"
  },
  ".ldbase_get": {
@@ -4853,7 +5810,7 @@
  },
  ".license_check_run": {
   "file": "R/mod-bibr-extras.R",
-  "line": 348,
+  "line": 376,
   "ported": true,
   "python": "metacheck.modules.license_check:license_check"
  },
@@ -4889,7 +5846,7 @@
  },
  ".line_step_ok": {
   "file": "R/import-read.R",
-  "line": 533,
+  "line": 565,
   "python": "metacheck.io.read:_line_step_ok"
  },
  ".links_in_text": {
@@ -4935,7 +5892,7 @@
  },
  ".llm_classify_batched": {
   "file": "R/data-study-grouping.R",
-  "line": 319,
+  "line": 345,
   "ported": true,
   "python": "metacheck.datacheck.files:_llm_classify_batched"
  },
@@ -4990,9 +5947,14 @@
   "ported": true,
   "python": "metacheck.llm.core:_llm_systemic_notice"
  },
+ ".load_haven_if_labelled": {
+  "file": "R/data-read.R",
+  "line": 916,
+  "python": "metacheck.datacheck.files:_load_haven_if_labelled"
+ },
  ".load_module_tables": {
   "file": "R/module.R",
-  "line": 766,
+  "line": 795,
   "ported": true,
   "python": "metacheck.repro.tables:_load_module_tables"
  },
@@ -5009,7 +5971,7 @@
  },
  ".looks_like_freetext_labels": {
   "file": "R/data-codebooks.R",
-  "line": 417,
+  "line": 424,
   "ported": true,
   "python": "metacheck.datacheck.columns:_looks_like_freetext_labels"
  },
@@ -5021,13 +5983,13 @@
  },
  ".looks_like_varnames": {
   "file": "R/data-codebooks.R",
-  "line": 671,
+  "line": 678,
   "ported": true,
   "python": "metacheck.datacheck.columns:_looks_like_varnames"
  },
  ".looks_like_wording": {
   "file": "R/data-codebooks.R",
-  "line": 680,
+  "line": 687,
   "ported": true,
   "python": "metacheck.datacheck.columns:_looks_like_wording"
  },
@@ -5063,32 +6025,32 @@
  },
  ".match_informative": {
   "file": "R/match-reported.R",
-  "line": 1115,
+  "line": 1117,
   "python": "metacheck.statout.match_reported:_match_informative"
  },
  ".match_sig_digits": {
   "file": "R/match-reported.R",
-  "line": 1105,
+  "line": 1107,
   "python": "metacheck.statout.match_reported:_match_sig_digits"
  },
  ".match_single_ok": {
   "file": "R/match-reported.R",
-  "line": 1148,
+  "line": 1150,
   "python": "metacheck.statout.match_reported:_match_single_ok"
  },
  ".match_strong": {
   "file": "R/match-reported.R",
-  "line": 1129,
+  "line": 1131,
   "python": "metacheck.statout.match_reported:_match_strong"
  },
  ".match_threshold": {
   "file": "R/match-reported.R",
-  "line": 1137,
+  "line": 1139,
   "python": "metacheck.statout.match_reported:_match_threshold"
  },
  ".match_value_key": {
   "file": "R/match-reported.R",
-  "line": 1162,
+  "line": 1164,
   "python": "metacheck.statout.match_reported:_match_value_key"
  },
  ".mathml_eq": {
@@ -5123,7 +6085,7 @@
  },
  ".max_words": {
   "file": "R/mod-funding_check.R",
-  "line": 564,
+  "line": 616,
   "ported": true,
   "python": "metacheck.modules._funding:_max_words"
  },
@@ -5133,9 +6095,51 @@
   "ported": true,
   "python": "metacheck.http:request"
  },
+ ".mcp_df_to_list": {
+  "file": "R/mcp.R",
+  "line": 72,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_df_to_list"
+ },
+ ".mcp_format_output": {
+  "file": "R/mcp.R",
+  "line": 79,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_format_output"
+ },
+ ".mcp_handle_request": {
+  "file": "R/mcp.R",
+  "line": 210,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_handle_request"
+ },
+ ".mcp_read_paper": {
+  "file": "R/mcp.R",
+  "line": 52,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_read_paper"
+ },
+ ".mcp_run_tool": {
+  "file": "R/mcp.R",
+  "line": 151,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_run_tool"
+ },
+ ".mcp_tool_defs": {
+  "file": "R/mcp.R",
+  "line": 90,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_tool_defs"
+ },
+ ".mcp_tool_name": {
+  "file": "R/mcp.R",
+  "line": 45,
+  "ported": true,
+  "python": "metacheck.mcp:_mcp_tool_name"
+ },
  ".median_nchar": {
   "file": "R/data-files-classify.R",
-  "line": 1105,
+  "line": 1112,
   "python": "metacheck.datacheck.files:_median_nchar"
  },
  ".memory_available": {
@@ -5147,6 +6151,12 @@
   "file": "R/memory_guard.R",
   "line": 19,
   "python": "metacheck.datacheck._memory_guard:_memory_guard_bytes"
+ },
+ ".memory_guard_min_use": {
+  "file": "R/memory_guard.R",
+  "line": 134,
+  "ported": true,
+  "python": "metacheck.datacheck._memory_guard:_memory_guard_min_use"
  },
  ".memory_guard_needed": {
   "file": "R/memory_guard.R",
@@ -5238,6 +6248,11 @@
   "ported": true,
   "python": "metacheck.archives.cache:_metacheck_dir_size"
  },
+ ".metacheck_libpaths": {
+  "file": "R/memory_guard.R",
+  "line": 117,
+  "python": "metacheck.datacheck._memory_guard:_metacheck_libpaths"
+ },
  ".metacheck_state_dir": {
   "file": "R/api-keys.R",
   "line": 95,
@@ -5300,7 +6315,7 @@
  },
  ".missing_from_value_labels": {
   "file": "R/data-codebooks.R",
-  "line": 577,
+  "line": 584,
   "ported": true,
   "python": "metacheck.datacheck.columns:_missing_from_value_labels"
  },
@@ -5318,7 +6333,7 @@
  },
  ".module_chapter_link": {
   "file": "R/report.R",
-  "line": 988,
+  "line": 1004,
   "python": "metacheck.report.report:_module_chapter_link"
  },
  ".module_check_names": {
@@ -5338,7 +6353,7 @@
  },
  ".module_file_sig": {
   "file": "R/module.R",
-  "line": 338,
+  "line": 364,
   "python": "metacheck.module:_module_file_sig"
  },
  ".module_installed_files": {
@@ -5346,9 +6361,15 @@
   "line": 289,
   "python": "metacheck.packs.install:_module_installed_files"
  },
+ ".module_llm_set": {
+  "file": "R/module.R",
+  "line": 262,
+  "ported": true,
+  "python": "metacheck.module:_module_llm_set"
+ },
  ".module_load_into": {
   "file": "R/module.R",
-  "line": 351,
+  "line": 377,
   "python": "metacheck.module:_module_load_into"
  },
  ".module_repo_files": {
@@ -5373,7 +6394,7 @@
  },
  ".move_extracted": {
   "file": "R/zip-peek.R",
-  "line": 2018,
+  "line": 2041,
   "python": "metacheck.archives.zip_peek:_move_extracted"
  },
  ".mplus_export_syntax": {
@@ -5479,23 +6500,33 @@
  },
  ".name_all_but_last": {
   "file": "R/scale-candidates.R",
-  "line": 223,
+  "line": 253,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_name_all_but_last"
  },
  ".name_first_part": {
   "file": "R/scale-candidates.R",
-  "line": 219,
+  "line": 249,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_name_first_part"
  },
  ".name_parts": {
   "file": "R/scale-candidates.R",
-  "line": 216,
+  "line": 246,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_name_parts"
  },
  ".name_template": {
   "file": "R/scale-candidates.R",
-  "line": 232,
+  "line": 262,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_name_template"
+ },
+ ".non_ref_text_rows": {
+  "file": "R/stats.R",
+  "line": 134,
+  "ported": true,
+  "python": "metacheck.stats.core:_non_ref_text_rows"
  },
  ".norm_df": {
   "file": "R/match-reported.R",
@@ -5511,7 +6542,8 @@
  },
  ".norm_name": {
   "file": "R/scale-candidates.R",
-  "line": 213,
+  "line": 243,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_norm_name"
  },
  ".norm_num": {
@@ -5546,7 +6578,8 @@
  },
  ".number_pos_sets": {
   "file": "R/scale-candidates.R",
-  "line": 286,
+  "line": 316,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_number_pos_sets"
  },
  ".numeric_col_fraction": {
@@ -5557,8 +6590,51 @@
  },
  ".numeric_matrix": {
   "file": "R/scale-candidates.R",
-  "line": 489,
+  "line": 681,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_numeric_matrix"
+ },
+ ".occasion_marker": {
+  "file": "R/scale-occasions.R",
+  "line": 29,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_occasion_marker"
+ },
+ ".occasion_name_rank": {
+  "file": "R/scale-occasions.R",
+  "line": 102,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_occasion_name_rank"
+ },
+ ".occasion_number_words": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_OCCASION_NUMBER_WORDS"
+ },
+ ".occasion_pair": {
+  "file": "R/scale-occasions.R",
+  "line": 83,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_occasion_pair"
+ },
+ ".occasion_pieces": {
+  "file": "R/scale-occasions.R",
+  "line": 20,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_occasion_pieces"
+ },
+ ".occasion_wording": {
+  "file": "R/scale-occasions.R",
+  "line": 62,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_occasion_wording"
+ },
+ ".occasion_words": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_OCCASION_WORDS"
  },
  ".ocr_lines_to_bibr12": {
   "file": "R/import-xml-text.R",
@@ -5574,39 +6650,39 @@
  },
  ".ods_inspect_blocks": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 891,
+  "line": 922,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_inspect_blocks"
  },
  ".ods_read_blocks": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 831,
+  "line": 862,
   "ported": true,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_inspect_blocks"
  },
  ".ods_sheets_safe": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 809,
+  "line": 840,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_sheets_safe"
  },
  ".ods_split": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 795,
+  "line": 826,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_split"
  },
  ".ods_split_tables": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 650,
+  "line": 681,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_split_tables"
  },
  ".ods_xml_con": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 618,
+  "line": 649,
   "ported": true,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_open_xml"
  },
  ".ods_xml_size": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 624,
+  "line": 655,
   "python": "metacheck.datacheck._spreadsheet_blocks:_ods_xml_size"
  },
  ".ojs_meta": {
@@ -5623,7 +6699,7 @@
  },
  ".omit_for_size": {
   "file": "R/repo-download.R",
-  "line": 400,
+  "line": 406,
   "ported": true,
   "python": "metacheck.archives.dataverse:_omit_for_size"
  },
@@ -5701,12 +6777,20 @@
  },
  ".omv_formulas": {
   "file": "R/scale-candidates.R",
-  "line": 317,
+  "line": 347,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_omv_formulas"
+ },
+ ".omv_item_sets": {
+  "file": "R/scale-candidates.R",
+  "line": 416,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_omv_item_sets"
  },
  ".omv_strings_at": {
   "file": "R/omv.R",
   "line": 177,
+  "ported": true,
   "python": "metacheck.statout.omv:_omv_strings_at"
  },
  ".onAttach": {
@@ -5769,56 +6853,74 @@
  },
  ".openalex_add_abstract": {
   "file": "R/db-crossref.R",
-  "line": 877,
+  "line": 1319,
   "ported": true,
   "python": "metacheck.db.crossref:_openalex_add_abstract"
  },
  ".openalex_headers": {
   "file": "R/db-crossref.R",
-  "line": 842,
+  "line": 1284,
+  "ported": true,
   "python": "metacheck.db.crossref:_openalex_headers"
  },
  ".openalex_key_check": {
   "file": "R/db-crossref.R",
-  "line": 853,
+  "line": 1295,
+  "ported": true,
   "python": "metacheck.db.crossref:_openalex_key_check"
  },
  ".openalex_limit": {
   "file": "R/db-crossref.R",
-  "line": 861,
+  "line": 1303,
+  "ported": true,
   "python": "metacheck.db.crossref:_openalex_limit"
  },
  ".osd_add_reliability": {
   "file": "R/mod-codebook_check.R",
-  "line": 2393,
+  "line": 2398,
+  "ported": true,
   "python": "metacheck.modules._codebook:_osd_add_reliability"
  },
  ".osd_code_and_provenance": {
   "file": "R/data-codebooks.R",
-  "line": 177,
+  "line": 180,
   "ported": true,
   "python": "metacheck.datacheck.columns:_osd_code_and_provenance"
  },
  ".osd_dedup_by_source": {
   "file": "R/mod-codebook_check.R",
-  "line": 2292,
+  "line": 2297,
   "ported": true,
   "python": "metacheck.modules._codebook:_osd_dedup_by_source"
  },
  ".osd_likert_options": {
   "file": "R/mod-codebook_check.R",
-  "line": 1914,
+  "line": 1940,
   "ported": true,
   "python": "metacheck.modules._codebook:_osd_likert_options"
  },
+ ".osd_merge_occasions": {
+  "file": "R/scale-occasions.R",
+  "line": 125,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_osd_merge_occasions"
+ },
+ ".osd_occasion_views": {
+  "file": "R/scale-occasions.R",
+  "line": 228,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_occasions:_osd_occasion_views"
+ },
  ".osd_problems": {
   "file": "R/mod-codebook_check.R",
-  "line": 2322,
+  "line": 2327,
+  "ported": true,
   "python": "metacheck.modules._codebook:_osd_problems"
  },
  ".osd_reliability_in": {
   "file": "R/mod-codebook_check.R",
-  "line": 2411,
+  "line": 2416,
+  "ported": true,
   "python": "metacheck.modules._codebook:_osd_reliability_in"
  },
  ".osd_safe_code": {
@@ -5846,17 +6948,17 @@
  },
  ".osf_complete_contributors": {
   "file": "R/archive-osf-helpers.R",
-  "line": 680,
+  "line": 684,
   "python": "metacheck.archives.osf_helpers:_osf_complete_contributors"
  },
  ".osf_complete_table": {
   "file": "R/archive-osf-helpers.R",
-  "line": 716,
+  "line": 720,
   "python": "metacheck.archives.osf_helpers:_osf_complete_table"
  },
  ".osf_contributors": {
   "file": "R/archive-osf-helpers.R",
-  "line": 644,
+  "line": 648,
   "python": "metacheck.archives.osf_helpers:_osf_contributors"
  },
  ".osf_download_addons": {
@@ -5885,68 +6987,68 @@
  },
  ".osf_embed_refused": {
   "file": "R/archive-osf-helpers.R",
-  "line": 523,
+  "line": 527,
   "python": "metacheck.archives.osf_helpers:_osf_embed_refused"
  },
  ".osf_error_detail": {
   "file": "R/archive-osf-helpers.R",
-  "line": 514,
+  "line": 518,
   "python": "metacheck.archives.osf_helpers:_osf_error_detail"
  },
  ".osf_error_result": {
   "file": "R/archive-osf.R",
-  "line": 853,
+  "line": 854,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_error_result"
  },
  ".osf_errors": {
   "file": "R/archive-osf-helpers.R",
-  "line": 506,
+  "line": 510,
   "python": "metacheck.archives.osf_helpers:_osf_errors"
  },
  ".osf_expand_user_ids": {
   "file": "R/archive-osf-helpers.R",
-  "line": 1096,
+  "line": 1106,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_expand_user_ids"
  },
  ".osf_file_data": {
   "file": "R/archive-osf-helpers.R",
-  "line": 782,
+  "line": 788,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_file_data"
  },
  ".osf_file_server_known": {
   "file": "R/repo-download.R",
-  "line": 968,
+  "line": 974,
   "python": "metacheck.archives.download:_osf_file_server_known"
  },
  ".osf_file_server_remember": {
   "file": "R/repo-download.R",
-  "line": 962,
+  "line": 968,
   "python": "metacheck.archives.download:_osf_file_server_remember"
  },
  ".osf_file_server_url": {
   "file": "R/repo-download.R",
-  "line": 926,
+  "line": 932,
   "ported": true,
   "python": "metacheck.archives.download:_osf_file_server_url"
  },
  ".osf_get_one_page": {
   "file": "R/archive-osf.R",
-  "line": 1063,
+  "line": 1064,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_get_one_page"
  },
  ".osf_get_pages_parallel": {
   "file": "R/archive-osf.R",
-  "line": 1203,
+  "line": 1286,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_get_pages_parallel"
  },
  ".osf_github_files": {
   "file": "R/archive-osf-helpers.R",
-  "line": 436,
+  "line": 440,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_github_files"
  },
@@ -5964,13 +7066,13 @@
  },
  ".osf_is_transient": {
   "file": "R/archive-osf.R",
-  "line": 839,
+  "line": 840,
   "ported": true,
   "python": "metacheck.archives.osf:_OSF_TRANSIENT_STATUSES"
  },
  ".osf_items_before": {
   "file": "R/archive-osf.R",
-  "line": 1051,
+  "line": 1052,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_items_before"
  },
@@ -5979,21 +7081,39 @@
   "line": 170,
   "python": "metacheck.archives.osf_helpers:_osf_key_check"
  },
- ".osf_license": {
+ ".osf_license_id": {
   "file": "R/archive-osf-metadata.R",
-  "line": 151,
+  "line": 144,
   "ported": true,
-  "python": "metacheck.archives.osf_metadata:_osf_license"
+  "python": "metacheck.archives.osf_metadata:_osf_license_id"
+ },
+ ".osf_license_list": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.archives.osf_metadata:_OSF_LICENSE_LIST"
+ },
+ ".osf_license_name": {
+  "file": "R/archive-osf-metadata.R",
+  "line": 196,
+  "ported": true,
+  "python": "metacheck.archives.osf_metadata:_osf_license_name"
+ },
+ ".osf_license_names": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.archives.osf_metadata:_OSF_LICENSE_NAMES"
  },
  ".osf_lookup": {
   "file": "R/archive-osf.R",
-  "line": 1134,
+  "line": 1135,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_lookup"
  },
  ".osf_max_page_size": {
   "file": "R/archive-osf.R",
-  "line": 806,
+  "line": 807,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_max_page_size"
  },
@@ -6011,37 +7131,37 @@
  },
  ".osf_metadata_download": {
   "file": "R/archive-osf-metadata.R",
-  "line": 373,
+  "line": 433,
   "ported": true,
   "python": "metacheck.archives.osf_metadata:_osf_metadata_download"
  },
  ".osf_node_data": {
   "file": "R/archive-osf-helpers.R",
-  "line": 741,
+  "line": 745,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_node_data"
  },
  ".osf_node_metadata": {
   "file": "R/archive-osf-metadata.R",
-  "line": 202,
+  "line": 262,
   "ported": true,
   "python": "metacheck.archives.osf_metadata:_osf_node_metadata"
  },
  ".osf_node_record": {
   "file": "R/archive-osf-metadata.R",
-  "line": 173,
+  "line": 233,
   "ported": true,
   "python": "metacheck.archives.osf_metadata:_osf_node_record"
  },
  ".osf_parent_project": {
   "file": "R/archive-osf-helpers.R",
-  "line": 1202,
+  "line": 1212,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_parent_project"
  },
  ".osf_parse_response": {
   "file": "R/archive-osf-helpers.R",
-  "line": 540,
+  "line": 544,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_parse_response"
  },
@@ -6053,64 +7173,76 @@
  },
  ".osf_preprint_data": {
   "file": "R/archive-osf-helpers.R",
-  "line": 844,
+  "line": 850,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_preprint_data"
  },
  ".osf_record_simplify": {
   "file": "R/archive-osf.R",
-  "line": 1110,
+  "line": 1111,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_record_simplify"
  },
  ".osf_refusable_url": {
   "file": "R/archive-osf.R",
-  "line": 830,
+  "line": 831,
   "python": "metacheck.archives.osf:_osf_refusable_url"
  },
  ".osf_reg_data": {
   "file": "R/archive-osf-helpers.R",
-  "line": 884,
+  "line": 892,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_reg_data"
  },
  ".osf_retry_wait": {
   "file": "R/archive-osf.R",
-  "line": 848,
+  "line": 849,
   "python": "metacheck.archives.osf:_osf_retry_wait"
+ },
+ ".osf_snapshot_registration": {
+  "file": "R/archive-osf.R",
+  "line": 1228,
+  "ported": true,
+  "python": "metacheck.archives.osf:_osf_snapshot_registration"
+ },
+ ".osf_snapshot_schema": {
+  "file": "R/archive-osf.R",
+  "line": 1274,
+  "ported": true,
+  "python": "metacheck.archives.osf:_osf_snapshot_schema"
  },
  ".osf_status_error": {
   "file": "R/archive-osf.R",
-  "line": 816,
+  "line": 817,
   "ported": true,
   "python": "metacheck.archives.osf:_osf_status_error"
  },
  ".osf_storage_totals": {
   "file": "R/repo-download.R",
-  "line": 734,
+  "line": 740,
   "python": "metacheck.archives.download:_osf_storage_totals"
  },
  ".osf_tree": {
   "file": "R/archive-osf-helpers.R",
-  "line": 370,
+  "line": 374,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_tree"
  },
  ".osf_user_data": {
   "file": "R/archive-osf-helpers.R",
-  "line": 926,
+  "line": 936,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_user_data"
  },
  ".osf_user_nodes": {
   "file": "R/archive-osf-helpers.R",
-  "line": 1079,
+  "line": 1089,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_user_nodes"
  },
  ".osf_verify_downloads": {
   "file": "R/archive-osf-helpers.R",
-  "line": 1156,
+  "line": 1166,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:_osf_verify_downloads"
  },
@@ -6122,7 +7254,7 @@
  },
  ".osf_write_readme": {
   "file": "R/archive-osf-metadata.R",
-  "line": 257,
+  "line": 317,
   "ported": true,
   "python": "metacheck.archives.osf_metadata:_osf_write_readme"
  },
@@ -6134,7 +7266,7 @@
  },
  ".own_ascii": {
   "file": "R/repo-ownership.R",
-  "line": 622,
+  "line": 641,
   "python": "metacheck.archives.ownership:_own_ascii"
  },
  ".own_citations": {
@@ -6144,7 +7276,7 @@
  },
  ".own_classify": {
   "file": "R/repo-ownership.R",
-  "line": 563,
+  "line": 582,
   "python": "metacheck.archives.ownership:_own_classify"
  },
  ".own_core": {
@@ -6154,17 +7286,17 @@
  },
  ".own_cwords": {
   "file": "R/repo-ownership.R",
-  "line": 741,
+  "line": 760,
   "python": "metacheck.archives.ownership:_own_cwords"
  },
  ".own_dep_type": {
   "file": "R/repo-ownership.R",
-  "line": 590,
+  "line": 609,
   "python": "metacheck.archives.ownership:_own_dep_type"
  },
  ".own_doi_in": {
   "file": "R/repo-ownership.R",
-  "line": 757,
+  "line": 776,
   "python": "metacheck.archives.ownership:_own_doi_in"
  },
  ".own_facts": {
@@ -6174,23 +7306,28 @@
  },
  ".own_fam_clean": {
   "file": "R/repo-ownership.R",
-  "line": 644,
+  "line": 663,
   "python": "metacheck.archives.ownership:_own_fam_clean"
  },
  ".own_fam_keys": {
   "file": "R/repo-ownership.R",
-  "line": 657,
+  "line": 676,
   "python": "metacheck.archives.ownership:_own_fam_keys"
  },
  ".own_fam_words": {
   "file": "R/repo-ownership.R",
-  "line": 625,
+  "line": 644,
   "python": "metacheck.archives.ownership:_own_fam_words"
  },
  ".own_full_match": {
   "file": "R/repo-ownership.R",
-  "line": 726,
+  "line": 745,
   "python": "metacheck.archives.ownership:_own_full_match"
+ },
+ ".own_keep_all": {
+  "file": "R/repo-ownership.R",
+  "line": 495,
+  "python": "metacheck.archives.ownership:_own_keep_all"
  },
  ".own_key": {
   "file": "R/repo-ownership.R",
@@ -6199,12 +7336,12 @@
  },
  ".own_mark_publications": {
   "file": "R/repo-ownership.R",
-  "line": 581,
+  "line": 600,
   "python": "metacheck.archives.ownership:_own_mark_publications"
  },
  ".own_names_author": {
   "file": "R/repo-ownership.R",
-  "line": 678,
+  "line": 697,
   "python": "metacheck.archives.ownership:_own_names_author"
  },
  ".own_needle": {
@@ -6219,7 +7356,7 @@
  },
  ".own_org_match": {
   "file": "R/repo-ownership.R",
-  "line": 785,
+  "line": 804,
   "python": "metacheck.archives.ownership:_own_org_match"
  },
  ".own_paper_facts": {
@@ -6229,12 +7366,12 @@
  },
  ".own_people_author": {
   "file": "R/repo-ownership.R",
-  "line": 713,
+  "line": 732,
   "python": "metacheck.archives.ownership:_own_people_author"
  },
  ".own_person_family": {
   "file": "R/repo-ownership.R",
-  "line": 693,
+  "line": 712,
   "python": "metacheck.archives.ownership:_own_person_family"
  },
  ".own_preprint_link": {
@@ -6244,12 +7381,12 @@
  },
  ".own_prereg_said": {
   "file": "R/repo-ownership.R",
-  "line": 500,
+  "line": 519,
   "python": "metacheck.archives.ownership:_own_prereg_said"
  },
  ".own_preregistrations": {
   "file": "R/repo-ownership.R",
-  "line": 526,
+  "line": 545,
   "python": "metacheck.archives.ownership:_own_preregistrations"
  },
  ".own_reference_links": {
@@ -6264,7 +7401,7 @@
  },
  ".own_rel_dois": {
   "file": "R/repo-ownership.R",
-  "line": 761,
+  "line": 780,
   "python": "metacheck.archives.ownership:_own_rel_dois"
  },
  ".own_text_authors": {
@@ -6279,17 +7416,17 @@
  },
  ".own_title_in": {
   "file": "R/repo-ownership.R",
-  "line": 752,
+  "line": 771,
   "python": "metacheck.archives.ownership:_own_title_in"
  },
  ".own_title_names_repo": {
   "file": "R/repo-ownership.R",
-  "line": 809,
+  "line": 828,
   "python": "metacheck.archives.ownership:_own_title_names_repo"
  },
  ".own_tw": {
   "file": "R/repo-ownership.R",
-  "line": 747,
+  "line": 766,
   "python": "metacheck.archives.ownership:_own_tw"
  },
  ".p_clause": {
@@ -6299,7 +7436,7 @@
  },
  ".p_extract": {
   "file": "R/text-extractors.R",
-  "line": 189,
+  "line": 219,
   "python": "metacheck.text.extract:_p_extract"
  },
  ".p_name": {
@@ -6326,7 +7463,7 @@
  },
  ".p_table_cells": {
   "file": "R/text-extractors.R",
-  "line": 146,
+  "line": 173,
   "ported": true,
   "python": "metacheck.text.extract:_p_table_cells"
  },
@@ -6344,7 +7481,7 @@
  },
  ".paper_is_empty": {
   "file": "R/paper.R",
-  "line": 701,
+  "line": 693,
   "ported": true,
   "python": "metacheck.modules._empty:paper_is_empty"
  },
@@ -6361,7 +7498,7 @@
  },
  ".paper_notice": {
   "file": "R/paper.R",
-  "line": 716,
+  "line": 708,
   "ported": true,
   "python": "metacheck.papers.tables:_paper_notice"
  },
@@ -6373,12 +7510,12 @@
  },
  ".paper_repair_text": {
   "file": "R/import-read.R",
-  "line": 688,
+  "line": 720,
   "python": "metacheck.io.read:_paper_repair_text"
  },
  ".paper_says_one_sided": {
   "file": "R/stats.R",
-  "line": 134,
+  "line": 159,
   "ported": true,
   "python": "metacheck.stats.core:_paper_says_one_sided"
  },
@@ -6390,7 +7527,7 @@
  },
  ".paper_schema_bibr12": {
   "file": "R/import-bibr12.R",
-  "line": 163,
+  "line": 178,
   "ported": true,
   "python": "metacheck.papers.schema:load_schema_bibr12"
  },
@@ -6402,7 +7539,7 @@
  },
  ".paper_to_bibr12": {
   "file": "R/import-bibr12.R",
-  "line": 432,
+  "line": 479,
   "ported": true,
   "python": "metacheck.io.bibr12:paper_to_bibr12"
  },
@@ -6436,31 +7573,31 @@
  },
  ".paradata_col": {
   "file": "R/mod-codebook_check.R",
-  "line": 1135,
+  "line": 1133,
   "ported": true,
   "python": "metacheck.modules._codebook:_paradata_col"
  },
  ".paradata_format": {
   "file": "R/mod-codebook_check.R",
-  "line": 1116,
+  "line": 1114,
   "ported": true,
   "python": "metacheck.modules._codebook:_paradata_format"
  },
  ".paradata_name": {
   "file": "R/mod-codebook_check.R",
-  "line": 1081,
+  "line": 1079,
   "ported": true,
   "python": "metacheck.modules._codebook:_paradata_name"
  },
  ".paradata_platform_col": {
   "file": "R/mod-codebook_check.R",
-  "line": 1097,
+  "line": 1095,
   "ported": true,
   "python": "metacheck.modules._codebook:_paradata_platform_col"
  },
  ".parse_comma_numeric": {
   "file": "R/data-files-classify.R",
-  "line": 1087,
+  "line": 1094,
   "python": "metacheck.datacheck.files:_parse_comma_numeric"
  },
  ".parse_frac": {
@@ -6471,7 +7608,7 @@
  },
  ".parse_value_label_text": {
   "file": "R/data-codebooks.R",
-  "line": 549,
+  "line": 556,
   "ported": true,
   "python": "metacheck.datacheck.columns:_parse_value_label_text"
  },
@@ -6522,6 +7659,30 @@
   "ported": true,
   "python": "metacheck.statout.stat_tables:_pb_varint"
  },
+ ".pcte_fetch": {
+  "file": "R/prereg-pcte.R",
+  "line": 13,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:_pcte_fetch"
+ },
+ ".pcte_key": {
+  "file": "R/prereg-pcte.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:_pcte_key"
+ },
+ ".pcte_record_row": {
+  "file": "R/prereg-pcte.R",
+  "line": 38,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:_pcte_record_row"
+ },
+ ".pcte_text": {
+  "file": "R/prereg-pcte.R",
+  "line": 25,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:_pcte_text"
+ },
  ".pdf2xml_to_bibr12": {
   "file": "R/import-xml-text.R",
   "line": 231,
@@ -6530,7 +7691,7 @@
  },
  ".pdf_codebook_lines": {
   "file": "R/data-codebooks.R",
-  "line": 1087,
+  "line": 1094,
   "ported": true,
   "python": "metacheck.datacheck.columns:_pdf_codebook_lines"
  },
@@ -6647,24 +7808,24 @@
  },
  ".plain_column": {
   "file": "R/data-read.R",
-  "line": 1005,
+  "line": 1041,
   "ported": true,
   "python": "metacheck.datacheck._files_rdata:_plain_column_attrs"
  },
  ".plain_number": {
   "file": "R/data-files-classify.R",
-  "line": 1081,
+  "line": 1088,
   "python": "metacheck.datacheck.files:_plain_number"
  },
  ".plain_s4_columns": {
   "file": "R/data-read.R",
-  "line": 1046,
+  "line": 1082,
   "ported": true,
   "python": "metacheck.datacheck._files_rdata:_plain_s4_columns"
  },
  ".plain_table": {
   "file": "R/data-read.R",
-  "line": 978,
+  "line": 1014,
   "ported": true,
   "python": "metacheck.datacheck._files_rdata:r_frame_to_pandas"
  },
@@ -6766,54 +7927,351 @@
  },
  ".pps_as_written": {
   "file": "R/db-pps.R",
-  "line": 396,
+  "line": 444,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_as_written"
  },
- ".pps_download": {
+ ".pps_from_screener": {
   "file": "R/db-pps.R",
-  "line": 92,
-  "python": "metacheck.db.pps:_pps_download"
+  "line": 137,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_from_screener"
+ },
+ ".pps_from_snapshot": {
+  "file": "R/db-pps.R",
+  "line": 117,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_from_snapshot"
  },
  ".pps_index": {
   "file": "R/db-pps.R",
-  "line": 153,
+  "line": 200,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_index"
+ },
+ ".pps_label": {
+  "file": "R/db-pps.R",
+  "line": 146,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_label"
+ },
+ ".pps_local_path": {
+  "file": "R/db-pps.R",
+  "line": 80,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_local_path"
  },
  ".pps_match": {
   "file": "R/db-pps.R",
-  "line": 349,
+  "line": 397,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_match"
  },
  ".pps_match_paper": {
   "file": "R/db-pps.R",
-  "line": 424,
+  "line": 472,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_match_paper"
  },
  ".pps_parse": {
   "file": "R/db-pps.R",
-  "line": 251,
+  "line": 299,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_parse"
  },
  ".pps_read_csv": {
   "file": "R/db-pps.R",
-  "line": 117,
+  "line": 164,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_read_csv"
+ },
+ ".pps_refresh": {
+  "file": "R/db-pps.R",
+  "line": 90,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_refresh"
+ },
+ ".pps_sources": {
+  "file": "R/db-pps.R",
+  "line": 14,
+  "ported": true,
+  "python": "metacheck.db.pps:_pps_sources"
  },
  ".pps_term_words": {
   "file": "R/db-pps.R",
-  "line": 233,
+  "line": 281,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_term_words"
  },
  ".pps_words": {
   "file": "R/db-pps.R",
-  "line": 219,
+  "line": 267,
+  "ported": true,
   "python": "metacheck.db.pps:_pps_words"
+ },
+ ".prereg_aea_report": {
+  "file": "R/prereg-aea.R",
+  "line": 105,
+  "ported": true,
+  "python": "metacheck.prereg.aea:_prereg_aea_report"
+ },
+ ".prereg_asr_report": {
+  "file": "R/prereg-asr.R",
+  "line": 93,
+  "ported": true,
+  "python": "metacheck.prereg.asr:_prereg_asr_report"
+ },
+ ".prereg_ctgov_report": {
+  "file": "R/prereg-ctgov.R",
+  "line": 185,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_prereg_ctgov_report"
+ },
+ ".prereg_ctis_report": {
+  "file": "R/prereg-ctis.R",
+  "line": 110,
+  "ported": true,
+  "python": "metacheck.prereg.ctis:_prereg_ctis_report"
+ },
+ ".prereg_drks_report": {
+  "file": "R/prereg-drks.R",
+  "line": 91,
+  "ported": true,
+  "python": "metacheck.prereg.drks:_prereg_drks_report"
+ },
+ ".prereg_euctr_report": {
+  "file": "R/prereg-euctr.R",
+  "line": 173,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:_prereg_euctr_report"
+ },
+ ".prereg_fields_cache": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_PREREG_FIELDS_CACHE"
+ },
+ ".prereg_fields_row": {
+  "file": "R/prereg-readers.R",
+  "line": 166,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_fields_row"
+ },
+ ".prereg_first_number": {
+  "file": "R/prereg-readers.R",
+  "line": 182,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_first_number"
+ },
+ ".prereg_get": {
+  "file": "R/prereg-readers.R",
+  "line": 201,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_get"
+ },
+ ".prereg_get_html": {
+  "file": "R/prereg-readers.R",
+  "line": 242,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_get_html"
+ },
+ ".prereg_html_value": {
+  "file": "R/prereg-readers.R",
+  "line": 235,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_html_value"
+ },
+ ".prereg_ictrp_report": {
+  "file": "R/prereg-ictrp.R",
+  "line": 257,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:_prereg_ictrp_report"
+ },
+ ".prereg_inline_history": {
+  "file": "R/prereg-readers.R",
+  "line": 223,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_inline_history"
+ },
+ ".prereg_inplasy_report": {
+  "file": "R/prereg-inplasy.R",
+  "line": 203,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:_prereg_inplasy_report"
+ },
+ ".prereg_isrctn_report": {
+  "file": "R/prereg-isrctn.R",
+  "line": 160,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:_prereg_isrctn_report"
+ },
+ ".prereg_numbers_in": {
+  "file": "R/prereg-registries.R",
+  "line": 52,
+  "ported": true,
+  "python": "metacheck.prereg.registries:_prereg_numbers_in"
+ },
+ ".prereg_pcte_report": {
+  "file": "R/prereg-pcte.R",
+  "line": 134,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:_prereg_pcte_report"
+ },
+ ".prereg_prospero_report": {
+  "file": "R/prereg-prospero.R",
+  "line": 242,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prereg_prospero_report"
+ },
+ ".prereg_read": {
+  "file": "R/prereg-readers.R",
+  "line": 65,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_read"
+ },
+ ".prereg_readers": {
+  "file": "R/prereg-readers.R",
+  "line": 15,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_readers"
+ },
+ ".prereg_record_row": {
+  "file": "R/prereg-ctgov.R",
+  "line": 37,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_prereg_record_row"
+ },
+ ".prereg_registries": {
+  "file": "R/prereg-registries.R",
+  "line": 10,
+  "ported": true,
+  "python": "metacheck.prereg.registries:_prereg_registries"
+ },
+ ".prereg_registries_cache": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.registries:_PREREG_REGISTRIES_CACHE"
+ },
+ ".prereg_registry_fields": {
+  "file": "R/prereg-ctgov.R",
+  "line": 8,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:_prereg_registry_fields"
+ },
+ ".prereg_registry_url": {
+  "file": "R/prereg-registries.R",
+  "line": 38,
+  "ported": true,
+  "python": "metacheck.prereg.registries:_prereg_registry_url"
+ },
+ ".prereg_role": {
+  "file": "R/prereg-registries.R",
+  "line": 95,
+  "ported": true,
+  "python": "metacheck.prereg.registries:_prereg_role"
+ },
+ ".prereg_sample_count": {
+  "file": "R/mod-prereg_check.R",
+  "line": 160,
+  "ported": true,
+  "python": "metacheck.modules._prereg:_prereg_sample_count"
+ },
+ ".prereg_session": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_PREREG_SESSION"
+ },
+ ".prereg_session_clear": {
+  "file": "R/prereg-readers.R",
+  "line": 32,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_session_clear"
+ },
+ ".prereg_session_env": {
+  "file": "R/prereg-readers.R",
+  "line": 37,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_session_env"
+ },
+ ".prereg_snapshot": {
+  "file": "R/prereg-readers.R",
+  "line": 255,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot"
+ },
+ ".prereg_snapshot_changes": {
+  "file": "R/prereg-readers.R",
+  "line": 334,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_changes"
+ },
+ ".prereg_snapshot_crosswalk": {
+  "file": "R/prereg-readers.R",
+  "line": 430,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_crosswalk"
+ },
+ ".prereg_snapshot_file": {
+  "file": "R/prereg-readers.R",
+  "line": 443,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_file"
+ },
+ ".prereg_snapshot_get": {
+  "file": "R/prereg-readers.R",
+  "line": 378,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_get"
+ },
+ ".prereg_snapshot_manifest": {
+  "file": "R/prereg-readers.R",
+  "line": 348,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_manifest"
+ },
+ ".prereg_snapshot_online": {
+  "file": "R/prereg-readers.R",
+  "line": 295,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_online"
+ },
+ ".prereg_snapshot_part": {
+  "file": "R/prereg-readers.R",
+  "line": 400,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_part"
+ },
+ ".prereg_snapshot_table": {
+  "file": "R/prereg-readers.R",
+  "line": 457,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_snapshot_table"
+ },
+ ".prereg_snapshot_url": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_PREREG_SNAPSHOT_URL"
+ },
+ ".prereg_split_sample_size": {
+  "file": "R/mod-prereg_check.R",
+  "line": 176,
+  "ported": true,
+  "python": "metacheck.modules._prereg:_prereg_split_sample_size"
  },
  ".prereg_statements": {
   "file": "R/mod-prereg_check.R",
   "line": 17,
   "ported": true,
   "python": "metacheck.modules.prereg_check:_prereg_statements"
+ },
+ ".prereg_timing": {
+  "file": "R/prereg-readers.R",
+  "line": 191,
+  "ported": true,
+  "python": "metacheck.prereg.readers:_prereg_timing"
  },
  ".process_full_text": {
   "file": "R/import-grobid.R",
@@ -6823,9 +8281,57 @@
  },
  ".propagate_scale_by_prefix": {
   "file": "R/mod-codebook_check.R",
-  "line": 350,
+  "line": 348,
   "ported": true,
   "python": "metacheck.modules._codebook:_propagate_scale_by_prefix"
+ },
+ ".prospero_date": {
+  "file": "R/prereg-prospero.R",
+  "line": 39,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_date"
+ },
+ ".prospero_fetch": {
+  "file": "R/prereg-prospero.R",
+  "line": 62,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_fetch"
+ },
+ ".prospero_fields": {
+  "file": "R/prereg-prospero.R",
+  "line": 235,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_fields"
+ },
+ ".prospero_key": {
+  "file": "R/prereg-prospero.R",
+  "line": 51,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_key"
+ },
+ ".prospero_record_row": {
+  "file": "R/prereg-prospero.R",
+  "line": 89,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_record_row"
+ },
+ ".prospero_sections": {
+  "file": "R/prereg-prospero.R",
+  "line": 75,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_sections"
+ },
+ ".prospero_stage": {
+  "file": "R/prereg-prospero.R",
+  "line": 20,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_stage"
+ },
+ ".prospero_text": {
+  "file": "R/prereg-prospero.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:_prospero_text"
  },
  ".psycharchives_handle": {
   "file": "R/archive-psycharchives.R",
@@ -7025,6 +8531,42 @@
   "ported": true,
   "python": "metacheck.statout.r_capture:_r_method_to_fn"
  },
+ ".r_object_info": {
+  "file": "R/data-read.R",
+  "line": 1263,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_r_object_info"
+ },
+ ".r_object_missing_text": {
+  "file": "R/data_validate_helpers.R",
+  "line": 613,
+  "ported": true,
+  "python": "metacheck.modules._data_check:r_object_missing_text"
+ },
+ ".r_object_not_read": {
+  "file": "R/data_validate_helpers.R",
+  "line": 623,
+  "ported": true,
+  "python": "metacheck.modules._data_check:r_object_not_read"
+ },
+ ".r_object_table": {
+  "file": "R/data-read.R",
+  "line": 1222,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_r_object_table"
+ },
+ ".r_object_tables": {
+  "file": "R/data-read.R",
+  "line": 1134,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_r_object_tables"
+ },
+ ".r_object_what": {
+  "file": "R/data_validate_helpers.R",
+  "line": 593,
+  "ported": true,
+  "python": "metacheck.modules._data_check:r_object_what"
+ },
  ".r_output_cohend": {
   "file": "R/r-output.R",
   "line": 602,
@@ -7058,6 +8600,12 @@
   "line": 693,
   "ported": true,
   "python": "metacheck.statout.r_output:_r_output_tables"
+ },
+ ".r_packages_text": {
+  "file": "R/data_validate_helpers.R",
+  "line": 604,
+  "ported": true,
+  "python": "metacheck.modules._data_check:r_packages_text"
  },
  ".r_root_ref_map": {
   "file": "R/r-output.R",
@@ -7233,25 +8781,43 @@
  },
  ".rds_is_workspace": {
   "file": "R/data-read.R",
-  "line": 958,
+  "line": 994,
   "ported": true,
   "python": "metacheck.datacheck.files:_rds_is_workspace"
  },
+ ".rds_object_table": {
+  "file": "R/data-read.R",
+  "line": 1287,
+  "ported": true,
+  "python": "metacheck.datacheck.files:_rds_object_table"
+ },
+ ".read_archive_json": {
+  "file": "R/jasp.R",
+  "line": 100,
+  "ported": true,
+  "python": "metacheck.statout.jasp:_read_archive_json"
+ },
  ".read_bibr": {
   "file": "R/import-read.R",
-  "line": 153,
+  "line": 166,
   "ported": true,
   "python": "metacheck.papers.io:read_bibr"
  },
  ".read_bibr12": {
   "file": "R/import-bibr12.R",
-  "line": 330,
+  "line": 354,
   "ported": true,
   "python": "metacheck.io.bibr12:read_bibr12"
  },
+ ".read_bibr12_from_list": {
+  "file": "R/import-bibr12.R",
+  "line": 367,
+  "ported": true,
+  "python": "metacheck.io.bibr12:_read_bibr12_from_list"
+ },
  ".read_bibr12_paper_object": {
   "file": "R/import-bibr12.R",
-  "line": 386,
+  "line": 433,
   "python": "metacheck.io.bibr12:_read_bibr12_paper_object"
  },
  ".read_bytes": {
@@ -7268,29 +8834,29 @@
  },
  ".read_excel_safe": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 511,
+  "line": 542,
   "python": "metacheck.datacheck._spreadsheet_blocks:_read_excel_safe"
  },
  ".read_jasp_binary": {
   "file": "R/jasp.R",
-  "line": 95,
+  "line": 107,
   "ported": true,
   "python": "metacheck.statout.jasp:_read_jasp_binary"
  },
  ".read_jasp_sqlite": {
   "file": "R/jasp.R",
-  "line": 157,
+  "line": 169,
   "ported": true,
   "python": "metacheck.statout.jasp:_read_jasp_sqlite"
  },
  ".read_ods_safe": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 817,
+  "line": 848,
   "python": "metacheck.datacheck._spreadsheet_blocks:_read_ods_safe"
  },
  ".read_rdata_isolated": {
   "file": "R/data-read.R",
-  "line": 1115,
+  "line": 1351,
   "ported": true,
   "python": "metacheck.datacheck.files:_read_rdata_isolated"
  },
@@ -7301,19 +8867,25 @@
  },
  ".read_sav_any": {
   "file": "R/data-read.R",
-  "line": 697,
+  "line": 699,
   "ported": true,
   "python": "metacheck.datacheck._files_readers:read_stat_file"
  },
  ".read_sheet_head": {
   "file": "R/data-read.R",
-  "line": 893,
+  "line": 929,
   "ported": true,
   "python": "metacheck.datacheck._files_readers:read_sheet_head"
  },
+ ".read_time_limit": {
+  "file": "R/repo-download.R",
+  "line": 1710,
+  "ported": true,
+  "python": "metacheck.archives.download:_read_time_limit"
+ },
  ".read_xml_fulltext": {
   "file": "R/import-read.R",
-  "line": 103,
+  "line": 116,
   "python": "metacheck.io.read:_read_xml_fulltext"
  },
  ".rec_abstract": {
@@ -7342,13 +8914,19 @@
  },
  ".recovered_code_dir": {
   "file": "R/zip-peek.R",
-  "line": 2008,
+  "line": 2031,
   "ported": true,
   "python": "metacheck.report.html_output:_recovered_code_dir"
  },
+ ".ref_checked_text": {
+  "file": "R/report-helpers.R",
+  "line": 1806,
+  "ported": true,
+  "python": "metacheck.report.blocks:_ref_checked_text"
+ },
  ".ref_replication_year": {
   "file": "R/db-replications.R",
-  "line": 200,
+  "line": 288,
   "ported": true,
   "python": "metacheck.db.replications:_ref_replication_year"
  },
@@ -7432,13 +9010,13 @@
  },
  ".remote_size": {
   "file": "R/repo-download.R",
-  "line": 383,
+  "line": 389,
   "ported": true,
   "python": "metacheck.archives.download:_remote_size"
  },
  ".removed_positions": {
   "file": "R/import-read.R",
-  "line": 665,
+  "line": 697,
   "python": "metacheck.io.read:_removed_positions"
  },
  ".render_test": {
@@ -7455,32 +9033,32 @@
  },
  ".repair_bib_dois": {
   "file": "R/import-read.R",
-  "line": 460,
+  "line": 492,
   "python": "metacheck.io.read:_repair_bib_dois"
  },
  ".repair_line_numbers": {
   "file": "R/import-read.R",
-  "line": 539,
+  "line": 571,
   "python": "metacheck.io.read:_repair_line_numbers"
  },
  ".repair_link_names": {
   "file": "R/import-read.R",
-  "line": 347,
+  "line": 374,
   "python": "metacheck.io.read:_repair_link_names"
  },
  ".repair_link_rules": {
   "file": "R/import-read.R",
-  "line": 376,
+  "line": 403,
   "python": "metacheck.io.read:_repair_link_rules"
  },
  ".repair_links": {
   "file": "R/import-read.R",
-  "line": 364,
+  "line": 391,
   "python": "metacheck.io.read:_repair_links"
  },
  ".repo_budget": {
   "file": "R/repo-download.R",
-  "line": 1800,
+  "line": 1897,
   "python": "metacheck.archives.download:_repo_budget"
  },
  ".repo_cache_dir": {
@@ -7509,13 +9087,13 @@
  },
  ".repo_count_message": {
   "file": "R/repo-download.R",
-  "line": 272,
+  "line": 278,
   "ported": true,
   "python": "metacheck.modules._count_refused:_repo_count_message"
  },
  ".repo_disk_bytes": {
   "file": "R/repo-download.R",
-  "line": 1755,
+  "line": 1829,
   "python": "metacheck.archives.download:_repo_disk_bytes"
  },
  ".repo_doi_records": {
@@ -7668,9 +9246,15 @@
  },
  ".repo_metadata_addresses": {
   "file": "R/repo-file-metadata.R",
-  "line": 385,
+  "line": 538,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_addresses"
+ },
+ ".repo_metadata_checked": {
+  "file": "R/repo-file-metadata.R",
+  "line": 210,
+  "ported": true,
+  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_checked"
  },
  ".repo_metadata_ddi_rename": {
   "file": "",
@@ -7686,81 +9270,103 @@
  },
  ".repo_metadata_describe": {
   "file": "R/repo-file-metadata.R",
-  "line": 196,
+  "line": 338,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_describe"
  },
- ".repo_metadata_grim": {
+ ".repo_metadata_downloads": {
   "file": "R/repo-file-metadata.R",
-  "line": 350,
-  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_grim"
+  "line": 299,
+  "ported": true,
+  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_downloads"
+ },
+ ".repo_metadata_from_parts": {
+  "file": "R/repo-file-metadata.R",
+  "line": 1074,
+  "ported": true,
+  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_from_parts"
+ },
+ ".repo_metadata_from_results": {
+  "file": "R/repo-file-metadata.R",
+  "line": 233,
+  "ported": true,
+  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_from_results"
  },
  ".repo_metadata_id": {
   "file": "R/repo-file-metadata.R",
-  "line": 73,
+  "line": 77,
   "ported": true,
   "python": "metacheck.fair.rocrate:_repo_metadata_id"
  },
  ".repo_metadata_licence": {
   "file": "R/repo-file-metadata.R",
-  "line": 446,
+  "line": 615,
+  "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_licence"
  },
  ".repo_metadata_roots": {
   "file": "R/repo-file-metadata.R",
-  "line": 185,
+  "line": 195,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_roots"
  },
  ".repo_metadata_run_checks": {
   "file": "R/repo-file-metadata.R",
-  "line": 58,
+  "line": 61,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_run_checks"
  },
  ".repo_metadata_same_data": {
   "file": "R/repo-file-metadata.R",
-  "line": 314,
+  "line": 476,
+  "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_same_data"
  },
  ".repo_metadata_scales": {
   "file": "R/repo-file-metadata.R",
-  "line": 243,
+  "line": 401,
+  "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_scales"
+ },
+ ".repo_metadata_scoring": {
+  "file": "R/repo-file-metadata.R",
+  "line": 508,
+  "ported": true,
+  "python": "metacheck.fair.repo_file_metadata:_repo_metadata_scoring"
  },
  ".repo_metadata_sheets": {
   "file": "R/repo-file-metadata.R",
-  "line": 150,
+  "line": 154,
   "ported": true,
   "python": "metacheck.fair.rocrate:_repo_metadata_sheets"
  },
  ".repo_metadata_tables": {
   "file": "R/repo-file-metadata.R",
-  "line": 170,
+  "line": 174,
   "ported": true,
   "python": "metacheck.fair.rocrate:_repo_metadata_tables"
  },
  ".repo_metadata_variables": {
   "file": "R/repo-file-metadata.R",
-  "line": 88,
+  "line": 92,
   "ported": true,
   "python": "metacheck.fair.rocrate:_repo_metadata_variables"
  },
  ".repo_metadata_write": {
   "file": "R/repo-file-metadata.R",
-  "line": 490,
+  "line": 670,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_write"
  },
  ".repo_metadata_write_psychds": {
   "file": "R/repo-file-metadata.R",
-  "line": 569,
+  "line": 772,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:_repo_metadata_write_psychds"
  },
  ".repo_ownership": {
   "file": "R/repo-ownership.R",
-  "line": 855,
+  "line": 874,
   "python": "metacheck.archives.ownership:_repo_ownership"
  },
  ".repo_publication_type": {
@@ -7803,18 +9409,18 @@
  },
  ".report_attr_text": {
   "file": "R/report-helpers.R",
-  "line": 1876,
+  "line": 2045,
   "python": "metacheck.report.blocks:_report_attr_text"
  },
  ".report_brief_summary_text": {
   "file": "R/report-helpers.R",
-  "line": 2094,
+  "line": 2263,
   "ported": true,
   "python": "metacheck.report.brief:_brief_summary_text"
  },
  ".report_callout_type": {
   "file": "R/report-helpers.R",
-  "line": 1893,
+  "line": 2062,
   "python": "metacheck.report.blocks:_report_callout_type"
  },
  ".report_checklist_qmd": {
@@ -7823,51 +9429,63 @@
   "ported": true,
   "python": "metacheck.report.checklist:checklist_qmd"
  },
+ ".report_cut_cell": {
+  "file": "R/report-helpers.R",
+  "line": 268,
+  "ported": true,
+  "python": "metacheck.report.blocks:_report_cut_cell"
+ },
+ ".report_cut_html": {
+  "file": "R/report-helpers.R",
+  "line": 120,
+  "ported": true,
+  "python": "metacheck.report.blocks:_report_cut_html"
+ },
  ".report_datatables_assets": {
   "file": "R/report-helpers.R",
-  "line": 1331,
+  "line": 1488,
   "python": "metacheck.report.blocks:_report_datatables_assets"
  },
  ".report_datatables_to_static_one": {
   "file": "R/report-helpers.R",
-  "line": 1291,
+  "line": 1448,
   "python": "metacheck.report.blocks:_report_datatables_to_static_one"
  },
  ".report_emit_fold_md": {
   "file": "R/report-helpers.R",
-  "line": 2033,
+  "line": 2202,
   "python": "metacheck.report.blocks:_report_emit_fold_md"
  },
  ".report_emit_static_md": {
   "file": "R/report-helpers.R",
-  "line": 1985,
+  "line": 2154,
   "python": "metacheck.report.blocks:_report_emit_static_md"
  },
  ".report_extract_html_table": {
   "file": "R/report-helpers.R",
-  "line": 376,
+  "line": 491,
   "python": "metacheck.report.blocks:_report_extract_html_table"
  },
  ".report_extract_tables": {
   "file": "R/report-helpers.R",
-  "line": 434,
+  "line": 553,
   "ported": true,
   "python": "metacheck.report.brief:_report_extract_tables"
  },
  ".report_fence_step": {
   "file": "R/report-helpers.R",
-  "line": 1829,
+  "line": 1998,
   "python": "metacheck.report.blocks:_report_fence_step"
  },
  ".report_file_finding_bullets": {
   "file": "R/report-helpers.R",
-  "line": 572,
+  "line": 684,
   "ported": true,
   "python": "metacheck.report.brief:_report_file_finding_bullets"
  },
  ".report_file_findings_by_file": {
   "file": "R/report-helpers.R",
-  "line": 537,
+  "line": 649,
   "ported": true,
   "python": "metacheck.report.brief:_report_file_findings_by_file"
  },
@@ -7878,53 +9496,65 @@
  },
  ".report_find_callout": {
   "file": "R/report-helpers.R",
-  "line": 471,
+  "line": 583,
   "ported": true,
   "python": "metacheck.report.brief:_report_find_callout"
  },
  ".report_flagged_bullets": {
   "file": "R/report-helpers.R",
-  "line": 1036,
+  "line": 1150,
   "ported": true,
   "python": "metacheck.report.brief:flagged_bullets"
  },
  ".report_fold_markdown": {
   "file": "R/report-helpers.R",
-  "line": 2067,
+  "line": 2236,
   "ported": true,
   "python": "metacheck.report.render:fold_markdown"
  },
  ".report_group_table": {
   "file": "R/report-helpers.R",
-  "line": 266,
+  "line": 379,
   "ported": true,
   "python": "metacheck.report.brief:_report_group_table"
  },
  ".report_how_it_works": {
   "file": "R/report.R",
-  "line": 1062,
+  "line": 1078,
   "ported": true,
   "python": "metacheck.report.report:_how_it_works_parts"
  },
  ".report_html_escape_attr": {
   "file": "R/report-helpers.R",
-  "line": 1148,
+  "line": 1262,
   "python": "metacheck.report.blocks:_report_html_escape_attr"
  },
  ".report_html_escape_text": {
   "file": "R/report-helpers.R",
-  "line": 1141,
+  "line": 1255,
   "python": "metacheck.report.blocks:_report_html_escape_text"
  },
  ".report_html_tables_static": {
   "file": "R/report-helpers.R",
-  "line": 1312,
+  "line": 1469,
   "ported": true,
   "python": "metacheck.report.render:static_table_chunk"
  },
+ ".report_inert_code": {
+  "file": "R/report-helpers.R",
+  "line": 1298,
+  "ported": true,
+  "python": "metacheck.report.blocks:_report_inert_code"
+ },
+ ".report_inert_shortcodes": {
+  "file": "R/report-helpers.R",
+  "line": 1308,
+  "ported": true,
+  "python": "metacheck.report.blocks:_report_inert_shortcodes"
+ },
  ".report_is_brief": {
   "file": "R/report-helpers.R",
-  "line": 177,
+  "line": 290,
   "ported": true,
   "python": "metacheck.report.blocks:_report_is_brief"
  },
@@ -7942,7 +9572,7 @@
  },
  ".report_merge_tables": {
   "file": "R/report-helpers.R",
-  "line": 221,
+  "line": 334,
   "ported": true,
   "python": "metacheck.report.brief:_report_merge_tables"
  },
@@ -7959,77 +9589,77 @@
  },
  ".report_parse_attrs": {
   "file": "R/report-helpers.R",
-  "line": 1848,
+  "line": 2017,
   "python": "metacheck.report.blocks:_report_parse_attrs"
  },
  ".report_parse_divs": {
   "file": "R/report-helpers.R",
-  "line": 1903,
+  "line": 2072,
   "python": "metacheck.report.blocks:_report_parse_divs"
  },
  ".report_sanitize_table_html": {
   "file": "R/report-helpers.R",
-  "line": 1163,
+  "line": 1320,
   "python": "metacheck.report.blocks:_report_sanitize_table_html"
  },
  ".report_split_lines": {
   "file": "R/report-helpers.R",
-  "line": 1822,
+  "line": 1991,
   "python": "metacheck.report.blocks:_report_split_lines"
  },
  ".report_split_tabs": {
   "file": "R/report-helpers.R",
-  "line": 1949,
+  "line": 2118,
   "python": "metacheck.report.blocks:_report_split_tabs"
  },
  ".report_static_markdown": {
   "file": "R/report-helpers.R",
-  "line": 2017,
+  "line": 2186,
   "ported": true,
   "python": "metacheck.report.render:static_markdown"
  },
  ".report_table_colgroup": {
   "file": "R/report-helpers.R",
-  "line": 1168,
+  "line": 1325,
   "python": "metacheck.report.blocks:_report_table_colgroup"
  },
  ".report_table_html": {
   "file": "R/report-helpers.R",
-  "line": 1204,
+  "line": 1361,
   "ported": true,
   "python": "metacheck.report.render:table_chunk"
  },
  ".report_table_length_menu": {
   "file": "R/report-helpers.R",
-  "line": 1183,
+  "line": 1340,
   "python": "metacheck.report.blocks:_report_table_length_menu"
  },
  ".report_table_limits": {
   "file": "R/report-helpers.R",
-  "line": 130,
+  "line": 196,
   "ported": true,
   "python": "metacheck.report.blocks:_report_table_limits"
  },
  ".report_table_static": {
   "file": "R/report-helpers.R",
-  "line": 1534,
+  "line": 1691,
   "ported": true,
   "python": "metacheck.report.render:DataTable"
  },
  ".report_temp_message": {
   "file": "R/report.R",
-  "line": 338,
+  "line": 349,
   "ported": true,
   "python": "metacheck.report.report:_report_temp_message"
  },
  ".report_title_slug": {
   "file": "R/report.R",
-  "line": 1049,
+  "line": 1065,
   "python": "metacheck.report.report:_report_title_slug"
  },
  ".report_validation_table": {
   "file": "R/report.R",
-  "line": 1012,
+  "line": 1028,
   "ported": true,
   "python": "metacheck.report.brief:validation_table"
  },
@@ -8040,12 +9670,12 @@
  },
  ".repos_not_listed_text": {
   "file": "R/repo-download.R",
-  "line": 327,
+  "line": 333,
   "python": "metacheck.archives.download:_repos_not_listed_text"
  },
  ".repos_over_count": {
   "file": "R/repo-download.R",
-  "line": 285,
+  "line": 291,
   "ported": true,
   "python": "metacheck.modules._count_refused:_repos_over_count"
  },
@@ -8214,7 +9844,7 @@
  },
  ".repro_combine_papers": {
   "file": "R/repro-batch.R",
-  "line": 193,
+  "line": 194,
   "ported": true,
   "python": "metacheck.modules._reproducibility:_repro_combine_papers"
  },
@@ -8332,7 +9962,7 @@
  },
  ".repro_docker_host_memory_bytes": {
   "file": "R/repro-batch.R",
-  "line": 283,
+  "line": 284,
   "ported": true,
   "python": "metacheck.modules._reproducibility:_repro_docker_host_memory_bytes"
  },
@@ -8412,7 +10042,7 @@
  },
  ".repro_docker_resource_limits": {
   "file": "R/repro-batch.R",
-  "line": 265,
+  "line": 266,
   "ported": true,
   "python": "metacheck.modules._reproducibility:_repro_docker_resource_limits"
  },
@@ -8843,7 +10473,7 @@
  },
  ".repro_make_write_folders": {
   "file": "R/repro-outcomes.R",
-  "line": 810,
+  "line": 804,
   "ported": true,
   "python": "metacheck.repro.core:_repro_make_write_folders"
  },
@@ -9700,7 +11330,7 @@
  },
  ".repro_stat_files": {
   "file": "R/repro-batch.R",
-  "line": 236,
+  "line": 237,
   "python": "metacheck.modules.reproducibility_check:_repro_stat_files"
  },
  ".repro_static_light": {
@@ -9920,7 +11550,7 @@
  },
  ".repro_write_leaves": {
   "file": "R/repro-outcomes.R",
-  "line": 790,
+  "line": 784,
   "ported": true,
   "python": "metacheck.repro.core:_repro_write_leaves"
  },
@@ -9950,13 +11580,13 @@
  },
  ".researchdata4tu_pat": {
   "file": "R/archive-4tu.R",
-  "line": 265,
+  "line": 269,
   "ported": true,
   "python": "metacheck.archives.fourtu:_researchdata4tu_pat"
  },
  ".researchdata4tu_resolve_uuid": {
   "file": "R/archive-4tu.R",
-  "line": 134,
+  "line": 138,
   "ported": true,
   "python": "metacheck.archives.fourtu:_researchdata4tu_resolve_uuid"
  },
@@ -9985,7 +11615,7 @@
  },
  ".resp_bytes": {
   "file": "R/repo-download.R",
-  "line": 488,
+  "line": 494,
   "ported": true,
   "python": "metacheck.archives.dataverse:_fetch_file_status"
  },
@@ -10015,15 +11645,57 @@
  },
  ".rocrate_encode_ids": {
   "file": "R/rocrate.R",
-  "line": 379,
+  "line": 386,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_encode_ids"
  },
+ ".rocrate_osd_spec": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.fair.rocrate:_rocrate_osd_spec"
+ },
  ".rocrate_paper": {
   "file": "R/rocrate.R",
-  "line": 244,
+  "line": 251,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_paper"
+ },
+ ".rocrate_part": {
+  "file": "R/rocrate-parts.R",
+  "line": 65,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_part"
+ },
+ ".rocrate_part_set": {
+  "file": "R/rocrate-parts.R",
+  "line": 53,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_part_set"
+ },
+ ".rocrate_parts_info": {
+  "file": "R/rocrate-parts.R",
+  "line": 72,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_parts_info"
+ },
+ ".rocrate_parts_new": {
+  "file": "R/rocrate-parts.R",
+  "line": 25,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_parts_new"
+ },
+ ".rocrate_parts_read": {
+  "file": "R/rocrate-parts.R",
+  "line": 31,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_parts_read"
+ },
+ ".rocrate_parts_save": {
+  "file": "R/rocrate-parts.R",
+  "line": 40,
+  "ported": true,
+  "python": "metacheck.fair.rocrate_parts:_rocrate_parts_save"
  },
  ".rocrate_ref": {
   "file": "R/rocrate.R",
@@ -10039,24 +11711,25 @@
  },
  ".rocrate_references": {
   "file": "R/rocrate.R",
-  "line": 298,
+  "line": 305,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_references"
  },
  ".rocrate_rows": {
   "file": "R/rocrate.R",
-  "line": 224,
+  "line": 231,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_rows"
  },
  ".rocrate_scales": {
   "file": "R/rocrate.R",
-  "line": 107,
+  "line": 109,
+  "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_scales"
  },
  ".rocrate_study": {
   "file": "R/rocrate.R",
-  "line": 367,
+  "line": 374,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_study"
  },
@@ -10068,7 +11741,7 @@
  },
  ".rocrate_table_fields": {
   "file": "R/rocrate.R",
-  "line": 203,
+  "line": 210,
   "ported": true,
   "python": "metacheck.fair.rocrate:_rocrate_table_fields"
  },
@@ -10096,23 +11769,25 @@
  },
  ".run_download_want": {
   "file": "R/repo-download.R",
-  "line": 1689,
+  "line": 1755,
   "ported": true,
   "python": "metacheck.archives.download:_run_download_want"
  },
  ".run_memory_guarded": {
   "file": "R/memory_guard.R",
-  "line": 124,
+  "line": 154,
   "python": "metacheck.datacheck._memory_guard:_run_memory_guarded"
  },
  ".runs_gap": {
   "file": "R/scale-candidates.R",
-  "line": 244,
+  "line": 274,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_runs_gap"
  },
  ".runs_of": {
   "file": "R/scale-candidates.R",
-  "line": 239,
+  "line": 269,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_runs_of"
  },
  ".rw_cache_sig": {
@@ -10120,16 +11795,70 @@
   "line": 3,
   "python": "metacheck.db.retractionwatch:_rw_cache_sig"
  },
+ ".rw_from_gitlab": {
+  "file": "R/db-retractionwatch.R",
+  "line": 204,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_from_gitlab"
+ },
+ ".rw_from_labs": {
+  "file": "R/db-retractionwatch.R",
+  "line": 226,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_from_labs"
+ },
+ ".rw_from_snapshot": {
+  "file": "R/db-retractionwatch.R",
+  "line": 182,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_from_snapshot"
+ },
  ".rw_index": {
   "file": "R/db-retractionwatch.R",
   "line": 15,
   "python": "metacheck.db.retractionwatch:_rw_index"
  },
+ ".rw_label": {
+  "file": "R/db-retractionwatch.R",
+  "line": 248,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_label"
+ },
+ ".rw_local_path": {
+  "file": "R/db-retractionwatch.R",
+  "line": 123,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_local_path"
+ },
+ ".rw_read_raw": {
+  "file": "R/db-retractionwatch.R",
+  "line": 239,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_read_raw"
+ },
+ ".rw_refresh": {
+  "file": "R/db-retractionwatch.R",
+  "line": 148,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_refresh"
+ },
+ ".rw_sources": {
+  "file": "R/db-retractionwatch.R",
+  "line": 130,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_sources"
+ },
  ".rw_summarise": {
   "file": "R/db-retractionwatch.R",
-  "line": 184,
+  "line": 268,
   "ported": true,
   "python": "metacheck.db.retractionwatch:_rw_summarise"
+ },
+ ".rw_usable": {
+  "file": "R/db-retractionwatch.R",
+  "line": 55,
+  "ported": true,
+  "python": "metacheck.db.retractionwatch:_rw_usable"
  },
  ".safe_write_path": {
   "file": "R/utils.R",
@@ -10137,9 +11866,21 @@
   "ported": true,
   "python": "metacheck.utils:_safe_write_path"
  },
+ ".same_file_before": {
+  "file": "R/scale-evidence.R",
+  "line": 261,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_same_file_before"
+ },
+ ".sample_similar_on": {
+  "file": "R/similar-files.R",
+  "line": 124,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_sample_similar_on"
+ },
  ".scale_alpha_prefix": {
   "file": "R/mod-codebook_check.R",
-  "line": 748,
+  "line": 746,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_alpha_prefix"
  },
@@ -10157,27 +11898,43 @@
  },
  ".scale_candidate_properties": {
   "file": "R/scale-candidates.R",
-  "line": 370,
+  "line": 509,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_candidate_properties"
  },
  ".scale_candidate_sets": {
   "file": "R/scale-candidates.R",
-  "line": 74,
+  "line": 86,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_candidate_sets"
+ },
+ ".scale_candidate_sources": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_SCALE_CANDIDATE_SOURCES"
  },
  ".scale_candidates_pool": {
   "file": "R/scale-candidates.R",
-  "line": 164,
+  "line": 194,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_candidates_pool"
  },
  ".scale_candidates_select": {
   "file": "R/scale-candidates.R",
-  "line": 635,
+  "line": 843,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_candidates_select"
+ },
+ ".scale_check_result": {
+  "file": "R/scale-check.R",
+  "line": 11,
+  "ported": true,
+  "python": "metacheck.modules._scale_check:_scale_check_result"
  },
  ".scale_description_sentences": {
   "file": "R/mod-codebook_check.R",
-  "line": 1583,
+  "line": 1581,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_description_sentences"
  },
@@ -10187,14 +11944,21 @@
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_dictionary"
  },
+ ".scale_doc_re": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_SCALE_DOC_RE"
+ },
  ".scale_file_features": {
   "file": "R/scale-candidates.R",
-  "line": 444,
+  "line": 636,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_file_features"
  },
  ".scale_group_args": {
   "file": "R/mod-codebook_check.R",
-  "line": 964,
+  "line": 962,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_group_args"
  },
@@ -10206,44 +11970,67 @@
  },
  ".scale_groups_add_evidence": {
   "file": "R/scale-evidence.R",
-  "line": 367,
+  "line": 518,
+  "ported": true,
   "python": "metacheck.datacheck.scale_evidence:_scale_groups_add_evidence"
  },
  ".scale_groups_by_rule": {
   "file": "R/scale-candidates.R",
-  "line": 681,
+  "line": 891,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_groups_by_rule"
  },
  ".scale_groups_filter": {
   "file": "R/mod-codebook_check.R",
-  "line": 2459,
+  "line": 2464,
+  "ported": true,
   "python": "metacheck.modules._codebook:_scale_groups_filter"
+ },
+ ".scale_groups_mark_totals": {
+  "file": "R/scale-candidates.R",
+  "line": 1148,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_scale_groups_mark_totals"
  },
  ".scale_is_nonanalytic_col": {
   "file": "R/mod-codebook_check.R",
-  "line": 1152,
+  "line": 1150,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_is_nonanalytic_col"
  },
  ".scale_items_scored_correct": {
   "file": "R/scale-names.R",
-  "line": 336,
+  "line": 414,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_scale_items_scored_correct"
+ },
+ ".scale_kind_words": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_SCALE_KIND_WORDS"
+ },
+ ".scale_llm_find": {
+  "file": "R/mod-codebook_check.R",
+  "line": 1619,
+  "ported": true,
+  "python": "metacheck.modules._codebook:_scale_llm_find"
  },
  ".scale_loop_base": {
   "file": "R/mod-codebook_check.R",
-  "line": 765,
+  "line": 763,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_loop_base"
  },
  ".scale_marked_join_ok": {
   "file": "R/mod-codebook_check.R",
-  "line": 1329,
+  "line": 1327,
+  "ported": true,
   "python": "metacheck.modules._codebook:_scale_marked_join_ok"
  },
  ".scale_match_items": {
   "file": "R/data-codebooks.R",
-  "line": 294,
+  "line": 301,
   "ported": true,
   "python": "metacheck.datacheck.columns:_scale_match_items"
  },
@@ -10255,9 +12042,27 @@
  },
  ".scale_name_in_text": {
   "file": "R/mod-codebook_check.R",
-  "line": 325,
+  "line": 323,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_name_in_text"
+ },
+ ".scale_name_is_topic": {
+  "file": "R/scale-names.R",
+  "line": 780,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_scale_name_is_topic"
+ },
+ ".scale_name_key": {
+  "file": "R/scale-names.R",
+  "line": 693,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_scale_name_key"
+ },
+ ".scale_name_keys_of": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_scale_name_keys_of"
  },
  ".scale_name_prefix": {
   "file": "R/data-formats-heuristics.R",
@@ -10267,27 +12072,32 @@
  },
  ".scale_names_from_columns": {
   "file": "R/scale-names.R",
-  "line": 408,
+  "line": 486,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_scale_names_from_columns"
  },
  ".scale_names_from_text": {
   "file": "R/scale-names.R",
-  "line": 267,
+  "line": 332,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_scale_names_from_text"
  },
  ".scale_names_llm": {
   "file": "R/scale-names.R",
-  "line": 464,
+  "line": 544,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_scale_names_llm"
  },
  ".scale_number_groups": {
   "file": "R/mod-codebook_check.R",
-  "line": 1248,
+  "line": 1246,
+  "ported": true,
   "python": "metacheck.modules._codebook:_scale_number_groups"
  },
  ".scale_numbers_from_answers": {
   "file": "R/mod-codebook_check.R",
-  "line": 2722,
+  "line": 2727,
+  "ported": true,
   "python": "metacheck.modules._codebook:_scale_numbers_from_answers"
  },
  ".scale_paper_context": {
@@ -10298,24 +12108,24 @@
  },
  ".scale_prefix_groups": {
   "file": "R/mod-codebook_check.R",
-  "line": 1345,
+  "line": 1343,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_prefix_groups"
  },
  ".scale_prefix_of": {
   "file": "R/mod-codebook_check.R",
-  "line": 692,
+  "line": 690,
   "python": "metacheck.modules._codebook:_scale_prefix_of"
  },
  ".scale_prefix_sentences": {
   "file": "R/mod-codebook_check.R",
-  "line": 1552,
+  "line": 1550,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_prefix_sentences"
  },
  ".scale_ref_code": {
   "file": "R/data-codebooks.R",
-  "line": 243,
+  "line": 250,
   "ported": true,
   "python": "metacheck.datacheck.columns:_scale_ref_code"
  },
@@ -10327,47 +12137,75 @@
  },
  ".scale_reference": {
   "file": "R/data-codebooks.R",
-  "line": 257,
+  "line": 264,
   "ported": true,
   "python": "metacheck.datacheck.columns:_scale_reference"
  },
  ".scale_reliability": {
   "file": "R/scale-reliability.R",
   "line": 39,
+  "ported": true,
   "python": "metacheck.datacheck.scale_reliability:_scale_reliability"
  },
  ".scale_rule_probability": {
   "file": "R/scale-candidates.R",
-  "line": 614,
+  "line": 813,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_rule_probability"
  },
  ".scale_rule_signals": {
   "file": "R/scale-candidates.R",
-  "line": 575,
+  "line": 769,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_rule_signals"
+ },
+ ".scale_rule_weights": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_rule_weights:_SCALE_RULE_WEIGHTS"
  },
  ".scale_same_number_run": {
   "file": "R/mod-codebook_check.R",
-  "line": 783,
+  "line": 781,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_same_number_run"
  },
+ ".scale_set_is_scores": {
+  "file": "R/scale-candidates.R",
+  "line": 1121,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_scale_set_is_scores"
+ },
  ".scale_shared_stem": {
   "file": "R/mod-codebook_check.R",
-  "line": 729,
+  "line": 727,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_shared_stem"
  },
+ ".scale_source_topics": {
+  "file": "R/scale-names.R",
+  "line": 801,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_scale_source_topics"
+ },
  ".scale_split_by_correlation": {
   "file": "R/mod-codebook_check.R",
-  "line": 925,
+  "line": 923,
+  "ported": true,
   "python": "metacheck.modules._codebook:_scale_split_by_correlation"
  },
  ".scale_split_items": {
   "file": "R/mod-codebook_check.R",
-  "line": 831,
+  "line": 829,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_split_items"
+ },
+ ".scale_standard_names": {
+  "file": "R/scale-names.R",
+  "line": 739,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_scale_standard_names"
  },
  ".scale_stopwords": {
   "file": "",
@@ -10375,15 +12213,21 @@
   "ported": true,
   "python": "metacheck.modules._codebook:_SCALE_STOPWORDS"
  },
+ ".scale_structure": {
+  "file": "R/scale-evidence.R",
+  "line": 91,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_evidence:_scale_structure"
+ },
  ".scale_text_pattern": {
   "file": "R/mod-codebook_check.R",
-  "line": 183,
+  "line": 181,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_text_pattern"
  },
  ".scale_text_report": {
   "file": "R/mod-codebook_check.R",
-  "line": 1675,
+  "line": 1698,
   "ported": true,
   "python": "metacheck.modules._codebook:_scale_text_report"
  },
@@ -10395,35 +12239,43 @@
  },
  ".scale_unassigned_items": {
   "file": "R/scale-candidates.R",
-  "line": 864,
+  "line": 1079,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_scale_unassigned_items"
  },
  ".scale_versions": {
   "file": "R/scale-reliability.R",
   "line": 113,
+  "ported": true,
   "python": "metacheck.datacheck.scale_reliability:_scale_versions"
+ },
+ ".scale_weak_sources": {
+  "file": "",
+  "line": 0,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_candidates:_SCALE_WEAK_SOURCES"
  },
  ".scales_to_osd": {
   "file": "R/mod-codebook_check.R",
-  "line": 2009,
+  "line": 2036,
   "ported": true,
   "python": "metacheck.modules._codebook:_scales_to_osd"
  },
  ".scan_paper_for_scales": {
   "file": "R/mod-codebook_check.R",
-  "line": 200,
+  "line": 198,
   "ported": true,
   "python": "metacheck.modules._codebook:_scan_paper_for_scales"
  },
  ".scan_paper_for_tasks": {
   "file": "R/mod-codebook_check.R",
-  "line": 300,
+  "line": 298,
   "ported": true,
   "python": "metacheck.modules._codebook:_scan_paper_for_tasks"
  },
  ".scan_paper_with_dict": {
   "file": "R/mod-codebook_check.R",
-  "line": 253,
+  "line": 251,
   "ported": true,
   "python": "metacheck.modules._codebook:_scan_paper_with_dict"
  },
@@ -10438,9 +12290,28 @@
   "ported": true,
   "python": "metacheck.io.xml_text:_scielo_to_bibr12"
  },
+ ".scienceverse_api_url": {
+  "file": "R/db-scienceverse.R",
+  "line": 7,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:_scienceverse_api_url"
+ },
+ ".scienceverse_df": {
+  "file": "R/db-scienceverse.R",
+  "line": 71,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:_scienceverse_df"
+ },
+ ".scienceverse_get": {
+  "file": "R/db-scienceverse.R",
+  "line": 30,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:_scienceverse_get"
+ },
  ".score_of_columns": {
   "file": "R/scale-candidates.R",
-  "line": 306,
+  "line": 336,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_score_of_columns"
  },
  ".search_kept": {
@@ -10456,7 +12327,7 @@
  },
  ".selfgen_merge_synonyms": {
   "file": "R/mod-codebook_check.R",
-  "line": 2656,
+  "line": 2661,
   "ported": true,
   "python": "metacheck.modules._codebook:_selfgen_merge_synonyms"
  },
@@ -10583,9 +12454,39 @@
  },
  ".sheet_is_notes": {
   "file": "R/data-read.R",
-  "line": 1103,
+  "line": 1339,
   "ported": true,
   "python": "metacheck.datacheck.files:_sheet_is_notes"
+ },
+ ".similar_ext": {
+  "file": "R/similar-files.R",
+  "line": 34,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_similar_ext"
+ },
+ ".similar_groups": {
+  "file": "R/similar-files.R",
+  "line": 48,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_similar_groups"
+ },
+ ".similar_name_words": {
+  "file": "R/similar-files.R",
+  "line": 101,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_similar_name_words"
+ },
+ ".similar_plan": {
+  "file": "R/similar-files.R",
+  "line": 151,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_similar_plan"
+ },
+ ".similar_sample": {
+  "file": "R/similar-files.R",
+  "line": 132,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_similar_sample"
  },
  ".sites_share_variable": {
   "file": "R/match-reported.R",
@@ -11139,7 +13040,7 @@
  },
  ".stat_one_sided_fits": {
   "file": "R/stats.R",
-  "line": 151,
+  "line": 178,
   "ported": true,
   "python": "metacheck.stats.core:_stat_one_sided_fits"
  },
@@ -11264,7 +13165,7 @@
  },
  ".storage_archive_skip": {
   "file": "R/repo-download.R",
-  "line": 697,
+  "line": 703,
   "python": "metacheck.archives.download:_storage_archive_skip"
  },
  ".storage_backoff": {
@@ -11290,23 +13191,24 @@
  },
  ".storage_size_estimate": {
   "file": "R/repo-download.R",
-  "line": 671,
+  "line": 677,
   "python": "metacheck.archives.download:_storage_size_estimate"
  },
  ".stored_score_of": {
   "file": "R/scale-candidates.R",
-  "line": 515,
+  "line": 707,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_stored_score_of"
  },
  ".strip_llm_wrapper": {
   "file": "R/data-study-grouping.R",
-  "line": 724,
+  "line": 854,
   "ported": true,
   "python": "metacheck.datacheck.files:_strip_llm_wrapper"
  },
  ".strip_rtf": {
   "file": "R/data-codebooks.R",
-  "line": 1117,
+  "line": 1124,
   "ported": true,
   "python": "metacheck.datacheck.columns:_strip_rtf"
  },
@@ -11336,12 +13238,12 @@
  },
  ".surf_api_url": {
   "file": "R/import-bibr.R",
-  "line": 490,
+  "line": 517,
   "python": "metacheck.io.bibr_convert:_surf_api_url"
  },
  ".surf_isalive": {
   "file": "R/import-bibr.R",
-  "line": 507,
+  "line": 534,
   "python": "metacheck.io.bibr_convert:_surf_isalive"
  },
  ".table_caption": {
@@ -11370,7 +13272,7 @@
  },
  ".table_matrix_cols": {
   "file": "R/match-table.R",
-  "line": 181,
+  "line": 182,
   "ported": true,
   "python": "metacheck.statout.match_table:_table_matrix_cols"
  },
@@ -11380,15 +13282,21 @@
   "ported": true,
   "python": "metacheck.datacheck._relations:_table_relations"
  },
+ ".table_split_header": {
+  "file": "R/text-extractors.R",
+  "line": 142,
+  "ported": true,
+  "python": "metacheck.text.extract:_table_split_header"
+ },
  ".table_tests": {
   "file": "R/match-table.R",
-  "line": 265,
+  "line": 268,
   "ported": true,
   "python": "metacheck.statout.match_table:_table_tests"
  },
  ".table_tests_one": {
   "file": "R/match-table.R",
-  "line": 212,
+  "line": 213,
   "ported": true,
   "python": "metacheck.statout.match_table:_table_tests_one"
  },
@@ -11436,7 +13344,7 @@
  },
  ".tar_extract_one": {
   "file": "R/zip-peek.R",
-  "line": 2246,
+  "line": 2269,
   "python": "metacheck.archives.zip_peek:_tar_extract_one"
  },
  ".tar_fetch_members": {
@@ -11536,7 +13444,7 @@
  },
  ".tei_table_contents": {
   "file": "R/import-grobid.R",
-  "line": 769,
+  "line": 772,
   "ported": true,
   "python": "metacheck.io.grobid:_tei_table_contents"
  },
@@ -11555,12 +13463,19 @@
  ".text_acronym_definitions": {
   "file": "R/scale-names.R",
   "line": 39,
+  "ported": true,
   "python": "metacheck.datacheck.scale_names:_text_acronym_definitions"
  },
  ".text_counts": {
   "file": "R/data-files-classify.R",
-  "line": 1043,
+  "line": 1050,
   "python": "metacheck.datacheck.files:_text_counts"
+ },
+ ".text_dash_abbreviations": {
+  "file": "R/scale-names.R",
+  "line": 276,
+  "ported": true,
+  "python": "metacheck.datacheck.scale_names:_text_dash_abbreviations"
  },
  ".text_ensure_required_cols": {
   "file": "R/text_search.R",
@@ -11586,7 +13501,7 @@
  },
  ".text_precount": {
   "file": "R/data-files-classify.R",
-  "line": 1064,
+  "line": 1071,
   "python": "metacheck.datacheck.files:_text_precount"
  },
  ".text_search_prepare": {
@@ -11628,13 +13543,13 @@
  },
  ".title": {
   "file": "R/mod-funding_check.R",
-  "line": 573,
+  "line": 625,
   "ported": true,
   "python": "metacheck.modules._funding:_title"
  },
  ".title_lines_with_next": {
   "file": "R/mod-funding_check.R",
-  "line": 884,
+  "line": 936,
   "ported": true,
   "python": "metacheck.modules._funding:_title_with_next"
  },
@@ -11663,12 +13578,13 @@
  },
  ".two_letters": {
   "file": "R/scale-candidates.R",
-  "line": 227,
+  "line": 257,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_two_letters"
  },
  ".unique_paper_ids": {
   "file": "R/paper.R",
-  "line": 680,
+  "line": 672,
   "ported": true,
   "python": "metacheck.papers.ids:resolve"
  },
@@ -11680,22 +13596,22 @@
  },
  ".unzip_all": {
   "file": "R/zip-peek.R",
-  "line": 1651,
+  "line": 1674,
   "python": "metacheck.archives.zip_peek:_unzip_all"
  },
  ".unzip_failed_note": {
   "file": "R/zip-peek.R",
-  "line": 1762,
+  "line": 1785,
   "python": "metacheck.archives.zip_peek:_unzip_failed_note"
  },
  ".unzip_failed_text": {
   "file": "R/zip-peek.R",
-  "line": 1723,
+  "line": 1746,
   "python": "metacheck.archives.zip_peek:_unzip_failed_text"
  },
  ".unzip_list": {
   "file": "R/zip-peek.R",
-  "line": 1480,
+  "line": 1503,
   "python": "metacheck.archives.zip_peek:_unzip_list"
  },
  ".url_decode": {
@@ -11705,13 +13621,13 @@
  },
  ".url_encoded": {
   "file": "R/repo-download.R",
-  "line": 894,
+  "line": 900,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_url_encoded"
  },
  ".url_host_is": {
   "file": "R/repo-download.R",
-  "line": 913,
+  "line": 919,
   "ported": true,
   "python": "metacheck.archives.download:_url_host_is"
  },
@@ -11753,13 +13669,13 @@
  },
  ".vl_is_numeric": {
   "file": "R/data-codebooks.R",
-  "line": 478,
+  "line": 485,
   "ported": true,
   "python": "metacheck.datacheck.columns:_vl_is_numeric"
  },
  ".vl_split_pairs": {
   "file": "R/data-codebooks.R",
-  "line": 482,
+  "line": 489,
   "ported": true,
   "python": "metacheck.datacheck.columns:_vl_split_pairs"
  },
@@ -11776,23 +13692,24 @@
  },
  ".warn_out_of_memory": {
   "file": "R/memory_guard.R",
-  "line": 184,
+  "line": 216,
   "python": "metacheck.datacheck._memory_guard:_warn_out_of_memory"
  },
  ".waves_set": {
   "file": "R/scale-candidates.R",
-  "line": 467,
+  "line": 659,
+  "ported": true,
   "python": "metacheck.datacheck.scale_candidates:_waves_set"
  },
  ".where_acknows_txt": {
   "file": "R/mod-funding_check.R",
-  "line": 605,
+  "line": 657,
   "ported": true,
   "python": "metacheck.modules._funding:_where_acknows_txt"
  },
  ".where_refs_txt": {
   "file": "R/mod-funding_check.R",
-  "line": 583,
+  "line": 635,
   "ported": true,
   "python": "metacheck.modules._funding:_where_refs_txt"
  },
@@ -11810,7 +13727,7 @@
  },
  ".with_oversize": {
   "file": "R/zip-peek.R",
-  "line": 1861,
+  "line": 1884,
   "python": "metacheck.archives.zip_peek:_with_oversize"
  },
  ".with_session": {
@@ -11937,16 +13854,6 @@
   "line": 593,
   "python": "metacheck.datacheck.files:_xls_readable"
  },
- ".xlsx_a1_range": {
-  "file": "R/spreadsheet_blocks.R",
-  "line": 388,
-  "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_a1_range"
- },
- ".xlsx_col_letters": {
-  "file": "R/spreadsheet_blocks.R",
-  "line": 47,
-  "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_col_letters"
- },
  ".xlsx_col_num": {
   "file": "R/spreadsheet_blocks.R",
   "line": 34,
@@ -11954,17 +13861,17 @@
  },
  ".xlsx_col_rank": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 395,
+  "line": 426,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_col_rank"
  },
  ".xlsx_inspect_sheet": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 544,
+  "line": 575,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_inspect_sheet"
  },
  ".xlsx_inspector": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 566,
+  "line": 597,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_inspector"
  },
  ".xlsx_max_sheet_bytes": {
@@ -11974,7 +13881,7 @@
  },
  ".xlsx_na_col": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 406,
+  "line": 437,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_na_col"
  },
  ".xlsx_piece_bytes": {
@@ -11982,20 +13889,25 @@
   "line": 31,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_piece_bytes"
  },
+ ".xlsx_range": {
+  "file": "R/spreadsheet_blocks.R",
+  "line": 419,
+  "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_range"
+ },
  ".xlsx_read_blocks": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 422,
+  "line": 453,
   "ported": true,
   "python": "metacheck.datacheck._spreadsheet_blocks:_read_xlsx_sheet_blocks"
  },
  ".xlsx_rows_cells": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 185,
+  "line": 187,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_rows_cells"
  },
  ".xlsx_rows_cells_xml": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 207,
+  "line": 226,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_rows_cells_xml"
  },
  ".xlsx_safe_path": {
@@ -12005,27 +13917,27 @@
  },
  ".xlsx_sheet_files": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 62,
+  "line": 49,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_sheet_files"
  },
  ".xlsx_sheet_head": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 367,
+  "line": 395,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_sheet_head"
  },
  ".xlsx_split_sheet_xml": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 298,
+  "line": 320,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_split_sheet_xml"
  },
  ".xlsx_split_sheets": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 248,
+  "line": 267,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_split_sheets"
  },
  ".xlsx_stream_sheet": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 91,
+  "line": 78,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xlsx_stream_sheet"
  },
  ".xlsx_without_empty_text_cells": {
@@ -12035,7 +13947,7 @@
  },
  ".xml2bib": {
   "file": "R/import-grobid.R",
-  "line": 866,
+  "line": 869,
   "ported": true,
   "python": "metacheck.io.grobid:_xml2bib"
  },
@@ -12113,7 +14025,7 @@
  },
  ".xml_unescape": {
   "file": "R/spreadsheet_blocks.R",
-  "line": 632,
+  "line": 663,
   "python": "metacheck.datacheck._spreadsheet_blocks:_xml_unescape"
  },
  ".xml_without_prefix": {
@@ -12223,12 +14135,12 @@
  },
  ".zip_extract_local": {
   "file": "R/zip-peek.R",
-  "line": 1500,
+  "line": 1523,
   "python": "metacheck.archives.zip_peek:_zip_extract_local"
  },
  ".zip_extract_members": {
   "file": "R/zip-peek.R",
-  "line": 1444,
+  "line": 1467,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_extract_members"
  },
@@ -12240,7 +14152,7 @@
  },
  ".zip_fetch_whole": {
   "file": "R/zip-peek.R",
-  "line": 1409,
+  "line": 1432,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_fetch_whole"
  },
@@ -12273,13 +14185,13 @@
  },
  ".zip_member_path": {
   "file": "R/zip-peek.R",
-  "line": 1601,
+  "line": 1624,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_member_path"
  },
  ".zip_member_target": {
   "file": "R/zip-peek.R",
-  "line": 1379,
+  "line": 1402,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_safe_member_path"
  },
@@ -12331,9 +14243,16 @@
   "ported": true,
   "python": "metacheck.archives.zip_peek:_range_plan"
  },
+ ".zip_sample_similar": {
+  "file": "R/similar-files.R",
+  "line": 198,
+  "ported": true,
+  "python": "metacheck.archives.similar_files:_zip_sample_similar"
+ },
  ".zip_tail_cache_drop": {
   "file": "R/zip-peek.R",
   "line": 54,
+  "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_tail_cache_drop"
  },
  ".zip_tail_cache_put": {
@@ -12348,29 +14267,29 @@
  },
  ".zip_timeout_for_size": {
   "file": "R/repo-download.R",
-  "line": 1465,
+  "line": 1471,
   "ported": true,
   "python": "metacheck.archives.download:_zip_timeout_for_size"
  },
  ".zip_unpack_reason": {
   "file": "R/zip-peek.R",
-  "line": 1616,
+  "line": 1639,
   "python": "metacheck.archives.zip_peek:_zip_unpack_reason"
  },
  ".zip_unsafe_path": {
   "file": "R/zip-peek.R",
-  "line": 1606,
+  "line": 1629,
   "python": "metacheck.archives.zip_peek:_zip_unsafe_path"
  },
  ".zip_whole_is_cheaper": {
   "file": "R/zip-peek.R",
-  "line": 1365,
+  "line": 1388,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_whole_is_cheaper"
  },
  ".zip_whole_size": {
   "file": "R/zip-peek.R",
-  "line": 1394,
+  "line": 1417,
   "ported": true,
   "python": "metacheck.archives.zip_peek:_zip_whole_size"
  },
@@ -12429,7 +14348,7 @@
  },
  "add_bib_match": {
   "file": "R/db-crossref.R",
-  "line": 538,
+  "line": 961,
   "ported": true,
   "python": "metacheck.db.crossref:add_bib_match"
  },
@@ -12439,9 +14358,15 @@
   "ported": true,
   "python": "metacheck.io.add_xml:add_xml"
  },
+ "aea_info": {
+  "file": "R/prereg-aea.R",
+  "line": 86,
+  "ported": true,
+  "python": "metacheck.prereg.aea:aea_info"
+ },
  "ap_schema": {
   "file": "R/mod-prereg_check.R",
-  "line": 414,
+  "line": 453,
   "ported": true,
   "python": "metacheck.modules._prereg:ap_schema"
  },
@@ -12475,15 +14400,21 @@
   "ported": true,
   "python": "metacheck.archives.aspredicted:aspredicted_links"
  },
+ "asr_info": {
+  "file": "R/prereg-asr.R",
+  "line": 75,
+  "ported": true,
+  "python": "metacheck.prereg.asr:asr_info"
+ },
  "cap_gate_count": {
   "file": "R/report-helpers.R",
-  "line": 1704,
+  "line": 1873,
   "ported": true,
   "python": "metacheck.report.blocks:cap_gate_count"
  },
  "capture_module_tables": {
   "file": "R/module.R",
-  "line": 652,
+  "line": 681,
   "ported": true,
   "python": "metacheck.repro.tables:capture_module_tables"
  },
@@ -12525,37 +14456,37 @@
  },
  "code_abs_path": {
   "file": "R/code_check.R",
-  "line": 1237,
+  "line": 1241,
   "ported": true,
   "python": "metacheck.codecheck.core:code_abs_path"
  },
  "code_extract_py": {
   "file": "R/code_check.R",
-  "line": 1018,
+  "line": 1022,
   "ported": true,
   "python": "metacheck.codecheck.core:code_extract_py"
  },
  "code_extract_qmd_py": {
   "file": "R/code_check.R",
-  "line": 1130,
+  "line": 1134,
   "ported": true,
   "python": "metacheck.codecheck.core:code_extract_qmd_py"
  },
  "code_extract_r": {
   "file": "R/code_check.R",
-  "line": 915,
+  "line": 919,
   "ported": true,
   "python": "metacheck.codecheck.core:code_extract_r"
  },
  "code_file_refs": {
   "file": "R/code_check.R",
-  "line": 3137,
+  "line": 3141,
   "ported": true,
   "python": "metacheck.codecheck.core:code_file_refs"
  },
  "code_install_packages": {
   "file": "R/code_check.R",
-  "line": 1470,
+  "line": 1474,
   "ported": true,
   "python": "metacheck.codecheck.core:code_install_packages"
  },
@@ -12567,31 +14498,31 @@
  },
  "code_library_lines": {
   "file": "R/code_check.R",
-  "line": 1925,
+  "line": 1929,
   "ported": true,
   "python": "metacheck.codecheck.core:code_library_lines"
  },
  "code_library_names": {
   "file": "R/code_check.R",
-  "line": 2038,
+  "line": 2042,
   "ported": true,
   "python": "metacheck.codecheck.core:code_library_names"
  },
  "code_line_stats": {
   "file": "R/code_check.R",
-  "line": 1872,
+  "line": 1876,
   "ported": true,
   "python": "metacheck.codecheck.core:code_line_stats"
  },
  "code_packages": {
   "file": "R/code_check.R",
-  "line": 2383,
+  "line": 2387,
   "ported": true,
   "python": "metacheck.codecheck.core:code_packages"
  },
  "code_parse_r": {
   "file": "R/code_check.R",
-  "line": 1193,
+  "line": 1197,
   "ported": true,
   "python": "metacheck.codecheck.core:code_parse_r"
  },
@@ -12603,13 +14534,13 @@
  },
  "code_remove_comments": {
   "file": "R/code_check.R",
-  "line": 1667,
+  "line": 1671,
   "ported": true,
   "python": "metacheck.codecheck.core:code_remove_comments"
  },
  "code_setwd": {
   "file": "R/code_check.R",
-  "line": 1433,
+  "line": 1437,
   "ported": true,
   "python": "metacheck.codecheck.core:code_setwd"
  },
@@ -12621,12 +14552,12 @@
  },
  "codebook_identify_scales": {
   "file": "R/mod-codebook_check.R",
-  "line": 2758,
+  "line": 2763,
   "python": "metacheck.modules._codebook:codebook_identify_scales"
  },
  "codebook_match_llm": {
   "file": "R/mod-codebook_check.R",
-  "line": 2976,
+  "line": 2981,
   "ported": true,
   "python": "metacheck.modules._codebook:codebook_match_llm"
  },
@@ -12638,19 +14569,19 @@
  },
  "collapse_section": {
   "file": "R/report-helpers.R",
-  "line": 1629,
+  "line": 1786,
   "ported": true,
   "python": "metacheck.report.blocks:collapse_section"
  },
  "collect_module_tables": {
   "file": "R/module.R",
-  "line": 714,
+  "line": 743,
   "ported": true,
   "python": "metacheck.repro.tables:collect_module_tables"
  },
  "common_osf": {
   "file": "R/mod-prereg_check.R",
-  "line": 450,
+  "line": 490,
   "ported": true,
   "python": "metacheck.modules._prereg:common_osf"
  },
@@ -12662,7 +14593,7 @@
  },
  "convert_bibr": {
   "file": "R/import-bibr.R",
-  "line": 96,
+  "line": 105,
   "ported": true,
   "python": "metacheck.io.bibr_convert:convert_bibr"
  },
@@ -12690,7 +14621,7 @@
  },
  "crossref_doi": {
   "file": "R/db-crossref.R",
-  "line": 178,
+  "line": 509,
   "ported": true,
   "python": "metacheck.db.crossref:crossref_doi"
  },
@@ -12702,9 +14633,21 @@
  },
  "crossref_query": {
   "file": "R/db-crossref.R",
-  "line": 365,
+  "line": 773,
   "ported": true,
   "python": "metacheck.db.crossref:crossref_query"
+ },
+ "ctgov_info": {
+  "file": "R/prereg-ctgov.R",
+  "line": 156,
+  "ported": true,
+  "python": "metacheck.prereg.ctgov:ctgov_info"
+ },
+ "ctis_info": {
+  "file": "R/prereg-ctis.R",
+  "line": 91,
+  "ported": true,
+  "python": "metacheck.prereg.ctis:ctis_info"
  },
  "data_check_case_issues": {
   "file": "R/data-quality.R",
@@ -12870,19 +14813,19 @@
  },
  "data_format": {
   "file": "R/data-files-classify.R",
-  "line": 1029,
+  "line": 1036,
   "ported": true,
   "python": "metacheck.datacheck.files:data_format"
  },
  "data_group_llm": {
   "file": "R/data-study-grouping.R",
-  "line": 455,
+  "line": 483,
   "ported": true,
   "python": "metacheck.datacheck.files:data_group_llm"
  },
  "data_is_manifest": {
   "file": "R/data-files-classify.R",
-  "line": 1140,
+  "line": 1147,
   "ported": true,
   "python": "metacheck.datacheck.files:data_is_manifest"
  },
@@ -12894,7 +14837,7 @@
  },
  "data_read_head": {
   "file": "R/data-read.R",
-  "line": 729,
+  "line": 731,
   "ported": true,
   "python": "metacheck.datacheck.files:data_read_head"
  },
@@ -12906,7 +14849,7 @@
  },
  "data_study_roster": {
   "file": "R/data-study-grouping.R",
-  "line": 488,
+  "line": 524,
   "ported": true,
   "python": "metacheck.datacheck.files:data_study_roster"
  },
@@ -12918,9 +14861,15 @@
  },
  "datacite_doi": {
   "file": "R/db-crossref.R",
-  "line": 15,
+  "line": 86,
   "ported": true,
   "python": "metacheck.db.crossref:datacite_doi"
+ },
+ "datacite_query": {
+  "file": "R/db-crossref.R",
+  "line": 353,
+  "ported": true,
+  "python": "metacheck.db.crossref:datacite_query"
  },
  "dataone_info": {
   "file": "R/archive-dataone.R",
@@ -12978,33 +14927,51 @@
  },
  "doi_clean": {
   "file": "R/doi.R",
-  "line": 12,
+  "line": 19,
   "ported": true,
   "python": "metacheck.db.doi:doi_clean"
  },
+ "doi_csl": {
+  "file": "R/db-crossref.R",
+  "line": 277,
+  "ported": true,
+  "python": "metacheck.db.crossref:doi_csl"
+ },
  "doi_lookup": {
   "file": "R/doi.R",
-  "line": 136,
+  "line": 221,
   "ported": true,
   "python": "metacheck.db.doi:doi_lookup"
  },
+ "doi_ra": {
+  "file": "R/db-crossref.R",
+  "line": 222,
+  "ported": true,
+  "python": "metacheck.db.crossref:doi_ra"
+ },
  "doi_resolves": {
   "file": "R/doi.R",
-  "line": 78,
+  "line": 160,
   "ported": true,
   "python": "metacheck.db.doi:doi_resolves"
  },
  "doi_valid_format": {
   "file": "R/doi.R",
-  "line": 44,
+  "line": 126,
   "ported": true,
   "python": "metacheck.db.doi:doi_valid_format"
  },
  "download_repo_files": {
   "file": "R/repo-download.R",
-  "line": 1998,
+  "line": 2117,
   "ported": true,
   "python": "metacheck.archives.download:download_repo_files"
+ },
+ "drks_info": {
+  "file": "R/prereg-drks.R",
+  "line": 72,
+  "ported": true,
+  "python": "metacheck.prereg.drks:drks_info"
  },
  "dryad_auth": {
   "file": "R/archive-dryad.R",
@@ -13078,6 +15045,12 @@
   "ported": true,
   "python": "metacheck.archives.reshare:eprints_links"
  },
+ "euctr_info": {
+  "file": "R/prereg-euctr.R",
+  "line": 155,
+  "ported": true,
+  "python": "metacheck.prereg.euctr:euctr_info"
+ },
  "expand_text": {
   "file": "",
   "line": 0,
@@ -13086,7 +15059,7 @@
  },
  "export_jasp_html": {
   "file": "R/jasp.R",
-  "line": 338,
+  "line": 350,
   "ported": true,
   "python": "metacheck.statout.jasp:export_jasp_html"
  },
@@ -13102,6 +15075,12 @@
   "ported": true,
   "python": "metacheck.statout.omv:export_omv_html"
  },
+ "export_references": {
+  "file": "R/export-bibr.R",
+  "line": 143,
+  "ported": true,
+  "python": "metacheck.papers.citations:export_references"
+ },
  "export_spv_html": {
   "file": "R/spv.R",
   "line": 2055,
@@ -13116,7 +15095,7 @@
  },
  "extract_eq": {
   "file": "R/text-extractors.R",
-  "line": 386,
+  "line": 416,
   "ported": true,
   "python": "metacheck.text.extract:extract_eq"
  },
@@ -13138,9 +15117,15 @@
   "ported": true,
   "python": "metacheck.text.extract:extract_urls"
  },
+ "extraction_quality": {
+  "file": "R/paper-extraction.R",
+  "line": 17,
+  "ported": true,
+  "python": "metacheck.papers.extraction:extraction_quality"
+ },
  "fig_image_view": {
   "file": "R/paper.R",
-  "line": 928,
+  "line": 919,
   "python": "metacheck.papers:fig_image_view"
  },
  "figshare_file_download": {
@@ -13204,13 +15189,13 @@
  },
  "format_bib_authors": {
   "file": "R/import-bibr.R",
-  "line": 281,
+  "line": 308,
   "ported": true,
   "python": "metacheck.io.bibr_convert:format_bib_authors"
  },
  "format_ref": {
   "file": "R/report-helpers.R",
-  "line": 1785,
+  "line": 1954,
   "ported": true,
   "python": "metacheck.report.blocks:format_ref"
  },
@@ -13228,139 +15213,139 @@
  },
  "get_acknow_1": {
   "file": "R/mod-funding_check.R",
-  "line": 1213,
+  "line": 1265,
   "ported": true,
   "python": "metacheck.modules._funding:get_acknow_1"
  },
  "get_acknow_2": {
   "file": "R/mod-funding_check.R",
-  "line": 1229,
+  "line": 1281,
   "ported": true,
   "python": "metacheck.modules._funding:get_acknow_2"
  },
  "get_authors_1": {
   "file": "R/mod-funding_check.R",
-  "line": 821,
+  "line": 873,
   "ported": true,
   "python": "metacheck.modules._funding:get_authors_1"
  },
  "get_authors_2": {
   "file": "R/mod-funding_check.R",
-  "line": 831,
+  "line": 883,
   "ported": true,
   "python": "metacheck.modules._funding:get_authors_2"
  },
  "get_common_1": {
   "file": "R/mod-funding_check.R",
-  "line": 1055,
+  "line": 1107,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_1"
  },
  "get_common_2": {
   "file": "R/mod-funding_check.R",
-  "line": 1072,
+  "line": 1124,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_2"
  },
  "get_common_3": {
   "file": "R/mod-funding_check.R",
-  "line": 1082,
+  "line": 1134,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_3"
  },
  "get_common_4": {
   "file": "R/mod-funding_check.R",
-  "line": 1087,
+  "line": 1139,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_4"
  },
  "get_common_5": {
   "file": "R/mod-funding_check.R",
-  "line": 1108,
+  "line": 1160,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_5"
  },
  "get_common_6": {
   "file": "R/mod-funding_check.R",
-  "line": 1126,
+  "line": 1178,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_6"
  },
  "get_common_7": {
   "file": "R/mod-funding_check.R",
-  "line": 1170,
+  "line": 1222,
   "ported": true,
   "python": "metacheck.modules._funding:get_common_7"
  },
  "get_developed_1": {
   "file": "R/mod-funding_check.R",
-  "line": 772,
+  "line": 824,
   "ported": true,
   "python": "metacheck.modules._funding:get_developed_1"
  },
  "get_disclosure_1": {
   "file": "R/mod-funding_check.R",
-  "line": 989,
+  "line": 1041,
   "ported": true,
   "python": "metacheck.modules._funding:get_disclosure_1"
  },
  "get_disclosure_2": {
   "file": "R/mod-funding_check.R",
-  "line": 1013,
+  "line": 1065,
   "ported": true,
   "python": "metacheck.modules._funding:get_disclosure_2"
  },
  "get_financial_1": {
   "file": "R/mod-funding_check.R",
-  "line": 949,
+  "line": 1001,
   "ported": true,
   "python": "metacheck.modules._funding:get_financial_1"
  },
  "get_financial_2": {
   "file": "R/mod-funding_check.R",
-  "line": 969,
+  "line": 1021,
   "ported": true,
   "python": "metacheck.modules._funding:get_financial_2"
  },
  "get_financial_3": {
   "file": "R/mod-funding_check.R",
-  "line": 979,
+  "line": 1031,
   "ported": true,
   "python": "metacheck.modules._funding:get_financial_3"
  },
  "get_french_1": {
   "file": "R/mod-funding_check.R",
-  "line": 1045,
+  "line": 1097,
   "ported": true,
   "python": "metacheck.modules._funding:get_french_1"
  },
  "get_fund_1": {
   "file": "R/mod-funding_check.R",
-  "line": 864,
+  "line": 916,
   "ported": true,
   "python": "metacheck.modules._funding:get_fund_1"
  },
  "get_fund_2": {
   "file": "R/mod-funding_check.R",
-  "line": 897,
+  "line": 949,
   "ported": true,
   "python": "metacheck.modules._funding:get_fund_2"
  },
  "get_fund_3": {
   "file": "R/mod-funding_check.R",
-  "line": 917,
+  "line": 969,
   "ported": true,
   "python": "metacheck.modules._funding:get_fund_3"
  },
  "get_fund_acknow": {
   "file": "R/mod-funding_check.R",
-  "line": 927,
+  "line": 979,
   "ported": true,
   "python": "metacheck.modules._funding:get_fund_acknow"
  },
  "get_grant_1": {
   "file": "R/mod-funding_check.R",
-  "line": 1024,
+  "line": 1076,
   "ported": true,
   "python": "metacheck.modules._funding:get_grant_1"
  },
@@ -13372,103 +15357,103 @@
  },
  "get_prev_outputs": {
   "file": "R/module.R",
-  "line": 612,
+  "line": 641,
   "ported": true,
   "python": "metacheck.module:get_prev_outputs"
  },
  "get_project_acknow": {
   "file": "R/mod-funding_check.R",
-  "line": 1050,
+  "line": 1102,
   "ported": true,
   "python": "metacheck.modules._funding:get_project_acknow"
  },
  "get_received_1": {
   "file": "R/mod-funding_check.R",
-  "line": 791,
+  "line": 843,
   "ported": true,
   "python": "metacheck.modules._funding:get_received_1"
  },
  "get_received_2": {
   "file": "R/mod-funding_check.R",
-  "line": 801,
+  "line": 853,
   "ported": true,
   "python": "metacheck.modules._funding:get_received_2"
  },
  "get_recipient_1": {
   "file": "R/mod-funding_check.R",
-  "line": 811,
+  "line": 863,
   "ported": true,
   "python": "metacheck.modules._funding:get_recipient_1"
  },
  "get_support_1": {
   "file": "R/mod-funding_check.R",
-  "line": 633,
+  "line": 685,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_1"
  },
  "get_support_10": {
   "file": "R/mod-funding_check.R",
-  "line": 762,
+  "line": 814,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_10"
  },
  "get_support_3": {
   "file": "R/mod-funding_check.R",
-  "line": 659,
+  "line": 711,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_3"
  },
  "get_support_4": {
   "file": "R/mod-funding_check.R",
-  "line": 675,
+  "line": 727,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_4"
  },
  "get_support_5": {
   "file": "R/mod-funding_check.R",
-  "line": 685,
+  "line": 737,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_5"
  },
  "get_support_6": {
   "file": "R/mod-funding_check.R",
-  "line": 697,
+  "line": 749,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_6"
  },
  "get_support_7": {
   "file": "R/mod-funding_check.R",
-  "line": 722,
+  "line": 774,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_7"
  },
  "get_support_8": {
   "file": "R/mod-funding_check.R",
-  "line": 732,
+  "line": 784,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_8"
  },
  "get_support_9": {
   "file": "R/mod-funding_check.R",
-  "line": 742,
+  "line": 794,
   "ported": true,
   "python": "metacheck.modules._funding:get_support_9"
  },
  "get_supported_1": {
   "file": "R/mod-funding_check.R",
-  "line": 938,
+  "line": 990,
   "ported": true,
   "python": "metacheck.modules._funding:get_supported_1"
  },
  "get_thank_1": {
   "file": "R/mod-funding_check.R",
-  "line": 841,
+  "line": 893,
   "ported": true,
   "python": "metacheck.modules._funding:get_thank_1"
  },
  "get_thank_2": {
   "file": "R/mod-funding_check.R",
-  "line": 852,
+  "line": 904,
   "ported": true,
   "python": "metacheck.modules._funding:get_thank_2"
  },
@@ -13571,6 +15556,12 @@
   "line": 64,
   "python": "metacheck.archives.icpsr:icpsr_links"
  },
+ "ictrp_info": {
+  "file": "R/prereg-ictrp.R",
+  "line": 224,
+  "ported": true,
+  "python": "metacheck.prereg.ictrp:ictrp_info"
+ },
  "import_jasp": {
   "file": "R/jasp.R",
   "line": 54,
@@ -13601,11 +15592,23 @@
   "ported": true,
   "python": "metacheck.statout.stata:import_stata_smcl"
  },
+ "inplasy_info": {
+  "file": "R/prereg-inplasy.R",
+  "line": 180,
+  "ported": true,
+  "python": "metacheck.prereg.inplasy:inplasy_info"
+ },
  "invenio_links": {
   "file": "R/archive-zenodo.R",
   "line": 66,
   "ported": true,
   "python": "metacheck.archives.zenodo:invenio_links"
+ },
+ "isrctn_info": {
+  "file": "R/prereg-isrctn.R",
+  "line": 138,
+  "ported": true,
+  "python": "metacheck.prereg.isrctn:isrctn_info"
  },
  "json_expand": {
   "file": "R/text-json_expand.R",
@@ -13633,9 +15636,15 @@
  },
  "link": {
   "file": "R/report-helpers.R",
-  "line": 1732,
+  "line": 1901,
   "ported": true,
   "python": "metacheck.report.blocks:link"
+ },
+ "list_bibr_corpus": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 134,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:list_bibr_corpus"
  },
  "llm": {
   "file": "R/llm.R",
@@ -13692,7 +15701,7 @@
  },
  "llm_use": {
   "file": "R/llm.R",
-  "line": 1148,
+  "line": 1150,
   "ported": true,
   "python": "metacheck.llm.core:llm_use"
  },
@@ -13716,7 +15725,7 @@
  },
  "manifest_merge": {
   "file": "R/data-study-grouping.R",
-  "line": 291,
+  "line": 296,
   "ported": true,
   "python": "metacheck.datacheck.files:manifest_merge"
  },
@@ -13767,6 +15776,18 @@
   "line": 106,
   "ported": true,
   "python": "metacheck.archives.cache:metacheck_cache_info"
+ },
+ "metacheck_mcp_server": {
+  "file": "R/mcp.R",
+  "line": 348,
+  "ported": true,
+  "python": "metacheck.mcp:metacheck_mcp_server"
+ },
+ "metacheck_mcp_tools": {
+  "file": "R/mcp.R",
+  "line": 285,
+  "ported": true,
+  "python": "metacheck.mcp:metacheck_mcp_tools"
  },
  "metadata_cache_dir": {
   "file": "R/metadata-cache.R",
@@ -13941,6 +15962,12 @@
   "ported": true,
   "python": "metacheck.modules.reproducibility_check:reproducibility_check"
  },
+ "module:scale_check": {
+  "file": "inst/modules/scale_check.R",
+  "line": 1,
+  "ported": true,
+  "python": "metacheck.modules.scale_check:scale_check"
+ },
  "module:stat_check": {
   "file": "inst/modules/stat_check.R",
   "line": 1,
@@ -13973,19 +16000,19 @@
  },
  "module_find": {
   "file": "R/module.R",
-  "line": 250,
+  "line": 276,
   "ported": true,
   "python": "metacheck.module:module_find"
  },
  "module_help": {
   "file": "R/module.R",
-  "line": 441,
+  "line": 470,
   "ported": true,
   "python": "metacheck.module:module_help"
  },
  "module_info": {
   "file": "R/module.R",
-  "line": 372,
+  "line": 398,
   "ported": true,
   "python": "metacheck.module:module_info"
  },
@@ -14001,7 +16028,7 @@
  },
  "module_list": {
   "file": "R/module.R",
-  "line": 295,
+  "line": 321,
   "ported": true,
   "python": "metacheck.module:module_list"
  },
@@ -14012,7 +16039,7 @@
  },
  "module_report": {
   "file": "R/report.R",
-  "line": 1138,
+  "line": 1154,
   "ported": true,
   "python": "metacheck.report.report:module_report"
  },
@@ -14024,7 +16051,7 @@
  },
  "module_template": {
   "file": "R/module.R",
-  "line": 567,
+  "line": 596,
   "ported": true,
   "python": "metacheck.packs.scaffold:module_template"
  },
@@ -14041,7 +16068,7 @@
  },
  "negate_absence_1": {
   "file": "R/mod-funding_check.R",
-  "line": 1201,
+  "line": 1253,
   "ported": true,
   "python": "metacheck.modules._funding:negate_absence_1"
  },
@@ -14065,19 +16092,19 @@
  },
  "openalex_doi": {
   "file": "R/db-crossref.R",
-  "line": 740,
+  "line": 1182,
   "ported": true,
   "python": "metacheck.db.crossref:openalex_doi"
  },
  "openalex_key": {
   "file": "R/db-crossref.R",
-  "line": 827,
+  "line": 1269,
   "ported": true,
   "python": "metacheck.archives.api_keys:openalex_key"
  },
  "openalex_query": {
   "file": "R/db-crossref.R",
-  "line": 905,
+  "line": 1347,
   "ported": true,
   "python": "metacheck.db.crossref:openalex_query"
  },
@@ -14100,7 +16127,7 @@
  },
  "osf_blocks_labels": {
   "file": "R/mod-prereg_check.R",
-  "line": 268,
+  "line": 307,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_blocks_labels"
  },
@@ -14112,31 +16139,31 @@
  },
  "osf_check_id": {
   "file": "R/archive-osf.R",
-  "line": 659,
+  "line": 660,
   "ported": true,
   "python": "metacheck.archives.osf:osf_check_id"
  },
  "osf_delay": {
   "file": "R/archive-osf.R",
-  "line": 1241,
+  "line": 1324,
   "ported": true,
   "python": "metacheck.archives.osf:osf_delay"
  },
  "osf_file_download": {
   "file": "R/archive-osf.R",
-  "line": 1389,
+  "line": 1472,
   "ported": true,
   "python": "metacheck.archives.osf:osf_file_download"
  },
  "osf_get_all_pages": {
   "file": "R/archive-osf.R",
-  "line": 885,
+  "line": 886,
   "ported": true,
   "python": "metacheck.archives.osf:osf_get_all_pages"
  },
  "osf_info": {
   "file": "R/archive-osf.R",
-  "line": 245,
+  "line": 246,
   "ported": true,
   "python": "metacheck.archives.osf:osf_info"
  },
@@ -14148,7 +16175,7 @@
  },
  "osf_label_to_field": {
   "file": "R/mod-prereg_check.R",
-  "line": 319,
+  "line": 358,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_label_to_field"
  },
@@ -14160,7 +16187,7 @@
  },
  "osf_pages_labels": {
   "file": "R/mod-prereg_check.R",
-  "line": 293,
+  "line": 332,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_pages_labels"
  },
@@ -14172,13 +16199,13 @@
  },
  "osf_pr_schema": {
   "file": "R/mod-prereg_check.R",
-  "line": 175,
+  "line": 204,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_pr_schema"
  },
  "osf_preprint_list": {
   "file": "R/archive-osf.R",
-  "line": 2263,
+  "line": 2346,
   "ported": true,
   "python": "metacheck.archives.osf:osf_preprint_list"
  },
@@ -14190,25 +16217,25 @@
  },
  "osf_schema_labels": {
   "file": "R/mod-prereg_check.R",
-  "line": 227,
+  "line": 256,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_schema_labels"
  },
  "osf_special_handlers": {
   "file": "R/mod-prereg_check.R",
-  "line": 157,
+  "line": 186,
   "ported": true,
   "python": "metacheck.modules._prereg:osf_special_handlers"
  },
  "osf_type": {
   "file": "R/archive-osf.R",
-  "line": 752,
+  "line": 753,
   "ported": true,
   "python": "metacheck.archives.osf:osf_type"
  },
  "osf_user_projects": {
   "file": "R/archive-osf-helpers.R",
-  "line": 988,
+  "line": 998,
   "ported": true,
   "python": "metacheck.archives.osf_helpers:osf_user_projects"
  },
@@ -14230,6 +16257,24 @@
   "ported": true,
   "python": "metacheck.papers.tables:paper_table"
  },
+ "paper_to_bibtex": {
+  "file": "R/export-bibr.R",
+  "line": 63,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_bibtex"
+ },
+ "paper_to_csl_json": {
+  "file": "R/export-bibr.R",
+  "line": 112,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_csl_json"
+ },
+ "paper_to_ris": {
+  "file": "R/export-bibr.R",
+  "line": 87,
+  "ported": true,
+  "python": "metacheck.papers.citations:paper_to_ris"
+ },
  "paper_validate": {
   "file": "R/paper.R",
   "line": 164,
@@ -14238,7 +16283,7 @@
  },
  "paper_write": {
   "file": "R/paper.R",
-  "line": 829,
+  "line": 820,
   "ported": true,
   "python": "metacheck.papers.io:paper_write"
  },
@@ -14274,7 +16319,7 @@
  },
  "parse_codebook": {
   "file": "R/data-codebooks.R",
-  "line": 1271,
+  "line": 1278,
   "ported": true,
   "python": "metacheck.datacheck.columns:parse_codebook"
  },
@@ -14302,6 +16347,12 @@
   "ported": true,
   "python": "metacheck.utils:pb"
  },
+ "pcte_info": {
+  "file": "R/prereg-pcte.R",
+  "line": 110,
+  "ported": true,
+  "python": "metacheck.prereg.pcte:pcte_info"
+ },
  "pkg_union": {
   "file": "",
   "line": 0,
@@ -14310,25 +16361,25 @@
  },
  "plural": {
   "file": "R/report-helpers.R",
-  "line": 1660,
+  "line": 1829,
   "ported": true,
   "python": "metacheck._r.base:plural"
  },
  "pps_date": {
   "file": "R/db-pps.R",
-  "line": 46,
+  "line": 53,
   "ported": true,
   "python": "metacheck.db.pps:pps_date"
  },
  "pps_tortured": {
   "file": "R/db-pps.R",
-  "line": 32,
+  "line": 39,
   "ported": true,
   "python": "metacheck.db.pps:pps_tortured"
  },
  "pps_update": {
   "file": "R/db-pps.R",
-  "line": 62,
+  "line": 69,
   "ported": true,
   "python": "metacheck.db.pps:pps_update"
  },
@@ -14340,7 +16391,7 @@
  },
  "prereg_row_text": {
   "file": "R/mod-prereg_check.R",
-  "line": 733,
+  "line": 776,
   "ported": true,
   "python": "metacheck.modules.reg_check:prereg_row_text"
  },
@@ -14352,17 +16403,17 @@
  },
  "print.metacheck_module_help": {
   "file": "R/module.R",
-  "line": 520,
+  "line": 549,
   "python": "metacheck.module:print_metacheck_module_help"
  },
  "print.metacheck_module_list": {
   "file": "R/module.R",
-  "line": 466,
+  "line": 495,
   "python": "metacheck.module:print_metacheck_module_list"
  },
  "print.metacheck_module_output": {
   "file": "R/module.R",
-  "line": 494,
+  "line": 523,
   "python": "metacheck.module:print_metacheck_module_output"
  },
  "print.scivrs_paper": {
@@ -14375,9 +16426,15 @@
   "line": 426,
   "python": "metacheck.papers:print_scivrs_paperlist"
  },
+ "prospero_info": {
+  "file": "R/prereg-prospero.R",
+  "line": 215,
+  "ported": true,
+  "python": "metacheck.prereg.prospero:prospero_info"
+ },
  "prsp": {
   "file": "R/mod-prereg_check.R",
-  "line": 480,
+  "line": 520,
   "ported": true,
   "python": "metacheck.modules._prereg:prsp"
  },
@@ -14458,7 +16515,7 @@
  },
  "read": {
   "file": "R/import-read.R",
-  "line": 29,
+  "line": 31,
   "ported": true,
   "python": "metacheck.io.read:read"
  },
@@ -14467,6 +16524,12 @@
   "line": 0,
   "ported": true,
   "python": "metacheck.io.corpus:_read_rds"
+ },
+ "read_bibr_corpus": {
+  "file": "R/import-bibr-corpus.R",
+  "line": 81,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:read_bibr_corpus"
  },
  "read_r_output": {
   "file": "R/r-output.R",
@@ -14482,7 +16545,7 @@
  },
  "ref_table": {
   "file": "R/paper.R",
-  "line": 749,
+  "line": 741,
   "ported": true,
   "python": "metacheck.papers.tables:ref_table"
  },
@@ -14521,6 +16584,12 @@
   "line": 415,
   "ported": true,
   "python": "metacheck.db.regcheck:regcheck_tidy"
+ },
+ "registration_ids": {
+  "file": "R/prereg-registries.R",
+  "line": 149,
+  "ported": true,
+  "python": "metacheck.prereg.registries:registration_ids"
  },
  "registry_links": {
   "file": "R/archive-registry.R",
@@ -14572,7 +16641,7 @@
  },
  "repo_file_metadata": {
   "file": "R/repo-file-metadata.R",
-  "line": 692,
+  "line": 950,
   "ported": true,
   "python": "metacheck.fair.repo_file_metadata:repo_file_metadata"
  },
@@ -14584,7 +16653,7 @@
  },
  "report": {
   "file": "R/report.R",
-  "line": 97,
+  "line": 104,
   "ported": true,
   "python": "metacheck.report.report:report"
  },
@@ -14595,25 +16664,25 @@
  },
  "report_module_run": {
   "file": "R/report.R",
-  "line": 472,
+  "line": 490,
   "ported": true,
   "python": "metacheck.report.report:report_module_run"
  },
  "report_qmd": {
   "file": "R/report.R",
-  "line": 576,
+  "line": 594,
   "ported": true,
   "python": "metacheck.report.report:report_qmd"
  },
  "report_repository": {
   "file": "R/report.R",
-  "line": 392,
+  "line": 403,
   "ported": true,
   "python": "metacheck.report.report:report_repository"
  },
  "report_table": {
   "file": "R/report-helpers.R",
-  "line": 1447,
+  "line": 1604,
   "ported": true,
   "python": "metacheck.report.blocks:report_table"
  },
@@ -14733,13 +16802,13 @@
  },
  "researchdata4tu_file_download": {
   "file": "R/archive-4tu.R",
-  "line": 323,
+  "line": 327,
   "ported": true,
   "python": "metacheck.archives.fourtu:researchdata4tu_file_download"
  },
  "researchdata4tu_info": {
   "file": "R/archive-4tu.R",
-  "line": 174,
+  "line": 178,
   "ported": true,
   "python": "metacheck.archives.fourtu:researchdata4tu_info"
  },
@@ -14751,7 +16820,7 @@
  },
  "researchdata4tu_pat": {
   "file": "R/archive-4tu.R",
-  "line": 261,
+  "line": 265,
   "ported": true,
   "python": "metacheck.archives.fourtu:researchdata4tu_pat"
  },
@@ -14775,7 +16844,7 @@
  },
  "retractionwatch": {
   "file": "R/db-retractionwatch.R",
-  "line": 78,
+  "line": 83,
   "ported": true,
   "python": "metacheck.db.retractionwatch:retractionwatch"
  },
@@ -14786,7 +16855,7 @@
  },
  "rscript_path": {
   "file": "R/data-read.R",
-  "line": 1172,
+  "line": 1426,
   "ported": true,
   "python": "metacheck.datacheck.files:rscript_path"
  },
@@ -14798,7 +16867,7 @@
  },
  "rtransparent_funding": {
   "file": "R/mod-funding_check.R",
-  "line": 162,
+  "line": 214,
   "ported": true,
   "python": "metacheck.modules._funding:rtransparent_funding"
  },
@@ -14810,13 +16879,13 @@
  },
  "rw_date": {
   "file": "R/db-retractionwatch.R",
-  "line": 93,
+  "line": 98,
   "ported": true,
   "python": "metacheck.db.retractionwatch:rw_date"
  },
  "rw_update": {
   "file": "R/db-retractionwatch.R",
-  "line": 113,
+  "line": 114,
   "ported": true,
   "python": "metacheck.db.retractionwatch:rw_update"
  },
@@ -14832,9 +16901,27 @@
   "ported": true,
   "python": "metacheck.modules._power:SCHEMA"
  },
+ "scienceverse_search": {
+  "file": "R/db-scienceverse.R",
+  "line": 123,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:scienceverse_search"
+ },
+ "scienceverse_sql": {
+  "file": "R/db-scienceverse.R",
+  "line": 239,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:scienceverse_sql"
+ },
+ "scienceverse_table": {
+  "file": "R/db-scienceverse.R",
+  "line": 171,
+  "ported": true,
+  "python": "metacheck.db.scienceverse:scienceverse_table"
+ },
  "scroll_table": {
   "file": "R/report-helpers.R",
-  "line": 1089,
+  "line": 1203,
   "ported": true,
   "python": "metacheck.report.blocks:scroll_table"
  },
@@ -14843,6 +16930,12 @@
   "line": 0,
   "ported": true,
   "python": "metacheck.text.search:search_text"
+ },
+ "semanticscholar_query": {
+  "file": "R/db-semanticscholar.R",
+  "line": 28,
+  "ported": true,
+  "python": "metacheck.db.semanticscholar:semanticscholar_query"
  },
  "seq_archive_info": {
   "file": "R/archive-seq.R",
@@ -15137,9 +17230,15 @@
  },
  "withdrawn": {
   "file": "R/mod-prereg_check.R",
-  "line": 468,
+  "line": 508,
   "ported": true,
   "python": "metacheck.modules._prereg:withdrawn"
+ },
+ "write_bibr_jsonl": {
+  "file": "R/export-bibr.R",
+  "line": 199,
+  "ported": true,
+  "python": "metacheck.io.bibr_corpus:write_bibr_jsonl"
  },
  "xml2::as.character": {
   "file": "",
@@ -15221,7 +17320,7 @@
  },
  "zip_decision": {
   "file": "R/zip-peek.R",
-  "line": 2358,
+  "line": 2381,
   "ported": true,
   "python": "metacheck.archives.zip_peek:zip_decision"
  },

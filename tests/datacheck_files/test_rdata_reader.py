@@ -59,6 +59,7 @@ def _same(a: Any, b: Any, where: str, pairs: dict[int, Any]) -> None:
         pairs[id(a)] = b
         _same(a.type, b.type, f"{where}.type", pairs)
         _same(a.name, b.name, f"{where}.name", pairs)
+        _same(a.is_s4, b.is_s4, f"{where}.is_s4", pairs)
         _same(a.attrs, b.attrs, f"{where}.attrs", pairs)
         _same(a.value, b.value, f"{where}.value", pairs)
     elif isinstance(a, np.ndarray):
@@ -364,6 +365,8 @@ def _s4_frame(kind: str) -> bytes:
         w.reals([5.0], {"class": period_class}, s4=True)
     elif kind == "nopackage":
         w.reals([10.0, 20.0, 30.0], {"class": lambda: w.strsxp(["Odd"])}, s4=True)
+    elif kind == "s3_with_package":
+        w.reals([10.0, 20.0, 30.0], {"class": period_class}, s4=False)
     else:
         slots = {"year": lambda: w.reals([0.0, 0.0, 0.0]), "class": period_class}
         w.reals([10.0, 20.0, 30.0], slots, s4=True)
@@ -403,4 +406,10 @@ def test_s4_columns_are_read_as_their_plain_values(
     path.write_bytes(gzip.compress(_s4_frame("nopackage")))
     df = read_rds_head(str(path), math.inf)
     assert df is not None
-    assert "s4_converted" not in df.attrs  # no package attribute: not an S4 instance
+    assert df["p"].tolist() == [10.0, 20.0, 30.0]
+    assert df.attrs["s4_converted"] == {"p": "Odd, from the R package that defines it"}
+
+    path.write_bytes(gzip.compress(_s4_frame("s3_with_package")))
+    df = read_rds_head(str(path), math.inf)
+    assert df is not None
+    assert "s4_converted" not in df.attrs  # ordinary S3 class with package attr is not S4

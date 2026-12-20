@@ -59,6 +59,7 @@ from metacheck.papers.model import Paper, PaperList, is_paper_list
 from metacheck.report.blocks import (
     ReportTable,
     _check_report_type,
+    _report_inert_code,
     _report_is_brief,
     _report_is_static,
     collapse_section,
@@ -142,6 +143,7 @@ _UPSTREAM_MODULES = frozenset(
         "reg_check",
         "repo_check",
         "reproducibility_check",
+        "scale_check",
         "stat_check",
         "stat_effect_size",
         "stat_p_exact",
@@ -520,7 +522,7 @@ _BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
     "all_urls": frozenset(),
     "author_check": frozenset(),
     "code_check": frozenset({"repo_check", "data_check"}),
-    "codebook_check": frozenset({"data_check"}),
+    "codebook_check": frozenset({"repo_check", "code_check", "data_check"}),
     "coi_check": frozenset(),
     "data_check": frozenset({"repo_check", "codebook_check"}),
     "ethics_check": frozenset(
@@ -545,6 +547,7 @@ _BUILTIN_MODULE_DEPS: dict[str, frozenset[str]] = {
     "reg_check": frozenset({"prereg_check"}),
     "repo_check": frozenset(),
     "reproducibility_check": frozenset({"repo_check", "data_check", "code_check"}),
+    "scale_check": frozenset({"repo_check", "code_check", "data_check", "codebook_check"}),
     "stat_check": frozenset(),
     "stat_effect_size": frozenset(),
     "stat_p_exact": frozenset(),
@@ -561,10 +564,12 @@ _BUILTIN_NETWORK_MODULES: frozenset[str] = frozenset(
         "peer_review",
         "prereg_check",
         "psychds_check",
+        "ref_accuracy",
         "ref_pubpeer",
         "reg_check",
         "repo_check",
         "reproducibility_check",
+        "scale_check",
         "tortured_phrases",
     }
 )
@@ -607,18 +612,22 @@ def _has_io_module(
     for mod, label in zip(modules, labels, strict=True):
         mod_args = args.get(label) or {}
         local_only = mod_args.get("local_only") is True
+        mod_llm = mod_args.get("llm")
+        mod_llm_on = (mod_llm is True) if mod_llm is not None else llm_on
         bname = _builtin_name(mod)
         if bname is not None:
             if bname in _BUILTIN_NETWORK_MODULES and not local_only:
                 return True
-            if bname in _BUILTIN_LLM_MODULES and (bname == "power" or llm_on):
+            if bname in _BUILTIN_LLM_MODULES and (
+                (bname == "power" and mod_llm is not False) or mod_llm_on
+            ):
                 return True
             continue
         try:
             reqs = set(module_find(mod).requires)
         except Exception:
             reqs = set()
-        if ("network" in reqs and not local_only) or "llm" in reqs:
+        if ("network" in reqs and not local_only) or ("llm" in reqs and mod_llm_on):
             return True
     return False
 
@@ -652,12 +661,13 @@ def _resolve_workers(
 
 def _module_dag(modules: Sequence[Any], labels: Sequence[str]) -> list[tuple[int, ...]]:
     """For each module index ``i``, the earlier indices ``j < i`` it must wait for."""
+    dep_keys = [_builtin_name(m) or lbl for m, lbl in zip(modules, labels, strict=True)]
     deps: list[tuple[int, ...]] = []
     for i, mod in enumerate(modules):
         builtin_name = _builtin_name(mod)
         if builtin_name is not None:
             wanted = _BUILTIN_MODULE_DEPS[builtin_name]
-            deps.append(tuple(j for j in range(i) if labels[j] in wanted))
+            deps.append(tuple(j for j in range(i) if dep_keys[j] in wanted))
         else:
             # Unknown / custom / pack module: wait for all earlier modules.
             deps.append(tuple(range(i)))
@@ -760,7 +770,7 @@ def _run_modules_parallel(
         for j in u[:-1]:
             mo = completed[j]
             assert mo is not None
-            prev_map[labels[j]] = replace(mo, paper=None, summary_table=None, prev_outputs={})
+            prev_map[mo.module] = replace(mo, paper=None, summary_table=None, prev_outputs={})
         last_mo = completed[u[-1]]
         assert last_mo is not None
         return replace(
@@ -811,7 +821,7 @@ def _run_modules_parallel(
                 if exc is not None:
                     failed_exc[i] = exc
                     completed[i] = ModuleOutput(
-                        module=labels[i],
+                        module=_builtin_name(modules[i]) or labels[i],
                         title=labels[i],
                         section=None,  # type: ignore[arg-type]
                         table=None,
@@ -995,7 +1005,10 @@ def report_module_run(
     Each module runs on the previous one's output (so modules can use
     :func:`~metacheck.module.get_prev_outputs`). A module that errors is
     recorded as a ``"fail"`` output, with a warning, and the chain goes on.
-    ``args`` maps module names to extra arguments for them.
+    ``args`` maps module names to extra arguments for them. Every module accepts
+    an ``llm`` argument (``True`` or ``False``) controlling whether that module
+    may use the language model; its default copies :func:`~metacheck.llm.llm_use`.
+    A later module that reads an earlier module's result uses it as it was made.
 
     By default (``parallel="auto"``, configurable via option ``metacheck.parallel``),
     independent modules run concurrently across a thread pool whenever the selected
@@ -1038,9 +1051,12 @@ def report_module_run(
         and not mutation_check_enabled()
         and len(set(labels)) == len(labels)
     )
-    # a trusted scope: each paper's Doc is built once for all the modules;
+    # a run session shares download clocks, budgets, file memos and module memos;
+    # a trusted scope builds each paper's Doc once for all the modules;
     # a request session coalesces identical metadata GET/HEAD calls across modules
-    with trusted_scope(), http._request_session(), local_options(for_run):
+    from metacheck.module import run_session
+
+    with run_session(), trusted_scope(), http._request_session(), local_options(for_run):
         try:
             _prefetch_pubpeer(paper, modules, args)
             bar.tick(0, tokens={"what": "Running modules"})
@@ -1494,18 +1510,20 @@ def report_qmd(
         return checklist_qmd(module_output, paper, version=version)
     parts = _report_parts(module_output, paper, rt, version)
     if parts.static:
-        return parts.text(static_table_chunk)
+        return cast(str, _report_inert_code(parts.text(static_table_chunk), quarto=False))
     text = parts.text(table_chunk)
-    if not any(isinstance(b, ReportTable) for b in parts.body):
-        return text
-    return (
-        text
-        + "\n```{=html}\n<style>\n"
-        + _asset("report.css").split("/* tables (DataTables look) */", 1)[-1]
-        + "\n</style>\n<script>\n"
-        + _asset("report.js")
-        + "\n</script>\n```\n"
-    )
+    if any(isinstance(b, ReportTable) for b in parts.body):
+        text = (
+            text
+            + "\n```{=html}\n<style>\n"
+            + _asset("report.css").split("/* tables (DataTables look) */", 1)[-1]
+            + "\n</style>\n<script>\n"
+            + _asset("report.js")
+            + "\n</script>\n```\n"
+        )
+    # Nothing quoted from the paper or its files is run when the page is built
+    # (#854): the title in the YAML header, module texts, and Quarto shortcodes.
+    return cast(str, _report_inert_code(text, quarto=True))
 
 
 def _intro_markdown(parts: _ReportParts) -> str:
@@ -1771,7 +1789,9 @@ def report(
         ``"html"`` (default), ``"qmd"`` or ``"md"``.
     args:
         Extra module arguments by module name, e.g.
-        ``{"power": {"seed": 8675309}}``.
+        ``{"power": {"seed": 8675309}}``. Every module accepts ``llm``
+        (``True`` or ``False``) to override :func:`~metacheck.llm.llm_use` for
+        that module only.
     renderer:
         For HTML: ``"pytacheck"`` (built in, the default) or ``"quarto"``
         (render the ``.qmd`` with an installed Quarto).
@@ -1992,6 +2012,14 @@ def report_repository(
     new_args: dict[str, dict[str, Any]] = {k: dict(v) for k, v in (args or {}).items()}
     first = str(modules[0])
     new_args[first] = {**new_args.get(first, {}), "local_path": full_path, "local_only": True}
+    for m in modules[1:]:
+        ms = str(m)
+        if ms == "scale_check" or ms.endswith("::scale_check"):
+            new_args[ms] = {
+                **new_args.get(ms, {}),
+                "local_path": full_path,
+                "local_only": True,
+            }
 
     paper = test_paper()
     import pandas as pd

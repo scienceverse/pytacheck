@@ -6,6 +6,7 @@ Offline: every test builds the link's text and the deposit's record by hand.
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -955,3 +956,413 @@ def test_classify_orders_papers_as_split_does() -> None:
     )
     out = _own_classify(None, x)
     assert out["paper_id"].tolist() == ["a", "b", "b"]
+
+
+def test_own_keep_all_relabels_text_linked_deposits_for_standalone() -> None:
+    from metacheck.archives.ownership import _own_keep_all
+
+    own = frame(
+        paper_id="p1",
+        source=["text", "text", "text", "text", "text", "reference"],
+        repo_url=[
+            "https://github.com/org/tool",
+            "https://zenodo.org/records/13136174",
+            "https://osf.io/reg01",
+            "https://zenodo.org/records/999",
+            "https://osf.io/preprint",
+            "https://github.com/other/ref",
+        ],
+        ownership=[
+            "others_code",
+            "own_earlier_data",
+            "preregistration",
+            "own_this",
+            "not_data",
+            "others_code",
+        ],
+        ownership_group=["others", "own", "not_data", "own", "not_data", "others"],
+        ownership_reason=[
+            "a tool by others",
+            "earlier",
+            "template",
+            "this paper",
+            "a publication",
+            "ref by others",
+        ],
+    )
+    kept = _own_keep_all(own)
+    assert kept["ownership"].tolist() == [
+        "own_this",
+        "own_this",
+        "own_this",
+        "own_this",
+        "not_data",
+        "others_code",
+    ]
+    assert kept["ownership_group"].tolist() == ["own", "own", "own", "own", "not_data", "others"]
+    assert kept["ownership_reason"].tolist()[:4] == ["checked on its own, without a paper"] * 4
+    assert kept["ownership_reason"].tolist()[4:] == ["a publication", "ref by others"]
+    assert len(_own_not_this(kept)) == 0
+    assert len(_own_keep_all(own.iloc[0:0])) == 0
+
+
+def test_repo_check_rejects_invalid_check_ownership_values() -> None:
+    import metacheck as mc
+    from metacheck.module import ModuleError, module_run
+
+    p = mc.test_paper(["No repositories here."])
+    for bad in (None, 1, "TRUE", [True, False]):
+        with pytest.raises((ModuleError, ValueError), match="check_ownership"):
+            module_run(p, "repo_check", local_only=True, check_ownership=bad)
+
+
+def test_repo_check_check_ownership_false_keeps_repos_and_omits_whose_deposits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import metacheck as mc
+    from metacheck.archives import github, ownership, zenodo
+    from metacheck.module import module_run
+
+    gh_url = "https://github.com/org/analysis-pkg"
+    zn_url = "https://zenodo.org/records/13136174"
+    p = mc.test_paper([f"{gh_url} {zn_url}"])
+    p.info["title"] = "Unrelated Manuscript Title"
+
+    def fake_gh_tree(url: str, **_: Any) -> dict[str, Any]:
+        return {
+            "gated": False,
+            "files": pd.DataFrame(
+                {
+                    "repo": [url],
+                    "name": ["run.R"],
+                    "path": ["run.R"],
+                    "download_url": [f"{url}/run.R"],
+                    "size": [100.0],
+                    "type": ["file"],
+                }
+            ),
+            "license": "MIT",
+            "info": {"owner": "org", "description": "analysis package"},
+        }
+
+    def fake_zn_info(urls: Any, **_: Any) -> pd.DataFrame:
+        url_list = [urls] if isinstance(urls, str) else list(urls)
+        return pd.DataFrame(
+            {
+                "zenodo_url": url_list,
+                "zenodo_id": ["13136174"] * len(url_list),
+                "doi": ["10.5281/zenodo.13136174"] * len(url_list),
+                "license": ["CC-BY-4.0"] * len(url_list),
+                "resource_type": ["dataset"] * len(url_list),
+                "files": [
+                    [{"key": "data.csv", "size": 200, "links": {"self": f"{u}/files/data.csv"}}]
+                    for u in url_list
+                ],
+            }
+        )
+
+    def fake_own(paper: Any, links: pd.DataFrame, *_: Any, **__: Any) -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "paper_id": [paper.paper_id, paper.paper_id],
+                "source": ["text", "text"],
+                "repo_url": [gh_url, zn_url],
+                "ownership": ["others_code", "others_data"],
+                "ownership_group": ["others", "others"],
+                "ownership_reason": ["tool by others", "unrelated record"],
+            }
+        )
+
+    monkeypatch.setattr("metacheck.utils.online", lambda *a, **k: True)
+    monkeypatch.setattr(github, "github_tree_files", fake_gh_tree)
+    monkeypatch.setattr(github, "_github_owner_names", lambda owners, **_: [None] * len(owners))
+    monkeypatch.setattr(ownership, "_repo_readme_from_listing", lambda *a, **k: None)
+    monkeypatch.setattr(zenodo, "zenodo_info", fake_zn_info)
+    monkeypatch.setattr(ownership, "_own_classify", fake_own)
+
+    # Default check_ownership=True sets both deposits aside
+    rc_true = module_run(p, "repo_check", references=False, peek_zips=False)
+    assert len(rc_true["table"]) == 0
+    assert len(rc_true["table_not_checked"]) == 2
+    assert any("Whose Deposits" in str(x) for x in rc_true["report"])
+
+    # Standalone check_ownership=False keeps both and omits Whose Deposits
+    rc_false = module_run(p, "repo_check", references=False, peek_zips=False, check_ownership=False)
+    assert len(rc_false["table"]) == 2
+    assert set(rc_false["table"]["repo_url"]) == {gh_url, zn_url}
+    assert len(rc_false["table_not_checked"]) == 0
+    assert rc_false["ownership"]["ownership"].tolist() == ["own_this", "own_this"]
+    assert rc_false["ownership"]["ownership_reason"].tolist() == [
+        "checked on its own, without a paper",
+        "checked on its own, without a paper",
+    ]
+    assert not any("Whose Deposits" in str(x) for x in rc_false["report"])
+
+
+def test_repo_check_standalone_vs_paper_wording_for_cran(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import metacheck as mc
+    from metacheck.archives import cran, ownership
+    from metacheck.module import module_run
+
+    cran_url = "https://CRAN.R-project.org/package=dplyr"
+    p = mc.test_paper([cran_url], url=cran_url)
+
+    def fake_cran_info(urls: Any, **_: Any) -> pd.DataFrame:
+        url_list = [urls] if isinstance(urls, str) else list(urls)
+        return pd.DataFrame(
+            {
+                "cran_url": url_list,
+                "package": ["dplyr"] * len(url_list),
+                "title": ["A Grammar of Data Manipulation"] * len(url_list),
+                "authors": ["Hadley Wickham"] * len(url_list),
+                "version": ["1.1.4"] * len(url_list),
+                "publication_date": ["2023-11-17"] * len(url_list),
+                "description": ["A fast, consistent tool."] * len(url_list),
+                "doi": ["10.32614/CRAN.package.dplyr"] * len(url_list),
+                "license": ["MIT"] * len(url_list),
+                "error": [None] * len(url_list),
+            }
+        )
+
+    monkeypatch.setattr("metacheck.utils.online", lambda *a, **k: True)
+    monkeypatch.setattr(cran, "cran_info", fake_cran_info)
+    monkeypatch.setattr(
+        ownership,
+        "_own_classify",
+        lambda paper, x, *_, **__: pd.DataFrame(
+            {
+                "paper_id": [paper.paper_id],
+                "source": ["text"],
+                "repo_url": [cran_url],
+                "repo_type": ["cran"],
+                "ownership": ["others_code"],
+                "ownership_group": ["others"],
+                "ownership_reason": ["CRAN package by others"],
+            }
+        ),
+    )
+
+    rc = module_run(p, "repo_check", references=False, peek_zips=False, check_ownership=False)
+    rep = " ".join(str(x) for x in rc["report"])
+    assert "The paper's own R" not in rep
+    assert "The paper's own R" not in rc["summary_text"]
+    assert "This check includes an R package on CRAN" in rep
+    assert "This check includes an R package on CRAN" in rc["summary_text"]
+    assert "a package is not an analysis repository" in rep
+
+    # With check_ownership=True and own_this: keeps the paper's wording
+    monkeypatch.setattr(
+        ownership,
+        "_own_classify",
+        lambda paper, x, *_, **__: pd.DataFrame(
+            {
+                "paper_id": [paper.paper_id],
+                "source": ["text"],
+                "repo_url": [cran_url],
+                "repo_type": ["cran"],
+                "ownership": ["own_this"],
+                "ownership_group": ["own"],
+                "ownership_reason": ["the authors' package"],
+            }
+        ),
+    )
+    rc_paper = module_run(p, "repo_check", references=False, peek_zips=False)
+    rep2 = " ".join(str(x) for x in rc_paper["report"])
+    assert "The paper's own R package is on CRAN" in rep2
+    assert "a package is not the paper's analysis" in rep2
+    assert "This check includes" not in rep2
+
+
+def test_standalone_wording_nested_archive_path_and_file_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import re
+
+    import metacheck as mc
+    from metacheck.archives import github, osf, ownership, researchbox, seq
+    from metacheck.archives import zip_peek as zp
+    from metacheck.module import module_run
+    from metacheck.report.file_tree import file_tree_block
+
+    # 1. File tree: strips view_only query tokens, labels group_by_repo as repo N,
+    # and accepts empty lists from JSON (#868)
+    ft_tbl = pd.DataFrame(
+        {
+            "repo_url": ["https://osf.io/abcde/?view_only=SUPER_SECRET_TOKEN"],
+            "file_path": ["data/results.csv"],
+            "file_name": ["results.csv"],
+            "data_type": ["data"],
+        }
+    )
+    ft = file_tree_block(ft_tbl)
+    assert ft is not None
+    assert not any("SUPER_SECRET_TOKEN" in str(x) for x in ft)
+    assert any("https://osf.io/abcde/" in str(x) for x in ft)
+
+    grp_tbl = pd.DataFrame(
+        {
+            "repo_url": ["my_study", "my_study"],
+            "file_name": ["a.csv", "b.csv"],
+            "file_path": ["a.csv", "b.csv"],
+            "data_type": ["data", "data"],
+            "doc_role": [None, None],
+            "group": ["ex2", "ex2"],
+            "group_by_repo": [True, False],
+        }
+    )
+    tree = str(file_tree_block(grp_tbl)[3])
+    assert re.search(r"a\.csv\s+\U0001F4CA data\s+repo 2", tree)
+    assert re.search(r"b\.csv\s+\U0001F4CA data\s+ex2", tree)
+
+    expected = file_tree_block(ft_tbl)
+    assert file_tree_block(ft_tbl, [], []) == expected
+
+    # 2. Private ResearchBox box in standalone mode does not assume a public preprint
+    rb_url = "https://researchbox.org/999"
+    p_rb = mc.test_paper([rb_url], url=rb_url)
+
+    def fake_rb(urls: Any, **_: Any) -> pd.DataFrame:
+        url_list = [urls] if isinstance(urls, str) else list(urls)
+        df = pd.DataFrame(
+            {
+                "rb_url": pd.Series([], dtype="string"),
+                "name": pd.Series([], dtype="string"),
+                "file_location": pd.Series([], dtype="string"),
+                "size": pd.Series([], dtype="float64"),
+                "isdir": pd.Series([], dtype="boolean"),
+            }
+        )
+        df.attrs["failed"] = pd.DataFrame(
+            {
+                "rb_url": url_list,
+                "name": [None] * len(url_list),
+                "error": ["does not exist or is not public"] * len(url_list),
+            }
+        )
+        return df
+
+    monkeypatch.setattr("metacheck.utils.online", lambda *a, **k: True)
+    monkeypatch.setattr(researchbox, "rbox_file_download", fake_rb)
+    rc_rb = module_run(p_rb, "repo_check", references=False, peek_zips=False, check_ownership=False)
+    rep_rb = " ".join(str(x) for x in rc_rb["report"])
+    assert "As the preprint is public" not in rep_rb
+    assert "As the preprint is public" not in rc_rb["summary_text"]
+    assert "does not exist or is not public, so it could not be opened" in rep_rb
+
+    # 3. Private OSF view-only project in standalone mode
+    osf_vo_url = "https://osf.io/abcde/?view_only=SUPER_SECRET_TOKEN"
+    p_osf_vo = mc.test_paper([osf_vo_url], url=osf_vo_url)
+    monkeypatch.setattr(
+        osf,
+        "osf_info",
+        lambda urls, **_: pd.DataFrame(
+            {
+                "osf_url": [osf_vo_url],
+                "osf_id": ["abcde?view_only=SUPER_SECRET_TOKEN"],
+                "osf_type": ["nodes"],
+                "public": [False],
+                "title": ["Private Study"],
+                "category": ["project"],
+                "kind": ["file"],
+                "name": ["data.csv"],
+                "path": ["data.csv"],
+                "size": [100.0],
+                "download_url": [
+                    "https://files.osf.io/v1/resources/abcde/providers/osfstorage/data.csv"
+                ],
+                "filetype": ["data"],
+            }
+        ),
+    )
+    rc_osf_vo = module_run(
+        p_osf_vo, "repo_check", references=False, peek_zips=False, check_ownership=False
+    )
+    rep_vo = " ".join(str(x) for x in rc_osf_vo["report"])
+    assert "As the preprint is public" not in rep_vo
+    assert "As the preprint is public" not in rc_osf_vo["summary_text"]
+    assert "Make the OSF project public when you are ready to share it openly" in rep_vo
+    assert (
+        "Make the OSF project public when you are ready to share it openly"
+        in rc_osf_vo["summary_text"]
+    )
+
+    # 4. Standalone sequence deposit propagates standalone flag into code_check
+    script_dir = tmp_path / "seq_scripts"
+    script_dir.mkdir()
+    (script_dir / "run.R").write_text("df <- read.csv('counts_matrix.csv')\n", encoding="utf-8")
+    p_seq_only = mc.test_paper(["GSE123456"])
+    monkeypatch.setattr(
+        seq,
+        "seq_archive_info",
+        lambda urls, **_: pd.DataFrame(
+            {
+                "repo_url": list(urls) if not isinstance(urls, str) else [urls],
+                "accession": ["GSE123456"],
+                "archive": ["GEO"],
+                "title": ["RNA-seq"],
+                "creators": ["Someone"],
+            }
+        ),
+    )
+    monkeypatch.setattr(
+        seq,
+        "seq_archive_size",
+        lambda urls, **_: pd.DataFrame(
+            {
+                "repo_url": list(urls) if not isinstance(urls, str) else [urls],
+                "units": [2],
+                "unit": ["samples"],
+                "bytes": [1024.0],
+            }
+        ),
+    )
+    rc_geo = module_run(
+        p_seq_only, "repo_check", references=False, peek_zips=False, check_ownership=False
+    )
+    assert rc_geo["archive_deposits"].attrs.get("standalone") is True
+    rc_seq = module_run(
+        p_seq_only, "repo_check", local_path=str(script_dir), local_only=True, check_ownership=False
+    )
+    rc_seq.extras["archive_deposits"] = rc_geo["archive_deposits"]
+    cc = module_run(rc_seq, "code_check", local_only=True)
+    cc_rep = " ".join(str(x) for x in cc["report"])
+    assert "The paper deposited raw data" not in cc_rep
+    assert "The paper deposited raw data" not in cc["summary_text"]
+    assert "This check includes raw data in GEO: GSE123456" in cc_rep
+
+    # 5. HTTP-peeked nested archive preserves parent directory in archive_file_path
+    gh_zip_url = "https://github.com/example/nested-zip"
+    p_zip = mc.test_paper([gh_zip_url], url=gh_zip_url)
+    monkeypatch.setattr(
+        github,
+        "github_tree_files",
+        lambda url, **_: {
+            "files": pd.DataFrame(
+                {
+                    "repo": [url],
+                    "name": ["bundle.zip"],
+                    "path": ["data/bundle.zip"],
+                    "download_url": [f"{url}/raw/main/data/bundle.zip"],
+                    "size": [500.0],
+                    "type": ["file"],
+                }
+            ),
+            "license": "MIT",
+            "info": {"owner": "example", "description": "nested archive"},
+        },
+    )
+    monkeypatch.setattr(github, "_github_owner_names", lambda owners, **_: [None] * len(owners))
+    monkeypatch.setattr(ownership, "_repo_readme_from_listing", lambda *a, **k: None)
+    monkeypatch.setattr(
+        zp,
+        "zip_peek",
+        lambda url, **_: pd.DataFrame({"name": ["raw.csv"], "size": [123.0]}),
+    )
+    rc_zip = module_run(
+        p_zip, "repo_check", references=False, peek_zips=True, check_ownership=False
+    )
+    assert len(rc_zip["table"]) == 1
+    assert rc_zip["table"]["archive_file_path"].iloc[0] == "data/bundle.zip"
+    assert rc_zip["table"]["archive_member"].iloc[0] == "raw.csv"

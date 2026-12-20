@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -45,6 +46,7 @@
           "section_id",
           "page_number",
           "formatted",
+          "kind",
           "paper_id",
           "header",
           "section_type",
@@ -141,6 +143,20 @@
               "The groups differed, t(134) = -2.32, p = -.13, d = -0.4.",
               "Both were negative, p < -0.6 -0.4 -0.2 0.0 0.2.",
               "The ratio was N: P = À0.23*P concentration + 1.17."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -373,6 +389,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -380,6 +402,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

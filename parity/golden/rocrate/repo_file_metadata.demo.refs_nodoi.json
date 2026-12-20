@@ -213,6 +213,7 @@
                   "keywords",
                   "citation",
                   "datePublished",
+                  "dateModified",
                   "author",
                   "license",
                   "funding",
@@ -287,6 +288,12 @@
                     "t": "chr",
                     "v": [
                       "<date>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<datetime>"
                     ]
                   },
                   {
@@ -3763,6 +3770,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

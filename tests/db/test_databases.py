@@ -76,9 +76,9 @@ def test_flora() -> None:
     d = replications.FLoRA_date()
     assert re.match(r"\d{4}-\d{2}-\d{2}", d.isoformat())
     assert f.attrs["date"] == d
-    # names the Zenodo release it comes from
-    assert re.match(r"^\d{4}\.\d{2}\.\d+$", f.attrs["version"])
-    assert re.match(r"^10\.5281/zenodo\.\d+$", f.attrs["doi"])
+    # names the version (the day FORRT prepared it, or a Zenodo version) and where it comes from
+    assert re.match(r"^\d{4}[.-]\d{2}[.-]\d+$", f.attrs["version"])
+    assert re.match(r"^https://", f.attrs["source"])
     # a reproduction has an outcome (the release leaves outcome empty for it)
     assert f.loc[f["type"] == "reproduction", "outcome"].notna().all()
 
@@ -226,8 +226,128 @@ def test_bundled_files_are_deterministic_gzip() -> None:
 # updates (network mocked) ----------------------------------------------------------------
 
 
-def test_rw_update() -> None:
+def _make_rw_snapshot_dir(
+    tmp_path: Path,
+    name: str,
+    df: pd.DataFrame,
+    *,
+    version: str,
+    prepared: dt.date | None = None,
+    sha: str = "sha-a",
+    columns: list[str] | None = None,
+    md5: str | None = None,
+) -> Path:
+    import hashlib
+    import json
+
+    base = tmp_path / name
+    rw_dir = base / "databases" / "retractionwatch"
+    rw_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = rw_dir / "retractionwatch.csv"
+    df.to_csv(csv_path, index=False, na_rep="")
+    p_day = dt.date.today() if prepared is None else prepared
+    digest = md5 or hashlib.md5(csv_path.read_bytes(), usedforsecurity=False).hexdigest()
+    manifest = {
+        "databases": {
+            "retractionwatch": {
+                "version": version,
+                "prepared_at": f"{p_day.isoformat()}T03:00:00Z",
+                "source": "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv",
+                "sha256_source": sha,
+                "records": len(df),
+                "columns": columns if columns is not None else list(df.columns),
+                "files": [{"path": "databases/retractionwatch/retractionwatch.csv", "md5": digest}],
+            }
+        }
+    }
+    (base / "databases" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return base
+
+
+def _make_flora_snapshot_dir(
+    tmp_path: Path,
+    name: str,
+    df: pd.DataFrame,
+    *,
+    prepared: dt.date | None = None,
+    sha: str = "sha-a",
+    columns: list[str] | None = None,
+    md5: str | None = None,
+) -> Path:
+    import hashlib
+    import json
+
+    base = tmp_path / name
+    f_dir = base / "databases" / "flora"
+    f_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = f_dir / "flora.csv"
+    df.to_csv(csv_path, index=False, na_rep="")
+    p_day = dt.date.today() if prepared is None else prepared
+    digest = md5 or hashlib.md5(csv_path.read_bytes(), usedforsecurity=False).hexdigest()
+    manifest = {
+        "databases": {
+            "flora": {
+                "version": p_day.isoformat(),
+                "prepared_at": f"{p_day.isoformat()}T03:37:14+00:00",
+                "source": "https://github.com/forrtproject/flora-validation/blob/x/output/flora.csv",
+                "sha256_source": sha,
+                "records": len(df),
+                "columns": columns if columns is not None else list(df.columns),
+                "files": [{"path": "databases/flora/flora.csv", "md5": digest}],
+            }
+        }
+    }
+    (base / "databases" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return base
+
+
+def _make_flora_forrt_dir(
+    tmp_path: Path, name: str, *, prepared: dt.date | None = None, sha: str = "sha-forrt"
+) -> Path:
+    import hashlib
+    import json
+
+    base = tmp_path / name
+    base.mkdir(parents=True, exist_ok=True)
+    raw = pd.DataFrame(
+        {
+            "id": ["1", "2", "3"],
+            "doi_o": ["10.1/a", "10.1/b", "10.1/c"],
+            "apa_ref_o": ["Ref O"] * 3,
+            "doi_r": ["10.2/a", "10.2/b", None],
+            "apa_ref_r": ["Ref R"] * 3,
+            "url_r": [None, None, "https://osf.io/abcde/"],
+            "title_r": ["Title R"] * 3,
+            "alt_identifier_r": [None] * 3,
+            "outcome": ["successful", "failed", None],
+            "outcome_quote": ["q"] * 3,
+            "type": ["replication", "replication", "reproduction"],
+            "outcome_computation": [None, None, "computationally reproducible"],
+            "outcome_computational_quote": [None] * 3,
+            "outcome_robustness": [None, None, "not checked"],
+            "outcome_robustness_quote": [None] * 3,
+        }
+    )
+    csv_path = base / "flora.csv"
+    raw.to_csv(csv_path, index=False, na_rep="NA")
+    p_day = dt.date.today() if prepared is None else prepared
+    manifest = {
+        "generated_at": f"{p_day.isoformat()}T03:37:14+00:00",
+        "sha256": sha,
+        "md5": hashlib.md5(csv_path.read_bytes(), usedforsecurity=False).hexdigest(),
+        "rows": 3,
+    }
+    (base / "flora_release_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return base
+
+
+def test_rw_update(monkeypatch: pytest.MonkeyPatch) -> None:
     csv = (DATA / "retractions.csv").read_bytes()
+    monkeypatch.setattr(
+        retractionwatch,
+        "_rw_sources",
+        lambda: [{"kind": "labs", "url": retractionwatch._LABS_URL}],
+    )
     with respx.mock() as router:
         route = router.get(
             url__regex=r"^https://api\.labs\.crossref\.org/data/retractionwatch\?"
@@ -248,71 +368,132 @@ def test_rw_update() -> None:
 
 
 def test_rw_update_bad_download() -> None:
-    """Both sources failing says so (metacheck #305)."""
-    with respx.mock() as router:
-        router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
-            return_value=httpx.Response(500, json={"error": "x"})
-        )
+    """All sources failing says so (metacheck #305)."""
+    with respx.mock(assert_all_called=False) as router:
+        router.head(url__regex=r"^https://gitlab\.com/").mock(return_value=httpx.Response(404))
         router.get(url__regex=r"^https://gitlab\.com/crossref/").mock(
             return_value=httpx.Response(404)
         )
+        router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
+            return_value=httpx.Response(500, json={"error": "x"})
+        )
         with pytest.raises(
             RuntimeError,
-            match=(
-                r"Could not download the Retraction Watch data from "
-                r"https://api\.labs\.crossref\.org/data/retractionwatch or "
-                r"https://gitlab\.com/crossref/retraction-watch-data/-/raw/main/retraction_watch\.csv"
-            ),
+            match="The Retraction Watch data could not be downloaded from metacheck's snapshots, GitLab or the Crossref Labs API",
         ):
             retractionwatch.rw_update()
 
 
-def test_rw_update_falls_back_to_the_gitlab_copy() -> None:
+def test_rw_update_falls_back_from_gitlab_to_labs_api() -> None:
     csv = (DATA / "retractions.csv").read_bytes()
-    with respx.mock() as router:
-        # the Labs API answers a refused request with status 200 and JSON: not the data
-        labs = router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
-            return_value=httpx.Response(200, json={"error": "an email address is needed"})
+    with respx.mock(assert_all_called=False) as router:
+        gitlab_head = router.head(url__regex=r"^https://gitlab\.com/").mock(
+            return_value=httpx.Response(500)
         )
-        gitlab = router.get(url__regex=r"^https://gitlab\.com/crossref/").mock(
+        labs = router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
             return_value=httpx.Response(200, content=csv)
         )
         path = retractionwatch.rw_update()
-    assert labs.called and gitlab.called
+    assert gitlab_head.called and labs.called
     assert path.exists()
     assert "10.1234/abc" in retractionwatch.retractionwatch()["doi"].tolist()
 
 
-def test_rw_update_does_not_ask_gitlab_when_the_labs_api_answers() -> None:
+def test_rw_update_does_not_ask_labs_when_gitlab_answers() -> None:
+    import hashlib
+
     csv = (DATA / "retractions.csv").read_bytes()
+    sha256 = hashlib.sha256(csv).hexdigest()
     with respx.mock(assert_all_called=False) as router:
-        router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
+        router.head(url__regex=r"^https://gitlab\.com/").mock(
+            return_value=httpx.Response(
+                200,
+                headers={
+                    "x-gitlab-content-sha256": sha256,
+                    "x-gitlab-last-commit-id": "commit1",
+                },
+            )
+        )
+        router.get(url__regex=r"^https://gitlab\.com/api/v4/").mock(
+            return_value=httpx.Response(200, json={"committed_date": "2099-01-02T00:00:00Z"})
+        )
+        router.get(url__regex=r"^https://gitlab\.com/crossref/").mock(
             return_value=httpx.Response(200, content=csv)
         )
-        gitlab = router.get(url__regex=r"^https://gitlab\.com/crossref/").mock(
+        labs = router.get(url__regex=r"^https://api\.labs\.crossref\.org/").mock(
             return_value=httpx.Response(200, content=csv)
         )
         retractionwatch.rw_update()
-    assert not gitlab.called
+    assert not labs.called
+
+
+def test_rw_snapshot_cascade_and_daily_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.utils import local_options
+
+    b = databases._bundled("retractionwatch")
+    later = (b.attrs["date"] + dt.timedelta(days=1)).isoformat()
+    snap1 = _make_rw_snapshot_dir(tmp_path, "rw1", b.iloc[:20], version=later, sha="sha-a")
+    snap2 = _make_rw_snapshot_dir(
+        tmp_path,
+        "rw2",
+        b.iloc[:10],
+        version=(b.attrs["date"] + dt.timedelta(days=2)).isoformat(),
+        sha="sha-b",
+    )
+
+    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / "data"))
+    retractionwatch._rw_cache_check.clear()
+    with local_options({"metacheck.rw.check": 1}):
+        monkeypatch.setattr(
+            retractionwatch, "_rw_sources", lambda: [{"kind": "snapshot", "url": str(snap1)}]
+        )
+        r = retractionwatch.retractionwatch()
+        assert len(r) == 20
+        assert retractionwatch.rw_date() == b.attrs["date"] + dt.timedelta(days=1)
+        assert r.attrs["source_sha256"] == "sha-a"
+
+        # Daily check skips a second check today
+        monkeypatch.setattr(
+            retractionwatch, "_rw_sources", lambda: [{"kind": "snapshot", "url": str(snap2)}]
+        )
+        retractionwatch._rw_cache_check.clear()
+        assert len(retractionwatch.retractionwatch()) == 20
+
+    # check = 0 rechecks
+    with local_options({"metacheck.rw.check": 0}):
+        retractionwatch._rw_cache_check.clear()
+        assert len(retractionwatch.retractionwatch()) == 10
+
+    # Bad download JSON (Labs API error with 200) rejected by _rw_read_raw
+    bad_json = tmp_path / "bad.csv"
+    bad_json.write_text('{"status":"error","message":"email required"}\n', encoding="utf-8")
+    assert retractionwatch._rw_read_raw(bad_json) is None
 
 
 _ZENODO = "https://zenodo.org/api/records/24461022/versions/latest"
 _CSV_URL = "https://zenodo.org/api/records/24477135/files/flora.csv/content"
 
 
-def _zenodo_record(csv: bytes, key: str = "flora.csv", md5: str | None = None) -> dict:
+def _zenodo_record(
+    csv: bytes, key: str = "flora.csv", md5: str | None = None, pub_date: str = "2099-11-23"
+) -> dict:
     import hashlib
 
     checksum = md5 or hashlib.md5(csv, usedforsecurity=False).hexdigest()
     return {
         "doi": "10.5281/zenodo.24477135",
-        "metadata": {"publication_date": "2026-11-23", "version": "2026.11.2"},
+        "metadata": {"publication_date": pub_date, "version": "2099.11.2"},
         "files": [{"key": key, "links": {"self": _CSV_URL}, "checksum": f"md5:{checksum}"}],
     }
 
 
-def test_flora_update() -> None:
+def test_flora_update(monkeypatch: pytest.MonkeyPatch) -> None:
     csv = (DATA / "flora.csv").read_bytes()
+    monkeypatch.setattr(
+        replications, "_FLoRA_sources", lambda: [{"kind": "zenodo", "url": _ZENODO}]
+    )
     with respx.mock() as router:
         router.get(_ZENODO).mock(return_value=httpx.Response(200, json=_zenodo_record(csv)))
         router.get(_CSV_URL).mock(return_value=httpx.Response(200, content=csv))
@@ -331,29 +512,76 @@ def test_flora_update() -> None:
     # a reproduction's outcomes are combined
     assert f["outcome"].tolist()[2] == "computational issues, robustness not checked"
     assert f["outcome_quote"].tolist()[2] == "Robustness: not robust"
-    assert replications.FLoRA_date() == dt.date(2026, 11, 23)
-    assert f.attrs["version"] == "2026.11.2"
+    assert replications.FLoRA_date() == dt.date(2099, 11, 23)
+    assert f.attrs["version"] == "2099.11.2"
     assert f.attrs["doi"] == "10.5281/zenodo.24477135"
 
 
-def test_flora_update_without_flora_csv() -> None:
+def test_flora_update_without_flora_csv(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        replications, "_FLoRA_sources", lambda: [{"kind": "zenodo", "url": _ZENODO}]
+    )
     with respx.mock() as router:
         router.get(_ZENODO).mock(
             return_value=httpx.Response(200, json=_zenodo_record(b"", key="flora.xlsx"))
         )
-        with pytest.raises(RuntimeError, match=r"has no flora\.csv"):
+        with pytest.raises(RuntimeError, match="FLoRA could not be downloaded"):
             replications.FLoRA_update()
 
 
-def test_flora_update_incomplete_download() -> None:
+def test_flora_update_incomplete_download(monkeypatch: pytest.MonkeyPatch) -> None:
     csv = (DATA / "flora.csv").read_bytes()
+    monkeypatch.setattr(
+        replications, "_FLoRA_sources", lambda: [{"kind": "zenodo", "url": _ZENODO}]
+    )
     with respx.mock() as router:
         router.get(_ZENODO).mock(
             return_value=httpx.Response(200, json=_zenodo_record(csv, md5="0" * 32))
         )
         router.get(_CSV_URL).mock(return_value=httpx.Response(200, content=csv[:-10]))
-        with pytest.raises(RuntimeError, match="is incomplete"):
+        with pytest.raises(RuntimeError, match="FLoRA could not be downloaded"):
             replications.FLoRA_update()
+
+
+def test_flora_snapshot_forrt_cascade_and_daily_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.utils import local_options
+
+    builtin = databases._bundled("FLoRA")
+    tomorrow = dt.date.today() + dt.timedelta(days=1)
+    snap = _make_flora_snapshot_dir(tmp_path, "f_snap", builtin.iloc[:20], prepared=tomorrow)
+    forrt = _make_flora_forrt_dir(tmp_path, "f_forrt", prepared=tomorrow)
+
+    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / "data1"))
+    replications._flora_cache.clear()
+    with local_options({"metacheck.flora.check": 1}):
+        monkeypatch.setattr(
+            replications, "_FLoRA_sources", lambda: [{"kind": "snapshot", "url": str(snap)}]
+        )
+        f = replications.FLoRA()
+        assert len(f) == 20
+        assert replications.FLoRA_date() == tomorrow
+        assert f.attrs["source_sha256"] == "sha-a"
+
+    # Bad/stale snapshot falls through to FORRT
+    stale = _make_flora_snapshot_dir(
+        tmp_path, "f_stale", builtin.iloc[:5], prepared=dt.date.today() - dt.timedelta(days=10)
+    )
+    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / "data2"))
+    replications._flora_cache.clear()
+    with local_options({"metacheck.flora.check": 1}):
+        monkeypatch.setattr(
+            replications,
+            "_FLoRA_sources",
+            lambda: [
+                {"kind": "snapshot", "url": str(stale)},
+                {"kind": "forrt", "url": str(forrt)},
+            ],
+        )
+        f2 = replications.FLoRA()
+        assert len(f2) == 3
+        assert f2.attrs["source_sha256"] == "sha-forrt"
 
 
 def test_summarise_retractionwatch_matches_r_rules(tmp_path: Path) -> None:
@@ -362,3 +590,38 @@ def test_summarise_retractionwatch_matches_r_rules(tmp_path: Path) -> None:
     assert "unavailable" not in out["doi"].tolist()
     assert "10.5555/empty.nature" not in out["doi"].tolist()
     assert out["doi"].isna().sum() == 0
+
+
+def test_offline_skips_auto_refresh_without_consuming_stamp(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.module import use
+    from metacheck.utils import local_options
+
+    builtin = databases._bundled("FLoRA")
+    tomorrow = dt.date.today() + dt.timedelta(days=1)
+    snap = _make_flora_snapshot_dir(tmp_path, "f_off", builtin.iloc[:15], prepared=tomorrow)
+    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / "data_off"))
+    replications._flora_cache.clear()
+
+    asked: list[str] = []
+
+    def tracking_sources() -> list[dict[str, str]]:
+        asked.append("called")
+        return [{"kind": "snapshot", "url": str(snap)}]
+
+    monkeypatch.setattr(replications, "_FLoRA_sources", tracking_sources)
+
+    with local_options({"metacheck.flora.check": 1}):
+        with use(offline=True):
+            replications.FLoRA()
+        # Offline must neither fetch nor consume the session/daily stamp
+        assert asked == []
+        assert not (tmp_path / "data_off" / "FLoRA_checked.txt").exists()
+        assert replications._flora_cache.get("checked") is not True
+
+        # A subsequent online call still refreshes
+        f_online = replications.FLoRA()
+        assert len(asked) == 1
+        assert len(f_online) == 15
+        assert (tmp_path / "data_off" / "FLoRA_checked.txt").exists()

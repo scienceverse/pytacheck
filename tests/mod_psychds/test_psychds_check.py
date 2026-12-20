@@ -234,7 +234,20 @@ def test_multi_study_layout() -> None:
     assert "dataset_description.json  ← missing" in tree
 
 
-def test_group_no_evidence_note_depends_on_llm_use() -> None:
+def test_group_no_evidence_note_depends_on_llm_use(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.datacheck import files as dc_files
+
+    # While data_check's LLM study grouping is blocked (_data_llm_classify(), #893),
+    # neither LLM remark appears regardless of llm_use().
+    off_blocked = ps.run_llm("yellow_six", use=False)
+    on_blocked = ps.run_llm("yellow_six", use=True)
+    for out in (off_blocked, on_blocked):
+        note = next(b for b in out.report if isinstance(b, str) and b.startswith("*Study"))
+        assert ", and no LLM was used" not in note
+        assert "llm_use(TRUE)" not in note
+
+    # When LLM study grouping is enabled again, llm_use(FALSE) shows the advice.
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     off = ps.run_llm("yellow_six", use=False)
     on = ps.run_llm("yellow_six", use=True)
     note_off = next(b for b in off.report if isinstance(b, str) and b.startswith("*Study"))
@@ -382,6 +395,7 @@ def test_runs_data_check_when_not_chained(monkeypatch: pytest.MonkeyPatch) -> No
         "params": {},
         "cache": True,
         "skip_on_api_limit": True,
+        "llm": None,
     }
     assert res["traffic_light"] == expected.traffic_light
     pd.testing.assert_frame_equal(res["table"], expected.table)
@@ -396,6 +410,7 @@ def test_local_path_and_llm_args_are_forwarded(monkeypatch: pytest.MonkeyPatch) 
         local_only=True,
         model="openai/x",
         params={"seed": 1},
+        llm=True,
     )
     (_, _, kwargs) = calls[0]
     assert kwargs == {
@@ -405,6 +420,7 @@ def test_local_path_and_llm_args_are_forwarded(monkeypatch: pytest.MonkeyPatch) 
         "params": {"seed": 1},
         "cache": False,
         "skip_on_api_limit": False,
+        "llm": True,
     }
     assert res["traffic_light"] == "na"
 
@@ -469,6 +485,7 @@ def test_module_metadata() -> None:
         "params",
         "cache",
         "skip_on_api_limit",
+        "llm",
     ]
     assert spec.arg_defaults["local_only"] is False
     assert spec.arg_defaults["cache"] is False

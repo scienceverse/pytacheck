@@ -37,8 +37,12 @@ _ABOUT = (
     "'training data', which are typically produced by software that rewrites text to hide "
     "plagiarism."
 )
-_BACKUP_SOURCE_MD = (
-    "its [backup on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup), "
+_SNAPSHOT_SOURCE_MD = (
+    "metacheck's [daily copy](https://github.com/scienceverse/snapshots) of the "
+    "Problematic Paper Screener's list"
+)
+_FORMER_BACKUP_SOURCE_MD = (
+    "its former [backup on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup), "
     "as the Problematic Paper Screener could not be reached"
 )
 
@@ -51,7 +55,7 @@ _BACKUP_SOURCE_MD = (
         "or 'counterfeit consciousness' for 'artificial intelligence'."
     ),
     details="""
-        Tortured phrases are typically produced by software that rewrites text to hide plagiarism, and are a sign that a paper may come from a paper mill. The module searches the text of the paper, without the reference list, for the tortured phrases that the [Problematic Paper Screener](https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::) (PPS) uses (see `pps_tortured()`). The list is downloaded from the PPS the first time the module runs, or from its [weekly backup on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup) when the PPS cannot be reached, and can be updated with `pps_update()`.
+        Tortured phrases are typically produced by software that rewrites text to hide plagiarism, and are a sign that a paper may come from a paper mill. The module searches the text of the paper, without the reference list, for the tortured phrases that the [Problematic Paper Screener](https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::) (PPS) uses (see `pps_tortured()`). The list is downloaded the first time the module runs, from metacheck's [daily copy](https://github.com/scienceverse/snapshots) of the PPS's lists or, when that cannot be reached, from the PPS itself; a newer list is looked for once a day, and `pps_update()` gets it now.
 
         Phrases are matched as whole words within one sentence, in any letter case. Commas, slashes and brackets must be the same as in the phrase, so 'Material preparation, data collection' does not match 'preparation data'. A hyphen between the words of the phrase counts as a space ('pre-handling' matches 'pre handling'), but a phrase hyphenated to a word outside it does not match ('self-regulated learning' does not match 'regulated learning'). Some fingerprints combine phrases: they also require another phrase in the paper (AND, OR), or are not counted when another word is in the paper (NOT), such as 'surface highlights' when the paper mentions 'specular' highlights. These are applied to the whole paper.
 
@@ -62,9 +66,16 @@ _BACKUP_SOURCE_MD = (
     keywords=["general"],
     requires=["network"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
+    },
 )
-def tortured_phrases(paper: Any) -> dict[str, Any]:
+def tortured_phrases(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/tortured_phrases.R::tortured_phrases()``."""
     from metacheck.db import pps as pps_db
 
@@ -94,11 +105,11 @@ def tortured_phrases(paper: Any) -> dict[str, Any]:
         dtype="string",
     )
     table["expected"] = pd.Series(
-        pps.df["expected"].iloc[fp_idx].tolist(),
+        pps.df["expected"].take(fp_idx).tolist(),
         dtype="string",
     )
     table["fingerprint"] = pd.Series(
-        pps.df["fingerprint"].iloc[fp_idx].tolist(),
+        pps.df["fingerprint"].take(fp_idx).tolist(),
         dtype="string",
     )
     added = ["tortured_phrase", "expected", "fingerprint"]
@@ -164,8 +175,13 @@ def tortured_phrases(paper: Any) -> dict[str, Any]:
             )
         report_text = f"{found} {contain} {_ABOUT} {tail}"
 
-        from_backup = pps.df.attrs.get("source") == pps_db.PPS_TORTURED_URLS["backup"]
-        source_md = _BACKUP_SOURCE_MD if from_backup else "the Problematic Paper Screener"
+        source = str(pps.df.attrs.get("source") or "")
+        if "/databases/pps/" in source:
+            source_md = _SNAPSHOT_SOURCE_MD
+        elif "problematic-paper-screener-backup" in source:
+            source_md = _FORMER_BACKUP_SOURCE_MD
+        else:
+            source_md = "the Problematic Paper Screener"
         guidance = [
             "For the study that identified tortured phrases, see:",
             format_ref(_TORTURED_REF),

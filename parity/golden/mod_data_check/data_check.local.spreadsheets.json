@@ -14,6 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
       "findings",
       "careless",
       "demographics",
@@ -2511,7 +2514,7 @@
           "We examined 40 columns across 10 data files.",
           "#### Issues Identified",
           "12 file/column combinations have at least one issue.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td>(whole file)<\/td><td><span title='The file could not be parsed as a .xlsx workbook.'>⚠️ Unreadable — The file could not be parsed as a <\/span><\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dat…<\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td><span title='3 fully empty rows inside the data range.'>⬜ Empty rows — 3 fully empty rows inside the data range<\/span><\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td>(whole file)<\/td><td><span title='Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.'>⚠️ Un-inspectable (.xls) — Legacy <\/span><\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br>&lt;span t…<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br>&lt;span t…<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br>&lt;span t…<\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>empty<\/td><td><span title='Column is empty: all 4 values are missing.'>⬜ Empty column — Column is empty: all 4 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — Th…<\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td>(whole file)<\/td><td><span title='The file could not be parsed as a .xlsx workbook.'>⚠️ Unreadable — The file could not be parsed as a <\/span><\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (100% of col...<\/span><\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td><span title='3 fully empty rows inside the data range.'>⬜ Empty rows — 3 fully empty rows inside the data range<\/span><\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td>(whole file)<\/td><td><span title='Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.'>⚠️ Un-inspectable (.xls) — Legacy <\/span><\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='2 fully empty rows inside the data range.'>⬜ Empty rows — 2 fully empty rows inside the data range<\/span><br><span title='1 merged range (A6:B6) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A6:B6) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>note<\/td><td><span title='Column is empty: all 5 values are missing.'>⬜ Empty column — Column is empty: all 5 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td><span title='2 cells use fill colour to encode information; colour is lost on CSV export.'>🎨 Colour coding — 2 cells use fill colour to encode information<\/span><br><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 merged range (A7:B7) breaks the rectangular grid.'>🔗 Merged cells — 1 merged range (A7:B7) breaks the rectangular grid<\/span><\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>empty<\/td><td><span title='Column is empty: all 4 values are missing.'>⬜ Empty column — Column is empty: all 4 values are missing<\/span><\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — The column header is on row 2<\/span><\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Spreadsheet Formatting",
           "We examined 10 spreadsheet files in the repository; 7 have at least one formatting issue.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Sheet<\/th><th>Issue<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>broken.xlsx<\/td><td data-na=\"1\"><\/td><td>Unreadable<\/td><td>The file could not be parsed as a .xlsx workbook.<\/td><\/tr><tr class=\"even\"><td>coding.xlsx<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"odd\"><td>coding.xlsx<\/td><td>coding<\/td><td>Empty rows<\/td><td>3 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>legacy.xls<\/td><td data-na=\"1\"><\/td><td>Un-inspectable (.xls)<\/td><td>Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.fods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.fods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Merged cells<\/td><td>1 merged range (A6:B6) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.ods<\/td><td>Results<\/td><td>Empty rows<\/td><td>2 fully empty rows inside the data range.<\/td><\/tr><tr class=\"even\"><td>messy.ods<\/td><td>Results<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Colour coding<\/td><td>2 cells use fill colour to encode information; colour is lost on CSV export.<\/td><\/tr><tr class=\"even\"><td>messy.xlsx<\/td><td>Data<\/td><td>Merged cells<\/td><td>1 merged range (A7:B7) breaks the rectangular grid.<\/td><\/tr><tr class=\"odd\"><td>messy.xlsx<\/td><td>Data<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"even\"><td>offset.xlsx<\/td><td data-na=\"1\"><\/td><td>Header not on first row<\/td><td>The column header is on row 2; above it is a partial label row (Experiment 1 export). Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.<\/td><\/tr><tr class=\"odd\"><td>offset.xlsx<\/td><td>Sheet1<\/td><td>Empty or unnamed columns<\/td><td>2 columns are empty or have a blank header.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -2635,6 +2638,18 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
       },
       {
         "t": "df",
@@ -2872,12 +2887,14 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "data_format",
           "referenced_by",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -3061,6 +3078,21 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p1",
@@ -3163,6 +3195,21 @@
               null,
               null,
               "100% of columns are free text, not variables",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -9339,6 +9386,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

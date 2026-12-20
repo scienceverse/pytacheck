@@ -123,6 +123,7 @@ def test_coi_check_oi_demo(demo: pc.Paper) -> None:
         "section_id",
         "page_number",
         "formatted",
+        "kind",
         "paper_id",
         "header",
         "section_type",

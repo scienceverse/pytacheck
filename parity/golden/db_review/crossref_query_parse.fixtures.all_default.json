@@ -413,7 +413,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -427,6 +428,12 @@
                 "v": [
                   "Lakens"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -435,7 +442,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -453,6 +461,14 @@
                   "Crusius",
                   "Hagemeyer"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -461,7 +477,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -479,6 +496,14 @@
                   "Schmukle",
                   "Egloff"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -487,7 +512,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -502,6 +528,13 @@
                 "v": [
                   "Niewiadomski",
                   "Pelachaud"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -549,7 +582,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -567,6 +601,14 @@
                   "Zeelenberg",
                   "Pieters"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -575,7 +617,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -593,6 +636,14 @@
                   "van Kleef",
                   "van der Pligt"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -601,7 +652,8 @@
             "nrow": 5,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -622,6 +674,16 @@
                   "Moors",
                   "Van Damme",
                   "Crombez"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
                 ]
               }
             ]
@@ -666,7 +728,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -684,6 +747,14 @@
                   "Ley",
                   "Hanke"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -692,7 +763,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -708,6 +780,13 @@
                   "Crusius",
                   "Lange"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -716,7 +795,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -734,6 +814,14 @@
                   "Schröder-Abé",
                   "Schütz"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -742,7 +830,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -756,6 +845,12 @@
                 "v": [
                   "Smith"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -764,7 +859,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -780,6 +876,13 @@
                   "van Dijk",
                   "Zeelenberg"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -788,7 +891,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -802,6 +906,12 @@
                 "v": [
                   "Ekman"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -810,7 +920,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -826,6 +937,13 @@
                   "Eagly",
                   "Wood"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -834,7 +952,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -848,6 +967,12 @@
                 "v": [
                   "Fiske"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -856,7 +981,8 @@
             "nrow": 4,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -876,6 +1002,15 @@
                   "Kirson",
                   "O'Connor"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -884,7 +1019,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -900,6 +1036,13 @@
                   "Parrott",
                   "Smith"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -908,7 +1051,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -923,6 +1067,13 @@
                 "v": [
                   "Carroll",
                   "Russell"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -970,7 +1121,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -983,6 +1135,12 @@
                 "t": "chr",
                 "v": [
                   "Russell"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               }
             ]
@@ -1024,7 +1182,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1039,6 +1198,13 @@
                 "v": [
                   "Smith",
                   "Kim"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -1083,7 +1249,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1099,6 +1266,13 @@
                   "Fehr",
                   "Russell"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1107,7 +1281,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1122,6 +1297,13 @@
                 "v": [
                   "Adams",
                   "Kleck"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -1166,7 +1348,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1184,6 +1367,14 @@
                   "Parrott",
                   "Hurtado de Mendoza"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1192,7 +1383,8 @@
             "nrow": 4,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1212,6 +1404,15 @@
                   "Fischer",
                   "Doosje"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1220,7 +1421,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1236,6 +1438,13 @@
                   "Meade",
                   "Craig"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1244,7 +1453,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1262,6 +1472,14 @@
                   "Hildreth",
                   "Howland"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1270,7 +1488,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1288,6 +1507,14 @@
                   "Widen",
                   "Russell"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1296,7 +1523,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1309,6 +1537,12 @@
                 "t": "chr",
                 "v": [
                   "Falcon"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               }
             ]
@@ -1400,7 +1634,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1415,6 +1650,13 @@
                 "v": [
                   "Lange",
                   "Crusius"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -1459,7 +1701,8 @@
             "nrow": 7,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1485,6 +1728,18 @@
                   "Maymon",
                   "Aviezer"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1493,7 +1748,8 @@
             "nrow": 6,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1517,6 +1773,17 @@
                   "Huang",
                   "Hall"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1525,7 +1792,8 @@
             "nrow": 4,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1545,6 +1813,15 @@
                   "Ekman",
                   "Scott"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1553,7 +1830,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1569,6 +1847,13 @@
                   "Miceli",
                   "Castelfranchi"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1577,7 +1862,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1593,6 +1879,13 @@
                   "Scherer",
                   "Grandjean"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1601,7 +1894,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1617,6 +1911,13 @@
                   "Hareli",
                   "Hess"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1625,7 +1926,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1643,6 +1945,14 @@
                   "Heerdink",
                   "Van Kleef"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1651,7 +1961,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1667,6 +1978,13 @@
                   "Sauter",
                   "Fischer"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1675,7 +1993,8 @@
             "nrow": 4,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1695,6 +2014,15 @@
                   "Grabell",
                   "Perlman"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1703,7 +2031,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1719,6 +2048,13 @@
                   "Oatley",
                   "Johnson-laird"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1727,7 +2063,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1741,6 +2078,12 @@
                 "v": [
                   "van Dijk"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -1749,7 +2092,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1765,6 +2109,13 @@
                   "Crusius",
                   "Lange"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1773,7 +2124,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1787,6 +2139,12 @@
                 "v": [
                   "Parrott"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -1795,7 +2153,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1811,6 +2170,13 @@
                   "Ellsworth",
                   "Scherer"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1819,7 +2185,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1835,6 +2202,13 @@
                   "Gangestad",
                   "Thornhill"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1843,7 +2217,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1857,6 +2232,12 @@
                 "v": [
                   "DeBruine"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -1865,7 +2246,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1879,6 +2261,12 @@
                 "v": [
                   "van de Ven"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -1887,7 +2275,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1905,6 +2294,14 @@
                   "Trope",
                   "Todorov"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1913,7 +2310,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1929,6 +2327,13 @@
                   "van Kleef",
                   "Côté"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1937,7 +2342,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1955,6 +2361,14 @@
                   "Westfall",
                   "Kenny"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1963,7 +2377,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -1981,6 +2396,14 @@
                   "Zeelenberg",
                   "Pieters"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -1989,7 +2412,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2003,6 +2427,12 @@
                 "v": [
                   "Plutchik"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -2011,7 +2441,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2027,6 +2458,13 @@
                   "Barrett",
                   "Kensinger"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2035,7 +2473,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2053,6 +2492,14 @@
                   "Shirako",
                   "Maddux"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2061,7 +2508,8 @@
             "nrow": 7,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2087,6 +2535,18 @@
                   "Overgaard",
                   "Frith"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2095,7 +2555,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2111,6 +2572,13 @@
                   "Gino",
                   "Wiltermuth"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2119,7 +2587,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2137,6 +2606,14 @@
                   "Nuthmann",
                   "Schyns"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2145,7 +2622,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2160,6 +2638,13 @@
                 "v": [
                   "Witkower",
                   "Tracy"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -2207,7 +2692,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2221,6 +2707,12 @@
                 "v": [
                   "Wickham"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -2229,7 +2721,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2247,6 +2740,14 @@
                   "Brockhoff",
                   "Christensen"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2255,7 +2756,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2273,6 +2775,14 @@
                   "Han",
                   "Nam"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2281,7 +2791,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2296,6 +2807,13 @@
                 "v": [
                   "Silver",
                   "Sabini"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
                 ]
               }
             ]
@@ -2387,7 +2905,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2403,6 +2922,13 @@
                   "Lenth",
                   "Piaskowski"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2411,7 +2937,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2425,6 +2952,12 @@
                 "v": [
                   "Lawrence"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -2433,7 +2966,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2446,6 +2980,12 @@
                 "t": "chr",
                 "v": [
                   "Anderson"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
                 ]
               }
             ]
@@ -2480,14 +3020,41 @@
             ]
           },
           {
-            "t": "null"
+            "t": "df",
+            "nrow": 1,
+            "names": [
+              "given",
+              "family",
+              "ORCID"
+            ],
+            "v": [
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
+              }
+            ]
           },
           {
             "t": "df",
             "nrow": 5,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2509,6 +3076,16 @@
                   "Tepper",
                   "Aquino"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2517,7 +3094,8 @@
             "nrow": 3,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2535,6 +3113,14 @@
                   "Narayanan",
                   "McAllister"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -2543,7 +3129,8 @@
             "nrow": 4,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -2562,6 +3149,15 @@
                   "Koopman",
                   "Vough",
                   "Gamache"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null
                 ]
               }
             ]
@@ -3179,6 +3775,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -123,7 +124,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 4 references with DOIs. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
+          "We checked 4 of 5 references; 1 had no DOI. We found 1 replication for 1 original you cited.\n\nCheck if you are aware of the replication studies, and cite them where appropriate.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:50%\"/><col style=\"width:50%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>Replication<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.<\/td><td>Zhang, L., Lee, A. J., DeBruine, L. M., & Jones, B. C. (2019). Are Sex Differences in Preferences for Physical Attractiveness and Good Earning Capacity in Potential Mates Smaller in Countries With Greater Gender Equality? Evolutionary Psychology, 17(2). <a href='https://doi.org/10.1177/1474704919852921' target='_blank'>doi:10.1177/1474704919852921<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -162,6 +163,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -169,6 +176,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

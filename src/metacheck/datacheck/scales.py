@@ -3,9 +3,11 @@
 metacheck ships ``scales``, a curated dictionary of psychometric instruments
 used by ``codebook_check`` to identify named scales in shared data by
 matching column-name prefixes / acronyms. It combines the OpenScales
-community repository with curated additions of widely used instruments;
-acronyms that collide (``AQ`` = Autism Spectrum Quotient and Aggression
-Questionnaire) are kept and disambiguated at match time.
+community repository with curated additions from published scale indexes and
+the Synthometricon repository (which includes names from the Semantic Scale
+Network; Rosenbusch, Wanders & Pit, 2020); acronyms that collide (``AQ`` =
+Autism Spectrum Quotient and Aggression Questionnaire) are kept and
+disambiguated at match time.
 
 The data are converted from ``data/scales.rda`` by
 ``scripts/convert_datacheck_data.R`` into

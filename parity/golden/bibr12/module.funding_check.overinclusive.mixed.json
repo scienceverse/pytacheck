@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "funders",
       "na_replace"
     ],
@@ -68,7 +69,7 @@
           "The following funding statement was detected:",
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th><\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Despite the robust support for independent effects of nonverbal expressions on inferences of envy, our studies also have limitations that future research could address.<\/td><\/tr><tr class=\"even\"><td>The research reported in this article was supported by grants from the German Research foundation (DFG) awarded to Jens Lange (LA 4029/1-1,<\/td><\/tr><tr class=\"odd\"><td>Funded by the NSF under award 12345.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "The article's metadata names 1 funder:",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>NSF<\/td><td><\/td><td>12345<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Funder<\/th><th>Funder Registry<\/th><th>Award numbers<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>NSF<\/td><td><a href='https://doi.org/10.13039/100000001' target='_blank'>10.13039/100000001<\/a><\/td><td>12345<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -146,6 +147,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 1,
         "names": [
@@ -170,7 +177,7 @@
           {
             "t": "chr",
             "v": [
-              null
+              "10.13039/100000001"
             ]
           },
           {
@@ -203,6 +210,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

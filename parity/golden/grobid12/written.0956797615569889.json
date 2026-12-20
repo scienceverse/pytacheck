@@ -3575,7 +3575,7 @@
       "      \"bib_id\": 35,",
       "      \"text_id\": 257,",
       "      \"bib_type\": \"journal_article\",",
-      "      \"doi\": \"10.3389/fpsyg.2013.01001/full\",",
+      "      \"doi\": \"10.3389/fpsyg.2013.01001\",",
       "      \"title\": \"Emotions shape memory suppression in trait anxiety\",",
       "      \"authors\": \"Marzi, T; Regina, A; Righi, S\",",
       "      \"editors\": null,",
@@ -3827,7 +3827,7 @@
       "      \"bib_id\": 44,",
       "      \"text_id\": 266,",
       "      \"bib_type\": \"journal_article\",",
-      "      \"doi\": \"10.3389/neuro.09.024.2009/full\",",
+      "      \"doi\": \"10.3389/neuro.09.024.2009\",",
       "      \"title\": \"Memory suppression is an active process that improves over childhood\",",
       "      \"authors\": \"Paz-Alonso, P M; Ghetti, S; Matlen, B J; Anderson, M C; Bunge, S A\",",
       "      \"editors\": null,",
@@ -6995,6 +6995,6 @@
       "}"
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

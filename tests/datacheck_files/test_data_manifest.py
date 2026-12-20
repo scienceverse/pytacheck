@@ -115,7 +115,49 @@ def test_records_llm_model_when_on(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         path, _one_file(), False, None, "p1", "none", 100, 500, model="groq/test-model"
     )
     m = _read(path)
+    # data_check's LLM classifications are blocked (_data_llm_classify(), #893),
+    # so no model is recorded even when LLM use is on
+    assert m["provenance"]["llm"] == {"used": False}
+
+    # with the classifications running again, the model is recorded
+    monkeypatch.setattr(F, "_data_llm_classify", lambda: True)
+    F._data_check_write_manifest(
+        path, _one_file(), False, None, "p1", "none", 100, 500, model="groq/test-model"
+    )
+    m = _read(path)
     assert m["provenance"]["llm"] == {"used": True, "model": "groq/test-model"}
+
+
+def test_manifest_records_similar_to_skip_reason(tmp_path: Path) -> None:
+    f = pd.DataFrame(
+        {
+            "repo_url": ["https://osf.io/abcde"] * 3,
+            "file_name": ["p01.csv", "p02.csv", "p03.csv"],
+            "file_path": ["p01.csv", "p02.csv", "p03.csv"],
+            "file_url": [f"https://files.osf.io/p0{i}.csv" for i in (1, 2, 3)],
+            "file_size": [2000.0] * 3,
+            "data_type": ["data"] * 3,
+            "file_location": [None, None, None],
+            "similar_to": [None, "https://files.osf.io/p01.csv", "https://files.osf.io/p01.csv"],
+        }
+    )
+    path = tmp_path / "p.manifest.json"
+    F._data_check_write_manifest(
+        path,
+        f,
+        want=[True, False, False],
+        gated=None,
+        paper_id="p",
+        download="data",
+        max_file_size=100,
+        max_download_size=500,
+    )
+    files = _read(path)["files"]
+    assert "like the files sampled" not in files[0]["skip_reason"]
+    assert "like the files sampled" in files[1]["skip_reason"]
+    assert "like the files sampled" in files[2]["skip_reason"]
+    assert files[1]["skip_intentional"] is True
+    assert files[2]["skip_intentional"] is True
 
 
 def test_manifest_merge_creates_overlays_preserves(tmp_path: Path) -> None:

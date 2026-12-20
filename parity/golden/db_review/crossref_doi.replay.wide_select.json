@@ -90,7 +90,8 @@
             "nrow": 1,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -104,6 +105,12 @@
                 "v": [
                   "Lakens"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null
+                ]
               }
             ]
           },
@@ -112,7 +119,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -128,6 +136,13 @@
                   "Eagly",
                   "Wood"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -136,7 +151,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -152,6 +168,13 @@
                   "Gino",
                   "Wiltermuth"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -160,7 +183,8 @@
             "nrow": 2,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -176,6 +200,13 @@
                   "Niewiadomski",
                   "Pelachaud"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null
+                ]
               }
             ]
           },
@@ -184,7 +215,8 @@
             "nrow": 5,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -206,6 +238,16 @@
                   "Van Damme",
                   "Crombez"
                 ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
               }
             ]
           }
@@ -213,6 +255,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

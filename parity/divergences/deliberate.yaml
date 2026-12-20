@@ -49,12 +49,10 @@
 "datacheck_columns_review/.qsf_option_display.displaylogic": *d81_qsf
 "datacheck_columns_review/parse_qsf.edge.qsf": *d81_qsf_matrix
 "datacheck_columns_review/parse_codebook.edge.qsf": *d81_qsf_matrix
-"db_review/doi_lookup.mock.partialpage": &d81_prefix
+"llm_review/apply_reasoning.partial_think": &d81_prefix
   kind: deliberate
   ref: D81
   reason: names are matched exactly; R's `$` reads a field whose name only starts with the one asked for (a unique prefix)
-"db_review/doi_resolves.mock.codes": *d81_prefix
-"llm_review/apply_reasoning.partial_think": *d81_prefix
 "codecheck_review/code_extract_py.review.nul_in_key": *d81_prefix
 "statout_core_review/stat_output_validate.partial_names": *d81_prefix
 "statout_core_review/r_merge_captures.partial_line": *d81_prefix
@@ -97,10 +95,6 @@
 "bibr12/module.all_urls.PMC4383902": *d82
 "bibr12/module.all_urls.full": *d82
 "bibr12_review/module.all_urls.edge_types": *d82
-"bibr12/.read_bibr.error.v13":
-  kind: deliberate
-  ref: D173
-  reason: pytacheck (and metacheck 0.5.2.40) now reads bibr export schema 13.x natively; the pinned 0.5.2.26 R golden predates v13 support
 "grobid12/module.all_urls.0956797615569889": *d82
 "grobid12/module.all_urls.debruine": *d82
 # (D83, open_practices' own reading of bibr's data availability statement, is superseded: metacheck
@@ -114,24 +108,8 @@
   reason: extraction.producer names pytacheck, the software that made the paper; metacheck names itself (its version is ignored by the case)
 "core/test_paper.urls": *d163
 "core/paper.empty": *d163
-# reg_check excludes section_type == "references" from the full text sent to RegCheck (D174)
-"mod_reg/reg_check.echo.demo": &d174
-  kind: deliberate
-  ref: D174
-  reason: reg_check omits the references section (section_type == "references") from the paper text sent to RegCheck; metacheck sends the bibliography along with the body text
-"mod_reg/reg_check.tables.echo": *d174
-"mod_reg_review/reg_check.review.fulltext.demo": *d174
-"mod_reg_review/reg_check.review.fulltext.psychsci_demo": *d174
-# funding_check enriches missing funder_doi from bibr funding_match (D175)
-"bibr12/module.funding_check.full": &d175
-  kind: deliberate
-  ref: D175
-  reason: funding_check enriches missing funding.funder_doi from bibr funding_match (Crossref Funder Registry DOI / ROR ID); metacheck leaves funder_doi empty
-"bibr12/module.funding_check.mixed": *d175
-"bibr12/module.funding_check.overinclusive.full": *d175
-"bibr12/module.funding_check.overinclusive.mixed": *d175
-"mod_funding/funding_check.bibr12_full": *d175
-"mod_funding/funding_check_oi.bibr12_full": *d175
+# D174 (reg_check .non_ref_text_rows) and D175 (funding_check info_match$funder fallback)
+# adopted upstream in metacheck 0.6.1.2; those 10 marks were removed.
 # stat_effect_size consumes bibr structured eq/stat rows alongside extract_eq() (D176)
 "bibr12/module.stat_effect_size.preprint": &d176
   kind: deliberate

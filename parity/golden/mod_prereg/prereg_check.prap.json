@@ -14,7 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
-      "na_replace"
+      "llm",
+      "na_replace",
+      "registrations"
     ],
     "v": [
       {
@@ -56,6 +58,7 @@
           "sample_size",
           "name",
           "finally",
+          "sample_size_text",
           "via_project",
           "paper_id",
           "counted"
@@ -146,9 +149,9 @@
             ]
           },
           {
-            "t": "chr",
+            "t": "int",
             "v": [
-              "To allow us to reliably estimate effect sizes that are likely to be small, as are many age effects in the gerontological literature (Brydges, 2019) and given the between-participants design of our measures, we will collect a sample of 970 participants using online platforms. We will report effect sizes for all hypotheses."
+              null
             ]
           },
           {
@@ -161,6 +164,12 @@
             "t": "chr",
             "v": [
               "Survey"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "To allow us to reliably estimate effect sizes that are likely to be small, as are many age effects in the gerontological literature (Brydges, 2019) and given the between-participants design of our measures, we will collect a sample of 970 participants using online platforms. We will report effect sizes for all hypotheses."
             ]
           },
           {
@@ -190,7 +199,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>id<\/th><th>title<\/th><th>template<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td><a href='https://osf.io/7v28u' target='_blank'>7v28u<\/a><\/td><td>SST in Times of Crisis: Testing socioemotional selectivity theory postulates during the 2020 Coronavirus pandemic<\/td><td>Preregistration Template from AsPredicted.org<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "Meta-scientific research has shown that deviations from preregistrations are often not reported or checked, and that the most common deviations concern the sample size. We recommend manually checking the full preregistration at the link above, and have provided the preregistered sample size.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>id<\/th><th>sample_<wbr>size<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>7v28u<\/td><td>To allow us to reliably estimate effect sizes that are likely to be small, as are many age effects in the gerontological literature (Brydges, 2019) and given the between-participants design of our measures, we will collect a sample of 970 participants using online platforms. We will report effect si…<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
-          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>Preregistration Template from AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>SST in Times of Crisis: Testing socioemotional selectivity theory postulates during the 2020 Coronavirus pandemic<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>7v28u<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://osf.io/7v28u<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2020-04-23T23:43:31.133418<\/td><\/tr><tr class=\"even\"><td>date_modified<\/td><td>2020-04-23T23:19:50.558129<\/td><\/tr><tr class=\"odd\"><td>date_registered<\/td><td>2020-04-23T23:43:31.118031<\/td><\/tr><tr class=\"even\"><td>embargo_end_date<\/td><td>2022-04-23T00:00:00Z<\/td><\/tr><tr class=\"odd\"><td>ia_url<\/td><td>https://archive.org/details/osf-registrations-7v28u-v1<\/td><\/tr><tr class=\"even\"><td>data_collection_started<\/td><td>No, no data have been collected for this study yet.<\/td><\/tr><tr class=\"odd\"><td>research_questions<\/td><td>Hypothesis 1: Age is associated with relatively more positive emotional experience during the 2020 coronavirus pandemic<br><br>Hypothesis 2: Age is associated with relatively greater concern for others.  <br><br>Hypothesis 3: Age is associated with more optimism about the future during the 2020 coronavirus pand…<\/td><\/tr><tr class=\"even\"><td>design_dependent_variables<\/td><td>Positive emotional well-being- We measure positive emotional well-being in two ways: the frequency in which people report feeling each of 29 emotions, and the intensity they report experiencing each emotion that was experienced. <br>To report frequency of experienced emotions, participants will report …<\/td><\/tr><tr class=\"odd\"><td>study_design_overview<\/td><td>We will be randomly assigned to three between-subjects conditions to test hypothesis 2a. A third of participants will be asked to answer how they will allocate $100 gift certificate between themselves and a family member another third to allocate money between themselves and an acquaintance and the …<\/td><\/tr><tr class=\"even\"><td>outliers_and_exclusions<\/td><td>For the test of our first hypothesis, if participants indicate that they experience an emotion more than “none of the time” in the frequency measure and then subsequently indicated “not at all” in the intensity measure, their answer for the frequency measure will be labeled “N/A”. <br>Participants who …<\/td><\/tr><tr class=\"odd\"><td>sample_size<\/td><td>To allow us to reliably estimate effect sizes that are likely to be small, as are many age effects in the gerontological literature (Brydges, 2019) and given the between-participants design of our measures, we will collect a sample of 970 participants using online platforms. We will report effect si…<\/td><\/tr><tr class=\"even\"><td>name<\/td><td>SST in Times of Crisis: Testing socioemotional selectivity theory postulates during the 2020 Coronavirus pandemic<\/td><\/tr><tr class=\"odd\"><td>finally<\/td><td>Survey<\/td><\/tr><tr class=\"even\"><td>paper_id<\/td><td>p_7v28u<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
+          "::: {.callout-tip title=\"Full Preregistration\" collapse=\"true\"}\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Field<\/th><th>Preregistration 1<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>template_name<\/td><td>Preregistration Template from AsPredicted.org<\/td><\/tr><tr class=\"even\"><td>title<\/td><td>SST in Times of Crisis: Testing socioemotional selectivity theory postulates during the 2020 Coronavirus pandemic<\/td><\/tr><tr class=\"odd\"><td>id<\/td><td>7v28u<\/td><\/tr><tr class=\"even\"><td>link<\/td><td>https://osf.io/7v28u<\/td><\/tr><tr class=\"odd\"><td>date_created<\/td><td>2020-04-23T23:43:31.133418<\/td><\/tr><tr class=\"even\"><td>date_modified<\/td><td>2020-04-23T23:19:50.558129<\/td><\/tr><tr class=\"odd\"><td>date_registered<\/td><td>2020-04-23T23:43:31.118031<\/td><\/tr><tr class=\"even\"><td>embargo_end_date<\/td><td>2022-04-23T00:00:00Z<\/td><\/tr><tr class=\"odd\"><td>ia_url<\/td><td>https://archive.org/details/osf-registrations-7v28u-v1<\/td><\/tr><tr class=\"even\"><td>data_collection_started<\/td><td>No, no data have been collected for this study yet.<\/td><\/tr><tr class=\"odd\"><td>research_questions<\/td><td>Hypothesis 1: Age is associated with relatively more positive emotional experience during the 2020 coronavirus pandemic<br><br>Hypothesis 2: Age is associated with relatively greater concern for others.  <br><br>Hypothesis 3: Age is associated with more optimism about the future during the 2020 coronavirus pand…<\/td><\/tr><tr class=\"even\"><td>design_dependent_variables<\/td><td>Positive emotional well-being- We measure positive emotional well-being in two ways: the frequency in which people report feeling each of 29 emotions, and the intensity they report experiencing each emotion that was experienced. <br>To report frequency of experienced emotions, participants will report …<\/td><\/tr><tr class=\"odd\"><td>study_design_overview<\/td><td>We will be randomly assigned to three between-subjects conditions to test hypothesis 2a. A third of participants will be asked to answer how they will allocate $100 gift certificate between themselves and a family member another third to allocate money between themselves and an acquaintance and the …<\/td><\/tr><tr class=\"even\"><td>outliers_and_exclusions<\/td><td>For the test of our first hypothesis, if participants indicate that they experience an emotion more than “none of the time” in the frequency measure and then subsequently indicated “not at all” in the intensity measure, their answer for the frequency measure will be labeled “N/A”. <br>Participants who …<\/td><\/tr><tr class=\"odd\"><td>name<\/td><td>SST in Times of Crisis: Testing socioemotional selectivity theory postulates during the 2020 Coronavirus pandemic<\/td><\/tr><tr class=\"even\"><td>finally<\/td><td>Survey<\/td><\/tr><tr class=\"odd\"><td>sample_size_text<\/td><td>To allow us to reliably estimate effect sizes that are likely to be small, as are many age effects in the gerontological literature (Brydges, 2019) and given the between-participants design of our measures, we will collect a sample of 970 participants using online platforms. We will report effect si…<\/td><\/tr><tr class=\"even\"><td>paper_id<\/td><td>p_7v28u<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n\n\n:::\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nFor metascientific articles demonstrating the rate of deviations from preregistrations, see:\n\nvan den Akker O, Bakker M, van Assen M, Pennington C, Verweij L, Elsherif M, Claesen A, Gaillard S, Yeung S, Frankenberger J, Krautter K, Cockcroft J, Kreuer K, Evans T, Heppel F, Schoch S, Korbmacher M, Yamada Y, Albayrak-Aydemir N, Wicherts J (2024). &ldquo;The potential of preregistration in psychology: Assessing preregistration producibility and preregistration-study consistency.&rdquo; <em>Psychological Methods<\/em>. <a href=\"https://doi.org/10.1037/met0000687\">doi:10.1037/met0000687<\/a>.\n\nFor educational material on how to report deviations from preregistrations, see:\n\nLakens, Daniël (2024). &ldquo;When and How to Deviate From a Preregistration.&rdquo; <em>Collabra: Psychology<\/em>, <b>10<\/b>(1), 117094. <a href=\"https://doi.org/10.1525/collabra.117094\">doi:10.1525/collabra.117094<\/a>.\n\n:::\n"
         ]
       },
@@ -216,7 +225,10 @@
           "open_ended_not_counted",
           "not_preregistered",
           "not_preregistered_statement",
-          "registered_report"
+          "registered_report",
+          "registrations_other",
+          "registration_ids",
+          "registered_after_start"
         ],
         "v": [
           {
@@ -260,7 +272,31 @@
             "v": [
               false
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              ""
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -268,9 +304,72 @@
         "v": [
           0
         ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "paper_id",
+          "id",
+          "registry",
+          "registry_name",
+          "url",
+          "read_via",
+          "field",
+          "role",
+          "source",
+          "text_id",
+          "text"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

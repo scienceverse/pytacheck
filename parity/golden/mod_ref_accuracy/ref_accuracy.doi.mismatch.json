@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -46,22 +47,42 @@
           "year.orig",
           "authors.orig",
           "container.orig",
+          "bib_type.orig",
           "doi.match",
           "title.match",
           "year.match",
           "authors.match",
           "container.match",
-          "text",
+          "bib_type.match",
           "score",
+          "service",
+          "text",
+          "doi_exists",
+          "doi_ra",
+          "read_problem",
+          "doi_alias",
           "doi_mismatch",
           "year_mismatch",
           "container_mismatch",
           "title_mismatch",
+          "title_starts_same",
+          "title_agrees",
+          "year_note",
+          "published_doi",
+          "preprint_only",
+          "author_note",
+          "name_note",
           "author_mismatch",
           "tier",
           "no_match",
+          "record_note",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "search_failed",
+          "record_source",
+          "record_url"
         ],
         "v": [
           {
@@ -132,6 +153,16 @@
               "Psychological Science",
               "Psychological Science",
               "Journal of Journals"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "book",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article"
             ]
           },
           {
@@ -263,11 +294,11 @@
           {
             "t": "chr",
             "v": [
-              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
-              "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
-              "Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.",
-              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
-              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+              null,
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              null
             ]
           },
           {
@@ -281,12 +312,52 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              null,
+              "crossref",
+              "crossref",
+              "crossref",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
+              "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
+              "Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.",
+              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.",
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               null,
-              false,
-              true,
-              false,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
               null
             ]
           },
@@ -305,6 +376,16 @@
             "v": [
               false,
               false,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
               false,
               false,
               false
@@ -318,6 +399,86 @@
               false,
               false,
               false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "Scheel is in the record but not in the reference; Isager is in the record but not in the reference",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -333,11 +494,11 @@
           {
             "t": "chr",
             "v": [
-              "unresolved",
+              "unconfirmed",
               "provided",
               "provided",
               "crossref",
-              "unresolved"
+              "unconfirmed"
             ]
           },
           {
@@ -351,13 +512,33 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
-              true,
+              false,
               false,
               true,
+              true,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
               false,
-              true
+              false,
+              false,
+              true,
+              false
             ]
           },
           {
@@ -369,16 +550,59 @@
               false,
               false
             ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              "crossref",
+              "crossref",
+              "crossref",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "The references below supplied a DOI, but one or more of the cited details (title, authors, journal, or year) does not match the record that DOI points to. Such an incoherence is most often an error in reading the reference from the PDF, but it could be a mistake, or an AI-generated reference. Check each against the original source. Incoherent references are mostly PDF parsing errors (we are working on improving reference parsing).",
-          "### Incoherent references\n",
-          "The cited details of these references do not match the record their DOI points to.\n",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:45%\"/><col style=\"width:40%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>What is wrong (cited → record)<\/th><th>Record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><td><b>DOI:<\/b> the cited DOI <span style=\"color:#c00;text-decoration:line-through\">10.32614/10.5281/zenodo.2669586<\/span> could not be found in CrossRef<\/td><td><a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a><\/td><\/tr><tr class=\"even\"><td>Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.<\/td><td><b>DOI:<\/b> <span style=\"color:#c00;text-decoration:line-through\">10.1177/0956797614520714<\/span> &rarr; 10.1177/0956797614520999<\/td><td><a href='https://doi.org/10.1177/0956797614520999' target='_blank'>10.1177/0956797614520999<\/a><\/td><\/tr><tr class=\"odd\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td><b>DOI:<\/b> the cited DOI <span style=\"color:#c00;text-decoration:line-through\">10.0000/0123456789<\/span> could not be found in CrossRef<\/td><td><a href='https://doi.org/10.0000/0123456789' target='_blank'>10.0000/0123456789<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "Check each possible citation error against the original source before changing the reference. A difference may come from a citation mistake, an error in reading the PDF, an error in the registry's record, a search that found another work, or an AI-generated reference. These references were read from a PDF or a Word file, not from the publisher's XML file. When we checked such flags by hand, about one in three was a real citation error, against about three in four for papers read from publisher XML.",
+          "### Possible citation errors\n",
+          "The details of these references differ from the record of the work. For a reference with a DOI, the record is that of its DOI (from Crossref or doi.org). For a reference without a DOI, or with a DOI that is not registered, it is the work found by the cited title in Crossref, DataCite or Semantic Scholar, which may be another work or version: its DOI is linked but not suggested. The differences show text that is only in the printed reference <del style=\"color:#c00\">struck through in red<\/del>, and text that is only in the record <ins style=\"color:#1a7f37\">underlined in green<\/ins>.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:45%\"/><col style=\"width:40%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Printed → record<\/th><th>Record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.<\/td><td><b>DOI:<\/b> 10.1177/0956797614520<del style=\"color:#c00\">714<\/del><ins style=\"color:#1a7f37\">999<\/ins><\/td><td><a href='https://doi.org/10.1177/0956797614520999' target='_blank'>10.1177/0956797614520999<\/a><\/td><\/tr><tr class=\"even\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><td>No DOI cited. The work found by its title in Crossref differs:<br><b>authors:<\/b> Scheel is in the record but not in the reference; Isager is in the record but not in the reference<\/td><td><a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "### DOIs that could not be checked\n",
+          "No record was retrieved for these cited DOIs, so the references were not checked: follow each DOI and compare the reference with the work. Where the table names a registration agency, doi.org knows the DOI but did not return its record, and running the check again may fix it. Where it says unknown, doi.org gave no answer, so it is not known whether the DOI exists: run the check again later.\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:60%\"/><col style=\"width:25%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference<\/th><th>DOI<\/th><th>Registered with<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.<\/td><td><a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a><\/td><td>unknown (no answer from doi.org)<\/td><\/tr><tr class=\"even\"><td>Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789.<\/td><td><a href='https://doi.org/10.0000/0123456789' target='_blank'>10.0000/0123456789<\/a><\/td><td>unknown (no answer from doi.org)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -390,7 +614,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked the 4 references that supplied a DOI against the record that DOI points to, and found 3 incoherent references to check for parsing errors or mistakes. 0 references had no DOI and could not be checked. Incoherent references are mostly PDF parsing errors (we are working on improving reference parsing)."
+          "Of 5 references, 2 differ from their record (possible citation errors). 4 include a DOI and 1 does not. 2 cited DOIs had no record, and doi.org did not say whether they exist, so the references were not checked."
         ]
       },
       {
@@ -400,7 +624,10 @@
           "paper_id",
           "refs_checked",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -412,13 +639,31 @@
           {
             "t": "int",
             "v": [
-              4
+              2
             ]
           },
           {
             "t": "int",
             "v": [
-              3
+              2
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
@@ -430,6 +675,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -437,6 +688,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

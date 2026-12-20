@@ -2,6 +2,8 @@
 [files]
 "inst/modules/ref_accuracy.R" = ["src/metacheck/modules/ref_accuracy.py"]
 "inst/modules/ref_consistency.R" = ["src/metacheck/modules/ref_consistency.py"]
+"inst/databases/spelling_variants.Rds" = ["src/metacheck/resources/databases/spelling_variants.json.gz", "scripts/convert_databases.R"]
+"data-raw/spelling_variants.R" = ["src/metacheck/resources/databases/spelling_variants.json.gz", "src/metacheck/modules/ref_accuracy.py"]
 
 [functions]
 "module:ref_accuracy" = "metacheck.modules.ref_accuracy:ref_accuracy"
@@ -10,5 +12,6 @@
 # src/metacheck/modules/ref_accuracy.py (not top-level R symbols, so not listed above):
 #   deaccent -> _deaccent, clean -> _clean, journal_tokens -> _journal_tokens,
 #   journal_coherent -> _journal_coherent, norm_title -> _norm_title,
-#   author_string -> _author_string, strike -> _strike, correction -> _correction,
-#   discrepancies -> _discrepancies; utils::adist -> _adist, tolower -> _tolower.
+#   title_check -> _title_check, author_check -> _author_check_one,
+#   year_source -> _year_source, word_diff -> _word_diff, letter_diff -> _letter_diff,
+#   discrepancies -> _discrepancies; utils::adist -> _adist / _adist_trafos.

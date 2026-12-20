@@ -18,14 +18,15 @@ _FAILED = (
 )
 
 
-def _refs_with_doi(paper: Any) -> pd.DataFrame:
-    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")``."""
+def _refs_with_doi(paper: Any) -> tuple[pd.DataFrame, int]:
+    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")`` and total unique refs."""
     from metacheck.papers.tables import ref_table
 
-    bib = ref_table(paper)
-    doi = bib["doi"]
+    refs = ref_table(paper)
+    n_refs = len(refs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
+    doi = refs["doi"]
     keep = (doi.notna() & (doi != "")).fillna(False).to_numpy(dtype=bool)
-    return bib.loc[keep].reset_index(drop=True)
+    return refs.loc[keep].reset_index(drop=True), n_refs
 
 
 def _commented(pp: pd.DataFrame | None) -> pd.DataFrame:
@@ -107,9 +108,16 @@ def _summarise_comments(table: pd.DataFrame) -> pd.DataFrame:
         "Daniel Lakens <D.Lakens@tue.nl>",
         "Lisa DeBruine <lisa.debruine@glasgow.ac.uk>",
     ],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
+    },
 )
-def ref_pubpeer(paper: Any) -> dict[str, Any]:
+def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/ref_pubpeer.R::ref_pubpeer()``.
 
     Looks up every reference with a DOI (``bib_match``-fixed, via
@@ -119,9 +127,10 @@ def ref_pubpeer(paper: Any) -> dict[str, Any]:
     from metacheck.db.pubpeer import pubpeer_comments
     from metacheck.modules.ref_summary import _join
     from metacheck.report import link, scroll_table
+    from metacheck.report.blocks import _ref_checked_text
 
     # create table ----
-    bib = _refs_with_doi(paper)
+    bib, n_refs = _refs_with_doi(paper)
 
     # If there are no rows, return immediately
     if len(bib) == 0:
@@ -143,11 +152,11 @@ def ref_pubpeer(paper: Any) -> dict[str, Any]:
 
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
+    checked_text = _ref_checked_text(n_doi, n_refs)
     report: Any
     if len(table) == 0:
         summary_text = "No references with comments in PubPeer were found."
-        # plural() as in the other branch (metacheck: "1 references", U82)
-        report = f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}"
+        report = f"{checked_text} {summary_text}"
     else:
         ## summary_text ----
         # each commented work once per paper (U118)
@@ -158,7 +167,7 @@ def ref_pubpeer(paper: Any) -> dict[str, Any]:
 
         ## report_text ----
         report_text = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}\n\n"
+            f"{checked_text} {summary_text}\n\n"
             "Pubpeer is a platform for post-publication peer review. We have filtered out "
             "Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the "
             "URLs below:"

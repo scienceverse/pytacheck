@@ -22,14 +22,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from metacheck._json import loads as json_loads
 from metacheck._r.base import as_character, r_round, r_sort_key
 from metacheck._r.regex import grepl, regextract_all, strsplit, sub
 from metacheck._values import as_float, as_int, as_str, field, is_missing, is_true
 from metacheck.datacheck._relations import _item_runs
 from metacheck.datacheck.scale_evidence import (
+    _code_measurement_models,
     _code_score_statements,
     _code_statement_columns,
+    _same_file_before,
     _score_of_columns,
 )
 from metacheck.datacheck.scale_names import _common_start
@@ -44,11 +45,16 @@ __all__ = [
     "_SCALE_CANDIDATE_SOURCES",
     "_SCALE_DOC_RE",
     "_SCALE_WEAK_SOURCES",
+    "_analysis_item_sets",
+    "_call_name_lists",
+    "_code_name_index",
+    "_code_uses_name",
     "_common_start",
     "_decimals_of",
     "_formula_names",
     "_jaccard",
     "_jaccard_matrix",
+    "_jasp_item_sets",
     "_label_start_sets",
     "_name_all_but_last",
     "_name_first_part",
@@ -58,6 +64,7 @@ __all__ = [
     "_number_pos_sets",
     "_numeric_matrix",
     "_omv_formulas",
+    "_omv_item_sets",
     "_runs_gap",
     "_runs_of",
     "_scale_candidate_properties",
@@ -68,8 +75,10 @@ __all__ = [
     "_scale_doc_re",
     "_scale_file_features",
     "_scale_groups_by_rule",
+    "_scale_groups_mark_totals",
     "_scale_rule_probability",
     "_scale_rule_signals",
+    "_scale_set_is_scores",
     "_scale_unassigned_items",
     "_scale_weak_sources",
     "_score_of_columns",
@@ -92,6 +101,8 @@ _SCALE_CANDIDATE_SOURCES: tuple[str, ...] = (
     "script_score",
     "script_reliability",
     "script_measurement",
+    "analysis_reliability",
+    "analysis_measurement",
     "omv_formula",
     "other_file",
     "pair_name",
@@ -328,12 +339,14 @@ def _number_pos_sets(nm: Sequence[str]) -> list[list[str]]:
 
 def _omv_formulas(path: str | os.PathLike[str]) -> list[str]:
     """Formulas of computed variables of a jamovi ``.omv`` file (``.omv_formulas()``)."""
+    from metacheck.statout.jasp import _read_archive_json
+
     p = Path(path)
     if not p.is_file():
         return []
     try:
         with zipfile.ZipFile(p) as zf, zf.open("metadata.json") as fh:
-            meta = json_loads(fh.read().decode("utf-8", errors="replace"))
+            meta = _read_archive_json(fh)
     except Exception:
         return []
     fields = field(meta, "dataSet", "fields")
@@ -344,6 +357,182 @@ def _omv_formulas(path: str | os.PathLike[str]) -> list[str]:
         f = field(entry, "formula")
         if isinstance(f, str) and f:
             out.append(f)
+    return out
+
+
+def _flatten_chr(v: Any) -> list[str]:
+    if v is None:
+        return []
+    if isinstance(v, Mapping):
+        if v.get("value") is not None:
+            return _flatten_chr(v["value"])
+        out: list[str] = []
+        for val in v.values():
+            out.extend(_flatten_chr(val))
+        return out
+    if isinstance(v, list | tuple):
+        out = []
+        for item in v:
+            out.extend(_flatten_chr(item))
+        return out
+    if isinstance(v, bool):
+        return ["TRUE" if v else "FALSE"]
+    return [str(v)]
+
+
+def _analysis_item_sets(
+    path: str | os.PathLike[str],
+    max_analyses: int = 200,
+) -> list[dict[str, Any]]:
+    """Item sets of reliability, CFA, and SEM analyses stored in a JASP or jamovi file.
+
+    Port of ``R/scale-candidates.R::.analysis_item_sets()``.
+    """
+    p = Path(path)
+    if not p.is_file():
+        return []
+    ext = _file_ext(os.fspath(p)).lower()
+    try:
+        if ext == "jasp":
+            out = _jasp_item_sets(p, max_analyses)
+        elif ext == "omv":
+            out = _omv_item_sets(p, max_analyses)
+        else:
+            out = []
+    except Exception:
+        out = []
+    return [s for s in out if len(s.get("items", ())) >= 2]
+
+
+def _jasp_item_sets(
+    path: str | os.PathLike[str],
+    max_analyses: int = 200,
+) -> list[dict[str, Any]]:
+    """Item sets of a ``.jasp`` file's ``analyses.json`` (port of ``.jasp_item_sets()``)."""
+    from metacheck.statout.jasp import _read_archive_json
+
+    with zipfile.ZipFile(path) as zf:
+        if "analyses.json" not in zf.namelist():
+            return []
+        with zf.open("analyses.json") as fh:
+            a = _read_archive_json(fh)
+    raw_al = field(a, "analyses") if isinstance(a, Mapping) else None
+    if raw_al is None:
+        raw_al = a
+    if isinstance(raw_al, Mapping):
+        al = list(raw_al.values())[:max_analyses]
+    elif isinstance(raw_al, list):
+        al = raw_al[:max_analyses]
+    else:
+        al = []
+
+    out: list[dict[str, Any]] = []
+    for x in al:
+        if not isinstance(x, Mapping):
+            continue
+        nm = str(field(x, "name") or "")
+        op = field(x, "options")
+        if not isinstance(op, Mapping):
+            op = {}
+        if grepl("reliab", nm, ignore_case=True) and field(op, "variables") is not None:
+            out.append({"kind": "reliability", "items": _flatten_chr(field(op, "variables"))})
+        elif nm == "confirmatoryFactorAnalysis":
+            factors = field(op, "factors") or []
+            if isinstance(factors, Mapping):
+                factors = list(factors.values())
+            out.extend(
+                {"kind": "measurement", "items": _flatten_chr(field(f, "indicators"))}
+                for f in factors
+                if isinstance(f, Mapping)
+            )
+        elif grepl("^SEM", nm):
+            models = field(op, "models")
+            if not models:
+                models = [op]
+            elif isinstance(models, Mapping):
+                models = list(models.values())
+            for m in models:
+                if not isinstance(m, Mapping):
+                    continue
+                syn = field(m, "syntax")
+                if syn is None:
+                    syn = field(m, "model")
+                if isinstance(syn, Mapping):
+                    syn = field(syn, "modelOriginal") or field(syn, "model")
+                if not isinstance(syn, str):
+                    continue
+                out.extend(
+                    {"kind": "measurement", "items": list(f["items"])}
+                    for f in _code_measurement_models(syn.split("\n"))
+                )
+    return out
+
+
+def _call_name_lists(syn: str, arg: str) -> list[list[str]]:
+    """Lists of names passed to ``arg = vars(...)`` or ``arg = c(...)`` in an R call.
+
+    Port of ``R/scale-candidates.R::.call_name_lists()``.
+    """
+    pat = re.compile(rf"\b{arg}\s*=\s*(?:vars|c)\s*\(")
+    out: list[list[str]] = []
+    n = len(syn)
+    for m in pat.finditer(syn):
+        open_idx = m.end() - 1
+        depth = 0
+        end_idx = n - 1
+        for k in range(open_idx, n):
+            ch = syn[k]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    end_idx = k
+                    break
+        inner = syn[open_idx + 1 : end_idx]
+        items: list[str] = []
+        for part in inner.split(","):
+            s = part.strip()
+            s = re.sub(r"""^[`"']|[`"']$""", "", s)
+            if s:
+                items.append(s)
+        out.append(items)
+    return out
+
+
+def _omv_item_sets(
+    path: str | os.PathLike[str],
+    max_analyses: int = 200,
+) -> list[dict[str, Any]]:
+    """Item sets of a ``.omv`` file's analyses (port of ``.omv_item_sets()``)."""
+    from metacheck.statout.omv import _PRINTABLE, _omv_extract_syntax
+
+    out: list[dict[str, Any]] = []
+    with zipfile.ZipFile(path) as zf:
+        entries = [
+            info
+            for info in zf.infolist()
+            if os.path.basename(info.filename.replace("\\", "/")) == "analysis"
+        ][:max_analyses]
+        for info in entries:
+            raw = zf.read(info)
+            txt = raw.translate(_PRINTABLE).decode("ascii")
+            syn = _omv_extract_syntax(txt)
+            fn = str(sub(r"^[A-Za-z0-9.]+::([A-Za-z0-9_.]+).*$", r"\1", syn))
+            if fn == "reliability":
+                v = _call_name_lists(syn, "vars")
+                if v:
+                    out.append({"kind": "reliability", "items": v[0]})
+            elif fn == "cfa":
+                out.extend(
+                    {"kind": "measurement", "items": v} for v in _call_name_lists(syn, "vars")
+                )
+            if "=~" in syn:
+                model = syn.replace("\\n", "\n")
+                out.extend(
+                    {"kind": "measurement", "items": list(f["items"])}
+                    for f in _code_measurement_models(model.split("\n"))
+                )
     return out
 
 
@@ -379,6 +568,7 @@ def _scale_candidate_sets(
     other: Sequence[Sequence[str]] | None = None,
     code_files: Sequence[str | os.PathLike[str]] = (),
     omv_files: Sequence[str | os.PathLike[str]] = (),
+    jasp_files: Sequence[str | os.PathLike[str]] = (),
     code_statements: pd.DataFrame | None = None,
     max_cols: int = 200,
 ) -> pd.DataFrame:
@@ -400,6 +590,21 @@ def _scale_candidate_sets(
         or (copy_of[i] is not None and copy_of[i] != "")
         or (score_of[i] is not None and score_of[i] != "")
     }
+    nm_pos_orig: dict[str, int] = {}
+    for idx, c in enumerate(names):
+        nm_pos_orig.setdefault(c, idx)
+    nm_set = set(names)
+
+    def original(seq: Sequence[str]) -> list[str]:
+        cur = [str(c) for c in seq]
+        for _ in range(3):
+            nxt: list[str] = []
+            for c in cur:
+                pos = nm_pos_orig.get(c)
+                o = copy_of[pos] if pos is not None else None
+                nxt.append(o if (o is not None and o != "" and o in nm_set) else c)
+            cur = nxt
+        return list(dict.fromkeys(cur))
 
     rows_source: list[str] = []
     rows_info: list[str | None] = []
@@ -409,6 +614,7 @@ def _scale_candidate_sets(
         source: str,
         sets: Sequence[Sequence[str]],
         info: Sequence[str | None] | str | None = None,
+        copies: bool = False,
     ) -> None:
         if not sets:
             return
@@ -418,7 +624,8 @@ def _scale_candidate_sets(
             info_list = list(info)
             infos = [info_list[i % len(info_list)] if info_list else None for i in range(len(sets))]
         for i, s in enumerate(sets):
-            allowed = {str(c) for c in s} - ident
+            resolved = original(s) if copies else [str(c) for c in s]
+            allowed = set(resolved) - ident
             cols = [c for c in names if c in allowed]
             if len(cols) < 2 or len(cols) > max_cols:
                 continue
@@ -496,14 +703,35 @@ def _scale_candidate_sets(
                     if kind == "score"
                     else ("script_reliability" if kind == "reliability" else "script_measurement")
                 )
-                add(src, [cols])
+                add(src, [cols], copies=True)
 
     if omv_files and n_nm:
         low = [c.lower() for c in names]
         for path in omv_files:
             for f in _omv_formulas(path):
                 fnames = {x.lower() for x in _formula_names(f)}
-                add("omv_formula", [[c for c, lo in zip(names, low, strict=True) if lo in fnames]])
+                add(
+                    "omv_formula",
+                    [[c for c, lo in zip(names, low, strict=True) if lo in fnames]],
+                    copies=True,
+                )
+
+    analysis_files = [*omv_files, *jasp_files]
+    if analysis_files and n_nm:
+        low = [c.lower() for c in names]
+        for path in analysis_files:
+            for s_item in _analysis_item_sets(path):
+                item_low = {str(x).lower() for x in s_item["items"]}
+                kind_src = (
+                    "analysis_reliability"
+                    if s_item["kind"] == "reliability"
+                    else "analysis_measurement"
+                )
+                add(
+                    kind_src,
+                    [[c for c, lo in zip(names, low, strict=True) if lo in item_low]],
+                    copies=True,
+                )
 
     if other and n_nm:
         key = _norm_name(names)
@@ -574,7 +802,8 @@ def _scale_candidates_pool(sets: pd.DataFrame, min_j: float = 0.8) -> pd.DataFra
     rank = {src: i for i, src in enumerate(_SCALE_CANDIDATE_SOURCES)}
     sources_raw = [as_str(s) or "" for s in sets["source"].tolist()]
     order = sorted(range(len(sets)), key=lambda i: rank.get(sources_raw[i], len(rank)))
-    ordered_cols = [list(sets["columns"].iat[i]) for i in order]
+    cols_raw = sets["columns"].tolist()
+    ordered_cols = [list(cols_raw[i]) for i in order]
     ordered_src = [sources_raw[i] for i in order]
     ordered_info = [
         None if is_missing(sets["info"].iat[i]) else str(sets["info"].iat[i]) for i in order
@@ -748,8 +977,9 @@ def _stored_score_of(
                     ):
                         rev_s = ", reversed" if v_name == "reversed" else ""
                         if kind == "rounded":
+                            dec_j = dec[j]
                             dec_s = (
-                                "NA" if (dec[j] is None or is_missing(dec[j])) else str(int(dec[j]))
+                                "NA" if (dec_j is None or is_missing(dec_j)) else str(int(dec_j))
                             )
                             rnd_s = f", {dec_s} decimals"
                         else:
@@ -759,19 +989,68 @@ def _stored_score_of(
     return out
 
 
+def _code_name_index(lines: Sequence[str]) -> dict[str, Any]:
+    """Index identifier runs in lowercased code *lines* for fast name lookup.
+
+    Port of ``R/scale-candidates.R::.code_name_index()``.
+    """
+    runs: set[str] = set()
+    run_re = re.compile(r"[a-z0-9_.]+")
+    for line in lines:
+        if not line:
+            continue
+        for m in run_re.finditer(line):
+            r = m.group(0)
+            runs.add(r)
+            if "." in r:
+                pos = r.find(".", 1)
+                while pos != -1:
+                    runs.add(r[:pos])
+                    pos = r.find(".", pos + 1)
+    runs.discard("")
+    return {"runs": runs, "asked": {}}
+
+
+def _code_uses_name(x: str | None, index: dict[str, Any] | None, code_text: str) -> bool:
+    """Whether *code_text* uses identifier *x* (lowercase), using *index* when possible.
+
+    Port of ``R/scale-candidates.R::.code_uses_name()``.
+    """
+    from metacheck.utils import _regex_escape
+
+    def search() -> bool:
+        if x is None:
+            return False
+        return bool(grepl(f"(?<![a-z0-9_.]){_regex_escape(x)}(?![a-z0-9_])", code_text, perl=True))
+
+    if index is None or x is None or not x:
+        return search()
+    if re.fullmatch(r"[a-z0-9_.]+", x):
+        return x in index["runs"]
+    key = f"name:{x}"
+    asked: dict[str, bool] = index["asked"]
+    if key not in asked:
+        asked[key] = search()
+    return asked[key]
+
+
 def _scale_candidate_properties(
     cands: pd.DataFrame,
     columns: pd.DataFrame,
     labels: pd.DataFrame | None = None,
     df: pd.DataFrame | None = None,
     code_text: str = "",
+    code_names: dict[str, Any] | None = None,
 ) -> pd.DataFrame:
     """Compute column, answer, and score properties for each candidate (``.scale_candidate_properties()``)."""
     import numpy as np
     import pandas as pd
 
     from metacheck.datacheck._checks_blocks import _scale_block_is_ratinglike
-    from metacheck.utils import _regex_escape
+
+    if code_names is None and code_text:
+        with contextlib.suppress(Exception):
+            code_names = _code_name_index(code_text.split("\n"))
 
     nm = [str(c) for c in columns["column_name"].tolist()]
     n_nm = len(nm)
@@ -843,16 +1122,7 @@ def _scale_candidate_properties(
         r["share_likert"] = sum(1 for i in p if concept_s[i] == "likert") / len(p)
         r["share_labelled"] = sum(1 for i in p if lab_s[i] is not None and lab_s[i] != "") / len(p)
         if code_text:
-            in_code = [
-                bool(
-                    grepl(
-                        f"(?<![a-z0-9_.]){_regex_escape(c.lower())}(?![a-z0-9_])",
-                        code_text,
-                        perl=True,
-                    )
-                )
-                for c in cols
-            ]
+            in_code = [_code_uses_name(c.lower(), code_names, code_text) for c in cols]
             r["share_in_code"] = sum(in_code) / len(in_code)
         else:
             r["share_in_code"] = math.nan
@@ -1035,6 +1305,18 @@ def _scale_rule_signals(cands: pd.DataFrame, features: Mapping[str, Any]) -> pd.
     data: dict[str, Any] = {}
     for k in (*_SCALE_CANDIDATE_SOURCES, "score_exact"):
         data[k] = yes_bool(k)
+    # a reliability analysis or factor model stored in a JASP or jamovi file is
+    # the same evidence as one written in a script: one signal each
+    data["script_reliability"] = [
+        max(a, b)
+        for a, b in zip(data["script_reliability"], data["analysis_reliability"], strict=True)
+    ]
+    data["script_measurement"] = [
+        max(a, b)
+        for a, b in zip(data["script_measurement"], data["analysis_measurement"], strict=True)
+    ]
+    del data["analysis_reliability"]
+    del data["analysis_measurement"]
     data["rating_like"] = yes_bool("rating_like")
     data["complete10"] = yes_ge("n_complete", 10.0)
     data["alpha_6"] = yes_ge("alpha", 0.6)
@@ -1091,15 +1373,26 @@ def _scale_candidates_select(
     p: Sequence[float | None] | np.ndarray[Any, Any],
     threshold: float = 0.3,
     max_overlap: float = 0.2,
+    max_r: float = 0.98,
 ) -> list[bool]:
     """Select non-overlapping likely scale candidates (``.scale_candidates_select()``)."""
     n = len(cands)
     keep = [False] * n
     p_vals = [as_float(v) for v in p]
+    if "mean_r" in cands.columns:
+        mr_series: Any = cands["mean_r"]
+        if hasattr(mr_series, "iloc") and getattr(mr_series, "ndim", 1) == 2:
+            mr_series = mr_series.iloc[:, 0]
+        copies = [
+            (mr is not None and not math.isnan(mr) and mr > max_r)
+            for mr in (as_float(v) for v in mr_series.tolist())
+        ]
+    else:
+        copies = [False] * n
     eligible = [
         j
         for j, pj in enumerate(p_vals)
-        if pj is not None and not math.isnan(pj) and pj >= threshold
+        if pj is not None and not math.isnan(pj) and pj >= threshold and not copies[j]
     ]
     cols_list = [list(c) for c in cands["columns"].tolist()]
     eligible.sort(key=lambda j: (-float(p_vals[j]), -len(cols_list[j])))  # type: ignore[arg-type]
@@ -1192,12 +1485,14 @@ def _scale_groups_by_rule(
             grp["evidence"] = pd.Series([[] for _ in range(len(grp))], dtype=object)
 
     grp_keys = [
-        _gkey_row(grp["source_file"].iat[i], grp["columns"].iat[i]) for i in range(len(grp))
+        _gkey_row(sf, cols)
+        for sf, cols in zip(grp["source_file"].tolist(), grp["columns"].tolist(), strict=True)
     ]
     kept_key_set: set[str] = set()
     if kept is not None and len(kept) > 0:
         kept_key_set = {
-            _gkey_row(kept["source_file"].iat[i], kept["columns"].iat[i]) for i in range(len(kept))
+            _gkey_row(sf, cols)
+            for sf, cols in zip(kept["source_file"].tolist(), kept["columns"].tolist(), strict=True)
         }
     was_kept = [k in kept_key_set for k in grp_keys]
     dropped_in: pd.DataFrame | None = kept.attrs.get("dropped") if kept is not None else None
@@ -1239,6 +1534,7 @@ def _scale_groups_by_rule(
         mine = [i for i in range(n_sdf) if pid is None or s_pid[i] is None or s_pid[i] == pid]
         code: list[str] = []
         omv: list[str] = []
+        jasp: list[str] = []
         fnames: list[str] = []
         for i in mine:
             if s_fname[i] is not None:
@@ -1248,14 +1544,25 @@ def _scale_groups_by_rule(
                 continue
             if s_dtype[i] == "code":
                 code.append(loc)
-            if _file_ext(loc).lower() == "omv":
+            ext_loc = _file_ext(loc).lower()
+            if ext_loc == "omv":
                 omv.append(loc)
+            elif ext_loc == "jasp":
+                jasp.append(loc)
         code_chunks: list[str] = []
-        for p_path in code[:100]:
+        if code:
+            dups = _same_file_before(code)
+            uniq_code = [p_path for p_path, d in zip(code, dups, strict=True) if not d][:100]
+            for p_path in uniq_code:
+                with contextlib.suppress(Exception):
+                    if os.path.getsize(p_path) < 2_000_000:
+                        code_chunks.extend(code_read(p_path))
+        code_lines = [line.lower() for line in code_chunks]
+        code_text = "\n".join(code_lines) if code_lines else ""
+        code_names: dict[str, Any] | None = None
+        if code_text:
             with contextlib.suppress(Exception):
-                if os.path.getsize(p_path) < 2_000_000:
-                    code_chunks.extend(code_read(p_path))
-        code_text = "\n".join(code_chunks).lower() if code_chunks else ""
+                code_names = _code_name_index(code_lines)
 
         p_obj: Any = None
         if is_paper(paper):
@@ -1276,7 +1583,9 @@ def _scale_groups_by_rule(
             "code": code,
             "statements": st,
             "omv": omv,
+            "jasp": jasp,
             "code_text": code_text,
+            "code_names": code_names,
             "text": txt,
             "files": fnames,
         }
@@ -1340,11 +1649,12 @@ def _scale_groups_by_rule(
             other=other,
             code_statements=pp["statements"],
             omv_files=pp["omv"],
+            jasp_files=pp["jasp"],
         )
         if len(sets) == 0:
             continue
         cands = _scale_candidates_pool(sets)
-        cands = _scale_candidate_properties(cands, d, cb, df_f, pp["code_text"])
+        cands = _scale_candidate_properties(cands, d, cb, df_f, pp["code_text"], pp["code_names"])
         feats = _scale_file_features(d, pp["text"], pp["files"])
         p_probs = _scale_rule_probability(_scale_rule_signals(cands, feats), weights)
         keep_mask = _scale_candidates_select(cands, p_probs, threshold, max_overlap)
@@ -1355,10 +1665,11 @@ def _scale_groups_by_rule(
             for s in (cands[k],)
         }
 
+        cands_cols = cands["columns"].tolist()
         for j in range(len(cands)):
             if not keep_mask[j]:
                 continue
-            cols = [str(c) for c in cands["columns"].iat[j]]
+            cols = [str(c) for c in cands_cols[j]]
             g_idx: int | None = None
             for info_col in ("info_kept", "info_dropped"):
                 val = cands[info_col].iat[j]
@@ -1421,9 +1732,10 @@ def _scale_groups_by_rule(
                     [pd.NA if is_missing(v) else bool(v) for v in vals], dtype="boolean"
                 )
             elif col == "rule_p":
-                res_data[col] = pd.Series(
-                    [math.nan if is_missing(v) else float(v) for v in vals], dtype="float64"
-                )
+                float_vals: list[float] = [
+                    math.nan if v is None or is_missing(v) else float(v) for v in vals
+                ]
+                res_data[col] = pd.Series(float_vals, dtype="float64")
             else:
                 res_data[col] = pd.Series(vals, dtype=object)
         res = pd.DataFrame(res_data)
@@ -1433,8 +1745,10 @@ def _scale_groups_by_rule(
     dr_cols = list(none_dr.columns)
     old_map: dict[str, int] = {}
     if dropped_in is not None and len(dropped_in) > 0:
-        for idx in range(len(dropped_in)):
-            k = _gkey_row(dropped_in["source_file"].iat[idx], dropped_in["columns"].iat[idx])
+        for idx, (sf_d, cols_d) in enumerate(
+            zip(dropped_in["source_file"].tolist(), dropped_in["columns"].tolist(), strict=True)
+        ):
+            k = _gkey_row(sf_d, cols_d)
             old_map.setdefault(k, idx)
 
     dr_rows: list[dict[str, Any]] = []
@@ -1450,7 +1764,7 @@ def _scale_groups_by_rule(
                     "source_file": grp["source_file"].iat[g],
                     "prefix": grp["prefix"].iat[g],
                     "scale": grp["scale"].iat[g],
-                    "columns": list(grp["columns"].iat[g]),
+                    "columns": list(grp_cols_list[g]),
                     "n_complete": pd.NA,
                     "alpha": math.nan,
                     "reason": "selection rule",
@@ -1615,3 +1929,72 @@ def _scale_unassigned_items(
             "columns": pd.Series(out_cols, dtype=object),
         }
     )
+
+
+def _scale_set_is_scores(cols: Sequence[Any], df: pd.DataFrame | None) -> bool:
+    """Whether a set of columns looks like subscale/scale scores rather than items (#850).
+
+    Port of ``R/scale-candidates.R::.scale_set_is_scores()``.
+    """
+    import numpy as np
+    import pandas as pd
+
+    from metacheck.datacheck.scale_reliability import _to_numeric_array
+    from metacheck.modules._codebook import _col_looks_like_total
+
+    if df is None:
+        return False
+    df_names = {str(c) for c in df.columns}
+    present = [str(c) for c in cols if not is_missing(c) and str(c) in df_names]
+    if not present:
+        return False
+    totals: list[bool] = []
+    for col in present:
+        s: Any = df[col]
+        if hasattr(s, "iloc") and getattr(s, "ndim", 1) == 2:
+            s = s.iloc[:, 0]
+        if isinstance(s.dtype, pd.CategoricalDtype):
+            s = s.astype(object)
+        arr = _to_numeric_array(s)
+        v = arr[np.isfinite(arr)]
+        if v.size == 0:
+            continue
+        is_tot = _col_looks_like_total(
+            {"rng": float(v.max() - v.min()), "int": bool(np.all(v == np.round(v)))}
+        )
+        if is_tot is not None:
+            totals.append(bool(is_tot))
+    if not totals:
+        return False
+    return (sum(totals) / len(totals)) > 0.5
+
+
+def _scale_groups_mark_totals(
+    groups: pd.DataFrame | None,
+    previews: Mapping[str, pd.DataFrame] | None,
+) -> pd.DataFrame | None:
+    """Mark chosen scale sets that are sets of scores as ``totals_only = True`` (#850).
+
+    Port of ``R/scale-candidates.R::.scale_groups_mark_totals()``.
+    """
+    import pandas as pd
+
+    if groups is None or len(groups) == 0:
+        return groups
+    out = groups.copy()
+    prev_map = previews or {}
+    if "totals_only" in out.columns:
+        tot_vals = [bool(v) if not is_missing(v) else False for v in out["totals_only"].tolist()]
+    else:
+        tot_vals = [False] * len(out)
+    sfiles = _col_as_chr(out, "source_file", len(out))
+    col_lists = out["columns"].tolist()
+    for i in range(len(out)):
+        if tot_vals[i]:
+            continue
+        sf = sfiles[i]
+        tot_vals[i] = _scale_set_is_scores(
+            col_lists[i], prev_map.get(sf) if sf is not None else None
+        )
+    out["totals_only"] = pd.Series(tot_vals, dtype="boolean", index=out.index)
+    return out

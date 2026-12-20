@@ -23,16 +23,17 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from importlib import resources
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
-from metacheck._r.base import as_character, trimws
-from metacheck._r.regex import compile_r, grepl, gsub, strsplit, sub
+from metacheck._r.base import as_character, r_sort_key, trimws
+from metacheck._r.regex import compile_r, grepl, gsub, regextract_all, strsplit, sub
 from metacheck._values import as_float, as_str, is_missing
 
 if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
+    "_SCALE_KIND_WORDS",
     "_acronym_bare_name",
     "_acronym_expand_name",
     "_acronym_long_form",
@@ -40,12 +41,20 @@ __all__ = [
     "_column_name_parts",
     "_column_name_words",
     "_common_start",
+    "_is_dash_abbreviation",
     "_is_en_us_word",
     "_scale_items_scored_correct",
+    "_scale_kind_words",
+    "_scale_name_is_topic",
+    "_scale_name_key",
+    "_scale_name_keys_of",
     "_scale_names_from_columns",
     "_scale_names_from_text",
     "_scale_names_llm",
+    "_scale_source_topics",
+    "_scale_standard_names",
     "_text_acronym_definitions",
+    "_text_dash_abbreviations",
 ]
 
 # Words of a name that need not give a letter of its abbreviation.
@@ -436,6 +445,91 @@ def _column_name_parts(col: str) -> dict[str, list[str]]:
     }
 
 
+def _is_dash_abbreviation_one(s: Any) -> bool:
+    val = as_str(s)
+    if val is None or not val:
+        return False
+    p = strsplit(val, "-")
+    if len(p) < 2:
+        return False
+    lt = [gsub("[0-9]", "", part) for part in p]
+    return (
+        all(grepl("^[A-Z0-9]+$", part) for part in p)
+        and sum(1 for x in lt if x) >= 2
+        and len(lt[0]) >= 2
+        and len({x for x in lt if x}) > 1
+    )
+
+
+def _is_dash_abbreviation(x: str | Sequence[Any] | None) -> bool | list[bool]:
+    """Whether a word is an abbreviation written as parts joined by dashes.
+
+    Port of ``R/scale-names.R::.is_dash_abbreviation()``: ``TABS-R``,
+    ``QIDS-SR16``, ``MDS-UPDRS``, ``SCOPA-AUT``, not ``COVID-19`` or
+    ``SDR2-SDR4``.
+    """
+    if isinstance(x, str) or x is None:
+        return _is_dash_abbreviation_one(x)
+    return [_is_dash_abbreviation_one(v) for v in x]
+
+
+_DASH_ABBR_RE = r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+(?![A-Za-z0-9-])"
+
+
+def _text_dash_abbreviations(
+    text: Any,
+    defs: pd.DataFrame | None = None,
+) -> list[dict[str, Any]]:
+    """Abbreviations written as parts joined by dashes in *text*.
+
+    Port of ``R/scale-names.R::.text_dash_abbreviations()``.
+    """
+    if defs is None:
+        defs = _text_acronym_definitions(text)
+    if text is None:
+        return []
+    raw_texts = [text] if isinstance(text, str) else list(text)
+    texts = [s for x in raw_texts if (s := as_str(x)) is not None and s]
+    if not texts:
+        return []
+    counts: dict[str, int] = {}
+    for t in texts:
+        for tok in regextract_all(_DASH_ABBR_RE, t, perl=True):
+            counts[tok] = counts.get(tok, 0) + 1
+    if not counts:
+        return []
+    tokens = [k for k, _ in sorted(counts.items(), key=lambda kv: (-kv[1], r_sort_key(kv[0])))]
+    kept = [t for t in tokens if _is_dash_abbreviation_one(t)]
+    if not kept:
+        return []
+    dbase = [str(v).lower() for v in defs["base"]] if len(defs) > 0 else []
+    dwhole = (
+        [gsub("[^A-Za-z]", "", str(v)).lower() for v in defs["abbreviation"]]
+        if len(defs) > 0
+        else []
+    )
+    dnames = [as_str(v) for v in defs["name"]] if len(defs) > 0 else []
+    out: list[dict[str, Any]] = []
+    for tok in kept:
+        parts = [gsub("[0-9]", "", part).lower() for part in strsplit(tok, "-")]
+        joined = "".join(parts)
+        long_parts = [p for p in parts if len(p) >= 3]
+        long_set = set(long_parts)
+        hit = [j for j in range(len(dbase)) if dbase[j] == joined or dwhole[j] == joined]
+        if not hit and long_set:
+            hit = [j for j in range(len(dbase)) if dbase[j] in long_set]
+        nm = _acronym_pick_name([dnames[j] for j in hit]) if hit else tok
+        out.append(
+            {
+                "token": tok,
+                "keys": _unique_preserve([joined, *long_parts]),
+                "defined": bool(hit),
+                "name": nm,
+            }
+        )
+    return out
+
+
 def _resolve_paper(paper: Any, pid: str | None) -> Any:
     from metacheck.papers.model import PaperList, is_paper, is_paper_list
 
@@ -508,14 +602,16 @@ def _scale_names_from_text(
             if sfs is not None:
                 pid_of.setdefault(sfs, as_str(pid))
 
-    defs_cache: dict[str, pd.DataFrame] = {}
+    defs_cache: dict[str, tuple[pd.DataFrame, list[dict[str, Any]]]] = {}
 
-    def defs_for(file: str | None) -> pd.DataFrame:
+    def defs_for(file: str | None) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
         pid = pid_of.get(file) if file is not None else None
         key = pid if pid is not None and not is_missing(pid) else "(no paper id)"
         if key not in defs_cache:
             p = _resolve_paper(paper, pid)
-            defs_cache[key] = _text_acronym_definitions(_paper_text_vector(p))
+            txt = _paper_text_vector(p)
+            defs = _text_acronym_definitions(txt)
+            defs_cache[key] = (defs, _text_dash_abbreviations(txt, defs))
         return defs_cache[key]
 
     source_files = [as_str(v) for v in out["source_file"]]
@@ -524,34 +620,47 @@ def _scale_names_from_text(
     for i in range(len(out)):
         if scales[i] is not None and scales[i] != "":
             continue
-        defs = defs_for(source_files[i])
-        if len(defs) == 0:
+        defs, dash_list = defs_for(source_files[i])
+        if len(defs) == 0 and not dash_list:
             continue
         cols = [str(c) for c in col_lists[i]]
         if not cols:
             continue
         parts = [_column_name_parts(c) for c in cols]
-        def_bases = [str(v).lower() for v in defs["base"]]
-        def_whole = [gsub("[^A-Za-z]", "", str(v)).lower() for v in defs["abbreviation"]]
-        def_names = [as_str(v) for v in defs["name"]]
 
-        hits: list[int] = []
-        for j in range(len(defs)):
-            keys = _unique_preserve([def_bases[j], def_whole[j]])
+        def holds(keys: Sequence[str], _parts: list[dict[str, list[str]]] = parts) -> bool:
             keys_set = set(keys)
             keys_later = {k for k in keys if len(gsub("[^a-z]", "", k)) >= 3}
             matched_cols = sum(
                 1
-                for p in parts
+                for p in _parts
                 if any(k in p["start"] for k in keys_set)
                 or any(k in p["later"] for k in keys_later)
             )
-            if matched_cols / len(parts) > 0.5:
-                hits.append(j)
-        if not hits:
-            continue
-        name = _acronym_pick_name([def_names[j] for j in hits])
+            return matched_cols / len(_parts) > 0.5
+
+        def_bases = [str(v).lower() for v in defs["base"]] if len(defs) > 0 else []
+        def_whole = (
+            [gsub("[^A-Za-z]", "", str(v)).lower() for v in defs["abbreviation"]]
+            if len(defs) > 0
+            else []
+        )
+        def_names = [as_str(v) for v in defs["name"]] if len(defs) > 0 else []
+
+        hits = [
+            j for j in range(len(defs)) if holds(_unique_preserve([def_bases[j], def_whole[j]]))
+        ]
+        name = _acronym_pick_name([def_names[j] for j in hits]) if hits else None
         if name is None:
+            dash_hits = [t for t in dash_list if t["name"] is not None and holds(t["keys"])]
+            if not dash_hits:
+                continue
+            nms = [str(t["name"]) for t in dash_hits]
+            if len({_bare_one(nm) for nm in nms}) > 1:
+                continue
+            scales[i] = nms[0]
+            confs[i] = "high"
+            sources[i] = "manuscript"
             continue
 
         hit_keys = _unique_preserve([*(def_bases[j] for j in hits), *(def_whole[j] for j in hits)])
@@ -1009,6 +1118,10 @@ def _scale_names_llm(
             sub_nm = val("subscale")
             if sub_nm and in_text(sub_nm) and not column_like(sub_nm, cols) and sub_nm not in nm:
                 nm = f"{nm}: {sub_nm}"
+            # a topic from the paper (#850) gives way only to a name from the
+            # paper that names an instrument
+            if sources[r_idx] == "topic" and not (from_paper and not _scale_name_is_topic_one(nm)):
+                continue
             cf = val("confidence").lower()
             scales[r_idx] = nm
             confs[r_idx] = cf if cf in ("high", "medium", "low") else "medium"
@@ -1024,4 +1137,216 @@ def _scale_names_llm(
         [pd.NA if v is None else v for v in sources], dtype="string", index=out.index
     )
     out.attrs["llm_answers"] = answers
+    return out
+
+
+# -----------------------------------------------------------------------------
+# Scale-name normalisation, canonical dictionary spelling, and topic detection
+# -----------------------------------------------------------------------------
+
+
+def _scale_name_key_one(x: Any) -> str | None:
+    if is_missing(x):
+        return None
+    s = str(as_character(x)).lower()
+    s = gsub("['\u2019]", "", s)
+    s = gsub("[^a-z0-9]+", " ", s)
+    words = [w for w in trimws(s).split() if w and w != "version"]
+    out_words = [
+        w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words
+    ]
+    return " ".join(out_words)
+
+
+def _scale_name_key(x: str | Sequence[Any] | None) -> str | list[str | None] | None:
+    """A scale's name in canonical form for comparing names (port of ``.scale_name_key()``)."""
+    if isinstance(x, str) or x is None or is_missing(x):
+        return _scale_name_key_one(x)
+    return [_scale_name_key_one(v) for v in x]
+
+
+_NAME_KEYS_CACHE: dict[
+    tuple[int, str | None, str | None], tuple[tuple[str | None, ...], list[str | None]]
+] = {}
+
+
+def _scale_name_keys_of(x: Sequence[Any]) -> list[str | None]:
+    """Session-cached :func:`_scale_name_key` for a list of names (``.scale_name_keys_of()``)."""
+    seq = tuple(None if is_missing(v) else str(as_character(v)) for v in x)
+    if not seq:
+        return []
+    cache_id = (len(seq), seq[0], seq[-1])
+    hit = _NAME_KEYS_CACHE.get(cache_id)
+    if hit is None or hit[0] != seq:
+        keys = [_scale_name_key_one(v) for v in seq]
+        _NAME_KEYS_CACHE[cache_id] = (seq, keys)
+        return keys
+    return hit[1]
+
+
+@overload
+def _scale_standard_names(
+    x: str,
+    dicts: Sequence[pd.DataFrame] | None = None,
+) -> str: ...
+
+
+@overload
+def _scale_standard_names(
+    x: None,
+    dicts: Sequence[pd.DataFrame] | None = None,
+) -> None: ...
+
+
+@overload
+def _scale_standard_names(
+    x: list[Any],
+    dicts: Sequence[pd.DataFrame] | None = None,
+) -> list[str | None]: ...
+
+
+@overload
+def _scale_standard_names(
+    x: str | Sequence[Any] | None,
+    dicts: Sequence[pd.DataFrame] | None = None,
+) -> str | list[str | None] | None: ...
+
+
+def _scale_standard_names(
+    x: str | Sequence[Any] | None,
+    dicts: Sequence[pd.DataFrame] | None = None,
+) -> str | list[str | None] | None:
+    """The instrument list's spelling of scale names (port of ``.scale_standard_names()``)."""
+    if dicts is None:
+        from metacheck.modules._codebook import _scale_dictionary, _task_dictionary
+
+        dicts = [_scale_dictionary(), _task_dictionary()]
+
+    single = isinstance(x, str) or x is None or is_missing(x)
+    vals: list[str | None] = (
+        [None if is_missing(x) else str(as_character(x))]
+        if single
+        else [None if is_missing(v) else str(as_character(v)) for v in x]  # type: ignore[union-attr]
+    )
+    names_list: list[str] = []
+    for d in dicts:
+        if d is not None and "name" in d.columns:
+            for v in d["name"].tolist():
+                s = as_str(v)
+                if s is not None and s:
+                    names_list.append(s)
+    if not vals or not names_list:
+        return vals[0] if single else vals
+
+    # More uppercase letters first, then first occurrence
+    order = sorted(
+        range(len(names_list)),
+        key=lambda idx: (-sum(1 for ch in names_list[idx] if "A" <= ch <= "Z"), idx),
+    )
+    ordered_names = [names_list[i] for i in order]
+    ordered_keys = _scale_name_keys_of(ordered_names)
+    first_by_key: dict[str, str] = {}
+    for nm, k in zip(ordered_names, ordered_keys, strict=True):
+        if k is not None and k not in first_by_key:
+            first_by_key[k] = nm
+
+    out: list[str | None] = []
+    for v in vals:
+        if v is None or not v:
+            out.append(v)
+            continue
+        k = _scale_name_key_one(v)
+        out.append(first_by_key[k] if k is not None and k in first_by_key else v)
+    return out[0] if single else out
+
+
+# Words for a kind of instrument: a name from the paper with one of them (or
+# its plural) names an instrument, not only what is measured (#850).
+_SCALE_KIND_WORDS: tuple[str, ...] = (
+    "scale",
+    "subscale",
+    "questionnaire",
+    "inventory",
+    "index",
+    "test",
+    "measure",
+    "survey",
+    "checklist",
+    "schedule",
+    "battery",
+    "task",
+    "assessment",
+    "interview",
+    "profile",
+    "screener",
+    "form",
+    "rating",
+)
+_scale_kind_words = _SCALE_KIND_WORDS
+_SCALE_KIND_RE = compile_r(
+    r"\b(" + "|".join(_SCALE_KIND_WORDS) + r")(s|es)?\b",
+    ignore_case=True,
+    perl=True,
+)
+
+
+def _known_instrument_key_set() -> set[str]:
+    from metacheck.modules._codebook import _scale_dictionary, _task_dictionary
+
+    lists: list[str] = []
+    for d in (_scale_dictionary(), _task_dictionary()):
+        if d is not None and "name" in d.columns:
+            for v in d["name"].tolist():
+                s = as_str(v)
+                if s is not None:
+                    lists.append(s)
+    return {k for k in _scale_name_keys_of(lists) if k is not None}
+
+
+def _scale_name_is_topic_one(x: Any, known_keys: set[str] | None = None) -> bool:
+    if is_missing(x):
+        return False
+    inst = trimws(sub(":.*$", "", str(as_character(x))))
+    if not inst:
+        return False
+    keys = _known_instrument_key_set() if known_keys is None else known_keys
+    k = _scale_name_key_one(inst)
+    if k is not None and k in keys:
+        return False
+    if _SCALE_KIND_RE.search(inst) is not None:
+        return False
+    return not _is_dash_abbreviation_one(inst)
+
+
+def _scale_name_is_topic(x: str | Sequence[Any] | None) -> bool | list[bool]:
+    """Whether a name from the paper names a topic rather than an instrument (#850).
+
+    Port of ``R/scale-names.R::.scale_name_is_topic()``.
+    """
+    keys = _known_instrument_key_set()
+    if isinstance(x, str) or x is None or is_missing(x):
+        return _scale_name_is_topic_one(x, keys)
+    return [_scale_name_is_topic_one(v, keys) for v in x]
+
+
+def _scale_source_topics(
+    scale: Sequence[Any],
+    source: Sequence[Any],
+) -> list[str | None]:
+    """Mark ``"manuscript"`` names that name a topic as ``"topic"`` (#850).
+
+    Port of ``R/scale-names.R::.scale_source_topics()``.
+    """
+    src_list = [None if is_missing(v) else str(as_character(v)) for v in source]
+    if not src_list:
+        return src_list
+    keys = _known_instrument_key_set()
+    scale_list = list(scale)
+    out: list[str | None] = []
+    for i, s in enumerate(src_list):
+        sc = scale_list[i] if i < len(scale_list) else None
+        if s == "manuscript" and _scale_name_is_topic_one(sc, keys):
+            out.append("topic")
+        else:
+            out.append(s)
     return out

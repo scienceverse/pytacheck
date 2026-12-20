@@ -1124,7 +1124,6 @@ def list_osf(
     osf_paper_id: Any,
     pb: Any,
     cache: bool,
-    osf_license: bool = False,
     max_requests: float = 50,
     cut_urls: list[str] | None = None,
     short_urls: list[str] | None = None,
@@ -1142,9 +1141,11 @@ def list_osf(
     a registration of it was registered from; one part of whose listing the OSF refused, also
     when asked again, is added to *short_urls* in the same way (metacheck #681).
 
-    Returns the files and, with *osf_license*, the licence of each OSF
-    repository left in ``repos`` (one ``?embed=license`` request each).
+    Returns the files and the licence of each OSF repository left in ``repos``
+    (resolved from ``license_id`` in the records already read, with no extra
+    request).
     """
+    osf_state = osf_out if osf_out is not None else {}
     osf_files_df = placeholder()
     reg_pairs: list[tuple[Any, str]] = []
     if osf_urls:
@@ -1158,12 +1159,10 @@ def list_osf(
             max_requests,
             cut_urls if cut_urls is not None else [],
             short_urls if short_urls is not None else [],
-            osf_out,
+            osf_state,
             records_only,
         )
-    meta = meta_frame()
-    if osf_license is True:
-        meta = _osf_license_meta(repos, reg_pairs)
+    meta = _osf_license_meta(repos, reg_pairs, osf_state)
     # each OSF storage's listed size and number of files, which decide whether it is downloaded
     # as one archive (metacheck #675)
     # (only from listings of whole storages, #679)
@@ -1180,40 +1179,98 @@ def list_osf(
     return out, meta
 
 
-def _osf_license_meta(repos: Repos, reg_pairs: list[tuple[Any, str]]) -> pd.DataFrame:
-    """The licence of each OSF repository left in *repos* (``osf_license = TRUE``).
+def _resolve_osf_license_names(ids: list[str | None]) -> list[str | None]:
+    """Resolve OSF licence IDs to names via ``metacheck.archives.osf_metadata._osf_license_name``."""
+    if not ids:
+        return []
+    try:
+        from metacheck.archives.osf_metadata import _osf_license_name
+    except ImportError:
+        return [None] * len(ids)
+    try:
+        res = _osf_license_name(ids)
+    except TypeError:
+        out: list[str | None] = []
+        for lic_id in ids:
+            try:
+                val = _osf_license_name(lic_id)
+            except Exception:
+                val = None
+            out.append(None if _na(val) else str(val))
+        return out
+    except Exception:
+        return [None] * len(ids)
+    if isinstance(res, list | tuple):
+        return [None if _na(v) else str(v) for v in res]
+    if res is None and any(x is not None for x in ids):
+        out = []
+        for lic_id in ids:
+            try:
+                val = _osf_license_name(lic_id)
+            except Exception:
+                val = None
+            out.append(None if _na(val) else str(val))
+        return out
+    return [None if _na(res) else str(res)] * len(ids)
+
+
+def _osf_license_meta(
+    repos: Repos, reg_pairs: list[tuple[Any, str]], osf_out: Mapping[str, Any]
+) -> pd.DataFrame:
+    """The licence of each OSF repository left in *repos*, from ``license_id`` in its record.
 
     Done after the registration -> source project resolution (metacheck #486): a
     cited registration has been replaced there by the project it was registered
     from, which is where the files are listed from, so that project's licence is
-    the one asked for, and its metadata row joins to the paper. A source project
-    that is closed or has no licence set takes its registration's licence, which
+    the one used, and its metadata row joins to the paper. A source project that
+    is closed or has no licence set takes its registration's licence, which
     covers the same files.
     """
+    from metacheck._r import bind_rows
     from metacheck.archives.osf import osf_check_id
-    from metacheck.archives.osf_metadata import _osf_license
-
-    def lic_of(url: str) -> str | None:
-        osf_id = osf_check_id([url])[0]
-        if osf_id is None:
-            return None
-        try:
-            return _osf_license(osf_id)  # type: ignore[no-any-return]
-        except Exception:
-            return None
+    from metacheck.utils import _col_chr
 
     mask = (repos.df["repo_type"] == "osf").fillna(False).to_numpy(dtype=bool)
     urls = [u for u in unique(repos.df["repo_url"][mask].tolist()) if u is not None]
-    licenses: list[str | None] = []
+    if not urls:
+        return meta_frame()
+
+    parts = [
+        df
+        for key in ("info", "parent_info")
+        if isinstance((df := osf_out.get(key)), pd.DataFrame) and len(df) > 0
+    ]
+    recs = bind_rows(parts).reset_index(drop=True) if parts else pd.DataFrame()
+    rec_lic: dict[str, str] = {}
+    if len(recs) > 0:
+        otypes = _col_chr(recs, "osf_type")
+        lic_col = _col_chr(recs, "license_id")
+        oid_col = _col_chr(recs, "osf_id")
+        for ot, lid, oid in zip(otypes, lic_col, oid_col, strict=True):
+            if (
+                ot in ("nodes", "registrations", "preprints")
+                and lid is not None
+                and oid is not None
+            ):
+                bare = re.sub(r"[?/].*$", "", oid, flags=re.S).lower()
+                rec_lic.setdefault(bare, lid)
+
+    def lic_id_of(url: str) -> str | None:
+        checked = osf_check_id([url])
+        oid = checked[0] if checked else None
+        if oid is None or _na(oid):
+            return None
+        return rec_lic.get(re.sub(r"[?/].*$", "", str(oid), flags=re.S).lower())
+
+    lic_ids: list[str | None] = []
     for url in urls:
-        lic = lic_of(url)
+        lic = lic_id_of(url)
         for reg in [name for name, parent in reg_pairs if parent == url]:
             if lic is not None:
                 break
-            lic = lic_of(reg)
-        licenses.append(lic)
-    if not urls:
-        return meta_frame()
+            lic = lic_id_of(reg)
+        lic_ids.append(lic)
+    licenses = _resolve_osf_license_names(lic_ids)
     return meta_frame(urls, NA_SCALAR, licenses)
 
 
@@ -1468,6 +1525,7 @@ def _list_osf_files(
             parent_info = _quiet(
                 lambda: _osf_listing(parent_urls_new, pb, cache, max_requests, records_only)
             )
+            osf_out["parent_info"] = parent_info
             cut_urls.extend(_cut_urls(parent_info))
             short_urls.extend(_short_urls(parent_info))
             if "kind" in parent_info.columns:

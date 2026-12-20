@@ -850,9 +850,11 @@ _MODEL_CLASSES = frozenset(
     [
         "lm",
         "glm",
+        "mlm",
         "merMod",
         "lmerMod",
         "glmerMod",
+        "nlmerMod",
         "brmsfit",
         "stanfit",
         "stanreg",
@@ -869,7 +871,12 @@ _MODEL_CLASSES = frozenset(
         "betareg",
         "polr",
         "clm",
+        "clmm",
         "htest",
+        "aov",
+        "Arima",
+        "mira",
+        "mipo",
     ]
 )
 
@@ -877,8 +884,9 @@ _MODEL_CLASSES = frozenset(
 def _FAIR_repo_r_data_kind(path: str) -> str:
     """What an R data file holds: ``"table"``, ``"model"`` (a fitted model) or ``"other"``.
 
-    A table is what ``data_read_head()`` reads as a data frame; a model is an object with a
-    model call, or of a common model class. Nothing in the file is evaluated.
+    A table is a data frame or matrix the file holds as it is; a model is an object with a
+    model call, or of a common model class. Nothing in the file is evaluated (matching
+    ``.r_object_tables(objs, top = 1L)``).
     """
     from metacheck.datacheck import _files_rdata as rd
 
@@ -892,35 +900,71 @@ def _FAIR_repo_r_data_kind(path: str) -> str:
     if not objs:
         return "other"
 
+    skip_types = {
+        rd.NILSXP,
+        rd.ENVSXP,
+        rd.CLOSXP,
+        rd.BUILTINSXP,
+        rd.SPECIALSXP,
+        rd.SYMSXP,
+        rd.LANGSXP,
+        rd.EXPRSXP,
+        rd.EXTPTRSXP,
+        rd.WEAKREFSXP,
+        rd.BCODESXP,
+        rd.PROMSXP,
+        rd.CHARSXP,
+        rd.DOTSXP,
+    }
+    atomic_matrix_types = {rd.LGLSXP, rd.INTSXP, rd.REALSXP, rd.STRSXP}
+
     def classes(o: Any) -> list[str]:
         cls = getattr(o, "attrs", {}).get("class")
         return [c for c in (getattr(cls, "value", None) or []) if c is not None]
 
-    def element_named(o: Any, key: str) -> Any:
-        names = getattr(getattr(o, "attrs", {}).get("names"), "value", None) or []
-        vals = getattr(o, "value", None)
-        if key in names and isinstance(vals, list):
-            return vals[names.index(key)]
-        return None
-
     def is_model(o: Any) -> bool:
+        tp = getattr(o, "type", None)
+        if tp in skip_types:
+            return False
         if _MODEL_CLASSES & set(classes(o)):
             return True
-        if getattr(o, "type", None) == rd.VECSXP and not rd.is_data_frame(o):
-            call = element_named(o, "call")
-            if call is not None and getattr(call, "type", None) == rd.LANGSXP:
+        attrs = getattr(o, "attrs", {}) or {}
+        for k, v in attrs.items():
+            if (
+                isinstance(k, str)
+                and k.lower() == "call"
+                and getattr(v, "type", None) == rd.LANGSXP
+            ):
                 return True
-        # an S4 object with a `call` slot
-        return getattr(o, "type", None) == rd.OBJSXP and "call" in getattr(o, "attrs", {})
+        if tp == rd.VECSXP:
+            names_obj = attrs.get("names")
+            names = getattr(names_obj, "value", None) or []
+            vals = getattr(o, "value", None)
+            if isinstance(vals, list):
+                for idx, nm in enumerate(names):
+                    if isinstance(nm, str) and nm.lower() == "call":
+                        if idx < len(vals) and getattr(vals[idx], "type", None) == rd.LANGSXP:
+                            return True
+                        break
+        return False
 
     if any(is_model(o) for o in objs):
         return "model"
 
     def is_table(o: Any) -> bool:
-        if rd.is_data_frame(o):
-            return True
-        dim = getattr(o, "attrs", {}).get("dim")
-        return dim is not None and len(getattr(dim, "value", [])) == 2
+        tp = getattr(o, "type", None)
+        if tp in skip_types:
+            return False
+        attrs = getattr(o, "attrs", {}) or {}
+        dim = attrs.get("dim")
+        dim_vals = getattr(dim, "value", None) if dim is not None else None
+        is_2d = dim_vals is not None and len(dim_vals) == 2
+        if tp == rd.VECSXP and "row.names" in attrs and "names" in attrs and not is_2d:
+            names_vals = getattr(attrs["names"], "value", None) or []
+            return rd._nrow(o) > 0 and len(names_vals) > 0
+        if tp in atomic_matrix_types and is_2d and dim_vals is not None:
+            return all(int(d) > 0 for d in dim_vals)
+        return False
 
     if any(is_table(o) for o in objs):
         return "table"

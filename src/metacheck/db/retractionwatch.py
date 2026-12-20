@@ -7,16 +7,31 @@ concern) from the RetractionWatch database, as distributed by Crossref.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import re
-from collections.abc import Iterable
+import tempfile
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple
 
+from metacheck.db._utils import default_email, user_data_dir
 from metacheck.db.databases import (
+    _bundled,
     _newest_database,
+    read_database,
     user_database_path,
     write_database,
 )
+from metacheck.db.online import (
+    _db_check_due,
+    _db_fetch,
+    _db_fetch_json,
+    _db_head,
+    _db_snapshot_bases,
+    _db_snapshot_entry,
+    _db_stamp,
+)
+from metacheck.utils import get_option
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -25,24 +40,224 @@ __all__ = ["retractionwatch", "rw", "rw_date", "rw_update"]
 
 _NAME = "retractionwatch"
 _URL = "https://api.labs.crossref.org/data/retractionwatch?"
+_LABS_URL = "https://api.labs.crossref.org/data/retractionwatch"
+_GITLAB_REPO = "https://gitlab.com/crossref/retraction-watch-data"
+_GITLAB_API = "https://gitlab.com/api/v4/projects/crossref%2Fretraction-watch-data"
 #: Crossref's copy, the fallback when the Labs API cannot be reached (#305)
 _GITLAB_URL = "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv"
 
-
 _RW_DATE_RE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{1,4})(?!\d)")
+_rw_cache_check: dict[str, Any] = {}
+
+
+def _file_digest(path: Path, algo: str) -> str:
+    h = hashlib.new(algo) if algo != "md5" else hashlib.md5(usedforsecurity=False)
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_iso_date(value: Any) -> dt.date | None:
+    if isinstance(value, dt.date):
+        return value
+    if not isinstance(value, str) or len(value) < 10:
+        return None
+    try:
+        return dt.date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
+
+def _rw_usable(local: Any, builtin: pd.DataFrame) -> bool:
+    """Port of ``.rw_usable()``: a downloaded copy is used when it is from the same
+    or a later date than the built-in one and has every built-in column."""
+    import pandas as pd
+
+    if not isinstance(local, pd.DataFrame):
+        return False
+    ext_date = local.attrs.get("date")
+    int_date = builtin.attrs.get("date")
+    return (
+        all(c in local.columns for c in builtin.columns)
+        and ext_date is not None
+        and (int_date is None or ext_date >= int_date)
+    )
 
 
 def _use_download(internal: pd.DataFrame, external: pd.DataFrame) -> bool:
-    """A downloaded copy is used when its date is later than the bundled one's and
-    it includes ``retraction_date`` (copies downloaded before dates were kept lack
-    ``retraction_date``, which ``ref_retraction`` reports; #716)."""
-    ext_date = external.attrs.get("date")
-    int_date = internal.attrs.get("date")
-    return (
-        "retraction_date" in external.columns
-        and ext_date is not None
-        and (int_date is None or ext_date > int_date)
-    )
+    return _rw_usable(external, internal)
+
+
+def _rw_local_path() -> Path:
+    """Port of ``.rw_local_path()``: where :func:`retractionwatch` keeps a downloaded copy."""
+    return user_database_path(_NAME)
+
+
+def _rw_sources() -> list[dict[str, str]]:
+    """Port of ``.rw_sources()``: snapshots first, then GitLab, then Crossref Labs API."""
+    return [
+        *({"kind": "snapshot", "url": u} for u in _db_snapshot_bases()),
+        {"kind": "gitlab", "url": _GITLAB_REPO, "api": _GITLAB_API},
+        {"kind": "labs", "url": _LABS_URL},
+    ]
+
+
+def _rw_label(
+    df: pd.DataFrame, date: dt.date | None, source: str | None, sha256: str | None
+) -> pd.DataFrame:
+    """Port of ``.rw_label()``: attach date, source and source_sha256 attributes."""
+    df.attrs["date"] = date
+    if source is not None:
+        df.attrs["source"] = source
+    if sha256 is not None:
+        df.attrs["source_sha256"] = sha256
+    return df
+
+
+def _rw_read_raw(path: str | Path) -> pd.DataFrame | None:
+    """Port of ``.rw_read_raw()``: read and summarise Crossref's raw CSV, or ``None``."""
+    p = Path(path)
+    try:
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            header = fh.readline()
+    except OSError:
+        return None
+    if not header or not all(
+        col in header for col in ("OriginalPaperDOI", "RetractionNature", "RetractionDate")
+    ):
+        return None
+    try:
+        df = summarise_retractionwatch(p)
+    except Exception:
+        return None
+    return df if len(df) > 0 else None
+
+
+def _rw_from_snapshot(
+    base: str, current: pd.DataFrame | None, columns: Sequence[str]
+) -> pd.DataFrame | str | None:
+    """Port of ``.rw_from_snapshot()``: metacheck's daily summary in the online snapshots."""
+    import pandas as pd
+
+    snap = _db_snapshot_entry(base, "retractionwatch", columns)
+    if snap is None:
+        return None
+    entry = snap["entry"]
+    sha = entry.get("sha256_source")
+    if current is not None and sha is not None and current.attrs.get("source_sha256") == sha:
+        return "current"
+    if (dt.date.today() - snap["checked"]).days > 7:
+        return "stale"
+    date = _parse_iso_date(entry.get("version") or "")
+    if date is None:
+        return None
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "retractionwatch.csv"
+        if _db_fetch(f"{base}/{snap['file']['path']}", tmp) is None:
+            return None
+        if _file_digest(tmp, "md5") != snap["file"]["md5"]:
+            return None
+        df = pd.read_csv(tmp, dtype=str, keep_default_na=False, na_values=[], encoding="utf-8")
+    for col in df.columns:
+        df[col] = df[col].astype("string")
+    if len(df) == 0 or not all(c in df.columns for c in columns):
+        return None
+    return _rw_label(df, date, entry.get("source"), sha)
+
+
+def _rw_from_gitlab(repo: str, api: str, current: pd.DataFrame | None) -> pd.DataFrame | str | None:
+    """Port of ``.rw_from_gitlab()``: Crossref's file on GitLab, summarised locally."""
+    h = _db_head(f"{api}/repository/files/retraction_watch.csv?ref=main")
+    if not isinstance(h, Mapping):
+        return None
+    sha = h.get("x-gitlab-content-sha256")
+    commit = h.get("x-gitlab-last-commit-id")
+    if not sha or not commit:
+        return None
+    if current is not None and current.attrs.get("source_sha256") == sha:
+        return "current"
+    info = _db_fetch_json(f"{api}/repository/commits/{commit}")
+    if not isinstance(info, Mapping):
+        return None
+    date = _parse_iso_date(info.get("committed_date") or "")
+    if date is None:
+        return None
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "retraction_watch.csv"
+        if _db_fetch(f"{repo}/-/raw/{commit}/retraction_watch.csv", tmp) is None:
+            return None
+        if _file_digest(tmp, "sha256") != sha:
+            return None
+        df = _rw_read_raw(tmp)
+    if df is None:
+        return None
+    return _rw_label(df, date, f"{repo}/-/blob/{commit}/retraction_watch.csv", sha)
+
+
+def _rw_from_labs(url: str, current: pd.DataFrame | None) -> pd.DataFrame | str | None:
+    """Port of ``.rw_from_labs()``: Crossref Labs API fallback when copy in use is >7 days old."""
+    if current is not None:
+        cur_date = current.attrs.get("date")
+        if cur_date is not None and (dt.date.today() - cur_date).days <= 7:
+            return "current"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "retraction_watch.csv"
+        if _db_fetch(f"{url}?{default_email()}", tmp) is None:
+            return None
+        df = _rw_read_raw(tmp)
+    if df is None:
+        return None
+    return _rw_label(df, dt.date.today(), url, None)
+
+
+def _rw_refresh(force: bool = False) -> pd.DataFrame | str | None:
+    """Port of ``.rw_refresh()``: check for a newer Retraction Watch copy at most once a day."""
+    stamp = user_data_dir() / "retractionwatch_checked.txt"
+    if force:
+        _db_stamp(stamp)
+    elif not _db_check_due(stamp, get_option("metacheck.rw.check", 1), _rw_cache_check):
+        return None
+
+    builtin = _bundled(_NAME)
+    local_path = _rw_local_path()
+    local: pd.DataFrame | None = None
+    if local_path.exists():
+        try:
+            local = read_database(local_path)
+        except Exception:
+            local = None
+    in_use = local if (local is not None and _rw_usable(local, builtin)) else builtin
+    current = None if force else in_use
+    cols = list(builtin.columns)
+
+    for src in _rw_sources():
+        try:
+            kind = src.get("kind")
+            if kind == "snapshot":
+                got = _rw_from_snapshot(src["url"], current, cols)
+            elif kind == "gitlab":
+                got = _rw_from_gitlab(src["url"], src["api"], current)
+            elif kind == "labs":
+                got = _rw_from_labs(src["url"], current)
+            else:
+                got = None
+        except Exception:
+            got = None
+        if got is None:
+            continue
+        if isinstance(got, str):
+            if got == "current":
+                return "current"
+            continue
+        if not force:
+            got_date = got.attrs.get("date")
+            in_use_date = in_use.attrs.get("date")
+            if got_date is None or (in_use_date is not None and got_date < in_use_date):
+                return "current"
+        write_database(got, local_path, _NAME, got.attrs.get("date"))
+        return got
+    return None
 
 
 def retractionwatch() -> pd.DataFrame:
@@ -52,17 +267,14 @@ def retractionwatch() -> pd.DataFrame:
     the note(s), ``;``-separated), and ``retraction_date`` (the ISO date
     ``"YYYY-MM-DD"`` of each note, ``;``-separated in the order of
     ``retractionwatch``; the earliest date when the database has several notes
-    of one nature for a document). Use :func:`rw_date` to find the date it
-    was downloaded and :func:`rw_update` to update it; an updated copy in the
-    user data directory is used when it is newer than the bundled one and
-    includes ``retraction_date``.
-    Source: https://api.labs.crossref.org/data/retractionwatch, or
-    https://gitlab.com/crossref/retraction-watch-data
-
-    Rows without a DOI (``""``) are left out: joined on ``doi`` they would
-    match every reference without one (metacheck keeps them; U15).
+    of one nature for a document). metacheck ships a copy and looks for a newer
+    one at most once a day (option ``metacheck.rw.check``, in days; ``False``
+    never looks): first metacheck's online snapshots (EOSC, then GitHub), then
+    Crossref's file on GitLab, then the Crossref Labs API.
     """
-    return _indexed().table.copy(deep=False)
+    out = _indexed().table.copy(deep=False)
+    out.attrs = dict(_indexed().table.attrs)
+    return out
 
 
 class _Index(NamedTuple):
@@ -79,18 +291,21 @@ _INDEX: _Index | None = None
 
 def _indexed() -> _Index:
     global _INDEX
+    _rw_refresh()
     source = _newest_database(_NAME, use_external=_use_download)
     index = _INDEX
     if index is None or index.source is not source:
         table = source
-        date = source.attrs.get("date")
+        attrs: dict[Hashable, Any] = {
+            k: source.attrs[k] for k in ("date", "source", "source_sha256") if k in source.attrs
+        }
         doi = table["doi"].astype("string").str.strip()
         blank = (doi.isna() | (doi == "")).to_numpy(dtype=bool)
         needs_strip = (doi != table["doi"]).fillna(False).to_numpy(dtype=bool)
         if blank.any() or needs_strip.any():
             table = table.loc[~blank].reset_index(drop=True)
             table["doi"] = doi.loc[~blank].reset_index(drop=True)
-            table.attrs["date"] = date
+            table.attrs = dict(attrs)
         dois = [str(d).lower() for d in table["doi"].tolist()]
         rows: dict[str, list[int]] = {}
         for i, d in enumerate(dois):
@@ -116,7 +331,7 @@ rw = retractionwatch
 
 
 def rw_date() -> dt.date | None:
-    """The date the RetractionWatch data was downloaded (port of ``rw_date()``)."""
+    """The date of the RetractionWatch copy currently in use (port of ``rw_date()``)."""
     date: dt.date | None = retractionwatch().attrs.get("date")
     return date
 
@@ -165,10 +380,12 @@ def _rw_summarise(x: pd.DataFrame) -> pd.DataFrame:
             continue
         iso = _parse_rw_date(raw_date)
         per_kind = by_doi.setdefault(doi, {})
-        if kind not in per_kind or (
-            iso is not None and (per_kind[kind] is None or iso < per_kind[kind])
-        ):
+        if kind not in per_kind:
             per_kind[kind] = iso
+        elif iso is not None:
+            prev = per_kind[kind]
+            if prev is None or iso < prev:
+                per_kind[kind] = iso
 
     return pd.DataFrame(
         {
@@ -209,41 +426,18 @@ def summarise_retractionwatch(csv_path: str | Path) -> pd.DataFrame:
 
 
 def rw_update() -> Path:
-    """Download the newest RetractionWatch data (port of ``rw_update()``).
+    """Download the newest RetractionWatch data now (port of ``rw_update()``).
 
-    The download is >50MB; it is summarised into the small ``doi`` /
-    ``retractionwatch`` table, dated today, and saved in the user data
-    directory, where :func:`retractionwatch` picks it up. Returns the path.
-
-    The data come from the Crossref Labs API. Crossref is retiring that API;
-    when it cannot be reached, Crossref's copy on GitLab
-    (https://gitlab.com/crossref/retraction-watch-data) is used (metacheck #305).
-    A download that is not the Retraction Watch CSV counts as failed: the Labs API
-    answers a refused request with status 200 and an error message in JSON.
+    Looks in the same order as :func:`retractionwatch` (metacheck's online
+    snapshots, Crossref's file on GitLab, the Crossref Labs API), summarises it
+    into the small table and saves it in the user data directory. Returns the path.
     """
-    import tempfile
+    import pandas as pd
 
-    from metacheck import http
-    from metacheck.db._utils import default_email
-
-    urls = [_URL + default_email(), _GITLAB_URL]
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "retractionwatch.csv"
-        for url in urls:
-            try:
-                resp = http.request("GET", url, timeout=300, max_tries=1)
-            except Exception:
-                resp = None  # unreachable: try the next source
-            if resp is None or resp.status_code != 200:
-                continue
-            head = resp.content[:4096].split(b"\n", 1)[0].decode("utf-8", "replace")
-            if "OriginalPaperDOI" in head and "RetractionNature" in head:
-                path.write_bytes(resp.content)
-                break
-        else:
-            raise RuntimeError(
-                "Could not download the Retraction Watch data from "
-                + " or ".join(u.split("?", 1)[0] for u in urls)
-            )
-        table = summarise_retractionwatch(path)
-    return write_database(table, user_database_path(_NAME), _NAME, dt.date.today())
+    got = _rw_refresh(force=True)
+    if not isinstance(got, pd.DataFrame):
+        raise RuntimeError(
+            "The Retraction Watch data could not be downloaded from metacheck's snapshots, "
+            "GitLab or the Crossref Labs API; check the internet connection and try again"
+        )
+    return _rw_local_path()

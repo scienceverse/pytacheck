@@ -24,6 +24,7 @@
           "section_id",
           "page_number",
           "formatted",
+          "kind",
           "header",
           "section_type",
           "place",
@@ -107,6 +108,17 @@
               null,
               "For response time (RT), a 3 (complexity level) × 2 (TMS site) × 2 (video type) ANOVA revealed a main effect of complexity level, F(2, 38) = 20.82, p &lt; .001, ηp² = .52, and a significant interaction between complexity level and video type, F(2, 38) = 51.86, p &lt; .001, ηp² = .73.",
               "For response time (RT), a 3 (complexity level) × 2 (TMS site) × 2 (video type) ANOVA revealed a main effect of complexity level, F(2, 38) = 20.82, p &lt; .001, ηp² = .52, and a significant interaction between complexity level and video type, F(2, 38) = 51.86, p &lt; .001, ηp² = .73."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -214,6 +226,7 @@
           "traffic_light",
           "summary_text",
           "summary_table",
+          "llm",
           "na_replace",
           "module",
           "title",
@@ -230,6 +243,7 @@
               "section_id",
               "page_number",
               "formatted",
+              "kind",
               "paper_id",
               "header",
               "section_type",
@@ -303,6 +317,17 @@
                   null,
                   "For response time (RT), a 3 (complexity level) × 2 (TMS site) × 2 (video type) ANOVA revealed a main effect of complexity level, F(2, 38) = 20.82, p &lt; .001, ηp² = .52, and a significant interaction between complexity level and video type, F(2, 38) = 51.86, p &lt; .001, ηp² = .73.",
                   "For response time (RT), a 3 (complexity level) × 2 (TMS site) × 2 (video type) ANOVA revealed a main effect of complexity level, F(2, 38) = 20.82, p &lt; .001, ηp² = .52, and a significant interaction between complexity level and video type, F(2, 38) = 51.86, p &lt; .001, ηp² = .73."
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
                 ]
               },
               {
@@ -433,6 +458,12 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
             "t": "dbl",
             "v": [
               0
@@ -472,6 +503,7 @@
           "report",
           "traffic_light",
           "summary_text",
+          "llm",
           "na_replace",
           "module",
           "title",
@@ -488,6 +520,7 @@
               "section_id",
               "page_number",
               "formatted",
+              "kind",
               "paper_id",
               "header",
               "section_type"
@@ -528,6 +561,10 @@
               {
                 "t": "chr",
                 "v": []
+              },
+              {
+                "t": "chr",
+                "v": []
               }
             ]
           },
@@ -547,6 +584,12 @@
             "t": "chr",
             "v": [
               "No effects were described with terms related to 'marginally significant'."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
             ]
           },
           {
@@ -577,6 +620,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

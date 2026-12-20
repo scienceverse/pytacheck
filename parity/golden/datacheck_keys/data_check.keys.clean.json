@@ -14,6 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
       "findings",
       "careless",
       "demographics",
@@ -609,6 +612,18 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -739,12 +754,14 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "data_format",
           "referenced_by",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -844,6 +861,14 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p1",
@@ -888,6 +913,14 @@
               true,
               true,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -1183,6 +1216,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

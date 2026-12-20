@@ -176,3 +176,17 @@ def test_use_is_scoped() -> None:
         assert use_setting("allow_local") is None
     assert use_setting("offline") is None
     assert pc.use is use and pc.run_session is run_session
+
+
+def test_session_memo_distinguishes_offline_and_scale_names_option(paper) -> None:
+    from metacheck.utils import local_options
+
+    with run_session() as session:
+        with use(offline=True):
+            module_run(paper, counted)
+        module_run(paper, counted)
+        with local_options({"metacheck.llm.scale_names": True}):
+            module_run(paper, counted)
+            module_run(paper, counted)
+    assert len(CALLS) == 3
+    assert (session.hits, session.misses) == (1, 3)

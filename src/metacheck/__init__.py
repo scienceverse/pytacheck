@@ -138,6 +138,9 @@ _EXPORTS: dict[str, str] = {
     "add_xml": "metacheck.io.add_xml",
     "convert_bibr": "metacheck.io.bibr_convert",
     "format_bib_authors": "metacheck.io.bibr_convert",
+    "list_bibr_corpus": "metacheck.io.bibr_corpus",
+    "read_bibr_corpus": "metacheck.io.bibr_corpus",
+    "write_bibr_jsonl": "metacheck.io.bibr_corpus",
     "convert": "metacheck.io.convert",
     "papers_available": "metacheck.io.corpus",
     "papers_load": "metacheck.io.corpus",
@@ -178,6 +181,9 @@ _EXPORTS: dict[str, str] = {
     "rw": "metacheck.db.retractionwatch",
     "rw_date": "metacheck.db.retractionwatch",
     "rw_update": "metacheck.db.retractionwatch",
+    "scienceverse_search": "metacheck.db.scienceverse",
+    "scienceverse_sql": "metacheck.db.scienceverse",
+    "scienceverse_table": "metacheck.db.scienceverse",
     # LLMs
     "llm_cache": "metacheck.llm.cache",
     "llm_cache_clear": "metacheck.llm.cache",
@@ -403,6 +409,21 @@ _EXPORTS: dict[str, str] = {
     "plural": "metacheck._r.base",
     "FAIR_repo": "metacheck.fair.repo",
     "repo_file_metadata": "metacheck.fair.repo_file_metadata",
+    "metacheck_mcp_server": "metacheck.mcp",
+    "metacheck_mcp_tools": "metacheck.mcp",
+    "extraction_quality": "metacheck.papers.extraction",
+    "aea_info": "metacheck.prereg.aea",
+    "asr_info": "metacheck.prereg.asr",
+    "ctgov_info": "metacheck.prereg.ctgov",
+    "ctis_info": "metacheck.prereg.ctis",
+    "drks_info": "metacheck.prereg.drks",
+    "euctr_info": "metacheck.prereg.euctr",
+    "ictrp_info": "metacheck.prereg.ictrp",
+    "inplasy_info": "metacheck.prereg.inplasy",
+    "isrctn_info": "metacheck.prereg.isrctn",
+    "pcte_info": "metacheck.prereg.pcte",
+    "prospero_info": "metacheck.prereg.prospero",
+    "registration_ids": "metacheck.prereg.registries",
     "randomization_sentences": "metacheck.text.randomization",
     "message": "metacheck.utils",
     "online": "metacheck.utils",
@@ -797,12 +818,14 @@ if TYPE_CHECKING:  # pragma: no cover
     )
     from metacheck.db.replications import FLoRA, FLoRA_date, FLoRA_update
     from metacheck.db.retractionwatch import retractionwatch, rw, rw_date, rw_update
+    from metacheck.db.scienceverse import scienceverse_search, scienceverse_sql, scienceverse_table
     from metacheck.fair.repo import FAIR_repo
     from metacheck.fair.repo_file_metadata import repo_file_metadata
     from metacheck.fileinfo.category import file_category, filetype
     from metacheck.fileinfo.naming import check_file_naming
     from metacheck.io.add_xml import add_xml
     from metacheck.io.bibr_convert import convert_bibr, format_bib_authors
+    from metacheck.io.bibr_corpus import list_bibr_corpus, read_bibr_corpus, write_bibr_jsonl
     from metacheck.io.convert import convert
     from metacheck.io.corpus import papers_available, papers_load, papers_metadata, papers_remove
     from metacheck.io.grobid import convert_grobid, grobid_to_bibr
@@ -816,6 +839,20 @@ if TYPE_CHECKING:  # pragma: no cover
         llm_timeout,
         llm_use,
     )
+    from metacheck.mcp import metacheck_mcp_server, metacheck_mcp_tools
+    from metacheck.papers.extraction import extraction_quality
+    from metacheck.prereg.aea import aea_info
+    from metacheck.prereg.asr import asr_info
+    from metacheck.prereg.ctgov import ctgov_info
+    from metacheck.prereg.ctis import ctis_info
+    from metacheck.prereg.drks import drks_info
+    from metacheck.prereg.euctr import euctr_info
+    from metacheck.prereg.ictrp import ictrp_info
+    from metacheck.prereg.inplasy import inplasy_info
+    from metacheck.prereg.isrctn import isrctn_info
+    from metacheck.prereg.pcte import pcte_info
+    from metacheck.prereg.prospero import prospero_info
+    from metacheck.prereg.registries import registration_ids
     from metacheck.report.blocks import (
         cap_gate_count,
         collapse_section,

@@ -177,28 +177,30 @@ def test_modules_read_citations_of_bibr12_papers(f12) -> None:
     assert mo.summary_table["n_xrefs"].tolist() == [n_cite]
 
 
-def test_ref_accuracy_scores_bibr12_matches_0_1(f12) -> None:
+def test_ref_accuracy_scores_bibr12_matches_0_1(f12, monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck import utils
+
+    monkeypatch.setattr(utils, "online", lambda *a, **k: False)
     paper = pc.read(f12("full"))
-    # a reference without a DOI, and a match scoring 0.98 with one (the module
-    # suggests the DOIs of matches that have no title)
+    # a reference without a DOI, and a match scoring 0.98 with one and a matching title
     bib = paper.bib.copy()
     bib["doi"] = pd.Series([None] * len(bib), dtype="string")
     bib["text_id"] = pd.Series([2] * len(bib), dtype="Int64")
     paper.bib = bib
-    match = paper.bib_match.copy()
-    match["title"] = pd.Series([None] * len(match), dtype="string")
-    paper.bib_match = match
     assert paper.bib_match["score"].tolist() == [0.98]
 
     mo = pc.module_run(paper, "ref_accuracy")
     assert "10.1234/prior" in "\n".join(map(str, mo.report))
 
-    # for an older paper, 0.98 is far below the default suggest_score of 70
-    info = paper.info.copy()
-    info["schema_version"] = pd.Series([None], dtype="string")
-    paper.info = info
+    # after add_bib_match() refreshes the paper, its scores are Crossref
+    # relevance scores: 60 is below the default suggest_score of 70, but a
+    # match with the cited title, authors, year and journal is suggested
+    # whatever its score (Crossref scores short references low)
+    bm = paper.bib_match.copy()
+    bm["score"] = 60.0
+    paper.bib_match = bm
     mo = pc.module_run(paper, "ref_accuracy")
-    assert "10.1234/prior" not in "\n".join(map(str, mo.report))
+    assert bool(mo.table["doi_suggested"].iloc[0])
 
 
 def test_a_later_bibr12_file_reads_ignoring_unknown_keys(f12, tmp_path: Path) -> None:

@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -75,7 +76,7 @@
       {
         "t": "chr",
         "v": [
-          "We detected no miscited papers"
+          "We checked 5 references with DOIs. We detected no miscited papers"
         ]
       },
       {
@@ -104,9 +105,15 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

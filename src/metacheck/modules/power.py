@@ -192,9 +192,10 @@ def _full_join_unchecked(summary_table: pd.DataFrame, unchecked: pd.DataFrame) -
     params={
         "paper": "a paper object or paperlist object",
         "seed": "a seed for the LLM",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default copies the global setting `llm_use()`; give TRUE or FALSE to set it for this check only. A check that this check starts itself gets the same value",
     },
 )
-def power(paper: Any, seed: Any = 8675309) -> dict[str, Any]:
+def power(paper: Any, seed: Any = 8675309, llm: bool | None = None) -> dict[str, Any]:
     """Port of ``inst/modules/power.R::power()``.
 
     Finds paragraphs that look like power analyses (``power`` plus a
@@ -204,7 +205,10 @@ def power(paper: Any, seed: Any = 8675309) -> dict[str, Any]:
     classifies each paragraph's power analysis type (yellow).
     """
     from metacheck.llm import llm_use
+    from metacheck.module import _module_llm_set
     from metacheck.papers.tables import paper_id
+
+    use_llm = llm_use() if llm is None else bool(_module_llm_set(llm))
 
     # find potential power analyses ----
     potential_power = text_search(paper, _POWER_PATTERN, return_="paragraph")
@@ -218,7 +222,7 @@ def power(paper: Any, seed: Any = 8675309) -> dict[str, Any]:
     report_text: list[str] = []
     n_potential = len(potential_power)
 
-    if n_potential > 0 and llm_use():
+    if n_potential > 0 and use_llm:
         # use LLM ----
         from metacheck.modules._power import _power_llm_extract
 

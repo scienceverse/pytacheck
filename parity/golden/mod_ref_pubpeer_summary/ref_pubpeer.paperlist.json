@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -123,7 +124,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked 9 references with DOIs. You cited 5 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
+          "We checked 9 of 11 references; 2 had no DOI. You cited 5 references with comments in PubPeer.\n\nPubpeer is a platform for post-publication peer review. We have filtered out Pubpeer comments by 'Statcheck'. You can check out the comments by visiting the URLs below:",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Reference<\/th><th class=\"dt-right\">Comments<\/th><th>Commenters<\/th><th>PubPeer Link<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/PP.Upper<\/td><td class=\"dt-right\">4<\/td><td>A. Person<\/td><td><a href='https://pubpeer.com/publications/PP.UPPER' target='_blank'>link<\/a><\/td><\/tr><tr class=\"even\"><td>Reference 4. https://doi.org/10.9999/pp.dup<\/td><td class=\"dt-right\">1<\/td><td>Dup Checker<\/td><td><a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.nourl<\/td><td class=\"dt-right\">3<\/td><td>No Url<\/td><td><\/td><\/tr><tr class=\"even\"><td>Reference 2. https://doi.org/10.9999/pp.many<\/td><td class=\"dt-right\">12<\/td><td>Alpha, Beta, Gamma<\/td><td><a href='https://pubpeer.com/publications/PP.MANY' target='_blank'>link<\/a><\/td><\/tr><tr class=\"odd\"><td>Reference 0. https://doi.org/10.9999/pp.dup<\/td><td class=\"dt-right\">1<\/td><td>Dup Checker<\/td><td><a href='https://pubpeer.com/publications/PP.DUP' target='_blank'>link<\/a><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
@@ -166,6 +167,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -173,6 +180,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

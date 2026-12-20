@@ -25,7 +25,7 @@ _ATOMIC = ("chr", "dbl", "int", "lgl", "cplx", "raw")
 #: the marker run.R puts where a module's report had a table (``scroll_table()``)
 TABLE_MARK = re.compile(r"\n?<!-- pytacheck-r-table (\d+) -->\n?")
 #: the elements of an R module output that are fields of ModuleOutput
-_FIELDS = ("module", "title", "section", "table", "report", "traffic_light", "summary_text")
+_FIELDS = ("module", "title", "section", "table", "report", "traffic_light", "summary_text", "llm")
 
 
 def _double(e: Any) -> float | None:
@@ -177,5 +177,6 @@ def module_output(x: dict[str, Any], tables: Sequence[Any] = ()) -> Any:
         traffic_light=str(fields["traffic_light"] or "info"),
         summary_text=fields["summary_text"],
         summary_table=summary_table if isinstance(summary_table, pd.DataFrame) else None,
+        llm=fields["llm"],
         extras=elements,
     )

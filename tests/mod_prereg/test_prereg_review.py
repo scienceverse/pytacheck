@@ -50,7 +50,8 @@ def test_field_slugged_to_paper_id() -> None:
 def test_label_case_mapping() -> None:
     mo = run_prereg(papers=[{"url": ["https://osf.io/unicd"], "id": "p"}], mock="local")
     assert "istanbul_study" in mo.table.columns
-    assert mo.table["sample_size"].tolist() == ["answer 4 answer 5"]
+    assert mo.table["sample_size_text"].tolist() == ["answer 4 answer 5"]
+    assert mo.table["sample_size"].isna().tolist() == [True]
 
 
 def test_same_aspredicted_link_in_two_papers_joins_to_both() -> None:

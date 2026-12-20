@@ -759,9 +759,14 @@ def _best(x: Sequence[Any]) -> str | None:
     """,
     keywords=["general"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default "
+        "copies the global setting `llm_use()`. This check calls no model itself, so the value "
+        "has no effect yet",
+    },
 )
-def open_practices(paper: Any) -> dict[str, Any]:
+def open_practices(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/open_practices.R::open_practices()``.
 
     Searches *paper* (a paper or paper list) for sentences about open data, code, materials

@@ -1,9 +1,120 @@
 {
   "id": "doi_lookup.mock.numvol_mixed",
-  "ok": false,
-  "error": "Can't combine `..1$volume` <integer> and `..2$volume` <character>.",
+  "ok": true,
+  "error": null,
   "warnings": [],
-  "value": null,
-  "metacheck_version": "0.5.2.39",
+  "value": {
+    "t": "df",
+    "nrow": 2,
+    "names": [
+      "doi",
+      "type",
+      "title",
+      "container",
+      "year",
+      "author",
+      "volume",
+      "issue",
+      "first_page",
+      "last_page",
+      "editor",
+      "publisher",
+      "url"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "10.9999/numvol",
+          "10.9999/org"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "article-journal"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "Org paper"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "J1"
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          2001,
+          2020
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "",
+          "The Consortium; Smith, Ann"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "7",
+          "7"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "2"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "123"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "Ed; It; Tor"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "Pub"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          "https://doi.org/10.9999/org"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

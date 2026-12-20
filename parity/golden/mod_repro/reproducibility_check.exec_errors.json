@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace",
       "brief",
       "run_results",
@@ -252,7 +253,7 @@
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 1 script: 0 ran without error, 1 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>errors.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0.4<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>errors.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — errors.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"data.csv\")\n&gt; stop(\"deliberate failure for testing\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in eval(e, envir = env) : deliberate failure for testing<\/pre>\n\n:::\n"
         ]
@@ -492,6 +493,12 @@
               1
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -775,7 +782,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.39"
+              "0.6.1.2"
             ]
           },
           {
@@ -870,6 +877,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

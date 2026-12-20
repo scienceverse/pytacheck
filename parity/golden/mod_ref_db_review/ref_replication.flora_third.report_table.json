@@ -138,7 +138,7 @@
               "<b>[Replication]<\/b> Atteberry, A. C., & McEachin, A. J. (2020). Not Where You Start, but How Much You Grow: An Addendum to the Coleman Report. Educational Researcher, 49(9), 678–685. <a href='https://doi.org/10.3102/0013189x20940304' target='_blank'>doi:10.3102/0013189x20940304<\/a>",
               "<b>[Replication]<\/b> Arend, R. J., Cao, X., Grego-Nagel, A., Im, J., Yang, X., & Canavati, S. (2016). Looking Upstream and Downstream in Entrepreneurial Cognition: Replicating and Extending the Busenitz and Barney (1997) Study. Journal of Small Business Management, 54(4), 1147–1170. Portico. <a href='https://doi.org/10.1111/jsbm.12233' target='_blank'>doi:10.1111/jsbm.12233<\/a>",
               "<b>[Replication]<\/b> Mazzocco, M. M. M., Chan, J. Y.-C., Bye, J. K., Padrutt, E. R., Praus-Singh, T., Lukowski, S., Brown, E., & Olson, R. E. (2020). Attention to numerosity varies across individuals and task contexts. Mathematical Thinking and Learning, 22(4), 258–280. <a href='https://doi.org/10.1080/10986065.2020.1818467' target='_blank'>doi:10.1080/10986065.2020.1818467<\/a>",
-              "<b>[Replication]<\/b> Carter, M. J., Carlsen, A. N., & Ste-Marie, D. M. (2014). Self-controlled feedback is effective if it is based on the learnerâ€™s performance: a replication and extension of Chiviacowsky and Wulf (2005). Frontiers in Psychology, 5. <a href='https://doi.org/10.3389/fpsyg.2014.01325' target='_blank'>doi:10.3389/fpsyg.2014.01325<\/a>",
+              "<b>[Replication]<\/b> Carter, M. J., Carlsen, A. N., & Ste-Marie, D. M. (2014). Self-controlled feedback is effective if it is based on the learner’s performance: a replication and extension of Chiviacowsky and Wulf (2005). Frontiers in Psychology, 5. <a href='https://doi.org/10.3389/fpsyg.2014.01325' target='_blank'>doi:10.3389/fpsyg.2014.01325<\/a>",
               "<b>[Replication]<\/b> Slanzi, C. M., Graziano, M., D’Angelo, G., Vollmer, T. R., & Conine, D. E. (2019). Relative preferences for edible and leisure stimuli in children with autism: A replication in Italy. Journal of Applied Behavior Analysis, 53(4), 2429–2439. Portico. <a href='https://doi.org/10.1002/jaba.666' target='_blank'>doi:10.1002/jaba.666<\/a>",
               "<b>[Replication]<\/b> Zu, T., Hutson, J., Loschky, L. C., & Rebello, N. S. (2020). Using eye movements to measure intrinsic, extraneous, and germane load in a multimedia learning environment. Journal of Educational Psychology, 112(7), 1338–1352. <a href='https://doi.org/10.1037/edu0000441' target='_blank'>doi:10.1037/edu0000441<\/a>",
               "<b>[Replication]<\/b> Prakash, J., Srivastava, N., Awasthi, S., Agarwal, C. G., Natu, S. M., Rajpal, N., & Mittal, B. (2011). Association of FTO rs17817449 SNP with obesity and associated physiological parameters in a north Indian population. Annals of Human Biology, 38(6), 760–763. <a href='https://doi.org/10.3109/03014460.2011.614278' target='_blank'>doi:10.3109/03014460.2011.614278<\/a>",
@@ -253,6 +253,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

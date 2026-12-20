@@ -54,7 +54,8 @@
             "nrow": 10,
             "names": [
               "given",
-              "family"
+              "family",
+              "ORCID"
             ],
             "v": [
               {
@@ -85,6 +86,21 @@
                   "Zilles",
                   "Rizzolatti",
                   "Freund"
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
                 ]
               }
             ]
@@ -135,6 +151,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -686,13 +686,15 @@ def test_bibr_failed_job(pdf: Path, tmp_path: Path) -> None:
 
 
 def test_bibr_timeout(pdf: Path, tmp_path: Path, sleeps: list[float]) -> None:
-    with _serve(Recorder(states=("queued",))):
+    rec = Recorder(states=("queued",))
+    with _serve(rec):
         with pytest.raises(
             TimeoutError, match=r"timed out after 10s \(last status: queued\)"
         ) as err:
             _bibr(pdf, tmp_path, api_key=None, poll_interval=2, timeout=10)
-    # the job runs on: it keeps one of the user's active-job slots until it ends
-    assert "limit on active jobs" in str(err.value)
+    # timeout requests cancellation on the server to release the active-job slot
+    assert "cancellation was requested on the server" in str(err.value)
+    assert rec.urls[-1].endswith("/papers/jobs/job-1")
     assert sleeps == [2, 3, 4.5, 0.5]  # the last wait ends at the deadline
     assert sum(sleeps) == 10
 

@@ -350,20 +350,69 @@ def test_data_validate_uses_cached_first_rows_from_data_read_head(tmp_path: Path
     assert h.dv_spreadsheet_offset_header(f) == fresh
 
 
-def test_run_memory_guarded_values_errors_and_stop(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert mg._run_memory_guarded(lambda x: x * 2, (21,)) == 42
-    with pytest.raises(RuntimeError, match="no such sheet"):
-        mg._run_memory_guarded(lambda: (_ for _ in ()).throw(ValueError("no such sheet")))
-    with pytest.raises(RuntimeError):
-        mg._run_memory_guarded(lambda: os.kill(os.getpid(), signal.SIGKILL))
+def _mg_double(x: int) -> int:
+    return x * 2
 
+
+def _mg_raise_value_error() -> None:
+    raise ValueError("no such sheet")
+
+
+def _mg_hard_exit() -> None:
+    if hasattr(signal, "SIGKILL"):
+        os.kill(os.getpid(), signal.SIGKILL)
+    os._exit(9)
+
+
+def _mg_sleep_long() -> None:
+    time.sleep(30)
+
+
+def _mg_sleep_short_return() -> int:
+    time.sleep(0.3)
+    return 7
+
+
+def _mg_get_llm_option() -> Any:
+    from metacheck.utils import get_option
+
+    return get_option("metacheck.llm.use")
+
+
+def test_run_memory_guarded_values_errors_and_stop(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert mg._run_memory_guarded(_mg_double, (21,)) == 42
+    with pytest.raises(RuntimeError, match="no such sheet"):
+        mg._run_memory_guarded(_mg_raise_value_error)
+    with pytest.raises(RuntimeError):
+        mg._run_memory_guarded(_mg_hard_exit)
+
+    # min_use=0: stop even while the child uses less than 1 GB
     t0 = time.monotonic()
     with pytest.raises(
         mg.OutOfMemoryError,
         match=r"Reading big\.xls was stopped before the computer ran out of memory",
     ):
-        mg._run_memory_guarded(lambda: time.sleep(30), what="big.xls", reserve=math.inf)
+        mg._run_memory_guarded(_mg_sleep_long, what="big.xls", reserve=math.inf, min_use=0)
     assert time.monotonic() - t0 < 10.0
+
+    # A child using less than 1 GB is not stopped however little memory is free
+    assert mg._run_memory_guarded(_mg_sleep_short_return, reserve=math.inf) == 7
+    # If RSS becomes unreadable (NaN) while the child exits after a low peak was observed,
+    # it must not be falsely killed as exceeding min_use.
+    rss_reads = iter([50 * 1024**2, math.nan, math.nan])
+    with monkeypatch.context() as mp:
+        mp.setattr(mg, "_proc_rss_bytes", lambda _pid: next(rss_reads, math.nan))
+        assert mg._run_memory_guarded(_mg_sleep_short_return, reserve=math.inf, interval=0.05) == 7
+    with local_options({"metacheck.memory_guard_min_gb": 0.5}):
+        assert mg._memory_guard_min_use() == 0.5 * 1024**3
+    with local_options({"metacheck.memory_guard_min_gb": None}):
+        assert mg._memory_guard_min_use() == 1024**3
+
+    # Context-local options (e.g. per-module llm overrides) propagate to guarded children
+    from metacheck.utils import _context_options
+
+    with _context_options({"metacheck.llm.use": True}):
+        assert mg._run_memory_guarded(_mg_get_llm_option) is True
 
     with local_options({"metacheck.memory_reserve_gb": 3}):
         assert mg._memory_reserve_bytes() == 3 * 1024**3
@@ -422,7 +471,13 @@ def test_memory_stopped_file_is_named_in_data_check_report(tmp_path: Path) -> No
     assert ok.table["source_file"].str.contains("datasets").any()
 
     # Every file guarded with an impossible reserve -> stopped and reported
-    with local_options({"metacheck.memory_guard_mb": 0, "metacheck.memory_reserve_gb": 1e6}):
+    with local_options(
+        {
+            "metacheck.memory_guard_mb": 0,
+            "metacheck.memory_reserve_gb": 1e6,
+            "metacheck.memory_guard_min_gb": 0,
+        }
+    ):
         with pytest.warns(mg.OutOfMemoryWarning, match="datasets.xls was stopped"):
             df = data_read_head(d_ok / "data" / "datasets.xls")
         assert df is None
@@ -440,6 +495,77 @@ def test_memory_stopped_file_is_named_in_data_check_report(tmp_path: Path) -> No
             in rp
         )
         assert "datasets.xls: Reading datasets.xls was stopped" in rp
+        why = mo.structure.loc[mo.structure["file_name"] == "datasets.xls", "not_read_reason"]
+        assert "too little free memory" in str(why.iloc[0])
+        other = mo.structure.loc[mo.structure["file_name"] != "datasets.xls", "not_read_reason"]
+        assert other.isna().all()
+
+
+def test_xlsx_over_99999_rows_accented_unnumbered_reads_in_blocks(tmp_path: Path) -> None:
+    """Port of test-spreadsheet-blocks.R (>99,999 rows, accented inlineStr, rows without r=)."""
+    import zipfile
+
+    n = 100500
+    rows_xml = [
+        '<row><c r="A1" t="inlineStr"><is><t>id</t></is></c>'
+        '<c r="B1" t="inlineStr"><is><t>caf\u00e9 na\u00efve 0</t></is></c></row>'
+    ]
+    rows_xml.extend(
+        f'<row><c r="A{i + 1}"><v>{i}</v></c>'
+        f'<c r="B{i + 1}" t="inlineStr"><is><t>caf\u00e9 na\u00efve {i % 3}</t></is></c></row>'
+        for i in range(1, n + 1)
+    )
+    sheet_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        "<sheetData>" + "".join(rows_xml) + "</sheetData></worksheet>"
+    )
+    wb_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'
+    )
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet1.xml"/></Relationships>'
+    )
+    top_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+        'Target="xl/workbook.xml"/></Relationships>'
+    )
+    ct_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '<Override PartName="/xl/worksheets/sheet1.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        "</Types>"
+    )
+    accented = tmp_path / "accented.xlsx"
+    with zipfile.ZipFile(accented, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
+        zf.writestr("[Content_Types].xml", ct_xml)
+        zf.writestr("_rels/.rels", top_rels)
+        zf.writestr("xl/workbook.xml", wb_xml)
+        zf.writestr("xl/_rels/workbook.xml.rels", rels_xml)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet_xml.encode("utf-8"))
+
+    with local_options({"metacheck.xlsx_max_sheet_mb": 1}):
+        blocks = _read_excel_safe(accented)
+    assert len(blocks) == n
+    assert list(blocks.columns) == ["id", "caf\u00e9 na\u00efve 0"]
+    assert int(blocks["id"].iloc[-1]) == n
+    assert blocks["caf\u00e9 na\u00efve 0"].iloc[0] == "caf\u00e9 na\u00efve 1"
+    assert blocks["caf\u00e9 na\u00efve 0"].iloc[-1] == f"caf\u00e9 na\u00efve {n % 3}"
 
 
 def test_data_check_gives_same_result_in_watched_process(tmp_path: Path) -> None:

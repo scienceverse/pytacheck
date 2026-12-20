@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -41,7 +42,8 @@
           "paper_id",
           "bib_id",
           "doi",
-          "text"
+          "text",
+          "accuracy_mismatch"
         ],
         "v": [
           {
@@ -67,6 +69,12 @@
             "v": [
               "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70."
             ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "no match"
+            ]
           }
         ]
       },
@@ -74,7 +82,7 @@
         "t": "chr",
         "v": [
           "See the specific reports above for details.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><\/colgroup><thead><tr><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:75%\"/><col/><\/colgroup><thead><tr><th>text<\/th><th>accuracy_<wbr>mismatch<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70.<\/td><td>no match<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -93,7 +101,13 @@
         "t": "df",
         "nrow": 1,
         "names": [
-          "paper_id"
+          "paper_id",
+          "refs_checked",
+          "incoherent",
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -101,11 +115,53 @@
             "v": [
               "to_err_is_human"
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

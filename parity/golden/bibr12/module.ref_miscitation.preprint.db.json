@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -87,6 +88,7 @@
       {
         "t": "chr",
         "v": [
+          "We checked 69 of 78 references; 9 had no DOI.",
           "**10.18637/jss.v082.i13**\n\nlmerTest\n\nCheck it\n\n*1 Instance:*\n\n> We conducted the analyses in R (R Core Team, 2019; version 3.6.3) using the packages psych (Revelle, 2018; version 1.9.12.31), ez (Lawrence, 2016; version 4.4-0), afex (Singmann et al., 2020; version 0.27-2), emmeans (Lenth, 2019; version 1.4.5) and lmerTest (Kuznetsova et al., 2017; version 3.1-1)."
         ]
       },
@@ -123,9 +125,15 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

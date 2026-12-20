@@ -24,6 +24,7 @@ from typing import Any
 import pandas as pd
 
 from metacheck._r import bind_rows, grepl, plural, r_sort_key, sub
+from metacheck._values import is_true
 from metacheck.fileinfo.category import is_readme_name
 from metacheck.module import module
 from metacheck.modules import _repo_check as rc
@@ -251,20 +252,11 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "entries and make no per-archive request. Only `.zip` can be inspected this way; "
         "other archive formats have no tail index. A plain (uncompressed) `.tar` of known "
         "size up to 50 MB is listed too, by downloading it once; its files are later taken "
-        "from that copy.",
-        "osf_license": "if TRUE, make one extra lightweight API request (`?embed=license`, "
-        "not the full four-call project-metadata lookup) per OSF project, to include OSF's "
-        "licence in `repo_metadata`. A cited registration is looked up as the project it was "
-        "registered from, which is where its files are listed from; when that project is "
-        "closed or has no licence, the registration's own licence is used. FALSE (the "
-        "default) skips this, since it "
-        "is one additional request per OSF project on top of what this module otherwise "
-        "makes -- meaningful added latency across a large corpus. Every other supported "
-        "repository platform (Dryad, Zenodo, Dataverse, Figshare, ReShare, GitHub, GitLab, "
-        "PsychArchives) already fetches its own licence as part of a request this module "
-        "makes anyway, so `repo_metadata` has their licence populated regardless of this "
-        "parameter. ResearchBox's licence costs one extra request per downloaded box, which "
-        "is always made.",
+        "from that copy. Of 10 or more zips of the same kind and similar size in one folder "
+        "(one per participant, say), only 3 are read; when these hold files of the same kind "
+        "and number, and no code, the others are taken to hold the same, are not read, and "
+        "keep one row each, with `similar_to` naming the first zip read. "
+        "`options(metacheck.sample_similar = FALSE)` reads every zip.",
         "cache": "if TRUE, reuse a previously cached Dryad/Zenodo listing (see "
         "[repo_info_cache_clear()]) instead of re-querying the host's API for a repository already "
         "looked up. FALSE (the default) always queries fresh. This is a SEPARATE cache from "
@@ -274,8 +266,10 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "(Dryad, confirmed live 2026-09-08) has its quota re-spent on every restart "
         "re-listing repositories nothing new needs fetching for, rather than on the actual "
         "(usually much smaller) download workload.",
-        "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`), used only when `llm_use(TRUE)` "
-        "for study grouping the deterministic passes cannot place",
+        "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`), "
+        "used only when `llm_use(TRUE)` for study grouping the deterministic passes cannot "
+        "place; unused for now: this language model step is blocked, as it does not add enough "
+        "to run it currently (#893), and the rules place every file",
         "params": "a named list passed to `llm()`, used only when `llm_use(TRUE)`",
         "skip_on_api_limit": "if TRUE, a confirmed exhausted rate-limit bucket hit while "
         "peeking a zip's contents (`peek_zips = TRUE`) skips that archive instead of waiting "
@@ -305,6 +299,18 @@ _NAMING_SEVERITY_LABEL = {"bad": "Required", "suggestion": "Suggestion"}
         "With a ResearchBox API key only the smallest files up to `max_download_size` are "
         "downloaded, none over `max_file_size`; without a key a box larger than "
         "`max_download_size` is not downloaded. See [rbox_file_download()].",
+        "check_ownership": "if TRUE (default), filter out linked deposits that ownership rules "
+        "classify as other people's work (`others_*`), the authors' earlier work "
+        "(`own_earlier_*`), or preregistrations/protocols without data or code (moving their "
+        "files to `table_not_checked`). Set FALSE when checking a standalone repository URL "
+        "without a paper (as the repository apps and external data-package modules do) so "
+        "every text-linked deposit is kept as `own_this`. Downstream modules (`data_check`, "
+        "`code_check`, `reproducibility_check`) re-run `repo_check` with its defaults if "
+        "called without prior `repo_check` output, so pass the `repo_check` result to them "
+        "when using `check_ownership = FALSE`.",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default "
+        "copies the global setting `llm_use()`; give TRUE or FALSE to set it for this check "
+        "only. A check that this check starts itself gets the same value",
     },
 )
 def repo_check(
@@ -312,7 +318,6 @@ def repo_check(
     local_path: str | os.PathLike[str] | Sequence[str] | None = None,
     local_only: bool = False,
     peek_zips: bool = True,
-    osf_license: bool = False,
     cache: bool = False,
     osf_max_requests: float = 50,
     model: str | None = None,
@@ -321,6 +326,8 @@ def repo_check(
     references: bool = True,
     max_file_size: float = 100,
     max_download_size: float = 500,
+    check_ownership: bool = True,
+    llm: bool | None = None,  # noqa: ARG001
 ) -> dict[str, Any]:
     """Port of ``inst/modules/repo_check.R::repo_check()``.
 
@@ -356,6 +363,16 @@ def repo_check(
     dataset's own total size, with which ``download_repo_files()`` sizes the
     dataset's zip.
     """
+    if not (
+        isinstance(check_ownership, bool)
+        or (
+            type(check_ownership).__module__ == "numpy"
+            and type(check_ownership).__name__ == "bool_"
+        )
+    ):
+        raise ValueError("`check_ownership` must be TRUE or FALSE.")
+    check_own = bool(check_ownership)
+
     from metacheck import http
     from metacheck.archives import _tick
     from metacheck.utils import pb as make_pb
@@ -370,7 +387,6 @@ def repo_check(
                 local_path,
                 local_only,
                 peek_zips,
-                osf_license,
                 cache,
                 model,
                 params,
@@ -380,6 +396,7 @@ def repo_check(
                 max_file_size,
                 max_download_size,
                 references=references,
+                check_ownership=check_own,
             )
     finally:
         _tick(bar, "Repo Check Complete")
@@ -392,7 +409,6 @@ def _repo_check(
     local_path: str | os.PathLike[str] | Sequence[str] | None,
     local_only: bool,
     peek_zips: bool,
-    osf_license: bool,
     cache: bool,
     model: str | None,
     params: Mapping[str, Any] | None,
@@ -403,6 +419,7 @@ def _repo_check(
     max_download_size: float = 500,
     references: bool = True,
     records_only: bool = False,
+    check_ownership: bool = True,
 ) -> dict[str, Any]:
     """The body of :func:`repo_check` (*bar* is the module's progress spinner).
 
@@ -574,7 +591,6 @@ def _repo_check(
     if len(repos.df) > 0:
         file_named, meta_named = _online_listings(
             repos,
-            osf_license,
             cache,
             bar,
             first_pid,
@@ -674,9 +690,11 @@ def _repo_check(
         )
     # a preregistration or protocol is not the paper's deposit (metacheck #747): it is set aside
     # below like a deposit that is not this paper's, unless data or code were reached through it
-    from metacheck.archives.ownership import _own_not_this, _own_preregistrations
+    from metacheck.archives.ownership import _own_keep_all, _own_not_this, _own_preregistrations
 
     ownership = _own_preregistrations(ownership, all_files, reg_parent)
+    if check_ownership is False:
+        ownership = _own_keep_all(ownership)
     # the links that were checked: those in the text, and the authors' own deposits cited in the
     # reference list (see above)
     ref_key = set(
@@ -816,7 +834,9 @@ def _repo_check(
     # requests with a browser check); the other repositories registered at re3data.org are not
     # read. The authors' own are listed with what their records say; others' are in Whose
     # Deposits. None is downloaded, and none changes the light.
-    own_dep = _own_deposits(ownership, info_out, found.get("registry"))
+    own_dep = _own_deposits(
+        ownership, info_out, found.get("registry"), check_ownership=check_ownership
+    )
     repos.keep(list(~repos.df["repo_type"].isin(rc.SET_ASIDE_TYPES).to_numpy(dtype=bool)))
 
     repo_sum = _summarise_repos(repos.df, all_files)
@@ -870,8 +890,9 @@ def _repo_check(
             "ref_checked": ref_text_line,
             "deposits": own_dep,
             "not_checked": nc,
-            "whose": _whose_deposits(ownership),
+            "whose": [] if check_ownership is False else _whose_deposits(ownership),
         },
+        check_ownership=check_ownership,
     )
 
     # traffic_light ----
@@ -1233,7 +1254,6 @@ def _own_references(
                     None,
                     False,
                     False,
-                    False,
                     cache,
                     None,
                     {},
@@ -1352,6 +1372,7 @@ def _own_deposits(
     ownership: pd.DataFrame | None,
     info: Mapping[str, Any],
     registry_found: Any,
+    check_ownership: bool = True,
 ) -> dict[str, Any]:
     """The authors' own deposits that are listed, not checked (metacheck #660, #478, #755).
 
@@ -1366,6 +1387,7 @@ def _own_deposits(
     from metacheck.archives.seq import _seq_acc_of, seq_archive_size
     from metacheck.report.blocks import scroll_table
 
+    standalone = check_ownership is False
     out: dict[str, Any] = {"report": [], "summary": []}
     arch_own = _own_rows(ownership, _ARCH_TYPES, ("paper_id", "repo_url", "repo_type"))
     cran_own = _own_rows(ownership, ("cran",), ("paper_id", "repo_url"))
@@ -1400,16 +1422,26 @@ def _own_deposits(
                 ),
             }
         )
+        icpsr_lead = (
+            f"This check includes {plural(n_i, 'a replication package', f'{n_i} replication packages')} "
+            "at ICPSR (openICPSR, which holds the AEA Data and Code Repository)."
+            if standalone
+            else f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
+            "(openICPSR, which holds the AEA Data and Code Repository)."
+        )
         report_icpsr = [
             "#### Replication packages at ICPSR",
-            f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
-            "(openICPSR, which holds the AEA Data and Code Repository). "
+            f"{icpsr_lead} "
             f"We list {plural(n_i, 'it', 'them')}, but cannot check {plural(n_i, 'its', 'their')} "
             "files: ICPSR's site does not allow automatic downloads.",
             scroll_table(icpsr_tbl, maxrows=10),
         ]
         out["summary_icpsr"] = (
-            f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
+            f"This check includes {plural(n_i, 'a replication package', f'{n_i} replication packages')} "
+            f"at ICPSR ({', '.join(_na_str(d) for d in doi)}); we list {plural(n_i, 'it', 'them')} "
+            f"but cannot check {plural(n_i, 'its', 'their')} files."
+            if standalone
+            else f"The paper's replication {plural(n_i, 'package is', 'packages are')} at ICPSR "
             f"({', '.join(_na_str(d) for d in doi)}); we list {plural(n_i, 'it', 'them')} but "
             f"cannot check {plural(n_i, 'its', 'their')} files."
         )
@@ -1456,15 +1488,24 @@ def _own_deposits(
             }
         )
         lead = plural(n_r, "links to or names a repository", "links to or names repositories")
+        reg_lead = (
+            f"This check includes {plural(n_r, 'a repository', 'repositories')} registered at "
+            "re3data.org that metacheck does not read."
+            if standalone
+            else f"The paper {lead} registered at re3data.org that metacheck does not read."
+        )
         text = (
-            f"The paper {lead} registered at re3data.org that metacheck does not read. "
+            f"{reg_lead} "
             f"We list {plural(n_r, 'it', 'them')}, but cannot check {plural(n_r, 'its', 'their')} "
             f"files or whose deposit {plural(n_r, 'it is', 'each is')}."
         )
         if any(controlled):
             text += (
-                " Data under controlled access cannot be opened; the paper should say how readers"
-                " apply for them."
+                " Data under controlled access cannot be opened; documentation should say how "
+                "readers apply for them."
+                if standalone
+                else " Data under controlled access cannot be opened; the paper should say how "
+                "readers apply for them."
             )
         report_registry = [
             "#### Repositories we recognise but cannot read",
@@ -1472,7 +1513,10 @@ def _own_deposits(
             scroll_table(registry_tbl, maxrows=10),
         ]
         out["summary_registry"] = (
-            f"The paper {lead} registered at re3data.org ({', '.join(rc.unique(reg_name))}), "
+            f"This check includes {plural(n_r, 'a repository', 'repositories')} registered at "
+            f"re3data.org ({', '.join(rc.unique(reg_name))}), which we list but cannot read."
+            if standalone
+            else f"The paper {lead} registered at re3data.org ({', '.join(rc.unique(reg_name))}), "
             "which we list but cannot read."
         )
 
@@ -1492,16 +1536,25 @@ def _own_deposits(
                 ),
             }
         )
+        cran_lead = (
+            f"This check includes {plural(n_c, 'an R package', f'{n_c} R packages')} on CRAN."
+            if standalone
+            else f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN."
+        )
+        cran_what = "an analysis repository" if standalone else "the paper's analysis"
         report_cran = [
             "#### R packages on CRAN",
-            f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN. "
+            f"{cran_lead} "
             f"We list {plural(n_c, 'it', 'them')}, but do not download or check "
-            f"{plural(n_c, 'it', 'them')}: CRAN checks its packages, and a package is not the "
-            "paper's analysis.",
+            f"{plural(n_c, 'it', 'them')}: CRAN checks its packages, and a package is not "
+            f"{cran_what}.",
             scroll_table(cran_tbl, maxrows=10),
         ]
         out["summary_cran"] = (
-            f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN "
+            f"This check includes {plural(n_c, 'an R package', f'{n_c} R packages')} on CRAN "
+            f"({', '.join(_na_str(p) for p in pk)}), which we list but do not check."
+            if standalone
+            else f"The paper's own R {plural(n_c, 'package is', 'packages are')} on CRAN "
             f"({', '.join(_na_str(p) for p in pk)}), which we list but do not check."
         )
 
@@ -1563,18 +1616,28 @@ def _own_deposits(
         )
         n_a = len(urls)
         sets = plural(n_a, "a data set", f"{n_a} data sets")
+        arch_lead = (
+            f"This check includes {sets} in {plural(n_a, 'an archive', 'archives')} for sequence "
+            "and expression data."
+            if standalone
+            else f"The paper deposited {sets} in {plural(n_a, 'an archive', 'archives')} for "
+            "sequence and expression data."
+        )
         report_archives = [
             "#### Sequence and expression archives",
-            f"The paper deposited {sets} in {plural(n_a, 'an archive', 'archives')} for sequence and "
-            "expression data. We list them, but do not download them or check them as data and "
+            f"{arch_lead} We list them, but do not download them or check them as data and "
             "code: these archives keep raw data, such as sequencing reads, in their own formats.",
             scroll_table(arch_tbl, maxrows=10),
         ]
         arch_out = _str_frame(
             paper_id=rc.vals(arch_own["paper_id"]), accession=acc, archive=names, repo_url=urls
         )
+        arch_out.attrs["standalone"] = standalone
+        arch_summary_lead = (
+            f"This check includes {sets}" if standalone else f"The paper deposited {sets}"
+        )
         out["summary_archives"] = (
-            f"The paper deposited {sets} in archives for sequence and expression data ("
+            f"{arch_summary_lead} in archives for sequence and expression data ("
             + "; ".join(f"{n}: {_na_str(a)}" for n, a in zip(names, acc, strict=True))
             + "), which we list but do not check."
         )
@@ -1949,7 +2012,6 @@ def _file_share_text(file_share: pd.DataFrame) -> tuple[list[str], str]:
 
 def _online_listings(
     repos: rc.Repos,
-    osf_license: bool,
     cache: bool,
     bar: Any,
     first_pid: Callable[[], Any],
@@ -2011,7 +2073,6 @@ def _online_listings(
                 osf_paper_id,
                 bar,
                 cache,
-                osf_license,
                 osf_max_requests,
                 osf_cut_urls,
                 osf_short_urls,
@@ -2493,6 +2554,7 @@ def _peek_zips(
     is listed from the file, with no request: peeking at the web page only
     earned a 406. Only rows with a ``file_url`` are expanded, as before.
     """
+    from metacheck.archives.similar_files import _sample_similar_on, _zip_sample_similar
     from metacheck.archives.tar_peek import _tar_peek
     from metacheck.archives.zip_peek import _is_zip, _zip_local_source, zip_peek
     from metacheck.fileinfo.types import file_types
@@ -2506,14 +2568,38 @@ def _peek_zips(
         bool(t) and not rc._na(u) and u != ""
         for t, u in zip(grepl("[.]tar$", names, ignore_case=True), urls, strict=True)
     ]
-    is_any = [z or t for z, t in zip(is_zip, is_tar, strict=True)]
-    if not any(is_any):
-        return all_files, []
     local = _zip_local_source(all_files)
+    on_disk = [loc is not None for loc in local]
     sources = [u if loc is None else loc for u, loc in zip(urls, local, strict=True)]
     sizes = (
         rc.vals(all_files["file_size"]) if "file_size" in all_files.columns else [None] * len(urls)
     )
+
+    # Many zips of one kind in one folder (one per participant, say): a sample
+    # of each group is opened, and when it agrees the others are taken to hold
+    # the same and are not opened (#864, similar_files.py). A zip on disk costs
+    # no request, so it is always read.
+    remote_zips = [i for i in range(len(names)) if is_zip[i] and not on_disk[i]]
+    sampled_peeks: dict[int, pd.DataFrame | None] = {}
+    if _sample_similar_on() and remote_zips:
+
+        def _sample_peek(i: int) -> pd.DataFrame | None:
+            res = zip_peek(
+                sources[i], cache=cache, skip_on_api_limit=skip_on_api_limit, size=sizes[i]
+            )
+            sampled_peeks[i] = res
+            return res
+
+        similar_to = _zip_sample_similar(all_files, remote_zips, sources, _sample_peek)
+    else:
+        similar_to = [None] * len(names)
+    if any(s is not None for s in similar_to):
+        all_files = all_files.copy()
+        all_files["similar_to"] = pd.Series(similar_to, dtype="string")
+
+    is_any = [(z or t) and s is None for z, t, s in zip(is_zip, is_tar, similar_to, strict=True)]
+    if not any(is_any):
+        return all_files, []
     ft = file_types()
     first_type: dict[str, Any] = {}
     for e, t in zip(rc.vals(ft["ext"]), rc.vals(ft["type"]), strict=True):
@@ -2528,6 +2614,8 @@ def _peek_zips(
     zpb = make_pb(len(archive_idx), "Reading archive contents [:bar] :current/:total")
 
     def _peek_one(i: int) -> pd.DataFrame | None:
+        if i in sampled_peeks:
+            return sampled_peeks[i]
         try:
             if is_tar[i]:
                 return _tar_peek(
@@ -2595,6 +2683,16 @@ def _zip_rows(
     rows["archive_format"] = pd.Series(["tar" if is_tar else "zip"] * n, dtype="string")
     size = rc._as_num(all_files["file_size"].iloc[i]) if "file_size" in all_files.columns else None
     rows["archive_size"] = pd.Series([size] * n, dtype="float64")
+    # Preserve the archive's original relative path in the repository
+    # (including parent folders like "data/bundle.zip"), matching
+    # data_check's .archive_rows() schema.
+    fp = all_files["file_path"].iloc[i] if "file_path" in all_files.columns else None
+    arc_fp = (
+        str(fp)
+        if not rc._na(fp) and str(fp) != ""
+        else (None if rc._na(archive_name) else str(archive_name))
+    )
+    rows["archive_file_path"] = pd.Series([arc_fp] * n, dtype="string")
     if "file_location" in rows.columns:
         rows["file_location"] = pd.Series([None] * n, dtype="string")
     if "file_type" in rows.columns:
@@ -2640,6 +2738,39 @@ def _classify_files(all_files: pd.DataFrame) -> pd.DataFrame:
         _repo_file_kind(names_l, rc.vals(all_files["data_type"]), rc.vals(all_files["file_size"])),
         dtype="string",
     )
+    # A zip not opened because a sample of its group was (#864) takes the type
+    # of the files in the first sampled zip, which all have one type.
+    if "similar_to" in all_files.columns and "archive_url" in all_files.columns:
+        sim = rc.vals(all_files["similar_to"])
+        arc_urls = rc.vals(all_files["archive_url"])
+        first_arc: dict[str, int] = {}
+        for idx_a, au in enumerate(arc_urls):
+            if not rc._na(au):
+                first_arc.setdefault(str(au), idx_a)
+        dt_col = rc.vals(all_files["data_type"])
+        dr_col = rc.vals(all_files["doc_role"])
+        fk_col = rc.vals(all_files["file_kind"])
+        has_ft = "file_type" in all_files.columns
+        ft_col = rc.vals(all_files["file_type"]) if has_ft else []
+        changed = False
+        for i, s in enumerate(sim):
+            if rc._na(s):
+                continue
+            m = first_arc.get(str(s))
+            if m is None:
+                continue
+            dt_col[i] = dt_col[m]
+            dr_col[i] = dr_col[m]
+            fk_col[i] = fk_col[m]
+            if has_ft:
+                ft_col[i] = ft_col[m]
+            changed = True
+        if changed:
+            all_files["data_type"] = pd.Series(dt_col, dtype="string")
+            all_files["doc_role"] = pd.Series(dr_col, dtype="string")
+            all_files["file_kind"] = pd.Series(fk_col, dtype="string")
+            if has_ft:
+                all_files["file_type"] = pd.Series(ft_col, dtype="string")
     return all_files
 
 
@@ -2668,6 +2799,7 @@ def _group_studies(
             is_root_readme[i] = g is None and not st
 
     group: list[Any] = [None] * len(all_files)
+    by_repo: list[bool] = [False] * len(all_files)
     roster_check = None
     group_no_evidence = False
     if len(all_files) > 0 and not all(is_root_readme):
@@ -2676,9 +2808,13 @@ def _group_studies(
         if grp is not None:
             it = iter(rc.vals(grp["group"]))
             group = [next(it) if s else None for s in sel]
+            if "by_repo" in grp.columns:
+                br_it = iter(rc.vals(grp["by_repo"]))
+                by_repo = [is_true(next(br_it)) if s else False for s in sel]
             roster_check = grp.attrs.get("roster_check")
             group_no_evidence = grp.attrs.get("no_evidence") is True
     all_files["group"] = pd.Series([None if rc._na(g) else g for g in group], dtype="string")
+    all_files["group_by_repo"] = pd.Series(by_repo, dtype="boolean")
     return all_files, roster_check, group_no_evidence
 
 
@@ -2790,6 +2926,22 @@ def _split_levels(values: Sequence[Any]) -> list[str]:
     return sorted({v for v in values if not rc._na(v)}, key=r_sort_key)
 
 
+def _group_label(group: Any, by_repo: Any) -> str:
+    """Format a study group label, showing repository-only groups as ``repo N``."""
+    if rc._na(group):
+        return "—"
+    flag = is_true(by_repo)
+    try:
+        from metacheck.datacheck.files import _data_group_label
+    except ImportError:
+        label = str(group)
+        return re.sub(r"^ex", "repo ", label) if flag else label
+    res = _data_group_label(str(group), by_repo=flag)
+    if isinstance(res, list):
+        res = res[0] if res else None
+    return "—" if rc._na(res) else str(res)
+
+
 def _report(
     all_files: pd.DataFrame,
     repos: pd.DataFrame,
@@ -2807,6 +2959,7 @@ def _report(
     supp_text: Mapping[str, Any] | None = None,
     host_short_urls: Sequence[str] = (),
     own: Mapping[str, Any] | None = None,
+    check_ownership: bool = True,
 ) -> tuple[list[Any], list[str], dict[str, Any]]:
     """The report blocks, the summary lines and the traffic-light inputs.
 
@@ -2865,21 +3018,27 @@ def _report(
     rb_projects = rc.unique(
         rc.vals((rb_view_only if rb_view_only is not None else rc.view_only_frame())["project"])
     )
+    standalone = check_ownership is False
     if osf_projects or rb_projects:
+        osf_msg = (
+            "The OSF project {p} is private. Metacheck examined the files through the view_only "
+            "link. Make the OSF project public when you are ready to share it openly."
+            if standalone
+            else "The OSF project {p} is private. Metacheck examined the files through the "
+            "view_only link. As the preprint is public, and the OSF Files are accessible to "
+            "anyone, consider making the OSF project public."
+        )
+        rb_msg = (
+            "The ResearchBox box {p} is private. Metacheck examined the files through the "
+            "peer-review link. Make the box public when you are ready to share it openly."
+            if standalone
+            else "The ResearchBox box {p} is private. Metacheck examined the files through the "
+            "peer-review link. As the preprint is public, consider making the box public."
+        )
         summary_view_only = " ".join(
             [
-                *(
-                    f"The OSF project {p} is private. Metacheck examined the files through the "
-                    "view_only link. As the preprint is public, and the OSF Files are accessible "
-                    "to anyone, consider making the OSF project public."
-                    for p in osf_projects
-                ),
-                *(
-                    f"The ResearchBox box {p} is private. Metacheck examined the files through "
-                    "the peer-review link. As the preprint is public, consider making the box "
-                    "public."
-                    for p in rb_projects
-                ),
+                *(osf_msg.format(p=p) for p in osf_projects),
+                *(rb_msg.format(p=p) for p in rb_projects),
             ]
         )
         report_view_only = [
@@ -3022,13 +3181,17 @@ def _report(
         for u in not_public:
             box = _rbox_id(u)
             boxes.append(u if box is None else f"https://researchbox.org/{box}")
-        summary_not_public = " ".join(
-            f"The ResearchBox box {b} does not exist or is not public, so readers who follow "
+        np_msg = (
+            "The ResearchBox box {b} does not exist or is not public, so it could not be opened. "
+            "If the box is private, check it with its full peer-review link "
+            "({b}&PEER_REVIEW_passcode=...), or make the box public when ready to share."
+            if standalone
+            else "The ResearchBox box {b} does not exist or is not public, so readers who follow "
             "the link cannot open it. As the preprint is public, consider making the box "
             "public. If the box has to stay private for now, link to its full peer-review "
-            f"link ({b}&PEER_REVIEW_passcode=...), so that the link itself opens the box."
-            for b in rc.unique(boxes)
+            "link ({b}&PEER_REVIEW_passcode=...), so that the link itself opens the box."
         )
+        summary_not_public = " ".join(np_msg.format(b=b) for b in rc.unique(boxes))
         report_not_public = ["#### Repositories that readers cannot open", summary_not_public]
 
     # links to file-sharing services (metacheck #660)
@@ -3069,7 +3232,7 @@ def _report(
 
     # zip files
     zip_n = int(repos["files_zip"].sum())
-    summary_zip = None
+    summary_zip: list[str] = []
     # A plain .tar listed by the peek (by downloading it) is no longer an archive
     # row, but the advice still applies to it, so it is named here too.
     zip_files = [n for n, t in zip(names, ftypes, strict=True) if not rc._na(t) and t == "archive"]
@@ -3078,9 +3241,28 @@ def _report(
         for n, z in zip(zip_files, grepl("[.]zip$", zip_files, ignore_case=True), strict=True)
         if not z
     ] + list(listed_tars)
-    report_zip = _ZIP_REPORT.format(", ".join(_na_str(n) for n in nonzip)) if nonzip else None
+    report_zip: list[str] = (
+        [_ZIP_REPORT.format(", ".join(_na_str(n) for n in nonzip))] if nonzip else []
+    )
     if zip_n > 0:
-        summary_zip = f"We found {zip_n} archive file{plural(zip_n)}."
+        summary_zip.append(f"We found {zip_n} archive file{plural(zip_n)}.")
+    # zips not opened because a sample of their group was (#864)
+    n_similar = (
+        sum(1 for v in rc.vals(all_files["similar_to"]) if not rc._na(v))
+        if "similar_to" in all_files.columns
+        else 0
+    )
+    if n_similar > 0:
+        n_sampled = len(rc.unique(v for v in rc.vals(all_files["similar_to"]) if not rc._na(v)))
+        similar_text = (
+            f"{n_similar} ZIP file{plural(n_similar)} {'was' if n_similar == 1 else 'were'} "
+            f"not opened. {'It belongs' if n_similar == 1 else 'They belong'} to "
+            f"{'a group' if n_sampled == 1 else f'{n_sampled} groups'} of many ZIP files of the "
+            "same kind and similar size in one folder; we opened 3 of each group, and as these "
+            "held files of the same kind and number, we took the others to hold the same."
+        )
+        summary_zip.append(similar_text)
+        report_zip.append(f"#### ZIP Files Not Opened\n\n{similar_text}")
 
     # proprietary E-Prime binary files
     edat = [
@@ -3277,6 +3459,11 @@ def _report(
     class_mask = [not rc._na(d) for d in dtypes]
     if any(class_mask):
         groups = rc.vals(all_files["group"])
+        by_repos = (
+            rc.vals(all_files["group_by_repo"])
+            if "group_by_repo" in all_files.columns
+            else [False] * len(all_files)
+        )
         sections: list[Any] = []
         for dt in _split_levels(dtypes):
             idx = [i for i, d in enumerate(dtypes) if d == dt]
@@ -3284,7 +3471,7 @@ def _report(
                 {
                     "File": pd.Series([names[i] for i in idx], dtype="string"),
                     "Group": pd.Series(
-                        ["—" if rc._na(groups[i]) else groups[i] for i in idx], dtype="string"
+                        [_group_label(groups[i], by_repos[i]) for i in idx], dtype="string"
                     ),
                     "Path": pd.Series([paths[i] for i in idx], dtype="string"),
                 }
@@ -3351,7 +3538,7 @@ def _report(
         "#### Files" if len(report_tbl) else None,
         scroll_table(report_tbl, maxrows=10),
         report_readme,
-        report_zip,
+        *report_zip,
         report_edat,
         report_restricted,
         *report_closed,
@@ -3383,7 +3570,7 @@ def _report(
             nc.get("summary_not_checked"),
             nc.get("summary_prereg"),
             summary_readme,
-            summary_zip,
+            *summary_zip,
             summary_edat,
             summary_restricted,
             *summary_closed,

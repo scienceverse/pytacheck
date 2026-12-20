@@ -5,7 +5,7 @@
   "warnings": [],
   "value": {
     "t": "df",
-    "nrow": 1,
+    "nrow": 2,
     "names": [
       "paper_id",
       "href",
@@ -21,59 +21,68 @@
       {
         "t": "chr",
         "v": [
+          "6c4258abe0fec3",
           "6c4258abe0fec3"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "https://www.rcsb.org/structure/6JNX"
+          "https://www.rcsb.org/structure/6JNX",
+          "https://www.wwpdb.org/"
         ]
       },
       {
         "t": "chr",
         "v": [
+          "registry",
           "registry"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "r3d100010327"
+          "r3d100010327",
+          "r3d100011104"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "RCSB Protein Data Bank"
+          "RCSB Protein Data Bank",
+          "Worldwide Protein Data Bank"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "open"
+          "open",
+          "embargoed|open"
         ]
       },
       {
         "t": "lgl",
         "v": [
-          false
+          false,
+          true
         ]
       },
       {
         "t": "chr",
         "v": [
-          "https://www.rcsb.org/structure/6JNX"
+          "https://www.rcsb.org/structure/6JNX",
+          null
         ]
       },
       {
         "t": "int",
         "v": [
+          1,
           1
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

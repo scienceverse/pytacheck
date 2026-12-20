@@ -28,6 +28,8 @@ format_bib_authors = "metacheck.io.bibr_convert:format_bib_authors"
 ".bibr_isalive" = "metacheck.io.bibr_convert:_bibr_isalive"
 ".bibr_request_scivrs" = "metacheck.io.bibr_convert:_bibr_request_scivrs"
 ".bibr_request_selfhosted" = "metacheck.io.bibr_convert:_bibr_request_selfhosted"
+".bibr_add_serve_opts" = "metacheck.io.bibr_convert:_form"
+".bibr_cancel_job" = "metacheck.io.bibr_convert:_bibr_cancel"
 ".bibr_save_result" = "metacheck.io.bibr_convert:_bibr_save_result"
 # R/import-papers.R
 papers_available = "metacheck.io.corpus:papers_available"

@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -45,6 +46,7 @@
           "section_id",
           "page_number",
           "formatted",
+          "kind",
           "paper_id",
           "header",
           "section_type",
@@ -102,6 +104,14 @@
               "The data are available at https://osf.io/abc.",
               "The analysis code is available at https://github.com/a/b.",
               "Additional materials are available on request."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -448,6 +458,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "list",
         "names": [
           "data_open",
@@ -470,6 +486,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

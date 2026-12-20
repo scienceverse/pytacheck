@@ -9,13 +9,19 @@ from __future__ import annotations
 import warnings
 
 import pandas as pd
+import pytest
+
+from metacheck.datacheck import files as dc_files
 
 from . import helpers as dc
 
 
-def test_items_the_model_gave_no_usable_answer_for_are_reported_and_counted() -> None:
+def test_items_the_model_gave_no_usable_answer_for_are_reported_and_counted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # every request fails (#673): the rules classify, and the report and the summary table say
     # how many columns and files they classified alone
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         mo = dc.dc_run("llm", llm="errors")
@@ -37,7 +43,8 @@ def test_the_unanswered_counts_are_missing_without_the_model() -> None:
     assert pd.api.types.is_integer_dtype(st["files_failed"])
 
 
-def test_a_model_that_answers_leaves_nothing_unanswered() -> None:
+def test_a_model_that_answers_leaves_nothing_unanswered(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     mo = dc.dc_run("llm", llm="basic")
     st = mo.summary_table
     assert st["llm_cols_unanswered"].iloc[0] == 0

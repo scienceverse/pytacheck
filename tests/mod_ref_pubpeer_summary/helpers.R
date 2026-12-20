@@ -80,9 +80,21 @@ psychsci3 <- function() {
 }
 
 # Run modules one after another (module_run(module_run(paper, m1), m2) ...).
+# ref_accuracy gained live DOI/title lookups in 0.6.1; run it offline here so
+# ref_summary chain cases test summary merging against PubPeer mocks only.
 chain <- function(paper, modules, ...) {
   out <- paper
-  for (m in modules) out <- module_run(out, m)
+  for (m in modules) {
+    if (identical(m, "ref_accuracy")) {
+      out <- testthat::with_mocked_bindings(
+        module_run(out, m),
+        online = function(...) FALSE,
+        .package = "metacheck"
+      )
+    } else {
+      out <- module_run(out, m)
+    }
+  }
   out
 }
 

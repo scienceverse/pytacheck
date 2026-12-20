@@ -161,6 +161,24 @@ def _key_state_in_tmp(tmp_path: Path) -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _no_online_db_checks() -> Iterator[None]:
+    """Same offline test defaults as upstream tests/testthat/setup.R: no online
+    snapshot lookups or daily database refresh checks during tests."""
+    from metacheck.utils import local_options
+
+    with local_options(
+        {
+            "metacheck.snapshot.url": False,
+            "metacheck.flora.check": False,
+            "metacheck.rw.check": False,
+            "metacheck.journals.check": False,
+            "metacheck.pps.check": False,
+        }
+    ):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def _no_remembered_file_servers() -> Iterator[None]:
     """The OSF file servers a listing remembered (``_osf_file_server_remember``) are kept for the
     session, so no test starts from another test's memo."""

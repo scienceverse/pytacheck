@@ -10,38 +10,46 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
+import hashlib
 import heapq
 import os
 import re
 import tempfile
 import threading
 import warnings
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple, overload
 
 from metacheck._r.base import r_sort_key
 from metacheck._values import is_missing
 from metacheck.db._utils import message, user_data_dir
+from metacheck.db.online import (
+    _db_check_due,
+    _db_fetch,
+    _db_fetch_json,
+    _db_snapshot_bases,
+    _db_stamp,
+)
+from metacheck.utils import get_option
 
 if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
-    "PPS_TORTURED_URLS",
+    "PPS_TORTURED_URL",
     "pps_date",
     "pps_tortured",
     "pps_update",
 ]
 
 # The CSV dump of the tortured phrases on the Fingerprints page of the
-# Problematic Paper Screener, and the weekly backup copy of it on GitHub, used
-# when the Screener cannot be reached.
-PPS_TORTURED_URLS: dict[str, str] = {
-    "pps": "https://dbrech.irit.fr/pls/apex/f?p=9999:5::IR%5Btortured%5D_CSV::::",
-    "backup": "https://raw.githubusercontent.com/scienceverse/problematic-paper-screener-backup/main/data/tortured.csv",
-}
-_PPS_TORTURED_URLS = PPS_TORTURED_URLS
+# Problematic Paper Screener (the page says "We invite publishers to screen
+# their incoming manuscripts against this CSV dump of fingerprints").
+PPS_TORTURED_URL = "https://dbrech.irit.fr/pls/apex/f?p=9999:5::IR%5Btortured%5D_CSV::::"
+_PPS_TORTURED_URL = PPS_TORTURED_URL
+
+_pps_check: dict[str, Any] = {}
 
 _FORMAT = 1
 _PPS_FILENAME = "pps_tortured.json.gz"
@@ -108,6 +116,28 @@ def _pps_path() -> Path:
     return user_data_dir() / _PPS_FILENAME
 
 
+_pps_local_path = _pps_path
+
+
+def _file_md5(path: Path) -> str:
+    h = hashlib.md5(usedforsecurity=False)
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_iso_date(value: Any) -> dt.date | None:
+    if isinstance(value, dt.date):
+        return value
+    if not isinstance(value, str) or len(value) < 10:
+        return None
+    try:
+        return dt.date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
+
 def _json_value(v: Any) -> Any:
     if is_missing(v):
         return None
@@ -147,11 +177,13 @@ def _write_pps(df: pd.DataFrame, path: Path) -> Path:
         else (str(raw_date) if raw_date is not None else None)
     )
     raw_source = df.attrs.get("source")
+    raw_md5 = df.attrs.get("source_md5")
     obj = {
         "format": _FORMAT,
         "name": "pps_tortured",
         "date": date_iso,
         "source": str(raw_source) if raw_source is not None else None,
+        "source_md5": str(raw_md5) if raw_md5 is not None else None,
         "nrow": len(df),
         "columns": columns,
         "data": data,
@@ -198,7 +230,120 @@ def _read_pps(path: Path) -> pd.DataFrame:
     frame.attrs["date"] = dt.date.fromisoformat(date_str) if date_str else None
     if obj.get("source") is not None:
         frame.attrs["source"] = str(obj["source"])
+    if obj.get("source_md5") is not None:
+        frame.attrs["source_md5"] = str(obj["source_md5"])
     return frame
+
+
+# ---------------------------------------------------------------------------
+# Online snapshot / Screener cascade
+# ---------------------------------------------------------------------------
+
+
+def _pps_sources() -> list[dict[str, str]]:
+    """Port of ``.pps_sources()``: online snapshots first, then the Screener itself."""
+    return [
+        *({"kind": "snapshot", "url": u} for u in _db_snapshot_bases()),
+        {"kind": "screener", "url": _PPS_TORTURED_URL},
+    ]
+
+
+def _pps_label(
+    df: pd.DataFrame, date: dt.date | None, source: str | None, md5: str | None
+) -> pd.DataFrame:
+    """Port of ``.pps_label()``: attach date, source and source_md5 attributes."""
+    df.attrs["date"] = date
+    if source is not None:
+        df.attrs["source"] = source
+    if md5 is not None:
+        df.attrs["source_md5"] = md5
+    return df
+
+
+def _pps_from_snapshot(base: str, current: pd.DataFrame | None) -> pd.DataFrame | str | None:
+    """Port of ``.pps_from_snapshot()``: daily copy in metacheck's online snapshots."""
+    manifest = _db_fetch_json(f"{base}/databases/manifest.json")
+    if not isinstance(manifest, Mapping):
+        return None
+    databases = manifest.get("databases")
+    if not isinstance(databases, Mapping):
+        return None
+    entry = databases.get("pps")
+    if not isinstance(entry, Mapping):
+        return None
+    files = [
+        f
+        for f in (entry.get("files") or [])
+        if isinstance(f, Mapping) and Path(str(f.get("path") or "")).name == "tortured.csv"
+    ]
+    if not files or not files[0].get("md5"):
+        return None
+    file_info = files[0]
+    checked = _parse_iso_date(entry.get("checked_at") or entry.get("prepared_at") or "")
+    if checked is None:
+        return None
+    if (dt.date.today() - checked).days > 7:
+        return "stale"
+    if current is not None and current.attrs.get("source_md5") == file_info["md5"]:
+        return "current"
+    url = f"{base}/{file_info['path']}"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "tortured.csv"
+        if _db_fetch(url, tmp) is None:
+            return None
+        if _file_md5(tmp) != file_info["md5"]:
+            return None
+        df = _pps_read_csv(tmp)
+    return _pps_label(df, checked, url, str(file_info["md5"]))
+
+
+def _pps_from_screener(url: str, current: pd.DataFrame | None) -> pd.DataFrame | str | None:
+    """Port of ``.pps_from_screener()``: fetch directly from the Problematic Paper Screener."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "tortured.csv"
+        if _db_fetch(url, tmp) is None:
+            return None
+        md5 = _file_md5(tmp)
+        if current is not None and current.attrs.get("source_md5") == md5:
+            return "current"
+        df = _pps_read_csv(tmp)
+    return _pps_label(df, dt.date.today(), url, md5)
+
+
+def _pps_refresh(force: bool = False) -> pd.DataFrame | str | None:
+    """Port of ``.pps_refresh()``: look for a newer PPS list at most once a day."""
+    stamp = user_data_dir() / "pps_checked.txt"
+    if force:
+        _db_stamp(stamp)
+    elif not _db_check_due(stamp, get_option("metacheck.pps.check", 1), _pps_check):
+        return None
+    local_path = _pps_local_path()
+    current: pd.DataFrame | None = None
+    if not force and local_path.exists():
+        try:
+            current = _read_pps(local_path)
+        except Exception:
+            current = None
+    for src in _pps_sources():
+        try:
+            kind = src.get("kind")
+            if kind == "snapshot":
+                got = _pps_from_snapshot(src["url"], current)
+            elif kind == "screener":
+                got = _pps_from_screener(src["url"], current)
+            else:
+                got = None
+        except Exception:
+            got = None
+        if got is None:
+            continue
+        if isinstance(got, str):
+            if got == "current":
+                return "current"
+            continue
+        _write_pps(got, local_path)
+        return got
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -211,8 +356,9 @@ def pps_tortured() -> pd.DataFrame:
 
     Returns a DataFrame with columns ``fingerprint``, ``expected`` and
     ``n_papers`` (and ``attrs["date"]`` / ``attrs["source"]``). Downloads the
-    list on first use into the user data directory, falling back to the weekly
-    GitHub backup when the Screener cannot be reached.
+    list on first use into the user data directory from metacheck's daily
+    snapshots (EOSC, then GitHub) or the Screener itself, and checks for updates
+    at most once a day (option ``metacheck.pps.check``).
     """
     df = _pps_index().df
     out = df.copy(deep=False)
@@ -221,62 +367,28 @@ def pps_tortured() -> pd.DataFrame:
 
 
 def pps_date() -> dt.date | None:
-    """Date the tortured phrases list in use was downloaded (port of ``pps_date()``)."""
+    """Date the tortured phrases list in use was got from the PPS (port of ``pps_date()``)."""
     date: dt.date | None = pps_tortured().attrs.get("date")
     return date
 
 
 def pps_update() -> Path:
-    """Download the latest tortured phrases list (port of ``pps_update()``).
+    """Download the latest tortured phrases list now (port of ``pps_update()``).
 
-    Tries the Problematic Paper Screener first, then its weekly backup on
-    GitHub. Saves the parsed table (dated today, with its download source) in
-    the user data directory and returns its path.
+    Tries metacheck's online snapshots first, then the Problematic Paper
+    Screener itself. Saves the parsed table in the user data directory and
+    returns its path.
     """
-    tortured: pd.DataFrame | None = None
-    used_url: str | None = None
-    for url in _PPS_TORTURED_URLS.values():
-        tortured = _pps_download(url)
-        if tortured is not None:
-            used_url = url
-            break
-    if tortured is None or used_url is None:
+    import pandas as pd
+
+    got = _pps_refresh(force=True)
+    if not isinstance(got, pd.DataFrame):
         raise RuntimeError(
-            "Could not download the tortured phrases from the Problematic Paper "
-            "Screener (https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::) or from its "
-            "backup (https://github.com/scienceverse/problematic-paper-screener-backup)"
+            "Could not download the tortured phrases from metacheck's copy "
+            "(https://github.com/scienceverse/snapshots) or from the Problematic Paper "
+            "Screener (https://dbrech.irit.fr/pls/apex/f?p=9999:5::::::)"
         )
-    if used_url != _PPS_TORTURED_URLS["pps"]:
-        message(
-            "The Problematic Paper Screener could not be reached; the list "
-            "was downloaded from its backup on GitHub"
-        )
-    tortured.attrs["date"] = dt.date.today()
-    tortured.attrs["source"] = used_url
-    return _write_pps(tortured, _pps_path())
-
-
-def _pps_download(url: str) -> pd.DataFrame | None:
-    """Port of ``R/db-pps.R::.pps_download()``: fetch and read the PPS CSV from *url*.
-
-    Returns ``None`` when the request fails, does not answer 200, or the body
-    is not a valid PPS CSV (e.g. an HTML error page).
-    """
-    from metacheck import http
-
-    try:
-        resp = http.request("GET", url, max_tries=3)
-    except Exception:
-        resp = None
-    if resp is None or resp.status_code != 200:
-        return None
-    with tempfile.TemporaryDirectory() as tmp:
-        csv_path = Path(tmp) / "tortured.csv"
-        csv_path.write_bytes(resp.content)
-        try:
-            return _pps_read_csv(csv_path)
-        except Exception:
-            return None
+    return _pps_local_path()
 
 
 def _pps_read_csv(path: str | Path) -> pd.DataFrame:
@@ -542,10 +654,12 @@ def _pps_index() -> _PPSIndex:
     path = _pps_path()
     if not path.exists():
         message(
-            "Downloading the list of tortured phrases from the Problematic "
+            "Downloading the list of tortured phrases of the Problematic "
             "Paper Screener (only the first time)"
         )
         pps_update()
+    else:
+        _pps_refresh()
 
     st = path.stat()
     sig = (str(path.resolve()), st.st_mtime_ns, st.st_size)

@@ -22,7 +22,12 @@ def tp_seed_pps(source_kind: str = "pps", date_str: str = "2026-04-01") -> Any:
     os.environ["METACHECK_DATA_DIR"] = d
     df = pps._pps_read_csv(tp_fixture_csv())
     df.attrs["date"] = dt.date.fromisoformat(date_str)
-    df.attrs["source"] = pps.PPS_TORTURED_URLS[source_kind]
+    urls = {
+        "pps": pps.PPS_TORTURED_URL,
+        "snapshot": "https://raw.githubusercontent.com/scienceverse/snapshots/data/databases/pps/tortured.csv",
+        "backup": "https://raw.githubusercontent.com/scienceverse/problematic-paper-screener-backup/main/data/tortured.csv",
+    }
+    df.attrs["source"] = urls[source_kind]
     pps._write_pps(df, Path(d) / pps._PPS_FILENAME)
     with pps._CACHE_LOCK:
         pps._CACHE_SIG = None

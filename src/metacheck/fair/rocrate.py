@@ -225,12 +225,7 @@ _SCALE_REL_RENAME: dict[str, str] = {
     "item_rest_r": "itemRestCorrelation",
 }
 
-_SCALE_GRIM_RENAME: dict[str, str] = {
-    "items_whole": "itemsWhole",
-    "scoring": "scoring",
-    "score_step": "scoreStep",
-    "testable": "testable",
-}
+_WIN_RESERVED_RE = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])$", re.IGNORECASE)
 
 
 def _deep_identical(a: Any, b: Any) -> bool:
@@ -264,6 +259,7 @@ def _rocrate_scales(
     from metacheck.fair.metadata import _RList
 
     taken_set = {taken} if isinstance(taken, str) else set(taken)
+    taken_lower = {str(p).lower() for p in taken_set}
     variables = [dict(v) for v in vars["entities"]]
     var_ids = list(vars["ids"])
     var_files = list(vars["file"])
@@ -289,20 +285,16 @@ def _rocrate_scales(
         sid = f"#scale-{k}"
         items = [str(it) for it in (s.get("items") or ())]
         at = [key_index.get(f"{fid}\x01{it}") for it in items]
-        for j in at:
-            if j is not None:
-                in_scale[j].append(sid)
+        for var_j in at:
+            if var_j is not None:
+                in_scale[var_j].append(sid)
         by_file.setdefault(fid, []).append(sid)
 
         rel_in = s.get("reliability")
         rel: dict[str, Any] | None = None
         if isinstance(rel_in, Mapping) and len(rel_in) > 0:
-            rel = {_SCALE_REL_RENAME.get(rk, rk): rv for rk, rv in rel_in.items()}
-
-        g_in = s.get("grim")
-        g: dict[str, Any] | None = None
-        if isinstance(g_in, Mapping) and len(g_in) > 0:
-            g = {_SCALE_GRIM_RENAME.get(gk, gk): gv for gk, gv in g_in.items()}
+            rel_map: Mapping[str, Any] = rel_in
+            rel = {_SCALE_REL_RENAME.get(rk, rk): rv for rk, rv in rel_map.items()}
 
         osd_id: str | None = None
         o = s.get(".osd")
@@ -320,16 +312,23 @@ def _rocrate_scales(
                 code = re.sub(r"[^A-Za-z0-9_-]+", "_", raw_code)
                 if not code:
                     code = "scale"
+                # a name Windows reserves for a device (CON, NUL, COM1, ...) cannot be
+                # a file or folder there, also with an extension: "con" becomes "con_"
+                if _WIN_RESERVED_RE.match(code):
+                    code = f"{code}_"
 
                 def osd_path(cd: str) -> str:
                     return f"openscales/{cd}/{cd}.osd"
 
                 stem = code
                 suffix_i = 1
-                while osd_path(code) in osd_files or osd_path(code) in taken_set:
+                # compared without regard to case: on Windows and pCloud "SWLS" and
+                # "swls" are one folder, so the second would overwrite the first
+                while osd_path(code).lower() in taken_lower:
                     suffix_i += 1
                     code = f"{stem}-{suffix_i}"
                 osd_id = osd_path(code)
+                taken_lower.add(osd_id.lower())
                 osd_seen.append((osd_id, o))
                 o_out = copy.deepcopy(dict(o))
                 if isinstance(o_out.get("definition"), dict) and isinstance(
@@ -355,6 +354,7 @@ def _rocrate_scales(
             "metacheck:abbreviation": s.get("abbreviation"),
             "metacheck:nameSource": s.get("name_source"),
             "metacheck:nameConfidence": s.get("confidence"),
+            "metacheck:occasion": s.get("occasion"),
             "metacheck:numberOfItems": len(items),
             "metacheck:items": _rocrate_ref(matched_ids) if matched_ids else None,
             "metacheck:itemNames": _RList(items),
@@ -363,12 +363,13 @@ def _rocrate_scales(
             "metacheck:itemScoring": "correct (1) or incorrect (0)"
             if s.get("item_scoring") == "correct_incorrect"
             else None,
+            "metacheck:totalOnly": True if s.get("total_only") is True else None,
             "metacheck:reliability": rel,
             "metacheck:reversedItems": _RList(s["reversed"]) if s.get("reversed") else None,
             "metacheck:evidence": s.get("evidence") if s.get("evidence") else None,
             "metacheck:selectionProbability": s.get("rule_p"),
             "metacheck:proposedBy": s.get("rule_sources"),
-            "metacheck:grim": g,
+            "metacheck:scoredAs": s.get("scored_as"),
         }
         entities.append({ek: ev for ek, ev in raw_entity.items() if ev is not None})
 
@@ -376,7 +377,9 @@ def _rocrate_scales(
         fid = _repo_metadata_id_one(f)
         if fid is None:
             continue
-        matched = [var_ids[j] for c in ucols if (j := key_index.get(f"{fid}\x01{c}")) is not None]
+        matched = [
+            var_ids[var_j] for c in ucols if (var_j := key_index.get(f"{fid}\x01{c}")) is not None
+        ]
         if matched:
             existing = free.get(fid, [])
             free[fid] = list(dict.fromkeys([*existing, *matched]))

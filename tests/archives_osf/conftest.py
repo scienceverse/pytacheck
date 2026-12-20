@@ -32,6 +32,7 @@ def _osf_test_options(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterat
             "metacheck.osf.pat": None,
             "metacheck.osf.delay": 0,
             "metacheck.cache.dir": str(tmp_path / "cache"),
+            "metacheck.snapshot.url": False,
         }
     ):
         yield

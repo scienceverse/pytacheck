@@ -25,7 +25,8 @@
       "contributors",
       "contributor_orcids",
       "contributor_families",
-      "n_contributors"
+      "n_contributors",
+      "license_id"
     ],
     "v": [
       {
@@ -312,9 +313,24 @@
           null,
           null
         ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "60bf992258510b0009a5a9a6",
+          "563c1cf88c5e4a3877f9e96a",
+          "563c1cf88c5e4a3877f9e96a",
+          "563c1cf88c5e4a3877f9e96c",
+          "563c1cf88c5e4a3877f9e96c",
+          "563c1cf88c5e4a3877f9e96a",
+          "563c1cf88c5e4a3877f9e96a",
+          "5ad7979bc69830002d8190e3",
+          "563c1cf88c5e4a3877f9e96a",
+          "60bf992258510b0009a5a9a6"
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -397,84 +397,214 @@ def test_pps_as_written() -> None:
     assert pps_db._pps_as_written([], []) == []
 
 
-def test_pps_update_uses_backup_when_screener_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from metacheck.config import verbose
+def _make_pps_snapshot_dir(
+    tmp_path: Path,
+    name: str,
+    *,
+    fingerprints: list[str] | None = None,
+    checked: dt.date | None = None,
+    prepared: dt.date | None = None,
+    md5: str | None = None,
+) -> Path:
+    import hashlib
+    import json
 
-    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path))
-    monkeypatch.delenv("PYTACHECK_DATA_DIR", raising=False)
+    base = tmp_path / name
+    pps_dir = base / "databases" / "pps"
+    pps_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = pps_dir / "tortured.csv"
+    fps = fingerprints if fingerprints is not None else ['"preparation data"']
     df = pd.DataFrame(
         {
-            "fingerprint": pd.Series(['"preparation data"'], dtype="string"),
-            "expected": pd.Series(["training data"], dtype="string"),
-            "n_papers": pd.Series([1], dtype="Int64"),
+            "Fingerprint - Tortured Phrase": fps,
+            "Expected Text": ["training data"] * len(fps),
+            "Nb Retrieved Papers": ["1,234"] * len(fps),
         }
     )
+    df.to_csv(csv_path, index=False)
+    c_day = dt.date.today() if checked is None else checked
+    p_day = c_day if prepared is None else prepared
+    digest = md5 or hashlib.md5(csv_path.read_bytes(), usedforsecurity=False).hexdigest()
+    manifest = {
+        "databases": {
+            "pps": {
+                "version": p_day.isoformat(),
+                "prepared_at": f"{p_day.isoformat()}T05:00:00Z",
+                "checked_at": f"{c_day.isoformat()}T05:00:00Z",
+                "files": [{"path": "databases/pps/tortured.csv", "md5": digest}],
+            }
+        }
+    }
+    (base / "databases" / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return base
 
-    old_v = verbose(True)
-    try:
-        # Screener answers: backup is not tried
-        tried: list[str] = []
 
-        def ok_download(url: str) -> pd.DataFrame | None:
-            tried.append(url)
-            return df.copy()
+def _make_pps_screener_file(
+    tmp_path: Path, name: str, fingerprints: list[str] | None = None
+) -> Path:
+    path = tmp_path / name
+    fps = fingerprints if fingerprints is not None else ['"irregular woodland"']
+    df = pd.DataFrame(
+        {
+            "Fingerprint - Tortured Phrase": fps,
+            "Expected Text": ["random forest"] * len(fps),
+            "Nb Retrieved Papers": ["7"] * len(fps),
+        }
+    )
+    df.to_csv(path, index=False)
+    return path
 
-        monkeypatch.setattr(pps_db, "_pps_download", ok_download)
+
+def _reset_pps_state() -> None:
+    with pps_db._CACHE_LOCK:
+        pps_db._CACHE_SIG = None
+        pps_db._CACHE_VAL = None
+    pps_db._pps_check.clear()
+
+
+def test_pps_update_reads_snapshot_first_and_falls_back_to_screener(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from metacheck.utils import local_options
+
+    copy = _make_pps_snapshot_dir(tmp_path, "snap_ok")
+    screener = _make_pps_screener_file(tmp_path, "screener.csv")
+
+    def setup(data_sub: str, sources: list[dict[str, str]]) -> None:
+        monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / data_sub))
+        monkeypatch.delenv("PYTACHECK_DATA_DIR", raising=False)
+        monkeypatch.setattr(pps_db, "_pps_sources", lambda: sources)
+        _reset_pps_state()
+
+    with local_options({"metacheck.pps.check": 1}):
+        setup(
+            "d1",
+            [{"kind": "snapshot", "url": str(copy)}, {"kind": "screener", "url": str(screener)}],
+        )
         path = pps_db.pps_update()
-        assert capsys.readouterr().err == ""
-        assert tried == [pps_db.PPS_TORTURED_URLS["pps"]]
-        saved = pps_db._read_pps(path)
-        assert saved.attrs["source"] == pps_db.PPS_TORTURED_URLS["pps"]
-        assert saved.attrs["date"] == dt.date.today()
+        df = pps_db._read_pps(path)
+        assert df["fingerprint"].tolist() == ['"preparation data"']
+        assert df["n_papers"].tolist() == [1234]
+        assert "/databases/pps/tortured.csv" in str(df.attrs["source"])
 
-        # Screener fails: backup is used with a message
-        tried.clear()
+        # unchanged for a month, but checked today -> still used
+        old_prep = _make_pps_snapshot_dir(
+            tmp_path, "snap_old_prep", prepared=dt.date.today() - dt.timedelta(days=30)
+        )
+        setup(
+            "d2",
+            [
+                {"kind": "snapshot", "url": str(old_prep)},
+                {"kind": "screener", "url": str(screener)},
+            ],
+        )
+        assert pps_db._read_pps(pps_db.pps_update())["fingerprint"].tolist() == [
+            '"preparation data"'
+        ]
 
-        def fallback_download(url: str) -> pd.DataFrame | None:
-            tried.append(url)
-            return None if url == pps_db.PPS_TORTURED_URLS["pps"] else df.copy()
+        # unreachable, stale (>7 days), or bad checksum -> falls back to Screener
+        stale = _make_pps_snapshot_dir(
+            tmp_path, "snap_stale", checked=dt.date.today() - dt.timedelta(days=10)
+        )
+        bad_md5 = _make_pps_snapshot_dir(tmp_path, "snap_bad_md5", md5="0")
+        for idx, bad_src in enumerate(
+            [
+                {"kind": "snapshot", "url": str(tmp_path / "missing_dir")},
+                {"kind": "snapshot", "url": str(stale)},
+                {"kind": "snapshot", "url": str(bad_md5)},
+            ]
+        ):
+            setup(f"d_fb_{idx}", [bad_src, {"kind": "screener", "url": str(screener)}])
+            df = pps_db._read_pps(pps_db.pps_update())
+            assert df["fingerprint"].tolist() == ['"irregular woodland"']
+            assert df.attrs["source"] == str(screener)
+            assert df.attrs["date"] == dt.date.today()
 
-        monkeypatch.setattr(pps_db, "_pps_download", fallback_download)
-        path = pps_db.pps_update()
-        assert "downloaded from its backup" in capsys.readouterr().err
-        assert tried == list(pps_db.PPS_TORTURED_URLS.values())
-        saved = pps_db._read_pps(path)
-        assert saved.attrs["source"] == pps_db.PPS_TORTURED_URLS["backup"]
-        assert saved["fingerprint"].tolist() == df["fingerprint"].tolist()
-
-        # both fail
-        monkeypatch.setattr(pps_db, "_pps_download", lambda _url: None)
-        with pytest.raises(RuntimeError, match="or from its backup"):
+        # nothing answers -> RuntimeError
+        setup(
+            "d_none",
+            [
+                {"kind": "snapshot", "url": str(tmp_path / "missing_dir")},
+                {"kind": "screener", "url": str(tmp_path / "none.csv")},
+            ],
+        )
+        with pytest.raises(RuntimeError, match="Could not download"):
             pps_db.pps_update()
+
+
+def test_pps_daily_check_and_offline_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from metacheck import config
+    from metacheck.utils import local_options
+
+    snap1 = _make_pps_snapshot_dir(tmp_path, "s1")
+    snap2 = _make_pps_snapshot_dir(tmp_path, "s2", fingerprints=['"bosom disease"'])
+    monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.delenv("PYTACHECK_DATA_DIR", raising=False)
+    _reset_pps_state()
+
+    old_v = config.verbose(True)
+    try:
+        with local_options({"metacheck.pps.check": 1}):
+            monkeypatch.setattr(
+                pps_db, "_pps_sources", lambda: [{"kind": "snapshot", "url": str(snap1)}]
+            )
+            df = pps_db.pps_tortured()
+            assert df["fingerprint"].tolist() == ['"preparation data"']
+            assert "only the first time" in capsys.readouterr().err
+
+            # Newer list appears: not looked for again today
+            monkeypatch.setattr(
+                pps_db, "_pps_sources", lambda: [{"kind": "snapshot", "url": str(snap2)}]
+            )
+            _reset_pps_state()
+            assert pps_db.pps_tortured()["fingerprint"].tolist() == ['"preparation data"']
+
+        # With check = 0, looked for at each new session
+        with local_options({"metacheck.pps.check": 0}):
+            _reset_pps_state()
+            assert pps_db.pps_tortured()["fingerprint"].tolist() == ['"bosom disease"']
+
+            # Offline -> keeps existing copy without error
+            monkeypatch.setattr(
+                pps_db,
+                "_pps_sources",
+                lambda: [{"kind": "snapshot", "url": str(tmp_path / "no_dir")}],
+            )
+            _reset_pps_state()
+            assert pps_db.pps_tortured()["fingerprint"].tolist() == ['"bosom disease"']
     finally:
-        verbose(old_v)
+        config.verbose(old_v)
 
 
-def test_pps_download_http_mocked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_pps_screener_http_mocked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("METACHECK_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("PYTACHECK_DATA_DIR", raising=False)
+    monkeypatch.setattr(
+        pps_db, "_pps_sources", lambda: [{"kind": "screener", "url": pps_db.PPS_TORTURED_URL}]
+    )
+    _reset_pps_state()
     valid_csv = (
         '"Fingerprint - Tortured Phrase","Expected Text","Nb Retrieved Papers"\n'
         '"""preparation data""","training data","49,734"\n'
     )
     with respx.mock(assert_all_called=False) as mock:
-        mock.get(pps_db.PPS_TORTURED_URLS["pps"]).mock(
+        mock.get(pps_db.PPS_TORTURED_URL).mock(
             return_value=httpx.Response(200, text="<html><body>Error</body></html>")
         )
-        mock.get(pps_db.PPS_TORTURED_URLS["backup"]).mock(
-            return_value=httpx.Response(200, text=valid_csv)
-        )
-        # HTML body from primary is rejected, backup succeeds
-        assert pps_db._pps_download(pps_db.PPS_TORTURED_URLS["pps"]) is None
+        with pytest.raises(ValueError, match="not the list of tortured phrases"):
+            pps_db._pps_from_screener(pps_db.PPS_TORTURED_URL, None)
+
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get(pps_db.PPS_TORTURED_URL).mock(return_value=httpx.Response(200, text=valid_csv))
         path = pps_db.pps_update()
         loaded = pps_db.pps_tortured()
         assert loaded["fingerprint"].tolist() == ['"preparation data"']
         assert loaded["n_papers"].tolist() == [49734]
-        assert loaded.attrs["source"] == pps_db.PPS_TORTURED_URLS["backup"]
+        assert loaded.attrs["source"] == pps_db.PPS_TORTURED_URL
         assert path.exists()
 
     with respx.mock(assert_all_called=False) as mock:
-        mock.get(pps_db.PPS_TORTURED_URLS["pps"]).mock(return_value=httpx.Response(503))
-        assert pps_db._pps_download(pps_db.PPS_TORTURED_URLS["pps"]) is None
+        mock.get(pps_db.PPS_TORTURED_URL).mock(return_value=httpx.Response(503))
+        assert pps_db._pps_from_screener(pps_db.PPS_TORTURED_URL, None) is None

@@ -390,3 +390,39 @@ def test_each_variable_names_its_file_as_it_is_in_the_copy(proj: Path, fair_run:
     # R: `src %in% plan$written`, where a variable with no file is NA and so is a file not written
     plan_written = {None if pd.isna(w) else w for w in res["plan"]["written"]}
     assert src <= plan_written
+
+
+def test_study_design_target_sample_size_prefers_sample_size_text() -> None:
+    """Port of R/fair-repo-metadata.R (#889): prefer sample_size_text, fall back to sample_size."""
+    from metacheck.fair.metadata import _FAIR_repo_study_design_entity
+
+    ops_both = {
+        "prereg_check": {
+            "table": pd.DataFrame(
+                {
+                    "paper_id": ["p1"],
+                    "sample_size_text": ["200 participants per group"],
+                    "sample_size": ["400"],
+                }
+            )
+        }
+    }
+    e1 = _FAIR_repo_study_design_entity(ops_both, "p1")
+    assert list(e1["targetSampleSize"]) == ["200 participants per group"]
+
+    # Gracefully falls back when sample_size_text is absent or NA
+    ops_legacy = {
+        "prereg_check": {"table": pd.DataFrame({"paper_id": ["p1"], "sample_size": ["150"]})}
+    }
+    e2 = _FAIR_repo_study_design_entity(ops_legacy, "p1")
+    assert list(e2["targetSampleSize"]) == ["150"]
+
+    ops_na_text = {
+        "prereg_check": {
+            "table": pd.DataFrame(
+                {"paper_id": ["p1"], "sample_size_text": [pd.NA], "sample_size": ["150"]}
+            )
+        }
+    }
+    e3 = _FAIR_repo_study_design_entity(ops_na_text, "p1")
+    assert list(e3["targetSampleSize"]) == ["150"]

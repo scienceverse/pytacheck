@@ -244,7 +244,9 @@ def test_a_benign_tables_report_is_the_same_with_inert_outputs() -> None:
     shown = scroll_table(table, maxrows=5)
     out = ModuleOutput(module="data_check", title="Data Check", section="general", report=[shown])
     cut = shown.data["Issues"].iloc[0]
-    assert "'>" in cut and "</span>" not in cut and cut.endswith("\u2026")  # the cut left it open
+    assert "'>" in cut and cut.endswith(
+        "</span>"
+    )  # HTML-aware _report_table_limits keeps <span> closed
     assert inert_report_html([out], None) == render_module_outputs([out], None)
 
 

@@ -959,7 +959,8 @@ def _FAIR_repo_study_design_entity(ops: Any, pid: str, grp: str | None = None) -
             "purpose": if_found("research_questions"),
             "dataCollectionMethodology": _FAIR_repo_ddi_array(get_f("study_design_overview")),
             "populationOfConcern": if_found("data_exclusion_criteria"),
-            "targetSampleSize": if_found("sample_size"),
+            # the answer as written; `sample_size` in a result made before #889
+            "targetSampleSize": if_found("sample_size_text") or if_found("sample_size"),
         }
     )
 

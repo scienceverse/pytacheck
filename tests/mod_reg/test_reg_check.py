@@ -204,8 +204,9 @@ def test_metadata() -> None:
     assert spec.title == "RegCheck Preregistration Comparison"
     assert spec.section == "method"
     assert set(spec.requires) == {"network", "llm"}
-    assert list(spec.arg_defaults) == ["paper", "client", "base_url", "dimensions"]
+    assert list(spec.arg_defaults) == ["paper", "client", "base_url", "dimensions", "llm"]
     assert spec.arg_defaults["client"] == "ollama"
+    assert spec.arg_defaults["llm"] is None
 
 
 def test_output_elements_in_r_order() -> None:
@@ -233,7 +234,9 @@ def test_arguments_are_passed_to_regcheck_compare() -> None:
         return frame(MOCK_TABLE)
 
     with recorded("real"), umock.patch("metacheck.db.regcheck.regcheck_compare", fake):
-        pc.module_run(paper, "reg_check", client="groq", base_url="http://x", dimensions=dims)
+        pc.module_run(
+            paper, "reg_check", client="groq", base_url="http://x", dimensions=dims, llm=True
+        )
 
     assert len(seen) == 1
     (full_text, prereg_text), kwargs = seen[0]
@@ -507,3 +510,60 @@ def test_full_text_excludes_references_section() -> None:
     )
     paper["text"] = paper["text"].assign(section_id=pd.array([1, 2], dtype="Int64"))
     assert _full_text(paper) == "We preregistered N = 100."
+
+
+def test_reg_check_llm_false_skips_submission_and_transport() -> None:
+    paper = tp([f"https://osf.io/{GUID}"], "p_llm_off", ["Private manuscript text."])
+    called: list[bool] = []
+
+    def fail_compare(*_a: Any, **_k: Any) -> pd.DataFrame:
+        called.append(True)
+        raise AssertionError("regcheck_compare must not be invoked when llm=False")
+
+    with umock.patch("metacheck.db.regcheck.regcheck_compare", fail_compare):
+        mo = pc.module_run(paper, "reg_check", client="openai", llm=False)
+
+    assert called == []
+    assert mo.traffic_light == "na"
+    assert mo.llm is False
+    assert "llm = FALSE" in mo.summary_text
+    assert mo.summary_table["regcheck_deviations"].tolist() == [0]
+
+
+def test_reg_check_inherited_llm_false_blocks_remote_and_offline_blocks_all() -> None:
+    from metacheck.module import use
+    from metacheck.utils import local_options
+
+    paper = tp([f"https://osf.io/{GUID}"], "p_llm_inh", ["Private manuscript text."])
+    called: list[str] = []
+
+    def spy_compare(*_a: Any, **kwargs: Any) -> pd.DataFrame:
+        called.append(str(kwargs.get("client")))
+        return frame(MOCK_TABLE)
+
+    with local_options({"metacheck.llm.use": False}):
+        with recorded("real"), umock.patch("metacheck.db.regcheck.regcheck_compare", spy_compare):
+            # 1. Inherited llm_use() == False blocks hosted clients (openai)
+            mo_openai = pc.module_run(paper, "reg_check", client="openai")
+            assert mo_openai.traffic_light == "na"
+            assert mo_openai.llm is False
+            assert called == []
+
+            # 2. Inherited llm_use() == False blocks non-loopback custom base_url
+            mo_remote = pc.module_run(
+                paper, "reg_check", client="ollama", base_url="https://remote.example.org"
+            )
+            assert mo_remote.traffic_light == "na"
+            assert called == []
+
+            # 3. use(offline=True) blocks even local ollama with llm=True
+            with use(offline=True):
+                mo_off = pc.module_run(paper, "reg_check", client="ollama", llm=True)
+            assert mo_off.traffic_light == "na"
+            assert called == []
+
+            # 4. Explicit llm=True permits hosted submission and records llm=True
+            mo_on = pc.module_run(paper, "reg_check", client="openai", llm=True)
+            assert mo_on.traffic_light == "info"
+            assert mo_on.llm is True
+            assert called == ["openai"]

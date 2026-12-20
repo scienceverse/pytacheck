@@ -1,0 +1,148 @@
+# R source -> Python location for the prereg package (see docs/PORTING.md).
+[files]
+"R/prereg-registries.R" = ["src/metacheck/prereg/registries.py"]
+"R/prereg-readers.R" = ["src/metacheck/prereg/readers.py"]
+"R/prereg-ctgov.R" = ["src/metacheck/prereg/ctgov.py", "src/metacheck/prereg/readers.py"]
+"R/prereg-prospero.R" = ["src/metacheck/prereg/prospero.py"]
+"R/prereg-isrctn.R" = ["src/metacheck/prereg/isrctn.py"]
+"R/prereg-drks.R" = ["src/metacheck/prereg/drks.py"]
+"R/prereg-euctr.R" = ["src/metacheck/prereg/euctr.py"]
+"R/prereg-ctis.R" = ["src/metacheck/prereg/ctis.py"]
+"R/prereg-aea.R" = ["src/metacheck/prereg/aea.py"]
+"R/prereg-pcte.R" = ["src/metacheck/prereg/pcte.py"]
+"R/prereg-asr.R" = ["src/metacheck/prereg/asr.py"]
+"R/prereg-inplasy.R" = ["src/metacheck/prereg/inplasy.py"]
+"R/prereg-ictrp.R" = ["src/metacheck/prereg/ictrp.py"]
+
+[functions]
+# R/prereg-registries.R
+".prereg_registries_cache" = "metacheck.prereg.registries:_PREREG_REGISTRIES_CACHE"
+".prereg_registries" = "metacheck.prereg.registries:_prereg_registries"
+".prereg_registry_url" = "metacheck.prereg.registries:_prereg_registry_url"
+".prereg_numbers_in" = "metacheck.prereg.registries:_prereg_numbers_in"
+".prereg_role" = "metacheck.prereg.registries:_prereg_role"
+"registration_ids" = "metacheck.prereg.registries:registration_ids"
+
+# R/prereg-readers.R
+".prereg_readers" = "metacheck.prereg.readers:_prereg_readers"
+".prereg_session" = "metacheck.prereg.readers:_PREREG_SESSION"
+".prereg_session_clear" = "metacheck.prereg.readers:_prereg_session_clear"
+".prereg_session_env" = "metacheck.prereg.readers:_prereg_session_env"
+".prereg_read" = "metacheck.prereg.readers:_prereg_read"
+".prereg_fields_row" = "metacheck.prereg.readers:_prereg_fields_row"
+".prereg_first_number" = "metacheck.prereg.readers:_prereg_first_number"
+".prereg_timing" = "metacheck.prereg.readers:_prereg_timing"
+".prereg_get" = "metacheck.prereg.readers:_prereg_get"
+".prereg_inline_history" = "metacheck.prereg.readers:_prereg_inline_history"
+".prereg_html_value" = "metacheck.prereg.readers:_prereg_html_value"
+".prereg_get_html" = "metacheck.prereg.readers:_prereg_get_html"
+".prereg_snapshot" = "metacheck.prereg.readers:_prereg_snapshot"
+".prereg_snapshot_url" = "metacheck.prereg.readers:_PREREG_SNAPSHOT_URL"
+".prereg_snapshot_online" = "metacheck.prereg.readers:_prereg_snapshot_online"
+".prereg_snapshot_changes" = "metacheck.prereg.readers:_prereg_snapshot_changes"
+".prereg_snapshot_manifest" = "metacheck.prereg.readers:_prereg_snapshot_manifest"
+".prereg_snapshot_get" = "metacheck.prereg.readers:_prereg_snapshot_get"
+".prereg_snapshot_part" = "metacheck.prereg.readers:_prereg_snapshot_part"
+".prereg_snapshot_crosswalk" = "metacheck.prereg.readers:_prereg_snapshot_crosswalk"
+".prereg_snapshot_file" = "metacheck.prereg.readers:_prereg_snapshot_file"
+".prereg_snapshot_table" = "metacheck.prereg.readers:_prereg_snapshot_table"
+
+# R/prereg-ctgov.R
+".prereg_fields_cache" = "metacheck.prereg.readers:_PREREG_FIELDS_CACHE"
+".prereg_registry_fields" = "metacheck.prereg.ctgov:_prereg_registry_fields"
+".json_path" = "metacheck.prereg.ctgov:_json_path"
+".prereg_record_row" = "metacheck.prereg.ctgov:_prereg_record_row"
+".ctgov_date" = "metacheck.prereg.ctgov:_ctgov_date"
+".ctgov_prospective" = "metacheck.prereg.ctgov:_ctgov_prospective"
+".ctgov_fetch" = "metacheck.prereg.ctgov:_ctgov_fetch"
+"ctgov_info" = "metacheck.prereg.ctgov:ctgov_info"
+".prereg_ctgov_report" = "metacheck.prereg.ctgov:_prereg_ctgov_report"
+
+# R/prereg-prospero.R
+".prospero_text" = "metacheck.prereg.prospero:_prospero_text"
+".prospero_stage" = "metacheck.prereg.prospero:_prospero_stage"
+".prospero_date" = "metacheck.prereg.prospero:_prospero_date"
+".prospero_key" = "metacheck.prereg.prospero:_prospero_key"
+".prospero_fetch" = "metacheck.prereg.prospero:_prospero_fetch"
+".prospero_sections" = "metacheck.prereg.prospero:_prospero_sections"
+".prospero_record_row" = "metacheck.prereg.prospero:_prospero_record_row"
+"prospero_info" = "metacheck.prereg.prospero:prospero_info"
+".prospero_fields" = "metacheck.prereg.prospero:_prospero_fields"
+".prereg_prospero_report" = "metacheck.prereg.prospero:_prereg_prospero_report"
+
+# R/prereg-isrctn.R
+".isrctn_key" = "metacheck.prereg.isrctn:_isrctn_key"
+".isrctn_fetch" = "metacheck.prereg.isrctn:_isrctn_fetch"
+".isrctn_contacts" = "metacheck.prereg.isrctn:_isrctn_contacts"
+".isrctn_record_row" = "metacheck.prereg.isrctn:_isrctn_record_row"
+"isrctn_info" = "metacheck.prereg.isrctn:isrctn_info"
+".isrctn_fields" = "metacheck.prereg.isrctn:_isrctn_fields"
+".prereg_isrctn_report" = "metacheck.prereg.isrctn:_prereg_isrctn_report"
+
+# R/prereg-drks.R
+".drks_key" = "metacheck.prereg.drks:_drks_key"
+".drks_fetch" = "metacheck.prereg.drks:_drks_fetch"
+".drks_record_row" = "metacheck.prereg.drks:_drks_record_row"
+"drks_info" = "metacheck.prereg.drks:drks_info"
+".prereg_drks_report" = "metacheck.prereg.drks:_prereg_drks_report"
+
+# R/prereg-euctr.R
+".euctr_key" = "metacheck.prereg.euctr:_euctr_key"
+".euctr_parse" = "metacheck.prereg.euctr:_euctr_parse"
+".euctr_fetch" = "metacheck.prereg.euctr:_euctr_fetch"
+".euctr_record_row" = "metacheck.prereg.euctr:_euctr_record_row"
+"euctr_info" = "metacheck.prereg.euctr:euctr_info"
+".prereg_euctr_report" = "metacheck.prereg.euctr:_prereg_euctr_report"
+
+# R/prereg-ctis.R
+".ctis_key" = "metacheck.prereg.ctis:_ctis_key"
+".ctis_fetch" = "metacheck.prereg.ctis:_ctis_fetch"
+".ctis_record_row" = "metacheck.prereg.ctis:_ctis_record_row"
+"ctis_info" = "metacheck.prereg.ctis:ctis_info"
+".prereg_ctis_report" = "metacheck.prereg.ctis:_prereg_ctis_report"
+
+# R/prereg-aea.R
+".aea_key" = "metacheck.prereg.aea:_aea_key"
+".aea_fetch" = "metacheck.prereg.aea:_aea_fetch"
+".aea_date" = "metacheck.prereg.aea:_aea_date"
+".aea_record_row" = "metacheck.prereg.aea:_aea_record_row"
+"aea_info" = "metacheck.prereg.aea:aea_info"
+".prereg_aea_report" = "metacheck.prereg.aea:_prereg_aea_report"
+
+# R/prereg-pcte.R
+".pcte_key" = "metacheck.prereg.pcte:_pcte_key"
+".pcte_fetch" = "metacheck.prereg.pcte:_pcte_fetch"
+".pcte_text" = "metacheck.prereg.pcte:_pcte_text"
+".pcte_record_row" = "metacheck.prereg.pcte:_pcte_record_row"
+"pcte_info" = "metacheck.prereg.pcte:pcte_info"
+".prereg_pcte_report" = "metacheck.prereg.pcte:_prereg_pcte_report"
+
+# R/prereg-asr.R
+".asr_key" = "metacheck.prereg.asr:_asr_key"
+".asr_fetch" = "metacheck.prereg.asr:_asr_fetch"
+".asr_record_row" = "metacheck.prereg.asr:_asr_record_row"
+"asr_info" = "metacheck.prereg.asr:asr_info"
+".prereg_asr_report" = "metacheck.prereg.asr:_prereg_asr_report"
+
+# R/prereg-inplasy.R
+".inplasy_key" = "metacheck.prereg.inplasy:_inplasy_key"
+".inplasy_url" = "metacheck.prereg.inplasy:_inplasy_url"
+".inplasy_pdf_text" = "metacheck.prereg.inplasy:_inplasy_pdf_text"
+".inplasy_ligatures" = "metacheck.prereg.inplasy:_INPLASY_LIGATURES"
+".inplasy_stops" = "metacheck.prereg.inplasy:_INPLASY_STOPS"
+".inplasy_sections" = "metacheck.prereg.inplasy:_inplasy_sections"
+".inplasy_fetch" = "metacheck.prereg.inplasy:_inplasy_fetch"
+".inplasy_date" = "metacheck.prereg.inplasy:_inplasy_date"
+".inplasy_record_row" = "metacheck.prereg.inplasy:_inplasy_record_row"
+"inplasy_info" = "metacheck.prereg.inplasy:inplasy_info"
+".prereg_inplasy_report" = "metacheck.prereg.inplasy:_prereg_inplasy_report"
+
+# R/prereg-ictrp.R
+".ictrp_registries" = "metacheck.prereg.ictrp:_ictrp_registries"
+".ictrp_key" = "metacheck.prereg.ictrp:_ictrp_key"
+".ictrp_snapshot" = "metacheck.prereg.ictrp:_ictrp_snapshot"
+".ictrp_online" = "metacheck.prereg.ictrp:_ictrp_online"
+".ictrp_date" = "metacheck.prereg.ictrp:_ictrp_date"
+".ictrp_record_row" = "metacheck.prereg.ictrp:_ictrp_record_row"
+"ictrp_info" = "metacheck.prereg.ictrp:ictrp_info"
+".prereg_ictrp_report" = "metacheck.prereg.ictrp:_prereg_ictrp_report"

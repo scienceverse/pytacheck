@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import time
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
@@ -25,7 +26,6 @@ from metacheck.archives.download import (
     _download_failed_text,
     _failed_counts,
     _repo_budget,
-    _repo_cache_subdir,
     _repo_disk_bytes,
 )
 from metacheck.archives.zip_peek import _in_download_folder, _unzip_failed_text
@@ -342,6 +342,12 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         header rows are stripped so columns type correctly, and the reserved
         response-metadata columns (StartDate, Duration, Finished, ...) are tagged.
 
+        The module's language model steps (file types, column concepts and
+        measurement levels, study groups) are blocked for now, whatever `llm_use()`
+        or the `llm` argument says: they do not add enough to run them currently
+        (#893), so everything described below as done with `llm_use(TRUE)` is done
+        by the rules alone.
+
         The module defaults to **rules-only** when `llm_use(FALSE)`: columns the
         rules cannot resolve (ambiguous 3–20-unique integers, ambiguous character
         columns) fall back to `continuous` / `text` respectively. When
@@ -400,9 +406,15 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "peek_zips": "if TRUE, look inside each `.zip` (via an HTTP range request)\n"
         "and only fetch zips that contain actual data or a codebook. A\n"
         "downloaded zip is also unpacked, and its files are classified and\n"
-        "listed as their own rows. On by default.",
+        "listed as their own rows. On by default. Of 10 or more similar data\n"
+        "files, zips, or single compressed files in one folder, 3 are sampled\n"
+        "first; when these agree, the others are neither downloaded nor read\n"
+        "(`options(metacheck.sample_similar = FALSE)` reads every file).",
         "max_file_size": "largest single file to download, in MB (default 100).",
-        "max_download_size": "largest total download per repository, in MB (default 500).",
+        "max_download_size": "largest total download per repository, in MB (default 500).\n"
+        "Time is limited too: downloading one repository may take 15 minutes\n"
+        "(`options(metacheck.max_download_time = )`), and reading one paper's data\n"
+        "files 15 minutes (`options(metacheck.max_read_time = )`).",
         "max_files_per_repo": "largest file COUNT a single repository may have\n"
         "before it is refused outright (default 100,000; `Inf` for no cap), before\n"
         "data_check looks at its files one by one (#702).",
@@ -441,9 +453,10 @@ def _sample_values(df: pd.DataFrame, j: int) -> str:
         "without the report, the search for keys and the data validation\n"
         "(findings, spreadsheet formatting, careless responding). Used by\n"
         "`repo_file_metadata()`; FALSE (default) runs the whole module.",
-        "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`) used only when\n`llm_use(TRUE)`",
+        "model": "the LLM model name (`provider/model`, for example `groq/openai/gpt-oss-20b`) used only when\n`llm_use(TRUE)`; unused while the module's language model steps are blocked",
         "params": "a named list passed to `llm()` (e.g., `list(seed = 123)`),\n"
         "used only when `llm_use(TRUE)`",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default copies the global setting `llm_use()`; give TRUE or FALSE to set it for this check only. A check that this check starts itself gets the same value",
         "concepts": "(pytacheck only) how columns the rules leave without a concept get\n"
         'one: `"classifier"` (the default: a local multilingual classifier, see\n'
         '`metacheck.datacheck.concepts`), `"cascade"` (the classifier, with its least\n'
@@ -473,6 +486,7 @@ def data_check(
     describe_only: bool = False,
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
+    llm: bool | None = None,
     *,
     concepts: str | None = None,
 ) -> dict[str, Any]:
@@ -529,6 +543,7 @@ def data_check(
             describe_only=describe_only,
             model=model,
             params=params,
+            llm=llm,
             concepts=concepts,
         )
 
@@ -554,11 +569,12 @@ def _data_check_body(
     describe_only: bool = False,
     model: str | None = None,
     params: Mapping[str, Any] | None = None,
+    llm: bool | None = None,
     *,
     concepts: str | None = None,
 ) -> dict[str, Any]:
     from metacheck.datacheck.concepts import concept_mode
-    from metacheck.llm.core import llm_use
+    from metacheck.datacheck.files import _data_llm_classify
     from metacheck.module import get_prev_outputs
     from metacheck.utils import match_arg
 
@@ -585,6 +601,12 @@ def _data_check_body(
         model = llm_model()
 
     # -- 1. the file list from repo_check ---------------------------------------
+    from metacheck.module import use_setting
+
+    offline_mode = bool(use_setting("offline", False))
+    effective_local_only = bool(local_only) or offline_mode
+    effective_download = "none" if offline_mode else download
+
     all_files = get_prev_outputs("repo_check", "table")
     listing_gated = get_prev_outputs("repo_check", "gated_repos")
     tree_naming_issues = get_prev_outputs("repo_check", "naming_issues")
@@ -604,12 +626,13 @@ def _data_check_body(
             paper,
             "repo_check",
             **rc_args,
-            local_only=local_only,
+            local_only=effective_local_only,
             cache=cache,
             osf_max_requests=osf_max_requests,
             skip_on_api_limit=skip_on_api_limit,
             max_file_size=max_file_size,
             max_download_size=max_download_size,
+            llm=llm,
         )
         listing_partial = mo.get("partial_repos")
         all_files = mo.table
@@ -714,7 +737,9 @@ def _data_check_body(
             out["report"] = not_listed["report"]
         return out
 
-    state = _classify(all_files, paper, model, params, llm_use())
+    state = _classify(
+        all_files, paper, model, params, False if offline_mode else _data_llm_classify()
+    )
     state["concepts"] = concept_tier
     state["concept_model_used"] = None
     state["max_previews_size"] = max_previews_size
@@ -723,7 +748,7 @@ def _data_check_body(
     # -- 2c. download what the checks read ----------------------------------------
     dl = _download(
         all_files,
-        download=download,
+        download=effective_download,
         skip_types=skip_types,
         peek_zips=peek_zips,
         max_file_size=max_file_size,
@@ -862,6 +887,53 @@ def _data_check_body(
         list(h._col(gated_repos, "message") or []) if isinstance(gated_repos, pd.DataFrame) else []
     )
     summary_omitted = ["\n\n".join(h._dquote_free(m) for m in gate_msgs)] if gate_msgs else []
+    # Data files / archives taken to be like a sampled one (#864, see 2c)
+    from metacheck.archives.zip_peek import _is_readable_archive
+
+    sim_col = h._col(all_files, "similar_to") or [None] * n_files
+    arch_vec = _is_readable_archive(h._col(all_files, "file_name") or [None] * n_files)
+    sim_rows = [
+        sim_col[i] is not None and data_type[i] == "data" and not arch_vec[i]
+        for i in range(n_files)
+    ]
+    n_similar = sum(sim_rows)
+    n_similar_groups = len({sim_col[i] for i in range(n_files) if sim_rows[i]})
+    n_zip_similar = dl["n_zip_similar"]
+    n_zip_similar_groups = dl["n_zip_similar_groups"]
+    n_gz_similar = dl["n_gz_similar"]
+    n_gz_similar_groups = dl["n_gz_similar_groups"]
+    summary_similar: list[str] = []
+    if n_similar > 0:
+        summary_similar.append(
+            f"{n_similar:d} data file{plural(n_similar)} "
+            f"{'was' if n_similar == 1 else 'were'} not read. "
+            f"{'It belongs' if n_similar == 1 else 'They belong'} to "
+            f"{'a group' if n_similar_groups == 1 else f'{n_similar_groups:d} groups'} "
+            "of many data files of the same kind and similar size in one folder; we read "
+            "3 of each group, and as these had the same columns, we took the others to "
+            "have the same."
+        )
+    if n_zip_similar > 0:
+        summary_similar.append(
+            f"{n_zip_similar:d} ZIP file{plural(n_zip_similar)} "
+            f"{'was' if n_zip_similar == 1 else 'were'} not downloaded. "
+            f"{'It belongs' if n_zip_similar == 1 else 'They belong'} to "
+            f"{'a group' if n_zip_similar_groups == 1 else f'{n_zip_similar_groups:d} groups'} "
+            "of many ZIP files of the same kind and similar size in one folder; we "
+            "downloaded 3 of each group, and as these held the same (tables with the same "
+            "columns, other files of the same kind), we took the others to hold the same."
+        )
+    if n_gz_similar > 0:
+        summary_similar.append(
+            f"{n_gz_similar:d} compressed file{plural(n_gz_similar)} (.gz, .bz2 or .xz) "
+            f"{'was' if n_gz_similar == 1 else 'were'} not downloaded. "
+            f"{'It belongs' if n_gz_similar == 1 else 'They belong'} to "
+            f"{'a group' if n_gz_similar_groups == 1 else f'{n_gz_similar_groups:d} groups'} "
+            "of many compressed files of the same kind and similar size in one folder; we "
+            "downloaded and unpacked 3 of each group, and as these held the same (a table "
+            "with the same columns, or another file of the same kind), we took the others "
+            "to hold the same."
+        )
     summary_nolocal = []
     if n_no_local > 0:
         tail = (
@@ -880,7 +952,7 @@ def _data_check_body(
     if workspace:
         n_ws = len(workspace)
         summary_workspace = [
-            f"{n_ws:d} R workspace file{plural(n_ws)} (`.RData`/`.rda`) contain"
+            f"{n_ws:d} R workspace file{plural(n_ws)} (`.RData`/`.rda`/`.rds`) contain"
             f"{'s' if n_ws == 1 else ''} no reusable tabular data — only fitted models or "
             "saved session objects. Such files need R (and the exact packages used) to open "
             "and are not machine-readable. Share the underlying data as CSV (or a documented "
@@ -948,8 +1020,6 @@ def _data_check_body(
         report.append("#### Data Files")
         report.extend(h.data_file_tabset(file_previews, previews_partial=previews_partial) or [])
         if len(previews_partial) > 0:
-            from metacheck.report.blocks import _cap_num
-
             n_part = len(previews_partial)
             report.append(
                 f"{n_part:d} table{plural(n_part)} could not be kept whole in memory, where all "
@@ -959,6 +1029,16 @@ def _data_check_body(
                 "and later modules, saw only the first 1000 rows of "
                 f"{'this table' if n_part == 1 else 'these tables'}."
             )
+    time_stopped = ex["time_stopped"]
+    if time_stopped:
+        n_late = len(time_stopped)
+        report.append(
+            f"{n_late:d} data file{plural(n_late, ' was', 's were')} not read, because the "
+            f"{_cap_num(r_round(ex['read_limit'] / 60.0, 1))} minutes for reading the data "
+            "files of one paper were used up: the columns and the data-quality checks below "
+            "describe the files read before that. Raise `options(metacheck.max_read_time = )` "
+            "to read more."
+        )
     if len(memory_stopped) > 0:
         n_stop = len(memory_stopped)
         it_them = "it" if n_stop == 1 else "them"
@@ -977,7 +1057,9 @@ def _data_check_body(
     if n_columns > 0:
         assert columns_df is not None
         report.extend(_descriptives_report(columns_df))
-    if llm_use():
+    # (no sentence while the LLM classifications are blocked, see
+    # _data_llm_classify(), #893)
+    if _data_llm_classify():
         n_groups = len({g for g in study_grp if g is not None})
         model_used = state["llm_model_used"]
         who = f"LLM model '{model_used}' " if model_used is not None else "LLM "
@@ -1041,6 +1123,7 @@ def _data_check_body(
         *summary_keys,
         summary_files,
         *([summary_data] if summary_data is not None else []),
+        *summary_similar,
         *summary_studies,
         *summary_ungrouped,
         *summary_nolocal,
@@ -1083,7 +1166,9 @@ def _data_check_body(
         max_facets=max_facets,
         careless=careless,
         rds_workspace_files=ex["rds_workspace_files"],
+        r_object_files=ex["r_object_files"],
         n_tabular_all=n_tabular_all,
+        n_sampled_out=n_similar + n_zip_similar + n_gz_similar,
         paper_ids=_summary_paper_ids(summary_table),
     )
     rank = {"na": 0, "green": 1, "yellow": 2, "red": 3}
@@ -1101,8 +1186,15 @@ def _data_check_body(
 
     dv_summary = dv["summary_table"]
     dv_summary = dv_summary.loc[:, [c for c in dv_summary.columns if c != "column_n"]]
-    return {
+    res_out: dict[str, Any] = {
         "table": columns_df if columns_df is not None else pd.DataFrame(),
+    }
+    if file_previews:
+        # files whose download failed and those left out as too large, for RO-Crate
+        # (present in the main return, omitted in empty() when there are no previews)
+        res_out["download_failed"] = dl["failed_files"]
+        res_out["download_oversize"] = dl["oversize_files"]
+    res_fields: dict[str, Any] = {
         "findings": dv["findings"],
         # the early return (no readable table) has neither, as in metacheck's empty()
         **{k: dv[k] for k in ("careless", "demographics") if k in dv},
@@ -1114,8 +1206,8 @@ def _data_check_body(
         # files whose reading was stopped before the computer ran out of memory
         "memory_stopped": memory_stopped,
         "gated_repos": listing_gated,
-        # repos refused for their number of files (max_files_per_repo), whose rows `structure` no
-        # longer has: the later checks name them (#706)
+        # repos refused for their number of files (max_files_per_repo), whose rows `structure`
+        # no longer has: the later checks name them (#706)
         "count_refused": count_refused,
         "manifest_path": manifest_path,
         "group_no_evidence": state["group_no_evidence"],
@@ -1131,13 +1223,15 @@ def _data_check_body(
         # reads (#651)
         "doc_sheets": ex["doc_sheets"],
     }
+    res_out.update(res_fields)
+    return res_out
 
 
 def _count_by_paper(pids: Sequence[Any], paper_ids: list[Any]) -> pd.Series:
     """Items per paper (``count_by_paper()``), ``NA`` for every paper when the model was not used."""
-    from metacheck.llm.core import llm_use
+    from metacheck.datacheck.files import _data_llm_classify
 
-    if not llm_use():
+    if not _data_llm_classify():
         return pd.Series([pd.NA] * len(paper_ids), dtype="Int64")
     if len(paper_ids) == 1:
         return pd.Series([len(pids)], dtype="Int64")
@@ -1307,6 +1401,7 @@ def _data_check_types() -> tuple[str, ...]:
 def _classify(
     all_files: pd.DataFrame, paper: Any, model: Any, params: dict[str, Any], use_llm: bool
 ) -> dict[str, Any]:
+    from metacheck.archives.zip_peek import _is_zip
     from metacheck.datacheck.files import (
         _data_doc_role,
         _data_group_from_path,
@@ -1319,7 +1414,18 @@ def _classify(
     n = len(all_files)
     names = h._col(all_files, "file_name") or [None] * n
     paths = h._col(all_files, "file_path")
+    rc_type = h._col(all_files, "data_type")
     data_type = list(data_classify_files(names, paths, group=h._col(all_files, "repo_url")))
+    # A zip repo_check did not open because a sample of its group was
+    # (similar_to, #864) keeps the type repo_check gave it, that of the
+    # sample's files; by its name alone it is "unknown".
+    sim_col = h._col(all_files, "similar_to") or [None] * n
+    is_zip_vec = _is_zip(names)
+    sim_zip = [s is not None and z for s, z in zip(sim_col, is_zip_vec, strict=True)]
+    if any(sim_zip) and rc_type is not None:
+        for i in range(n):
+            if sim_zip[i] and rc_type[i] is not None:
+                data_type[i] = rc_type[i]
     _set(all_files, "data_type", data_type)
     doc_role = list(_data_doc_role(names, data_type))
     _set(all_files, "doc_role", doc_role)
@@ -1328,7 +1434,10 @@ def _classify(
     _set(
         all_files,
         "data_format",
-        [f if t == "data" else None for t, f in zip(data_type, fmt, strict=True)],
+        [
+            None if sz else (f if t == "data" else None)
+            for t, f, sz in zip(data_type, fmt, sim_zip, strict=True)
+        ],
     )
     _set(all_files, "group", [None] * n)
     _set(all_files, "referenced_by", [None] * n, dtype=object)
@@ -1399,13 +1508,21 @@ def _classify(
     if grp is not None:
         group = [None] * n
         ref_by: list[Any] = [None] * n
+        group_by_repo = [False] * n
         g_vals = [None if h._na(v) else v for v in grp["group"].tolist()]
         r_vals = grp["referenced_by"].tolist()
+        br_vals = (
+            [is_true(v) for v in grp["by_repo"].tolist()]
+            if "by_repo" in grp.columns
+            else [False] * len(sel)
+        )
         for k, i in enumerate(sel):
             group[i] = g_vals[k]
             ref_by[i] = r_vals[k]
+            group_by_repo[i] = br_vals[k]
         _set(all_files, "group", group)
         _set(all_files, "referenced_by", ref_by, dtype=object)
+        _set(all_files, "group_by_repo", group_by_repo, dtype="boolean")
         # the study-group model is reported like the file-type one (R reads
         # `grp$model`, a column that does not exist, so it never was)
         if llm_model_used is None:
@@ -1442,7 +1559,14 @@ def _download(
     count_refused: pd.DataFrame | None = None,
 ) -> dict[str, Any]:
     from metacheck.archives.download import _download_for_run, _run_download_want
+    from metacheck.archives.similar_files import (
+        _archive_data_signature,
+        _data_sample_similar,
+        _sample_similar_on,
+        _similar_plan,
+    )
     from metacheck.archives.zip_peek import (
+        _archive_dest,
         _expand_compressed,
         _expand_tar,
         _expand_zip,
@@ -1494,6 +1618,101 @@ def _download(
             (w and t not in never_fetch) or bool(k)
             for w, t, k in zip(want, data_type, keep_archive, strict=True)
         ]
+
+    # A zip repo_check did not open because a sample of its group was
+    # (similar_to, #864) is downloaded only when that sample holds a file the
+    # checks read.
+    zip_peek_reason: list[Any] = [None] * n
+    # archives a sample stands for (#864, below), which are not unpacked either
+    sampled_out: list[bool] = [False] * n
+    similar_to: list[Any] = list(h._col(all_files, "similar_to") or [None] * n)
+    archive_url_col = h._col(all_files, "archive_url") or [None] * n
+    archive_member_col = h._col(all_files, "archive_member") or [None] * n
+    is_zip_names = _is_zip(names)
+    sim_zip_want = [
+        w and z and s is not None for w, z, s in zip(want, is_zip_names, similar_to, strict=True)
+    ]
+    for src in h._unique([similar_to[i] for i in range(n) if sim_zip_want[i]]):
+        mem = [
+            i for i in range(n) if archive_url_col[i] == src and archive_member_col[i] is not None
+        ]
+        if not any(want[i] for i in mem):
+            for i in range(n):
+                if sim_zip_want[i] and similar_to[i] == src:
+                    want[i] = False
+                    zip_peek_reason[i] = (
+                        "zip skipped: like the zip sampled from its group, "
+                        "which holds no file the checks read (#864)"
+                    )
+
+    # Downloads the 0-based rows idx of all_files for a sample (a file already
+    # on disk is not downloaded again); returns their file_location, None where failed.
+    def fetch_sample(idx: list[int]) -> list[str | None]:
+        from metacheck.archives.download import download_repo_files
+        from metacheck.utils import local_options
+
+        locs_cur = h._col(all_files, "file_location") or [None] * len(all_files)
+        loc_out: list[str | None] = [locs_cur[i] for i in idx]
+        need = [
+            j
+            for j, loc_j in enumerate(loc_out)
+            if not h._has_value(loc_j) or not h._file_exists(loc_j)
+        ]
+        if need:
+            need_rows = [idx[j] for j in need]
+            with local_options({"metacheck.verbose": False}):
+                dl_res = download_repo_files(
+                    all_files.iloc[need_rows].reset_index(drop=True),
+                    max_file_size=max_file_size,
+                    max_download_size=max_download_size,
+                    max_files_per_repo=max_files_per_repo,
+                    repo_listing=all_files,
+                    cache=cache,
+                    skip_on_api_limit=skip_on_api_limit,
+                )
+            got = h._col(dl_res, "file_location") if dl_res is not None else [None] * len(need)
+            for j, g in zip(need, got or [None] * len(need), strict=True):
+                loc_out[j] = g
+        return loc_out
+
+    # Many data files of one kind in one folder: sample 3 first (#864).
+    if download != "none" and _sample_similar_on() and n > 0:
+        file_url_cur = h._col(all_files, "file_url") or [None] * n
+        remote = [
+            h._has_value(file_url_cur[i])
+            or (archive_url_col[i] is not None and archive_member_col[i] is not None)
+            for i in range(n)
+        ]
+        is_data_file = [
+            (t == "data" and f == "tabular") or bool(tx)
+            for t, f, tx in zip(data_type, data_format, txt_iq, strict=True)
+        ]
+        is_arch = _is_readable_archive(names)
+        cand = [
+            i
+            for i in range(n)
+            if want[i]
+            and remote[i]
+            and is_data_file[i]
+            and similar_to[i] is None
+            and not is_arch[i]
+        ]
+        if len(cand) >= 10:
+            sim = _data_sample_similar(all_files, cand, fetch_sample)
+            locs_cur = list(h._col(all_files, "file_location") or [None] * n)
+            changed_loc = False
+            for i in range(n):
+                if sim["location"][i] is not None:
+                    locs_cur[i] = sim["location"][i]
+                    changed_loc = True
+                if sim["similar_to"][i] is not None:
+                    similar_to[i] = sim["similar_to"][i]
+                    want[i] = False
+            if changed_loc:
+                _set(all_files, "file_location", locs_cur)
+    if any(s is not None for s in similar_to):
+        _set(all_files, "similar_to", similar_to)
+
     # When the code will run, every file the run could need is fetched too (see
     # _run_download_want()); code_check, which runs first in a chain, has usually fetched
     # them already, and download_repo_files() then finds them on disk.
@@ -1501,7 +1720,6 @@ def _download(
         want = [w or r for w, r in zip(want, _run_download_want(all_files), strict=True)]
 
     file_url = h._col(all_files, "file_url")
-    zip_peek_reason: list[Any] = [None] * n
     if is_true(peek_zips) and download != "none" and file_url is not None:
         from metacheck.archives.zip_peek import _zip_local_source, zip_decision
 
@@ -1510,6 +1728,7 @@ def _download(
         # peek a HEAD request
         zip_src = _zip_local_source(all_files)
         zip_size = h._col(all_files, "file_size") or [None] * n
+        archive_size = h._col(all_files, "archive_size") or [None] * n
 
         is_zip = [
             w and bool(z) and h._has_value(u)
@@ -1520,17 +1739,133 @@ def _download(
         for i, z in enumerate(is_zip):
             if not z:
                 continue
-            src = zip_src[i]
+            src = file_url[i] if zip_src[i] is None else zip_src[i]
+            src_size = zip_size[i]
+            if similar_to[i] is not None:
+                src = similar_to[i]
+                hit_idx = next((k for k, u in enumerate(archive_url_col) if u == src), None)
+                src_size = archive_size[hit_idx] if hit_idx is not None else None
             d = zip_decision(
-                file_url[i] if src is None else src,
+                src,
                 skip_types=skip_types if skip_types is not None else "materials",
                 cache=cache,
                 skip_on_api_limit=skip_on_api_limit,
-                size=zip_size[i],
+                size=src_size,
             )
             if h._is_false(d.get("worth")):
                 want[i] = False
                 zip_peek_reason[i] = f"zip skipped: {h._dquote_free(d.get('reason'))}"
+
+    # Sample similar zips (from repo_check's similar_to) and single compressed
+    # files (.gz, .bz2, .xz) before downloading them all (#864).
+    n_zip_similar = 0
+    n_zip_similar_groups = 0
+    n_gz_similar = 0
+    n_gz_similar_groups = 0
+    if download != "none" and _sample_similar_on() and n > 0:
+        file_url0 = h._col(all_files, "file_url") or [None] * n
+        has_url0 = [h._has_value(u) for u in file_url0]
+        mfs0 = max_file_size if max_file_size is not None else math.inf
+        mds0 = max_download_size if max_download_size is not None else math.inf
+        max_bytes0 = mfs0 * 1024 * 1024 if math.isfinite(mfs0) else math.inf
+        zbudgets: dict[Any, Any] = {}
+
+        def archive_sigs(idx: list[int]) -> list[str | None]:
+            loc = fetch_sample(idx)
+            locs_cur = list(h._col(all_files, "file_location") or [None] * len(all_files))
+            for pos, loc_val in zip(idx, loc, strict=True):
+                locs_cur[pos] = loc_val
+            _set(all_files, "file_location", locs_cur)
+            out_sigs: list[str | None] = []
+            for pos, loc_val in zip(idx, loc, strict=True):
+                row1 = all_files.iloc[[pos]].reset_index(drop=True)
+                repo = (h._col(row1, "repo_url") or [None])[0]
+                left = math.inf
+                counted = (
+                    loc_val is not None and _in_download_folder(str(loc_val)) and repo is not None
+                )
+                if counted:
+                    if repo not in zbudgets:
+                        zbudgets[repo] = _repo_budget(
+                            repo,
+                            all_files,
+                            cache=cache,
+                            max_file_size=mfs0,
+                            max_download_size=mds0,
+                        )
+                    left = _budget_free(zbudgets[repo])
+                held = _repo_disk_bytes(_archive_dest(str(loc_val))) if counted else 0
+                sig = _archive_data_signature(
+                    loc_val,
+                    row1,
+                    skip_types=skip_types if skip_types is not None else "materials",
+                    max_bytes=max_bytes0,
+                    max_total=left,
+                )
+                if counted:
+                    zbudgets[repo].disk = (
+                        zbudgets[repo].disk + _repo_disk_bytes(_archive_dest(str(loc_val))) - held
+                    )
+                out_sigs.append(sig)
+            return out_sigs
+
+        zcand = (
+            [
+                i
+                for i in range(n)
+                if want[i] and similar_to[i] is not None and is_zip_names[i] and has_url0[i]
+            ]
+            if is_true(peek_zips)
+            else []
+        )
+        if len(zcand) >= 10:
+            like = _similar_plan(all_files, zcand, archive_sigs)
+            zskip = [lk is not None for lk in like]
+            for i, sk in enumerate(zskip):
+                if sk:
+                    want[i] = False
+                    sampled_out[i] = True
+                    zip_peek_reason[i] = (
+                        "zip skipped: like the zips sampled from its group, "
+                        "which hold the same (#864)"
+                    )
+            n_zip_similar = sum(zskip)
+            n_zip_similar_groups = len({like[i] for i in range(n) if zskip[i]})
+
+        remote0 = [
+            has_url0[i] or (archive_url_col[i] is not None and archive_member_col[i] is not None)
+            for i in range(n)
+        ]
+        is_gz_vec = _is_single_compress(names)
+        in_renv = _in_renv_folder(all_files)
+        gcand = [
+            i
+            for i in range(n)
+            if want[i] and similar_to[i] is None and is_gz_vec[i] and not in_renv[i] and remote0[i]
+        ]
+        if len(gcand) >= 10:
+            like = _similar_plan(all_files, gcand, archive_sigs)
+            gskip = [lk is not None for lk in like]
+            fpaths0 = h._col(all_files, "file_path") or [None] * n
+            addr0 = [
+                file_url0[i]
+                if file_url0[i] is not None
+                else (fpaths0[i] if fpaths0[i] is not None else names[i])
+                for i in range(n)
+            ]
+            for i, sk in enumerate(gskip):
+                if sk:
+                    want[i] = False
+                    similar_to[i] = addr0[like[i]]  # type: ignore[index]
+                    sampled_out[i] = True
+                    zip_peek_reason[i] = (
+                        "compressed file skipped: like the files sampled from "
+                        "its group, which hold the same (#864)"
+                    )
+            n_gz_similar = sum(gskip)
+            n_gz_similar_groups = len({like[i] for i in range(n) if gskip[i]})
+            if any(s is not None for s in similar_to):
+                _set(all_files, "similar_to", similar_to)
 
     # (the repositories refused above for their number of files first)
     gated_repos = (
@@ -1626,11 +1961,13 @@ def _download(
                 names = h._col(all_files, "file_name") or [None] * n
                 locs = h._col(all_files, "file_location") or [None] * n
                 # An archive in a renv folder is the source of an R package renv keeps, not data, and
-                # is not unpacked: mp20233958's renv_0.17.3.tar.gz, in renv/library/ inside a Zenodo
-                # zip, failed to unpack because its path passed the Windows limit of 260 characters.
+                # is not unpacked; nor an archive a sample stands for that is on disk from an earlier
+                # run (#864).
                 on_disk = [
-                    h._has_value(loc) and h._file_exists(loc) and not r
-                    for loc, r in zip(locs, _in_renv_folder(all_files), strict=True)
+                    h._has_value(loc) and h._file_exists(loc) and not r and not so
+                    for loc, r, so in zip(
+                        locs, _in_renv_folder(all_files), sampled_out, strict=True
+                    )
                 ]
                 zips = _is_zip(names)
                 tars = _is_tar_archive(names)
@@ -1678,6 +2015,11 @@ def _download(
                                 )
                             bud = budgets[repo]
                         left = math.inf if bud is None else _budget_free(bud)
+                        # What the unpacking adds is counted in the archive's own folder,
+                        # as for the sampled archives above (#839).
+                        held = (
+                            _repo_disk_bytes(_archive_dest(str(locs[i]))) if bud is not None else 0
+                        )
                         if i in da_zip:
                             rows_x = _expand_zip(
                                 locs[i], row1, skip_types=st, max_bytes=max_bytes, max_total=left
@@ -1691,7 +2033,9 @@ def _download(
                                 locs[i], row1, skip_types=st, max_bytes=max_bytes, max_total=left
                             )
                         if bud is not None:
-                            bud.disk = _repo_disk_bytes(_repo_cache_subdir(repo, cache))
+                            bud.disk = (
+                                bud.disk + _repo_disk_bytes(_archive_dest(str(locs[i]))) - held
+                            )
                         nb = rows_x.attrs.get("over_budget") if rows_x is not None else None
                         if nb is not None and len(nb) > 0:
                             from metacheck._r import bind_rows
@@ -1752,13 +2096,20 @@ def _download(
                     # keep the zip-peek reasons aligned with the rows (R does not,
                     # so the manifest can give a file another file's reason)
                     zip_peek_reason = [zip_peek_reason[i] for i in keep_rows]
+                    sampled_out = [sampled_out[i] for i in keep_rows]
                     if extracted:
                         from metacheck._r import bind_rows
 
                         added = bind_rows(extracted)
+                        # Rows unpacked from an archive are copies of the archive's row: a
+                        # zip repo_check took from a sample that is downloaded after all
+                        # has its files read like any other (#864).
+                        if "similar_to" in added.columns:
+                            _set(added, "similar_to", [None] * len(added))
                         all_files = bind_rows([all_files, added]).reset_index(drop=True)
                         want = want + [True] * len(added)
                         zip_peek_reason = zip_peek_reason + [None] * len(added)
+                        sampled_out = sampled_out + [False] * len(added)
                     # Files that do not belong in a repository (__MACOSX/, "._" files,
                     # .DS_Store, .Rproj.user/, ...; see useless_file_kind()) are left out, as
                     # repo_check does for the zips it opens: a "._" copy of a .csv would
@@ -1774,6 +2125,7 @@ def _download(
                         all_files = all_files.iloc[keep_rows].reset_index(drop=True)
                         want = [want[i] for i in keep_rows]
                         zip_peek_reason = [zip_peek_reason[i] for i in keep_rows]
+                        sampled_out = [sampled_out[i] for i in keep_rows]
                         n = len(all_files)
                         names = h._col(all_files, "file_name") or [None] * n
 
@@ -1818,6 +2170,10 @@ def _download(
         "failed_files": failed_files,
         "unpack_failed": unpack_failed,
         "zip_peek_reason": zip_peek_reason,
+        "n_zip_similar": n_zip_similar,
+        "n_zip_similar_groups": n_zip_similar_groups,
+        "n_gz_similar": n_gz_similar,
+        "n_gz_similar_groups": n_gz_similar_groups,
     }
 
 
@@ -1955,11 +2311,28 @@ def _frame_mb(df: pd.DataFrame) -> float:
         return 0.0
 
 
+def _read_time_limit_secs() -> float:
+    """Seconds allowed for reading one paper's data files (``metacheck.max_read_time``)."""
+    try:
+        from metacheck.archives.download import _read_time_limit
+
+        return float(_read_time_limit())
+    except ImportError:
+        from metacheck._values import as_float
+        from metacheck.utils import get_option
+
+        raw = get_option("metacheck.max_read_time", 15)
+        minutes = None if isinstance(raw, bool) else as_float(raw)
+        if minutes is None or math.isnan(minutes) or minutes < 0:
+            minutes = 15.0
+        return float(minutes) * 60.0
+
+
 def _extract(
     all_files: pd.DataFrame, paper: Any, model: Any, params: dict[str, Any], state: dict[str, Any]
 ) -> dict[str, Any]:
     from metacheck.datacheck._memory_guard import OutOfMemoryWarning
-    from metacheck.datacheck._read_file import _data_read_file
+    from metacheck.datacheck._read_file import _data_read_file, _file_facts_get
     from metacheck.datacheck._relations import _col_answer_order, _col_shape_level
     from metacheck.datacheck.checks import (
         _bh_is_trial_level_file,
@@ -1970,11 +2343,11 @@ def _extract(
     )
     from metacheck.datacheck.columns import _find_codebook_cols
     from metacheck.datacheck.files import (
+        _data_llm_classify,
         _rds_is_workspace,
         _sheet_is_notes,
         data_is_manifest,
     )
-    from metacheck.llm.core import llm_use
 
     n = len(all_files)
     names = h._col(all_files, "file_name") or [None] * n
@@ -1982,6 +2355,7 @@ def _extract(
     data_type = h._col(all_files, "data_type") or [None] * n
     data_format = h._col(all_files, "data_format") or [None] * n
     locs = h._col(all_files, "file_location")
+    is_similar = [s is not None for s in (h._col(all_files, "similar_to") or [None] * n)]
     is_tab = [t == "data" and f == "tabular" for t, f in zip(data_type, data_format, strict=True)]
     if locs is None:
         # R: every file_location-based vector is zero-length without the column
@@ -2039,12 +2413,18 @@ def _extract(
                 for f, t, tb in zip(data_format, is_trial, is_tab, strict=True)
             ]
             _set(all_files, "data_format", data_format)
-        data_rows = [i for i in range(n) if is_tab[i] and has_local[i] and not is_json_text[i]]
+        # A file taken to be like a sampled one (similar_to, #864) is not read,
+        # also when on disk, and is not counted as unread.
+        data_rows = [
+            i
+            for i in range(n)
+            if is_tab[i] and has_local[i] and not is_json_text[i] and not is_similar[i]
+        ]
         n_tabular_all = sum(is_tab)
         n_no_local = sum(
             1
-            for t, hl, lf in zip(is_tab, has_local, is_lfs, strict=True)
-            if t and not hl and not lf
+            for t, hl, lf, sim in zip(is_tab, has_local, is_lfs, is_similar, strict=True)
+            if t and not hl and not lf and not sim
         )
 
     manifest_files: list[Any] = []
@@ -2054,6 +2434,8 @@ def _extract(
     doc_sheets: list[dict[str, Any]] = []
     workspace_files: list[Any] = []
     rds_workspace_files: list[Any] = []
+    # .rds and .RData files whose R object is not a data frame (#826, #843)
+    r_object_files: dict[Any, dict[str, Any]] = {}
     non_tabular: dict[str, Any] = {}
     previews: dict[str, pd.DataFrame] = {}
     # the size in memory of the tables kept so far, in MB, and the tables kept with their
@@ -2064,6 +2446,10 @@ def _extract(
     # files whose reading was stopped before the computer ran out of memory
     memory_stopped: list[dict[str, Any]] = []
     memory_stopped_seen: set[Any] = set()
+    # files not read because the time for reading one paper's data files was used up (#839)
+    time_stopped: list[Any] = []
+    read_limit = _read_time_limit_secs()
+    read_spent: dict[str, float] = {}
     scale_blocks: dict[str, list[list[int]]] = {}
     columns_df: pd.DataFrame | None = None
     llm_col_updates = 0
@@ -2091,167 +2477,214 @@ def _extract(
             }
             fname: Any = f.get("file_name")
             skey: Any = f.get("source_file", fname)
-            loc = str(f["file_location"])
-            # the file, all its sheets, read once (.data_read_file())
-            with warnings.catch_warnings(record=True) as caught:
-                warnings.simplefilter("always")
-                read = _data_read_file(loc)
-            for w in caught:
-                if isinstance(w.message, OutOfMemoryWarning):
-                    if skey not in memory_stopped_seen:
-                        memory_stopped_seen.add(skey)
-                        memory_stopped.append(
+            read_key = f"paper:{'NA' if f.get('paper_id') is None else f['paper_id']}"
+            if math.isfinite(read_limit) and read_spent.get(read_key, 0.0) > read_limit:
+                time_stopped.append(skey)
+                continue
+            read_t0 = time.monotonic()
+            try:
+                loc = str(f["file_location"])
+                # the file, all its sheets, read once (.data_read_file())
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    read = _data_read_file(loc)
+                for w in caught:
+                    if isinstance(w.message, OutOfMemoryWarning):
+                        if skey not in memory_stopped_seen:
+                            memory_stopped_seen.add(skey)
+                            memory_stopped.append(
+                                {
+                                    "paper_id": None
+                                    if f.get("paper_id") is None
+                                    else str(f["paper_id"]),
+                                    "source_file": skey,
+                                    "reason": str(w.message),
+                                }
+                            )
+                    else:
+                        warnings.warn(w.message, w.category, stacklevel=2)
+                df = read["tables"][0]
+                if df is not None and keep_reads:
+                    raw_reads.setdefault(os.path.basename(loc), []).append(df)
+                # .rds files that are R workspaces, made with save() rather than saveRDS():
+                # readRDS() cannot open them (Lakens/tue_datamanager_check#5, item 3)
+                f_ext = h._file_ext(fname)
+                rds_ws = f_ext == "rds" and _rds_is_workspace(loc)
+                if rds_ws:
+                    rds_workspace_files.append(skey)
+                robj = (
+                    _file_facts_get(loc, "r_object") if f_ext in ("rds", "rdata", "rda") else None
+                )
+                if robj is not None and (
+                    robj.get("inside") is True
+                    or bool(robj.get("missing"))
+                    or robj.get("where") is None
+                ):
+                    r_object_files[skey] = robj
+                if df is None or df.shape[1] == 0:
+                    # An R file that yielded no table is an analysis workspace or a saved
+                    # model, not reusable shared data — record it for a sharing
+                    # recommendation; one whose object needs a package that is not
+                    # installed is reported as that instead (#826).
+                    if (
+                        rds_ws
+                        or f_ext in ("rdata", "rda")
+                        or (f_ext == "rds" and robj is not None and not robj.get("missing"))
+                    ):
+                        workspace_files.append(skey)
+                    continue
+
+                # Compare against every other file in the repo, not itself.
+                other_files = [
+                    nm for nm, k in zip(names, keys, strict=True) if k is None or k != skey
+                ]
+
+                def prepare_table(
+                    d: pd.DataFrame, other_files: list[Any] = other_files
+                ) -> dict[str, Any]:
+                    """What one table (a file, or one sheet of a spreadsheet) is, before its
+                    columns are extracted."""
+                    if data_is_manifest(d, other_files):
+                        return {"manifest": True}
+                    if data_check_is_qualtrics(d):
+                        d = data_strip_qualtrics_header(d)
+                    # a table without rows has nothing to describe, and is not usable
+                    if len(d) == 0:
+                        return {
+                            "manifest": False,
+                            "df": d,
+                            "cls": [],
+                            "usable": _tabular_usable([], d),
+                        }
+                    cls_, blocks_ = _facets(d)
+                    return {
+                        "manifest": False,
+                        "df": d,
+                        "cls": cls_,
+                        "blocks": blocks_,
+                        "usable": _tabular_usable(cls_, d),
+                    }
+
+                first = prepare_table(df)
+                sheets = read["sheets"] or []
+                if len(sheets) < 2:
+                    # Skip a file manifest / table-of-contents, or a file that holds no usable
+                    # table.
+                    if first["manifest"]:
+                        manifest_files.append(skey)
+                        continue
+                    if not is_true(first["usable"].get("usable")):
+                        non_tabular[skey] = first["usable"].get("reason")
+                        continue
+                    tables = [first]
+                    table_sheets: list[Any] = [None]
+                else:
+                    # Every sheet of a spreadsheet is read, not just the first (metacheck #555).
+                    # A sheet of notes or a codebook is documentation: it counts as a table only
+                    # when the file holds no other (#379 looked further only when the first sheet
+                    # failed).
+                    prepared = [first]
+                    for d2 in read["tables"][1:]:
+                        if d2 is not None and keep_reads:
+                            raw_reads.setdefault(os.path.basename(loc), []).append(d2)
+                        prepared.append(
+                            {"manifest": False}
+                            if d2 is None or d2.shape[1] == 0
+                            else prepare_table(d2)
+                        )
+                    is_table = [is_true((p.get("usable") or {}).get("usable")) for p in prepared]
+                    notes = _sheet_is_notes(sheets)
+                    is_doc = [
+                        bool(nt)
+                        or (
+                            p.get("df") is not None
+                            and _find_codebook_cols([str(c) for c in p["df"].columns]) is not None
+                        )
+                        for nt, p in zip(notes, prepared, strict=True)
+                    ]
+                    keep = [
+                        k
+                        for k, (t, d) in enumerate(zip(is_table, is_doc, strict=True))
+                        if t and not d
+                    ]
+                    if not keep:
+                        keep = [k for k, t in enumerate(is_table) if t][:1]
+                    set_aside = [k for k, d in enumerate(is_doc) if d and k not in keep]
+                    if set_aside and keep:
+                        doc_sheets.extend(
                             {
                                 "paper_id": None
                                 if f.get("paper_id") is None
                                 else str(f["paper_id"]),
-                                "source_file": skey,
-                                "reason": str(w.message),
+                                "source_file": f.get("source_file"),
+                                "file_location": f.get("file_location"),
+                                "sheet": sheets[k],
+                                "group": None if f.get("group") is None else str(f["group"]),
+                            }
+                            for k in set_aside
+                        )
+                    if not keep:
+                        if first["manifest"]:
+                            manifest_files.append(skey)
+                        else:
+                            non_tabular[skey] = (first["usable"].get("reason")) or (
+                                "the file has no data rows or columns"
+                            )
+                        continue
+                    tables = [prepared[k] for k in keep]
+                    table_sheets = [sheets[k] for k in keep]
+
+                # A file with one table keeps its own name; each table of a file with several is
+                # named "file [sheet]", as the codebook sheets of a spreadsheet are, so columns
+                # with one name on two sheets stay apart.
+                table_keys = (
+                    [f"{skey} [{sh}]" for sh in table_sheets] if len(tables) > 1 else [skey]
+                )
+                for tb, tkey in zip(tables, table_keys, strict=True):
+                    # Every table kept whole stayed in memory until the module ended, so a
+                    # deposit of many large tables ran out of memory (#733). The columns are
+                    # still described from the whole table.
+                    d_full = tb["df"]
+                    kept = d_full
+                    df_mb = _frame_mb(d_full)
+                    if previews_mb + df_mb > max_previews_size and len(d_full) > 1000:
+                        kept = d_full.head(1000)
+                        previews_partial.append(
+                            {
+                                # (R: f$paper_id %||% .pid(): an NA id stays NA)
+                                "paper_id": pid_fallback
+                                if "paper_id" not in f
+                                else (None if f["paper_id"] is None else str(f["paper_id"])),
+                                "source_file": tkey,
+                                "n_rows": len(d_full),
+                                "kept_rows": len(kept),
                             }
                         )
-                else:
-                    warnings.warn(w.message, w.category, stacklevel=2)
-            df = read["tables"][0]
-            if df is not None and keep_reads:
-                raw_reads.setdefault(os.path.basename(loc), []).append(df)
-            # .rds files that are R workspaces, made with save() rather than saveRDS():
-            # readRDS() cannot open them (Lakens/tue_datamanager_check#5, item 3)
-            rds_ws = h._file_ext(fname) == "rds" and _rds_is_workspace(loc)
-            if rds_ws:
-                rds_workspace_files.append(skey)
-            if df is None or df.shape[1] == 0:
-                # An .RData/.rda that yielded no data frame is an analysis workspace, not
-                # reusable shared data: record it for a sharing recommendation.
-                if rds_ws or h._file_ext(fname) in ("rdata", "rda"):
-                    workspace_files.append(skey)
-                continue
-
-            # Compare against every other file in the repo, not itself.
-            other_files = [nm for nm, k in zip(names, keys, strict=True) if k is None or k != skey]
-
-            def prepare_table(
-                d: pd.DataFrame, other_files: list[Any] = other_files
-            ) -> dict[str, Any]:
-                """What one table (a file, or one sheet of a spreadsheet) is, before its
-                columns are extracted."""
-                if data_is_manifest(d, other_files):
-                    return {"manifest": True}
-                if data_check_is_qualtrics(d):
-                    d = data_strip_qualtrics_header(d)
-                # a table without rows has nothing to describe, and is not usable
-                if len(d) == 0:
-                    return {"manifest": False, "df": d, "cls": [], "usable": _tabular_usable([], d)}
-                cls_, blocks_ = _facets(d)
-                return {
-                    "manifest": False,
-                    "df": d,
-                    "cls": cls_,
-                    "blocks": blocks_,
-                    "usable": _tabular_usable(cls_, d),
-                }
-
-            first = prepare_table(df)
-            sheets = read["sheets"] or []
-            if len(sheets) < 2:
-                # Skip a file manifest / table-of-contents, or a file that holds no usable
-                # table.
-                if first["manifest"]:
-                    manifest_files.append(skey)
-                    continue
-                if not is_true(first["usable"].get("usable")):
-                    non_tabular[skey] = first["usable"].get("reason")
-                    continue
-                tables = [first]
-                table_sheets: list[Any] = [None]
-            else:
-                # Every sheet of a spreadsheet is read, not just the first (metacheck #555).
-                # A sheet of notes or a codebook is documentation: it counts as a table only
-                # when the file holds no other (#379 looked further only when the first sheet
-                # failed).
-                prepared = [first]
-                for d2 in read["tables"][1:]:
-                    if d2 is not None and keep_reads:
-                        raw_reads.setdefault(os.path.basename(loc), []).append(d2)
-                    prepared.append(
-                        {"manifest": False} if d2 is None or d2.shape[1] == 0 else prepare_table(d2)
+                        df_mb = _frame_mb(kept)
+                    previews_mb += df_mb
+                    previews[tkey] = kept
+                    scale_blocks[tkey] = tb["blocks"]
+                per_file.append(
+                    bind_rows(
+                        [
+                            _file_columns(
+                                f,
+                                tb["df"],
+                                tb["cls"],
+                                pid_fallback,
+                                tkey,
+                                tsheet,
+                                tb.get("blocks"),
+                            )
+                            for tb, tkey, tsheet in zip(
+                                tables, table_keys, table_sheets, strict=True
+                            )
+                        ]
                     )
-                is_table = [is_true((p.get("usable") or {}).get("usable")) for p in prepared]
-                notes = _sheet_is_notes(sheets)
-                is_doc = [
-                    bool(nt)
-                    or (
-                        p.get("df") is not None
-                        and _find_codebook_cols([str(c) for c in p["df"].columns]) is not None
-                    )
-                    for nt, p in zip(notes, prepared, strict=True)
-                ]
-                keep = [
-                    k for k, (t, d) in enumerate(zip(is_table, is_doc, strict=True)) if t and not d
-                ]
-                if not keep:
-                    keep = [k for k, t in enumerate(is_table) if t][:1]
-                set_aside = [k for k, d in enumerate(is_doc) if d and k not in keep]
-                if set_aside and keep:
-                    doc_sheets.extend(
-                        {
-                            "paper_id": None if f.get("paper_id") is None else str(f["paper_id"]),
-                            "source_file": f.get("source_file"),
-                            "file_location": f.get("file_location"),
-                            "sheet": sheets[k],
-                            "group": None if f.get("group") is None else str(f["group"]),
-                        }
-                        for k in set_aside
-                    )
-                if not keep:
-                    if first["manifest"]:
-                        manifest_files.append(skey)
-                    else:
-                        non_tabular[skey] = (first["usable"].get("reason")) or (
-                            "the file has no data rows or columns"
-                        )
-                    continue
-                tables = [prepared[k] for k in keep]
-                table_sheets = [sheets[k] for k in keep]
-
-            # A file with one table keeps its own name; each table of a file with several is
-            # named "file [sheet]", as the codebook sheets of a spreadsheet are, so columns
-            # with one name on two sheets stay apart.
-            table_keys = [f"{skey} [{sh}]" for sh in table_sheets] if len(tables) > 1 else [skey]
-            for tb, tkey in zip(tables, table_keys, strict=True):
-                # Every table kept whole stayed in memory until the module ended, so a
-                # deposit of many large tables ran out of memory (#733). The columns are
-                # still described from the whole table.
-                d_full = tb["df"]
-                kept = d_full
-                df_mb = _frame_mb(d_full)
-                if previews_mb + df_mb > max_previews_size and len(d_full) > 1000:
-                    kept = d_full.head(1000)
-                    previews_partial.append(
-                        {
-                            # (R: f$paper_id %||% .pid(): an NA id stays NA)
-                            "paper_id": pid_fallback
-                            if "paper_id" not in f
-                            else (None if f["paper_id"] is None else str(f["paper_id"])),
-                            "source_file": tkey,
-                            "n_rows": len(d_full),
-                            "kept_rows": len(kept),
-                        }
-                    )
-                    df_mb = _frame_mb(kept)
-                previews_mb += df_mb
-                previews[tkey] = kept
-                scale_blocks[tkey] = tb["blocks"]
-            per_file.append(
-                bind_rows(
-                    [
-                        _file_columns(
-                            f, tb["df"], tb["cls"], pid_fallback, tkey, tsheet, tb.get("blocks")
-                        )
-                        for tb, tkey, tsheet in zip(tables, table_keys, table_sheets, strict=True)
-                    ]
                 )
-            )
-            n_extracted += 1
+                n_extracted += 1
+            finally:
+                read_spent[read_key] = read_spent.get(read_key, 0.0) + (time.monotonic() - read_t0)
         columns_df = bind_rows(per_file).reset_index(drop=True) if per_file else pd.DataFrame()
 
         header_sig: list[str] | None = None
@@ -2282,8 +2715,8 @@ def _extract(
             # (not a Git LFS pointer, which has its own line in the summary)
             n_no_local = sum(
                 1
-                for t, hl, lf in zip(is_tab, has_local, is_lfs, strict=True)
-                if t and not hl and not lf
+                for t, hl, lf, sim in zip(is_tab, has_local, is_lfs, is_similar, strict=True)
+                if t and not hl and not lf and not sim
             )
 
         tier = state["concepts"]
@@ -2295,14 +2728,14 @@ def _extract(
             if clf is None:
                 tier = "llm"
         if clf is not None:
-            cascade = tier == "cascade" and llm_use()
+            cascade = tier == "cascade" and _data_llm_classify()
             concept_col_updates, llm_col_updates, model_used = _model_concepts(
                 columns_df, header_sig, raw_reads, clf, cascade, model, params, llm_col_unanswered
             )
             state["concept_model_used"] = clf.name
             if model_used is not None and state["llm_model_used"] is None:
                 state["llm_model_used"] = model_used
-        elif len(columns_df) > 0 and llm_use() and tier == "llm":
+        elif len(columns_df) > 0 and _data_llm_classify() and tier == "llm":
             llm_col_updates, model_used = _llm_concepts(
                 columns_df, header_sig, model, params, unanswered=llm_col_unanswered
             )
@@ -2325,12 +2758,37 @@ def _extract(
             columns_df = _col_shape_level(columns_df)
             columns_df = columns_df.drop(columns=["free_text", "ambiguous", "is_numeric"])
 
-    # tabular_usable / non_tabular_reason
+    # tabular_usable / non_tabular_reason / not_read_reason
     _set(all_files, "tabular_usable", [True] * n, dtype="boolean")
     reasons = [non_tabular.get(nm) if nm in non_tabular else None for nm in keys]
     if non_tabular:
         _set(all_files, "tabular_usable", [nm not in non_tabular for nm in keys], dtype="boolean")
     _set(all_files, "non_tabular_reason", reasons)
+
+    not_read: list[str | None] = [None] * n
+    mem_set = {r["source_file"] for r in memory_stopped}
+    time_set = set(time_stopped)
+    time_msg = (
+        f"it was not read, because the {_cap_num(r_round(read_limit / 60.0, 1))} minutes "
+        "for reading the data files of one paper were used up "
+        "(options(metacheck.max_read_time))"
+    )
+    for k_idx, sk in enumerate(keys):
+        if sk in mem_set:
+            not_read[k_idx] = (
+                "reading it was stopped because the computer that ran the check "
+                "had too little free memory"
+            )
+        if sk in time_set:
+            not_read[k_idx] = time_msg
+    for sf, k_info in r_object_files.items():
+        if k_info.get("where") is not None:
+            continue
+        why = h.r_object_not_read(k_info)
+        for k_idx, sk in enumerate(keys):
+            if sk == sf:
+                not_read[k_idx] = why
+    _set(all_files, "not_read_reason", not_read)
     return {
         "all_files": all_files,
         "columns_df": columns_df,
@@ -2350,6 +2808,8 @@ def _extract(
                 "reason": _str_series([r["reason"] for r in memory_stopped]),
             }
         ),
+        "time_stopped": time_stopped,
+        "read_limit": read_limit,
         "scale_blocks": scale_blocks,
         "n_tabular_all": n_tabular_all,
         "n_no_local": n_no_local,
@@ -2365,6 +2825,7 @@ def _extract(
         ),
         "workspace_files": workspace_files,
         "rds_workspace_files": rds_workspace_files,
+        "r_object_files": r_object_files,
         "non_tabular": non_tabular,
         "trial_level_files": trial_level_files,
         "is_tab": is_tab,
@@ -2740,7 +3201,9 @@ def _validate(
     max_facets: int,
     careless: bool = False,
     rds_workspace_files: Sequence[Any] = (),
+    r_object_files: Mapping[Any, Mapping[str, Any]] | None = None,
     n_tabular_all: int = 0,
+    n_sampled_out: int = 0,
     paper_ids: Sequence[Any] = (),
 ) -> dict[str, Any]:
     from metacheck._r import bind_rows
@@ -2755,23 +3218,29 @@ def _validate(
     # preview to check; an .rds workspace is one readRDS() cannot open
     sc_df = h.dv_space_csv_findings(structure_df)
     rds_df = h.dv_rds_workspace_findings(rds_workspace_files)
+    r_obj_df = h.dv_r_object_findings(r_object_files or {})
 
     if not previews:
         # The early return for a repository with no readable tabular data (all code/PDFs/
         # images, or every data file unreadable or not a usable table): it skips the
         # data-quality checks, but gives the same shape as the main return, with the file-
-        # level findings (spreadsheet formatting, space-separated .csv, .rds workspaces).
+        # level findings (spreadsheet formatting, space-separated .csv, .rds workspaces,
+        # R objects that are not tables).
         text = "We found no readable tabular data files to validate."
-        file_findings = bind_rows([sp_df, sc_df, rds_df]).reset_index(drop=True)
+        file_findings = bind_rows([sp_df, sc_df, rds_df, r_obj_df]).reset_index(drop=True)
         if len(sp_df) > 0:
             text = f"{text} {h.dv_spreadsheet_summary_text(sp_df, n_sp_files)}"
         if len(sc_df) > 0:
             text = f"{text} {h.dv_space_csv_summary_text(sc_df)}"
+        if len(r_obj_df) > 0:
+            text = f"{text} {h.dv_r_object_summary_text(r_obj_df)}"
         dv_report: list[Any] = []
         if len(sp_df) > 0:
             dv_report += h.dv_spreadsheet_report(sp_df, n_sp_files)
         if len(sc_df) > 0:
             dv_report += ["#### Space-separated .csv files", h.dv_space_csv_summary_text(sc_df)]
+        if len(r_obj_df) > 0:
+            dv_report += ["#### R files that are not tables", h.dv_r_object_summary_text(r_obj_df)]
         sp_files_by_paper, sp_flagged_by_paper = _spreadsheet_counts(structure_df, sp_df)
         ids = h._unique([None if h._na(v) else v for v in paper_ids])
         dv_summary = pd.DataFrame({"paper_id": _str_series(ids)})
@@ -2817,7 +3286,7 @@ def _validate(
     careless_df: pd.DataFrame = car["careless"]
 
     findings_df = _findings_df(findings)
-    findings_df = bind_rows([findings_df, sp_df, sc_df, rds_df]).reset_index(drop=True)
+    findings_df = bind_rows([findings_df, sp_df, sc_df, rds_df, r_obj_df]).reset_index(drop=True)
     n_columns = (
         len(columns_df) if columns_df is not None else sum(d.shape[1] for d in previews.values())
     )
@@ -2869,11 +3338,14 @@ def _validate(
         dv_tl = "yellow"
     if len(sp_df) > 0 and dv_tl == "green":
         dv_tl = "yellow"
-    # Same for a .csv separated by spaces, whose columns could not be checked, and for an
-    # .rds file that readRDS() cannot open.
+    # Same for a .csv separated by spaces, whose columns could not be checked, for an
+    # .rds file that readRDS() cannot open, and for an R file whose table lies inside
+    # another object or that needs an R package that is not installed (#826).
     if len(sc_df) > 0 and dv_tl == "green":
         dv_tl = "yellow"
     if len(rds_df) > 0 and dv_tl == "green":
+        dv_tl = "yellow"
+    if len(r_obj_df) > 0 and dv_tl == "green":
         dv_tl = "yellow"
 
     # -- 4. report ------------------------------------------------------------------
@@ -2933,12 +3405,21 @@ def _validate(
         dv_text = f"{dv_text} {h.dv_space_csv_summary_text(sc_df)}"
     if len(rds_df) > 0:
         dv_text = f"{dv_text} {h.dv_rds_workspace_summary_text(rds_df)}"
+    if len(r_obj_df) > 0:
+        dv_text = f"{dv_text} {h.dv_r_object_summary_text(r_obj_df)}"
 
     report: list[Any] = [
         _dv_intro(is_true(careless)),
         f"We examined {n_columns:d} column{plural(n_columns)} across {len(previews):d} data "
         f"file{plural(len(previews))}.",
     ]
+    if n_sampled_out > 0:
+        report.append(
+            f"Not every file was opened: {n_sampled_out:d} file{plural(n_sampled_out)} "
+            f"belong{'s' if n_sampled_out == 1 else ''} to groups of many similar files in one "
+            "folder, and opening all of them would take too long. We opened a sample of each "
+            "group; the column counts and the traffic light are based on the files opened."
+        )
     all_issue = bind_rows([column_findings, sp_df, sc_df]).reset_index(drop=True)
     if len(all_issue) > 0:
         report.extend(_issues_section(all_issue))

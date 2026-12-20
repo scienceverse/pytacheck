@@ -469,8 +469,9 @@ def _col_answer_order(cols: pd.DataFrame) -> pd.DataFrame:
                 ordered[idx] = f"{h_val}, the same answers as {len(members)} columns"
 
     for i in range(m):
-        if how[i] is not None and order_of[i] is not None:
-            vc[i] = _reorder_value_counts(vc[i], order_of[i])
+        ord_i = order_of[i]
+        if how[i] is not None and ord_i is not None:
+            vc[i] = _reorder_value_counts(vc[i], ord_i)
 
     out = cols.copy()
     out["value_counts"] = pd.Series(vc, dtype="string", index=out.index)

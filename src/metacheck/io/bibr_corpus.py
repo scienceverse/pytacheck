@@ -27,6 +27,7 @@ from typing import Any
 
 import orjson
 
+from metacheck._values import is_missing
 from metacheck.papers.io import from_bibr
 from metacheck.papers.model import Paper, PaperList
 
@@ -35,13 +36,16 @@ __all__ = [
     "is_parquet_corpus_dir",
     "is_zstd",
     "iter_jsonl",
+    "list_bibr_corpus",
     "list_corpus_paper_ids",
     "list_parquet_paper_ids",
+    "read_bibr_corpus",
     "read_corpus",
     "read_jsonl",
     "read_nested_parquet",
     "read_parquet_corpus",
     "resolve_corpus_source",
+    "write_bibr_jsonl",
     "write_jsonl_corpus",
     "zstd_available",
     "zstd_compress",
@@ -152,7 +156,7 @@ def zstd_available() -> bool:
     except ImportError:
         pass
     try:
-        import pyarrow as pa  # type: ignore[import-not-found]
+        import pyarrow as pa  # type: ignore[import-not-found, import-untyped]
 
         pa.Codec("zstd")
         return True
@@ -177,7 +181,7 @@ def zstd_decompress(data: bytes | bytearray | memoryview) -> bytes:
     except ImportError:
         pass
     try:
-        import pyarrow as pa  # type: ignore[import-not-found]
+        import pyarrow as pa  # type: ignore[import-not-found, import-untyped]
 
         with pa.CompressedInputStream(pa.BufferReader(bytes(data)), "zstd") as stream:
             return bytes(stream.readall())
@@ -202,7 +206,7 @@ def zstd_compress(data: bytes | bytearray | memoryview, *, level: int = 3) -> by
     except ImportError:
         pass
     try:
-        import pyarrow as pa  # type: ignore[import-not-found]
+        import pyarrow as pa  # type: ignore[import-not-found, import-untyped]
 
         return bytes(pa.Codec("zstd", compression_level=level).compress(bytes(data), asbytes=True))
     except ImportError as exc:
@@ -400,8 +404,8 @@ def read_jsonl(
 
 def _import_pyarrow() -> tuple[Any, Any]:
     try:
-        import pyarrow.dataset as ds  # type: ignore[import-not-found]
-        import pyarrow.parquet as pq  # type: ignore[import-not-found]
+        import pyarrow.dataset as ds  # type: ignore[import-not-found, import-untyped]
+        import pyarrow.parquet as pq  # type: ignore[import-not-found, import-untyped]
     except ImportError as exc:
         raise ImportError(
             "Reading bibr Parquet files requires pyarrow: pip install pyarrow "
@@ -934,3 +938,45 @@ def write_jsonl_corpus(
     raw = b"".join(lines)
     dest.write_bytes(zstd_compress(raw, level=compression_level) if use_zst else raw)
     return dest
+
+
+def read_bibr_corpus(
+    path: str | PathLike[str],
+    paper_ids: str | Sequence[str | None] | None = None,
+    include_images: bool = False,
+    deduplicate: bool = True,
+) -> PaperList:
+    """R-parity alias of :func:`read_corpus` (port of ``R/import-bibr-corpus.R::read_bibr_corpus()``)."""
+    cleaned_ids: list[str] | None = None
+    if paper_ids is not None:
+        raw_ids = [paper_ids] if isinstance(paper_ids, str) else list(paper_ids)
+        cleaned_ids = [str(pid) for pid in raw_ids if not is_missing(pid) and str(pid)]
+    return read_corpus(
+        path,
+        paper_ids=cleaned_ids,
+        include_images=include_images,
+        deduplicate=deduplicate,
+    )
+
+
+list_bibr_corpus = list_corpus_paper_ids
+
+
+def write_bibr_jsonl(
+    paper: Paper | PaperList | Sequence[Paper],
+    path: str | PathLike[str],
+    schema_version: str = "13.0",
+    compress: bool | None = None,
+    shard_size: int | None = None,
+    *,
+    compression_level: int = 3,
+) -> Path | list[Path]:
+    """R-parity alias of :func:`write_jsonl_corpus` (port of ``R/export-bibr.R::write_bibr_jsonl()``)."""
+    return write_jsonl_corpus(
+        paper,
+        path,
+        schema_version=schema_version,
+        compress=compress,
+        shard_size=shard_size,
+        compression_level=compression_level,
+    )

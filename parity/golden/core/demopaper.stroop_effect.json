@@ -15,11 +15,14 @@
       "section",
       "url",
       "bib",
+      "bib_author",
       "xref",
       "figure",
       "table",
       "footnote",
       "eq",
+      "equation",
+      "stat",
       "subject",
       "related",
       "contributor",
@@ -605,7 +608,8 @@
           "paragraph_id",
           "section_id",
           "page_number",
-          "formatted"
+          "formatted",
+          "kind"
         ],
         "v": [
           {
@@ -806,6 +810,40 @@
               null,
               null,
               "The raw data, the processed data, the analysis code, and the code used to generate this manuscript are all openly available in a GitHub repository at <ref type=\"url\" target=\"https://github.com/Lakens/stroop_effect_paper\">https://github.com/Lakens/stroop_   effect_paper<\/ref>.",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -1238,6 +1276,49 @@
       },
       {
         "t": "df",
+        "nrow": 0,
+        "names": [
+          "bib_author_id",
+          "bib_id",
+          "position",
+          "given",
+          "family",
+          "suffix",
+          "literal"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
         "nrow": 4,
         "names": [
           "xref_id",
@@ -1659,6 +1740,107 @@
               "0.673",
               "-0.07"
             ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "equation_id",
+          "label",
+          "latex",
+          "section_id",
+          "paragraph_id",
+          "text_id",
+          "page_number"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "stat_id",
+          "text_id",
+          "start",
+          "end",
+          "grp_id",
+          "verbatim",
+          "lhs",
+          "df",
+          "comp",
+          "rhs"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
           }
         ]
       },
@@ -2348,6 +2530,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

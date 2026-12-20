@@ -169,6 +169,7 @@ def run_mocked(x: Callable[[], Any], mock_dirs: tuple[str | Path, ...] = ("apis"
                 "metacheck.osf.pat": None,
                 "metacheck.osf.delay": 0,
                 "metacheck.cache.dir": tmp,
+                "metacheck.snapshot.url": False,
             }
         ),
         _filetype_stub(),

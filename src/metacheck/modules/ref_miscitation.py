@@ -115,9 +115,18 @@ def _miscite_db() -> pd.DataFrame:
     params={
         "paper": "a paper object or paperlist object",
         "db": "the miscitation database (data frame with doi, reftext, and warning columns)",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
     },
 )
-def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any]:
+def ref_miscitation(
+    paper: Any,
+    db: pd.DataFrame | None = None,
+    llm: bool | None = None,  # noqa: ARG001
+) -> dict[str, Any]:
     """Port of ``inst/modules/ref_miscitation.R::ref_miscitation()``.
 
     ``db`` defaults to the bundled miscite database
@@ -125,7 +134,8 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     :func:`metacheck.db.miscite`).
     """
     from metacheck.modules.ref_summary import _join_doi
-    from metacheck.papers.tables import as_paper_list, empty_paper_table, paper_table
+    from metacheck.papers.tables import as_paper_list, empty_paper_table, paper_table, ref_table
+    from metacheck.report.blocks import _ref_checked_text
 
     if paper_is_empty(paper):
         return empty_input_result(paper)
@@ -138,8 +148,10 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
             return empty if cols is None else empty.loc[:, cols]
         return paper_table(paper, name, cols)
 
-    # consolidate bib tables and filter to relevant DOI
-    bibs = table_of("bib", ["paper_id", "bib_id", "doi"])
+    # consolidate bib tables (including bib_match DOIs via ref_table()) and filter
+    refs = ref_table(paper)
+    keep_cols = [c for c in ("paper_id", "bib_id", "doi") if c in refs.columns]
+    bibs = refs.loc[:, keep_cols].drop_duplicates().reset_index(drop=True)
     if db is None:
         db = _miscite_db()
     elif not isinstance(db, pd.DataFrame):
@@ -148,24 +160,9 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     # logical `doi` column is read as text, and a missing DOI matches nothing (U117)
     if "doi" not in db.columns:
         raise ValueError("Join columns in `y` must be present in the data.\n✖ Problem with `doi`.")
-    if "doi" not in bibs.columns:  # e.g. a CERMINE paper's bib table has no doi
+    if "doi" not in bibs.columns:
         raise ValueError("Join columns in `x` must be present in the data.\n✖ Problem with `doi`.")
-    # Enrich references with matched DOIs from bib_match (e.g. bibr --crossref or
-    # add_bib_match()) when bib_match carries a DOI for a reference, matching ref_table()
-    # without dropping printed DOIs when a bib_match row has no DOI.
-    bib_match = table_of("bib_match", ["paper_id", "bib_id", "doi"])
-    if len(bib_match) > 0 and {"paper_id", "bib_id", "doi"} <= set(bib_match.columns):
-        has_match_doi = (
-            bib_match["doi"].notna() & (bib_match["doi"].astype("string") != "")
-        ).fillna(False)
-        bm = bib_match.loc[has_match_doi.to_numpy(dtype=bool), ["paper_id", "bib_id", "doi"]]
-        if len(bm) > 0:
-            keys = ["paper_id", "bib_id"]
-            matched = bm[keys].drop_duplicates()
-            anti = bibs.merge(matched, on=keys, how="left", indicator=True)
-            anti = anti[anti["_merge"] == "left_only"].drop(columns="_merge")
-            bibs = bind_rows([anti, bm])
-            bibs = bibs.sort_values(keys, kind="stable", na_position="last").reset_index(drop=True)
+    n_refs = len(bibs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
     db = db.assign(
         doi=db["doi"]
         .map(lambda v: v if isinstance(v, str) or is_missing(v) else as_character(v))
@@ -175,11 +172,10 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     # DOI in the database to every reference without a DOI (U117); DOIs match
     # whatever their case (U157)
     has_doi = (bibs["doi"].notna() & (bibs["doi"].astype("string") != "")).fillna(False)
-    bibs = (
-        _join_doi(bibs.loc[has_doi.to_numpy(dtype=bool)], db)
-        .drop_duplicates()
-        .reset_index(drop=True)
-    )
+    bibs_with_doi = bibs.loc[has_doi.to_numpy(dtype=bool)]
+    n_doi = len(bibs_with_doi.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
+    checked_text = _ref_checked_text(n_doi, n_refs)
+    bibs = _join_doi(bibs_with_doi, db).drop_duplicates().reset_index(drop=True)
 
     # consolidate xrefs, filter, and expand
     xref = table_of("xref")
@@ -275,7 +271,7 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
     report: Any
     if len(table) == 0:
         summary_text = "We detected no miscited papers"
-        report = summary_text
+        report = f"{checked_text} {summary_text}"
     else:
         to_warn = xrefs.loc[:, ["doi", "warning", "reftext"]].drop_duplicates()
 
@@ -293,7 +289,7 @@ def ref_miscitation(paper: Any, db: pd.DataFrame | None = None) -> dict[str, Any
             if not is_missing(c):
                 quotes_of.append(c)
 
-        report = []
+        report = [checked_text]
         for warn_doi, warning, reftext in to_warn.itertuples(index=False, name=None):
             head = f"**{_chr(warn_doi)}**\n\n{_chr(reftext)}\n\n{_chr(warning)}\n\n"
             all_instances = cited_by_doi.get(_key(warn_doi), [])

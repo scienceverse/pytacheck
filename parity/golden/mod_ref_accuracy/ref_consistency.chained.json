@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -120,6 +121,9 @@
           "refs_checked",
           "incoherent",
           "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable",
           "n_bib",
           "n_xrefs",
           "n_missing",
@@ -135,13 +139,31 @@
           {
             "t": "int",
             "v": [
-              4
+              2
             ]
           },
           {
             "t": "int",
             "v": [
-              2
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
             ]
           },
           {
@@ -177,6 +199,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -184,6 +212,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

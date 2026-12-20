@@ -211,3 +211,85 @@ def test_doi_lookup_year_and_authors() -> None:
     assert info["author"].iat[0] == "Smith, A; Org"
     assert info["editor"].iat[0] == "E; F"
     assert not math.isnan(float(info["year"].iat[0]))
+
+
+def test_doi_clean_percent_entities_and_sici() -> None:
+    # Wiley percent-encoded Unicode hyphen and BioOne/ESA SICI square brackets
+    assert (
+        doi_clean("10.1111/j.1461%E2%80%900248.2007.01033.x") == "10.1111/j.1461-0248.2007.01033.x"
+    )
+    sici = "10.1890/0012-9658(2002)083%5B2352:CARTAP%5D2.0.CO;2"
+    assert doi_clean(sici) == "10.1890/0012-9658(2002)083[2352:CARTAP]2.0.CO;2"
+    assert doi_valid_format(doi_clean(sici)) is True
+
+    # HTML entities inside DOIs and dual-issue "&" DOIs
+    assert (
+        doi_clean(
+            "10.1002/1097-4679%28197901%2935%3A1%26lt%3B60%3A%3Aaid-jclp2270350106%26gt%3B3.0.co%3B2-r"
+        )
+        == "10.1002/1097-4679(197901)35:1<60::aid-jclp2270350106>3.0.co;2-r"
+    )
+    assert doi_clean("10.1128/JVI.75.19.9129&ndash;9141.2001") == "10.1128/JVI.75.19.9129-9141.2001"
+    assert doi_clean("10.1207/s15327051hci1901%26amp%3B2%5F7") == "10.1207/s15327051hci1901&2_7"
+    assert doi_valid_format("10.1207/s15327752jpa5503&4_10") is True
+    assert doi_clean("10.1101/109876&x00A0;") == "10.1101/109876"
+    # numeric entity &#160; decoded before "#" fragment stripping
+    assert doi_clean("10.1101/109876&#160;end") == "10.1101/109876end"
+
+    # encoded %23, %20, %252F and balanced %5B/%5D preserved safely and idempotently
+    assert doi_clean("10.1234/abc%23def#frag") == "10.1234/abc%23def"
+    assert doi_clean(doi_clean("10.1234/abc%23def#frag")) == "10.1234/abc%23def"
+    assert doi_clean("10.1000/a%252Fb") == "10.1000/a%252Fb"
+    assert doi_clean(doi_clean("10.1000/a%252Fb")) == "10.1000/a%252Fb"
+    assert doi_clean("10.1000/a%20b") == "10.1000/a%20b"
+    assert doi_clean("10.1000/a%5B1%5D") == "10.1000/a[1]"
+    assert doi_clean(doi_clean("10.1000/foo%5D")) == doi_clean("10.1000/foo%5D")
+
+    # SICI check character ";2-#" is preserved
+    sici_hash = "10.1002/(SICI)1097-0193(1998)6:3<160::AID-HBM5>3.0.CO;2-#"
+    assert doi_clean(sici_hash) == sici_hash
+    assert doi_valid_format(sici_hash) is True
+
+    # stray %, NUL, newline, invalid UTF-8 do not error
+    assert doi_clean("10.1000/50%off%2Fx") == "10.1000/50%off/x"
+    assert doi_clean("10.1/a%zz") == "10.1/a%zz"
+    assert doi_clean("10.1/a%00b") == "10.1/a%00b"
+    assert doi_clean("10.1/a%0Ab") == "10.1/a%0Ab"
+    assert doi_clean("10.1/a%E9b") == "10.1/a%E9b"
+    assert doi_valid_format("10.1016/j,jneumeth.2006.11.017") is False
+
+
+def test_doi_lookup_scalar_json_and_null_date_parts(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_batch(urls, **kwargs):
+        return [
+            httpx.Response(
+                200,
+                headers={"content-type": "application/json"},
+                content=b'"scalar-string"',
+            ),
+            httpx.Response(
+                200,
+                headers={"content-type": "application/json"},
+                content=b'{"DOI":"10.1/x","title":"T","published":{"date-parts":[[null]]}}',
+            ),
+        ]
+
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    res = doi_lookup(["10.1/scalar", "10.1/x"])
+    assert len(res) == 2
+    assert pd.isna(res["title"].iloc[0])
+    assert res["title"].iloc[1] == "T"
+    assert pd.isna(res["year"].iloc[1])
+
+
+def test_doi_resolves_429_5xx_na_and_forwards_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen_timeout: list[float | None] = []
+
+    def fake_batch(urls, timeout_s=None, **kwargs):
+        seen_timeout.append(timeout_s)
+        return [httpx.Response(429), httpx.Response(503), httpx.Response(404)]
+
+    monkeypatch.setattr("metacheck.http.batch_query", fake_batch)
+    res = doi_resolves(["10.1038/a", "10.1038/b", "10.1038/c"], timeout=7)
+    assert seen_timeout == [7]
+    assert res == [None, None, False]

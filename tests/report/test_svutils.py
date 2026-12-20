@@ -128,6 +128,7 @@ def test_pb_prints_nothing_when_quiet(monkeypatch):
 
 
 def test_pb_draws_on_a_terminal(monkeypatch):
+    monkeypatch.setenv("TERM", "xterm-256color")
     stream = TTY()
     monkeypatch.setattr(sys, "stderr", stream)
     verbose(True)
@@ -144,6 +145,7 @@ def test_pb_draws_on_a_terminal(monkeypatch):
 
 def test_pb_bars_share_one_display(monkeypatch):
     # a spinner with a bar inside it (repo_check, the archive downloads): rich allows one live display
+    monkeypatch.setenv("TERM", "xterm-256color")
     stream = TTY()
     monkeypatch.setattr(sys, "stderr", stream)
     verbose(True)

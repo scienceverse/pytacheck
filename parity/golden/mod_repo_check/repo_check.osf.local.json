@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -68,6 +69,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -328,6 +330,22 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p_osf_local",
@@ -356,7 +374,7 @@
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6935bc117049c887a125cb25/' target='_blank'>bad.R<\/a><\/td><td>172 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a><\/td><td>413 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6935c4679ca0f02ea72a1a31/' target='_blank'>example2.csv<\/a><\/td><td>5 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/629bx<\/td><td><a href='https://osf.io/download/6976438ff9da155d0565c720/' target='_blank'>Archive.zip<\/a><\/td><td>6.4 kB<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>analysis_no_comments.R<\/td><td>85 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>analysis.R<\/td><td>166 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>data.csv<\/td><td>12 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>README.md<\/td><td>48 B<\/td><td>readme<\/td><\/tr><tr class=\"odd\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>stata_latin1.do<\/td><td>112 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>stata_utf16.do<\/td><td>134 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>upstream/metacheck/tests/testthat/fixtures/code_files<\/td><td>helper.R<\/td><td>55 B<\/td><td>code<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (7 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>analysis_no_comments.R<\/td><td>ex2<\/td><td>analysis_no_comments.R<\/td><\/tr><tr class=\"even\"><td>analysis.R<\/td><td>ex2<\/td><td>analysis.R<\/td><\/tr><tr class=\"odd\"><td>stata_latin1.do<\/td><td>ex2<\/td><td>stata_latin1.do<\/td><\/tr><tr class=\"even\"><td>stata_utf16.do<\/td><td>ex2<\/td><td>stata_utf16.do<\/td><\/tr><tr class=\"odd\"><td>helper.R<\/td><td>ex2<\/td><td>subdir/helper.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>ex1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>data.csv<\/td><td>ex2<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex1<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (7 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>repo 1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>repo 1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>analysis_no_comments.R<\/td><td>repo 2<\/td><td>analysis_no_comments.R<\/td><\/tr><tr class=\"even\"><td>analysis.R<\/td><td>repo 2<\/td><td>analysis.R<\/td><\/tr><tr class=\"odd\"><td>stata_latin1.do<\/td><td>repo 2<\/td><td>stata_latin1.do<\/td><\/tr><tr class=\"even\"><td>stata_utf16.do<\/td><td>repo 2<\/td><td>stata_utf16.do<\/td><\/tr><tr class=\"odd\"><td>helper.R<\/td><td>repo 2<\/td><td>subdir/helper.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>repo 1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>data.csv<\/td><td>repo 2<\/td><td>data.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>repo 1<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -527,6 +545,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -546,6 +570,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -614,6 +639,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -750,9 +779,9 @@
         "t": "df",
         "nrow": 1,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -770,19 +799,19 @@
           {
             "t": "chr",
             "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "https://osf.io/629bx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
             ]
           },
           {
@@ -1281,10 +1310,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -1292,10 +1318,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -1373,6 +1396,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

@@ -146,12 +146,10 @@ def test_report_paperlist_error_is_a_warning(tmp_path, monkeypatch):
     paper = pc.read([PSYCHSCI / "0956797613520608.json", PSYCHSCI / "0956797614522816.json"])
     rr = importlib.import_module("metacheck.report.report")
 
-    calls = {"n": 0}
     real = rr.report_module_run
 
     def flaky(*args, **kwargs):
-        calls["n"] += 1
-        if calls["n"] == 1:
+        if getattr(args[0], "paper_id", None) == paper.names[0]:
             raise RuntimeError("nope")
         return real(*args, **kwargs)
 

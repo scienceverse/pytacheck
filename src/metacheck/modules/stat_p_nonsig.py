@@ -85,9 +85,12 @@ _GUIDANCE_OUTRO = (
     """,
     keywords=["results"],
     author=["Daniel Lakens <D.Lakens@tue.nl>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def stat_p_nonsig(paper: Any) -> dict[str, Any]:
+def stat_p_nonsig(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/stat_p_nonsig.R::stat_p_nonsig()``."""
     from metacheck.stats.helpers import _p_not_test
     from metacheck.text.expand import text_expand

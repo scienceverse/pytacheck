@@ -1,4 +1,5 @@
 {
-"reg_check.echo.demo": {"r": "6ce02f4945395686", "py": "641d3d5f8b855b15", "diff": ["table.prereg_summary[]"]},
-"reg_check.tables.echo": {"r": "90165b352122c2ad", "py": "12632f6778069841", "diff": ["[].prereg_summary[]"]}
+"reg_check.echo.env_base_url": {"r": "9a55dc24174cc21a", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.echo.groq_dimensions": {"r": "9e54a179aaaf502c", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.groq_no_token": {"r": "f00fae04113320ef", "py": "acae555ac3b67138", "diff": ["na_replace", "report[]", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]}
 }

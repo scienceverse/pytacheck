@@ -180,9 +180,7 @@ def test_repo_check_online_listings_overlap_and_preserve_order(monkeypatch):
     )
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        files, meta = rc_mod._online_listings(
-            repos, osf_license=False, cache=False, bar=None, first_pid=lambda: "p1"
-        )
+        files, meta = rc_mod._online_listings(repos, cache=False, bar=None, first_pid=lambda: "p1")
 
     keys = [k for k, df in files if len(df) > 0]
     assert keys == ["zenodo", "figshare"]

@@ -649,7 +649,7 @@ def _run_entries_parallel(
         prev_map: dict[str, Any] = {}
         for j in u[:-1]:
             mo = completed[j]
-            prev_map[labels[j]] = replace(mo, paper=None, summary_table=None, prev_outputs={})
+            prev_map[mo.module] = replace(mo, paper=None, summary_table=None, prev_outputs={})
         last_mo = completed[u[-1]]
         return replace(
             last_mo,
@@ -795,11 +795,12 @@ def run_modules(
         running_module,
         trusted_scope,
     )
-    from metacheck.module import ModuleOutput, module_run, run_session
+    from metacheck.module import ModuleOutput, module_run, run_session, use
     from metacheck.presets import label as label_of
     from metacheck.report.report import _prefetch_pubpeer, _resolve_workers
 
     entries = _entries(selection)
+    offline_sel = bool(getattr(selection, "offline", False))
     refs = [ref for ref, _ in entries]
     labels = [label_of(ref) for ref in refs]
     args_map = {lbl: a for lbl, (_, a) in zip(labels, entries, strict=True) if a}
@@ -815,7 +816,12 @@ def run_modules(
     # a trusted scope (run_session() alone grants none): the chain does not edit
     # its papers, so each paper's Doc is built once for all the modules;
     # a request session coalesces identical metadata GET/HEAD calls across modules
-    with run_session(), trusted_scope(), http._request_session():
+    with (
+        use(offline=True if offline_sel else None),
+        run_session(),
+        trusted_scope(),
+        http._request_session(),
+    ):
         _prefetch_pubpeer(paper, refs, args_map)
         if use_parallel:
             outputs = _run_entries_parallel(paper, entries, labels, workers)

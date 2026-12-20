@@ -198,13 +198,23 @@ def _is_true_flag(v: Any) -> bool:
     return isinstance(v, bool | np.bool_) and bool(v)
 
 
+_TIER_LABELS: dict[str, str] = {
+    "unresolved": "DOI not found",
+    "registered": "not checked",
+    "unconfirmed": "not checked",
+    "not_checked": "not looked up",
+    "unreadable": "not read",
+}
+
+
 def _accuracy_mismatches(acc: pd.DataFrame) -> pd.DataFrame:
     """The ``accuracy_mismatch`` table ref_summary joins from ``ref_accuracy``.
 
-    One row per reference (its first row), with ``"no match"`` when the reference
-    had no match, else the names of its ``*_mismatch`` columns that are ``TRUE``
-    (``"doi, year"``). References without a mismatch are left out, and a table
-    without ``no_match`` has no reference without a match (U119).
+    One row per reference (its first row), mapping ``not_found`` /
+    ``search_failed`` / ``no_match`` + ``tier`` or the names of ``*_mismatch``
+    columns that are ``TRUE`` (``"doi, year"``). References without a mismatch
+    are left out, and a table without ``no_match`` has no reference without a
+    match (U119).
     """
     acc = _first_columns(acc)
     (codes,) = _key_codes([acc], _KEYS)
@@ -212,11 +222,23 @@ def _accuracy_mismatches(acc: pd.DataFrame) -> pd.DataFrame:
     acc = acc.loc[first].reset_index(drop=True)
     mm = [str(c) for c in acc.columns if str(c).endswith("_mismatch")]
     no_match = acc["no_match"].tolist() if "no_match" in acc.columns else [None] * len(acc)
+    not_found = acc["not_found"].tolist() if "not_found" in acc.columns else [None] * len(acc)
+    search_failed = (
+        acc["search_failed"].tolist() if "search_failed" in acc.columns else [None] * len(acc)
+    )
+    tier = acc["tier"].tolist() if "tier" in acc.columns else [None] * len(acc)
     flags = {m: acc[m].tolist() for m in mm}
     values: list[str | None] = []
     for i in range(len(acc)):
+        if _is_true_flag(not_found[i]):
+            values.append("not found")
+            continue
+        if _is_true_flag(search_failed[i]):
+            values.append("not checked")
+            continue
         if _is_true_flag(no_match[i]):
-            values.append("no match")
+            t_val = None if is_missing(tier[i]) else str(tier[i])
+            values.append(_TIER_LABELS.get(t_val, "no match") if t_val is not None else "no match")
             continue
         hit = [m[: -len("_mismatch")] for m in mm if _is_true_flag(flags[m][i])]
         values.append(", ".join(hit) if hit else None)
@@ -289,9 +311,21 @@ def _has_rows(x: Any) -> bool:
     """,
     keywords=["reference"],
     author=["Lisa DeBruine <debruine@gmail.com>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
+    },
 )
-def ref_summary(paper: Any, **kwargs: Any) -> dict[str, Any]:  # noqa: ARG001 - R `...`
+def ref_summary(
+    paper: Any,
+    *,
+    llm: bool | None = None,  # noqa: ARG001 - handled by module_run()
+    **kwargs: Any,  # noqa: ARG001 - R `...`
+) -> dict[str, Any]:
     """Port of ``inst/modules/ref_summary.R::ref_summary()``.
 
     Joins the tables of the reference modules run earlier in a

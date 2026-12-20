@@ -7,6 +7,8 @@ notebook scripts, plus stored score columns (``score_of`` from ``data_check``).
 
 from __future__ import annotations
 
+import functools
+import hashlib
 import os
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
@@ -30,15 +32,19 @@ if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
+    "_code_file_statements",
     "_code_measurement_models",
     "_code_name_vector",
+    "_code_score_only_counts",
     "_code_score_statements",
     "_code_statement_columns",
     "_code_statements_of",
     "_code_target",
     "_code_words",
     "_code_written_sums",
+    "_same_file_before",
     "_scale_groups_add_evidence",
+    "_scale_structure",
     "_score_of_columns",
 ]
 
@@ -59,6 +65,13 @@ _CODE_ROW_SUMMARY_RE = (
     r"group_by\s*\(|\bAGGREGATE\b|\.groupby\s*\(|\.agg\s*\()"
 )
 _CODE_ROWWISE_RE = r"(rowwise|c_across|rowMeans|rowSums|row_means|row_sums|axis\s*=\s*1)"
+_CODE_NON_R_PY_SCORE_RE = (
+    r"\b(MEAN|SUM)(\.[0-9]+)?\s*\(|\brow(mean|total)\b|\bapply\s*\([^,]*,\s*1\s*,"
+)
+_CODE_MEAN_SUM_CALL_RE = r"(?<![A-Za-z0-9_.])(mean|sum)\s*\("
+_CODE_COMPARE_RE = r"==|!=|<=|>=|%in%|<|>"
+_CODE_COUNT_FN_RE = r"\b(is\.na|grepl|names)\s*\("
+_CODE_PIPE_ASSIGN_RE = r"%>%|\|>|<-|->|<<-"
 
 _TARGET_RE = (
     r"""([A-Za-z_][A-Za-z0-9_.]*)["'\]]*\s*(<-|=)\s*([A-Za-z_.]+::)?"""
@@ -100,6 +113,160 @@ _SEQ_RE = (
 
 def _unique_preserve(items: Iterable[str]) -> list[str]:
     return list(dict.fromkeys(items))
+
+
+def _code_score_only_counts(s: str) -> bool:
+    """Whether a statement's ``mean()`` / ``sum()`` calls only count or compare.
+
+    Port of ``R/scale-evidence.R::.code_score_only_counts()``.
+    """
+    if grepl(_CODE_ROWWISE_RE, s, perl=True) or grepl(_CODE_NON_R_PY_SCORE_RE, s, perl=True):
+        return False
+    matches = list(compile_r(_CODE_MEAN_SUM_CALL_RE, perl=True).finditer(s))
+    if not matches:
+        return False
+    pipe_assign_re = compile_r(_CODE_PIPE_ASSIGN_RE)
+    cmp_re = compile_r(_CODE_COMPARE_RE)
+    cnt_re = compile_r(_CODE_COUNT_FN_RE, perl=True)
+    n = len(s)
+    for m in matches:
+        from_idx = m.end()
+        i = from_idx
+        depth = 1
+        while i < n and depth > 0:
+            ch = s[i]
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            i += 1
+        arg = s[from_idx : max(from_idx, i - 1)] if depth == 0 else s[from_idx:]
+        bare = pipe_assign_re.sub(" ", arg)
+        if cmp_re.search(bare) is None and cnt_re.search(arg) is None:
+            return False
+    return True
+
+
+def _scale_structure(
+    structure_df: pd.DataFrame | None,
+    code_tbl: pd.DataFrame | None = None,
+    deposit_files: str | Iterable[Any] | None = None,
+) -> pd.DataFrame | None:
+    """The deposit's files as the scale steps need them.
+
+    Port of ``R/scale-evidence.R::.scale_structure()``: fills missing
+    ``file_location`` on code rows from ``code_check``'s table when those
+    files exist on disk, and appends name-only rows for additional
+    *deposit_files* not already in ``file_name``.
+    """
+    import pandas as pd
+
+    if not isinstance(structure_df, pd.DataFrame):
+        return structure_df
+    s = structure_df.copy()
+
+    def _key_list(df: pd.DataFrame) -> list[str]:
+        repos = df["repo_url"].tolist()
+        paths = df["file_path"].tolist()
+        out: list[str] = []
+        for r, fp in zip(repos, paths, strict=True):
+            rs = "NA" if is_missing(r) else str(r)
+            fps = "NA" if is_missing(fp) else str(fp)
+            norm = sub("^/+", "", gsub(r"[\\]", "/", fps))
+            out.append(f"{rs}\r{norm}")
+        return out
+
+    if (
+        len(s) > 0
+        and isinstance(code_tbl, pd.DataFrame)
+        and len(code_tbl) > 0
+        and all(c in s.columns for c in ("repo_url", "file_path", "file_location", "data_type"))
+        and all(c in code_tbl.columns for c in ("repo_url", "file_path", "file_location"))
+    ):
+        code_keys = _key_list(code_tbl)
+        code_locs = [as_str(v) for v in code_tbl["file_location"].tolist()]
+        first_loc: dict[str, str | None] = {}
+        for k, loc in zip(code_keys, code_locs, strict=True):
+            first_loc.setdefault(k, loc)
+        s_keys = _key_list(s)
+        s_dtype = [as_str(v) for v in s["data_type"].tolist()]
+        s_loc = [as_str(v) for v in s["file_location"].tolist()]
+        new_loc = list(s["file_location"].tolist())
+        changed = False
+        for i, k in enumerate(s_keys):
+            if s_dtype[i] == "code" and (s_loc[i] is None or s_loc[i] == ""):
+                cand = first_loc.get(k)
+                if cand is not None and cand != "" and os.path.exists(cand):
+                    new_loc[i] = cand
+                    changed = True
+        if changed:
+            s["file_location"] = pd.Series(new_loc, dtype="string", index=s.index)
+
+    if deposit_files is not None and "file_name" in s.columns:
+        raw_df = [deposit_files] if isinstance(deposit_files, str) else list(deposit_files)
+        existing = {as_str(v) for v in s["file_name"].tolist() if not is_missing(v)}
+        more: list[str] = []
+        seen_more: set[str] = set()
+        for item in raw_df:
+            if is_missing(item):
+                continue
+            bn = os.path.basename(str(item).replace("\\", "/"))
+            if bn not in existing and bn not in seen_more:
+                seen_more.add(bn)
+                more.append(bn)
+        if more:
+            add_data: dict[str, Any] = {}
+            for col in s.columns:
+                if col == "file_name":
+                    add_data[col] = pd.Series(more, dtype="string")
+                else:
+                    dtype = s[col].dtype
+                    if isinstance(dtype, pd.StringDtype) or dtype == "object":
+                        add_data[col] = pd.Series([pd.NA] * len(more), dtype=dtype)
+                    else:
+                        try:
+                            add_data[col] = pd.Series([pd.NA] * len(more), dtype=dtype)
+                        except (TypeError, ValueError):
+                            add_data[col] = pd.Series([None] * len(more), dtype=object)
+            add = pd.DataFrame(add_data)
+            s = pd.concat([s, add], ignore_index=True)
+    return s
+
+
+def _same_file_before(paths: Sequence[str | os.PathLike[str]]) -> list[bool]:
+    """Which of *paths* hold the same bytes as an earlier file in *paths*.
+
+    Port of ``R/scale-evidence.R::.same_file_before()``: only files of equal
+    byte size are hashed (MD5).
+    """
+    sizes: list[int | None] = []
+    size_counts: dict[int, int] = {}
+    for p in paths:
+        try:
+            sz = os.path.getsize(p)
+        except OSError:
+            sz = None
+        sizes.append(sz)
+        if sz is not None:
+            size_counts[sz] = size_counts.get(sz, 0) + 1
+
+    seen_md5: set[str] = set()
+    out: list[bool] = []
+    for p, sz in zip(paths, sizes, strict=True):
+        if sz is None or size_counts.get(sz, 0) < 2:
+            out.append(False)
+            continue
+        try:
+            h = hashlib.md5(Path(p).read_bytes(), usedforsecurity=False).hexdigest()
+        except OSError:
+            out.append(False)
+            continue
+        if h in seen_md5:
+            out.append(True)
+        else:
+            seen_md5.add(h)
+            out.append(False)
+    return out
 
 
 def _score_of_columns(score_of: Any, nm: Sequence[str]) -> list[str]:
@@ -207,8 +374,10 @@ def _code_name_vector(s: str) -> list[str]:
         inner = sub(r"[])]$", "", inner)
         parts = [trimws(x) for x in strsplit(inner, ",", fixed=True)]
         return [gsub(r"""^["']|["']$""", "", x) for x in parts if x]
+    if not grepl(r"^(paste0?|sprintf)\s*\(.*\)$", rhs):
+        return []
     sq = _code_words(rhs, "")["sequences"]
-    if len(sq) == 1 and grepl(r"^(paste0?|sprintf)\s*\(.*\)$", rhs):
+    if len(sq) == 1:
         return list(sq[0]["names"])
     return []
 
@@ -353,10 +522,108 @@ def _read_ipynb_lines(txt: Sequence[str]) -> list[str]:
     return lines
 
 
+def _code_file_statements(p: str) -> dict[str, Any]:
+    """The score/reliability/model statements and name-vector sets of one code file.
+
+    Port of ``R/scale-evidence.R::.code_file_statements()``.
+    """
+    from metacheck.codecheck.core import code_read
+
+    out: list[dict[str, Any]] = []
+    sets: list[dict[str, Any]] = []
+    ext = Path(p).suffix.lstrip(".").lower()
+    try:
+        txt = list(code_read(p))
+    except Exception:
+        txt = []
+    if not txt:
+        return {"rows": out, "sets": sets}
+    if ext == "ipynb":
+        try:
+            txt = _read_ipynb_lines(txt)
+        except Exception:
+            txt = []
+        # a notebook without code cells has no lines (#891)
+        if not txt:
+            return {"rows": out, "sets": sets}
+
+    def add_simple_row(
+        line: int,
+        kind: str,
+        target: str | None,
+        comment: str | None,
+        text: str,
+        words: list[str],
+    ) -> None:
+        out.append(
+            {
+                "code_file": p,
+                "line": line,
+                "kind": kind,
+                "target": target,
+                "comment": comment,
+                "text": text[:300],
+                "words": words,
+                "ranges": [],
+                "stems": [],
+                "contains": [],
+                "sequences": [],
+            }
+        )
+
+    score_pat = compile_r(_CODE_SCORE_RE, perl=True, ignore_case=False)
+    rowmean_start_pat = compile_r("^(rowmean|rowtotal)")
+    summary_pat = compile_r(_CODE_ROW_SUMMARY_RE, perl=True)
+    rowwise_pat = compile_r(_CODE_ROWWISE_RE, perl=True)
+    rel_pat = compile_r(_CODE_RELIABILITY_RE, perl=True, ignore_case=True)
+
+    for s in _code_statements_of(txt, ext):
+        stext = s["text"]
+        may_score = (
+            score_pat.search(stext) is not None
+            or rowmean_start_pat.search(stext.lower()) is not None
+        ) and not (summary_pat.search(stext) is not None and rowwise_pat.search(stext) is None)
+        is_score = may_score and not _code_score_only_counts(stext)
+        is_rel = rel_pat.search(stext) is not None
+        sums = _code_written_sums(stext) if "+" in stext else []
+        for ws in sums:
+            add_simple_row(s["line"], "score", ws["target"], s["comment"], ws["text"], ws["words"])
+
+        assigns = "=" in stext or "<-" in stext
+        target = None if ((is_rel and not is_score) or not assigns) else _code_target(stext)
+        if not is_score and not is_rel and not sums and target is not None:
+            vec = _code_name_vector(stext)
+            sets.append({"target": target, "names": vec if len(vec) >= 2 else None})
+        if not is_score and not is_rel:
+            continue
+        w = _code_words(stext, ext)
+        out.append(
+            {
+                "code_file": p,
+                "line": s["line"],
+                "kind": "reliability" if is_rel else "score",
+                "target": target,
+                "comment": s["comment"],
+                "text": stext[:300],
+                "words": w["words"],
+                "ranges": w["ranges"],
+                "stems": w["stems"],
+                "contains": w["contains"],
+                "sequences": w["sequences"],
+            }
+        )
+
+    for f in _code_measurement_models(txt):
+        add_simple_row(f["line"], "measurement model", f["target"], None, f["text"], f["items"])
+
+    return {"rows": out, "sets": sets}
+
+
 def _code_score_statements(
     paths: str | os.PathLike[str] | Iterable[Any],
     max_files: int = 100,
     max_size: int = 2_000_000,
+    max_total: int = 20_000_000,
 ) -> pd.DataFrame:
     """Statements of authors' scripts that compute scales or test reliability.
 
@@ -369,7 +636,7 @@ def _code_score_statements(
     """
     import pandas as pd
 
-    from metacheck.codecheck.core import code_read
+    from metacheck.module import _session_file_memo
 
     if isinstance(paths, str | os.PathLike):
         raw_paths: list[Any] = [paths]
@@ -386,103 +653,41 @@ def _code_score_statements(
     if not valid_paths:
         return _empty_statements_df()
 
-    valid_paths = valid_paths[:max_files]
+    dups = _same_file_before(valid_paths)
+    valid_paths = [p for p, is_dup in zip(valid_paths, dups, strict=True) if not is_dup][:max_files]
+
+    sizes: list[int] = []
+    for p in valid_paths:
+        try:
+            sizes.append(os.path.getsize(p))
+        except OSError:
+            sizes.append(0)
+    readable = [sz <= max_size for sz in sizes]
+    if sum(sz for sz, ok in zip(sizes, readable, strict=True) if ok) > max_total:
+        by_size = sorted((i for i, ok in enumerate(readable) if ok), key=lambda i: sizes[i])
+        cum = 0
+        for i in by_size:
+            cum += sizes[i]
+            if cum > max_total:
+                readable[i] = False
+    valid_paths = [p for p, ok in zip(valid_paths, readable, strict=True) if ok]
+
     rows: list[dict[str, Any]] = []
     sets: dict[str, list[str]] = {}
 
-    score_pat = compile_r(_CODE_SCORE_RE, perl=True, ignore_case=False)
-    rowmean_start_pat = compile_r("^(rowmean|rowtotal)")
-    summary_pat = compile_r(_CODE_ROW_SUMMARY_RE, perl=True)
-    rowwise_pat = compile_r(_CODE_ROWWISE_RE, perl=True)
-    rel_pat = compile_r(_CODE_RELIABILITY_RE, perl=True, ignore_case=True)
-
     for p in valid_paths:
-        try:
-            if os.path.getsize(p) > max_size:
-                continue
-        except OSError:
-            continue
-        ext = Path(p).suffix.lstrip(".").lower()
-        try:
-            txt = list(code_read(p))
-        except Exception:
-            txt = []
-        if not txt:
-            continue
-        if ext == "ipynb":
-            try:
-                txt = _read_ipynb_lines(txt)
-            except Exception:
-                txt = []
-            if not txt:
-                continue
-
-        def add_simple_row(
-            line: int,
-            kind: str,
-            target: str | None,
-            comment: str | None,
-            text: str,
-            words: list[str],
-            _p: str = p,
-        ) -> None:
-            rows.append(
-                {
-                    "code_file": _p,
-                    "line": line,
-                    "kind": kind,
-                    "target": target,
-                    "comment": comment,
-                    "text": text[:300],
-                    "words": words,
-                    "ranges": [],
-                    "stems": [],
-                    "contains": [],
-                    "sequences": [],
-                }
-            )
-
-        for s in _code_statements_of(txt, ext):
-            stext = s["text"]
-            w = _code_words(stext, ext)
-            is_score = (
-                score_pat.search(stext) is not None
-                or rowmean_start_pat.search(stext.lower()) is not None
-            ) and not (summary_pat.search(stext) is not None and rowwise_pat.search(stext) is None)
-            is_rel = rel_pat.search(stext) is not None
-            sums = _code_written_sums(stext)
-            for ws in sums:
-                add_simple_row(
-                    s["line"], "score", ws["target"], s["comment"], ws["text"], ws["words"]
-                )
-
-            target = None if (is_rel and not is_score) else _code_target(stext)
-            if not is_score and not is_rel and not sums and target is not None:
-                vec = _code_name_vector(stext)
-                if len(vec) >= 2:
-                    sets[target] = vec
-                else:
-                    sets.pop(target, None)
-            if not is_score and not is_rel:
-                continue
-            rows.append(
-                {
-                    "code_file": p,
-                    "line": s["line"],
-                    "kind": "reliability" if is_rel else "score",
-                    "target": target,
-                    "comment": s["comment"],
-                    "text": stext[:300],
-                    "words": w["words"],
-                    "ranges": w["ranges"],
-                    "stems": w["stems"],
-                    "contains": w["contains"],
-                    "sequences": w["sequences"],
-                }
-            )
-
-        for f in _code_measurement_models(txt):
-            add_simple_row(f["line"], "measurement model", f["target"], None, f["text"], f["items"])
+        one = _session_file_memo(
+            "code_score_statements",
+            p,
+            None,
+            functools.partial(_code_file_statements, p),
+        )
+        rows.extend(one["rows"])
+        for a in one["sets"]:
+            if a["names"] is None:
+                sets.pop(a["target"], None)
+            else:
+                sets[a["target"]] = list(a["names"])
 
     if not rows:
         return _empty_statements_df(sets)

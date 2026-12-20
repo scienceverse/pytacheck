@@ -179,34 +179,17 @@ def _summary(paper: Any, value: float) -> pd.DataFrame:
 
 
 def _full_text(paper: Any) -> str:
-    """``paste(p$text$text, collapse = " ")``, excluding the references section."""
-    if paper is None:
-        return ""
-    text = paper.get("text")  # R: p$text is NULL when absent
-    if text is None or "text" not in text.columns:
-        return ""
-    rows = text
-    sec = paper.get("section") if hasattr(paper, "get") else None
-    if (
-        isinstance(sec, pd.DataFrame)
-        and "section_id" in rows.columns
-        and {"section_id", "section_type"} <= set(sec.columns)
-    ):
-        ref_ids = set(
-            sec.loc[sec["section_type"].astype("string") == "references", "section_id"]
-            .dropna()
-            .tolist()
-        )
-        if ref_ids:
-            keep = ~rows["section_id"].isin(ref_ids).fillna(False).to_numpy(dtype=bool)
-            rows = rows.loc[keep]
-    elif "section_type" in rows.columns:
-        keep = (
-            (rows["section_type"].astype("string") != "references")
-            .fillna(True)
-            .to_numpy(dtype=bool)
-        )
-        rows = rows.loc[keep]
+    """``paste(if (nrow(body_rows)) body_rows$text else p$text$text, collapse = " ")``."""
+    from metacheck.stats.core import _non_ref_text_rows
+
+    body_rows = _non_ref_text_rows(paper)
+    if body_rows is not None and len(body_rows) > 0 and "text" in body_rows.columns:
+        rows = body_rows
+    else:
+        text = paper.get("text") if hasattr(paper, "get") else None
+        if text is None or "text" not in text.columns:
+            return ""
+        rows = text
     return " ".join("NA" if is_missing(t) else str(t) for t in rows["text"].tolist())
 
 
@@ -218,6 +201,23 @@ def _count(j: Sequence[str | None], value: str) -> int:
     through ``na_replace`` (UPSTREAM_ISSUES U120).
     """
     return sum(v == value for v in j if v is not None)
+
+
+def _is_local_regcheck(client: str, base_url: str | None) -> bool:
+    """Whether RegCheck targets only a local Ollama server on loopback."""
+    from urllib.parse import urlparse
+
+    from metacheck.db.regcheck import _match_client, regcheck_base_url
+
+    try:
+        matched = _match_client(client)
+    except ValueError:
+        # Let regcheck_compare() report the invalid client name (fails before any HTTP call).
+        return True
+    if matched != "ollama":
+        return False
+    host = (urlparse(regcheck_base_url(matched, base_url)).hostname or "").lower()
+    return host in {"localhost", "127.0.0.1", "::1"}
 
 
 @module(
@@ -267,6 +267,10 @@ def _count(j: Sequence[str | None], value: str) -> int:
         "for ollama, the hosted RegCheck app otherwise)",
         "dimensions": "optional data frame with columns `dimension` and `definition` to "
         "override RegCheck's default comparison dimensions",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default "
+        "copies the global setting `llm_use()`. When explicitly FALSE (or when `llm_use()` "
+        "is FALSE for a hosted/remote RegCheck endpoint), comparison is skipped so no "
+        "manuscript text is submitted",
     },
 )
 def reg_check(
@@ -274,6 +278,7 @@ def reg_check(
     client: str = "ollama",
     base_url: str | None = None,
     dimensions: pd.DataFrame | None = None,
+    llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of inst/modules/reg_check.R::reg_check().
 
@@ -285,15 +290,37 @@ def reg_check(
     ``"fail"`` (the check could not run; metacheck returns ``"error"``, which
     is not a traffic light, U30).
     """
-    from metacheck.module import get_prev_outputs, module_run
+    from metacheck.llm import llm_use
+    from metacheck.module import _module_llm_set, get_prev_outputs, module_run, use_setting
     from metacheck.papers.model import PaperList
     from metacheck.utils import message
+
+    llm_explicit = _module_llm_set(llm)
+    offline_mode = bool(use_setting("offline", False))
+    if (
+        offline_mode
+        or llm_explicit is False
+        or (llm_explicit is None and not llm_use() and not _is_local_regcheck(client, base_url))
+    ):
+        reason = (
+            "offline mode is active"
+            if offline_mode
+            else "llm = FALSE"
+            if llm_explicit is False
+            else "LLM use is disabled (set llm_use(TRUE) or llm = TRUE for a remote RegCheck service)"
+        )
+        return {
+            "traffic_light": "na",
+            "summary_text": f"RegCheck comparison was not run because {reason}.",
+            "na_replace": 0,
+            "summary_table": _summary(paper, 0.0),
+        }
 
     # get prereg info ----
     # from a chained prereg_check run, or by running prereg_check now
     prereg_info = get_prev_outputs("prereg_check", "table")
     if prereg_info is None:
-        prereg_out = module_run(paper, "prereg_check")
+        prereg_out = module_run(paper, "prereg_check", llm=llm)
         prereg_info = prereg_out.table
 
     ## no preregistrations ----
