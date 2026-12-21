@@ -7,6 +7,13 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+- The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
+  without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
+  `lmstudio/` or `vllm/`. When one of these servers reports that structured
+  output reached the token limit, Python skips repeated attempts at the same limit.
+  Check existing model and endpoint settings before upgrading. An existing
+  local model setting can enable processing of uploaded papers on startup.
+
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)
 
 - **Changed:** the parity checks compare pytacheck with metacheck `dev` at `017a89a` (0.5.2.39) instead of `3b373fb` (0.5.2.26). Every golden (including accuracy goldens) and the R reference image were regenerated, and `retractionwatch`, `scale_meta`, `scale_items`, `scale_scoring`, and `en_us_words` resources were updated.

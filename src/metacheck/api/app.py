@@ -97,11 +97,10 @@ That bind check belongs to ``pytacheck serve``; ``uvicorn`` starts the app with
 whatever host it is given.
 
 Run with ``pytacheck serve`` or ``uvicorn metacheck.api.app:create_app --factory``.
-LLM configuration follows the plumber API: when ``GEMINI_API_KEY`` (or
-``GOOGLE_API_KEY``) is set,
-LLM use is switched on with ``METACHECK_LLM_MODEL`` (default
-``google_gemini/gemini-3.1-flash-lite-preview``) and ``METACHECK_LLM_MAX_CALLS``
-(default 200).
+Set ``METACHECK_LLM_MODEL`` to an explicit ``ollama/``, ``lmstudio/`` or
+``vllm/`` model to use a self-hosted server. With ``GEMINI_API_KEY`` or
+``GOOGLE_API_KEY``, the default is ``google_gemini/gemini-3.1-flash-lite-preview``.
+Both paths respect ``METACHECK_LLM_MAX_CALLS`` (default 200).
 """
 
 from __future__ import annotations
@@ -417,17 +416,27 @@ def info_fields(paper: Any, fields: list[str]) -> Any:
 
 
 def _configure_llm() -> None:
-    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
-        LOG.info("GEMINI_API_KEY (or GOOGLE_API_KEY) not set — LLM modules will use fallbacks")
+    model = (env_get("LLM_MODEL") or "").strip()
+    local = re.fullmatch(r"(ollama|lmstudio|vllm)/\S+", model)
+    if not (local or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+        LOG.info("No local model or Gemini key configured. LLM modules will use fallbacks.")
         return
     try:
         from metacheck.llm import llm_max_calls, llm_model, llm_use
     except ImportError:  # pragma: no cover - LLM support not installed
         LOG.warning("LLM support unavailable; LLM modules will use fallbacks")
         return
-    llm_use(True)
-    llm_model(env_get("LLM_MODEL") or "google_gemini/gemini-3.1-flash-lite-preview")
+    if model.startswith("vllm/"):
+        from metacheck.utils import get_option, options
+
+        base = os.environ.get("VLLM_BASE_URL", "").strip()
+        if base:
+            options({"metacheck.llm.vllm.base_url": base})
+        elif not get_option("metacheck.llm.vllm.base_url"):
+            raise ApiConfigError("Set VLLM_BASE_URL to the vLLM endpoint including /v1.")
     llm_max_calls(int(env_get("LLM_MAX_CALLS") or 200))
+    llm_model(model or "google_gemini/gemini-3.1-flash-lite-preview")
+    llm_use(True)
     LOG.info("LLM enabled: %s", llm_model())
 
 

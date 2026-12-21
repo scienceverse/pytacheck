@@ -56,8 +56,8 @@ means the value is a key or token, which the package never logs.
 | `GROBID_URL` | `METACHECK_GROBID_URL`, `PYTACHECK_GROBID_URL` | the built-in list | A comma-separated list replaces the built-in list of Grobid servers. |
 | `LITERALS` | `METACHECK_LITERALS`, `PYTACHECK_LITERALS` | on | `off`, `0`, `false` or `no` (any case) turns off the required-literal prefilter (`required_literals()`, `detect_many()`), so a suspected missed match can be ruled out. Results are the same either way. `grepl()`'s own prefilter is not affected. |
 | `LLM_CACHE_DIR` | `PYTACHECK_LLM_CACHE_DIR`, `METACHECK_LLM_CACHE_DIR` | `.metacheck_llm_cache` under the cache root | shared with R as a folder name; this package keeps its replies as JSON files in the subfolder `json` and neither reads, writes nor deletes R's `.rds` entries beside it. **The old name ranks first.** `METACHECK_LLM_CACHE_DIR` is R metacheck's name for its own cache, so it ranks last, and a setting meant for this package wins. If the two differ, only a DEBUG line is logged, because that is expected. `CACHE_DIR` feeds only the default cache root, below both names. |
-| `LLM_MAX_CALLS` | `METACHECK_LLM_MAX_CALLS` | 200 | shared with R, which has the same name and meaning. No old name. Read by `serve` only, and only when `GEMINI_API_KEY` is set. A value that is not a number stops `serve` (a known gap, see below). |
-| `LLM_MODEL` | `METACHECK_LLM_MODEL` | `google_gemini/gemini-3.1-flash-lite-preview` | shared with R. No old name. Read as `LLM_MAX_CALLS` is. |
+| `LLM_MAX_CALLS` | `METACHECK_LLM_MAX_CALLS` | 200 | shared with R, which has the same name and meaning. No old name. Read by `serve` when an LLM is enabled. Applies per call to `llm()`. A value that is not a number stops `serve` (a known gap, see below). |
+| `LLM_MODEL` | `METACHECK_LLM_MODEL` | `google_gemini/gemini-3.1-flash-lite-preview` | shared with R. No old name. Read by `serve`. An explicit [self-hosted model](#self-hosted-models) enables LLMs without a cloud key. Otherwise the server requires `GEMINI_API_KEY` or `GOOGLE_API_KEY`. |
 | `LLM_WORKERS` | `METACHECK_LLM_WORKERS`, `PYTACHECK_LLM_WORKERS` | 1 | The option `metacheck.llm.workers` comes first (the old spelling `pytacheck.llm.workers` is the same option). Accepts a positive integer or `auto` (16 for `vllm`, 4 for `ollama`/`lmstudio`, 8 for cloud providers). Any other value gives 1. |
 | `LOG` | `METACHECK_LOG`, `PYTACHECK_LOG` | `log/pytacheck.log.jsonl` in the platform data folder | A file path, used as given. |
 | `MEMORY_GUARDED` | `METACHECK_MEMORY_GUARDED` | unset | Internal flag (`1`) set inside a memory-guarded child process (`_run_memory_guarded`) so it does not spawn a second guard (shared with R, `R/memory_guard.R`). No old name. |
@@ -138,12 +138,42 @@ These are shared with R or with other tools, and they are read as before:
   `PORTKEY_API_KEY`, `CLOUDFLARE_API_KEY` with `CLOUDFLARE_ACCOUNT_ID`, `AZURE_OPENAI_API_KEY` with
   `AZURE_OPENAI_ENDPOINT`, and for local servers `VLLM_API_KEY`, `LMSTUDIO_API_KEY` and
   `OLLAMA_API_KEY` (none of them needs a key), with `OLLAMA_BASE_URL`, `LMSTUDIO_BASE_URL` and
-  `ANTHROPIC_BASE_URL` to move a server;
+  `ANTHROPIC_BASE_URL` to move a server. The API also reads `VLLM_BASE_URL`
+  for an explicitly selected vLLM model.
 * `GITHUB_PAT_GITHUB_COM`, `NETRC` and the personal access tokens for the other
   archive hosts;
 * `REGCHECK_*`, `GRADIO_*`, `PORT`, `TZ`, `TESTTHAT` and `PYTEST_CURRENT_TEST`;
 * `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` and `XDG_STATE_HOME`, which
   the platform-folder library reads as it always did.
+
+### Self-hosted models
+
+Install `metacheck[api,llm]` and set `METACHECK_LLM_MODEL` in the environment
+of `pytacheck serve`. This configures its Python engine. Use the full
+provider and model name, for example `ollama/qwen3.5:2b`. Setting a base URL
+alone does not enable generation. An explicit local model takes precedence
+over the Gemini default, even when the local server fails.
+The 2B example tests connectivity. See the [power probes](design/LOCAL_MODELS_PILOT.md#accuracy-on-known-answers)
+before interpreting a model-generated result.
+
+| Model prefix | Server setting | Default |
+| --- | --- | --- |
+| `ollama/` | `OLLAMA_BASE_URL` | `http://localhost:11434` |
+| `lmstudio/` | `LMSTUDIO_BASE_URL` | `http://localhost:1234` |
+| `vllm/` | `VLLM_BASE_URL` including `/v1` | Set this or the option `metacheck.llm.vllm.base_url` |
+
+These are operator settings. Use a server you trust with paper text and
+repository data. The provider name does not restrict where the URL points.
+When running in a container, loopback refers to that container.
+
+Use a fresh server process after changing configuration. Removing the
+environment variable in a running process can leave its previous model
+active. Check the full model name even if a Gemini key is present. Use a
+positive integer for `METACHECK_LLM_MAX_CALLS`. It limits one invocation of
+`llm()`, and zero can leave an earlier limit in effect. For comparisons,
+disable the response cache or give each model build a separate cache.
+Record the model weights, server, reasoning settings and request limits.
+The [module review](design/MODULE_REVIEW.md) documents the retry behavior.
 
 ### Reserved names
 

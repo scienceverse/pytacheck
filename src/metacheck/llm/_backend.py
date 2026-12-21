@@ -528,6 +528,16 @@ def _chat(
         raise LLMError(str(error.get("message") if isinstance(error, dict) else error))
     if not r.choices:
         raise LLMError("The reply has no choices.")
+    # As in ellmer, a known output limit isn't a transient JSON parse error.
+    # Retrying the same structured request with the same cap wastes local inference.
+    if (
+        type is not None
+        and spec.name in ("ollama", "lmstudio", "vllm")
+        and r.choices[0].finish_reason == "length"
+    ):
+        raise LLMError(
+            "The model reached its output limit. Increase llm_max_tokens() and try again."
+        )
     content = r.choices[0].message.content
     if isinstance(content, list):  # Mistral: a list of chunks
         content = "".join(c.get("text", "") for c in content if isinstance(c, dict))

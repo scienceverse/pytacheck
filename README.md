@@ -90,6 +90,30 @@ pytacheck report paper.json -o report.html
 pytacheck package my_data_folder                 # check a data package (a folder or zip), no paper
 ```
 
+### Run a check with a local model
+
+Install the `llm` extra above, start [Ollama](https://ollama.com/) and run
+`ollama pull qwen3.5:2b` in a terminal once. No cloud API key is needed.
+Use the demo to check connectivity. In a [small pilot](docs/design/LOCAL_MODELS_PILOT.md#accuracy-on-known-answers),
+the 2B model made at least one error on each of five synthetic passages
+containing power analyses. Check each extracted value against the paper,
+including rows marked complete. The [module review](docs/design/MODULE_REVIEW.md)
+explains the limits of these results.
+
+```python
+import pytacheck as pc
+from pytacheck.utils import local_options
+
+with local_options({"metacheck.llm.use": True, "metacheck.llm.model": "ollama/qwen3.5:2b"}):
+    result = pc.module_run(pc.demopaper(), "power")
+    print(result.table)
+```
+
+For the Python REST API, install the `api` and `llm` extras and run
+`METACHECK_LLM_MODEL=ollama/qwen3.5:2b pytacheck serve`. The default Ollama
+address is `http://localhost:11434`. See [server settings](docs/ENVIRONMENT.md#self-hosted-models)
+for other endpoints and providers.
+
 ## The paper schema: bibr export schema 12.0
 
 **bibr export schema 12.0 is pytacheck's paper schema.** metacheck reads it natively

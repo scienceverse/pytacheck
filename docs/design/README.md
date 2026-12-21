@@ -4,6 +4,15 @@ Working documents for the architecture-first rewrite. They are proposals,
 not descriptions of the shipped code. (Earlier designs:
 [module-system-v2.md](module-system-v2.md), [improvements.md](improvements.md).)
 
+- [LOCAL_MODELS.md](LOCAL_MODELS.md) measures prompt sizes in Python and R
+  and proposes local retrieval, power classification and Qwen3.5 extraction.
+  The [review](LOCAL_MODELS_REVIEW.md) checks those priorities against R
+  development and investigates the reported codebook timeouts.
+  The [pilot](LOCAL_MODELS_PILOT.md) measures both Qwen3.5 sizes and schemas,
+  local retries, codebook retrieval and the cost of unused manuscript searches.
+- [Module review](MODULE_REVIEW.md) traces the pending changes to their
+  consumers, gives counterexamples and separates development counts from
+  evidence needed for a release.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the indexed-document core, the
   rewrite plan (work packages, gates, schedule) and the maintainer's
   decisions (section 6). Revision 3: a structural re-plan on top of

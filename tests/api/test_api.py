@@ -439,3 +439,59 @@ def test_api_upload_preserves_filename_batches_chew_and_remote_fallback(
     assert r3.status_code == 200, r3.text
     assert len(remote_calls) == 1
     assert remote_calls[0].name == "remote_doc.pdf"
+
+
+@pytest.mark.parametrize(
+    "model,key,expected",
+    [
+        ("", "", None),
+        ("ollama/", "", None),
+        ("ollama/   ", "", None),
+        ("ollama-cloud/m", "", None),
+        ("openai/m", "", None),
+        ("ollama/qwen3.5:2b", "", "ollama/qwen3.5:2b"),
+        ("lmstudio/qwen", "", "lmstudio/qwen"),
+        ("vllm/Qwen/Qwen3.5-2B", "", "vllm/Qwen/Qwen3.5-2B"),
+        ("ollama/qwen3.5:2b", "GEMINI_API_KEY", "ollama/qwen3.5:2b"),
+        ("", "GOOGLE_API_KEY", "google_gemini/gemini-3.1-flash-lite-preview"),
+    ],
+)
+def test_server_model_selection(
+    monkeypatch: pytest.MonkeyPatch, model: str, key: str, expected: str | None
+) -> None:
+    from metacheck.utils import get_option, local_options
+
+    for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+    if key:
+        monkeypatch.setenv(key, "test-key")
+    monkeypatch.setenv("METACHECK_LLM_MODEL", model)
+    monkeypatch.setenv("METACHECK_LLM_MAX_CALLS", "7")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    monkeypatch.setenv("VLLM_BASE_URL", "http://localhost:8001/v1")
+    with local_options(
+        {
+            "metacheck.llm.use": False,
+            "metacheck.llm.model": None,
+            "metacheck.llm_max_calls": 30,
+            "metacheck.llm.vllm.base_url": None,
+        }
+    ):
+        create_app()
+        assert pc.llm_use() is (expected is not None)
+        assert pc.llm_model() == expected
+        assert pc.llm_max_calls() == (7 if expected else 30)
+        if model.startswith("vllm/"):
+            assert get_option("metacheck.llm.vllm.base_url") == "http://localhost:8001/v1"
+
+
+def test_vllm_needs_an_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.api.app import ApiConfigError
+    from metacheck.utils import local_options
+
+    monkeypatch.setenv("METACHECK_LLM_MODEL", "vllm/org/model")
+    monkeypatch.delenv("VLLM_BASE_URL", raising=False)
+    with local_options({"metacheck.llm.vllm.base_url": None, "metacheck.llm.use": False}):
+        with pytest.raises(ApiConfigError, match="VLLM_BASE_URL"):
+            create_app()
+        assert not pc.llm_use()

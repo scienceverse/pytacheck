@@ -45,7 +45,7 @@ ITEMS = L.type_object(
 ITEMS_REPLY = {"items": [{"name": "dv", "tag": "a"}, {"name": "iv", "tag": None}]}
 
 
-def chat_reply(content: str) -> httpx.Response:
+def chat_reply(content: str, *, finish_reason: str = "stop") -> httpx.Response:
     return httpx.Response(
         200,
         json={
@@ -56,7 +56,7 @@ def chat_reply(content: str) -> httpx.Response:
             "choices": [
                 {
                     "index": 0,
-                    "finish_reason": "stop",
+                    "finish_reason": finish_reason,
                     "message": {"role": "assistant", "content": content},
                 }
             ],
@@ -724,6 +724,33 @@ def test_malformed_structured_json_is_an_error_that_llm_retries(wire: Wire) -> N
     assert core._llm_json_retryable(exc.value)
 
 
+@pytest.mark.parametrize("provider", ["ollama", "lmstudio", "vllm"])
+def test_local_structured_output_limit_is_not_retried(wire: Wire, provider: str) -> None:
+    wire.serve(chat_reply('{"items":[', finish_reason="length"))
+    options = {
+        "metacheck.llm.use": True,
+        "metacheck.llm.cache": False,
+        "metacheck.llm.vllm.base_url": "http://localhost:8000/v1",
+    }
+    with local_options(options), pytest.warns(UserWarning, match="output limit"):
+        out = L.llm("two vars", "Extract", type=ITEMS, model=f"{provider}/qwen3.5:2b")
+    assert out[".error"].iloc[0]
+    assert len(wire.requests) == 1
+
+
+def test_local_malformed_reply_without_a_length_stop_still_retries(wire: Wire) -> None:
+    wire.serve(chat_reply('{"items":['), chat_reply(json.dumps(ITEMS_REPLY)))
+    with local_options({"metacheck.llm.use": True, "metacheck.llm.cache": False}):
+        out = L.llm("two vars", "Extract", type=ITEMS, model="ollama/qwen3.5:2b")
+    assert out["items.name"].tolist() == ["dv", "iv"]
+    assert len(wire.requests) == 2
+
+
+def test_local_free_text_output_limit_preserves_partial_text(wire: Wire) -> None:
+    wire.serve(chat_reply("Some text", finish_reason="length"))
+    assert complete("ollama/qwen3.5:2b", "s", "u", None, PARAMS) == "Some text"
+
+
 def test_llm_end_to_end_over_the_wire(
     wire: Wire, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -737,3 +764,24 @@ def test_llm_end_to_end_over_the_wire(
     assert body["temperature"] == 0.0 and body["max_completion_tokens"] == 4096
     assert body["reasoning_effort"] == "low"  # llm_reasoning() unset: low for gpt-oss
     assert out.attrs["llm"]["model"] == "groq/openai/gpt-oss-20b"
+
+
+def test_unreachable_local_api_model_stays_local(
+    monkeypatch: pytest.MonkeyPatch, restore_llm_options: None
+) -> None:
+    pytest.importorskip("fastapi")
+    from metacheck.api.app import _configure_llm
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setenv("METACHECK_LLM_MODEL", "ollama/qwen3.5:2b")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:19191")
+    monkeypatch.setattr(http, "sleep", lambda s: None)
+    with no_network(), respx.mock() as router, _httpx2_bridge():
+        router.route().mock(side_effect=httpx.ConnectError("connection refused"))
+        _configure_llm()
+        with local_options({"metacheck.llm.cache": False}), pytest.warns(UserWarning):
+            out = L.llm("hello", "Answer TRUE")
+        assert out["error"].iloc[0]
+        assert {str(c.request.url) for c in router.calls} == {
+            "http://localhost:19191/v1/chat/completions"
+        }
