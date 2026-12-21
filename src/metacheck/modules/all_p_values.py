@@ -19,8 +19,7 @@ _EXPLAN = (
 @module(
     title="List All P-Values",
     description=(
-        "List all p-values in the text, returning the matched text (e.g., 'p = 0.04') and "
-        "document location in a table."
+        "List detected p-values from text and structured tables with their document locations."
     ),
     details=r"""
         Note that this will not catch p-values reported like "the p-value is 0.03" because that results in a ton of false positives when papers discuss p-value thresholds. If you need to detect text like that, use `text_search()` function and a custom pattern like "\\bp(-| )?values?\\s+.{1,20}\\s+[0-9\\.]+"
@@ -29,7 +28,9 @@ _EXPLAN = (
 
         A p-value written with a minus (e.g., 'p = -.13'), which no p-value can be, is listed too.
 
-        This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells.
+        The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = "table_cell"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.
+
+        A value inferred from an adjusted column can appear as plain p with a missing `p_name`. Count these rows as detections. The count alone cannot establish how many distinct tests the paper reports.
     """,
     keywords=["results"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],

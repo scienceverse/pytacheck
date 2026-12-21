@@ -619,8 +619,12 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_reported import _stat_family
-    from metacheck.statout.match_table import _contents_header_rows, _split_table_header
+    from metacheck.statout.match_table import (
+        _ci_p_parts,
+        _contents_header_rows,
+        _split_table_header,
+        _table_row_headers,
+    )
 
     if not isinstance(paper, Paper | PaperList):
         return None
@@ -649,14 +653,17 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         hdr_cells, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
         if not data_rows:
             continue
-        header = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
-        p_col = {k for k, fam in enumerate(_stat_family(header)) if fam == "p"}
-        for row in data_rows:
+        headers = _table_row_headers(hdr_cells, data_rows)
+        for row, (_, families) in zip(data_rows, headers, strict=True):
             for k, value in enumerate(row):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
                 if not cell:
                     continue
-                m = cell_rx.search(cell) if k in p_col else None
+                family = families[k] if k < len(families) else None
+                token = cell if family == "p" else None
+                if family == "ci_p" and (parts := _ci_p_parts(cell)):
+                    token = parts[2]
+                m = cell_rx.search(token) if token is not None else None
                 if m is not None:
                     rows.append((pid, sid, tid, f"p {m.group(1) or '='} {m.group(2)}"))
                 else:

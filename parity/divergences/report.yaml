@@ -36,7 +36,17 @@
   reason: "a module that is not one of metacheck's own has no chapter in the online manual (D131), and p-value module descriptions document table_cell extraction (U275)"
   r_text:
     - ["Read more in the \\[metacheck manual\\]\\(https://www\\.scienceverse\\.org/metacheck_book/chapters/mod-tests/[^)]*\\)\\.\\n\\n", "", "regex"]
-    - ["This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables.", "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."]
+    # U275. Use the author line to distinguish two identical paragraphs in the pinned report.
+    - - "This module checks for imprecisely reported p values. If p > .05 is detected, it warns for misinterpretations."
+      - "List p-values that may warrant a check of the authors’ interpretation."
+    - - "The nonsignificant p-value check searches for regular expressions that match a predefined pattern. The module identifies all p-values in a manuscript and selects those that are not reported to be smaller than or equal to 0.05. It returns all sentences containing non-significant p-values."
+      - "The screen uses a fixed .05 cutoff. It leaves out p = .05 and includes p > .05. It can also retain bounds such as p < .10 or p > .01, which leave significance at .05 unresolved. Check the study’s decision rule, including any adjustment for multiple tests."
+    - - "List all p-values in the text, returning the matched text (e.g., 'p = 0.04') and document location in a table."
+      - "List detected p-values from text and structured tables with their document locations."
+    - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables.\n\nThis module was developed by Daniel Lakens"
+      - "The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = \"table_cell\"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.\n\nA yellow result asks for review. The caption may give no information about how the authors interpreted a result. The historical validation below predates this table handling.\n\nThis module was developed by Daniel Lakens"
+    - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables.\n\nThis module was developed by Lisa DeBruine"
+      - "The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = \"table_cell\"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.\n\nA value inferred from an adjusted column can appear as plain p with a missing `p_name`. Count these rows as detections. The count alone cannot establish how many distinct tests the paper reports.\n\nThis module was developed by Lisa DeBruine"
 "report_review/report_qmd.no_doi_column": *dx_report_130
 "report_review/report_qmd.vector_summary": *dx_report_130
 # a module without details has no "How It Works" callout at all here: R's holds the link alone

@@ -6,8 +6,8 @@ Port of ``R/match-table.R``: the table-side counterpart to
 :func:`metacheck.io.grobid._tei_table_contents`) has no anchor words or
 sentence boundaries, so its cells are typed with a 5-tier fallback:
 
-1. HEADER typing: ``_stat_family()`` on the column's own header text (the last
-   ``" / "``-joined segment of a folded multi-row header);
+1. HEADER typing: ``_table_header_families()`` on the column's own label and
+   explicit p-value headings shared by adjacent groups;
 2. CAPTION typing: for a truly ambiguous header (blank, a bare running number,
    a dash), the table's caption keyword ("correlation", "regression", ...);
 3. VALUE-SHAPE typing: a bracketed interval (``"[.16, .29]"``) is a CI whatever
@@ -23,6 +23,8 @@ Column indices (``col``, :func:`_table_matrix_cols`) are 1-based, as in R.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -297,6 +299,85 @@ def _split_table_header(
     return combined, rows[n_hdr:]
 
 
+_P_PARENT = re.compile(r"(?:^| / )(?:(?:[a-z0-9-]+ )?test )?p[- ]values?$")
+_GROUP_LABEL = re.compile(r"(?:[a-z]{3,} group|group [a-z0-9])")
+_ADJUSTED_P = r"(?:adj(?:\. ?| )|adjusted[- ])p(?:[- .]values?)?"
+_CI_P_HEADER = re.compile(r"(?:(?:90|95|99) ?% )?ci " + _ADJUSTED_P)
+_BOUND = r"(-?[0-9]*\.[0-9]+)"
+_CI_P_CELL = re.compile(rf"{_BOUND}\s*[-–—]\s*{_BOUND}\s+([<>]?\s*(?:0?\.[0-9]+|1\.0+))\s*[*†‡]*")
+
+
+def _ci_p_parts(cell: str) -> tuple[str, str, str] | None:
+    """Split only a complete interval and a distinct adjusted p-value."""
+    m = _CI_P_CELL.fullmatch(cell.replace("\u2212", "-"))
+    if not m or float(m[1]) > float(m[2]):
+        return None
+    return m[1], m[2], m[3]
+
+
+def _table_header_families(header: list[Any]) -> list[str | None]:
+    """Keep general statistic matching on the leaf. Parent labels may contain prose.
+
+    Only inherit an explicit p-value heading when it spans adjacent, distinct
+    group labels and neither label already names a statistic. Preserve the
+    original header for display and matching.
+    """
+    from metacheck.statout.match_reported import _stat_family_one
+
+    families: list[str | None] = []
+    previous: tuple[str, str] | None = None
+    for cell in header:
+        raw = as_str(cell) or ""
+        family = _stat_family_one(raw.rpartition(" / ")[2])
+        norm = re.sub(r" *[-\u2010\u2011\u2013] *", "-", " ".join(raw.lower().split()))
+        parent, _, label = norm.rpartition(" / ")
+        if _CI_P_HEADER.fullmatch(label):
+            family = "ci_p"  # Internal only. The cell must confirm both statistics.
+        elif re.fullmatch(r"valor p|p[- ]values?|" + _ADJUSTED_P, label):
+            family = "p"
+        if family is None and _GROUP_LABEL.fullmatch(label) and _P_PARENT.search(parent):
+            if previous and previous[0] == parent and previous[1] != label:
+                families[-1] = family = "p"
+            previous = parent, label
+        else:
+            previous = None
+        families.append(family)
+    return families
+
+
+def _table_row_headers(
+    header: list[Any], data: list[list[Any]]
+) -> Iterator[tuple[list[Any], list[str | None]]]:
+    """Keep row positions while a later panel changes the order of the same statistics."""
+    families = _table_header_families(header)
+    labels = [(as_str(h) or "").rpartition(" / ")[2].strip().lower() for h in header[1:]]
+    if families[1:].count("p") < 2 or not all(labels):
+        for _ in data:
+            yield header, families
+        return
+    expected = sorted(labels)
+    for i, row in enumerate(data):
+        if (
+            i >= 2
+            and len(data[i - 1]) == len(row) == len(header)
+            and (as_str(row[1]) or "").strip().lower() in labels
+        ):
+            leaves = [(as_str(h) or "").strip() for h in row[1:]]
+            groups = [(as_str(h) or "").strip() for h in data[i - 1][1:]]
+            # A full repeat of the statistic names under two or more spanners.
+            if (
+                sorted(h.lower() for h in leaves) == expected
+                and len(set(groups)) >= 2
+                and all(
+                    any(ch.isalpha() for ch in g) and len(list(run)) >= 2
+                    for g, run in groupby(groups)
+                )
+            ):
+                header = [row[0], *(f"{g} / {h}" for g, h in zip(groups, leaves, strict=True))]
+                families = _table_header_families(header)
+        yield header, families
+
+
 def _table_typed_cells(
     content: Any,
     caption: Any,
@@ -314,7 +395,6 @@ def _table_typed_cells(
     from metacheck.statout.match_reported import (
         _norm_interval,
         _norm_value,
-        _stat_family_one,
     )
 
     rows = _as_rows(content)
@@ -325,21 +405,37 @@ def _table_typed_cells(
         return []
     w = len(header)
 
-    hdr_last = [_last_segment(h) for h in header]
-    hdr_fam = [_stat_family_one(h) for h in hdr_last]
-    # an NA header segment is NOT ambiguous (nzchar(NA) is TRUE in R)
-    ambiguous = [False if h is None else _table_header_ambiguous(h) for h in hdr_last]
     cap_fam = _table_caption_family(caption)
 
     out_rows: list[list[dict[str, Any]]] = []
-    for cells in data_rows:
+    headers = _table_row_headers(header, data_rows)
+    previous = None
+    for cells, (header, hdr_fam) in zip(data_rows, headers, strict=True):
+        if header is not previous:
+            hdr_last = [_last_segment(h) for h in header]
+            ambiguous = [h is not None and _table_header_ambiguous(h) for h in hdr_last]
+            previous = header
         n = min(len(cells), w)
         out: list[dict[str, Any]] = []
         for i in range(n):
             ci = i + 1
             raw = as_str(cells[i])
             val = None if raw is None else trimws(raw)
-            if val == "":
+            if not val:
+                continue
+            if hdr_fam[i] == "ci_p" and (parts := _ci_p_parts(val)):
+                for family, token in zip(("ci_lower", "ci_upper", "p"), parts, strict=True):
+                    number = _norm_value(token)
+                    out.append(
+                        {
+                            "col": ci,
+                            "family": family,
+                            "name": header[i] if family == "p" else family,
+                            "value": number["num"],
+                            "dec": number["dec"],
+                            "censored": number["censored"],
+                        }
+                    )
                 continue
             # Tier 3 (value-shape) first: a bracketed CI is unambiguous.
             ivl = _norm_interval(val)
@@ -365,6 +461,8 @@ def _table_typed_cells(
                         "censored": "",
                     }
                 )
+                continue
+            if hdr_fam[i] == "ci_p":
                 continue
             if hdr_fam[i] is not None:
                 fam = hdr_fam[i]

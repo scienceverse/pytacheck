@@ -28,25 +28,37 @@
 
 # U125: the missing-effect-size summary ends with a full stop ------------------
 
-# U275: p-value module descriptions reflect table_cell extraction --------------
+# U275: the pinned R help still excludes structured table cells.
 "mod_p_values_review/module_report.all_p_values.na": &u275_table_cells
   kind: r_bug_fixed
   ref: U275
-  reason: "p-value module descriptions document that structured table cells are read (place == 'table_cell') rather than claiming tables are unsupported"
+  reason: "all_p_values describes the structured table inventory and possible loss of adjustment labels"
   r_text:
+    - - "List all p-values in the text, returning the matched text (e.g., 'p = 0.04') and document location in a table."
+      - "List detected p-values from text and structured tables with their document locations."
     - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables."
-      - "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."
+      - "The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = \"table_cell\"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.\n\nA value inferred from an adjusted column can appear as plain p with a missing `p_name`. Count these rows as detections. The count alone cannot establish how many distinct tests the paper reports."
 "mod_p_values_review/module_report.all_p_values.info": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.green": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.yellow": *u275_table_cells
-"mod_p_values_review/module_report.stat_p_nonsig.paperlist": *u275_table_cells
+"mod_p_values_review/module_report.stat_p_nonsig.green": &u275_table_cells_nonsig
+  kind: r_bug_fixed
+  ref: U275
+  reason: "stat_p_nonsig explains the .05 screen, ambiguous bounds and the limits of interpreting table cells"
+  r_text:
+    - - "This module checks for imprecisely reported p values. If p > .05 is detected, it warns for misinterpretations."
+      - "List p-values that may warrant a check of the authors’ interpretation."
+    - - "The nonsignificant p-value check searches for regular expressions that match a predefined pattern. The module identifies all p-values in a manuscript and selects those that are not reported to be smaller than or equal to 0.05. It returns all sentences containing non-significant p-values."
+      - "The screen uses a fixed .05 cutoff. It leaves out p = .05 and includes p > .05. It can also retain bounds such as p < .10 or p > .01, which leave significance at .05 unresolved. Check the study’s decision rule, including any adjustment for multiple tests."
+    - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables."
+      - "The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = \"table_cell\"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.\n\nA yellow result asks for review. The caption may give no information about how the authors interpreted a result. The historical validation below predates this table handling."
+"mod_p_values_review/module_report.stat_p_nonsig.yellow": *u275_table_cells_nonsig
+"mod_p_values_review/module_report.stat_p_nonsig.paperlist": *u275_table_cells_nonsig
 "mod_p_values_review/module_report.stat_p_exact.na": &u275_table_cells_exact
   kind: r_bug_fixed
   ref: U275
-  reason: "stat_p_exact module description documents that structured table cells are read (place == 'table_cell') rather than claiming tables are unsupported"
+  reason: "stat_p_exact explains how table cells and adjustment headings affect the precision screen"
   r_text:
     - - "This module only checks p-values reported in the running text of the manuscript. It cannot (yet) process p-values reported only in tables (as opposed to a table's footnote text, which the module does see and tries to exclude — see above)."
-      - "This module reads running text and, when structured tables are available, p-values written in cells or identified by a p-value column header. The `place` field of `extract_p_values()` identifies these results as `table_cell`. Table coverage depends on the extracted headers and cells."
+      - "The module reads prose and structured tables. A cell can contain an explicit p-value or a number under a recognised p heading. For rows with `place = \"table_cell\"`, `text_id` points to the caption. Check the original row, column and adjustment label. One printed cell spanning several rows can produce multiple entries, and a missing caption link can hide a table.\n\nAn adjusted column can yield a plain p-value with a missing `p_name`. The named-correction rule above then has no name to inspect. Verify the printed inequality and heading before interpreting a flag. The historical validation below predates this table handling."
 "mod_p_values_review/module_report.stat_p_exact.green": *u275_table_cells_exact
 "mod_p_values_review/module_report.stat_p_exact.imprecise": *u275_table_cells_exact
 "mod_p_values_review/module_report.stat_p_exact.zero": *u275_table_cells_exact

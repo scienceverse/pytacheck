@@ -7,6 +7,17 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+- [Methodology review](docs/design/MODULE_REVIEW.md) records the effects on
+  module outputs and open questions about adjustment, repeated cells and
+  reported-test matching. Table changes remain under review.
+- Both table readers recognise adjusted p-value headings such as `Adj.p`.
+  When a column combines a confidence interval and an adjusted p-value, they
+  require two ordered bounds and a separate p-value. Repeated panel headings
+  can change the order of the statistics without changing the row positions.
+- Table p-value extraction and reported-test matching now recognise `valor p`,
+  spaced or Unicode hyphens in `p-value`, and explicit p-value headings shared
+  by adjacent group columns. The source grid stays intact. A p-value row
+  can omit the column label and adjustment.
 - The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
   without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
   `lmstudio/` or `vllm/`. When one of these servers reports that structured
