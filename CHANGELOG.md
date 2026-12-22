@@ -13,7 +13,7 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: signs that Grobid misreads in APA's journals
 
-- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
 
 ### Added: self-hosted models
 
