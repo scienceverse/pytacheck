@@ -354,6 +354,7 @@ package's. The R commit each release is compared against is in
 - **Changed:** the app needs gradio 6.32.0 or later. It fixes an authentication bypass (CVE-2026-134825) that only works with gradio's server-side rendering on; the app turns that off. It also accepts pillow 13, so `pip install "metacheck[app]"` gets pillow 13 as well.
 - **Changed:** `install.sh`, `install.ps1` and the Hugging Face Space's `Dockerfile` pass the constraints file with `--overrides` too, because gradio 6.31 and earlier cap pillow below 13.
 - **Changed:** CI's dependency audit reads the exported lock as it stands (`pip-audit --no-deps --disable-pip`). It used to resolve the export again with pip, which failed on gradio's cap.
+- **Changed:** the `data` extra needs pypdf 7.2.0 or later, which fixes a flaw that let a crafted PDF take up a lot of memory (CVE-2026-150312). The text it reads has the same characters as before; some blanks between them differ.
 - **Known:** pillow 13.0.0 has one advisory without a fix (CVE-2026-137940): `ImageMath` crashes when it divides a 32-bit integer image by -1. metacheck does not use `ImageMath`. The audit accepts it until 10 January 2027 (`ci/vulnerability-exceptions.toml`).
 
 ### Performance: a C reader of `.rds` and `.RData` files
