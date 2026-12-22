@@ -40,7 +40,7 @@ def _module_dois(paper: Any) -> list[str]:
     """The DOIs ref_pubpeer sends to pubpeer_comments() for *paper*."""
     from metacheck.modules.ref_pubpeer import _refs_with_doi
 
-    return _refs_with_doi(paper)["doi"].tolist()
+    return _refs_with_doi(paper)[0]["doi"].tolist()
 
 
 def _path(dois: list[str]) -> str:
