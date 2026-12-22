@@ -216,10 +216,16 @@ def _own_paper_facts(paper: Any) -> dict[str, Any]:
                     if isinstance(v, str) and v.strip()
                 )
     at_raw = getattr(paper, "affiliation", None)
-    if isinstance(at_raw, pd.DataFrame) and "ror" in at_raw.columns:
-        aff.extend(
-            str(v).strip() for v in at_raw["ror"].tolist() if isinstance(v, str) and v.strip()
-        )
+    if isinstance(at_raw, pd.DataFrame):
+        # bibr gives the university as the author's institution; a hospital, institute or lab
+        # below it, which can have made a deposit as well, is in the department
+        for col_name in ("ror", "department"):
+            if col_name in at_raw.columns:
+                aff.extend(
+                    str(v).strip()
+                    for v in at_raw[col_name].tolist()
+                    if isinstance(v, str) and v.strip()
+                )
     aff = [a for a in _unique([str(trimws(a)) for a in aff]) if len(a) > 2]
 
     # Prefer declared publication/acceptance/submission date (info / info_match) over

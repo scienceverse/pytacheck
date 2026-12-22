@@ -7,6 +7,10 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: deposits by an institute below the authors' university
+
+- **Fixed:** `repo_check` recognises a deposit by an institute, hospital or lab below the authors' university in papers read with bibr. When bibr fills the `institution` of an affiliation ("Radboud University"), only that name was compared with the organisation that made the deposit, and "Donders Institute", which bibr keeps in `department`, was taken for someone else's. The department is now compared as well. Of 482 such institutes in 1,783 affiliations, 468 are found instead of 15. bibr fills the institution in its XL mode today, and will in its Standard mode.
+
 ### Fixed: signs that Grobid misreads in APA's journals
 
 - **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
