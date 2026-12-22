@@ -255,8 +255,7 @@ jobs:
           "$RUNNER_TEMP/wheel-env"/bin/python -c "import pytacheck as pc; print(pc.module_run(pc.demopaper(), 'marginal'))"
           "$RUNNER_TEMP/wheel-env"/bin/python -c "import pytacheck as pc, metacheck as mc; assert mc.__version__ == pc.__version__"
       - name: Audit dependencies
-        # the export is resolved and pinned already: audit it as it stands. pip would
-        # resolve it again without uv.lock's overrides, and fail on gradio's pillow cap
+        # the export is resolved and pinned already: audit it as it stands
         run: |
           ignore_list="$(python3 - <<'PY'
           import datetime, pathlib, sys, tomllib

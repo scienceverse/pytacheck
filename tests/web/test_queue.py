@@ -183,6 +183,7 @@ def test_a_job_that_takes_too_long_is_stopped(manager_for: Callable[..., JobMana
     assert job.error is not None and "took longer" in job.error
     # its place is free again
     release(manager)
+    manager._runner.timeout = 60.0  # starting a process can take a second by itself
     other = add(manager, "quick")
     until(lambda: other.status == "done")
 

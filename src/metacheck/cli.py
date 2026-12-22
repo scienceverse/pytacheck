@@ -643,7 +643,14 @@ def cmd_serve(ns: argparse.Namespace) -> int:
     import os
 
     from metacheck._env import env_name
-    from metacheck.api.app import API_KEY_ENV, ApiConfigError, api_key, default_engine, is_loopback
+    from metacheck.api.app import (
+        API_KEY_ENV,
+        ApiConfigError,
+        api_key,
+        default_engine,
+        is_loopback,
+        llm_settings,
+    )
 
     if ns.engine:
         # the app is built by uvicorn from a factory: the engine reaches it through the variable
@@ -651,6 +658,7 @@ def cmd_serve(ns: argparse.Namespace) -> int:
     try:
         key = api_key()
         default_engine()
+        llm_settings()
     except ApiConfigError as exc:
         raise _Failure(str(exc)) from exc
     if key is None and not is_loopback(ns.host):

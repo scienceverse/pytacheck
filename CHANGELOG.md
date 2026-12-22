@@ -11,6 +11,19 @@ package's. The R commit each release is compared against is in
 
 - **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
 
+### Added: self-hosted models
+
+- The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
+  without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
+  `lmstudio/` or `vllm/`. When one of these servers reports that structured
+  output reached the token limit, Python skips repeated attempts at the same limit.
+  Check existing model and endpoint settings before upgrading. An existing
+  local model setting can enable processing of uploaded papers on startup.
+- `serve` stops with a message, before it changes anything, when `METACHECK_LLM_MODEL` has no model
+  after the slash or `METACHECK_LLM_MAX_CALLS` is not a whole number of 1 or more.
+- `VLLM_BASE_URL` works everywhere, as `OLLAMA_BASE_URL` and `LMSTUDIO_BASE_URL` do. A blank
+  address counts as unset.
+
 ### Upstream sync: metacheck 0.5.2.39 → 0.6.1.2 (`dev` at 163b0a4)
 
 - **Changed:** the parity checks compare metacheck with upstream `dev` at `163b0a4f` (0.6.1.2) instead of `017a89a` (0.5.2.39). Every parity golden, accuracy golden, and the R reference image were regenerated, and `FLoRA`, `retractionwatch`, `miscite`, `scales` (1,601 instruments), `journal_names`, `journal_successions`, `spelling_variants`, `repo_registry.tsv`, `prereg_registries.tsv`, `prereg_registry_fields.tsv`, `_report.qmd`, `paper-bibr12.json`, and `key_patterns.COPYRIGHT` were refreshed.
@@ -343,8 +356,10 @@ package's. The R commit each release is compared against is in
 
 - **Changed:** `uv.lock` and `install/constraints-app.txt` take the releases that fix the 78 advisories `pip-audit` reports against the locked versions: aiohttp 3.14.5, brotli 1.2.1, certifi 2026.10.23, filelock 4.2.4, msgpack 1.2.4, pillow 13.0.0 and pypdf 6.21.4.
 - **Changed:** `uv.lock` and `install/constraints-app.txt` take pyasn1 0.6.5, for 4 advisories published after those updates.
-- **Changed:** gradio (6.31 and earlier) caps pillow below 13, so `pyproject.toml` lifts the cap (`override-dependencies`), and `install.sh`, `install.ps1` and the Hugging Face Space's `Dockerfile` pass the constraints file with `--overrides` too, so the app gets pillow 13. `pip install "metacheck[app]"` still gets pillow 12 through gradio's cap.
-- **Changed:** CI's dependency audit reads the exported lock as it stands (`pip-audit --no-deps --disable-pip`). It used to resolve the export again with pip, which knows nothing of the override and failed on gradio's cap.
+- **Changed:** the app needs gradio 6.32.0 or later. It fixes an authentication bypass (CVE-2026-134825) that only works with gradio's server-side rendering on; the app turns that off. It also accepts pillow 13, so `pip install "metacheck[app]"` gets pillow 13 as well.
+- **Changed:** `install.sh`, `install.ps1` and the Hugging Face Space's `Dockerfile` pass the constraints file with `--overrides` too, because gradio 6.31 and earlier cap pillow below 13.
+- **Changed:** CI's dependency audit reads the exported lock as it stands (`pip-audit --no-deps --disable-pip`). It used to resolve the export again with pip, which failed on gradio's cap.
+- **Known:** pillow 13.0.0 has one advisory without a fix (CVE-2026-137940): `ImageMath` crashes when it divides a 32-bit integer image by -1. metacheck does not use `ImageMath`. The audit accepts it until 10 January 2027 (`ci/vulnerability-exceptions.toml`).
 
 ### Performance: a C reader of `.rds` and `.RData` files
 
