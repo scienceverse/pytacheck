@@ -157,7 +157,7 @@ modules is covered in [MODULES.md](MODULES.md).
 | Check | R file | Python | Tests | Parity areas | Status | Recorded differences |
 |---|---|---|---|---|---|---|
 | `ai_disclosure_check`<br>AI Disclosure | Python only | [modules/ai_disclosure_check.py](../src/metacheck/modules/ai_disclosure_check.py) | — | — | experimental | — |
-| `all_p_values`<br>List All P-Values | `inst/modules/all_p_values.R` | [modules/all_p_values.py](../src/metacheck/modules/all_p_values.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | experimental | D60, U28 |
+| `all_p_values`<br>List All P-Values | `inst/modules/all_p_values.R` | [modules/all_p_values.py](../src/metacheck/modules/all_p_values.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | experimental | D60, U28, U281 |
 | `all_urls`<br>List All URLs | `inst/modules/all_urls.R` | [modules/all_urls.py](../src/metacheck/modules/all_urls.py) | [tests/mod_urls_open](../tests/mod_urls_open) | mod_urls_open, bibr12, grobid12 | experimental | D82 |
 | `author_check`<br>Author Information | `inst/modules/author_check.R` | [modules/author_check.py](../src/metacheck/modules/author_check.py) | — | mod_bibr_extras | experimental | — |
 | `code_check`<br>Code Check | `inst/modules/code_check.R` | [modules/code_check.py](../src/metacheck/modules/code_check.py)<br>[modules/_code_check.py](../src/metacheck/modules/_code_check.py) | [tests/mod_code](../tests/mod_code) | mod_code | experimental | — |
@@ -168,7 +168,7 @@ modules is covered in [MODULES.md](MODULES.md).
 | `figure_table_refs`<br>Figure and Table References | `inst/modules/figure_table_refs.R` | [modules/figure_table_refs.py](../src/metacheck/modules/figure_table_refs.py) | — | mod_bibr_extras | experimental | D178 |
 | `funding_check`<br>Funding Check | `inst/modules/funding_check.R` | [modules/funding_check.py](../src/metacheck/modules/funding_check.py)<br>[modules/_funding.py](../src/metacheck/modules/_funding.py) | [tests/mod_funding](../tests/mod_funding) | mod_funding, bibr12, grobid12, sync_05239 | experimental | D29 |
 | `license_check`<br>License | `inst/modules/license_check.R` | [modules/license_check.py](../src/metacheck/modules/license_check.py) | — | mod_bibr_extras | experimental | — |
-| `marginal`<br>Marginal Significance | `inst/modules/marginal.R` | [modules/marginal.py](../src/metacheck/modules/marginal.py) | — | bibr12, grobid12, mod_marginal, sync_0612 | validated | — |
+| `marginal`<br>Marginal Significance | `inst/modules/marginal.R` | [modules/marginal.py](../src/metacheck/modules/marginal.py) | — | bibr12, grobid12, mod_marginal, sync_0612 | validated | U281 |
 | `open_practices`<br>Open Practices Check | `inst/modules/open_practices.R` | [modules/open_practices.py](../src/metacheck/modules/open_practices.py) | [tests/mod_urls_open](../tests/mod_urls_open) | mod_urls_open, bibr12, grobid12 | experimental | U28, U82 |
 | `peer_review`<br>Peer Review | `inst/modules/peer_review.R` | [modules/peer_review.py](../src/metacheck/modules/peer_review.py) | [tests/mod_peer_review](../tests/mod_peer_review) | mod_peer | experimental | — |
 | `power`<br>Power Analysis Check | `inst/modules/power.R` | [modules/power.py](../src/metacheck/modules/power.py)<br>[modules/_power.py](../src/metacheck/modules/_power.py) | [tests/mod_power](../tests/mod_power) | mod_power, bibr12, grobid12 | validated | U28 |
@@ -185,10 +185,10 @@ modules is covered in [MODULES.md](MODULES.md).
 | `repo_check`<br>Repository Check | `inst/modules/repo_check.R` | [modules/repo_check.py](../src/metacheck/modules/repo_check.py)<br>[modules/_repo_check.py](../src/metacheck/modules/_repo_check.py) | [tests/mod_repo_check](../tests/mod_repo_check) | mod_repo_check | experimental | — |
 | `reproducibility_check`<br>Reproducibility Check | `inst/modules/reproducibility_check.R` | [modules/reproducibility_check.py](../src/metacheck/modules/reproducibility_check.py)<br>[modules/_reproducibility.py](../src/metacheck/modules/_reproducibility.py)<br>[modules/_reproducibility_py.py](../src/metacheck/modules/_reproducibility_py.py)<br>[modules/_reproducibility_exec.py](../src/metacheck/modules/_reproducibility_exec.py) | [tests/mod_repro](../tests/mod_repro) | mod_repro | experimental | — |
 | `scale_check`<br>Scale Check | `inst/modules/scale_check.R` | [modules/scale_check.py](../src/metacheck/modules/scale_check.py)<br>[modules/_scale_check.py](../src/metacheck/modules/_scale_check.py) | [tests/mod_codebook](../tests/mod_codebook) | sync_0612 | experimental | — |
-| `stat_check`<br>StatCheck | `inst/modules/stat_check.R` | [modules/stat_check.py](../src/metacheck/modules/stat_check.py) | [tests/stats](../tests/stats) | stats, bibr12, grobid12, mod_p_values | experimental | U4, U28, U269 |
-| `stat_effect_size`<br>Effect Sizes in t-tests and F-tests | `inst/modules/stat_effect_size.R` | [modules/stat_effect_size.py](../src/metacheck/modules/stat_effect_size.py) | [tests/mod_effect_size](../tests/mod_effect_size) | mod_effect_size, bibr12, grobid12 | validated | D176, U126, U269 |
-| `stat_p_exact`<br>Exact P-Values | `inst/modules/stat_p_exact.R` | [modules/stat_p_exact.py](../src/metacheck/modules/stat_p_exact.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | validated | D60, U28 |
-| `stat_p_nonsig`<br>Non-Significant P Value Check | `inst/modules/stat_p_nonsig.R` | [modules/stat_p_nonsig.py](../src/metacheck/modules/stat_p_nonsig.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | validated | D60, U28 |
+| `stat_check`<br>StatCheck | `inst/modules/stat_check.R` | [modules/stat_check.py](../src/metacheck/modules/stat_check.py) | [tests/stats](../tests/stats) | stats, bibr12, grobid12, mod_p_values | experimental | U4, U28, U269, U281 |
+| `stat_effect_size`<br>Effect Sizes in t-tests and F-tests | `inst/modules/stat_effect_size.R` | [modules/stat_effect_size.py](../src/metacheck/modules/stat_effect_size.py) | [tests/mod_effect_size](../tests/mod_effect_size) | mod_effect_size, bibr12, grobid12 | validated | D176, U126, U269, U281 |
+| `stat_p_exact`<br>Exact P-Values | `inst/modules/stat_p_exact.R` | [modules/stat_p_exact.py](../src/metacheck/modules/stat_p_exact.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | validated | D60, U28, U281 |
+| `stat_p_nonsig`<br>Non-Significant P Value Check | `inst/modules/stat_p_nonsig.R` | [modules/stat_p_nonsig.py](../src/metacheck/modules/stat_p_nonsig.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12 | validated | D60, U28, U281 |
 | `tortured_phrases`<br>Tortured Phrases | `inst/modules/tortured_phrases.R` | [modules/tortured_phrases.py](../src/metacheck/modules/tortured_phrases.py) | [tests/mod_tortured_phrases](../tests/mod_tortured_phrases) | mod_tortured_phrases | experimental | — |
 <!-- END codemap:modules -->
 
@@ -803,8 +803,8 @@ Python: [io/grobid.py](../src/metacheck/io/grobid.py). Tests: [tests/grobid12](.
 | R function | Python | Parity | Differences | Notes |
 |---|---|---|---|---|
 | `convert_grobid()` | [`metacheck.io.grobid:convert_grobid`](../src/metacheck/io/grobid.py) | yes | — |  |
-| `grobid_to_bibr()` | [`metacheck.io.grobid:grobid_to_bibr`](../src/metacheck/io/grobid.py) | yes | U17 |  |
-| `.grobid_to_bibr()` | [`metacheck.io.grobid:_grobid_to_bibr`](../src/metacheck/io/grobid.py) | yes | U17, U28 |  |
+| `grobid_to_bibr()` | [`metacheck.io.grobid:grobid_to_bibr`](../src/metacheck/io/grobid.py) | yes | U17, U281 |  |
+| `.grobid_to_bibr()` | [`metacheck.io.grobid:_grobid_to_bibr`](../src/metacheck/io/grobid.py) | yes | U17, U28, U281 |  |
 
 ### `R/import-papers.R`
 
@@ -952,7 +952,7 @@ Python: [papers/io.py](../src/metacheck/papers/io.py), [papers/validate.py](../s
 | `[.scivrs_paperlist()` | [`metacheck.papers.model:PaperList.__getitem__`](../src/metacheck/papers/model.py) | — | — | S3 method. |
 | `demopaper()` | [`metacheck.papers.io:demopaper`](../src/metacheck/papers/io.py) | yes | — |  |
 | `demofile()` | [`metacheck.papers.io:demofile`](../src/metacheck/papers/io.py) | — | — |  |
-| `paper_table()` | [`metacheck.papers.tables:paper_table`](../src/metacheck/papers/tables.py) | yes | U17, U24, U28 |  |
+| `paper_table()` | [`metacheck.papers.tables:paper_table`](../src/metacheck/papers/tables.py) | yes | U17, U24, U28, U281 |  |
 | `paper_id()` | [`metacheck.papers.tables:paper_id`](../src/metacheck/papers/tables.py) | yes | — |  |
 | `ref_table()` | [`metacheck.papers.tables:ref_table`](../src/metacheck/papers/tables.py) | yes | — |  |
 | `paper_write()` | [`metacheck.papers.io:paper_write`](../src/metacheck/papers/io.py) | yes | — |  |

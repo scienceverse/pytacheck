@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TEI xml:space="preserve" xmlns="http://www.tei-c.org/ns/1.0">
+	<teiHeader xml:lang="en"><fileDesc><titleStmt><title level="a" type="main">Signs of a symbol font</title></titleStmt></fileDesc></teiHeader>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Results</head><p>The effect was significant, F(1, 40) ϭ 10.5, p Ͻ .01, partial 2 ϭ .21, but not in the second sample, t(40) ϭ Ϫ0.5, p Ͼ .05.</p><p>The model fit the data, 2 (1, N ϭ 120) ϭ 4.0, p ϭ .046, and the scale was reliable (␣ ϭ .80).</p><p>In the later sample, t(60) ϭ 5.5, p , .001.</p></div>
+		</body>
+	</text>
+</TEI>

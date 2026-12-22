@@ -1,0 +1,14 @@
+{
+  "id": ".xml_read_grobid.apa_signs.no_pdf_repairs",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "chr",
+    "v": [
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TEI xml:space=\"preserve\">\n\t<teiHeader xml:lang=\"en\"><fileDesc><titleStmt><title level=\"a\" type=\"main\">Signs of a symbol font<\/title><\/titleStmt><\/fileDesc><\/teiHeader>\n\t<text xml:lang=\"en\">\n\t\t<body>\n<div><head>Results<\/head><p>The effect was significant, F(1, 40) ϭ 10.5, p Ͻ .01, partial 2 ϭ .21, but not in the second sample, t(40) ϭ Ϫ0.5, p Ͼ .05.<\/p><p>The model fit the data, 2 (1, N ϭ 120) ϭ 4.0, p ϭ .046, and the scale was reliable (␣ ϭ .80).<\/p><p>In the later sample, t(60) ϭ 5.5, p , .001.<\/p><\/div>\n\t\t<\/body>\n\t<\/text>\n<\/TEI>\n"
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

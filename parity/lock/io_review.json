@@ -1,4 +1,5 @@
 {
+".xml_read_grobid.apa_signs": {"r": "18e0d8c070d8208c", "py": "c32114b6a6bb1ac5", "diff": ["[]"]},
 "convert.xml_dir": {"r": "9b408567192011a4", "py": "b04378fc366633e2", "diff": ["edge_body.tei.bib.text_id[]", "edge_body.tei.eq", "edge_body.tei.extraction.warnings.message[]", "edge_body.tei.figure.text_id[]", "edge_body.tei.footnote.text_id[]", "edge_body.tei.table.text_id[]", "edge_body.tei.text", "edge_body.tei.url.end[]", "edge_body.tei.url.start[]", "edge_body.tei.url.text_id[]", "edge_body.tei.xref", "figure_twice.tei.section.section_type[]"]},
 "grobid_to_bibr.dir.null_save": {"r": "9b408567192011a4", "py": "b04378fc366633e2", "diff": ["edge_body.tei.bib.text_id[]", "edge_body.tei.eq", "edge_body.tei.extraction.warnings.message[]", "edge_body.tei.figure.text_id[]", "edge_body.tei.footnote.text_id[]", "edge_body.tei.table.text_id[]", "edge_body.tei.text", "edge_body.tei.url.end[]", "edge_body.tei.url.start[]", "edge_body.tei.url.text_id[]", "edge_body.tei.xref", "figure_twice.tei.section.section_type[]"]}
 }
