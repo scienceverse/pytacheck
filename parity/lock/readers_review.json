@@ -1,7 +1,7 @@
 {
-"read.docbook": {"r": "0fd0737a6a1255ae", "py": "b353262d7adbde0d", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
-"read.docx_synthetic": {"r": "090b7fe650ea1cd5", "py": "0510001d79d714f6", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
-"read.odf": {"r": "e15417fb30dca2ae", "py": "d92364752d08c5a4", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
-"read.scielo": {"r": "6f3a4ee06c1cf7d4", "py": "684f62088a5b9c2e", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
-"read.word_pkg": {"r": "405c853544eabd0a", "py": "bcc3aa856a752a89", "diff": ["text.text[]", "url.end[]", "url.start[]"]}
+"read.docbook": {"r": "05e6121ca91dc5ca", "py": "c5eadcf9ff3c1925", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.docx_synthetic": {"r": "b517f1d34605ee33", "py": "fd7bd43bac19b840", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.odf": {"r": "d66f565bbc0e500a", "py": "51547773ab73c8c8", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.scielo": {"r": "1d63c913b4356a34", "py": "0af8f4ed90d33c67", "diff": ["text.text[]", "url.end[]", "url.start[]"]},
+"read.word_pkg": {"r": "c9014db2e20ff2cc", "py": "206b6210924627e2", "diff": ["text.text[]", "url.end[]", "url.start[]"]}
 }

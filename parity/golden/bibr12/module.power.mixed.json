@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -45,6 +46,7 @@
           "section_id",
           "page_number",
           "formatted",
+          "kind",
           "paper_id",
           "header",
           "section_type",
@@ -91,6 +93,16 @@
               9,
               13,
               19
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -181,7 +193,7 @@
           "You chose to not use an LLM to assess if all information was reported, so please check for all required information manually.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">power_<wbr>id<\/th><th>power_<wbr>type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td>sensitivity<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td>unknown<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td>unknown<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td>unknown<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the…<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>We conducted a <strong>sensitivity<\/strong> <strong>power<\/strong> analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% <strong>power<\/strong>.<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>pwr::pwr.t.test(n = 50, <strong>power<\/strong> = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of dZ = 0.35 for our predicted contrasts using α = .…<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td>Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the …<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>power_<wbr>id<\/th><th>text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>1<\/td><td>This paper demonstrates some good and poor practices for use with the {metacheck} R package. All data are simulated. The paper shows examples of (1) open and closed OSF links; (2a) citation of retracted papers, (2b) citations without a doi, (2c) citations with Pubpeer comments, (2d) citations in the…<\/td><\/tr><tr class=\"even\"><td>2<\/td><td>We conducted a <strong>sensitivity<\/strong> <strong>power<\/strong> analysis 2 to determine that a Cohen's d of 0.50 is the smallest effect size that we could detect with N = 50 participants in each group and 80% <strong>power<\/strong>.<\/td><\/tr><tr class=\"odd\"><td>3<\/td><td>pwr::pwr.t.test(n = 50, <strong>power<\/strong> = 0.8, alternative = \"greater\") is useful. We conclude the use of automated checks has potential to reduce the number of mistakes in scientific manuscripts.<\/td><\/tr><tr class=\"even\"><td>4<\/td><td>Ninety students from different majors at a Dutch university and volunteers participated in Study 1. Their mean age was 23.89 years (SD = 8.77, range: 18 – 68; 25 male). The sample provided approximately 90% <strong>power<\/strong> to find an effect of dZ = 0.35 for our predicted contrasts using α = .05 in a two-taile…<\/td><\/tr><tr class=\"odd\"><td>5<\/td><td>Ninety-eight students from different majors of a Dutch university and volunteers participated in Study 2. Their mean age was 24.53 years (SD = 10, range: 17 – 69; 23 male). We excluded two additional participants because they mentioned after finishing the study that they did not understand that the …<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nPower analyses need to contain the following information to be interpretable: the type of power analysis, the statistical test, the software used, sample size, critical alpha criterion, power level, effect size, and an effect size metric. In addition, it is recommended to make sure the power analysis is reproducible (by sharing the code, or a screenshot, of the power analysis), and to provide good arguments for why the study was designed to detect an effect of this size.\n\nFor an a-priori power analysis, where the sample size is determined, reporting all information would look like:\n\n> An a priori power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that for a Cohen's d = 0.5, an alpha level of 0.05, and a desired power level of 80% required at least 64 participants in each group.\n\nFor a sensitivity power analysis, this sentence would look like:\n\n> A sensitivity power analysis for an independent samples t-test, conducted using the pwr.t.test function from pwr (Champely, 2020), indicated that with 64 participants in each group, and an alpha level of 0.05, a desired power level of 80% was reached for an effect size of d = 0.5.\n\n:::\n"
         ]
       },
@@ -233,6 +245,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0,
@@ -245,6 +263,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

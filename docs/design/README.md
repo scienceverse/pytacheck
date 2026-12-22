@@ -10,7 +10,7 @@ not descriptions of the shipped code. (Earlier designs:
   development and investigates the reported codebook timeouts.
   The [pilot](LOCAL_MODELS_PILOT.md) measures both Qwen3.5 sizes and schemas,
   local retries, codebook retrieval and the cost of unused manuscript searches.
-- [Module review](MODULE_REVIEW.md) traces the pending changes to their
+- [Module review](MODULE_REVIEW.md) traces the pending table changes to their
   consumers, gives counterexamples and separates development counts from
   evidence needed for a release.
 - [ARCHITECTURE.md](ARCHITECTURE.md): the indexed-document core, the

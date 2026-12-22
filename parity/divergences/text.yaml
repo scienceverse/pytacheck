@@ -25,10 +25,13 @@
   ref: U118
   reason: a DOI cited several times joins its PubPeer row once per reference (metacheck joins k x k rows), so comments and "You cited N references" count each work once per paper (5, not 12)
 "mod_ref_pubpeer_summary/ref_pubpeer.paperlist.report_table": *u118_dup
-"mod_ref_pubpeer_summary/ref_summary.paperlist.chain_all":
+"mod_ref_pubpeer_summary/ref_summary.paperlist.chain_all": &u278_sparse_bib
   kind: r_bug_fixed
-  ref: U119
-  reason: one row per reference (11, metacheck 17 through the k x k PubPeer join, U118)
+  ref: U278
+  reason: metacheck's ref_accuracy() subsets bib[, cols] directly and crashes on sparse bibliographies lacking title/year/authors/container, aborting the ref_summary chain; pytacheck normalises missing optional bib columns to typed NAs and runs the full chain cleanly (also U119 one-row-per-reference summary)
+"mod_ref_pubpeer_summary/ref_summary.mixed.chain_all": *u278_sparse_bib
+"mod_ref_pubpeer_summary/ref_summary.mixed.chain_all.report_table": *u278_sparse_bib
+"mod_ref_pubpeer_summary_review/ref_summary.list_empty.chain_all": *u278_sparse_bib
 
 # ref_accuracy --------------------------------------------------------------------
 
@@ -58,13 +61,33 @@
   ref: U28
   reason: "only the sentence text read from the TEI differs: the link words Grobid drew a URL around are kept with the href ('in the Supplemental Material, https://journals.sagepub.com/...'; metacheck prints only the href)"
 
-# reg_check: a light for a check that could not run (U30) --------------------------
+# reg_check: a light for a check that could not run (U30) and remote LLM guard (U279) ----
 # When every RegCheck comparison fails, reg_check's light is "fail" (what report()
 # gives a module that fails); metacheck returns "error", which is not a traffic light.
+"mod_reg/reg_check.echo.groq_dimensions": &u279_regcheck_remote_llm
+  kind: r_bug_fixed
+  ref: U279
+  reason: metacheck's reg_check() submits manuscript text to remote/hosted RegCheck services (groq, deepseek, openai, or non-loopback REGCHECK_BASE_URL) even when llm_use() is FALSE; pytacheck requires llm_use(TRUE) or llm=TRUE for remote endpoints while keeping local loopback ollama runs working
+"mod_reg/reg_check.echo.env_base_url": *u279_regcheck_remote_llm
+"mod_reg/reg_check.groq_no_token": *u279_regcheck_remote_llm
+"mod_reg_review/reg_check.review.echo.partial_client": *u279_regcheck_remote_llm
+"mod_reg_review/reg_check.review.http.401_groq": *u279_regcheck_remote_llm
 # r_text turns R's light into "fail" (no other value of these goldens is "error"),
 # so the rest of each result stays compared with R.
 
 # repeated paper IDs in a list (F6; U208): mod_urls_open/open_practices.duplicate_ids lost its
 # mark in the metacheck 0.5 sync (it matches metacheck's open_practices 0.5.2).
 
-# U268 and U269 fixed upstream in metacheck 0.5.2.39
+# U268 fixed upstream in 0.5.2.39; U269 reverted upstream in 0.6.1.2 (88d1db81)
+"mod_effect_size_review/stat_effect_size.review.text_table_no_tests": &u269
+  kind: r_bug_fixed
+  ref: U269
+  reason: "a text_search() table with no tests returns traffic light 'na' and zero counts per paper_id instead of stopping in .per_paper_table() (reverted upstream in 0.6.1.2)"
+"mod_p_values_review/stat_check.review.text_table_no_tests": *u269
+
+# signs of a symbol font put back (U281): metacheck's debruine-fret and published.pdf.tei -----------
+"mod_effect_size/stat_effect_size.xml_unsorted": &signs_effect_size
+  kind: r_bug_fixed
+  ref: U281
+  reason: "signs of a symbol font that Grobid misread are put back in two articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
+"mod_effect_size/stat_effect_size.published_tei": *signs_effect_size

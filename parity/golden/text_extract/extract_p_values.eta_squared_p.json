@@ -13,6 +13,7 @@
       "section_id",
       "page_number",
       "formatted",
+      "kind",
       "paper_id",
       "header",
       "section_type",
@@ -86,6 +87,17 @@
           "η² = .05, p = .03",
           "F(1, 20) = 4.1, p = .06, η₂p = .17 and ηp = .2",
           "partial η²p < .05 and p > .10"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
         ]
       },
       {
@@ -167,6 +179,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

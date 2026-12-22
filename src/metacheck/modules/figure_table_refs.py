@@ -306,9 +306,12 @@ def _name(kind: str, label: str) -> str:
     """,
     keywords=["general"],
     author=["Jakub Werner <jakub@jakubwerner.com>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def figure_table_refs(paper: Any) -> dict[str, Any]:
+def figure_table_refs(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Check that each figure and table of *paper* (a paper or paper list) is referred to.
 
     ``table`` has one row per figure and table: ``kind``, ``float_id``,

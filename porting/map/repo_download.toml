@@ -18,6 +18,7 @@
 # of strings that are not valid UTF-8 (fileinfo/_strings.py; CP437 zip names).
 [files]
 "R/repo-download.R" = ["src/metacheck/archives/download.py", "src/metacheck/fileinfo/_strings.py"]
+"R/similar-files.R" = ["src/metacheck/archives/similar_files.py"]
 "R/zip-peek.R" = ["src/metacheck/archives/zip_peek.py", "src/metacheck/fileinfo/_strings.py"]
 "R/zip-peek-cache.R" = ["src/metacheck/archives/zip_peek_cache.py"]
 "R/file_category.R" = ["src/metacheck/fileinfo/category.py", "src/metacheck/fileinfo/_strings.py"]
@@ -103,6 +104,7 @@ zip_peek_cache_clear = "metacheck.archives.zip_peek_cache:zip_peek_cache_clear"
 ".zip_peek_cache_path" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_path"
 ".zip_peek_cache_get" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_get"
 ".zip_peek_cache_put" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_put"
+".zip_tail_cache_drop" = "metacheck.archives.zip_peek:_zip_tail_cache_drop"
 ".zip_peek_cache_has" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_has"
 ".zip_peek_cache_entry" = "metacheck.archives.zip_peek_cache:_zip_peek_cache_lookup"
 ".archive_disk_path" = "metacheck.archives.zip_peek:_archive_disk_path"
@@ -147,3 +149,22 @@ check_file_naming = "metacheck.fileinfo.naming:check_file_naming"
 ".repo_count_message" = "metacheck.modules._count_refused:_repo_count_message"
 ".repos_over_count" = "metacheck.modules._count_refused:_repos_over_count"
 ".archive_unopened" = "metacheck.archives.zip_peek:_archive_unopened"
+# R/repo-download.R: per-repository time limits, priority, session budget cache (#839, #890)
+".download_failed_reason" = "metacheck.archives.download:_download_failed_reason"
+".download_time_limit" = "metacheck.archives.download:_download_time_limit"
+".read_time_limit" = "metacheck.archives.download:_read_time_limit"
+".download_clock" = "metacheck.archives.download:_download_clock"
+".download_time_error" = "metacheck.archives.download:_DOWNLOAD_TIME_ERROR"
+".download_priority" = "metacheck.archives.download:_download_priority"
+".budget_place" = "metacheck.archives.download:_budget_place"
+# R/similar-files.R (#864)
+".similar_ext" = "metacheck.archives.similar_files:_similar_ext"
+".similar_groups" = "metacheck.archives.similar_files:_similar_groups"
+".similar_name_words" = "metacheck.archives.similar_files:_similar_name_words"
+".sample_similar_on" = "metacheck.archives.similar_files:_sample_similar_on"
+".similar_sample" = "metacheck.archives.similar_files:_similar_sample"
+".similar_plan" = "metacheck.archives.similar_files:_similar_plan"
+".zip_sample_similar" = "metacheck.archives.similar_files:_zip_sample_similar"
+".data_file_signature" = "metacheck.archives.similar_files:_data_file_signature"
+".archive_data_signature" = "metacheck.archives.similar_files:_archive_data_signature"
+".data_sample_similar" = "metacheck.archives.similar_files:_data_sample_similar"

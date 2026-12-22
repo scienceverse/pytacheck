@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -64,6 +65,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -224,6 +226,19 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "zeta",
@@ -251,7 +266,7 @@
           "File names are broadly machine-parseable. We found 0 naming problems that should be fixed, and 2 files with a naming suggestion (not required, but a good habit).",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Rule<\/th><th>Severity<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>data_1.csv<\/td><td>zero-padding<\/td><td>Suggestion<\/td><td>numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)<\/td><\/tr><tr class=\"even\"><td>data_2.csv<\/td><td>zero-padding<\/td><td>Suggestion<\/td><td>numbered inconsistently with sibling files (pad to 2 digits so names sort in numeric order)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>ex1<\/td><td>analysis.R<\/td><\/tr><tr class=\"even\"><td>analysis.R<\/td><td>ex2<\/td><td>analysis.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (3 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>data_1.csv<\/td><td>ex1<\/td><td>data_1.csv<\/td><\/tr><tr class=\"even\"><td>data_10.csv<\/td><td>ex1<\/td><td>data_10.csv<\/td><\/tr><tr class=\"odd\"><td>data_2.csv<\/td><td>ex1<\/td><td>data_2.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**materials** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>task.edat<\/td><td>ex2<\/td><td>task.edat<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>analysis.R<\/td><td>repo 1<\/td><td>analysis.R<\/td><\/tr><tr class=\"even\"><td>analysis.R<\/td><td>repo 2<\/td><td>analysis.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (3 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>data_1.csv<\/td><td>repo 1<\/td><td>data_1.csv<\/td><\/tr><tr class=\"even\"><td>data_10.csv<\/td><td>repo 1<\/td><td>data_10.csv<\/td><\/tr><tr class=\"odd\"><td>data_2.csv<\/td><td>repo 1<\/td><td>data_2.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**materials** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>task.edat<\/td><td>repo 2<\/td><td>task.edat<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -443,6 +458,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -458,6 +479,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -510,6 +532,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -992,10 +1018,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -1003,10 +1026,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -1084,6 +1104,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

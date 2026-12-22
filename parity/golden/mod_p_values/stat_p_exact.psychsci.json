@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -45,6 +46,7 @@
           "section_id",
           "page_number",
           "formatted",
+          "kind",
           "paper_id",
           "header",
           "section_type",
@@ -492,6 +494,79 @@
               "By comparison, the T-participants' harvests tended to rank toward the top of these distributions and showed only inconsistent use of the social norms in adjusting subsequent harvests (Table <ref type=\"table\" target=\"#tab_1\">2<\/ref>), β = 10.14 (SE = 4.66), β = -23.73 (SE = 10.39), β = 15.66 (SE = 6.68), all ps &lt;.03.",
               "However, the T-participants did report thinking less about the best outcome for the group when completing the game (M = 2.75, SE = 0.34) than the T+ participants did (M = 4.00, SE = 0.41), β = -1.11 (SE = 0.50), p &lt;.05.",
               "Asterisks indicate a significant difference between conditions ( * * * p &lt; .005).",
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null
@@ -1380,7 +1455,7 @@
         "v": [
           "Reporting *p* values imprecisely (e.g., *p* < .05) reduces transparency, reproducibility, and re-use (e.g., in *p* value meta-analyses). Best practice is to report exact p-values with three decimal places (e.g., *p* = .032) unless *p* values are smaller than 0.001, in which case you can use *p* < .001.",
           "This module sometimes flags false positives when sentences discuss how p-value thresholds were set. It can also miss an imprecise p-value that is reported against a threshold (e.g., \"decreased at the *p* < .05 significance threshold\").",
-          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>P-Value<\/th><th>Text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>ps &lt; .025<\/td><td>This interaction occurred because participants in the basic condition had numerically longer fixations when categorizing pool scenes (M = 383 ms) compared with participants in the subordinate condition (M = 325 ms), t(26) = 1.598, p = .122; fixation durations for all other scenes were significant, t…<\/td><\/tr><tr class=\"even\"><td>ps &lt; .05<\/td><td>In both the basic and subordinate conditions, each scene contained significantly fixated objects (ps &lt; .05), which indicates that participants always accrued specific object information to complement the LSF gist.<\/td><\/tr><tr class=\"odd\"><td>ps > .115<\/td><td>Similar numerical patterns were obtained for classrooms (basic: M = 1,204 ms; subordinate: M = 1,333 ms), pools (basic: M = 989 ms; subordinate: M = 1,266 ms), and roads (basic: M = 979 ms; subordinate: M = 1,016 ms), but they were not significant (ts &lt; 1.629, ps > .115).<\/td><\/tr><tr class=\"even\"><td>ps > .169<\/td><td>In contrast, there was a similar numerical pattern but no significant difference for classrooms (basic: M = 3.57; subordinate: M = 4.34) and roads (basic: M = 2.69; subordinate: M = 3.09), ts &lt; 1.415, ps > .169.<\/td><\/tr><tr class=\"odd\"><td>ps > .131<\/td><td>In contrast, there were similar, but not significant, numerical patterns for classrooms (basic: M = 3.81°; subordinate: M = 4.31°) and pools (basic: M = 3.04°; subordinate: M = 3.63°), ts &lt; 1.560, ps > .131, whereas for roads, there were longer saccades in the basic condition (M = 3.61°) than in the…<\/td><\/tr><tr class=\"even\"><td>ps &lt; .05<\/td><td>Moreover, Model 2 showed that the relationship between the two factors tended to be markedly nonlinear, as indicated by significant regression coefficients for the three elements of a polynomial (Table 2), β = -6.56 (SE = 3.33), β = 18.28 (SE = 7.35), β = -13.11 (SE = 4.83), all ps &lt; .05.<\/td><\/tr><tr class=\"odd\"><td>ps &lt;.03<\/td><td>By comparison, the T-participants' harvests tended to rank toward the top of these distributions and showed only inconsistent use of the social norms in adjusting subsequent harvests (Table 2), β = 10.14 (SE = 4.66), β = -23.73 (SE = 10.39), β = 15.66 (SE = 6.68), all ps &lt;.03.<\/td><\/tr><tr class=\"even\"><td>p &lt;.05<\/td><td>However, the T-participants did report thinking less about the best outcome for the group when completing the game (M = 2.75, SE = 0.34) than the T+ participants did (M = 4.00, SE = 0.41), β = -1.11 (SE = 0.50), p &lt;.05.<\/td><\/tr><tr class=\"odd\"><td>p > .05<\/td><td>There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"2\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"2\" selected>2<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:10%\"/><col style=\"width:90%\"/><\/colgroup><thead><tr><th>P-Value<\/th><th>Text<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>ps &lt; .025<\/td><td>…se participants in the basic condition had numerically longer fixations when categorizing pool scenes (M = 383 ms) compared with participants in the subordinate condition (M = 325 ms), t(26) = 1.598, p = .122; fixation durations for all other scenes were significant, ts > 2.370, ps &lt; .025 (Table 1).<\/td><\/tr><tr class=\"even\"><td>ps &lt; .05<\/td><td>In both the basic and subordinate conditions, each scene contained significantly fixated objects (ps &lt; .05), which indicates that participants always accrued specific object information to complement the LSF gist.<\/td><\/tr><tr class=\"odd\"><td>ps > .115<\/td><td>Similar numerical patterns were obtained for classrooms (basic: M = 1,204 ms; subordinate: M = 1,333 ms), pools (basic: M = 989 ms; subordinate: M = 1,266 ms), and roads (basic: M = 979 ms; subordinate: M = 1,016 ms), but they were not significant (ts &lt; 1.629, ps > .115).<\/td><\/tr><tr class=\"even\"><td>ps > .169<\/td><td>In contrast, there was a similar numerical pattern but no significant difference for classrooms (basic: M = 3.57; subordinate: M = 4.34) and roads (basic: M = 2.69; subordinate: M = 3.09), ts &lt; 1.415, ps > .169.<\/td><\/tr><tr class=\"odd\"><td>ps > .131<\/td><td>In contrast, there were similar, but not significant, numerical patterns for classrooms (basic: M = 3.81°; subordinate: M = 4.31°) and pools (basic: M = 3.04°; subordinate: M = 3.63°), ts &lt; 1.560, ps > .131, whereas for roads, there were longer saccades in the basic condition (M = 3.61°) than in the…<\/td><\/tr><tr class=\"even\"><td>ps &lt; .05<\/td><td>Moreover, Model 2 showed that the relationship between the two factors tended to be markedly nonlinear, as indicated by significant regression coefficients for the three elements of a polynomial (Table 2), β = -6.56 (SE = 3.33), β = 18.28 (SE = 7.35), β = -13.11 (SE = 4.83), all ps &lt; .05.<\/td><\/tr><tr class=\"odd\"><td>ps &lt;.03<\/td><td>By comparison, the T-participants' harvests tended to rank toward the top of these distributions and showed only inconsistent use of the social norms in adjusting subsequent harvests (Table 2), β = 10.14 (SE = 4.66), β = -23.73 (SE = 10.39), β = 15.66 (SE = 6.68), all ps &lt;.03.<\/td><\/tr><tr class=\"even\"><td>p &lt;.05<\/td><td>However, the T-participants did report thinking less about the best outcome for the group when completing the game (M = 2.75, SE = 0.34) than the T+ participants did (M = 4.00, SE = 0.41), β = -1.11 (SE = 0.50), p &lt;.05.<\/td><\/tr><tr class=\"odd\"><td>p > .05<\/td><td>There was no effect of experience on the reduction in errors when using the tool (p > .05), as the correlation was non-significant (Figure 2).<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
           "::: {.callout-tip title=\"Learn More\" collapse=\"true\"}\n\nThe APA manual states: Report exact *p* values (e.g., *p* = .031) to two or three decimal places. However, report *p* values less than .001 as *p* < .001. However, 2 decimals is too imprecise for many use-cases (e.g., a *p* value meta-analysis), so report *p* values with three digits.\n\nAmerican Psychological Association (2020). <em>Publication manual of the American Psychological Association<\/em>, 7 edition. American Psychological Association.\n\n:::\n"
         ]
       },
@@ -1445,6 +1520,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "dbl",
         "v": [
           0
@@ -1452,6 +1533,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

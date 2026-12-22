@@ -909,12 +909,15 @@ METACHECK_DEFAULTS: tuple[tuple[str, str, str, Any], ...] = (
 
 @contextlib.contextmanager
 def metacheck_defaults() -> Iterator[None]:
-    """Run with metacheck's defaults for the arguments in ``METACHECK_DEFAULTS``.
+    """Run with metacheck's defaults for the arguments in ``METACHECK_DEFAULTS``,
+    and the offline DB/snapshot options of upstream ``tests/testthat/setup.R``.
 
     The functions' own default values are swapped for the duration, so every
     caller (argument constructors, ``$expr`` code, pytacheck functions that
     call them) sees metacheck's behaviour; an explicit argument still wins.
     """
+    from metacheck.utils import local_options
+
     saved: list[tuple[Any, str, Any]] = []
     try:
         for module_name, fn_name, arg, value in METACHECK_DEFAULTS:
@@ -936,10 +939,56 @@ def metacheck_defaults() -> Iterator[None]:
                 saved.append((fn, "__defaults__", fn.__defaults__))
                 defaults[names.index(arg)] = value
                 fn.__defaults__ = tuple(defaults)
-        yield
+        with local_options(
+            {
+                "metacheck.snapshot.url": False,
+                "metacheck.flora.check": False,
+                "metacheck.rw.check": False,
+                "metacheck.journals.check": False,
+                "metacheck.pps.check": False,
+            }
+        ):
+            yield
     finally:
         for fn, attr, old in reversed(saved):
             setattr(fn, attr, old)
+
+
+def _case_has_mock(spec: dict[str, Any]) -> bool:
+    """Whether *spec* replays recorded HTTP responses (top-level ``mock_dir`` or ``$expr``)."""
+    if spec.get("mock_dir"):
+        return True
+
+    def _has_with_mock(x: Any) -> bool:
+        if isinstance(x, str):
+            return "with_mock" in x
+        if isinstance(x, dict):
+            return any(_has_with_mock(v) for v in x.values())
+        if isinstance(x, list):
+            return any(_has_with_mock(v) for v in x)
+        return False
+
+    return _has_with_mock(spec.get("args"))
+
+
+@contextlib.contextmanager
+def _offline_online(spec: dict[str, Any]) -> Iterator[None]:
+    """Bind ``metacheck.utils.online`` to ``False`` for unmocked offline cases.
+
+    Matches ``parity/r/run_cases.R`` so offline cases (such as ``ref_accuracy``
+    without ``mock_dir``) see ``online() == False`` without tripping ``no_network()``.
+    """
+    if _case_has_mock(spec):
+        yield
+        return
+    from metacheck import utils
+
+    saved = utils.online
+    utils.online = lambda *a, **k: False  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        utils.online = saved
 
 
 # -- deterministic paper ids ----------------------------------------------------
@@ -1180,6 +1229,7 @@ def run_python(case: Case) -> Any:
             deterministic_ids(),
             guard,
             _mock_dir(case.spec),
+            _offline_online(case.spec),
             metacheck_defaults(),
         ):
             result = _run_python(case)

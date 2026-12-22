@@ -14,14 +14,15 @@ from metacheck.report import scroll_table
 _NO_REFS = {"traffic_light": "na", "summary_text": "We found no references with DOIs"}
 
 
-def _refs_with_doi(paper: Any) -> pd.DataFrame:
-    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")``."""
+def _refs_with_doi(paper: Any) -> tuple[pd.DataFrame, int]:
+    """``ref_table(paper) |> dplyr::filter(!is.na(doi), doi != "")`` and total unique refs."""
     from metacheck.papers.tables import ref_table
 
-    bib = ref_table(paper)
-    doi = bib["doi"]
+    refs = ref_table(paper)
+    n_refs = len(refs.loc[:, ["paper_id", "bib_id"]].drop_duplicates())
+    doi = refs["doi"]
     keep = (doi.notna() & (doi != "")).fillna(False).to_numpy(dtype=bool)
-    return bib.loc[keep].reset_index(drop=True)
+    return refs.loc[keep].reset_index(drop=True), n_refs
 
 
 def _rw_entries(dois: pd.Series) -> pd.DataFrame:
@@ -123,9 +124,16 @@ def _summarise_by_paper(table: pd.DataFrame, values: pd.Series, name: str) -> pd
         "Daniel Lakens <D.Lakens@tue.nl>",
         "Lisa DeBruine <lisa.debruine@glasgow.ac.uk>",
     ],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
+    },
 )
-def ref_retraction(paper: Any) -> dict[str, Any]:
+def ref_retraction(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/ref_retraction.R::ref_retraction()``.
 
     Joins the paper's references (with their ``bib_match``-fixed DOIs, via
@@ -134,9 +142,10 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
     """
     from metacheck.modules.ref_summary import _join_doi
     from metacheck.papers.tables import paper_table
+    from metacheck.report.blocks import _ref_checked_text
 
     # table ----
-    bib = _refs_with_doi(paper)
+    bib, n_refs = _refs_with_doi(paper)
 
     # If there are no rows, return immediately
     if len(bib) == 0:
@@ -215,6 +224,7 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
 
     # summary_text & report ----
     n_doi = int(bib["doi"].notna().sum())
+    checked_text = _ref_checked_text(n_doi, n_refs)
     enr_note = (
         "\n\n**Note:** External reference enrichment was incomplete; references without DOIs "
         "could not be checked against RetractionWatch."
@@ -224,15 +234,12 @@ def ref_retraction(paper: Any) -> dict[str, Any]:
     report: Any
     if len(table) == 0:
         summary_text = "No citations to articles in the RetractionWatch database were found."
-        # plural() as in the other branch (metacheck: "1 references", U82)
-        report = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}{enr_note}"
-        )
+        report = f"{checked_text} {summary_text}{enr_note}"
     else:
         n = len(table)
         summary_text = f"You cited {n:d} article{plural(n)} in the RetractionWatch database."
         report_text = (
-            f"We checked {n_doi:d} reference{plural(n_doi)} with DOIs. {summary_text}\n\n"
+            f"{checked_text} {summary_text}\n\n"
             "Check if you are aware of the retraction, correction, or expression of concern "
             f"for each reference, and consider whether it still supports your claims.{enr_note}"
         )

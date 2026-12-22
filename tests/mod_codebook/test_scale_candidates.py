@@ -427,3 +427,238 @@ def test_scale_unassigned_items_lists_rating_columns_in_no_scale() -> None:
     )
     u2 = _scale_unassigned_items(None, cdf, min_cols=3, labels_df=lab)
     assert list(u2["columns"].iat[0]) == ["q3", "q4", "q5", "q6"]
+
+
+def test_analysis_item_sets_jasp_and_omv_and_copy_substitution(tmp_path: Path) -> None:
+    """Port of test-scale-candidates.R: .analysis_item_sets and recoded copy substitution."""
+    import zipfile
+
+    from metacheck.datacheck.scale_candidates import (
+        _analysis_item_sets,
+        _scale_candidate_sets,
+    )
+
+    jasp = tmp_path / "a.jasp"
+    analyses_json = """{"analyses": [
+      {"name": "unidimensionalReliabilityFrequentist", "options": {"variables": {"types": ["scale", "scale"], "value": ["pa1", "pa2"]}}},
+      {"name": "ReliabilityAnalysis", "options": {"variables": ["na1", "na2", "na3"]}},
+      {"name": "confirmatoryFactorAnalysis", "options": {"factors": [
+        {"name": "Factor1", "indicators": {"types": ["scale", "scale"], "value": ["f1", "f2"]}},
+        {"name": "Factor2", "indicators": {"types": ["scale", "scale"], "value": ["g1", "g2"]}}]}},
+      {"name": "SEM", "options": {"models": [{"name": "Model 1", "syntax": {"model": "A =~ JaspColumn_1_Encoded + JaspColumn_2_Encoded", "modelOriginal": "# latent\\nA =~ s1 + s2 + s3\\nA ~ x"}}]}},
+      {"name": "exploratoryFactorAnalysis", "options": {"variables": ["e1", "e2", "e3"]}}]}"""
+    with zipfile.ZipFile(jasp, "w") as zf:
+        zf.writestr("analyses.json", analyses_json)
+    sets = _analysis_item_sets(jasp)
+    assert [s["kind"] for s in sets] == [
+        "reliability",
+        "reliability",
+        "measurement",
+        "measurement",
+        "measurement",
+    ]
+    assert [s["items"] for s in sets] == [
+        ["pa1", "pa2"],
+        ["na1", "na2", "na3"],
+        ["f1", "f2"],
+        ["g1", "g2"],
+        ["s1", "s2", "s3"],
+    ]
+
+    omv = tmp_path / "a.omv"
+    with zipfile.ZipFile(omv, "w") as zf:
+        for folder, syntax in [
+            (
+                "01 reliability",
+                "jmv::reliability( data = data, vars = vars(r1, r2, `r 3`), omegaScale = TRUE)",
+            ),
+            (
+                "02 cfa",
+                'jmv::cfa( data = data, factors = list( list( label="F1", vars=c("c1", "c2")), list( label="F2", vars=c("c3", "c4"))), resCov = NULL)',
+            ),
+            ("03 efa", "jmv::efa( data = data, vars = vars(e1, e2, e3))"),
+            ("04 descriptives", "jmv::descriptives( data = data, vars = vars(r1, r2))"),
+        ]:
+            raw = bytes([10, 3]) + b"abc" + bytes([0x52]) + syntax.encode("ascii") + bytes([0, 1])
+            zf.writestr(f"{folder}/analysis", raw)
+    sets_omv = _analysis_item_sets(omv)
+    assert [s["kind"] for s in sets_omv] == ["reliability", "measurement", "measurement"]
+    assert [s["items"] for s in sets_omv] == [["r1", "r2", "r 3"], ["c1", "c2"], ["c3", "c4"]]
+    assert _analysis_item_sets(tmp_path / "missing.jasp") == []
+    bad_omv = tmp_path / "bad.omv"
+    bad_omv.write_text("not a zip", encoding="utf-8")
+    assert _analysis_item_sets(bad_omv) == []
+
+    nm = ["PA1", "pa2", "r1", "r2", "r 3", "x"]
+    cols_df = pd.DataFrame({"column_name": nm, "role": None, "min": 1, "max": 5, "score_of": None})
+    cs = _scale_candidate_sets(nm, cols_df, omv_files=[omv], jasp_files=[jasp])
+    rel_sets = [
+        list(c)
+        for src, c in zip(cs["source"], cs["columns"], strict=True)
+        if src == "analysis_reliability"
+    ]
+    assert rel_sets == [["r1", "r2", "r 3"], ["PA1", "pa2"]]
+    assert not any(cs["source"] == "analysis_measurement")
+
+    # Recoded copy substitution in author-named sets
+    omv2 = tmp_path / "data.omv"
+    with zipfile.ZipFile(omv2, "w") as zf:
+        zf.writestr(
+            "metadata.json",
+            '{"dataSet": {"fields": [{"name": "s_mean", "formula": "MEAN(s1r, s2, s3r, s4)"}]}}',
+        )
+    script = tmp_path / "a.R"
+    script.write_text("library(psych)\nalpha(d[, c('s1r', 's2', 's3r', 's4')])\n", encoding="utf-8")
+    nm2 = ["s1", "s2", "s3", "s4", "s1r", "s3r"]
+    cols2 = pd.DataFrame(
+        {
+            "column_name": nm2,
+            "role": None,
+            "min": 1,
+            "max": 5,
+            "score_of": None,
+            "copy_of": [None, None, None, None, "s1", "s3"],
+        }
+    )
+    cs2 = _scale_candidate_sets(
+        nm2, cols2, kept=[["s1r", "s2", "s3r"]], code_files=[script], omv_files=[omv2]
+    )
+
+    def of(s: str) -> list[list[str]]:
+        return [list(c) for src, c in zip(cs2["source"], cs2["columns"], strict=True) if src == s]
+
+    assert of("omv_formula") == [["s1", "s2", "s3", "s4"]]
+    assert of("script_reliability") == [["s1", "s2", "s3", "s4"]]
+    assert of("kept") == []
+
+
+def test_analysis_signals_max_r_scores_and_code_name_index() -> None:
+    """Port of test-scale-candidates.R: analysis signals, max_r, _scale_set_is_scores, _code_uses_name."""
+    from metacheck._r.regex import grepl
+    from metacheck.datacheck.scale_candidates import (
+        _SCALE_CANDIDATE_SOURCES,
+        _code_name_index,
+        _code_uses_name,
+        _scale_candidates_select,
+        _scale_groups_mark_totals,
+        _scale_rule_signals,
+        _scale_set_is_scores,
+    )
+    from metacheck.utils import _regex_escape
+
+    # analysis_reliability / analysis_measurement merge into script_*
+    cands_data: dict[str, Any] = {
+        "columns": [["a1", "a2", "a3"], ["a2", "a3", "b1"], ["b1", "b2"]],
+    }
+    for k in _SCALE_CANDIDATE_SOURCES:
+        cands_data[k] = [False, False, False]
+    cands_data["kept"] = [True, False, False]
+    cands_data["analysis_reliability"] = [False, True, False]
+    cands_data["analysis_measurement"] = [False, False, True]
+    cands_data["score_exact"] = [False, False, True]
+    cands = pd.DataFrame(cands_data)
+    sig = _scale_rule_signals(cands, {"rating_share": 0.5, "paper_scales": True, "docs": False})
+    assert sig["script_reliability"].tolist() == [0.0, 1.0, 0.0]
+    assert sig["script_measurement"].tolist() == [0.0, 0.0, 1.0]
+    assert "analysis_reliability" not in sig.columns
+    assert "analysis_measurement" not in sig.columns
+
+    # max_r = 0.98 drops near-duplicate columns
+    near = cands.copy()
+    near["mean_r"] = [0.995, 0.5, float("nan")]
+    assert _scale_candidates_select(near, [0.9, 0.8, 0.7]) == [False, True, False]
+    assert _scale_candidates_select(near, [0.9, 0.8, 0.7], max_r=1.0) == [True, False, True]
+
+    # _scale_set_is_scores and _scale_groups_mark_totals (#850)
+    rng = np.random.default_rng(4)
+    n = 50
+    df = pd.DataFrame(
+        {
+            "psi_pd": rng.integers(12, 61, n),
+            "psi_pcdi": rng.integers(12, 61, n),
+            "psi_dc": rng.integers(12, 61, n),
+            "m1": np.round(rng.uniform(1, 5, n), 2),
+            "m2": np.round(rng.uniform(1, 5, n), 2),
+            "q1": rng.integers(1, 6, n),
+            "q2": rng.integers(1, 6, n),
+            "q3": rng.integers(1, 6, n),
+            "vas1": rng.integers(0, 101, n),
+            "vas2": rng.integers(0, 101, n),
+        }
+    )
+    assert _scale_set_is_scores(["psi_pd", "psi_pcdi", "psi_dc"], df) is True
+    assert _scale_set_is_scores(["m1", "m2", "q1"], df) is True
+    assert _scale_set_is_scores(["q1", "q2", "q3"], df) is False
+    assert _scale_set_is_scores(["q1", "q2", "m1"], df) is False
+    assert _scale_set_is_scores(["vas1", "vas2"], df) is True
+    assert _scale_set_is_scores(["q1", "q2"], None) is False
+    assert _scale_set_is_scores(["not_there"], df) is False
+
+    g = pd.DataFrame(
+        {
+            "source_file": ["d.csv"] * 3,
+            "totals_only": pd.Series([False, True, pd.NA], dtype="boolean"),
+            "columns": [["psi_pd", "psi_pcdi", "psi_dc"], ["q1", "q2"], ["q2", "q3"]],
+        }
+    )
+    marked = _scale_groups_mark_totals(g, {"d.csv": df})
+    assert marked is not None and marked["totals_only"].tolist() == [True, True, False]
+    assert _scale_groups_mark_totals(None, {}) is None
+
+    # _code_name_index / _code_uses_name exact equivalence to regex search
+    lines = [
+        line.lower()
+        for line in [
+            'dat$act <- rowMeans(dat[, c("ACT1_1", "ACT1_2")])',
+            "x = df.item1.mean()",
+            "y <- foo.bar..baz",
+            ".hidden <- 1; a. <- 2",
+            "df['my col'] = df['q1 - text']",
+            "z <- item10 + item1x + xitem1 + item_1.",
+            "COMPUTE hz = MEAN(h1 TO h3).",
+        ]
+    ]
+    text = "\n".join(lines)
+    index = _code_name_index(lines)
+    names = [
+        "act1_1",
+        "act1",
+        "act",
+        "dat",
+        "item1",
+        "df.item1",
+        "df",
+        "df.item1.mean",
+        "foo.bar",
+        "foo.bar.",
+        "foo",
+        "bar",
+        "baz",
+        ".hidden",
+        "hidden",
+        "a.",
+        "a",
+        "my col",
+        "q1 - text",
+        "q1",
+        "text",
+        "item10",
+        "item1x",
+        "xitem1",
+        "item_1",
+        "item_1.",
+        "h1",
+        "h3",
+        "hz",
+        "mean",
+        "notthere",
+        "x(y",
+        ".",
+    ]
+    for nm in names:
+        expected = bool(grepl(f"(?<![a-z0-9_.]){_regex_escape(nm)}(?![a-z0-9_])", text, perl=True))
+        assert _code_uses_name(nm, index, text) == expected, f"mismatch for {nm!r}"
+    assert _code_uses_name("item1", index, text) is False
+    assert _code_uses_name("item_1", index, text) is True
+    assert _code_uses_name("act1_1", None, text) is True
+    assert _code_uses_name("act1", None, text) is False

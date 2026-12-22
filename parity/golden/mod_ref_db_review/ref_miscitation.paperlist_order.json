@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -123,6 +124,7 @@
       {
         "t": "chr",
         "v": [
+          "We checked 6 references with DOIs.",
           "**10.1000/b**\n\nRef B\n\nWarn B\n\n*3 Instances:*\n\n> Body sentence 1 cites 1.\n\n> Body sentence 1 cites 0.\n\n> Body sentence 2 cites 0.",
           "**10.1000/c**\n\nRef C\n\nWarn C\n\n*1 Instance:*\n\n> Body sentence 1 cites 0 and 1.",
           "**10.1000/a**\n\nRef A\n\nWarn A\n\n*3 Instances:*\n\n> Body sentence 1 cites 0 and 1.\n\n> NA\n\n> NA"
@@ -187,9 +189,15 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

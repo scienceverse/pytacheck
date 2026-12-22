@@ -43,11 +43,11 @@
       {
         "t": "chr",
         "v": [
-          "J1; J2"
+          "J1"
         ]
       },
       {
-        "t": "int",
+        "t": "dbl",
         "v": [
           2020
         ]
@@ -102,6 +102,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

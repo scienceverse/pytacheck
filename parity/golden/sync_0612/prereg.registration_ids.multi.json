@@ -1,0 +1,170 @@
+{
+  "id": "prereg.registration_ids.multi",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 8,
+    "names": [
+      "paper_id",
+      "id",
+      "registry",
+      "registry_name",
+      "url",
+      "read_via",
+      "field",
+      "role",
+      "source",
+      "text_id",
+      "text"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3",
+          "6c4258abe0fec3"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "NCT01234567",
+          "CRD42020123456",
+          "ISRCTN12345678",
+          "DRKS00012345",
+          "2020-001234-56",
+          "2023-501234-56-00",
+          "AEARCTR-0001234",
+          "INPLASY202140023"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "ctgov",
+          "prospero",
+          "isrctn",
+          "drks",
+          "euctr",
+          "ctis",
+          "aea",
+          "inplasy"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "ClinicalTrials.gov",
+          "PROSPERO",
+          "ISRCTN registry",
+          "German Clinical Trials Register (DRKS)",
+          "EU Clinical Trials Register (EudraCT)",
+          "EU Clinical Trials Information System (CTIS)",
+          "AEA RCT Registry",
+          "INPLASY"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "https://clinicaltrials.gov/study/NCT01234567",
+          "https://www.crd.york.ac.uk/PROSPERO/view/CRD42020123456",
+          "https://www.isrctn.com/ISRCTN12345678",
+          "https://drks.de/search/en/trial/DRKS00012345",
+          "https://www.clinicaltrialsregister.eu/ctr-search/search?query=eudract_number:2020-001234-56",
+          "https://euclinicaltrials.eu/search-for-clinical-trials/?lang=en&EUCT=2023-501234-56-00",
+          "https://www.socialscienceregistry.org/trials/1234",
+          null
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "ctgov",
+          "prospero",
+          "isrctn",
+          "drks",
+          "euctr",
+          "ctis",
+          "aea",
+          "inplasy"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "clinical",
+          "systematic review",
+          "clinical",
+          "clinical",
+          "clinical",
+          "clinical",
+          "social science",
+          "systematic review"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "registration",
+          "registration",
+          "mentioned",
+          "mentioned",
+          "mentioned",
+          "mentioned",
+          "mentioned",
+          "mentioned"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "text",
+          "text",
+          "text",
+          "text",
+          "text",
+          "text",
+          "text",
+          "text"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "The trial was registered at ClinicalTrials.gov (NCT01234567) and PROSPERO (CRD42020123456).",
+          "The trial was registered at ClinicalTrials.gov (NCT01234567) and PROSPERO (CRD42020123456).",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023.",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023.",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023.",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023.",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023.",
+          "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023."
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}

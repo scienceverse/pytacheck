@@ -1237,6 +1237,8 @@ def _parse_exprs_utf8(lines: Sequence[str | None]) -> list[Any]:
         return []
 
     class _Utf8Parser(_Parser):
+        yylval: Any
+
         def string_value(self, c: int, for_symbol: bool) -> int:
             start = self.pos - len(self.pushback)
             tok = super().string_value(c, for_symbol)

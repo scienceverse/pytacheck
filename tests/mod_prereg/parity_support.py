@@ -103,6 +103,7 @@ def mocked(*mock_dirs: str | Path) -> Iterator[respx.MockRouter]:
                 "metacheck.osf.pat": None,
                 "metacheck.osf.delay": 0,
                 "metacheck.cache.dir": tmp,
+                "metacheck.snapshot.url": False,
             }
         ),
         replay(*mock_dirs) as router,

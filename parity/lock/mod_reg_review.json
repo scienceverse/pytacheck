@@ -1,4 +1,4 @@
 {
-"reg_check.review.fulltext.demo": {"r": "6372acd948970248", "py": "fd738f1d40841fcf", "diff": ["table.paper_summary[]"]},
-"reg_check.review.fulltext.psychsci_demo": {"r": "272066725f12be33", "py": "98a5d9cf135a5ccf", "diff": ["table.paper_summary[]"]}
+"reg_check.review.echo.partial_client": {"r": "2af5337727f57fe3", "py": "acae555ac3b67138", "diff": ["report[]", "summary_table", "summary_table.regcheck_deviations[]", "summary_text[]", "table", "traffic_light[]"]},
+"reg_check.review.http.401_groq": {"r": "8896596463ae1d38", "py": "3ab82d7f2db7dd13", "diff": ["na_replace", "report[]", "summary_table.regcheck_deviations[]", "summary_text[]", "traffic_light[]"]}
 }

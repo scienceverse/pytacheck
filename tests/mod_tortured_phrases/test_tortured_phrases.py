@@ -270,9 +270,7 @@ def test_fails_when_list_cannot_be_downloaded(
     assert mo.traffic_light == "na"
 
 
-def test_report_says_when_list_came_from_backup(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_report_says_where_list_came_from(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     path = _local_pps_list(tmp_path, monkeypatch)
     paper = pc.test_paper(["We trained the model on the preparation data."])
 
@@ -280,16 +278,29 @@ def test_report_says_when_list_came_from_backup(
     report = _report_text(mo.report)
     assert "from the Problematic Paper Screener. New tortured phrases" in report
     assert "backup" not in report
+    assert "daily copy" not in report
 
+    # metacheck's daily copy in the online snapshots
     df = pps_db._read_pps(path)
-    df.attrs["source"] = pps_db.PPS_TORTURED_URLS["backup"]
+    df.attrs["source"] = (
+        "https://raw.githubusercontent.com/scienceverse/snapshots/data/databases/pps/tortured.csv"
+    )
     pps_db._write_pps(df, path)
     mo = pc.module_run(paper, "tortured_phrases")
     report = _report_text(mo.report)
     assert (
-        "its [backup on GitHub](https://github.com/scienceverse/problematic-paper-screener-backup), "
-        "as the Problematic Paper Screener could not be reached"
+        "from metacheck's [daily copy](https://github.com/scienceverse/snapshots) "
+        "of the Problematic Paper Screener's list"
     ) in report
+
+    # a list an older metacheck got from the former backup
+    df.attrs["source"] = (
+        "https://raw.githubusercontent.com/scienceverse/problematic-paper-screener-backup/main/data/tortured.csv"
+    )
+    pps_db._write_pps(df, path)
+    mo = pc.module_run(paper, "tortured_phrases")
+    report = _report_text(mo.report)
+    assert "its former [backup on GitHub]" in report
 
 
 def test_does_not_mutate_input_paper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

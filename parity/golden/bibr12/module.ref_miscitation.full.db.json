@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -36,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 1,
+        "nrow": 0,
         "names": [
           "paper_id",
           "bib_id",
@@ -48,66 +49,53 @@
         "v": [
           {
             "t": "chr",
-            "v": [
-              "demo"
-            ]
+            "v": []
           },
           {
             "t": "int",
-            "v": [
-              1
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "10.1234/prior"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "A prior study"
-            ]
+            "v": []
           },
           {
             "t": "chr",
-            "v": [
-              "Often miscited"
-            ]
+            "v": []
           }
         ]
       },
       {
         "t": "chr",
         "v": [
-          "**10.1234/prior**\n\nA prior study\n\nOften miscited\n\n*1 Instance:*\n\n> It replicated prior work [1], t(28) = 3.42, see Table 1 and data."
+          "We checked 0 references with DOIs. We detected no miscited papers"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "yellow"
+          "na"
         ]
       },
       {
         "t": "chr",
         "v": [
-          "We found 1 citation to papers that are commonly miscited."
+          "We detected no miscited papers"
         ]
       },
       {
         "t": "df",
         "nrow": 1,
         "names": [
-          "paper_id",
-          "miscite_10.1234/prior"
+          "paper_id"
         ],
         "v": [
           {
@@ -115,17 +103,17 @@
             "v": [
               "demo"
             ]
-          },
-          {
-            "t": "int",
-            "v": [
-              1
-            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

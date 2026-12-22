@@ -1,0 +1,222 @@
+# Parity cases for metacheck 0.6.1.2 (upstream sync 017a89ab1e -> 163b0a4f88).
+"area": "sync_0612"
+"cases":
+# --- scale_check (new built-in module) ---------------------------------------
+- "id": "scale_check.empty"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "No shared data or scales here."
+    "local_only": true
+- "id": "scale_check.local_panas"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$paper": "demo"
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos/panas_high"
+    "local_only": true
+- "id": "scale_check.local_scales_mixed"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$paper": "demo"
+    "local_path":
+      "$file": "tests/mod_codebook/fixtures/repos/scales_mixed"
+    "local_only": true
+- "id": "scale_check.local_basic"
+  "module": "scale_check"
+  "args":
+    "paper":
+      "$paper": "demo"
+    "local_path":
+      "$file": "tests/mod_data_check/fixtures/repos/basic"
+    "local_only": true
+
+# --- prereg: registration_ids across multiple registries ---------------------
+- "id": "prereg.registration_ids.multi"
+  "r": "registration_ids"
+  "py": "metacheck.prereg.registries.registration_ids"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "The trial was registered at ClinicalTrials.gov (NCT01234567) and PROSPERO (CRD42020123456)."
+        - "See also ISRCTN12345678, DRKS00012345, EudraCT 2020-001234-56, EUCT 2023-501234-56-00, AEARCTR-0001234, and INPLASY202140023."
+        "url":
+        - "https://clinicaltrials.gov/study/NCT01234567"
+        - "https://www.socialscienceregistry.org/trials/1234"
+- "id": "prereg.registration_ids.none"
+  "r": "registration_ids"
+  "py": "metacheck.prereg.registries.registration_ids"
+  "args":
+    "paper":
+      "$test_paper":
+        "text":
+        - "No registration identifiers are mentioned in this manuscript."
+
+# --- extraction_quality (new exported paper helper) --------------------------
+- "id": "papers.extraction_quality.demo"
+  "r": "extraction_quality"
+  "py": "metacheck.papers.extraction.extraction_quality"
+  "args":
+    "paper":
+      "$paper": "demo"
+- "id": "papers.extraction_quality.bibr12_pmc"
+  "r": "extraction_quality"
+  "py": "metacheck.papers.extraction.extraction_quality"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/PMC4383902.json"
+
+# --- DOI cleaning & validation updates ---------------------------------------
+- "id": "doi_clean.entities_percent_sici_full"
+  "r": "doi_clean"
+  "py": "metacheck.db.doi.doi_clean"
+  "args":
+    "doi":
+      "$chr":
+      - "https://doi.org/10.1002/(SICI)1097-0258(19980815)17:15/16&lt;1661::AID-SIM968&gt;3.0.CO;2-2"
+      - "https://doi.org/10.1038%2Fnphys1170/full"
+      - "10.1037/amp0000123&amp;utm=1"
+- "id": "doi_valid_format.sici"
+  "r": "doi_valid_format"
+  "py": "metacheck.db.doi.doi_valid_format"
+  "args":
+    "doi":
+      "$chr":
+      - "10.1002/(SICI)1097-0258(19980815)17:15/16<1661::AID-SIM968>3.0.CO;2-2"
+      - "10.1038/nphys1170"
+      - "not-a-doi"
+
+# --- similar_files: 1-based R rounding & grouping ----------------------------
+- "id": "similar_files.sample_12_3"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "list(n12_3 = metacheck:::.similar_sample(1:12, sprintf('sub_%02d.csv', 1:12), k = 3L), n10_4 = metacheck:::.similar_sample(1:10, sprintf('sub_%02d.csv', 1:10), k = 4L))"
+        "py": "{'n12_3': [i + 1 for i in __import__('metacheck.archives.similar_files', fromlist=['x'])._similar_sample(list(range(12)), [f'sub_{i:02d}.csv' for i in range(1, 13)], k=3)], 'n10_4': [i + 1 for i in __import__('metacheck.archives.similar_files', fromlist=['x'])._similar_sample(list(range(10)), [f'sub_{i:02d}.csv' for i in range(1, 11)], k=4)]}"
+- "id": "similar_files.groups"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "df <- data.frame(file_name = sprintf('sub_%02d_data.csv', 1:12), file_size = rep(1000, 12), file_path = sprintf('raw/sub_%02d_data.csv', 1:12), stringsAsFactors = FALSE); metacheck:::.similar_groups(df)"
+        "py": "__import__('metacheck.archives.similar_files', fromlist=['x'])._similar_groups(pd.DataFrame({'file_name': [f'sub_{i:02d}_data.csv' for i in range(1, 13)], 'file_size': [1000.0] * 12, 'file_path': [f'raw/sub_{i:02d}_data.csv' for i in range(1, 13)]}))"
+
+# --- scale_occasions ---------------------------------------------------------
+- "id": "scale_occasions.marker_and_pair"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.occasion_marker(c('phq1_t1', 'phq2_t1', 'phq3_t1'), c('phq1_t2', 'phq2_t2', 'phq3_t2'))"
+        "py": "__import__('metacheck.datacheck.scale_occasions', fromlist=['x'])._occasion_marker(['phq1_t1', 'phq2_t1', 'phq3_t1'], ['phq1_t2', 'phq2_t2', 'phq3_t2'])"
+
+# --- report helpers: #854 inert code, #846 cut cell & HTML, #716 ref text ----
+- "id": "report.inert_code_and_shortcodes"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.report_inert_code('```{r}\\n1+1\\n```\\n`r Sys.Date()`\\n{{< env SECRET >}}\\n{{< meta metacheck.version >}}', quarto = TRUE)"
+        "py": "__import__('metacheck.report.blocks', fromlist=['x'])._report_inert_code('```{r}\\n1+1\\n```\\n`r Sys.Date()`\\n{{< env SECRET >}}\\n{{< meta metacheck.version >}}', quarto=True)"
+- "id": "report.cut_cell_around_key"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.report_cut_cell(paste(rep('word', 40), collapse = ' '), 'word word', 20L)"
+        "py": "__import__('metacheck.report.blocks', fromlist=['x'])._report_cut_cell(' '.join(['word'] * 40), ['word word'], 20)"
+- "id": "report.cut_cell_middle_key"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.report_cut_cell(paste0(strrep('a', 60), 'p = .042', strrep('b', 60)), 'p = .042', 30L)"
+        "py": "__import__('metacheck.report.blocks', fromlist=['x'])._report_cut_cell('a' * 60 + 'p = .042' + 'b' * 60, ['p = .042'], 30)"
+- "id": "report.ref_checked_text"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "c(metacheck:::.ref_checked_text(1L, 1L), metacheck:::.ref_checked_text(5L, 5L), metacheck:::.ref_checked_text(3L, 10L))"
+        "py": "[__import__('metacheck.report.blocks', fromlist=['x'])._ref_checked_text(1, 1), __import__('metacheck.report.blocks', fromlist=['x'])._ref_checked_text(5, 5), __import__('metacheck.report.blocks', fromlist=['x'])._ref_checked_text(3, 10)]"
+
+# --- per-module llm override (#894) ------------------------------------------
+- "id": "module_run.llm_true_and_false"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "p <- demopaper(); list(t = module_run(p, 'marginal', llm = TRUE)$llm, f = module_run(p, 'marginal', llm = FALSE)$llm, after = llm_use())"
+        "py": "(lambda p: {'t': pc.module_run(p, 'marginal', llm=True).llm, 'f': pc.module_run(p, 'marginal', llm=False).llm, 'after': pc.llm_use()})(pc.demopaper())"
+- "id": "module_run.llm_invalid"
+  "module": "marginal"
+  "args":
+    "paper":
+      "$paper": "demo"
+    "llm": "yes"
+
+# --- data_classify_files media-not-code in code folder -----------------------
+- "id": "datacheck.classify_media_in_code_dir"
+  "r": "data_classify_files"
+  "py": "metacheck.datacheck.files.data_classify_files"
+  "args":
+    "file_name":
+      "$chr":
+      - "analysis.R"
+      - "demo_video.mp4"
+      - "part.scad"
+      - "subtitles.srt"
+      - "results.csv"
+    "file_path":
+      "$chr":
+      - "code/analysis.R"
+      - "code/demo_video.mp4"
+      - "code/part.scad"
+      - "code/subtitles.srt"
+      - "data/results.csv"
+
+# --- bundled journal lists ---------------------------------------------------
+- "id": "db.journal_lists_nonempty"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "jl <- metacheck:::.journal_lists(); list(n_names = length(jl$names), n_succ = length(jl$successions))"
+        "py": "(lambda jl: {'n_names': len(jl['names']), 'n_succ': len(jl['successions'])})(__import__('metacheck.db.journals', fromlist=['x'])._journal_lists())"
+
+# --- OSF licence resolution replacement (.osf_license_name, #869) ------------
+- "id": "osf.license_name.builtin_and_missing"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "metacheck:::.osf_license_name(c('563c1cf88c5e4a3877f9e96a', '563c1cf88c5e4a3877f9e96e', NA_character_))"
+        "py": "__import__('metacheck.archives.osf_metadata', fromlist=['x'])._osf_license_name(['563c1cf88c5e4a3877f9e96a', '563c1cf88c5e4a3877f9e96e', None])"
+
+# --- deterministic offline ref_accuracy corpus coverage ----------------------
+- "id": "ref_accuracy.offline.demo"
+  "module": "ref_accuracy"
+  "args":
+    "paper":
+      "$paper": "demo"
+- "id": "ref_accuracy.offline.bibr12_full"
+  "module": "ref_accuracy"
+  "args":
+    "paper":
+      "$paper": "upstream/metacheck/tests/testthat/fixtures/bibr12/full.json"

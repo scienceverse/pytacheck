@@ -1461,3 +1461,84 @@ def test_fit_budget_takes_files_smallest_first_while_they_fit() -> None:
     assert zp._fit_budget([5, 1, 3, nan], 4) == [False, True, True, False]
     assert zp._fit_budget([5, nan], math.inf) == [True, True]
     assert zp._fit_budget([], 10) == []
+
+
+def test_no_member_is_asked_for_after_the_deadline(tmp_path: Path) -> None:
+    from metacheck.archives.download import _DOWNLOAD_TIME_ERROR
+
+    members = [("data.csv", b"id,x\n" * 200), ("notes.txt", b"hello\n")]
+    data = _build_zip(members)
+    url = "https://range-host.example/deadline.zip"
+    handler, calls = _range_route(data)
+    with respx.mock(assert_all_called=False) as router:
+        router.route(url=url).mock(side_effect=handler)
+        cd = zip_peek(url, size=len(data))
+        assert cd is not None
+
+        zp._zip_tail_cache_drop(url)
+        calls.clear()
+        late = _zip_fetch_members(url, dest=str(tmp_path), deadline=time.time() - 1)
+        assert late is not None
+        assert not late["ok"].any()
+        assert (late["error"] == _DOWNLOAD_TIME_ERROR).all()
+        assert len(calls) == 0
+
+        # a deadline that has not passed changes nothing
+        fetched = _zip_fetch_members(url, dest=str(tmp_path), deadline=time.time() + 600)
+        assert fetched is not None
+        assert fetched["ok"].all()
+
+
+def test_byte_ranges_are_asked_for_in_priority_order(tmp_path: Path) -> None:
+    # Three members separated by > _MAX_GAP (65536 bytes) via stored padding so
+    # each wanted member sits in its own range request, well ahead of the tail.
+    pad = b"0" * 90_000
+    members = [
+        ("img.png", b"PNG"),
+        ("pad1.bin", pad),
+        ("analysis.R", b"x <- 1\n"),
+        ("pad2.bin", pad),
+        ("data.csv", b"a,b\n1,2\n"),
+        ("pad3.bin", b"0" * 160_000),
+    ]
+    data = _build_zip(members, compression=zipfile.ZIP_STORED)
+    url = "https://range-host.example/priority.zip"
+    handler, calls = _range_route(data)
+    want_names = ["img.png", "analysis.R", "data.csv"]
+
+    def _range_starts(log: list[tuple[str, str | None]]) -> list[int]:
+        starts: list[int] = []
+        for method, rng in log:
+            if method == "GET" and rng and "-" in rng:
+                starts.append(int(rng.removeprefix("bytes=").split("-", 1)[0]))
+        return starts
+
+    with respx.mock(assert_all_called=False) as router:
+        router.route(url=url).mock(side_effect=handler)
+        cd = zip_peek(url, size=len(data))
+        assert cd is not None
+        offsets = dict(
+            zip(cd["name"].tolist(), [int(o) for o in cd["offset"].tolist()], strict=True)
+        )
+        want_offsets = [offsets[n] for n in want_names]
+        assert want_offsets[0] < want_offsets[1] < want_offsets[2]
+
+        # Without priority: archive offset order
+        calls.clear()
+        d1 = tmp_path / "default"
+        got1 = _zip_fetch_members(url, names=want_names, dest=str(d1))
+        assert got1 is not None and got1["ok"].all()
+        assert got1["name"].tolist() == want_names
+        assert _range_starts(calls) == want_offsets
+
+        # With priority=[3, 1, 2]: analysis.R first, then data.csv, then img.png
+        calls.clear()
+        d2 = tmp_path / "prio"
+        got2 = _zip_fetch_members(url, names=want_names, dest=str(d2), priority=[3, 1, 2])
+        assert got2 is not None and got2["ok"].all()
+        assert got2["name"].tolist() == want_names
+        assert _range_starts(calls) == [
+            offsets["analysis.R"],
+            offsets["data.csv"],
+            offsets["img.png"],
+        ]

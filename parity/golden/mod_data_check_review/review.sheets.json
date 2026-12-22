@@ -14,6 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
       "findings",
       "careless",
       "demographics",
@@ -1663,7 +1666,7 @@
           "We examined 24 columns across 8 data files.",
           "#### Issues Identified",
           "10 file/column combinations have at least one issue.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>readxl_type-me.xls<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dat…<\/td><\/tr><tr class=\"even\"><td>title.ods<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a row of placeholder names from an earlier mis-read. Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on firs…<\/td><\/tr><tr class=\"odd\"><td>title.ods<\/td><td>Sheet1<\/td><td><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><\/td><\/tr><tr class=\"even\"><td>xl_bools.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dat…<\/td><\/tr><tr class=\"odd\"><td>xl_gaps.xlsx<\/td><td>...2<\/td><td><span title='Column is empty: all 3 values are missing.'>⬜ Empty column — Column is empty: all 3 values are missing<\/span><\/td><\/tr><tr class=\"even\"><td>xl_gaps.xlsx<\/td><td>Sheet<\/td><td><span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span><\/td><\/tr><tr class=\"odd\"><td>xl_header_only.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (the file has no data rows or columns). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (th…<\/td><\/tr><tr class=\"even\"><td>xl_header_only.xlsx<\/td><td>Sheet<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><tr class=\"odd\"><td>xl_title.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 3; above it is a partial label row (Survey export); then an empty row. Remove the rows above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on …<\/td><\/tr><tr class=\"even\"><td>xl_title.xlsx<\/td><td>Sheet<\/td><td><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n*Cells longer than 300 characters are cut (…).*\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Column<\/th><th>Issues<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>readxl_type-me.xls<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (100% of col...<\/span><br><span title='Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.'>⚠️ Un-inspectable (.xls) — Legacy <\/span><\/td><\/tr><tr class=\"even\"><td>title.ods<\/td><td>(whole file)<\/td><td><span title='The column header is on row 2; above it is a row of placeholder names from an earlier mis-read. Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — The column header is on row 2<\/span><\/td><\/tr><tr class=\"odd\"><td>title.ods<\/td><td>Sheet1<\/td><td><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><\/td><\/tr><tr class=\"even\"><td>xl_bools.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (100% of col...<\/span><\/td><\/tr><tr class=\"odd\"><td>xl_gaps.xlsx<\/td><td>...2<\/td><td><span title='Column is empty: all 3 values are missing.'>⬜ Empty column — Column is empty: all 3 values are missing<\/span><\/td><\/tr><tr class=\"even\"><td>xl_gaps.xlsx<\/td><td>Sheet<\/td><td><span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span><\/td><\/tr><tr class=\"odd\"><td>xl_header_only.xlsx<\/td><td>(whole file)<\/td><td><span title='This file reads as a table but is not a usable dataset (the file has no data rows or columns). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.'>📐 Not a rectangular dataset — This file reads as a table but is not a usable dataset (the file ha...<\/span><\/td><\/tr><tr class=\"even\"><td>xl_header_only.xlsx<\/td><td>Sheet<\/td><td><span title='2 columns are empty or have a blank header.'>⬜ Empty or unnamed columns — 2 columns are empty or have a blank header<\/span><\/td><\/tr><tr class=\"odd\"><td>xl_title.xlsx<\/td><td>(whole file)<\/td><td><span title='The column header is on row 3; above it is a partial label row (Survey export); then an empty row. Remove the rows above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.'>📋 Header not on first row — The column header is on row 3<\/span><\/td><\/tr><tr class=\"even\"><td>xl_title.xlsx<\/td><td>Sheet<\/td><td><span title='1 column is empty or has a blank header.'>⬜ Empty or unnamed columns — 1 column is empty or has a blank header<\/span><br><span title='1 fully empty row inside the data range.'>⬜ Empty rows — 1 fully empty row inside the data range<\/span><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Spreadsheet Formatting",
           "We examined 12 spreadsheet files in the repository; 6 have at least one formatting issue.",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Sheet<\/th><th>Issue<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>readxl_type-me.xls<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"even\"><td>readxl_type-me.xls<\/td><td data-na=\"1\"><\/td><td>Un-inspectable (.xls)<\/td><td>Legacy .xls format: colour, merged cells and empty rows/columns cannot be inspected. Convert to .xlsx or .ods for a full check.<\/td><\/tr><tr class=\"odd\"><td>title.ods<\/td><td data-na=\"1\"><\/td><td>Header not on first row<\/td><td>The column header is on row 2; above it is a row of placeholder names from an earlier mis-read. Remove the row above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.<\/td><\/tr><tr class=\"even\"><td>title.ods<\/td><td>Sheet1<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><tr class=\"odd\"><td>xl_bools.xlsx<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (100% of columns are free text, not variables). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"even\"><td>xl_gaps.xlsx<\/td><td>Sheet<\/td><td>Empty rows<\/td><td>1 fully empty row inside the data range.<\/td><\/tr><tr class=\"odd\"><td>xl_header_only.xlsx<\/td><td data-na=\"1\"><\/td><td>Not a rectangular dataset<\/td><td>This file reads as a table but is not a usable dataset (the file has no data rows or columns). Store the data as a plain rectangular table (one header row, one column per variable) with a codebook.<\/td><\/tr><tr class=\"even\"><td>xl_header_only.xlsx<\/td><td>Sheet<\/td><td>Empty or unnamed columns<\/td><td>2 columns are empty or have a blank header.<\/td><\/tr><tr class=\"odd\"><td>xl_title.xlsx<\/td><td data-na=\"1\"><\/td><td>Header not on first row<\/td><td>The column header is on row 3; above it is a partial label row (Survey export); then an empty row. Remove the rows above the header so the first row of the sheet is the column header — otherwise the file reads with invented column names (…1, …4) and the data mis-types.<\/td><\/tr><tr class=\"even\"><td>xl_title.xlsx<\/td><td>Sheet<\/td><td>Empty rows<\/td><td>1 fully empty row inside the data range.<\/td><\/tr><tr class=\"odd\"><td>xl_title.xlsx<\/td><td>Sheet<\/td><td>Empty or unnamed columns<\/td><td>1 column is empty or has a blank header.<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
@@ -1787,6 +1790,18 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
       },
       {
         "t": "df",
@@ -1985,9 +2000,11 @@
           "data_format",
           "group",
           "referenced_by",
+          "group_by_repo",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -2237,6 +2254,23 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "readxl_type-me.xls",
@@ -2281,6 +2315,23 @@
               null,
               null,
               "the file has no data rows or columns",
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
               null,
               null,
               null,
@@ -2760,6 +2811,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

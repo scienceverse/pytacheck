@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -68,6 +69,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -213,6 +215,15 @@
               "ex1",
               "ex1",
               null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false
             ]
           },
           {
@@ -412,6 +423,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -431,6 +448,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -499,6 +517,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -647,9 +669,9 @@
         "t": "df",
         "nrow": 2,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -667,22 +689,22 @@
           {
             "t": "chr",
             "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "https://osf.io/parc1",
               "https://osf.io/parc2"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "CC-By Attribution-ShareAlike 4.0 International",
+              "CC-By Attribution-ShareAlike 4.0 International"
             ]
           },
           {
@@ -1373,6 +1395,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

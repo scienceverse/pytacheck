@@ -42,7 +42,7 @@ import numpy as np
 import orjson
 import pandas as pd
 
-from metacheck._r.base import as_character, trimws
+from metacheck._r.base import as_character
 from metacheck._r.regex import grepl, sub
 from metacheck._values import as_str, is_missing
 from metacheck.log import logger
@@ -182,6 +182,7 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "section_id": "int",
         "page_number": "int",
         "formatted": "chr",
+        "kind": "chr",  # 13.0: body, abstract, caption, footnote, reference
     },
     "section": {
         "section_id": "int",
@@ -227,6 +228,15 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "access_date": "chr",
         "note": "chr",
         "relation": "chr",  # 12.6
+    },
+    "bib_author": {
+        "bib_author_id": "int",
+        "bib_id": "int",
+        "position": "int",
+        "given": "chr",
+        "family": "chr",
+        "suffix": "chr",
+        "literal": "chr",
     },
     "xref": {
         "xref_id": "int",
@@ -316,6 +326,27 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
         "comp": "chr",
         "rhs": "chr",
     },
+    "equation": {
+        "equation_id": "int",
+        "label": "chr",
+        "latex": "chr",
+        "section_id": "int",
+        "paragraph_id": "int",
+        "text_id": "int",
+        "page_number": "int",
+    },
+    "stat": {
+        "stat_id": "int",
+        "text_id": "int",
+        "start": "int",
+        "end": "int",
+        "grp_id": "int",
+        "verbatim": "chr",
+        "lhs": "chr",
+        "df": "chr",
+        "comp": "chr",
+        "rhs": "chr",
+    },
     "metadata_match": _MATCH_COLS,
     "affiliation_match": {
         "affiliation_id": "int",
@@ -337,7 +368,8 @@ BIBR12_COLS: dict[str, dict[str, str]] = {
     "bib_match": {"bib_id": "int", **_MATCH_COLS},
 }
 
-# 12.0 record tables (keys) and the paper table that holds each (values)
+# 12.x/13.x record tables (keys) and the paper table that holds each (values),
+# in metacheck's canonical order (R/import-bibr12.R::.bibr12_tables).
 BIBR12_TABLES: dict[str, str] = {
     "author": "author",
     "affiliation": "affiliation",
@@ -346,11 +378,14 @@ BIBR12_TABLES: dict[str, str] = {
     "section": "section",
     "url": "url",
     "bib": "bib",
+    "bib_author": "bib_author",
     "xref": "xref",
     "figure": "figure",
     "table": "table",
     "footnote": "footnote",
     "eq": "eq",
+    "equation": "equation",
+    "stat": "stat",
     "subject": "subject",
     "related": "related",
     "contributor": "contributor",
@@ -453,48 +488,14 @@ _WRITE_ORDER_126 = (
     *_WRITE_ORDER[12:],
 )
 
-# bibr export schema 13.0 additions (kept separate from BIBR12_COLS/BIBR12_TABLES so
-# 12.x papers keep their exact columns and table order for R parity).
-BIBR13_COLS: dict[str, dict[str, str]] = {
-    **BIBR12_COLS,
-    "text": {**BIBR12_COLS["text"], "kind": "chr"},
-    "bib_author": {
-        "bib_author_id": "int",
-        "bib_id": "int",
-        "position": "int",
-        "given": "chr",
-        "family": "chr",
-        "suffix": "chr",
-        "literal": "chr",
-    },
-    "equation": {
-        "equation_id": "int",
-        "label": "chr",
-        "latex": "chr",
-        "section_id": "int",
-        "paragraph_id": "int",
-        "text_id": "int",
-        "page_number": "int",
-    },
-    "stat": {
-        "stat_id": "int",
-        "text_id": "int",
-        "start": "int",
-        "end": "int",
-        "grp_id": "int",
-        "verbatim": "chr",
-        "lhs": "chr",
-        "df": "chr",
-        "comp": "chr",
-        "rhs": "chr",
-    },
-}
+# bibr export schema 13.0 columns/tables are now merged into BIBR12_COLS /
+# BIBR12_TABLES (matching upstream R/import-bibr12.R); kept as aliases.
+BIBR13_COLS: dict[str, dict[str, str]] = BIBR12_COLS
+BIBR13_TABLES: dict[str, str] = BIBR12_TABLES
 
-BIBR13_TABLES: dict[str, str] = {
-    **BIBR12_TABLES,
-    "bib_author": "bib_author",
-    "equation": "equation",
-    "stat": "stat",
+# Columns added in bibr 13.0 (stripped when writing 12.0 or 12.6).
+_V13_ONLY_COLS: dict[str, tuple[str, ...]] = {
+    "text": ("kind",),
 }
 
 _WRITE_ORDER_13 = (
@@ -1394,8 +1395,10 @@ def _log_new_values(
     logger("bibr12_new_value", entry)
 
 
-def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str) -> Paper:
-    """``.read_bibr12()`` on already parsed JSON (``file_name`` names it in errors).
+def _bibr12_from_json(
+    x: Mapping[str, Any], include_images: bool = False, file_name: str = "<memory>"
+) -> Paper:
+    """``.read_bibr12_from_list()`` on already parsed JSON (``file_name`` names it in errors).
 
     Malformed input stops where and as metacheck stops: a scalar table row
     (``.bibr12_rows()``), a scalar ``source``/``extraction``/``producer``
@@ -1411,8 +1414,8 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
         )
 
     is_v13 = version.startswith("13.")
-    table_map = BIBR13_TABLES if is_v13 else BIBR12_TABLES
-    col_map = BIBR13_COLS if is_v13 else BIBR12_COLS
+    table_map = BIBR12_TABLES
+    col_map = BIBR12_COLS
 
     raw = {tbl: _as_rows(x.get(tbl)) for tbl in table_map}
     for rows in raw.values():
@@ -1431,21 +1434,20 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
         {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
         for r in raw["eq"]
     ]
-    if is_v13:
-        raw["stat"] = [
-            {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
-            for r in raw["stat"]
-        ]
+    raw["stat"] = [
+        {**r, "df": _paren_df(r.get("df"))} if type(r) is dict or isinstance(r, dict) else r
+        for r in raw["stat"]
+    ]
+    if is_v13 and not raw["eq"] and raw["stat"]:
         # Mirror v13 stat[] into eq[] (stat_id -> eq_id) so existing checks reading paper.eq work
-        if not raw["eq"] and raw["stat"]:
-            raw["eq"] = [
-                {
-                    **{k: v for k, v in r.items() if k != "stat_id"},
-                    "eq_id": r.get("stat_id"),
-                }
-                for r in raw["stat"]
-                if isinstance(r, dict)
-            ]
+        raw["eq"] = [
+            {
+                **{k: v for k, v in r.items() if k != "stat_id"},
+                "eq_id": r.get("stat_id"),
+            }
+            for r in raw["stat"]
+            if isinstance(r, dict)
+        ]
 
     # exact keys (metacheck's `$` also matches a prefix: metadata_match stands
     # in for a missing metadata object; U25)
@@ -1457,6 +1459,13 @@ def _bibr12_from_json(x: Mapping[str, Any], include_images: bool, file_name: str
         drop = ("image",) if tbl == "figure" and not include_images else ()
         tables[tbl] = _bibr12_records(raw[tbl], col_map[tbl], drop, _validated=True)
     return _bibr12_paper(_field(x, "paper_id"), info, tables, extraction, is_v13=is_v13)
+
+
+def _read_bibr12_from_list(
+    x: Mapping[str, Any], include_images: bool = False, label: str = "<memory>"
+) -> Paper:
+    """Port of ``R/import-bibr12.R::.read_bibr12_from_list()``."""
+    return _bibr12_from_json(x, include_images=include_images, file_name=label)
 
 
 def _written_paper_version(x: Mapping[str, Any]) -> str | None:
@@ -1546,16 +1555,14 @@ _read_bibr12 = read_bibr12
 
 def _bibr12_doi(x: Sequence[Any]) -> list[str | None]:
     """Port of ``R/import-bibr12.R::.bibr12_doi()``: bare lowercase DOIs, NA when not a DOI."""
-    out: list[str | None] = []
-    for v in x:
-        s = as_character(v)
-        if s is None:
-            out.append(None)
-            continue
-        s = str(trimws(s)).lower()
-        s = sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", s)
-        out.append(s if grepl(r"^10\.[0-9]{4,9}/\S+$", s) else None)
-    return out
+    from metacheck.db.doi import doi_clean, doi_valid_format
+
+    vals = [as_character(v) for v in x]
+    if not vals:
+        return []
+    cleaned = [None if v is None else str(v).lower() for v in doi_clean(vals)]
+    valid = doi_valid_format(cleaned)
+    return [c if ok else None for c, ok in zip(cleaned, valid, strict=True)]
 
 
 _BIB_TYPE_MAP = {
@@ -1767,13 +1774,13 @@ def paper_to_bibr12(
 
     # 12.x/13.x write degrees of freedom bare: "28"
     tables["eq"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["eq"]["df"]))
+    tables["stat"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["stat"]["df"]))
     if not write_v13 and allow_downgrade and tables["xref"]["xref_type"]:
         tables["xref"]["xref_type"] = [
             "foot" if t == "footnote" else "supplementary" if t == "supplement" else t
             for t in tables["xref"]["xref_type"]
         ]
     if write_v13:
-        tables["stat"]["df"] = list(sub(r"^\((.*)\)$", r"\1", tables["stat"]["df"]))
         if not tables["stat"]["stat_id"] and tables["eq"]["eq_id"]:
             tables["stat"] = {
                 ("stat_id" if k == "eq_id" else k): v for k, v in tables["eq"].items()
@@ -1838,11 +1845,15 @@ def paper_to_bibr12(
             if tbl == "text":
                 cols = {c: cols[c] for c in _V13_TEXT_ORDER if c in cols}
         elif not v126:
-            drop_12 = set(_V126_COLS.get(tbl, ()))
+            drop_12 = set(_V126_COLS.get(tbl, ())) | set(_V13_ONLY_COLS.get(tbl, ()))
             if v125:
                 drop_12.difference_update(_V125_COLS.get(tbl, ()))
             if drop_12:
                 cols = {c: t for c, t in cols.items() if c not in drop_12}
+        else:
+            drop_13 = _V13_ONLY_COLS.get(tbl, ())
+            if drop_13:
+                cols = {c: t for c, t in cols.items() if c not in drop_13}
         out_tables[tbl] = _rows_out(tables[tbl], cols)
 
     info = paper.info

@@ -34,9 +34,12 @@ _EXPLAN = (
     """,
     keywords=["results"],
     author=["Lisa DeBruine <lisa.debruine@glasgow.ac.uk>"],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def all_p_values(paper: Any) -> dict[str, Any]:
+def all_p_values(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/all_p_values.R::all_p_values()``."""
     from metacheck.text.expand import text_expand
     from metacheck.text.extract import _p_extract, extract_p_values

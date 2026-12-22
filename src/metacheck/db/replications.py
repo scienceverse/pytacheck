@@ -3,11 +3,30 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import re
+import tempfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from metacheck.db.databases import _newest_database, user_database_path, write_database
+from metacheck.db._utils import user_data_dir
+from metacheck.db.databases import (
+    _bundled,
+    _newest_database,
+    read_database,
+    user_database_path,
+    write_database,
+)
+from metacheck.db.online import (
+    _db_check_due,
+    _db_fetch,
+    _db_fetch_json,
+    _db_snapshot_bases,
+    _db_snapshot_entry,
+    _db_stamp,
+)
+from metacheck.utils import get_option
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -15,6 +34,7 @@ if TYPE_CHECKING:
 __all__ = ["FLoRA", "FLoRA_date", "FLoRA_update"]
 
 _NAME = "FLoRA"
+_FORRT_URL = "https://raw.githubusercontent.com/forrtproject/flora-validation/main/output"
 # the concept record of the FLoRA releases on Zenodo (all versions) answers with the
 # latest version's record
 _ZENODO_LATEST = "https://zenodo.org/api/records/24461022/versions/latest"
@@ -31,6 +51,27 @@ _COLUMNS = [
     "type",
 ]
 
+_flora_cache: dict[str, Any] = {}
+
+
+def _file_md5(path: Path) -> str:
+    h = hashlib.md5(usedforsecurity=False)
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _parse_iso_date(value: Any) -> dt.date | None:
+    if isinstance(value, dt.date):
+        return value
+    if not isinstance(value, str) or len(value) < 10:
+        return None
+    try:
+        return dt.date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
 
 def _use_download(internal: pd.DataFrame, external: pd.DataFrame) -> bool:
     """A downloaded copy is used when it is from the same or a later release date and has
@@ -42,28 +83,226 @@ def _use_download(internal: pd.DataFrame, external: pd.DataFrame) -> bool:
     return has_cols and ext_date is not None and (int_date is None or ext_date >= int_date)
 
 
+def _FLoRA_local_path() -> Path:
+    """Port of ``.FLoRA_local_path()``: where :func:`FLoRA` keeps a downloaded copy."""
+    return user_database_path(_NAME)
+
+
+def _FLoRA_sources() -> list[dict[str, str]]:
+    """Port of ``.FLoRA_sources()``: snapshots first, then FORRT nightly, then Zenodo."""
+    return [
+        *({"kind": "snapshot", "url": u} for u in _db_snapshot_bases()),
+        {"kind": "forrt", "url": _FORRT_URL},
+        {"kind": "zenodo", "url": _ZENODO_LATEST},
+    ]
+
+
+def _FLoRA_label(
+    df: pd.DataFrame,
+    date: dt.date | None,
+    version: str | None,
+    source: str | None,
+    sha256: str | None,
+) -> pd.DataFrame:
+    """Port of ``.FLoRA_label()``: attach release metadata attributes to *df*."""
+    df.attrs["date"] = date
+    if version is not None:
+        df.attrs["version"] = version
+    if source is not None:
+        df.attrs["source"] = source
+    if sha256 is not None:
+        df.attrs["source_sha256"] = sha256
+    return df
+
+
+def _FLoRA_read_csv(path: str | Path, na: Sequence[str] = ("", "NA")) -> pd.DataFrame:
+    """Port of ``.FLoRA_read_csv()``: read every field as text with ``readr::read_csv`` NA rules."""
+    import pandas as pd
+
+    raw = pd.read_csv(path, dtype=str, keep_default_na=False, na_values=[], encoding="utf-8")
+    na_list = list(na)
+    for c in raw.columns:
+        s = raw[c].astype("string").str.strip(" \t")
+        if na_list:
+            raw[c] = s.mask(s.isin(na_list))
+        else:
+            raw[c] = s
+    return raw
+
+
+def _FLoRA_from_snapshot(
+    base: str, current: pd.DataFrame | None, columns: Sequence[str]
+) -> pd.DataFrame | str | None:
+    """Port of ``.FLoRA_from_snapshot()``: metacheck's daily summary in the online snapshots."""
+    snap = _db_snapshot_entry(base, "flora", columns)
+    if snap is None:
+        return None
+    entry = snap["entry"]
+    sha = entry.get("sha256_source")
+    if current is not None and sha is not None and current.attrs.get("source_sha256") == sha:
+        return "current"
+    if (dt.date.today() - snap["checked"]).days > 7:
+        return "stale"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "flora.csv"
+        if _db_fetch(f"{base}/{snap['file']['path']}", tmp) is None:
+            return None
+        if _file_md5(tmp) != snap["file"]["md5"]:
+            return None
+        df = _FLoRA_read_csv(tmp, na=("",))
+    if len(df) == 0 or not all(c in df.columns for c in columns):
+        return None
+    return _FLoRA_label(df, snap["prepared"], entry.get("version"), entry.get("source"), sha)
+
+
+def _FLoRA_from_forrt(
+    base: str, current: pd.DataFrame | None, columns: Sequence[str]
+) -> pd.DataFrame | str | None:
+    """Port of ``.FLoRA_from_forrt()``: FORRT's nightly ``flora.csv``, summarised locally."""
+    made = _db_fetch_json(f"{base}/flora_release_manifest.json")
+    if not isinstance(made, Mapping):
+        return None
+    date = _parse_iso_date(made.get("generated_at") or "")
+    if not made.get("md5") or date is None:
+        return None
+    sha = made.get("sha256")
+    if current is not None and sha is not None and current.attrs.get("source_sha256") == sha:
+        return "current"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "flora.csv"
+        if _db_fetch(f"{base}/flora.csv", tmp) is None:
+            return None
+        if _file_md5(tmp) != made["md5"]:
+            return None
+        df = _summarise(_FLoRA_read_csv(tmp, na=("", "NA")))
+    if len(df) == 0 or not all(c in df.columns for c in columns):
+        return None
+    return _FLoRA_label(df, date, date.isoformat(), f"{base}/flora.csv", sha)
+
+
+def _FLoRA_from_zenodo(
+    url: str, current: pd.DataFrame | None, columns: Sequence[str]
+) -> pd.DataFrame | str | None:
+    """Port of ``.FLoRA_from_zenodo()``: latest FLoRA version on Zenodo, summarised locally."""
+    record = _db_fetch_json(url)
+    if not isinstance(record, Mapping):
+        return None
+    meta = record.get("metadata")
+    if not isinstance(meta, Mapping):
+        return None
+    date = _parse_iso_date(meta.get("publication_date") or "")
+    if date is None:
+        return None
+    if current is not None:
+        cur_date = current.attrs.get("date")
+        if cur_date is not None and not (date > cur_date):
+            return "current"
+    files = [
+        f
+        for f in (record.get("files") or [])
+        if isinstance(f, Mapping) and f.get("key") == "flora.csv"
+    ]
+    if not files:
+        return None
+    csv_entry = files[0]
+    links = csv_entry.get("links")
+    csv_url = links.get("self") if isinstance(links, Mapping) else None
+    if not isinstance(csv_url, str) or not csv_url:
+        return None
+    md5 = str(csv_entry.get("checksum") or "").removeprefix("md5:")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir) / "flora.csv"
+        if _db_fetch(csv_url, tmp) is None:
+            return None
+        if _file_md5(tmp) != md5:
+            return None
+        df = _summarise(_FLoRA_read_csv(tmp, na=("", "NA")))
+    if len(df) == 0 or not all(c in df.columns for c in columns):
+        return None
+    doi = record.get("doi")
+    df = _FLoRA_label(
+        df,
+        date,
+        meta.get("version"),
+        f"https://doi.org/{doi}" if doi else None,
+        None,
+    )
+    if doi is not None:
+        df.attrs["doi"] = str(doi)
+    return df
+
+
+def _FLoRA_refresh(force: bool = False) -> pd.DataFrame | str | None:
+    """Port of ``.FLoRA_refresh()``: check for a newer FLoRA at most once a day."""
+    stamp = user_data_dir() / "FLoRA_checked.txt"
+    if force:
+        _db_stamp(stamp)
+    elif not _db_check_due(stamp, get_option("metacheck.flora.check", 1), _flora_cache):
+        return None
+
+    builtin = _bundled(_NAME)
+    local_path = _FLoRA_local_path()
+    local: pd.DataFrame | None = None
+    if local_path.exists():
+        try:
+            local = read_database(local_path)
+        except Exception:
+            local = None
+    in_use = local if (local is not None and _use_download(builtin, local)) else builtin
+    current = None if force else in_use
+    cols = list(builtin.columns)
+
+    for src in _FLoRA_sources():
+        try:
+            kind = src.get("kind")
+            if kind == "snapshot":
+                got = _FLoRA_from_snapshot(src["url"], current, cols)
+            elif kind == "forrt":
+                got = _FLoRA_from_forrt(src["url"], current, cols)
+            elif kind == "zenodo":
+                got = _FLoRA_from_zenodo(src["url"], current, cols)
+            else:
+                got = None
+        except Exception:
+            got = None
+        if got is None:
+            continue
+        if isinstance(got, str):
+            if got == "current":
+                return "current"
+            continue
+        if not force:
+            got_date = got.attrs.get("date")
+            in_use_date = in_use.attrs.get("date")
+            if got_date is None or (in_use_date is not None and got_date < in_use_date):
+                return "current"
+        write_database(got, local_path, _NAME, got.attrs.get("date"))
+        return got
+    return None
+
+
 def FLoRA() -> pd.DataFrame:
     """FORRT Library of Reproduction and Replication Attempts (port of ``FLoRA()``).
 
     DOIs of original studies and their replications, with columns ``doi_o``,
     ``apa_ref_o``, ``doi_r`` (may be NA when ``url_r`` is given), ``apa_ref_r``,
-    ``url_r``, ``title_r``, ``alt_identifier_r`` (other identifiers of the
-    replication, separated by commas: a preprint, the individual report of a study in a
-    project paper, or that project paper), ``outcome`` (for a reproduction, its
-    computational reproducibility and robustness outcomes), ``outcome_quote`` and
-    ``type`` (replication or reproduction).
+    ``url_r``, ``title_r``, ``alt_identifier_r``, ``outcome``, ``outcome_quote``
+    and ``type`` (replication or reproduction).
 
-    The copy downloaded by :func:`FLoRA_update` is used instead of the built-in data when
-    its release was published on the same day or later and it has every built-in column.
-    ``attrs["date"]``, ``attrs["version"]`` and ``attrs["doi"]`` are the release's
-    publication date, version and DOI. Source: FLoRA releases on Zenodo,
-    https://doi.org/10.5281/zenodo.24461022 (all versions).
+    metacheck ships a copy and looks for a newer one at most once a day (option
+    ``metacheck.flora.check``, in days; ``False`` never looks): first
+    metacheck's online snapshots (EOSC, then GitHub), then FORRT's nightly
+    ``flora.csv``, then the latest FLoRA release on Zenodo.
     """
-    return _newest_database(_NAME, use_external=_use_download).copy(deep=False)
+    _FLoRA_refresh()
+    out = _newest_database(_NAME, use_external=_use_download).copy(deep=False)
+    out.attrs = dict(out.attrs)
+    out.attrs.setdefault("doi", None)
+    return out
 
 
 def FLoRA_date() -> dt.date | None:
-    """The publication date of the FLoRA release :func:`FLoRA` uses (port of ``FLoRA_date()``)."""
+    """The date of the FLoRA copy :func:`FLoRA` uses (port of ``FLoRA_date()``)."""
     date: dt.date | None = FLoRA().attrs.get("date")
     return date
 
@@ -119,6 +358,9 @@ def _summarise(raw: pd.DataFrame) -> pd.DataFrame:
     return flora.loc[rows.to_numpy(dtype=bool)].drop_duplicates().reset_index(drop=True)
 
 
+_FLoRA_summarise = _summarise
+
+
 def summarise_flora(csv_path: str | Path) -> pd.DataFrame:
     """Read the release's flora.csv and reduce it to the 10 columns metacheck keeps.
 
@@ -126,60 +368,23 @@ def summarise_flora(csv_path: str | Path) -> pd.DataFrame:
     ``readr::read_csv()``'s rules (fields trimmed of spaces and tabs, ``""`` and
     ``"NA"`` are missing), then summarised as ``.FLoRA_summarise()`` does.
     """
-    import pandas as pd
-
-    raw = pd.read_csv(csv_path, dtype=str, keep_default_na=False, na_values=[], encoding="utf-8")
-    for c in raw.columns:
-        s = raw[c].astype("string").str.strip(" \t")
-        raw[c] = s.mask(s.isin(["", "NA"]))
-    return _summarise(raw)
+    return _summarise(_FLoRA_read_csv(csv_path, na=("", "NA")))
 
 
 def FLoRA_update() -> Path:
-    """Download the latest FLoRA release (port of ``FLoRA_update()``).
+    """Download the latest FLoRA copy now (port of ``FLoRA_update()``).
 
-    Downloads ``flora.csv`` from the latest FLoRA release on Zenodo
-    (https://doi.org/10.5281/zenodo.24461022), checks its MD5 checksum, keeps the rows and
-    columns metacheck uses and saves them, with the release's publication date, version
-    and DOI, in the user data directory, where :func:`FLoRA` picks it up. Returns the path.
+    Looks in the same order as :func:`FLoRA` (metacheck's online snapshots,
+    FORRT's repository, Zenodo) and keeps the copy in the user data directory,
+    even when it is not newer than the one in use. Returns its path.
     """
-    import hashlib
-    import tempfile
-
-    from metacheck import http
-    from metacheck.db._utils import resp_body_json
-
-    def get(url: str, **kwargs: Any) -> Any:
-        # httr2::req_retry(max_tries = 3)
-        resp = None
-        for _ in range(3):
-            resp = http.request("GET", url, **kwargs)
-            if resp is not None and resp.status_code < 400:
-                return resp
-        status = "no answer" if resp is None else f"HTTP {resp.status_code}"
-        raise RuntimeError(f"Could not download {url} ({status})")
-
-    record = resp_body_json(get(_ZENODO_LATEST, headers={"Accept": "application/json"}))
-    doi = record.get("doi")
-    files = [f for f in record.get("files") or [] if f.get("key") == "flora.csv"]
-    if not files:
-        raise RuntimeError(f"The FLoRA release at https://doi.org/{doi} has no flora.csv")
-    csv = files[0]
-    resp = get(csv["links"]["self"], timeout=300)
-    md5 = str(csv.get("checksum") or "").removeprefix("md5:")
-    if hashlib.md5(resp.content, usedforsecurity=False).hexdigest() != md5:
+    got = _FLoRA_refresh(force=True)
+    if got is None or isinstance(got, str):
         raise RuntimeError(
-            f"The download of flora.csv from https://doi.org/{doi} is incomplete; try again"
+            "FLoRA could not be downloaded from metacheck's snapshots, FORRT's repository "
+            "or Zenodo; check the internet connection and try again"
         )
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "flora.csv"
-        path.write_bytes(resp.content)
-        table = summarise_flora(path)
-    meta = record.get("metadata") or {}
-    table.attrs["version"] = meta.get("version")
-    table.attrs["doi"] = doi
-    date = dt.date.fromisoformat(str(meta["publication_date"])[:10])
-    return write_database(table, user_database_path(_NAME), _NAME, date)
+    return _FLoRA_local_path()
 
 
 _YEAR_DATE_RE = re.compile(r"^((?:1[5-9]|20)[0-9]{2})(?:-|\Z)")

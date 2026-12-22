@@ -19,8 +19,8 @@ from typing import Any
 
 import pandas as pd
 
-from metacheck._r.base import as_character, r_round, signif
-from metacheck._values import as_float, is_missing, is_true
+from metacheck._r.base import as_character, r_sort_key, signif
+from metacheck._values import as_float, as_int, is_missing, is_true
 from metacheck.fair.rocrate import (
     _repo_metadata_id,
     _repo_metadata_tables,
@@ -33,6 +33,13 @@ from metacheck.fair.rocrate import (
     _rocrate_study,
     _rocrate_table_fields,
     _rocrate_variables,
+)
+from metacheck.fair.rocrate_parts import (
+    _rocrate_part,
+    _rocrate_part_set,
+    _rocrate_parts_new,
+    _rocrate_parts_read,
+    _rocrate_parts_save,
 )
 
 __all__ = ["repo_file_metadata"]
@@ -50,7 +57,12 @@ def _message(*parts: Any) -> None:
     message(*parts)
 
 
-def _repo_metadata_run_checks(path: str, paper: Any = None, scales: bool = False) -> Any:
+def _repo_metadata_run_checks(
+    path: str,
+    paper: Any = None,
+    scales: bool = False,
+    deposit_files: Sequence[str] | None = None,
+) -> Any:
     """repo_check, data_check (describing the files only) and codebook_check on the folder
     *path*, as ``report_repository()`` runs them (``.repo_metadata_run_checks()``). ``None`` when
     the run stops."""
@@ -61,7 +73,11 @@ def _repo_metadata_run_checks(path: str, paper: Any = None, scales: bool = False
     args: dict[str, dict[str, Any]] = {
         "repo_check": {"local_path": path, "local_only": True},
         "data_check": {"local_only": True, "describe_only": True},
-        "codebook_check": {"local_only": True, "extract_scales": use_scales},
+        "codebook_check": {
+            "local_only": True,
+            "extract_scales": use_scales,
+            "deposit_files": deposit_files,
+        },
     }
     target_paper = (paper if paper is not None else test_paper()) if use_scales else test_paper()
     try:
@@ -73,35 +89,322 @@ def _repo_metadata_run_checks(path: str, paper: Any = None, scales: bool = False
 def _repo_metadata_roots(full: str) -> list[str]:
     """The folders of a cache folder the checks are run on, relative to it: the folder itself
     ("") and the unpacked contents of each downloaded archive
-    (".archive_members/<name>.contents"), which repo_check does not look into
+    ("<folder>/.archive_members/<name>.contents"), which repo_check does not look into
     (``.repo_metadata_roots()``)."""
-    from metacheck._r import r_sort_key
-
-    members = os.path.join(full, ".archive_members")
     inside: list[str] = []
-    if os.path.isdir(members):
-        inside = sorted(
-            (d for d in os.listdir(members) if os.path.isdir(os.path.join(members, d))),
-            key=r_sort_key,
+    for d, _dirs, _files in os.walk(full):
+        rel = os.path.relpath(d, full).replace(os.sep, "/")
+        if rel == ".":
+            continue
+        if os.path.basename(os.path.dirname(rel)) == ".archive_members" and rel.endswith(
+            ".contents"
+        ):
+            inside.append(rel)
+    return ["", *sorted(inside, key=r_sort_key)]
+
+
+def _licence_from_meta(meta: Any, named: bool = False) -> Any:
+    if not isinstance(meta, pd.DataFrame) or "license" not in meta.columns:
+        return None
+    if named and "repo_url" in meta.columns:
+        out: dict[str, str] = {}
+        for r, lic in zip(meta["repo_url"].tolist(), meta["license"].tolist(), strict=True):
+            rs, ls = _s(r), _s(lic)
+            if rs is not None and ls is not None:
+                out[rs] = ls
+        return out if out else None
+    vals = [s for s in (_s(x) for x in meta["license"].tolist()) if s]
+    return vals if vals else None
+
+
+def _licence_to_pairs(lic: Any) -> list[tuple[str | None, str]]:
+    if lic is None:
+        return []
+    if isinstance(lic, str):
+        return [(None, lic)] if lic else []
+    if isinstance(lic, Mapping):
+        out: list[tuple[str | None, str]] = []
+        for k, v in lic.items():
+            vs = _s(v)
+            if vs:
+                ks = _s(k)
+                out.append((ks if ks else None, vs))
+        return out
+    out = []
+    for item in lic:
+        if isinstance(item, tuple | list) and len(item) == 2:
+            ks, vs = _s(item[0]), _s(item[1])
+            if vs:
+                out.append((ks if ks else None, vs))
+        else:
+            vs = _s(item)
+            if vs:
+                out.append((None, vs))
+    return out
+
+
+def _repo_metadata_checked(
+    full: str,
+    root: str,
+    paper: Any = None,
+    scales: bool = False,
+    deposit_files: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Run the checks on *root* of *full* and return per-check parts (``.repo_metadata_checked()``)."""
+    from metacheck.fair.metadata import _mo_get, _mo_table
+
+    ops = _repo_metadata_run_checks(
+        os.path.join(full, root) if root else full, paper, scales, deposit_files
+    )
+
+    def failed(check: str) -> bool:
+        if not isinstance(ops, Mapping) or ops.get(check) is None:
+            return True
+        return bool(_mo_get(ops, check, "traffic_light") == "fail")
+
+    return {
+        "repo_check": {
+            "root": root,
+            "table": _mo_table(ops, "repo_check"),
+            "licence": _licence_from_meta(_mo_get(ops, "repo_check", "repo_metadata"), named=False),
+            "failed": failed("repo_check"),
+        },
+        "data_check": {
+            "root": root,
+            "table": _mo_table(ops, "data_check"),
+            "structure": _mo_get(ops, "data_check", "structure"),
+            "failed": failed("data_check"),
+        },
+        "codebook_check": {
+            "root": root,
+            "table": _mo_table(ops, "codebook_check"),
+            "scales_osd": _mo_get(ops, "codebook_check", "scales_osd"),
+            "scales": is_true(scales),
+            "failed": failed("codebook_check"),
+        },
+    }
+
+
+def _repo_metadata_from_results(results: Mapping[str, Any], full: str) -> dict[str, Any]:
+    """Build per-check parts from checks that already ran on a paper (``.repo_metadata_from_results()``)."""
+    from metacheck.archives.download import _case_clash_rename, _repo_cache_rel
+    from metacheck.fair.metadata import _FAIR_repo_is_web, _mo_get, _mo_table
+
+    full_norm = os.path.realpath(os.fspath(full)).replace(os.sep, "/").rstrip("/")
+    top = full_norm.lower() + "/"
+
+    def placed(tbl: Any) -> Any:
+        if (
+            not isinstance(tbl, pd.DataFrame)
+            or len(tbl) == 0
+            or not {"repo_url", "file_path"} <= set(tbl.columns)
+        ):
+            return tbl
+        out_tbl = tbl.copy()
+        m = len(out_tbl)
+
+        def col(name: str) -> list[str | None]:
+            return (
+                [_s(v) for v in out_tbl[name].tolist()] if name in out_tbl.columns else [None] * m
+            )
+
+        repo = col("repo_url")
+        fp = col("file_path")
+        fn = col("file_name")
+        rel = [fn[i] if fp[i] is None else fp[i] for i in range(m)]
+        path = list(rel)
+        arch_mem = col("archive_member")
+        arch_url = col("archive_url")
+        file_url = col("file_url")
+        provider = col("provider")
+
+        member = [repo[i] is not None and arch_mem[i] is not None for i in range(m)]
+        own = [
+            repo[i] is not None
+            and rel[i] is not None
+            and not member[i]
+            and bool(_FAIR_repo_is_web(repo[i]))
+            for i in range(m)
+        ]
+        own_idx = [i for i in range(m) if own[i]]
+        if own_idx:
+            renamed = _case_clash_rename([repo[i] for i in own_idx], [rel[i] for i in own_idx])
+            for i, rn in zip(own_idx, renamed, strict=True):
+                path[i] = str(_repo_cache_rel(repo[i], rn, provider[i]))
+        for i in range(m):
+            if member[i]:
+                arc = file_url[i] if arch_url[i] is None else arch_url[i]
+                key = re.sub(r"[^A-Za-z0-9._-]+", "_", re.sub(r"^https?://", "", arc or ""))
+                folder = os.path.dirname(str(_repo_cache_rel(repo[i], "x")))
+                path[i] = f"{folder}/.archive_members/{key}.contents/{arch_mem[i]}"
+
+        loc = col("file_location")
+        for i in range(m):
+            loc_i = loc[i]
+            if loc_i is not None:
+                norm = os.path.realpath(loc_i).replace(os.sep, "/")
+                if norm.lower().startswith(top):
+                    path[i] = norm[len(top) :]
+
+        out_tbl["file_path"] = pd.Series(
+            [pd.NA if p is None else _tidy(p) for p in path],
+            dtype="string",
+            index=out_tbl.index,
         )
-    return ["", *(f".archive_members/{d}" for d in inside if d.endswith(".contents"))]
+        return out_tbl
+
+    meta = _mo_get(results, "repo_check", "repo_metadata")
+    licence = _licence_from_meta(meta, named=True)
+    osd = _mo_get(results, "scale_check", "scales_osd")
+    if osd is None:
+        osd = _mo_get(results, "codebook_check", "scales_osd")
+
+    structure_df = placed(_mo_get(results, "data_check", "structure"))
+    cols = _mo_table(results, "data_check")
+    if (
+        isinstance(cols, pd.DataFrame)
+        and len(cols) > 0
+        and isinstance(structure_df, pd.DataFrame)
+        and {"source_file", "file_path"} <= set(structure_df.columns)
+        and "source_file" in cols.columns
+    ):
+        sf_to_path: dict[str, str] = {}
+        for sf, fp_v in zip(
+            structure_df["source_file"].tolist(), structure_df["file_path"].tolist(), strict=True
+        ):
+            sfs, fps = _s(sf), _s(fp_v)
+            if sfs is not None and fps is not None:
+                sf_to_path.setdefault(sfs, fps)
+        col_paths = [
+            sf_to_path.get(sfs, sfs) if (sfs := _s(v)) is not None else ""
+            for v in cols["source_file"].tolist()
+        ]
+        uniq_sorted = sorted(set(col_paths), key=r_sort_key)
+        rank = {p: idx for idx, p in enumerate(uniq_sorted)}
+        order = sorted(range(len(cols)), key=lambda i: (rank[col_paths[i]], i))
+        cols = cols.iloc[order].reset_index(drop=True)
+
+    def failed(check: str) -> bool:
+        return bool(_mo_get(results, check, "traffic_light") == "fail")
+
+    return {
+        "repo_check": {
+            "root": "",
+            "table": placed(_mo_table(results, "repo_check")),
+            "licence": licence,
+            "failed": failed("repo_check"),
+        },
+        "data_check": {
+            "root": "",
+            "table": cols,
+            "structure": structure_df,
+            "failed": failed("data_check"),
+        },
+        "codebook_check": {
+            "root": "",
+            "table": _mo_table(results, "codebook_check"),
+            "scales_osd": osd,
+            "scales": osd is not None,
+            "failed": failed("codebook_check"),
+        },
+        "downloads": _repo_metadata_downloads(results),
+    }
+
+
+def _repo_metadata_downloads(results: Mapping[str, Any]) -> dict[str, Any] | None:
+    """What a run on a paper says is missing from the downloads (``.repo_metadata_downloads()``)."""
+    from metacheck.archives.download import _download_failed_reason
+    from metacheck.fair.metadata import _mo_get
+
+    def valid_df(x: Any, req_cols: Sequence[str]) -> pd.DataFrame | None:
+        if isinstance(x, pd.DataFrame) and len(x) > 0 and set(req_cols) <= set(x.columns):
+            return x
+        return None
+
+    partial = valid_df(_mo_get(results, "repo_check", "partial_repos"), ("repo_url", "reason"))
+    incomplete: pd.DataFrame | None = None
+    if partial is not None:
+        fl_vals = (
+            [as_int(v) for v in partial["files_listed"].tolist()]
+            if "files_listed" in partial.columns
+            else [None] * len(partial)
+        )
+        p_df = pd.DataFrame(
+            {
+                "repo_url": pd.Series(
+                    [pd.NA if (s := _s(v)) is None else s for v in partial["repo_url"].tolist()],
+                    dtype="string",
+                ),
+                "files_listed": pd.Series(
+                    [pd.NA if v is None else v for v in fl_vals], dtype="Int64"
+                ),
+                "reason": pd.Series(
+                    [pd.NA if (s := _s(v)) is None else s for v in partial["reason"].tolist()],
+                    dtype="string",
+                ),
+            }
+        )
+        incomplete = p_df.drop_duplicates(subset=["repo_url"]).reset_index(drop=True)
+
+    missing_rows: list[tuple[str | None, str | None, str]] = []
+    for check in ("data_check", "code_check"):
+        f = valid_df(_mo_get(results, check, "download_failed"), ("repo_url", "file_name"))
+        if f is not None:
+            errs = f["error"].tolist() if "error" in f.columns else [None] * len(f)
+            reasons = _download_failed_reason(errs)
+            for r, fn, rsn in zip(
+                f["repo_url"].tolist(), f["file_name"].tolist(), reasons, strict=True
+            ):
+                missing_rows.append((_s(r), _s(fn), f"download failed: {rsn}"))
+    ov = valid_df(_mo_get(results, "data_check", "download_oversize"), ("repo_url", "file_name"))
+    if ov is not None:
+        for r, fn in zip(ov["repo_url"].tolist(), ov["file_name"].tolist(), strict=True):
+            missing_rows.append((_s(r), _s(fn), "larger than the size limit for downloads"))
+
+    missing: pd.DataFrame | None = None
+    if missing_rows:
+        seen_keys: set[tuple[str | None, str | None]] = set()
+        deduped: list[tuple[str | None, str | None, str]] = []
+        for r, fn, rsn in missing_rows:
+            k = (r, fn)
+            if k not in seen_keys:
+                seen_keys.add(k)
+                deduped.append((r, fn, rsn))
+        deduped.sort(key=lambda row: (r_sort_key(row[0] or ""), r_sort_key(row[1] or "")))
+        missing = pd.DataFrame(
+            {
+                "repo_url": pd.Series(
+                    [pd.NA if row[0] is None else row[0] for row in deduped], dtype="string"
+                ),
+                "file_name": pd.Series(
+                    [pd.NA if row[1] is None else row[1] for row in deduped], dtype="string"
+                ),
+                "reason": pd.Series([row[2] for row in deduped], dtype="string"),
+            }
+        )
+
+    if incomplete is None and missing is None:
+        return None
+    return {"incomplete": incomplete, "missing": missing}
 
 
 def _repo_metadata_describe(
-    full: str, root: str, paper: Any = None, scales: bool = False
+    root: str,
+    repo: Mapping[str, Any] | None = None,
+    data: Mapping[str, Any] | None = None,
+    codebook: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """What the checks say about the folder *root* of the repository folder *full*, with every
-    path given from the top of the repository (``.repo_metadata_describe()``): ``known``
-    (repo_check's file table), ``variables``, ``psychds``, ``rows``, ``licence``, ``scales``,
-    and ``unassigned``."""
-    from metacheck.fair.metadata import _mo_get, _mo_table
-
-    ops = _repo_metadata_run_checks(os.path.join(full, root) if root else full, paper, scales)
+    """What the checks say about the folder *root* of a repository folder, with every path given
+    from the top of the repository (``.repo_metadata_describe()``)."""
+    repo_m = repo or {}
+    data_m = data or {}
+    cb_m = codebook or {}
+    scales = is_true(cb_m.get("scales"))
 
     def top(path: str) -> str:
         return f"{root}/{path}" if root else path
 
-    known = _mo_table(ops, "repo_check")
+    known = repo_m.get("table")
     known_df = None
     if isinstance(known, pd.DataFrame) and len(known):
 
@@ -120,9 +423,9 @@ def _repo_metadata_describe(
             }
         )
     described = _repo_metadata_tables(
-        _mo_table(ops, "data_check"),
-        _mo_get(ops, "data_check", "structure"),
-        _mo_table(ops, "codebook_check"),
+        data_m.get("table"),
+        data_m.get("structure"),
+        cb_m.get("table"),
     )
 
     def at_top(vs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -138,58 +441,52 @@ def _repo_metadata_describe(
     variables = at_top(described["variables"])
     psychds = at_top(getattr(described["variables"], "psychds", []) or [])
     rows = {top(k): v for k, v in described["rows"].items()}
-    meta = _mo_get(ops, "repo_check", "repo_metadata")
-    licence: list[str] = []
-    if isinstance(meta, pd.DataFrame) and "license" in meta.columns:
-        licence = [s for s in (_s(x) for x in meta["license"].tolist()) if s]
-    if is_true(scales):
+
+    not_read: dict[str, str] = {}
+    st = data_m.get("structure")
+    if isinstance(st, pd.DataFrame) and {"file_path", "not_read_reason"} <= set(st.columns):
+        for fp, why in zip(st["file_path"].tolist(), st["not_read_reason"].tolist(), strict=True):
+            fps, whys = _s(fp), _s(why)
+            if fps is not None and whys is not None:
+                not_read[top(fps)] = whys
+
+    licence = _licence_to_pairs(repo_m.get("licence"))
+    if scales:
         sc = _repo_metadata_scales(
-            _mo_get(ops, "codebook_check", "scales_osd"),
-            _mo_table(ops, "data_check"),
-            _mo_get(ops, "data_check", "structure"),
-            _mo_table(ops, "codebook_check"),
+            cb_m.get("scales_osd"),
+            data_m.get("table"),
+            data_m.get("structure"),
+            cb_m.get("table"),
         )
     else:
         sc = {"scales": [], "unassigned": {}}
     sc_scales = [{**s, "file": top(str(s["file"]))} for s in sc["scales"]]
+    if len(sc_scales) > 1:
+        of_file = [_s(s.get("file")) or "" for s in sc_scales]
+        uniq_files = sorted(set(of_file), key=r_sort_key)
+        f_rank = {f: idx for idx, f in enumerate(uniq_files)}
+        sc_scales = [
+            sc_scales[i]
+            for i in sorted(range(len(sc_scales)), key=lambda i: (f_rank[of_file[i]], i))
+        ]
     sc_unassigned = {top(k): v for k, v in sc["unassigned"].items()}
     return {
         "known": known_df,
         "variables": variables,
         "psychds": psychds,
         "rows": rows,
+        "not_read": not_read,
         "licence": licence,
         "scales": sc_scales,
         "unassigned": sc_unassigned,
     }
 
 
-def _repo_metadata_grim(
-    items: Sequence[str],
-    cols: pd.DataFrame,
-    lik: Any,  # noqa: ARG001 - matches R signature
-    evidence: Sequence[Mapping[str, Any]] | None,
-) -> dict[str, Any]:
-    """What a GRIM test of a scale's mean scores needs (``.repo_metadata_grim()``)."""
-    whole: bool | None = None
-    if (
-        isinstance(cols, pd.DataFrame)
-        and len(cols) > 0
-        and "whole" in cols.columns
-        and "column_name" in cols.columns
-    ):
-        cname_pos: dict[str, int] = {}
-        for idx, cn in enumerate(cols["column_name"].tolist()):
-            s = _s(cn)
-            if s is not None:
-                cname_pos.setdefault(s, idx)
-        w_vals = [
-            cols["whole"].iat[pos] if (pos := cname_pos.get(it)) is not None else None
-            for it in items
-        ]
-        if w_vals and all(not is_missing(v) for v in w_vals):
-            whole = all(bool(v) for v in w_vals)
+def _repo_metadata_scoring(evidence: Sequence[Mapping[str, Any]] | None) -> str | None:
+    """How a scale's items were made into a score: ``"mean"``, ``"sum"``, ``"mean or sum"``, or ``None``.
 
+    Port of ``R/repo-file-metadata.R::.repo_metadata_scoring()``.
+    """
     how: list[str] = []
     for e in evidence or ():
         if not isinstance(e, Mapping) or e.get("kind") == "reliability":
@@ -201,31 +498,10 @@ def _repo_metadata_grim(
             how.append("sum")
     how_uniq = list(dict.fromkeys(how))
     if len(how_uniq) == 1:
-        scoring = how_uniq[0]
-    elif len(how_uniq) > 1:
-        scoring = "mean or sum"
-    else:
-        scoring = "unknown"
-
-    k = len(items)
-    step: float | None = None
-    if whole is True and scoring == "sum":
-        step = 1.0
-    elif whole is True and scoring == "mean" and k > 0:
-        step = 1.0 / k
-    testable = (
-        "no"
-        if whole is False
-        else ("yes" if whole is True and scoring in ("mean", "sum") else "unknown")
-    )
-    out: dict[str, Any] = {}
-    if whole is not None:
-        out["items_whole"] = whole
-    out["scoring"] = scoring
-    if step is not None:
-        out["score_step"] = float(r_round(step, 6))
-    out["testable"] = testable
-    return out
+        return how_uniq[0]
+    if len(how_uniq) > 1:
+        return "mean or sum"
+    return None
 
 
 def _repo_metadata_same_data(
@@ -325,6 +601,7 @@ def _repo_metadata_scales(
 ) -> dict[str, Any]:
     """Scale records per (scale, data file) and unassigned rating columns (``.repo_metadata_scales()``)."""
     from metacheck.datacheck.scale_candidates import _scale_unassigned_items
+    from metacheck.datacheck.scale_occasions import _osd_occasion_views
 
     none: dict[str, Any] = {"scales": [], "unassigned": {}}
     if not isinstance(cols, pd.DataFrame) or len(cols) == 0:
@@ -350,7 +627,9 @@ def _repo_metadata_scales(
 
     scales: list[dict[str, Any]] = []
     groups: list[tuple[str, list[str]]] = []
-    for o in osd or ():
+    # a scale measured on several occasions: one view per occasion, all pointing
+    # to the scale's one parent record
+    for o in _osd_occasion_views(osd):
         d = o.get("definition") if isinstance(o, Mapping) else None
         if not isinstance(d, Mapping):
             continue
@@ -365,18 +644,18 @@ def _repo_metadata_scales(
             continue
         rel = mc_map.get("reliability")
         rel_by_file = mc_map.get("reliability_by_file")
-        si = d.get("scale_info") if isinstance(d.get("scale_info"), Mapping) else {}
+        si_raw = d.get("scale_info")
+        si: Mapping[str, Any] = si_raw if isinstance(si_raw, Mapping) else {}
         name = si.get("name")
         lik = d.get("likert_options")
-        ref_blk = mc_map.get("reference") if isinstance(mc_map.get("reference"), Mapping) else {}
+        ref_raw = mc_map.get("reference")
+        ref_blk: Mapping[str, Any] = ref_raw if isinstance(ref_raw, Mapping) else {}
         src_files = list(dict.fromkeys(str(f) for f in (mc_map.get("source_files") or ()) if f))
+        o_attrs = getattr(o, "attrs", {}) or {}
+        occasion = o_attrs.get("occasion")
+        parent_osd = o_attrs.get("osd") if o_attrs.get("osd") is not None else o
         for f in src_files:
             groups.append((f, items))
-            here = (
-                cols.loc[cols["source_file"] == f]
-                if "source_file" in cols.columns
-                else cols.iloc[0:0]
-            )
             r: Mapping[str, Any] | None = None
             if isinstance(rel_by_file, Mapping) and f in rel_by_file:
                 r = rel_by_file[f]
@@ -430,13 +709,15 @@ def _repo_metadata_scales(
                 "reference_items": num(ref_blk.get("n_items")),
                 "response": resp,
                 "item_scoring": mc_map.get("item_scoring"),
+                "total_only": True if mc_map.get("kind") == "scale_total_only" else None,
                 "reliability": rel_out,
                 "reversed": rev_list if rev_list else None,
                 "evidence": mc_map.get("evidence"),
                 "rule_p": num(mc_map.get("rule_p")),
                 "rule_sources": mc_map.get("rule_sources"),
-                "grim": _repo_metadata_grim(items, here, lik, mc_map.get("evidence")),
-                ".osd": o,
+                "scored_as": _repo_metadata_scoring(mc_map.get("evidence")),
+                "occasion": occasion,
+                ".osd": parent_osd,
             }
             scales.append({k: v for k, v in rec_raw.items() if v is not None})
 
@@ -468,22 +749,18 @@ def _web(x: str | None) -> str | None:
 
 
 def _repo_metadata_addresses(
-    paths: Sequence[str], listing: Any = None, url: Any = None
+    paths: str | Sequence[str], listing: Any = None, url: Any = None
 ) -> pd.DataFrame:
     """Where each file of a repository folder can be got (``.repo_metadata_addresses()``).
 
-    ``file`` (the address of the file itself), ``repo`` (the address of its repository) and
-    ``archive`` (for a file unpacked from a downloaded archive, that archive's address), each
-    ``None`` when not known. *listing* is the table of files of the repositories (repo_check's
-    table, or a platform's list of files); *url* the address of the repository when the folder
-    holds one. A file is found in the listing by the place ``download_repo_files()`` stores it
-    at (the folder of its repository and its path, or its path alone); a file from an archive by
-    the folder its archive was unpacked in; any other file gets the repository whose folder it
-    is in. An address that is not a web address is left out.
+    Returns a DataFrame with columns ``file``, ``repo``, ``archive``, plus
+    ``attrs["listed"]`` (boolean list) and ``attrs["not_downloaded"]`` (DataFrame
+    of listed files absent from *paths*, or absent when none).
     """
     from metacheck.archives.download import _case_clash_rename, _repo_cache_rel
 
-    n = len(paths)
+    path_list = [paths] if isinstance(paths, str) else list(paths)
+    n = len(path_list)
     one = _s(url) if url is not None and not isinstance(url, list | tuple) else None
     if one == "":
         one = None
@@ -503,8 +780,8 @@ def _repo_metadata_addresses(
     def col(name: str) -> list[str | None]:
         return [_s(v) for v in listing[name].tolist()] if name in listing.columns else [None] * m
 
-    def place(repo: str, rel: str, storage: str | None = None) -> str:
-        return _tidy(str(_repo_cache_rel(repo, rel, storage)))
+    def place(repo_u: str, rel_p: str, storage: str | None = None) -> str:
+        return _tidy(str(_repo_cache_rel(repo_u, rel_p, storage)))
 
     repo = col("repo_url")
     for i, r in enumerate(repo):
@@ -518,7 +795,10 @@ def _repo_metadata_addresses(
     archive_url = [_web(x) for x in col("archive_url")]
     provider = col("provider")
     member = col("archive_member")
-    paths = [_tidy(p) for p in paths]
+    file_size = col("file_size")
+    data_type = col("data_type")
+    clean_paths = [_tidy(p) for p in path_list]
+    paths_set = set(clean_paths)
 
     # a file of the listing, at the place it was downloaded to
     own = [rel[i] is not None and member[i] is None for i in range(m)]
@@ -540,7 +820,7 @@ def _repo_metadata_addresses(
         if o and f is not None:
             first_rel.setdefault(_tidy(f), i)
     at: list[int | None] = []
-    for p in paths:
+    for p in clean_paths:
         a = first_in.get(p)
         if a is None:
             a = first_rel.get(p)
@@ -553,21 +833,86 @@ def _repo_metadata_addresses(
     # a file from an archive: the address of the archive it was unpacked from
     archives = list(dict.fromkeys(x for x in [*file_url, *archive_url] if x is not None))
     keys = [re.sub(r"[^A-Za-z0-9._-]+", "_", re.sub(r"^https?://", "", a)) for a in archives]
-    for k, p in enumerate(paths):
+    folder: list[str | None] = [None] * n
+    for k, p in enumerate(clean_paths):
         mt = re.search(r"(^|/)[.]archive_members/(.+?)[.]contents/", p)
-        if mt and mt.group(2) in keys:
-            out["archive"][k] = archives[keys.index(mt.group(2))]
+        if mt:
+            folder[k] = mt.group(2)
+            if mt.group(2) in keys:
+                out["archive"][k] = archives[keys.index(mt.group(2))]
 
     # any other file: the repository whose folder it is in
     repos = list(dict.fromkeys(r for r in repo if r is not None))
     folders = [os.path.dirname(place(r, "x")) for r in repos]
-    for k, p in enumerate(paths):
+    for k, p in enumerate(clean_paths):
         if at[k] is not None or "/" not in p:
             continue
-        top = p.split("/", 1)[0]
-        if top in folders:
-            out["repo"][k] = repos[folders.index(top)]
-    return frame()
+        top_dir = p.split("/", 1)[0]
+        if top_dir in folders:
+            out["repo"][k] = repos[folders.index(top_dir)]
+
+    df = frame()
+    df.attrs["listed"] = [at[k] is not None or folder[k] is not None for k in range(n)]
+
+    plain = [None if f is None else _tidy(f) for f in rel]
+    in_folders = any(p in paths_set for p in in_repo if p is not None) or not any(
+        p in paths_set for p in plain if p is not None
+    )
+    would_be = [
+        in_repo[i] if (in_folders and in_repo[i] is not None) else plain[i] for i in range(m)
+    ]
+    seen_wb: set[str | None] = set()
+    absent_idx: list[int] = []
+    for i in range(m):
+        wb = would_be[i]
+        is_dup = wb in seen_wb
+        seen_wb.add(wb)
+        if (
+            own[i]
+            and wb is not None
+            and (in_repo[i] is None or in_repo[i] not in paths_set)
+            and (plain[i] is None or plain[i] not in paths_set)
+            and not is_dup
+        ):
+            absent_idx.append(i)
+    if absent_idx:
+        folder_set = {fk for fk in folder if fk is not None}
+
+        def key_of(u: str) -> str:
+            return re.sub(r"[^A-Za-z0-9._-]+", "_", re.sub(r"^https?://", "", u))
+
+        unpacked_vals = [
+            (u := file_url[i]) is not None and key_of(u) in folder_set for i in absent_idx
+        ]
+        df.attrs["not_downloaded"] = pd.DataFrame(
+            {
+                "path": pd.Series([would_be[i] for i in absent_idx], dtype="string"),
+                "name": pd.Series(
+                    [os.path.basename(plain[i] or "") for i in absent_idx], dtype="string"
+                ),
+                "size": pd.Series(
+                    [
+                        float("nan") if (fv := as_float(file_size[i])) is None else fv
+                        for i in absent_idx
+                    ],
+                    dtype="float64",
+                ),
+                "type": pd.Series(
+                    [pd.NA if data_type[i] is None else data_type[i] for i in absent_idx],
+                    dtype="string",
+                ),
+                "url": pd.Series(
+                    [pd.NA if file_url[i] is None else file_url[i] for i in absent_idx],
+                    dtype="string",
+                ),
+                "repo": pd.Series(
+                    [pd.NA if repo[i] is None else repo[i] for i in absent_idx],
+                    dtype="string",
+                ),
+                "unpacked": pd.Series(unpacked_vals, dtype="boolean"),
+            }
+        )
+    return df
 
 
 def _has(x: Any) -> bool:
@@ -595,35 +940,11 @@ def _repo_metadata_licence(
 
     whole: list[str] = []
     stated: dict[str, str] = {}
-    if isinstance(licence, str):
-        if licence:
-            whole.append(licence)
-    elif isinstance(licence, Mapping):
-        for k, v in licence.items():
-            vs = _s(v)
-            if not vs:
-                continue
-            ks = _s(k)
-            if ks:
-                stated.setdefault(key(ks), vs)
-            else:
-                whole.append(vs)
-    elif licence is not None:
-        for item in licence:
-            if isinstance(item, tuple) and len(item) == 2:
-                k, v = item
-                vs = _s(v)
-                if not vs:
-                    continue
-                ks = _s(k)
-                if ks:
-                    stated.setdefault(key(ks), vs)
-                else:
-                    whole.append(vs)
-            else:
-                vs = _s(item)
-                if vs:
-                    whole.append(vs)
+    for k, v in _licence_to_pairs(licence):
+        if k:
+            stated.setdefault(key(k), v)
+        else:
+            whole.append(v)
 
     n = len(files)
     paths = [str(p) for p in files["path"].tolist()] if n else []
@@ -667,7 +988,6 @@ def _repo_metadata_licence(
         if top_files:
             out.append({"@id": top_files[0]})
 
-    # Deduplicate preserving order (entries may be strings or {"@id": ...} dicts)
     uniq: list[Any] = []
     for item in out:
         if item not in uniq:
@@ -691,13 +1011,10 @@ def _repo_metadata_write(
     funding: Mapping[str, Any] | None = None,
     scales: Sequence[Mapping[str, Any]] = (),
     unassigned: Mapping[str, Sequence[str]] | None = None,
+    downloads: Mapping[str, Any] | None = None,
+    failed: Sequence[str] = (),
 ) -> str:
-    """Write ``ro-crate-metadata.json`` into *output_dir* (``.repo_metadata_write()``).
-
-    *files* has one row per file: ``path`` (from the top of the repository), ``size``,
-    ``sha256``, ``type``, ``url``, ``stored`` and ``reason``, and may have ``repo`` and
-    ``archive``. Returns the path of the file.
-    """
+    """Write ``ro-crate-metadata.json`` into *output_dir* (``.repo_metadata_write()``)."""
     from metacheck import __version__
     from metacheck.fair.metadata import (
         _FAIR_repo_authors,
@@ -706,6 +1023,7 @@ def _repo_metadata_write(
         _FAIR_repo_info,
         _FAIR_repo_keywords,
         _FAIR_repo_write_json,
+        _RList,
     )
 
     paths = [str(p) for p in files["path"].tolist()] if len(files) else []
@@ -723,8 +1041,35 @@ def _repo_metadata_write(
             return [None] * len(files)
         return [None if is_missing(v) else v for v in files[c].tolist()]
 
-    size, sha, furl, frepo, farch, ftype, stored, reason = (
-        fcol(c) for c in ("size", "sha256", "url", "repo", "archive", "type", "stored", "reason")
+    (
+        size,
+        sha,
+        furl,
+        frepo,
+        farch,
+        ftype,
+        stored,
+        reason,
+        downloaded,
+        why,
+        unlisted,
+        not_read,
+    ) = (
+        fcol(c)
+        for c in (
+            "size",
+            "sha256",
+            "url",
+            "repo",
+            "archive",
+            "type",
+            "stored",
+            "reason",
+            "downloaded",
+            "why",
+            "unlisted",
+            "not_read",
+        )
     )
     file_entities = []
     for i, p in enumerate(paths):
@@ -753,6 +1098,14 @@ def _repo_metadata_write(
             e["metacheck:stored"] = bool(stored[i])
         if reason[i] is not None:
             e["metacheck:notStoredReason"] = reason[i]
+        if downloaded[i] is False:
+            e["metacheck:downloaded"] = False
+            if why[i] is not None:
+                e["metacheck:notDownloadedReason"] = why[i]
+        if unlisted[i] is True:
+            e["metacheck:inRepositoryList"] = False
+        if not_read[i] is not None:
+            e["metacheck:notRead"] = not_read[i]
         file_entities.append(e)
 
     # the paper, when there is one, and how the study was run, as FAIR_repo() writes them
@@ -787,6 +1140,7 @@ def _repo_metadata_write(
     if pl["citation"] is not None:
         root["citation"] = pl["citation"]
     root["datePublished"] = _dt.date.today().strftime("%Y-%m-%d")
+    root["dateModified"] = _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     root["author"] = pl["author"]
     root["license"] = licence_field
     if pl["funding"] is not None:
@@ -794,6 +1148,33 @@ def _repo_metadata_write(
     if url_s is not None:
         root["url"] = url_s
     root["hasPart"] = _rocrate_ref([*ids, *sc["osd_files"].keys()])
+    if isinstance(downloads, Mapping):
+        inc = downloads.get("incomplete")
+        if isinstance(inc, pd.DataFrame) and len(inc) > 0:
+            inc_items: list[dict[str, Any]] = []
+            for idx in range(len(inc)):
+                item: dict[str, Any] = {"url": _s(inc["repo_url"].iat[idx])}
+                fl_val = (
+                    as_int(inc["files_listed"].iat[idx]) if "files_listed" in inc.columns else None
+                )
+                if fl_val is not None:
+                    item["metacheck:filesListed"] = fl_val
+                item["metacheck:reason"] = _s(inc["reason"].iat[idx])
+                inc_items.append({k: v for k, v in item.items() if v is not None})
+            root["metacheck:repositoriesIncomplete"] = _RList(inc_items)
+        miss = downloads.get("missing")
+        if isinstance(miss, pd.DataFrame) and len(miss) > 0:
+            miss_items = [
+                {
+                    "name": _s(miss["file_name"].iat[idx]),
+                    "url": _s(miss["repo_url"].iat[idx]),
+                    "metacheck:reason": _s(miss["reason"].iat[idx]),
+                }
+                for idx in range(len(miss))
+            ]
+            root["metacheck:filesNotDownloaded"] = _RList(miss_items)
+    if failed:
+        root["metacheck:checksFailed"] = _RList(sorted({str(x) for x in failed}, key=r_sort_key))
     if vars_["ids"]:
         root["variableMeasured"] = _rocrate_ref(vars_["ids"])
     about = [*study["about"], *_rocrate_ref([c["@id"] for c in pl["credit"]])]
@@ -848,7 +1229,6 @@ def _repo_metadata_write_psychds(
         except Exception:
             theirs = None
     if isinstance(theirs, dict) and theirs:
-        # imported here, not at the top, so that only a folder with its own description needs it
         from metacheck.fair.metadata import _FAIR_repo_merge_description
 
         desc = _FAIR_repo_merge_description(theirs, desc)
@@ -860,8 +1240,6 @@ def _repo_metadata_write_psychds(
 def _list_all_files(full: str) -> list[str]:
     """``list.files(full, recursive = TRUE, all.files = TRUE, no.. = TRUE)``: every file below
     *full*, hidden ones too, relative to it, in R's order."""
-    from metacheck._r import r_sort_key
-
     out: list[str] = []
     for d, _dirs, names in os.walk(full):
         rel = os.path.relpath(d, full).replace(os.sep, "/")
@@ -900,105 +1278,58 @@ def _validate_licence(licence: Any) -> list[tuple[str | None, str]]:
     raise ValueError("`licence` must be a character vector")
 
 
-def repo_file_metadata(
-    repo_dir: str | os.PathLike[str],
-    output_dir: str | os.PathLike[str],
-    url: str | None = None,
-    contents: pd.DataFrame | None = None,
-    paper: Any = None,
+def _repo_metadata_from_parts(
+    parts: Mapping[str, Any],
+    output_dir: str,
     psychds: bool = False,
-    quiet: bool = False,
-    listing: pd.DataFrame | None = None,
-    licence: str | Sequence[str] | Mapping[str, str] | None = None,
-    scales: bool = False,
+    own: str | None = None,
+    quiet: bool = True,
 ) -> str:
-    """Port of R/repo-file-metadata.R::repo_file_metadata(): describe the files of a repository.
-
-    Writes ``ro-crate-metadata.json`` (RO-Crate 1.3) into *output_dir*: every file of the
-    folder *repo_dir* with its path, size, format, SHA-256 hash, where it can be got and its
-    class (data, code, ...), and for a data table its number of rows and its variables (type,
-    level of measurement, value labels, missing-value codes, summary statistics, example values
-    and the label a codebook gives it). With ``scales=True``, scales detected by
-    ``codebook_check`` are described as ``metacheck:Scale`` entities and written as
-    ``openscales/<code>/<code>.osd`` (OSD 1.1.0) files beside the crate.
-
-    *url*: the address the repository was downloaded from. *contents*: the list of contents
-    :func:`repo_archive_pack` returned for the folder (each file is then marked as stored in
-    the archive or not, with the reason, and its stored hash is used). *paper*: the paper the
-    files belong to (its title, authors, citation, funding and references are added, and with
-    ``scales=True`` its text helps name scales). *psychds*: also write the variables to a
-    Psych-DS ``dataset_description.json``. *listing*: the table of files of the repositories
-    the folder was downloaded from. *licence*: the stated licence(s) for the folder or keyed by
-    repository URL. *scales*: whether to detect and describe scales. Returns the path written.
-    """
+    """Write ``ro-crate-metadata.json`` into *output_dir* from stored parts (``.repo_metadata_from_parts()``)."""
     from metacheck.datacheck.files import data_classify_files
-    from metacheck.repro.provenance import _sha256_file
 
-    licence_pairs = _validate_licence(licence)
-    if not isinstance(repo_dir, str | os.PathLike) or not os.path.isdir(repo_dir):
-        raise ValueError(f"`repo_dir` is not a folder: {repo_dir}")
-    if paper is not None and not _is_paper(paper):
-        raise TypeError("`paper` must be a single paper object (see read())")
-    full = os.path.realpath(os.fspath(repo_dir)).replace(os.sep, "/")
-    output_dir = os.fspath(output_dir)
+    def part(nm: str) -> Any:
+        return _rocrate_part(parts, nm)
 
-    def step(what: str, fn: Any) -> Any:
-        t0 = time.monotonic()
-        out = fn()
-        if not quiet:
-            _message(f"{what}: {time.monotonic() - t0:.1f} s")
-        return out
+    def of_root(check: str, root: str) -> Mapping[str, Any] | None:
+        for k in part(check) or ():
+            if isinstance(k, Mapping) and k.get("root") == root:
+                return k
+        return None
+
+    roots: list[str] = []
+    seen_roots: set[str] = set()
+    for check in ("repo_check", "data_check", "codebook_check"):
+        for k in part(check) or ():
+            r = str(k.get("root") or "") if isinstance(k, Mapping) else ""
+            if r not in seen_roots:
+                seen_roots.add(r)
+                roots.append(r)
 
     found = [
-        step(
-            f"checks on {root if root else 'the folder'}",
-            lambda root=root: _repo_metadata_describe(full, root, paper, scales),
+        _repo_metadata_describe(
+            root,
+            of_root("repo_check", root),
+            of_root("data_check", root),
+            of_root("codebook_check", root),
         )
-        for root in _repo_metadata_roots(full)
+        for root in roots
     ]
 
-    def ccol(c: str, n: int) -> list[Any]:
-        if isinstance(contents, pd.DataFrame) and c in contents.columns:
-            return [None if is_missing(v) else v for v in contents[c].tolist()]
-        return [None] * n
+    files_in = part("files")
+    files = files_in.copy() if isinstance(files_in, pd.DataFrame) else pd.DataFrame()
+    url = part("url")
+    paper = part("paper")
+    n = len(files)
 
-    has_contents = isinstance(contents, pd.DataFrame) and len(contents) > 0
-    if has_contents:
-        assert contents is not None
-        n = len(contents)
-        path = [str(p) for p in contents["path"].tolist()]
-        size = ccol("size", n)
-        sha = [_s(v) for v in ccol("sha256", n)]
-        reasons = [_s(v) or "" for v in ccol("reason", n)]
-        own = [
-            not re.match(
-                r"^(installed software|not for a repository|archive: its files|changed while)", r
-            )
-            for r in reasons
-        ]
-        need = [
-            i
-            for i in range(n)
-            if sha[i] is None and own[i] and os.path.exists(os.path.join(full, path[i]))
-        ]
-        if need:
-            hashed = step(
-                "hashes of the files not stored",
-                lambda: _sha256_file([os.path.join(full, path[i]) for i in need]),
-            )
-            for i, h in zip(need, hashed, strict=True):
-                sha[i] = h
-        ftype = [_s(v) for v in ccol("type", n)]
-    else:
-        path = _list_all_files(full)
-        n = len(path)
-        size = [os.path.getsize(os.path.join(full, p)) for p in path]
-        sha = step("hashes", lambda: _sha256_file([os.path.join(full, p) for p in path]))
-        ftype = [None] * n
+    path = [str(p) for p in files["path"].tolist()] if n else []
+    ftype: list[str | None] = (
+        [_s(v) for v in files["type"].tolist()] if (n and "type" in files.columns) else [None] * n
+    )
+    furl: list[str | None] = [None] * n
 
     known_frames = [f["known"] for f in found if isinstance(f["known"], pd.DataFrame)]
     known = pd.concat(known_frames, ignore_index=True) if known_frames else None
-    furl: list[str | None] = [None] * n
     if known is not None:
         first: dict[str, int] = {}
         for i, p in enumerate(known["path"].tolist()):
@@ -1011,44 +1342,350 @@ def repo_file_metadata(
                 if _s(ktype[a]) is not None:
                     ftype[i] = _s(ktype[a])
                 furl[i] = _s(kurl[a])
-    # where each file can be got: its own address, its repository's and its archive's
-    where = _repo_metadata_addresses(path, listing, url)
+
+    where = _repo_metadata_addresses(path, part("listing"), url)
     wfile = [_s(v) for v in where["file"].tolist()]
     furl = [wfile[i] if wfile[i] is not None else furl[i] for i in range(n)]
-    no_type = [i for i in range(n) if ftype[i] is None]
+    frepo = [_s(v) for v in where["repo"].tolist()]
+    farch = [_s(v) for v in where["archive"].tolist()]
+
+    downloads = part("downloads")
+    listed = where.attrs.get("listed")
+    part_listed: set[str] = set()
+    if isinstance(downloads, Mapping):
+        inc = downloads.get("incomplete")
+        if isinstance(inc, pd.DataFrame) and "repo_url" in inc.columns:
+            part_listed = {s for v in inc["repo_url"].tolist() if (s := _s(v)) is not None}
+
+    unlisted: list[bool] = [False] * n
+    if isinstance(listed, list) and len(listed) == n:
+        unlisted = [
+            (not bool(listed[i])) and frepo[i] is not None and (frepo[i] not in part_listed)
+            for i in range(n)
+        ]
+
+    files["type"] = pd.Series([pd.NA if v is None else v for v in ftype], dtype="string")
+    files["url"] = pd.Series([pd.NA if v is None else v for v in furl], dtype="string")
+    files["repo"] = pd.Series([pd.NA if v is None else v for v in frepo], dtype="string")
+    files["archive"] = pd.Series([pd.NA if v is None else v for v in farch], dtype="string")
+    files["unlisted"] = pd.Series(unlisted, dtype="boolean")
+    files["downloaded"] = pd.Series([pd.NA] * n, dtype="boolean")
+    files["why"] = pd.Series([pd.NA] * n, dtype="string")
+    if "stored" not in files.columns:
+        files["stored"] = pd.Series([pd.NA] * n, dtype="boolean")
+    if "reason" not in files.columns:
+        files["reason"] = pd.Series([pd.NA] * n, dtype="string")
+
+    extra = where.attrs.get("not_downloaded")
+    if isinstance(extra, pd.DataFrame) and len(extra) > 0:
+        missing_map: dict[tuple[str | None, str | None], str] = {}
+        if isinstance(downloads, Mapping):
+            miss_df = downloads.get("missing")
+            if isinstance(miss_df, pd.DataFrame) and len(miss_df) > 0:
+                for r, fn, rsn in zip(
+                    miss_df["repo_url"].tolist(),
+                    miss_df["file_name"].tolist(),
+                    miss_df["reason"].tolist(),
+                    strict=True,
+                ):
+                    rsns = _s(rsn)
+                    if rsns is not None:
+                        missing_map.setdefault((_s(r), _s(fn)), rsns)
+
+        ex_order = sorted(
+            range(len(extra)), key=lambda i: r_sort_key(_s(extra["path"].iat[i]) or "")
+        )
+        ex_rows = extra.iloc[ex_order].reset_index(drop=True)
+        ex_why: list[str] = []
+        for idx in range(len(ex_rows)):
+            unp = ex_rows["unpacked"].iat[idx]
+            if not is_missing(unp) and bool(unp):
+                ex_why.append(
+                    "an archive: its files were unpacked and are described, the archive itself was not kept"
+                )
+            else:
+                known_why = missing_map.get(
+                    (_s(ex_rows["repo"].iat[idx]), _s(ex_rows["name"].iat[idx]))
+                )
+                ex_why.append(
+                    known_why if known_why is not None else "not downloaded for the checks"
+                )
+        m_ex = len(ex_rows)
+        add_df = pd.DataFrame(
+            {
+                "path": ex_rows["path"],
+                "size": ex_rows["size"],
+                "sha256": pd.Series([pd.NA] * m_ex, dtype="string"),
+                "type": ex_rows["type"],
+                "stored": pd.Series([pd.NA] * m_ex, dtype="boolean"),
+                "reason": pd.Series([pd.NA] * m_ex, dtype="string"),
+                "url": ex_rows["url"],
+                "repo": ex_rows["repo"],
+                "archive": pd.Series([pd.NA] * m_ex, dtype="string"),
+                "unlisted": pd.Series([False] * m_ex, dtype="boolean"),
+                "downloaded": pd.Series([False] * m_ex, dtype="boolean"),
+                "why": pd.Series(ex_why, dtype="string"),
+            }
+        )
+        files = pd.concat([files, add_df[list(files.columns)]], ignore_index=True)
+
+    all_paths = [str(p) for p in files["path"].tolist()] if len(files) else []
+    all_types = [_s(v) for v in files["type"].tolist()] if len(files) else []
+    no_type = [i for i, t in enumerate(all_types) if t is None]
     if no_type:
         classes = data_classify_files(
-            [os.path.basename(path[i]) for i in no_type], file_path=[path[i] for i in no_type]
+            [os.path.basename(all_paths[i]) for i in no_type],
+            file_path=[all_paths[i] for i in no_type],
         )
         for i, c in zip(no_type, classes, strict=True):
-            ftype[i] = c
+            all_types[i] = c
+        files["type"] = pd.Series(
+            [pd.NA if v is None else v for v in all_types], dtype="string", index=files.index
+        )
 
-    # whether a compact archive holds the file
-    stored: list[Any] = [None] * n
-    reason: list[str | None] = [None] * n
-    if has_contents:
-        keep = ccol("keep", n)
-        form = ccol("form", n)
-        stored = [bool(keep[i]) and form[i] != "unreadable" for i in range(n)]
-        reason = [_s(v) for v in ccol("reason", n)]
-    reason = [r if r else None for r in reason]
-
-    files = pd.DataFrame(
-        {
-            "path": pd.Series(path, dtype="string"),
-            "size": pd.Series(size, dtype="float64"),
-            "sha256": pd.Series(sha, dtype="string"),
-            "type": pd.Series(ftype, dtype="string"),
-            "url": pd.Series(furl, dtype="string"),
-            "repo": where["repo"],
-            "archive": where["archive"],
-            "stored": pd.Series(stored, dtype="boolean"),
-            "reason": pd.Series(reason, dtype="string"),
-        }
+    not_read_map: dict[str, str] = {}
+    for f in found:
+        not_read_map.update(f.get("not_read") or {})
+    files["not_read"] = pd.Series(
+        [pd.NA if (v := not_read_map.get(p)) is None else v for p in all_paths],
+        dtype="string",
+        index=files.index,
     )
 
+    variables = [v for f in found for v in f["variables"]]
+    rows: dict[str, float] = {}
+    for f in found:
+        rows.update(f["rows"])
+    all_licence = [
+        *_licence_to_pairs(part("licence")),
+        *(pair for f in found for pair in _licence_to_pairs(f["licence"])),
+    ]
+    all_scales = [s for f in found for s in f["scales"]]
+    all_unassigned: dict[str, list[str]] = {k: v for f in found for k, v in f["unassigned"].items()}
+    failed = [
+        check
+        for check in ("repo_check", "data_check", "codebook_check")
+        if any(is_true(k.get("failed")) for k in (part(check) or ()) if isinstance(k, Mapping))
+    ]
+    os.makedirs(output_dir, exist_ok=True)
+    crate_name = str(parts.get("name") or "")
+    out_path = _repo_metadata_write(
+        output_dir,
+        crate_name,
+        url,
+        files,
+        variables,
+        rows=rows,
+        licence=all_licence,
+        paper=paper,
+        funding=part("funding"),
+        scales=all_scales,
+        unassigned=all_unassigned,
+        downloads=downloads,
+        failed=failed,
+    )
+    if is_true(psychds):
+        pd_path = _repo_metadata_write_psychds(
+            output_dir,
+            crate_name,
+            [v for f in found for v in f["psychds"]],
+            paper,
+            own=own,
+        )
+        if not quiet:
+            _message("Wrote the variables with Psych-DS's names to ", pd_path)
+    if not quiet:
+        _message(f"Described {len(files)} files and {len(variables)} variables in {out_path}")
+    return out_path
+
+
+def repo_file_metadata(
+    repo_dir: str | os.PathLike[str] | None = None,
+    output_dir: str | os.PathLike[str] | None = None,
+    url: str | None = None,
+    contents: pd.DataFrame | None = None,
+    paper: Any = None,
+    psychds: bool = False,
+    quiet: bool = False,
+    listing: pd.DataFrame | None = None,
+    licence: str | Sequence[str] | Mapping[str, str] | None = None,
+    scales: bool = False,
+    parts: str | os.PathLike[str] | None = None,
+    checks: bool = True,
+    results: Mapping[str, Any] | None = None,
+    name: str | None = None,
+) -> str:
+    """Port of R/repo-file-metadata.R::repo_file_metadata(): describe the files of a repository.
+
+    Writes ``ro-crate-metadata.json`` (RO-Crate 1.3) into *output_dir*: every file of the
+    folder *repo_dir* with its path, size, format, SHA-256 hash, where it can be got and its
+    class (data, code, ...), and for a data table its number of rows and its variables.
+
+    With *parts*, each source of information is stored so a later call with ``checks=False``
+    can rewrite the crate without reading the repository files. With *results*, pre-computed
+    results from ``report_module_run()`` or ``report()`` are reused directly.
+    """
+    from metacheck.fair.metadata import _mo_table
+    from metacheck.repro.provenance import _sha256_file
+
+    licence_pairs = _validate_licence(licence)
+    if parts is not None and not isinstance(parts, str | os.PathLike):
+        raise ValueError("`parts` must be the path of one file")
+    if paper is not None and not _is_paper(paper):
+        raise TypeError("`paper` must be a single paper object (see read())")
+    if name is not None and not isinstance(name, str):
+        raise ValueError("`name` must be one name")
+    if results is not None and not (
+        isinstance(results, Mapping) and ("repo_check" in results or "data_check" in results)
+    ):
+        raise ValueError(
+            "`results` must be the results of repo_check and data_check, as report_module_run() returns them"
+        )
+    if output_dir is None:
+        raise TypeError("`output_dir` is required")
+    output_dir_s = os.fspath(output_dir)
+
+    def step(what: str, fn: Any) -> Any:
+        t0 = time.monotonic()
+        out = fn()
+        if not quiet:
+            _message(f"{what}: {time.monotonic() - t0:.1f} s")
+        return out
+
+    own: str | None = None
+    if is_true(checks):
+        if not isinstance(repo_dir, str | os.PathLike) or not os.path.isdir(repo_dir):
+            raise ValueError(f"`repo_dir` is not a folder: {repo_dir}")
+        full = os.path.realpath(os.fspath(repo_dir)).replace(os.sep, "/")
+        own = os.path.join(full, "dataset_description.json")
+        p = _rocrate_parts_read(parts) or _rocrate_parts_new()
+        p["name"] = name if name is not None else os.path.basename(full)
+
+        deposit_files: list[str] | None = None
+        if isinstance(listing, pd.DataFrame) and len(listing) > 0:
+            n_lst = len(listing)
+            named = (
+                [_s(v) for v in listing["file_name"].tolist()]
+                if "file_name" in listing.columns
+                else [None] * n_lst
+            )
+            pathed = (
+                [_s(v) for v in listing["file_path"].tolist()]
+                if "file_path" in listing.columns
+                else [None] * n_lst
+            )
+            bns = [
+                os.path.basename(raw.replace("\\", "/"))
+                for i in range(n_lst)
+                if (raw := (pathed[i] if named[i] is None else named[i])) is not None
+            ]
+            deposit_files = list(dict.fromkeys(bns))
+
+        if results is not None:
+            if listing is None:
+                listing = _mo_table(results, "repo_check")
+            checked = [_repo_metadata_from_results(results, full)]
+        else:
+            checked = [
+                step(
+                    f"checks on {root if root else 'the folder'}",
+                    lambda root=root: _repo_metadata_checked(
+                        full, root, paper, scales, deposit_files
+                    ),
+                )
+                for root in _repo_metadata_roots(full)
+            ]
+
+        for check in ("repo_check", "data_check", "codebook_check"):
+            p = _rocrate_part_set(p, check, [c[check] for c in checked])
+        if results is not None:
+            p = _rocrate_part_set(p, "downloads", checked[0]["downloads"])
+
+        def ccol(c: str, n: int) -> list[Any]:
+            if isinstance(contents, pd.DataFrame) and c in contents.columns:
+                return [None if is_missing(v) else v for v in contents[c].tolist()]
+            return [None] * n
+
+        has_contents = isinstance(contents, pd.DataFrame) and len(contents) > 0
+        if has_contents:
+            assert contents is not None
+            n = len(contents)
+            path = [str(x) for x in contents["path"].tolist()]
+            size = ccol("size", n)
+            sha = [_s(v) for v in ccol("sha256", n)]
+            reasons = [_s(v) or "" for v in ccol("reason", n)]
+            mine = [
+                not re.match(
+                    r"^(installed software|not for a repository|archive: its files|changed while)",
+                    r,
+                )
+                for r in reasons
+            ]
+            need = [
+                i
+                for i in range(n)
+                if sha[i] is None and mine[i] and os.path.exists(os.path.join(full, path[i]))
+            ]
+            if need:
+                hashed = step(
+                    "hashes of the files not stored",
+                    lambda: _sha256_file([os.path.join(full, path[i]) for i in need]),
+                )
+                for i, h in zip(need, hashed, strict=True):
+                    sha[i] = h
+            ftype = [_s(v) for v in ccol("type", n)]
+            keep = ccol("keep", n)
+            form = ccol("form", n)
+            stored: list[Any] = [bool(keep[i]) and form[i] != "unreadable" for i in range(n)]
+            reason: list[str | None] = [_s(v) for v in ccol("reason", n)]
+        else:
+            path = _list_all_files(full)
+            n = len(path)
+            size = [os.path.getsize(os.path.join(full, x)) for x in path]
+            sha = step("hashes", lambda: _sha256_file([os.path.join(full, x) for x in path]))
+            ftype = [None] * n
+            stored = [None] * n
+            reason = [None] * n
+        reason = [r if r else None for r in reason]
+        files = pd.DataFrame(
+            {
+                "path": pd.Series(path, dtype="string"),
+                "size": pd.Series(size, dtype="float64"),
+                "sha256": pd.Series(sha, dtype="string"),
+                "type": pd.Series([pd.NA if v is None else v for v in ftype], dtype="string"),
+                "stored": pd.Series([pd.NA if v is None else v for v in stored], dtype="boolean"),
+                "reason": pd.Series([pd.NA if v is None else v for v in reason], dtype="string"),
+            }
+        )
+        p = _rocrate_part_set(p, "files", files)
+        p = _rocrate_part_set(p, "url", url)
+        p = _rocrate_part_set(p, "listing", listing)
+        p = _rocrate_part_set(p, "licence", licence_pairs if licence is not None else None)
+        p = _rocrate_part_set(p, "paper", paper)
+    else:
+        p_read = _rocrate_parts_read(parts)
+        if p_read is None or _rocrate_part(p_read, "files") is None:
+            raise ValueError(
+                "With `checks = FALSE`, `parts` must be the file of parts an earlier call wrote"
+            )
+        p = p_read
+        if isinstance(repo_dir, str | os.PathLike) and os.path.isdir(repo_dir):
+            own = os.path.join(
+                os.path.realpath(os.fspath(repo_dir)).replace(os.sep, "/"),
+                "dataset_description.json",
+            )
+        if url is not None:
+            p = _rocrate_part_set(p, "url", url)
+        if listing is not None:
+            p = _rocrate_part_set(p, "listing", listing)
+        if licence is not None:
+            p = _rocrate_part_set(p, "licence", licence_pairs)
+        if paper is not None:
+            p = _rocrate_part_set(p, "paper", paper)
+        if name is not None:
+            p["name"] = name
+
     # the funding the paper states, as FAIR_repo() finds it
-    funding = None
     if paper is not None:
         from metacheck.fair.metadata import _FAIR_repo_funding
         from metacheck.module import module_run
@@ -1057,39 +1694,11 @@ def repo_file_metadata(
             fc = module_run(paper, "funding_check")
         except Exception:
             fc = None
-        funding = _FAIR_repo_funding(paper, {"funding_check": fc})
+        p = _rocrate_part_set(p, "funding", _FAIR_repo_funding(paper, {"funding_check": fc}))
+    elif is_true(checks):
+        p = _rocrate_part_set(p, "funding", None)
 
-    variables = [v for f in found for v in f["variables"]]
-    rows: dict[str, float] = {}
-    for f in found:
-        rows.update(f["rows"])
-    found_licence: list[tuple[str | None, str]] = [(None, x) for f in found for x in f["licence"]]
-    all_scales = [s for f in found for s in f["scales"]]
-    all_unassigned: dict[str, list[str]] = {k: v for f in found for k, v in f["unassigned"].items()}
-    os.makedirs(output_dir, exist_ok=True)
-    out = _repo_metadata_write(
-        output_dir,
-        os.path.basename(full),
-        url,
-        files,
-        variables,
-        rows=rows,
-        licence=[*licence_pairs, *found_licence],
-        paper=paper,
-        funding=funding,
-        scales=all_scales,
-        unassigned=all_unassigned,
-    )
-    if psychds:
-        pd_path = _repo_metadata_write_psychds(
-            output_dir,
-            os.path.basename(full),
-            [v for f in found for v in f["psychds"]],
-            paper,
-            own=os.path.join(full, "dataset_description.json"),
-        )
-        if not quiet:
-            _message("Wrote the variables with Psych-DS's names to ", pd_path)
-    if not quiet:
-        _message(f"Described {n} files and {len(variables)} variables in {out}")
-    return out
+    out_path = _repo_metadata_from_parts(p, output_dir_s, psychds=psychds, own=own, quiet=quiet)
+    if parts is not None:
+        _rocrate_parts_save(p, parts)
+    return out_path

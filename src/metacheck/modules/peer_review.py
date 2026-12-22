@@ -469,9 +469,10 @@ def _peer_review_of(
     params={
         "paper": "a paper object or paperlist object",
         "lookup": "whether to ask Crossref, Europe PMC and PubPeer; FALSE uses only what the paper itself holds",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def peer_review(paper: Any, lookup: bool = True) -> dict[str, Any]:
+def peer_review(paper: Any, lookup: bool = True, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/peer_review.R::peer_review()``."""
     from metacheck._r.base import plural
     from metacheck.papers.model import is_paper_list

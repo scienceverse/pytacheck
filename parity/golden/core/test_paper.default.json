@@ -15,11 +15,14 @@
       "section",
       "url",
       "bib",
+      "bib_author",
       "xref",
       "figure",
       "table",
       "footnote",
       "eq",
+      "equation",
+      "stat",
       "subject",
       "related",
       "contributor",
@@ -554,7 +557,8 @@
           "paragraph_id",
           "section_id",
           "page_number",
-          "formatted"
+          "formatted",
+          "kind"
         ],
         "v": [
           {
@@ -741,6 +745,37 @@
               "X",
               "Y",
               "Z"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           }
         ]
@@ -978,6 +1013,49 @@
         "t": "df",
         "nrow": 0,
         "names": [
+          "bib_author_id",
+          "bib_id",
+          "position",
+          "given",
+          "family",
+          "suffix",
+          "literal"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
           "xref_id",
           "target_id",
           "xref_type",
@@ -1152,6 +1230,107 @@
         "nrow": 0,
         "names": [
           "eq_id",
+          "text_id",
+          "start",
+          "end",
+          "grp_id",
+          "verbatim",
+          "lhs",
+          "df",
+          "comp",
+          "rhs"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "equation_id",
+          "label",
+          "latex",
+          "section_id",
+          "paragraph_id",
+          "text_id",
+          "page_number"
+        ],
+        "v": [
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "chr",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          },
+          {
+            "t": "int",
+            "v": []
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 0,
+        "names": [
+          "stat_id",
           "text_id",
           "start",
           "end",
@@ -1810,7 +1989,7 @@
               {
                 "t": "chr",
                 "v": [
-                  "0.5.2.39"
+                  "0.6.1.2"
                 ]
               }
             ]
@@ -1824,6 +2003,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

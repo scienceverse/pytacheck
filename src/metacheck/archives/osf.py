@@ -420,6 +420,7 @@ def osf_cache_clear() -> int:
     Returns the number of cached listings removed.
     """
     from metacheck.archives.download import _OSF_FILE_SERVER_MEMO
+    from metacheck.archives.osf_metadata import _OSF_LICENSE_NAMES
 
     with _LISTING_LOCK:
         n = len(_LISTING_CACHE)
@@ -431,6 +432,7 @@ def osf_cache_clear() -> int:
         _OSF_GUID_INFO_CACHE.clear()
         _OSF_GUID_INFLIGHT.clear()
     OSF_SCHEMA_CACHE.clear()
+    _OSF_LICENSE_NAMES.clear()
     return n
 
 
@@ -1502,6 +1504,16 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
     if use_cache and cache_key in _OSF_LOOKUP_CACHE:
         return _OSF_LOOKUP_CACHE[cache_key]
     osf_api = _api()
+    # a public registration is in the online snapshot of the OSF's
+    # registrations: read from there, the OSF is not asked (a link with a
+    # view-only key is to something that is not public)
+    if not key:
+        info = _osf_snapshot_registration(osf_id)
+        if info is not None:
+            out = answer("registrations", info)
+            if use_cache:
+                _OSF_LOOKUP_CACHE[cache_key] = out
+            return out
     view = f"&view_only={key}" if key else ""
 
     def get_raw(url: str) -> Any:
@@ -1575,6 +1587,132 @@ def _osf_lookup(guid: Any) -> dict[str, Any]:
     if use_cache:
         _OSF_LOOKUP_CACHE[cache_key] = out
     return out
+
+
+_OSF_SNAPSHOT_COLS = (
+    "id",
+    "title",
+    "template_name",
+    "template_id",
+    "status",
+    "listed_by_osf",
+    "date_created",
+    "date_modified",
+    "date_registered",
+    "embargo_end_date",
+    "ia_url",
+    "responses_json",
+)
+
+
+def _osf_snapshot_registration(osf_id: Any) -> dict[str, Any] | None:
+    """Port of ``R/archive-osf.R::.osf_snapshot_registration()``.
+
+    Looks up a public registration in the online snapshot of the OSF's
+    registrations and returns it in the form :func:`_osf_lookup` gets from
+    the OSF, or ``None`` when the id is not in the snapshot.
+    """
+    from metacheck import _json
+    from metacheck.prereg.readers import _prereg_snapshot_online
+
+    if not isinstance(osf_id, str):
+        return None
+    ident = osf_id.lower()
+    if not re.fullmatch(r"[a-z0-9]{5}", ident):
+        return None
+    try:
+        hits = _prereg_snapshot_online(
+            "osf",
+            [ident],
+            lambda xs: [None if is_missing(x) else str(x).lower() for x in xs],
+            _OSF_SNAPSHOT_COLS,
+            file_columns=_OSF_SNAPSHOT_COLS,
+        )
+        row = hits.get(ident)
+    except Exception:
+        return None
+    if row is None or len(row) != 1:
+        return None
+    listed = row["listed_by_osf"].iloc[0] if "listed_by_osf" in row.columns else None
+    if listed is False or (not is_missing(listed) and bool(listed) is False):
+        return None
+
+    def item(name: str) -> str | None:
+        if name not in row.columns:
+            return None
+        v = row[name].iloc[0]
+        if v is None or is_missing(v):
+            return None
+        return str(v)
+
+    resp_raw = item("responses_json")
+    try:
+        responses: Any = {} if resp_raw is None else _json.loads(resp_raw)
+    except Exception:
+        return None
+    schema_id = item("template_id")
+    if responses is None or schema_id is None:
+        return None
+    return {
+        "id": item("id"),
+        "type": "registrations",
+        "attributes": {
+            "title": item("title"),
+            "registration_supplement": item("template_name"),
+            "date_created": item("date_created"),
+            "date_modified": item("date_modified"),
+            "date_registered": item("date_registered"),
+            "embargo_end_date": item("embargo_end_date"),
+            "ia_url": item("ia_url"),
+            "withdrawn": item("status") == "withdrawn",
+            "registration_responses": responses,
+        },
+        "relationships": {
+            "registration_schema": {
+                "data": {"id": schema_id, "type": "registration-schemas"},
+                "links": {
+                    "related": {
+                        "href": f"{_api()}/schemas/registrations/{schema_id}/",
+                    }
+                },
+            }
+        },
+    }
+
+
+def _osf_snapshot_schema(schema_id: Any) -> dict[str, Any] | None:
+    """Port of ``R/archive-osf.R::.osf_snapshot_schema()``.
+
+    Returns the schema of an OSF registration template (``blocks`` or
+    ``pages``) from the online snapshot's ``osf_templates`` table, or ``None``.
+    """
+    from metacheck import _json
+    from metacheck.prereg.readers import _prereg_snapshot_table
+
+    if not isinstance(schema_id, str) or not schema_id:
+        return None
+    try:
+        tab = _prereg_snapshot_table("osf_templates")
+    except Exception:
+        return None
+    if tab is None or not {"template_id", "schema_json"} <= set(tab.columns):
+        return None
+    tids = tab["template_id"].tolist()
+    idx: int | None = None
+    for i, tid in enumerate(tids):
+        if not is_missing(tid) and str(tid) == schema_id:
+            idx = i
+            break
+    if idx is None:
+        return None
+    raw = tab["schema_json"].iloc[idx]
+    if raw is None or is_missing(raw):
+        return None
+    try:
+        parsed = _json.loads(str(raw))
+    except Exception:
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def _osf_get_pages_parallel(urls: Sequence[str]) -> list[Any]:

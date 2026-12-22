@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace",
       "brief",
       "run_results",
@@ -312,7 +313,7 @@
           "Every data path in the code works in the repository as deposited.",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 3 scripts: 3 ran without error, 0 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 0 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions. **1 script uses an object or function that only another script defines**, so in the second run that script was loaded first, in the same session: `undef_user.R` after `undef_definer.R`. Such a script should `source()` the other itself, since it does not run on its own. \n\n*a script hit an `object '...' not found` error, indicating it expected a variable another script defines. We inferred which script supplies it and re-ordered so that script runs first; a script hit a `could not find function \"...\"` error; we added the `library()` calls it needs (see below), and re-ran once. The outcomes above are from that corrected run.*",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>needs_stringr.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"even\"><td>undef_definer.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td>undef_user.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.3<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>needs_stringr.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>undef_definer.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td>undef_user.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "**Order of the scripts**",
           "**1 script uses objects that another script makes.** The deposit does not state the order in which its scripts must be run. To run it we worked out from the error which script makes the object, and ran that script first. Any such script that then ran is **reproducible only after running the scripts in an order the deposit does not state, and this needs to be fixed**: let the script `source()` the script it needs, state the order in a README, or add a main script that runs the others in order.",
           "Reproducible after correcting the order: undef_user.R.",
@@ -562,6 +563,12 @@
               0
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -939,7 +946,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.39"
+              "0.6.1.2"
             ]
           },
           {
@@ -1034,6 +1041,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

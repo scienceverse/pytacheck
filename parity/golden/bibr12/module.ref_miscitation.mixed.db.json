@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -36,7 +37,7 @@
       },
       {
         "t": "df",
-        "nrow": 2,
+        "nrow": 1,
         "names": [
           "paper_id",
           "bib_id",
@@ -49,42 +50,36 @@
           {
             "t": "chr",
             "v": [
-              "demo",
               "preprint"
             ]
           },
           {
             "t": "int",
             "v": [
-              1,
               29
             ]
           },
           {
             "t": "chr",
             "v": [
-              "10.1234/prior",
               "10.18637/jss.v082.i13"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "It replicated prior work [1], t(28) = 3.42, see Table 1 and data.",
               "We conducted the analyses in R (R Core Team, 2019; version 3.6.3) using the packages psych (Revelle, 2018; version 1.9.12.31), ez (Lawrence, 2016; version 4.4-0), afex (Singmann et al., 2020; version 0.27-2), emmeans (Lenth, 2019; version 1.4.5) and lmerTest (Kuznetsova et al., 2017; version 3.1-1)."
             ]
           },
           {
             "t": "chr",
             "v": [
-              "A prior study",
               "lmerTest"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "W1",
               "W2"
             ]
           }
@@ -93,7 +88,7 @@
       {
         "t": "chr",
         "v": [
-          "**10.1234/prior**\n\nA prior study\n\nW1\n\n*1 Instance:*\n\n> It replicated prior work [1], t(28) = 3.42, see Table 1 and data.",
+          "We checked 74 of 83 references; 9 had no DOI.",
           "**10.18637/jss.v082.i13**\n\nlmerTest\n\nW2\n\n*1 Instance:*\n\n> We conducted the analyses in R (R Core Team, 2019; version 3.6.3) using the packages psych (Revelle, 2018; version 1.9.12.31), ez (Lawrence, 2016; version 4.4-0), afex (Singmann et al., 2020; version 0.27-2), emmeans (Lenth, 2019; version 1.4.5) and lmerTest (Kuznetsova et al., 2017; version 3.1-1)."
         ]
       },
@@ -106,7 +101,7 @@
       {
         "t": "chr",
         "v": [
-          "We found 2 citations to papers that are commonly miscited."
+          "We found 1 citation to papers that are commonly miscited."
         ]
       },
       {
@@ -114,7 +109,6 @@
         "nrow": 3,
         "names": [
           "paper_id",
-          "miscite_10.1234/prior",
           "miscite_10.18637/jss.v082.i13"
         ],
         "v": [
@@ -130,22 +124,20 @@
             "t": "int",
             "v": [
               null,
-              1,
-              null
-            ]
-          },
-          {
-            "t": "int",
-            "v": [
-              null,
               null,
               29
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

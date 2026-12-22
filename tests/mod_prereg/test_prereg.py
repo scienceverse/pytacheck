@@ -73,25 +73,36 @@ def test_blocks_format_extraction_maps_to_canonical_fields() -> None:
     assert {
         "research_questions",
         "sample_size",
+        "sample_size_text",
         "statistical_tests",
         "inference_criteria",
         "data_exclusion_criteria",
     } <= set(mo.table.columns)
-    assert mo.table["sample_size"].tolist() == ["The total sample size will be 400."]
+    # the answer as written; no number, as the answer is not one (#889)
+    assert mo.table["sample_size_text"].tolist() == ["The total sample size will be 400."]
+    assert pd.isna(mo.table["sample_size"].iloc[0])
+    assert pd.api.types.is_integer_dtype(mo.table["sample_size"])
 
 
 def test_pages_format_extraction_maps_to_canonical_fields() -> None:
     # g59u6 is an older OSF Preregistration (pages-format, qN keys)
     mo = run(osf_paper("g59u6"))
-    assert {"research_questions", "sample_size", "statistical_tests"} <= set(mo.table.columns)
-    assert mo.table["sample_size"].iloc[0] != ""
+    assert {
+        "research_questions",
+        "sample_size",
+        "sample_size_text",
+        "statistical_tests",
+    } <= set(mo.table.columns)
+    assert mo.table["sample_size_text"].iloc[0] != ""
+    assert pd.api.types.is_integer_dtype(mo.table["sample_size"])
 
 
 def test_aspredicted_on_osf_extraction_maps_to_canonical_fields() -> None:
     # 7v28u is an AsPredicted-on-OSF registration (pages, semantic word keys)
     mo = run(osf_paper("7v28u"))
-    assert {"research_questions", "sample_size"} <= set(mo.table.columns)
-    assert mo.table["sample_size"].iloc[0] != ""
+    assert {"research_questions", "sample_size", "sample_size_text"} <= set(mo.table.columns)
+    assert mo.table["sample_size_text"].iloc[0] != ""
+    assert pd.api.types.is_integer_dtype(mo.table["sample_size"])
 
 
 def test_multiple_papers() -> None:
@@ -376,10 +387,10 @@ def test_report_structure() -> None:
     assert list(sample_table.data.columns) == ["id", "sample_size"]
     assert list(full_table.data.columns) == ["Field", "Preregistration 1", "Preregistration 2"]
     assert full_table.maxrows == 5
-    # all-NA columns are left out of the full preregistration table
     # all-NA columns are left out of the full preregistration table, and the two that say how
     # the registration was found
-    assert set(full_table.data["Field"]) == set(mo.table.columns) - {"via_project", "counted"}
+    non_empty = {c for c in mo.table.columns if mo.table[c].notna().any()}
+    assert set(full_table.data["Field"]) == non_empty - {"via_project", "counted"}
     assert mo.report[-1].startswith('::: {.callout-tip title="Learn More" collapse="true"}')
 
 
@@ -403,8 +414,11 @@ def test_module_metadata() -> None:
 def test_table_dtypes() -> None:
     mo = run(pc.demopaper())
     assert all(
-        pd.api.types.is_string_dtype(mo.table[c]) for c in mo.table.columns if c != "counted"
+        pd.api.types.is_string_dtype(mo.table[c])
+        for c in mo.table.columns
+        if c not in ("counted", "sample_size")
     )
+    assert pd.api.types.is_integer_dtype(mo.table["sample_size"])
     # whether each registration counts as a preregistration (#324)
     assert pd.api.types.is_bool_dtype(mo.table["counted"])
 
@@ -572,3 +586,215 @@ def test_a_list_of_papers_one_row_each() -> None:
     assert mo.summary_table["preregistration"].tolist() == [0, 1]
     assert mo.summary_table["not_preregistered"].tolist() == [True, False]
     assert "1 article states that the study was not preregistered." in mo.report
+
+
+def test_registration_numbers_of_other_registries_are_named_not_counted() -> None:
+    from metacheck import utils
+
+    with (
+        utils.local_options({"metacheck.snapshot.url": False}),
+        mock.patch("metacheck.prereg.ctgov._ctgov_fetch", lambda ids: {}),
+        mock.patch("metacheck.prereg.prospero._prospero_fetch", lambda id: "not found on PROSPERO"),
+        mock.patch("metacheck.prereg.isrctn._isrctn_fetch", lambda keys: {}),
+        mock.patch("metacheck.prereg.drks._drks_fetch", lambda id: "not found on DRKS"),
+    ):
+        p = pc.test_paper(
+            [
+                "The trial was registered at ClinicalTrials.gov (NCT01234567).",
+                "The review protocol is in PROSPERO (CRD42020123456).",
+            ]
+        )
+        mo = pc.module_run(p, "prereg_check")
+        assert mo.traffic_light == "info"
+        assert mo.summary_table["preregistration"].tolist() == [0]
+        assert mo.summary_table["registrations_other"].tolist() == [2]
+        assert mo.summary_table["registration_ids"].tolist() == ["NCT01234567; CRD42020123456"]
+        assert mo.registrations["id"].tolist() == ["NCT01234567", "CRD42020123456"]
+        assert "No OSF or AsPredicted preregistration links were found." in mo.summary_text
+        assert (
+            "2 registrations in other registries (ClinicalTrials.gov, PROSPERO)" in mo.summary_text
+        )
+        from metacheck.report import ReportTable
+
+        report = "\n".join(
+            b.data.to_string() if isinstance(b, ReportTable) else str(b) for b in mo.report
+        )
+        assert "https://clinicaltrials.gov/study/NCT01234567" in report
+        assert "cannot read yet" in report
+
+        # none: as before
+        mo = pc.module_run(pc.test_paper("We ran a study."), "prereg_check")
+        assert mo.traffic_light == "na"
+        assert mo.summary_text == "No preregistration links were found."
+        assert mo.summary_table["registrations_other"].tolist() == [0]
+        assert mo.summary_table["registration_ids"].tolist() == [""]
+
+        # with an OSF registration, both are reported
+        reg = _reg("reg01")
+        with mock.patch(
+            "metacheck.archives.osf._osf_lookup",
+            lambda guid: {"type": "registrations", "info": reg, "registrations": []},
+        ):
+            mo = pc.module_run(
+                pc.test_paper(
+                    [
+                        "We preregistered the study (https://osf.io/reg01).",
+                        "The trial is registered as ISRCTN12345678.",
+                    ]
+                ),
+                "prereg_check",
+            )
+        assert mo.summary_table["preregistration"].tolist() == [1]
+        assert mo.summary_table["registrations_other"].tolist() == [1]
+        assert (
+            "We found 1 preregistration. We found 1 registration in other registries (ISRCTN registry)."
+            in mo.summary_text
+        )
+
+        # a list of papers: one row each
+        ps = plist(
+            pc.test_paper("We ran a study."),
+            pc.test_paper("Registered at DRKS00012345 and NCT01234567."),
+        )
+        mo = pc.module_run(ps, "prereg_check")
+        assert mo.summary_table["registrations_other"].tolist() == [0, 2]
+        assert mo.summary_table["registration_ids"].tolist() == ["", "DRKS00012345; NCT01234567"]
+
+
+def test_trial_only_mentioned_is_shown_apart_and_not_counted() -> None:
+    from metacheck import utils
+
+    with (
+        utils.local_options({"metacheck.snapshot.url": False}),
+        mock.patch("metacheck.prereg.ctgov._ctgov_fetch", lambda ids: {}),
+        mock.patch("metacheck.prereg.prospero._prospero_fetch", lambda id: "not found on PROSPERO"),
+        mock.patch("metacheck.prereg.isrctn._isrctn_fetch", lambda keys: {}),
+        mock.patch("metacheck.prereg.drks._drks_fetch", lambda id: "not found on DRKS"),
+    ):
+        p = pc.test_paper(
+            [
+                "This trial was registered at ClinicalTrials.gov (NCT01234567).",
+                "A previous phase II trial (NCT07654321) found a large effect.",
+            ]
+        )
+        mo = pc.module_run(p, "prereg_check")
+        assert mo.summary_table["registrations_other"].tolist() == [1]
+        assert mo.summary_table["registration_ids"].tolist() == ["NCT01234567"]
+        assert mo.registrations["role"].tolist() == ["registration", "mentioned"]
+        report = "\n".join(str(b) for b in mo.report)
+        assert "Other registered studies named in the article" in report
+
+        # only mentioned: nothing counted, and the traffic light stays na
+        mo = pc.module_run(
+            pc.test_paper("Several phase 1 trials are ongoing (NCT03008122, NCT02952833)."),
+            "prereg_check",
+        )
+        assert mo.summary_table["registrations_other"].tolist() == [0]
+        assert mo.traffic_light == "na"
+        assert mo.summary_text == "No preregistration links were found."
+
+
+def test_sample_size_split_numeric_and_text() -> None:
+    from metacheck.modules._prereg import (
+        _prereg_sample_count,
+        _prereg_split_sample_size,
+        osf_prereg_extract,
+    )
+
+    assert _prereg_sample_count(
+        [
+            "120",
+            "120.",
+            " 1,200 ",
+            "1.200",
+            "1 200",
+            "12,5",
+            "14 people",
+            "N = 72",
+            "",
+            None,
+            "12345678",
+            "0120",
+        ]
+    ) == [120, 120, 1200, 1200, 1200, None, None, None, None, None, None, 120]
+    assert _prereg_sample_count([]) == []
+
+    x = _prereg_split_sample_size({"id": "a", "sample_size": "60"})
+    assert x["sample_size"] == 60
+    assert x["sample_size_text"] == "60"
+    assert _prereg_split_sample_size({"id": "a"}) == {"id": "a"}
+    assert _prereg_split_sample_size(x) == x
+
+    # the van 't Veer template, read by its own extractor
+    info = {
+        "id": "abcde",
+        "attributes": {"registration_responses": {"84-34": "200"}},
+        "relationships": {"registration_schema": {"data": {"id": "5730e99a9ad5a102c5745a8a"}}},
+    }
+    ext = osf_prereg_extract(info)
+    assert ext["sample_size"].values == (200,)  # type: ignore[union-attr]
+    assert ext["sample_size_text"].values == ("200",)  # type: ignore[union-attr]
+
+    # in prereg_check's table, which can now be combined with another registry's
+    answers = [
+        "120",
+        "1,200",
+        "14 people",
+        "Our target sample size is 24 teams with 3 team members each (N = 72).",
+    ]
+
+    def fake_ap(urls: object, *a: object, **k: object) -> pd.DataFrame:
+        u_list = [f"https://{u.removeprefix('https://')}" for u in list(urls)]  # type: ignore[call-overload]
+        return pd.DataFrame(
+            {
+                "ap_url": pd.Series(u_list, dtype="string"),
+                "AP_title": pd.Series(
+                    [f"Study {i + 1}" for i in range(len(u_list))], dtype="string"
+                ),
+                "AP_created": pd.Series(["2020-01-01"] * len(u_list), dtype="string"),
+                "AP_hypotheses": pd.Series(["H1"] * len(u_list), dtype="string"),
+                "AP_sample_size": pd.Series(answers[: len(u_list)], dtype="string"),
+            }
+        )
+
+    paper = pc.test_paper(
+        " ".join(f"https://aspredicted.org/{c}.pdf" for c in ("a1b2c", "d3e4f", "g5h6i", "j7k8l"))
+    )
+    with mock.patch("metacheck.archives.aspredicted.aspredicted_info", fake_ap):
+        mo = pc.module_run(paper, "prereg_check")
+    assert [None if pd.isna(v) else int(v) for v in mo.table["sample_size"].tolist()] == [
+        120,
+        1200,
+        None,
+        None,
+    ]
+    assert mo.table["sample_size_text"].tolist() == answers
+    from metacheck._r.frames import bind_rows
+
+    both = bind_rows(
+        [
+            mo.table,
+            pd.DataFrame(
+                {
+                    "id": pd.Series(["ISRCTN1"], dtype="string"),
+                    "sample_size": pd.Series([50], dtype="Int64"),
+                }
+            ),
+        ]
+    )
+    assert [None if pd.isna(v) else int(v) for v in both["sample_size"].tolist()] == [
+        120,
+        1200,
+        None,
+        None,
+        50,
+    ]
+    from metacheck.report import ReportTable
+
+    report_str = "\n".join(
+        "\n".join(str(v) for col in b.data.columns for v in b.data[col].tolist())
+        if isinstance(b, ReportTable)
+        else str(b)
+        for b in mo.report
+    )
+    assert "24 teams with 3 team members" in report_str

@@ -294,7 +294,7 @@
 ".with_session" = "R session context wrapper (R/session.R); covered by metacheck.archives._memo."
 ".ods_split" = "R streaming ODS XML splitter (R/spreadsheet_blocks.R); Python's metacheck.datacheck._spreadsheet_blocks parses ODS XML directly with ElementTree."
 ".ods_split_tables" = "R streaming ODS table splitter (R/spreadsheet_blocks.R); covered by metacheck.datacheck._spreadsheet_blocks._ods_inspect_blocks."
-".xlsx_a1_range" = "R Excel A1 range formatter for readxl (R/spreadsheet_blocks.R); Python's _read_xlsx_sheet_blocks reads row/column ranges directly."
+".xlsx_range" = "R Excel A1 range formatter for readxl (R/spreadsheet_blocks.R); Python's _read_xlsx_sheet_blocks reads row/column ranges directly."
 ".xlsx_col_rank" = "R column-letter rank helper (R/spreadsheet_blocks.R); covered by metacheck.datacheck._spreadsheet_blocks._xlsx_col_num."
 ".xlsx_na_col" = "R NA column filler for empty Excel blocks (R/spreadsheet_blocks.R); covered by metacheck.datacheck._spreadsheet_blocks."
 ".xlsx_rows_cells" = "R XML cell extractor (R/spreadsheet_blocks.R); covered by metacheck.datacheck._spreadsheet_blocks._xlsx_inspect_sheet."
@@ -309,9 +309,12 @@
 ".text_join_sections" = "R text_search() refactor helper (R/text_search.R); handled inline in metacheck.text.search.text_search()."
 ".text_search_prepare" = "R text_search() refactor helper (R/text_search.R); handled inline in metacheck.text.search.text_search()."
 ".field" = "R exact-name list accessor avoiding $ partial matching (R/utils.R); Python dict/attribute access never partial-matches."
-".zip_tail_cache_drop" = "R D67 zip tail-buffer cache helper (R/zip-peek.R); metacheck.archives.zip_peek._RangeFile reads from the held buffer directly."
 ".zip_tail_cache_put" = "R D67 zip tail-buffer cache helper (R/zip-peek.R); metacheck.archives.zip_peek._RangeFile reads from the held buffer directly."
 ".zip_tail_cache_slice" = "R D67 zip tail-buffer cache helper (R/zip-peek.R); metacheck.archives.zip_peek._RangeFile reads from the held buffer directly."
+
+# metacheck 0.6.1.2 (upstream sync): R-only internals
+".load_haven_if_labelled" = "R helper calling requireNamespace('haven') so base::load()/readRDS() dispatch haven_labelled methods (R/data-read.R); Python's _files_rdata reader reads labelled attributes directly without R."
+".metacheck_libpaths" = "R .libPaths() helper for callr child processes (R/memory_guard.R); Python memory-guarded children inherit sys.path automatically."
 
 [skip_files]
 "R/app.R" = "Shiny app launchers (see [skip])."

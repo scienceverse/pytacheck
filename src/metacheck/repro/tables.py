@@ -132,6 +132,21 @@ def _encode(x: Any) -> Any:
                 "data": [_encode(v) for v in x.ravel().tolist()],
             }
         }
+    if type(x).__name__ == "Paper" and type(x).__module__ == "metacheck.papers.model":
+        return {
+            "$paper": {
+                "paper_id": _encode(x.paper_id),
+                "tables": [[k, _encode(x[k])] for k in list(x.keys())],
+                "extra": _encode(x.extra) if x.extra else None,
+            }
+        }
+    if type(x).__name__ == "OsdDefinition" and type(x).__module__ == "metacheck.modules._codebook":
+        return {
+            "$osd": {
+                "data": [[_encode(k), _encode(v)] for k, v in x.items()],
+                "attrs": _encode(dict(x.attrs)) if getattr(x, "attrs", None) else None,
+            }
+        }
     if isinstance(x, Mapping):
         if all(isinstance(k, str) and not k.startswith("$") for k in x):
             return {k: _encode(v) for k, v in x.items()}
@@ -242,6 +257,25 @@ def _decode(x: Any) -> Any:
             if attrs:
                 df.attrs.update(_decode(attrs))
             return df
+        if key == "$paper":
+            from metacheck.papers.model import Paper
+
+            p = Paper(paper_id=_decode(val.get("paper_id")))
+            p._tables.clear()
+            for k, raw_v in val.get("tables", []):
+                p[k] = _decode(raw_v)
+            extra = val.get("extra")
+            if extra:
+                p.extra.update(_decode(extra))
+            return p
+        if key == "$osd":
+            from metacheck.modules._codebook import OsdDefinition
+
+            osd = OsdDefinition((_decode(k), _decode(v)) for k, v in val.get("data", []))
+            attrs = val.get("attrs")
+            if attrs:
+                osd.attrs.update(_decode(attrs))
+            return osd
         if key == "$dataclass":
             return _decode_dataclass(val)
         if key == "$repr":
@@ -573,7 +607,7 @@ def _load_module_tables(results_dir: str | os.PathLike[str], paper_id: str, pape
     if saved is None or len(saved["modules"]) == 0:
         return None
 
-    fields = ("table", "report", "traffic_light", "summary_text", "summary_table")
+    fields = ("table", "report", "traffic_light", "summary_text", "summary_table", "llm")
     prev_outputs: dict[str, ModuleOutput] = {}
     for name, mo in saved["modules"].items():
         mo = dict(mo) if isinstance(mo, Mapping) else {}
@@ -593,6 +627,7 @@ def _load_module_tables(results_dir: str | os.PathLike[str], paper_id: str, pape
             summary_table=values["summary_table"],
             paper=paper,
             prev_outputs={},
+            llm=values["llm"],
             extras=mo,
         )
     last = list(prev_outputs.values())[-1]

@@ -173,7 +173,12 @@ def _date_parts(published_date: Any, year: Any) -> list[int] | None:
     if pd_s:
         m = _ISO_DATE.match(pd_s)
         if m:
-            return [int(g) for g in m.groups() if g is not None]
+            parts = [int(g) for g in m.groups() if g is not None]
+            if len(parts) >= 2 and not (1 <= parts[1] <= 12):
+                parts = parts[:1]
+            if len(parts) >= 3 and not (1 <= parts[2] <= 31):
+                parts = parts[:2]
+            return parts
     yr = _year_int(year)
     return [yr] if yr is not None else None
 
@@ -190,7 +195,7 @@ def expand_page_range(
         return fp, None
     mf = _LOCATOR.match(fp)
     ml = _LOCATOR.match(lp)
-    if mf and ml and mf.group(1) == ml.group(1):
+    if mf and ml and (mf.group(1) == ml.group(1) or not ml.group(1)):
         d1, d2 = mf.group(2), ml.group(2)
         if len(d2) < len(d1):
             expanded = d1[: len(d1) - len(d2)] + d2
@@ -459,8 +464,12 @@ def _collect_entries(
 
             editors: list[dict[str, str]] = []
             editors_et_al = False
-            if match is not None and match.get("editor") is not None:
-                editors, editors_et_al = _parse_author_records(match.get("editor"))
+            if match is not None:
+                raw_m_ed = match.get("editor")
+                if raw_m_ed is None:
+                    raw_m_ed = match.get("editors")
+                if raw_m_ed is not None:
+                    editors, editors_et_al = _parse_author_records(raw_m_ed)
             if not editors:
                 editors, editors_et_al = _parse_author_records(row.get("editors"))
 
@@ -781,16 +790,22 @@ def export_references(
     paper: Any,
     fmt: str = "auto",
     *,
+    format: str | None = None,
     path: str | Path | None = None,
     prefer: PreferMode = "printed",
     check_note: bool = True,
 ) -> str:
     """Export the references of *paper* to BibTeX, RIS, or CSL-JSON.
 
-    When *fmt* is ``"auto"``, infers the format from *path*'s extension (``.bib``,
-    ``.ris``, ``.json``) or defaults to ``"bibtex"``. If *path* is given, writes
-    the rendered text to that file and returns it.
+    When *fmt* (or its R-parity alias *format*) is ``"auto"``, infers the format
+    from *path*'s extension (``.bib``, ``.ris``, ``.json``) or defaults to
+    ``"bibtex"``. If *path* is given, writes the rendered text to that file and
+    returns it.
     """
+    if format is not None:
+        if fmt != "auto" and fmt != format:
+            raise TypeError("Specify either 'fmt' or 'format', not both.")
+        fmt = format
     resolved = _normalize_format(fmt, path)
     if resolved == "bibtex":
         text = paper_to_bibtex(paper, prefer=prefer, check_note=check_note)

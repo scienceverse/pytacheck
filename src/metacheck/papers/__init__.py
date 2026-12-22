@@ -6,6 +6,7 @@ from metacheck.papers.citations import (
     paper_to_csl_json,
     paper_to_ris,
 )
+from metacheck.papers.extraction import extraction_quality
 from metacheck.papers.io import (
     coerce_paper,
     demofile,
@@ -34,6 +35,7 @@ __all__ = [
     "demopaper",
     "empty_table",
     "export_references",
+    "extraction_quality",
     "from_bibr",
     "is_paper",
     "is_paper_list",

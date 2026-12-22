@@ -1,7 +1,7 @@
 {
-"ref_miscitation.bib_id_order": {"r": "4e31aa76956e58a9", "py": "97d43d3fbc44839d", "diff": ["report[]"]},
-"ref_miscitation.dup_bib_multi": {"r": "0c1925ace2da5245", "py": "7c3e469b3013b79b", "diff": ["report[]"]},
-"ref_miscitation.paperlist_order": {"r": "9a0dab9687336038", "py": "53593fddfcf8cb64", "diff": ["report[]"]},
-"ref_miscitation.stress": {"r": "0d7d5bd6b921c637", "py": "64b12f211138b957", "diff": ["report[]"]},
-"ref_miscitation.xref_quirks": {"r": "80638e7bb7dd1aa8", "py": "805efe2d7248cfa1", "diff": ["report[]"]}
+"ref_miscitation.bib_id_order": {"r": "a03cc760df436990", "py": "1708c9aab6d526da", "diff": ["report[]"]},
+"ref_miscitation.dup_bib_multi": {"r": "25c8b1093d04d6a0", "py": "fdd76a5f90a9f0dd", "diff": ["report[]"]},
+"ref_miscitation.paperlist_order": {"r": "e3277ed7841e72eb", "py": "9e1695891a3ba79b", "diff": ["report[]"]},
+"ref_miscitation.stress": {"r": "15aea43d6769dbd3", "py": "f5c13f83400de84a", "diff": ["report[]"]},
+"ref_miscitation.xref_quirks": {"r": "b53e5407a40652b4", "py": "a5bd210b6107e023", "diff": ["report[]"]}
 }

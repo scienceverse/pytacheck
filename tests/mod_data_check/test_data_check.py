@@ -658,7 +658,10 @@ def test_downloads_file_urls() -> None:
     assert list(mo.table["column_name"]) == ["id", "age", "gender", "score"]
 
 
-def test_llm_passes_use_the_model() -> None:
+def test_llm_passes_use_the_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.datacheck import files as dc_files
+
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     mo = dc.dc_run("llm", llm="basic")
     types = dict(zip(mo.structure["file_name"], mo.structure["data_type"], strict=True))
     assert types["notes.xyz"] == "documentation"

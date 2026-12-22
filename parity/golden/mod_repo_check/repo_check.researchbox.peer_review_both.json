@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -68,6 +69,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -232,6 +234,16 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p_rbboth",
@@ -256,7 +268,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef<\/td><td><a href='https://osf.io/download/5e5465dfa68a2b74b12145d0/' target='_blank'>bad.R<\/a><\/td><td>172 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef<\/td><td><a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a><\/td><td>413 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef<\/td><td><a href='https://osf.io/download/3eb53408f9ae6a5b29c42d3e/' target='_blank'>example2.csv<\/a><\/td><td>5 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef<\/td><td><a href='https://osf.io/download/2509fc901ec27e4a9e17da70/' target='_blank'>Archive.zip<\/a><\/td><td>6.4 kB<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR<\/td><td><a href='https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR' target='_blank'>scores.csv<\/a><\/td><td>9 B<\/td><td>data<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex1<\/td><td>bad.Rmd<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>ex1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>scores.csv<\/td><td>ex2<\/td><td>Data/scores.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex1<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>repo 1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>repo 1<\/td><td>bad.Rmd<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>repo 1<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>scores.csv<\/td><td>repo 2<\/td><td>Data/scores.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>repo 1<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -427,6 +439,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -446,6 +464,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -514,6 +533,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -650,9 +673,9 @@
         "t": "df",
         "nrow": 2,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -670,6 +693,13 @@
           {
             "t": "chr",
             "v": [
+              "https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef",
+              "https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
               null,
               null
             ]
@@ -679,13 +709,6 @@
             "v": [
               null,
               "CC-BY-4.0"
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              "https://osf.io/vopri/overview?view_only=0123456789abcdef0123456789abcdef",
-              "https://researchbox.org/8285&PEER_REVIEW_passcode=NNONJR"
             ]
           },
           {
@@ -1241,10 +1264,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -1252,10 +1272,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -1342,6 +1359,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

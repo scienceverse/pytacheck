@@ -171,12 +171,27 @@ def test_read_rds_paperlist_equals_json(fixtures_dir: Path) -> None:
     # pytacheck's conversion of the TEI fixes metacheck bugs (U16, U17, U28), so
     # only the JSON papers are compared in full
     assert direct.names == papers.names
-    # the older-form JSON papers are converted on reading: converter and time differ
-    ignore = {"to_err_is_human"} | {
-        f"{p}.extraction.{k}"
-        for p in ("0956797613520608", "0956797614522816")
-        for k in ("converter", "completed_at")
-    }
+    # the older-form JSON papers are converted on reading: converter and time differ;
+    # papers_small_05.rds was written by 0.5.2.26 before 0.6.x added text.kind and
+    # empty bib_author / equation / stat tables to every paper
+    for pid in ("0956797613520608", "0956797614522816"):
+        assert direct[pid]["text"]["kind"].isna().all()
+        for tbl in ("bib_author", "equation", "stat"):
+            assert len(direct[pid][tbl]) == 0
+        direct[pid]["text"] = direct[pid]["text"].drop(columns=["kind"])
+    ignore = (
+        {"to_err_is_human"}
+        | {
+            f"{p}.extraction.{k}"
+            for p in ("0956797613520608", "0956797614522816")
+            for k in ("converter", "completed_at")
+        }
+        | {
+            f"{p}.{tbl}"
+            for p in ("0956797613520608", "0956797614522816")
+            for tbl in ("bib_author", "equation", "stat")
+        }
+    )
     problems = compare(canonical(direct), canonical(papers), Options(ignore=ignore))
     assert problems == []
 

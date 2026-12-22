@@ -20,6 +20,8 @@ from metacheck.archives.fourtu import (
 def test_ids() -> None:
     assert _researchdata4tu_id("16766929") == "16766929"
     assert _researchdata4tu_id("https://doi.org/10.4121/16766929.v1") == "16766929"
+    assert _researchdata4tu_id("https://doi.org/10.4121/16766929.v1.") == "16766929"
+    assert _researchdata4tu_id("https://doi.org/10.4121/16766929.") == "16766929"
     uuid = "ce413614-1c82-4e81-90c0-323aa7d2fabd"
     assert _researchdata4tu_id(f"10.4121/{uuid}") == uuid
     assert _researchdata4tu_id(f"10.4121/uuid:{uuid.upper()}") == uuid.upper()
@@ -30,6 +32,17 @@ def test_ids() -> None:
         == "7f866e02-eb39-4a2a-8f7d-2d053ee6cde9"
     )
     assert _researchdata4tu_id("https://data.4tu.nl/articles/dataset/x/16766929/1") == "16766929"
+    # Truncated UUIDs and malformed version suffixes must not match a numeric ID
+    assert _researchdata4tu_id(
+        [
+            "https://doi.org/10.4121/6ec9e536-afd3-",
+            "https://doi.org/10.4121/12345678-afd3-",
+            "https://doi.org/10.4121/16766929.v1-extra",
+            "https://doi.org/10.4121/16766929.vXYZ",
+            "https://doi.org/10.4121/16766929.v-1",
+            "https://doi.org/10.4121/16766929.v",
+        ]
+    ) == [None, None, None, None, None, None]
     assert _researchdata4tu_id(["", None, "x"]) == [None, None, None]
     assert _researchdata4tu_id([]) == []
 
@@ -44,6 +57,12 @@ def test_links() -> None:
         "10.4121/16766929.v2",
     ]
     assert links["researchdata4tu_id"].tolist() == ["16766929", "16766929"]
+
+    # Malformed version suffixes in bare text must not extract a truncated numeric ID
+    paper_bad_ver = pc.test_paper(
+        ["Malformed DOIs 10.4121/123.v1-extra, 10.4121/123.vXYZ, 10.4121/123.v-1 and 10.4121/123.v"]
+    )
+    assert len(researchdata4tu_links(paper_bad_ver)) == 0
 
 
 def test_info_keeps_the_table(mock_api: object) -> None:

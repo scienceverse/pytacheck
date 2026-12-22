@@ -45,13 +45,56 @@ from metacheck._env import env_get
 from metacheck.datacheck._strings import RAW_STRING
 
 __all__ = [
+    "_STANDARD_R_PACKAGES",
     "RObject",
+    "_row_names_len",
     "r_frame_to_pandas",
     "read_rdata",
     "read_rds",
     "workspace_first_data_frame",
     "workspace_largest_data_frame",
 ]
+
+#: R's 14 base + 15 recommended packages (always installed with R), plus the
+#: non-package sentinels that never count as a missing package in ``_r_object_info()``.
+_STANDARD_R_PACKAGES: frozenset[str] = frozenset(
+    {
+        # 14 base packages
+        "base",
+        "compiler",
+        "datasets",
+        "graphics",
+        "grDevices",
+        "grid",
+        "methods",
+        "parallel",
+        "splines",
+        "stats",
+        "stats4",
+        "tcltk",
+        "tools",
+        "utils",
+        # 15 recommended packages
+        "boot",
+        "class",
+        "cluster",
+        "codetools",
+        "foreign",
+        "KernSmooth",
+        "lattice",
+        "MASS",
+        "Matrix",
+        "mgcv",
+        "nlme",
+        "nnet",
+        "rpart",
+        "spatial",
+        "survival",
+        # sentinels
+        ".GlobalEnv",
+        "",
+    }
+)
 
 # SEXPTYPEs
 NILSXP, SYMSXP, LISTSXP, CLOSXP, ENVSXP, PROMSXP, LANGSXP = 0, 1, 2, 3, 4, 5, 6
@@ -88,6 +131,7 @@ class RObject:
     value: Any = None
     attrs: dict[str, Any] = field(default_factory=dict)
     name: str | None = None  # symbols, namespaces, builtins
+    is_s4: bool = False
 
     def attr(self, name: str) -> Any:
         return self.attrs.get(name)
@@ -108,7 +152,7 @@ NULL = None
 
 
 class _Stream:
-    def __init__(self, data: bytes, offset: int = 0) -> None:
+    def __init__(self, data: bytes, offset: int = 0, namespaces: list[str] | None = None) -> None:
         self.data = data
         fmt = data[offset : offset + 2]
         if fmt == b"X\n":
@@ -121,6 +165,7 @@ class _Stream:
             raise RSerializationError("unknown input format")
         self.pos = offset + 2
         self.refs: list[Any] = []
+        self.namespaces = namespaces
 
     # -- primitives ----------------------------------------------------------
     def _word(self) -> bytes:
@@ -232,6 +277,7 @@ class _Stream:
     def _item(self, flags: int) -> Any:
         t = flags & 0xFF
         levs = flags >> 12
+        s4 = bool(levs & 0x10) or t == OBJSXP
         has_attr = bool(flags & (1 << 9))
         if t == NILVALUE_SXP:
             return NULL
@@ -254,19 +300,25 @@ class _Stream:
             info = self.item()
             state = self.item()
             attr = self.item()
-            return _altrep(info, state, attr)
+            alt = _altrep(info, state, attr)
+            if s4 and isinstance(alt, RObject):
+                alt.is_s4 = True
+            return alt
         if t == SYMSXP:
             pname = self.item()
             sym = RObject(SYMSXP, name=pname if isinstance(pname, str) else "")
             self.refs.append(sym)
             return sym
         if t in (PACKAGESXP, NAMESPACESXP):
-            ns = RObject(ENVSXP, value=None, name=":".join(v or "" for v in self._string_vec()))
+            svec = self._string_vec()
+            if t == NAMESPACESXP and self.namespaces is not None and svec and svec[0]:
+                self.namespaces.append(svec[0])
+            ns = RObject(ENVSXP, value=None, name=":".join(v or "" for v in svec))
             self.refs.append(ns)
             return ns
         if t == ENVSXP:
             self.integer()  # locked
-            env = RObject(ENVSXP)
+            env = RObject(ENVSXP, is_s4=s4)
             self.refs.append(env)
             enclos = self.item()
             frame = self.item()
@@ -321,7 +373,7 @@ class _Stream:
             else:
                 obj = RObject(t, self.string(n))
         elif t == OBJSXP:
-            obj = RObject(OBJSXP)
+            obj = RObject(OBJSXP, is_s4=True)
         elif t in (CLASSREFSXP, GENERICREFSXP):
             raise RSerializationError("this version of R cannot read class references")
         else:
@@ -330,6 +382,8 @@ class _Stream:
             attrib = self.item()
             if isinstance(obj, RObject):
                 obj.attrs = _attrs(attrib)
+        if s4 and isinstance(obj, RObject):
+            obj.is_s4 = True
         return obj
 
     def _charsxp(self) -> str | None:
@@ -361,7 +415,7 @@ class _Stream:
             tag = self.item() if has_tag else NULL
             car = self.item()
             if head is None:
-                head = RObject(t)
+                head = RObject(t, is_s4=bool((flags >> 12) & 0x10))
                 attrs = _attrs(a)
             items.append((tag.name if isinstance(tag, RObject) else None, car))
             flags = self.integer()
@@ -508,8 +562,8 @@ def _decompress(raw: bytes) -> bytes:
     return raw
 
 
-def _unserialize_py(data: bytes, offset: int = 0) -> Any:
-    st = _Stream(data, offset)
+def _unserialize_py(data: bytes, offset: int = 0, namespaces: list[str] | None = None) -> Any:
+    st = _Stream(data, offset, namespaces=namespaces)
     version = st.integer()
     st.integer()  # writer version
     st.integer()  # minimal reader version
@@ -580,19 +634,26 @@ def _gc_paused() -> Any:
             gc.enable()
 
 
-def _unserialize(data: bytes, offset: int = 0) -> Any:
+def _unserialize(data: bytes, offset: int = 0, namespaces: list[str] | None = None) -> Any:
     with _gc_paused():
         if data[offset : offset + 2] in (b"X\n", b"B\n") and rds_reader() == "c":
             try:
-                return _rdata_c.unserialize(data, offset)
-            except Exception:  # noqa: S110 - the Python reader decides, with R's message
-                pass
-        return _unserialize_py(data, offset)
+                if namespaces is None:
+                    return _rdata_c.unserialize(data, offset)
+                return _rdata_c.unserialize(data, offset, namespaces)
+            except Exception:  # the Python reader decides, with R's message
+                if namespaces is not None:
+                    namespaces.clear()
+        return _unserialize_py(data, offset, namespaces=namespaces)
 
 
-def read_rds(path: str | Path) -> Any:
-    """``readRDS(path)``: the deserialized object."""
-    return _unserialize(_decompress(Path(path).read_bytes()))
+def read_rds(path: str | Path, *, namespaces: list[str] | None = None) -> Any:
+    """``readRDS(path)``: the deserialized object.
+
+    When *namespaces* (a list) is given, every ``NAMESPACESXP`` package name
+    encountered in the stream is appended to it.
+    """
+    return _unserialize(_decompress(Path(path).read_bytes()), namespaces=namespaces)
 
 
 def read_rdata(path: str | Path) -> list[tuple[str, Any]]:
@@ -695,12 +756,20 @@ def workspace_largest_data_frame(path: str | Path) -> RObject | None:
 # -----------------------------------------------------------------------------
 
 
+def _row_names_len(rn: Any) -> int:
+    """R's ``length(attr(x, "row.names"))``, decoding compact ``[NA_INTEGER, -N]``."""
+    if not isinstance(rn, RObject) or rn.value is None:
+        return 0
+    if rn.type == INTSXP and len(rn.value) == 2 and int(rn.value[0]) == NA_INTEGER:
+        n_val = int(rn.value[1])
+        return 0 if n_val == NA_INTEGER else abs(n_val)
+    return len(rn.value)
+
+
 def _nrow(df: RObject) -> int:
     rn = df.attr("row.names")
     if isinstance(rn, RObject):
-        if rn.type == INTSXP and len(rn.value) == 2 and rn.value[0] == NA_INTEGER:
-            return abs(int(rn.value[1]))
-        return len(rn.value)
+        return _row_names_len(rn)
     cols = df.value or []
     return len(cols[0]) if cols and isinstance(cols[0], RObject) else 0
 
@@ -1076,21 +1145,19 @@ def _flatten_matrix(col: RObject) -> list[str]:
 def _s4_class(col: Any) -> tuple[str, str] | None:
     """``(class, package)`` of a column of a formal (S4) class, else ``None``.
 
-    An S4 instance's class attribute carries a ``package`` attribute (R sets it when the
-    object is made by ``new()``); an object of S4 type has no data part at all. The
-    deserialized object keeps no S4 bit, so these two are the test. The package is empty
+    Both the Python and C deserializers preserve the R S4 header flag on
+    ``RObject.is_s4`` (matching R's ``isS4()``). The class's ``package``
+    attribute is used only to name the package in the warning; it is empty
     where the class names none.
     """
     if not isinstance(col, RObject):
         return None
+    if not (col.is_s4 or col.type == OBJSXP):
+        return None
     cls = col.attrs.get("class")
     pkg = cls.attrs.get("package") if isinstance(cls, RObject) else None
     names = col.classes
-    if col.type == OBJSXP:
-        return (names[0] if names else "", "")
-    if pkg is None:
-        return None
-    pk = _strvec(pkg)
+    pk = _strvec(pkg) if pkg is not None else []
     return (names[0] if names else "", (pk[0] or "") if pk else "")
 
 

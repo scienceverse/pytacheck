@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace"
     ],
     "v": [
@@ -46,22 +47,42 @@
           "year.orig",
           "authors.orig",
           "container.orig",
+          "bib_type.orig",
           "doi.match",
           "title.match",
           "year.match",
           "authors.match",
           "container.match",
-          "text",
+          "bib_type.match",
           "score",
+          "service",
+          "text",
+          "doi_exists",
+          "doi_ra",
+          "read_problem",
+          "doi_alias",
           "doi_mismatch",
           "year_mismatch",
           "container_mismatch",
           "title_mismatch",
+          "title_starts_same",
+          "title_agrees",
+          "year_note",
+          "published_doi",
+          "preprint_only",
+          "author_note",
+          "name_note",
           "author_mismatch",
           "tier",
           "no_match",
+          "record_note",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "search_failed",
+          "record_source",
+          "record_url"
         ],
         "v": [
           {
@@ -104,6 +125,12 @@
             "t": "chr",
             "v": [
               "Journal of Things"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "journal_article"
             ]
           },
           {
@@ -171,6 +198,132 @@
             ]
           },
           {
+            "t": "chr",
+            "v": [
+              "crossref"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "provided"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null
+            ]
+          },
+          {
             "t": "lgl",
             "v": [
               false
@@ -203,25 +356,13 @@
           {
             "t": "chr",
             "v": [
-              "provided"
+              "crossref"
             ]
           },
           {
-            "t": "lgl",
+            "t": "chr",
             "v": [
-              false
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              false
-            ]
-          },
-          {
-            "t": "lgl",
-            "v": [
-              false
+              null
             ]
           }
         ]
@@ -241,7 +382,7 @@
       {
         "t": "chr",
         "v": [
-          "We checked the 1 reference that supplied a DOI against the record that DOI points to, and found 0 incoherent references to check for parsing errors or mistakes. 0 references had no DOI and could not be checked. Incoherent references are mostly PDF parsing errors (we are working on improving reference parsing)."
+          "Of 1 reference, none differs from its record. 1 includes a DOI."
         ]
       },
       {
@@ -251,7 +392,10 @@
           "paper_id",
           "refs_checked",
           "incoherent",
-          "no_doi"
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -277,7 +421,31 @@
             "v": [
               0
             ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -288,6 +456,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

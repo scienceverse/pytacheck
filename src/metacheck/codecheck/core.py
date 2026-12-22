@@ -1256,9 +1256,15 @@ def _code_expand_zip(
 
     names = _col(all_files, "file_name")
     urls = _col(all_files, "file_url")
+    # A zip repo_check did not open because a sample of its group was
+    # (`similar_to`, #864) holds no code: the sample is only trusted when its
+    # zips held no code file and no zip (.zip_sample_similar()).
+    similar = [not is_missing(v) for v in _col(all_files, "similar_to")]
     is_zip = [
-        z and u
-        for z, u in zip(grepl(r"\.zip$", names, ignore_case=True), _has_value(urls), strict=True)
+        z and u and not s
+        for z, u, s in zip(
+            grepl(r"\.zip$", names, ignore_case=True), _has_value(urls), similar, strict=True
+        )
     ]
     if not any(is_zip):
         return all_files

@@ -83,7 +83,7 @@ disagrees with a supplied value. Missing rows contribute missing fields.
 128 for 64 participants in each of two groups. A literal 64 scores as an
 error. The schema has no field for the basis of N. Agree how to preserve
 and score the printed count, its basis and any derived total before using
-these results to select a model. The [module review](MODULE_REVIEW.md)
+these results to select a model. The [review](LOCAL_MODELS_REVIEW.md#model-settings-reach-several-checks)
 also describes how a response limit can affect later calls.
 
 All four got the three negatives right. With nullable fields, 2B marked

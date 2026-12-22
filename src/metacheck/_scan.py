@@ -15,7 +15,7 @@ from metacheck._env import env_get
 __all__ = ["MultiScanner", "c_scanner_enabled", "scanner_mode"]
 
 try:
-    import metacheck._scan_c as _C
+    import metacheck._scan_c as _C  # type: ignore[import-not-found]
 except ImportError:  # pragma: no cover - pure-Python wheel
     _C = None
 

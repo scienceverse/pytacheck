@@ -25,22 +25,8 @@
   ref: U250
   reason: a column of a Latin-1 CSV is described once in dataset_description.json (R lists it a second time, at the end, with only its name and source file, because it compares the header's bytes with the UTF-8 name data_check read)
 
-# D90: dataset_description.json is documentation (metacheck 0.5.2 keeps the repository's own at the
-# root and completes it, as pytacheck does; only its type differs)
-"fair/demo_repo.paper": &d90
-  kind: deliberate
-  ref: D90
-  reason: "the demonstration repository's own dataset_description.json (Psych-DS metadata) is typed documentation, where metacheck's data_classify_files() types it data by its .json extension: so its type in the plan, the file list and the RO-Crate (metacheck:dataType), no study group, and, read as a codebook, the variables it describes name it beside the codebook in metacheck:labelSource (and the completed file is that much longer)"
-"fair/demo_repo.no_paper": *d90
-"fair/demo_repo.no_psychds": *d90
+# D90 (fair/demo_repo.*) and U271 (fair/run.code_only, fair/run.empty) adopted/fixed upstream by metacheck 0.6.1.2
 
 # U270 fixed upstream in metacheck 0.5.2.39
-
-# U271: no variables, no variableMeasured (R: a dangling '#variable-')
-"fair/run.code_only": &u271_fair
-  kind: r_bug_fixed
-  ref: U271
-  reason: "a folder of code only has no variables: R refers the root's variableMeasured to '#variable-', an entity the crate does not have (paste0 of no ids); pytacheck leaves variableMeasured out (U271)"
-"fair/run.empty": *u271_fair
 
 # U273 fixed upstream in metacheck 0.5.2.39

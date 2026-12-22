@@ -7,23 +7,48 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: signs that Grobid misreads in APA's journals
+
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+
+### Added: p-value headings in tables (under review)
+
 - [Methodology review](docs/design/MODULE_REVIEW.md) records the effects on
   module outputs and open questions about adjustment, repeated cells and
   reported-test matching. Table changes remain under review.
 - Both table readers recognise adjusted p-value headings such as `Adj.p`.
-  When a column combines a confidence interval and an adjusted p-value, they
-  require two ordered bounds and a separate p-value. Repeated panel headings
-  can change the order of the statistics without changing the row positions.
+  When a column combines a confidence interval and a p-value, they require two
+  ordered bounds and a separate p-value. Repeated panel headings can change the
+  order of the statistics without changing the row positions.
 - Table p-value extraction and reported-test matching now recognise `valor p`,
   spaced or Unicode hyphens in `p-value`, and explicit p-value headings shared
   by adjacent group columns. The source grid stays intact. A p-value row
   can omit the column label and adjustment.
+
+### Added: self-hosted models
+
 - The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
   without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
   `lmstudio/` or `vllm/`. When one of these servers reports that structured
   output reached the token limit, Python skips repeated attempts at the same limit.
   Check existing model and endpoint settings before upgrading. An existing
   local model setting can enable processing of uploaded papers on startup.
+- `serve` stops with a message, before it changes anything, when `METACHECK_LLM_MODEL` has no model
+  after the slash or `METACHECK_LLM_MAX_CALLS` is not a whole number of 1 or more.
+- `VLLM_BASE_URL` works everywhere, as `OLLAMA_BASE_URL` and `LMSTUDIO_BASE_URL` do. A blank
+  address counts as unset.
+
+### Upstream sync: metacheck 0.5.2.39 → 0.6.1.2 (`dev` at 163b0a4)
+
+- **Changed:** the parity checks compare metacheck with upstream `dev` at `163b0a4f` (0.6.1.2) instead of `017a89a` (0.5.2.39). Every parity golden, accuracy golden, and the R reference image were regenerated, and `FLoRA`, `retractionwatch`, `miscite`, `scales` (1,601 instruments), `journal_names`, `journal_successions`, `spelling_variants`, `repo_registry.tsv`, `prereg_registries.tsv`, `prereg_registry_fields.tsv`, `_report.qmd`, `paper-bibr12.json`, and `key_patterns.COPYRIGHT` were refreshed.
+- **Added:** per-module `llm` argument (`llm=True/False`, defaulting to `llm_use()`) and `ModuleOutput.llm` across all built-in modules (`#894`), scoped thread-safely for parallel runs; `metacheck.mcp` (`metacheck_mcp_server()`, `metacheck_mcp_tools()`); `extraction_quality()` (`metacheck.papers.extraction`); R-parity corpus aliases `read_bibr_corpus()`, `list_bibr_corpus()`, `write_bibr_jsonl()`.
+- **Added:** `scale_check` built-in module (`metacheck.modules.scale_check`), longitudinal scale occasion merging (`metacheck.datacheck.scale_occasions`), and incremental RO-Crate parts persistence (`metacheck.fair.rocrate_parts`) with `metacheck:scoredAs`/`occasion`/`totalOnly` and download/read status metadata in `repo_file_metadata()`.
+- **Added:** `metacheck.prereg` package with `registration_ids()` and 11 trial/preregistration registry readers (`ctgov_info`, `prospero_info`, `isrctn_info`, `drks_info`, `euctr_info`, `ctis_info`, `aea_info`, `pcte_info`, `asr_info`, `inplasy_info`, `ictrp_info`), online Parquet snapshot failover (EOSC → GitHub via `metacheck.db.online`), OSF snapshot lookup and zero-request `license_id` resolution, `sample_size` / `sample_size_text` split (`#889`), and full integration into `prereg_check`.
+- **Added:** `metacheck.db.online` shared snapshot/daily-update layer across `FLoRA`, `retractionwatch`, `pps`, and new `metacheck.db.journals`; `metacheck.db.scienceverse` (`scienceverse_search`, `scienceverse_table`, `scienceverse_sql`); `metacheck.db.semanticscholar` (`semanticscholar_query`); `doi_ra`, `doi_csl`, and `datacite_query`.
+- **Changed:** full `ref_accuracy` rewrite (`requires=["network"]`, 10 mismatch tiers, HTML `<del>`/`<ins>` diffs, spelling variants, journal lists, `doi_ra`/`doi_csl` fallback, Crossref date lookup, Crossref → DataCite → Semantic Scholar title cascade, `semantic_scholar=True`, `min_mismatches` deprecated); removed `ref_accuracy` from the offline accuracy matrix; updated `ref_summary` tier labels and added `_ref_checked_text()` across `ref_miscitation`, `ref_pubpeer`, `ref_replication`, `ref_retraction`.
+- **Changed:** `repo_check` removes `osf_license` (using zero-request `license_id`), adds `check_ownership=True` with standalone wording, `group_by_repo`, and similar-zip sampling (`metacheck.archives.similar_files`); `download.py` and `zip_peek.py` add per-run download/read time limits, priority chunking, and sequential timed throttling; `data_check` adds `.rds`/`.RData` non-tabular object summaries (Python + C readers, without invoking R), similar-file/zip/gz sampling, `max_read_time`, `memory_guard_min_gb` (default 1 GB), and overhauled `data_study_roster`; `report_qmd()`/`checklist_qmd()` defang knitr code and Quarto shortcodes (`#854`) and `scroll_table()` adds key-centred and HTML-aware cell truncation (`#846`).
+- **Changed:** merged bibr v13 `text.kind` and `bib_author`/`equation`/`stat` tables into `BIBR12_COLS`/`BIBR12_TABLES` (stripping on v12 write) matching upstream `10bea4ce`; ported DOCX `#858` `?`/`!` reference split, GROBID DOI-strip/raw-reference filter, 4TU UUID repair, `funding_check` `funder`/`funder_doi` fallback, and JASP/OMV reliability/CFA/SEM item sets.
+- **Changed:** upstream adopted 27 previously marked divergences (`D90`, `D173`, `D174`, `D175`, `U12`, `D81`, `U119`, `U271`); their stale marks were removed. Re-marked `U265` and `U269` (reverted upstream in 0.6.1.2) and recorded `U276`–`U280` and `D179`.
 
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)
 

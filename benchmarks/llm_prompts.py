@@ -137,7 +137,7 @@ def main() -> None:
     inputs = [p.removeprefix("upstream/metacheck/") for p in matrix["papers"]["inputs"]]
     py = python_prompts(root, inputs)
     print(f"Python, {len(inputs)} inputs")
-    report(py, tokenizer, len(inputs))
+    report(py, tokenizer, len(inputs), discovery=cb._scale_llm_find())
     script = Path(__file__).resolve().with_suffix(".R")
     r = json.loads(subprocess.check_output([args.rscript, "--vanilla", script, root, *inputs]))
     print(f"R, {len(inputs)} inputs")

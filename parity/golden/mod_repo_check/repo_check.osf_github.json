@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -68,6 +69,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -680,6 +682,44 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "p_og",
@@ -730,7 +770,7 @@
           "\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>Repository<\/th><th>File<\/th><th>Size<\/th><th>Type<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>osf.io/629bx<\/td><td><a href='https://osf.io/download/6935bc117049c887a125cb25/' target='_blank'>bad.R<\/a><\/td><td>172 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>osf.io/629bx<\/td><td><a href='https://osf.io/download/uq347/' target='_blank'>bad.Rmd<\/a><\/td><td>413 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>osf.io/629bx<\/td><td><a href='https://osf.io/download/6935c4679ca0f02ea72a1a31/' target='_blank'>example2.csv<\/a><\/td><td>5 B<\/td><td>data<\/td><\/tr><tr class=\"even\"><td>osf.io/629bx<\/td><td><a href='https://osf.io/download/6976438ff9da155d0565c720/' target='_blank'>Archive.zip<\/a><\/td><td>6.4 kB<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/good-example.R' target='_blank'>good-example.R<\/a><\/td><td>227 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/README.md' target='_blank'>README.md<\/a><\/td><td>36 B<\/td><td>readme<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/01.R' target='_blank'>01.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/02.R' target='_blank'>02.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/03.R' target='_blank'>03.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/04.R' target='_blank'>04.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/05.R' target='_blank'>05.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/06.R' target='_blank'>06.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/07.R' target='_blank'>07.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/08.R' target='_blank'>08.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/09.R' target='_blank'>09.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/10.R' target='_blank'>10.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/11.R' target='_blank'>11.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/12.R' target='_blank'>12.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/13.R' target='_blank'>13.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/14.R' target='_blank'>14.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/15.R' target='_blank'>15.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/16.R' target='_blank'>16.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/17.R' target='_blank'>17.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/18.R' target='_blank'>18.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/19.R' target='_blank'>19.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/20.R' target='_blank'>20.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/21.R' target='_blank'>21.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/22.R' target='_blank'>22.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/23.R' target='_blank'>23.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/24.R' target='_blank'>24.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/code/25.R' target='_blank'>25.R<\/a><\/td><td>33 B<\/td><td>code<\/td><\/tr><tr class=\"even\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/Archive.zip' target='_blank'>Archive.zip<\/a><\/td><td>31.3 kB<\/td><td>archive<\/td><\/tr><tr class=\"odd\"><td>github.com/scienceverse/demo<\/td><td><a href='https://raw.githubusercontent.com/scienceverse/demo/main/folder/file.txt' target='_blank'>file.txt<\/a><\/td><td>17 B<\/td><td>text<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### README Files\n\nREADME files are a way to document the contents and structure of a folder, helping users locate the information they need. You can use a README to document changes to a repository, and explain how files are named. Please consider adding a README to each repository or including 'README' in the name of your overview document.",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (28 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>good-example.R<\/td><td>ex2<\/td><td>good-example.R<\/td><\/tr><tr class=\"even\"><td>01.R<\/td><td>ex2<\/td><td>code/01.R<\/td><\/tr><tr class=\"odd\"><td>02.R<\/td><td>ex2<\/td><td>code/02.R<\/td><\/tr><tr class=\"even\"><td>03.R<\/td><td>ex2<\/td><td>code/03.R<\/td><\/tr><tr class=\"odd\"><td>04.R<\/td><td>ex2<\/td><td>code/04.R<\/td><\/tr><tr class=\"even\"><td>05.R<\/td><td>ex2<\/td><td>code/05.R<\/td><\/tr><tr class=\"odd\"><td>06.R<\/td><td>ex2<\/td><td>code/06.R<\/td><\/tr><tr class=\"even\"><td>07.R<\/td><td>ex2<\/td><td>code/07.R<\/td><\/tr><tr class=\"odd\"><td>08.R<\/td><td>ex2<\/td><td>code/08.R<\/td><\/tr><tr class=\"even\"><td>09.R<\/td><td>ex2<\/td><td>code/09.R<\/td><\/tr><tr class=\"odd\"><td>10.R<\/td><td>ex2<\/td><td>code/10.R<\/td><\/tr><tr class=\"even\"><td>11.R<\/td><td>ex2<\/td><td>code/11.R<\/td><\/tr><tr class=\"odd\"><td>12.R<\/td><td>ex2<\/td><td>code/12.R<\/td><\/tr><tr class=\"even\"><td>13.R<\/td><td>ex2<\/td><td>code/13.R<\/td><\/tr><tr class=\"odd\"><td>14.R<\/td><td>ex2<\/td><td>code/14.R<\/td><\/tr><tr class=\"even\"><td>15.R<\/td><td>ex2<\/td><td>code/15.R<\/td><\/tr><tr class=\"odd\"><td>16.R<\/td><td>ex2<\/td><td>code/16.R<\/td><\/tr><tr class=\"even\"><td>17.R<\/td><td>ex2<\/td><td>code/17.R<\/td><\/tr><tr class=\"odd\"><td>18.R<\/td><td>ex2<\/td><td>code/18.R<\/td><\/tr><tr class=\"even\"><td>19.R<\/td><td>ex2<\/td><td>code/19.R<\/td><\/tr><tr class=\"odd\"><td>20.R<\/td><td>ex2<\/td><td>code/20.R<\/td><\/tr><tr class=\"even\"><td>21.R<\/td><td>ex2<\/td><td>code/21.R<\/td><\/tr><tr class=\"odd\"><td>22.R<\/td><td>ex2<\/td><td>code/22.R<\/td><\/tr><tr class=\"even\"><td>23.R<\/td><td>ex2<\/td><td>code/23.R<\/td><\/tr><tr class=\"odd\"><td>24.R<\/td><td>ex2<\/td><td>code/24.R<\/td><\/tr><tr class=\"even\"><td>25.R<\/td><td>ex2<\/td><td>code/25.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>ex1<\/td><td>example2.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>file.txt<\/td><td>ex2<\/td><td>folder/file.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex1<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>Archive.zip<\/td><td>ex2<\/td><td>folder/Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (28 files)\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>repo 1<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>repo 1<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"odd\"><td>good-example.R<\/td><td>repo 2<\/td><td>good-example.R<\/td><\/tr><tr class=\"even\"><td>01.R<\/td><td>repo 2<\/td><td>code/01.R<\/td><\/tr><tr class=\"odd\"><td>02.R<\/td><td>repo 2<\/td><td>code/02.R<\/td><\/tr><tr class=\"even\"><td>03.R<\/td><td>repo 2<\/td><td>code/03.R<\/td><\/tr><tr class=\"odd\"><td>04.R<\/td><td>repo 2<\/td><td>code/04.R<\/td><\/tr><tr class=\"even\"><td>05.R<\/td><td>repo 2<\/td><td>code/05.R<\/td><\/tr><tr class=\"odd\"><td>06.R<\/td><td>repo 2<\/td><td>code/06.R<\/td><\/tr><tr class=\"even\"><td>07.R<\/td><td>repo 2<\/td><td>code/07.R<\/td><\/tr><tr class=\"odd\"><td>08.R<\/td><td>repo 2<\/td><td>code/08.R<\/td><\/tr><tr class=\"even\"><td>09.R<\/td><td>repo 2<\/td><td>code/09.R<\/td><\/tr><tr class=\"odd\"><td>10.R<\/td><td>repo 2<\/td><td>code/10.R<\/td><\/tr><tr class=\"even\"><td>11.R<\/td><td>repo 2<\/td><td>code/11.R<\/td><\/tr><tr class=\"odd\"><td>12.R<\/td><td>repo 2<\/td><td>code/12.R<\/td><\/tr><tr class=\"even\"><td>13.R<\/td><td>repo 2<\/td><td>code/13.R<\/td><\/tr><tr class=\"odd\"><td>14.R<\/td><td>repo 2<\/td><td>code/14.R<\/td><\/tr><tr class=\"even\"><td>15.R<\/td><td>repo 2<\/td><td>code/15.R<\/td><\/tr><tr class=\"odd\"><td>16.R<\/td><td>repo 2<\/td><td>code/16.R<\/td><\/tr><tr class=\"even\"><td>17.R<\/td><td>repo 2<\/td><td>code/17.R<\/td><\/tr><tr class=\"odd\"><td>18.R<\/td><td>repo 2<\/td><td>code/18.R<\/td><\/tr><tr class=\"even\"><td>19.R<\/td><td>repo 2<\/td><td>code/19.R<\/td><\/tr><tr class=\"odd\"><td>20.R<\/td><td>repo 2<\/td><td>code/20.R<\/td><\/tr><tr class=\"even\"><td>21.R<\/td><td>repo 2<\/td><td>code/21.R<\/td><\/tr><tr class=\"odd\"><td>22.R<\/td><td>repo 2<\/td><td>code/22.R<\/td><\/tr><tr class=\"even\"><td>23.R<\/td><td>repo 2<\/td><td>code/23.R<\/td><\/tr><tr class=\"odd\"><td>24.R<\/td><td>repo 2<\/td><td>code/24.R<\/td><\/tr><tr class=\"even\"><td>25.R<\/td><td>repo 2<\/td><td>code/25.R<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (1 file)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>example2.csv<\/td><td>repo 1<\/td><td>example2.csv<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>README.md<\/td><td>—<\/td><td>README.md<\/td><\/tr><tr class=\"even\"><td>file.txt<\/td><td>repo 2<\/td><td>folder/file.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>repo 1<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>Archive.zip<\/td><td>repo 2<\/td><td>folder/Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -901,6 +941,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -920,6 +966,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -988,6 +1035,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -1124,9 +1175,9 @@
         "t": "df",
         "nrow": 2,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -1152,22 +1203,22 @@
           {
             "t": "chr",
             "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "osf.io/629bx",
               "github.com/scienceverse/demo"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null
             ]
           },
           {
@@ -1779,10 +1830,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "chr",
@@ -1790,10 +1838,7 @@
           },
           {
             "t": "chr",
-            "v": [
-              "ex1",
-              "ex2"
-            ]
+            "v": []
           },
           {
             "t": "lgl",
@@ -1871,6 +1916,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

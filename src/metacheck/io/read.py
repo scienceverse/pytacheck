@@ -349,6 +349,21 @@ _LINK_NAMES = [
     "archive.softwareheritage.org",
 ]
 
+# A 4TU.ResearchData UUID DOI or dataset link split at a hyphen or colon across
+# a line break ("10.4121/6ec9e536-afd3- 468a-9ca3-8a5b5ad3c199",
+# "10.4121/uuid: 04b25e70-...", "data.4tu.nl/datasets/ decee3aa-...");
+# restricted to the exact 8-4-4-4-12 hex UUID grammar so discretionary
+# line-break hyphens in other DOIs ("10.1371/jour- nal.pone...") are never
+# joined. A space inside a hex group without a hyphen ("8a5b5a d3c199") is
+# deliberately not joined.
+_REPAIR_4TU_UUID = (
+    r"(?i)(?:(?<![0-9a-z.])10\.4121/(?:uuid\s*:\s*)?"
+    r"|(?<![0-9a-z./_-])(?:https?://)?(?:www\.)?data\.4tu\.nl/\s*datasets/\s*)"
+    r"[0-9a-f]{8}\s*-\s*[0-9a-f]{4}\s*-\s*[0-9a-f]{4}\s*-\s*"
+    r"[0-9a-f]{4}\s*-\s*[0-9a-f]{12}(?![0-9a-z_-])"
+)
+_REPAIR_4TU_UUID_RX: Any = None
+
 
 def _link_names_rx() -> Any:
     from metacheck._r.regex import compile_r
@@ -447,6 +462,21 @@ def _repair_link_rules(x: list[Any]) -> list[Any]:
         if joined == x:
             break
         x = joined
+
+    # a 4TU.ResearchData UUID DOI or dataset link split at a hyphen or colon
+    # across a line break (see _REPAIR_4TU_UUID)
+    import re
+
+    from metacheck._r.regex import compile_r
+
+    global _REPAIR_4TU_UUID_RX
+    if _REPAIR_4TU_UUID_RX is None:
+        _REPAIR_4TU_UUID_RX = compile_r(_REPAIR_4TU_UUID, perl=True)
+    ws = re.compile(r"\s+")
+    x = [
+        None if s is None else _REPAIR_4TU_UUID_RX.sub(lambda m: ws.sub("", m.group(0)), s)
+        for s in x
+    ]
     return x
 
 

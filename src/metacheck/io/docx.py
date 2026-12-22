@@ -1772,10 +1772,29 @@ def _fallback_parse_one_reference(line: str) -> Ref:
             "fpage": None, "lpage": None, "doi": doi, "url": url, "publication_type": None,
             "low_confidence": True, "raw_text": line,
         }  # fmt: skip
+    title = None if m["title"] is None else str(trimws(m["title"]))
+    source = None if m["source"] is None else str(trimws(m["source"]))
+    # A title that ends in a question or exclamation mark has no full stop
+    # after it (APA), so the journal follows it directly and the pattern above
+    # read both as the title (#858). When no source was found and the reference
+    # has a volume or a first page (an article), the title ends at its last "?"
+    # or "!" that more text follows.
+    if (
+        (source is None or source == "")
+        and title is not None
+        and (m["volume"] is not None or m["fpage"] is not None)
+    ):
+        q = compile_r(r'[?!]["\'\u201d]?\s+(?=\S)(?!.*[?!]["\'\u201d]?\s+\S)', perl=True).search(
+            title
+        )
+        if q is not None:
+            cut = q.end()
+            source = str(trimws(title[cut:]))
+            title = str(trimws(title[:cut]))
     return {
         "authors": _fallback_split_authors(m["authors"] or ""),
-        "title": None if m["title"] is None else str(trimws(m["title"])),
-        "source": None if m["source"] is None else str(trimws(m["source"])),
+        "title": title,
+        "source": source,
         "year": m["year"],
         "volume": m["volume"],
         "issue": m["issue"],

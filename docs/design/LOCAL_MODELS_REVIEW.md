@@ -54,6 +54,8 @@ and [R main `8b124fd6`](https://github.com/scienceverse/metacheck/commit/8b124fd
 The relevant changes below are in R development, verified at both the
 [issue retest](https://github.com/scienceverse/metacheck/tree/181d9b0d2b729fc27392ac9602cded69040b7525)
 and [`163b0a4f`](https://github.com/scienceverse/metacheck/tree/163b0a4f886864dcbd4b9a28c25042f08bc6fa8e).
+Python has them since it was [synced with `163b0a4f`](https://github.com/scienceverse/pytacheck/pull/169)
+(`a7af212e`).
 
 * [#893](https://github.com/scienceverse/metacheck/issues/893) really was
   a model bottleneck. One paper triggered 134 study-group requests in
@@ -62,14 +64,13 @@ and [`163b0a4f`](https://github.com/scienceverse/metacheck/tree/163b0a4f886864dc
   and [R development already disables](https://github.com/scienceverse/metacheck/blob/181d9b0d/R/data-study-grouping.R#L324-L343)
   model-based study grouping, file typing and column concepts.
   [#895](https://github.com/scienceverse/metacheck/pull/895) also introduced
-  per-module LLM control. Check Python compatibility before importing this
-  behaviour, including its separate offline concept classifier.
-* **The 9,452-token overlap is historical for R development.** Its
+  per-module LLM control.
+* **The 9,452-token overlap is historical.** The
   [scale discovery switch](https://github.com/scienceverse/metacheck/blob/181d9b0d/R/mod-codebook_check.R#L1600-L1621)
-  disables both measured passes even when an LLM is enabled. The original
-  [benchmark assertions](../../benchmarks/llm_prompts.py) expect those passes
-  to run. Use the specified R revision to reproduce the table. A new baseline
-  should assert zero discovery calls on development and measure
+  disables both measured passes even when an LLM is enabled. The
+  [benchmark](../../benchmarks/llm_prompts.py) now expects no discovery calls
+  from Python, and from R with `--r-no-discovery`. Use the two revisions above
+  to reproduce the table. A new baseline should measure
   [naming the scales found by rules](https://github.com/scienceverse/metacheck/blob/181d9b0d/R/scale-names.R#L618-L637),
   which can still send up to 80 sentences per file. The original benchmark
   did not measure this step.
@@ -94,9 +95,9 @@ in `codebook_check` on 0.6.1.1, down from more than 95 minutes. The entire
 retest took 25 minutes. [Commit `ddf0acb1`](https://github.com/scienceverse/metacheck/commit/ddf0acb13411523aa47cd162a2973af2c3577001)
 combined script deduplication, reuse of parsed statements, a code-name index
 and changes to file budgets. The retest cannot apportion the improvement
-among them. Python still [searches code text for each candidate column](../../src/metacheck/datacheck/scale_candidates.py#L845-L855).
-Profile that loop and repeated script parsing on a representative deposit
-before porting the optimisations.
+among them. Python has had the same [code-name index](../../src/metacheck/datacheck/scale_candidates.py)
+since the sync. Profile repeated script parsing on a representative deposit
+before porting the other optimisations.
 
 Index construction has a cost. In an isolated R 4.5.0 test of
 `.scale_candidate_properties()`, the old and new helpers took 78 and 254 ms
@@ -110,7 +111,7 @@ files, which this test excludes.
 
 R [searches the paper and builds a prompt](https://github.com/scienceverse/metacheck/blob/181d9b0d/R/mod-codebook_check.R#L1823-L1885)
 for every file with prefix groups before testing whether it may send the
-prompt. Python [checks first](../../src/metacheck/modules/_codebook.py#L2150-L2164).
+prompt. Python checks first, in [`_identify_scales_prefix_llm()`](../../src/metacheck/modules/_codebook.py).
 Keep group construction unconditional and move only the prompt preparation
 inside R's existing check.
 
@@ -154,3 +155,31 @@ The precise causes remain unconfirmed.
    flag disagreements for review. In classification-only mode keep completeness
    unknown. Ship a classifier or tune Qwen only for demonstrated quality or
    runtime gains.
+
+## Model settings reach several checks
+
+[The server's settings](../ENVIRONMENT.md#self-hosted-models) apply to every
+check that uses a model. At `a7af212e` these are `power` and `codebook_check`,
+which reads codebooks, matches their variables and names scales. Study grouping,
+file typing, column concepts and finding scales stay off, whatever the setting.
+Other checks use the results of `codebook_check`. Test each path separately.
+
+* **A cut-off reply is refused.** [The back end](../../src/metacheck/llm/_backend.py)
+  rejects a structured reply from a local server that ends at the output
+  limit, even when its JSON is complete. ellmer does this for every provider.
+  Python still repeats the request up to five times for cloud providers. Free
+  text can come back cut off. Malformed JSON with a normal ending is asked again.
+* **One request is not the limit of a module.** When
+  [batch classification](../../src/metacheck/datacheck/files.py) uses the
+  default limit of 4,096 tokens, a cut-off reply leads to a second request at
+  16,384. With the caller's own limit, it asks again in smaller batches. The
+  [tests](../../tests/llm/test_backend.py) cover the three local servers and
+  the second request.
+* **Keep separate caches.** A provider and model name can mean different
+  weights over time. Give each endpoint and build its own cache folder.
+
+The [pilot](LOCAL_MODELS_PILOT.md) is an engineering comparison. Before a claim
+about accuracy, agree on the unit, list the findings of complete papers nobody
+has used for development, keep failures and uncertain cases, and record the
+exact versions. A person with methodological training has not reviewed these
+results yet.

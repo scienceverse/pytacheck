@@ -13,7 +13,8 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm"
     ],
     "v": [
       {
@@ -93,6 +94,7 @@
       {
         "t": "chr",
         "v": [
+          "We checked 5 references with DOIs.",
           "**10.32614/10.5281/zenodo.2669586**\n\nReference A\n\nWarning A\n\n*1 Instance:*\n\n> NA",
           "**10.1037/0003-066x.54.6.408**\n\nReference B\n\nWarning B\n\n*1 Instance:*\n\n> NA"
         ]
@@ -137,9 +139,15 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

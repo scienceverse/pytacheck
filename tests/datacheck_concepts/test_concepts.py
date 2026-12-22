@@ -374,6 +374,9 @@ def test_files_with_the_same_header_share_the_concepts(
 def test_the_cascade_asks_the_llm_about_uncertain_columns(
     stub: StubClassifier, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from metacheck.datacheck import files as dc_files
+
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     monkeypatch.setenv("METACHECK_CONCEPTS", "cascade")
     # the mock LLM answers q3 reaction_time, v7 condition, label measure, pp id
     stub.answers = {"q3": "accuracy", "v7": "likert", "label": "id", "pp": "age"}
@@ -405,6 +408,9 @@ def test_the_cascade_keeps_the_classifiers_answer_when_the_llm_gives_none(
 
 
 def test_without_the_classifier_the_llm_tier_runs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.datacheck import files as dc_files
+
+    monkeypatch.setattr(dc_files, "_data_llm_classify", lambda: True)
     monkeypatch.delenv("METACHECK_CONCEPTS")
     monkeypatch.setattr(concepts, "load_classifier", lambda source=None: None)
     mo = dc.dc_run("llm", llm="basic")

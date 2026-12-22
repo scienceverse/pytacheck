@@ -7,6 +7,7 @@
 # .repo_metadata_variables(), .repo_metadata_sheets(), .repo_metadata_tables(), the DDI terms).
 [files]
 "R/rocrate.R" = ["src/metacheck/fair/rocrate.py"]
+"R/rocrate-parts.R" = ["src/metacheck/fair/rocrate_parts.py"]
 "R/repo-file-metadata.R" = ["src/metacheck/fair/repo_file_metadata.py", "src/metacheck/fair/rocrate.py"]
 "R/metadata-cache.R" = ["src/metacheck/archives/metadata_cache.py", "src/metacheck/archives/cache.py"]
 "R/publisher-supplements.R" = ["src/metacheck/archives/supplements.py"]
@@ -27,6 +28,8 @@
 ".rocrate_ref" = "metacheck.fair.rocrate:_rocrate_ref"
 ".rocrate_descriptor" = "metacheck.fair.rocrate:_rocrate_descriptor"
 ".rocrate_variables" = "metacheck.fair.rocrate:_rocrate_variables"
+".rocrate_scales" = "metacheck.fair.rocrate:_rocrate_scales"
+".rocrate_osd_spec" = "metacheck.fair.rocrate:_rocrate_osd_spec"
 ".rocrate_table_fields" = "metacheck.fair.rocrate:_rocrate_table_fields"
 ".rocrate_rows" = "metacheck.fair.rocrate:_rocrate_rows"
 ".rocrate_paper" = "metacheck.fair.rocrate:_rocrate_paper"
@@ -35,6 +38,13 @@
 ".rocrate_encode_ids" = "metacheck.fair.rocrate:_rocrate_encode_ids"
 ".rocrate_study_terms" = "metacheck.fair.rocrate:_rocrate_study_terms"
 ".rocrate_reference_types" = "metacheck.fair.rocrate:_rocrate_reference_types"
+# R/rocrate-parts.R
+".rocrate_parts_new" = "metacheck.fair.rocrate_parts:_rocrate_parts_new"
+".rocrate_parts_read" = "metacheck.fair.rocrate_parts:_rocrate_parts_read"
+".rocrate_parts_save" = "metacheck.fair.rocrate_parts:_rocrate_parts_save"
+".rocrate_part_set" = "metacheck.fair.rocrate_parts:_rocrate_part_set"
+".rocrate_part" = "metacheck.fair.rocrate_parts:_rocrate_part"
+".rocrate_parts_info" = "metacheck.fair.rocrate_parts:_rocrate_parts_info"
 # R/repo-file-metadata.R
 ".repo_metadata_ddi_terms" = "metacheck.fair.rocrate:_repo_metadata_ddi_terms"
 ".repo_metadata_ddi_rename" = "metacheck.fair.rocrate:_repo_metadata_ddi_rename"
@@ -44,10 +54,18 @@
 ".repo_metadata_tables" = "metacheck.fair.rocrate:_repo_metadata_tables"
 ".repo_metadata_run_checks" = "metacheck.fair.repo_file_metadata:_repo_metadata_run_checks"
 ".repo_metadata_roots" = "metacheck.fair.repo_file_metadata:_repo_metadata_roots"
+".repo_metadata_checked" = "metacheck.fair.repo_file_metadata:_repo_metadata_checked"
+".repo_metadata_from_results" = "metacheck.fair.repo_file_metadata:_repo_metadata_from_results"
+".repo_metadata_downloads" = "metacheck.fair.repo_file_metadata:_repo_metadata_downloads"
 ".repo_metadata_describe" = "metacheck.fair.repo_file_metadata:_repo_metadata_describe"
+".repo_metadata_scales" = "metacheck.fair.repo_file_metadata:_repo_metadata_scales"
+".repo_metadata_same_data" = "metacheck.fair.repo_file_metadata:_repo_metadata_same_data"
+".repo_metadata_scoring" = "metacheck.fair.repo_file_metadata:_repo_metadata_scoring"
 ".repo_metadata_addresses" = "metacheck.fair.repo_file_metadata:_repo_metadata_addresses"
+".repo_metadata_licence" = "metacheck.fair.repo_file_metadata:_repo_metadata_licence"
 ".repo_metadata_write" = "metacheck.fair.repo_file_metadata:_repo_metadata_write"
 ".repo_metadata_write_psychds" = "metacheck.fair.repo_file_metadata:_repo_metadata_write_psychds"
+".repo_metadata_from_parts" = "metacheck.fair.repo_file_metadata:_repo_metadata_from_parts"
 "repo_file_metadata" = "metacheck.fair.repo_file_metadata:repo_file_metadata"
 # R/metadata-cache.R
 ".metadata_cache_dir" = "metacheck.archives.cache:_metadata_cache_dir"

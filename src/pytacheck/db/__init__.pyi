@@ -8,6 +8,9 @@ from metacheck.db.crossref import add_bib_match as add_bib_match
 from metacheck.db.crossref import crossref_doi as crossref_doi
 from metacheck.db.crossref import crossref_query as crossref_query
 from metacheck.db.crossref import datacite_doi as datacite_doi
+from metacheck.db.crossref import datacite_query as datacite_query
+from metacheck.db.crossref import doi_csl as doi_csl
+from metacheck.db.crossref import doi_ra as doi_ra
 from metacheck.db.crossref import openalex_doi as openalex_doi
 from metacheck.db.crossref import openalex_query as openalex_query
 from metacheck.db.databases import miscite as miscite
@@ -20,6 +23,9 @@ from metacheck.db.orcid import credit_roles as credit_roles
 from metacheck.db.orcid import get_orcid as get_orcid
 from metacheck.db.orcid import orcid_person as orcid_person
 from metacheck.db.peer_review import crossref_peer_reviews as crossref_peer_reviews
+from metacheck.db.pps import pps_date as pps_date
+from metacheck.db.pps import pps_tortured as pps_tortured
+from metacheck.db.pps import pps_update as pps_update
 from metacheck.db.pubpeer import pubpeer_comments as pubpeer_comments
 from metacheck.db.regcheck import RegCheckError as RegCheckError
 from metacheck.db.regcheck import regcheck_base_url as regcheck_base_url
@@ -34,5 +40,9 @@ from metacheck.db.replications import FLoRA_update as FLoRA_update
 from metacheck.db.retractionwatch import rw as rw
 from metacheck.db.retractionwatch import rw_date as rw_date
 from metacheck.db.retractionwatch import rw_update as rw_update
+from metacheck.db.scienceverse import scienceverse_search as scienceverse_search
+from metacheck.db.scienceverse import scienceverse_sql as scienceverse_sql
+from metacheck.db.scienceverse import scienceverse_table as scienceverse_table
+from metacheck.db.semanticscholar import semanticscholar_query as semanticscholar_query
 
 def __getattr__(name: str) -> Any: ...

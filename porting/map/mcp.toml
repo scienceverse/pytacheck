@@ -1,0 +1,15 @@
+# R source -> Python location for the MCP server and tools (see docs/PORTING.md).
+[files]
+"R/mcp.R" = ["src/metacheck/mcp.py"]
+"tests/testthat/test-mcp.R" = ["tests/mcp/test_mcp.py"]
+
+[functions]
+metacheck_mcp_server = "metacheck.mcp:metacheck_mcp_server"
+metacheck_mcp_tools = "metacheck.mcp:metacheck_mcp_tools"
+".mcp_tool_name" = "metacheck.mcp:_mcp_tool_name"
+".mcp_read_paper" = "metacheck.mcp:_mcp_read_paper"
+".mcp_df_to_list" = "metacheck.mcp:_mcp_df_to_list"
+".mcp_format_output" = "metacheck.mcp:_mcp_format_output"
+".mcp_tool_defs" = "metacheck.mcp:_mcp_tool_defs"
+".mcp_run_tool" = "metacheck.mcp:_mcp_run_tool"
+".mcp_handle_request" = "metacheck.mcp:_mcp_handle_request"

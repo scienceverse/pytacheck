@@ -607,9 +607,10 @@ _OI_PATTERN_EXC = ["financial disclosure"]
     params={
         "paper": "a paper object or paperlist object",
         "overinclusive": "use the looser search, which returns more text but is less likely to miss a statement",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
     },
 )
-def coi_check(paper: Any, overinclusive: bool = False) -> dict[str, Any]:
+def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/coi_check.R::coi_check()``."""
     from metacheck._r.frames import bind_rows
     from metacheck.papers.tables import _paper_notice, paper_id

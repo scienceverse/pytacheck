@@ -14,6 +14,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "supplement_files",
       "gated_repos",
       "archive_deposits",
@@ -68,6 +69,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id"
         ],
         "v": [
@@ -440,6 +442,29 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "zeta",
@@ -478,7 +503,7 @@
           "File names should be machine-parseable: no spaces or special characters, and every file should be classifiable by name or extension. We found 1 naming problem that should be fixed, and 1 file with a naming suggestion (not required, but a good habit).",
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Rule<\/th><th>Severity<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Suplemental Material_Chairs used for data collection.docx<\/td><td>spaces<\/td><td>Required<\/td><td>contains a space<\/td><\/tr><tr class=\"even\"><td>Suplemental Material_Chairs used for data collection.docx<\/td><td>filename-length-50<\/td><td>Suggestion<\/td><td>The file name is 57 characters, over the recommended 50<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### File Classification",
-          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (4 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex2<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.R<\/td><td>ex2<\/td><td>bad.R<\/td><\/tr><tr class=\"odd\"><td>bad.Rmd<\/td><td>ex2<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex2<\/td><td>bad.Rmd<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (5 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Data_Experiment_1.xlsx<\/td><td>ex1<\/td><td>Data_Experiment_1.xlsx<\/td><\/tr><tr class=\"even\"><td>Data_Experiment_2.xlsx<\/td><td>ex2<\/td><td>Data_Experiment_2.xlsx<\/td><\/tr><tr class=\"odd\"><td>example2.csv<\/td><td>ex2<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>example2.csv<\/td><td>ex2<\/td><td>example2.csv<\/td><\/tr><tr class=\"odd\"><td>data.xlsx<\/td><td>ex3<\/td><td>data.xlsx<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (7 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Suplemental Material_Chairs used for data collection.docx<\/td><td>ex1<\/td><td>Suplemental Material_Chairs used for data collection.docx<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"odd\"><td>test-1.txt<\/td><td>ex3<\/td><td>nest-1/test-1.txt<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>nest-1/README<\/td><\/tr><tr class=\"odd\"><td>test-2.txt<\/td><td>ex3<\/td><td>nest-1/nest-2/test-2.txt<\/td><\/tr><tr class=\"even\"><td>test-3.txt<\/td><td>ex3<\/td><td>nest-1/nest-2/nest-3/test-3.txt<\/td><\/tr><tr class=\"odd\"><td>test-4.txt<\/td><td>ex3<\/td><td>nest-1/nest-2/nest-3/nest-4/test-4.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex2<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>Archive.zip<\/td><td>ex2<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
+          "::: {.callout-note title=\"See how every file was classified and grouped\" collapse=\"true\"}\n\n**code** (4 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>bad.R<\/td><td>ex2<\/td><td>bad.R<\/td><\/tr><tr class=\"even\"><td>bad.R<\/td><td>ex2<\/td><td>bad.R<\/td><\/tr><tr class=\"odd\"><td>bad.Rmd<\/td><td>ex2<\/td><td>bad.Rmd<\/td><\/tr><tr class=\"even\"><td>bad.Rmd<\/td><td>ex2<\/td><td>bad.Rmd<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**data** (5 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Data_Experiment_1.xlsx<\/td><td>ex1<\/td><td>Data_Experiment_1.xlsx<\/td><\/tr><tr class=\"even\"><td>Data_Experiment_2.xlsx<\/td><td>ex2<\/td><td>Data_Experiment_2.xlsx<\/td><\/tr><tr class=\"odd\"><td>example2.csv<\/td><td>ex2<\/td><td>example2.csv<\/td><\/tr><tr class=\"even\"><td>example2.csv<\/td><td>ex2<\/td><td>example2.csv<\/td><\/tr><tr class=\"odd\"><td>data.xlsx<\/td><td>repo 3<\/td><td>data.xlsx<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**documentation** (7 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Suplemental Material_Chairs used for data collection.docx<\/td><td>ex1<\/td><td>Suplemental Material_Chairs used for data collection.docx<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>README<\/td><\/tr><tr class=\"odd\"><td>test-1.txt<\/td><td>repo 3<\/td><td>nest-1/test-1.txt<\/td><\/tr><tr class=\"even\"><td>README<\/td><td>—<\/td><td>nest-1/README<\/td><\/tr><tr class=\"odd\"><td>test-2.txt<\/td><td>repo 3<\/td><td>nest-1/nest-2/test-2.txt<\/td><\/tr><tr class=\"even\"><td>test-3.txt<\/td><td>repo 3<\/td><td>nest-1/nest-2/nest-3/test-3.txt<\/td><\/tr><tr class=\"odd\"><td>test-4.txt<\/td><td>repo 3<\/td><td>nest-1/nest-2/nest-3/nest-4/test-4.txt<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n**unknown** (2 files)\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Group<\/th><th>Path<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Archive.zip<\/td><td>ex2<\/td><td>Archive.zip<\/td><\/tr><tr class=\"even\"><td>Archive.zip<\/td><td>ex2<\/td><td>Archive.zip<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::\n"
         ]
       },
       {
@@ -691,6 +716,12 @@
         ]
       },
       {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
         "t": "df",
         "nrow": 0,
         "names": [
@@ -710,6 +741,7 @@
           "doc_role",
           "file_kind",
           "group",
+          "group_by_repo",
           "paper_id",
           "copy_of",
           "repo_type",
@@ -778,6 +810,10 @@
           },
           {
             "t": "chr",
+            "v": []
+          },
+          {
+            "t": "lgl",
             "v": []
           },
           {
@@ -934,9 +970,9 @@
         "t": "df",
         "nrow": 4,
         "names": [
+          "repo_url",
           "doi",
           "license",
-          "repo_url",
           "title",
           "description",
           "category",
@@ -954,28 +990,28 @@
           {
             "t": "chr",
             "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
-              null,
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "t": "chr",
-            "v": [
               "https://osf.io/msfcn",
               "https://osf.io/629bx",
               "https://osf.io/629bx",
               "https://osf.io/j3gcx"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "CC-By Attribution 4.0 International"
             ]
           },
           {
@@ -1647,8 +1683,7 @@
             "t": "chr",
             "v": [
               "ex1",
-              "ex2",
-              "ex3"
+              "ex2"
             ]
           },
           {
@@ -1659,8 +1694,7 @@
             "t": "chr",
             "v": [
               "ex1",
-              "ex2",
-              "ex3"
+              "ex2"
             ]
           },
           {
@@ -1739,6 +1773,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

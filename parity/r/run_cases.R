@@ -63,10 +63,18 @@ Sys.unsetenv(grep(paste0(
   "|DATABRICKS_HOST|SNOWFLAKE_ACCOUNT|PORTKEY_VIRTUAL_KEY|NETRC)$"
 ), names(Sys.getenv()), value = TRUE))
 # Same isolation as metacheck's tests/testthat/setup.R: throwaway caches, no
-# session OSF listing cache.
+# session OSF listing cache, no online snapshot or daily database checks.
 .pc_cache <- file.path(tempdir(), "pytacheck-parity-cache")
 dir.create(.pc_cache, showWarnings = FALSE, recursive = TRUE)
-options(metacheck.cache.dir = .pc_cache, metacheck.osf.cache = FALSE)
+options(
+  metacheck.cache.dir = .pc_cache,
+  metacheck.osf.cache = FALSE,
+  metacheck.snapshot.url = FALSE,
+  metacheck.flora.check = FALSE,
+  metacheck.rw.check = FALSE,
+  metacheck.journals.check = FALSE,
+  metacheck.pps.check = FALSE
+)
 Sys.setenv(METACHECK_LLM_CACHE_DIR = file.path(.pc_cache, "llm"))
 mock_root <- file.path(root, "upstream", "metacheck", "tests", "testthat")
 mock_path <- function(d) {
@@ -207,7 +215,25 @@ run_case <- function(case) {
     if (!is.null(case$mock_dir)) {
       if (!requireNamespace("httptest2", quietly = TRUE)) stop("httptest2 is needed for mock_dir cases")
       httptest2::with_mock_dir(mock_path(case$mock_dir), expr_fn())
+    } else if (any(grepl("with_mock", unlist(case$args), fixed = TRUE))) {
+      expr_fn()
     } else {
+      ns <- asNamespace("metacheck")
+      pkg_env <- as.environment("package:metacheck")
+      orig_online <- get("online", envir = ns)
+      offline_fn <- function(...) FALSE
+      for (env in list(ns, pkg_env)) {
+        unlockBinding("online", env)
+        assign("online", offline_fn, envir = env)
+        lockBinding("online", env)
+      }
+      on.exit({
+        for (env in list(ns, pkg_env)) {
+          unlockBinding("online", env)
+          assign("online", orig_online, envir = env)
+          lockBinding("online", env)
+        }
+      }, add = TRUE)
       expr_fn()
     }
   }

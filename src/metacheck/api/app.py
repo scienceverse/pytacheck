@@ -150,6 +150,7 @@ __all__ = [
     "create_app",
     "default_engine",
     "is_loopback",
+    "llm_settings",
     "max_r_runs",
     "package_fetch_mode",
     "package_links_enabled",
@@ -415,10 +416,37 @@ def info_fields(paper: Any, fields: list[str]) -> Any:
     return tbl.loc[:, keep]
 
 
-def _configure_llm() -> None:
+def llm_settings() -> tuple[str, int] | None:
+    """The model and the limit of calls that the environment sets, or ``None`` for no model.
+
+    A self-hosted model (``ollama/``, ``lmstudio/`` or ``vllm/``) needs no key. Without one, the
+    server needs a Gemini key, as in metacheck. This only reads. A setting that cannot work
+    raises :class:`ApiConfigError`, so that the server does not start and fail on every paper.
+    """
+    from metacheck.llm._backend import vllm_url
+
     model = (env_get("LLM_MODEL") or "").strip()
-    local = re.fullmatch(r"(ollama|lmstudio|vllm)/\S+", model)
+    local = re.match(r"(?:ollama|lmstudio|vllm)/", model)
     if not (local or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
+        return None
+    if local and not re.fullmatch(r"\S+", model[local.end() :]):
+        raise ApiConfigError(
+            f"{env_name('LLM_MODEL')} is {model!r}: name one model after the slash, "
+            "as in ollama/qwen3.5:2b"
+        )
+    if model.startswith("vllm/") and not vllm_url():
+        raise ApiConfigError("Set VLLM_BASE_URL to the vLLM endpoint including /v1.")
+    calls = (env_get("LLM_MAX_CALLS") or "200").strip()
+    if not re.fullmatch(r"[0-9]{1,9}", calls) or int(calls) < 1:
+        raise ApiConfigError(
+            f"{env_name('LLM_MAX_CALLS')} is {calls!r}; use a whole number of 1 or more"
+        )
+    return model or "google_gemini/gemini-3.1-flash-lite-preview", int(calls)
+
+
+def _configure_llm() -> None:
+    settings = llm_settings()
+    if settings is None:
         LOG.info("No local model or Gemini key configured. LLM modules will use fallbacks.")
         return
     try:
@@ -426,16 +454,9 @@ def _configure_llm() -> None:
     except ImportError:  # pragma: no cover - LLM support not installed
         LOG.warning("LLM support unavailable; LLM modules will use fallbacks")
         return
-    if model.startswith("vllm/"):
-        from metacheck.utils import get_option, options
-
-        base = os.environ.get("VLLM_BASE_URL", "").strip()
-        if base:
-            options({"metacheck.llm.vllm.base_url": base})
-        elif not get_option("metacheck.llm.vllm.base_url"):
-            raise ApiConfigError("Set VLLM_BASE_URL to the vLLM endpoint including /v1.")
-    llm_max_calls(int(env_get("LLM_MAX_CALLS") or 200))
-    llm_model(model or "google_gemini/gemini-3.1-flash-lite-preview")
+    model, calls = settings
+    llm_max_calls(calls)
+    llm_model(model)
     llm_use(True)
     LOG.info("LLM enabled: %s", llm_model())
 

@@ -144,6 +144,18 @@ rc_untime <- function(mo) {
     mo$run_results$elapsed <- 0
     mo$report <- gsub('"Time \\(s\\)" = (c\\([^)]*\\)|[0-9.e+-]+)', '"Time (s)" = 0',
                       mo$report)
+    # Standalone HTML tables (metacheck >= 0.5.2.31): zero the Time (s) column
+    # (always the last cell of each row in an execution table) so goldens do
+    # not depend on runner CPU speed.
+    has_time <- grepl("Time (s)</th>", mo$report, fixed = TRUE)
+    if (any(has_time)) {
+      mo$report[has_time] <- gsub(
+        '(<td class="dt-right">)[0-9.eE+-]+(</td></tr>)',
+        '\\10\\2',
+        mo$report[has_time],
+        perl = TRUE
+      )
+    }
   }
   mo
 }

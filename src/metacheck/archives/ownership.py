@@ -1194,6 +1194,51 @@ def _own_not_this(ownership: Any, reg_parent: Mapping[str, str] | None = None) -
     )
 
 
+def _own_keep_all(ownership: Any) -> Any:
+    """Port of ``.own_keep_all()``: relabel text-linked deposits for standalone checks.
+
+    Standalone repository checks (``repo_check(check_ownership=False)``, such as
+    the repository-check web apps or external modules checking a URL directly
+    without a manuscript): relabel text-linked deposits that ownership rules
+    would otherwise set aside (``others_*``, ``own_earlier_*``, ``preregistration``)
+    as ``own_this``, so their files remain in ``table`` and standalone CRAN/ICPSR/GEO/
+    re3data links remain listed. ``not_data`` publications are left untouched.
+    """
+    if not isinstance(ownership, pd.DataFrame) or not len(ownership):
+        return ownership
+    src = _col(ownership, "source")
+    lab = _col(ownership, "ownership")
+    k = [
+        s == "text"
+        and lb is not None
+        and (
+            re.match(r"^(others|own_earlier)", str(lb)) is not None
+            or lb in ("preregistration", "own_this")
+        )
+        for s, lb in zip(src, lab, strict=True)
+    ]
+    if any(k):
+        out = ownership.copy()
+        own_vals = _col(out, "ownership")
+        grp_vals = _col(out, "ownership_group")
+        rsn_vals = _col(out, "ownership_reason")
+        out["ownership"] = _ser(
+            ["own_this" if flag else v for flag, v in zip(k, own_vals, strict=True)], "chr"
+        )
+        out["ownership_group"] = _ser(
+            ["own" if flag else v for flag, v in zip(k, grp_vals, strict=True)], "chr"
+        )
+        out["ownership_reason"] = _ser(
+            [
+                "checked on its own, without a paper" if flag else v
+                for flag, v in zip(k, rsn_vals, strict=True)
+            ],
+            "chr",
+        )
+        return out
+    return ownership
+
+
 #: Why a link is a preregistration and not the paper's deposit (#747)
 _own_prereg_reasons = {
     "template": "a preregistration (its OSF template says so), through which no data or code file was reached",

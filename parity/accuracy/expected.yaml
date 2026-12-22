@@ -62,6 +62,28 @@ differences:
       replaced 'Supplemental Material' with the URL in every row; in the data availability
       statement (summary_table.data_statement, metacheck 0.5.1) the link 'osf.io/zmf4c/...'
       is printed as its target with the '; ' before it kept
+  # Signs of a symbol font that Grobid misread (U281). With the signs put back in the two files,
+  # metacheck gives the same rows, summary tables and traffic lights as pytacheck.
+  - module: [all_p_values, marginal, stat_check, stat_effect_size, stat_p_exact, stat_p_nonsig]
+    input: formats/published.pdf.tei.xml
+    field: [traffic_light, summary_text, report, summary_table.*, table, table.text]
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      Grobid reads 'p < .001' as 'p , .001' in this article (Emotion, 2022), a minus as 'À' and
+      eta as 'h'. With the signs put back pytacheck finds 131 p-values (metacheck 50), 117 tests
+      with a p-value (47) and 104 t- and F-tests with an effect size (30)
+  - module: [all_p_values, stat_effect_size, stat_p_exact, stat_p_nonsig]
+    input: debruine/debruine-fret.xml
+    field: [traffic_light, summary_text, report, summary_table.*, table]
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      Grobid reads 'p < 0.05' as 'p Ͻ 0.05' in this article (Proc. R. Soc. Lond. B, 2002) and
+      a minus as 'Ϫ'. With the signs put back pytacheck finds 11 p-values (metacheck 6), five
+      of them imprecise (0), and one t-test without an effect size (0)
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"
@@ -74,5 +96,35 @@ differences:
       are not links, drops dotted names and version numbers that are not URLs (pwr.t.test,
       Soc.Lond, 1.9.12.31), and adds
       the link_text, url, domain and source columns
+  # bibr structured stats, citation linking diagnostics, and float-section p_place ----------
+  - module: stat_effect_size
+    input: bibr12/preprint.json
+    field: [report, summary_table.ttests_with_es, table]
+    match: values
+    kind: deliberate
+    ref: D176
+    reason: >-
+      stat_effect_size merges bibr's structured stat/eq rows alongside extract_eq(), recovering
+      two t-tests split by whitespace after an ASCII minus sign (t(97) = - 3.37, t(491) = - 2.79:
+      51 vs 49 t-tests with effect sizes, 117 vs 115 rows, 49 vs 47 matches under assumptions)
+  - module: ref_consistency
+    input: [bibr12/PMC4383902.json, bibr12/preprint.json]
+    field: report
+    match: values
+    kind: deliberate
+    ref: D177
+    reason: >-
+      ref_consistency appends bibr's extraction.diagnostics.citation_linking rejection summary
+      to the report; metacheck ignores extraction diagnostics
+  - module: [all_p_values, stat_p_exact]
+    input: bibr12/probe_docx.json
+    field: table.place
+    match: wording
+    kind: r_bug_fixed
+    ref: U277
+    reason: >-
+      probe_docx.json has a captionless table (text_id=NA, section_id=2) inside the Introduction
+      prose section; metacheck's .p_place() falls back by section_id for any section and
+      mislabels the prose p-value as 'table_note', whereas pytacheck keeps it 'body'
 
 floors: []  # every module agrees with metacheck on 90% of its inputs or more

@@ -607,6 +607,42 @@ _CELL_VALUE = f"^\\s*({_CELL_COMP})?\\s*({_CELL_NUMBER})\\s*[*\u2217\u2020\u2021
 _CELL_VALUE_NEGATIVE = f"^\\s*({_CELL_COMP})?\\s*({_P_SIGN}\\s*(?:0?\\.\\d+|1\\.0+))\\s*[*\u2217\u2020\u2021\u00a7a-z]*\\s*$"
 
 
+def _table_split_header(content: Any, header_rows: Any = None) -> dict[str, Any] | None:
+    """Port of ``.table_split_header()`` in ``R/text-extractors.R``.
+
+    Split a table's contents (sequence of row character sequences) into a combined
+    header list and remaining data rows, honouring bibr 12.6+/13.0 ``header_rows``
+    when > 1. For ``header_rows`` missing or 1, returns row 0 and rows 1..N unchanged.
+    """
+    if not isinstance(content, list | tuple) or len(content) < 2:
+        return None
+    raw_h = header_rows[0] if isinstance(header_rows, list | tuple) and header_rows else header_rows
+    try:
+        h = int(raw_h) if not is_missing(raw_h) else 1
+    except (TypeError, ValueError):
+        h = 1
+    if h < 1 or h >= len(content):
+        h = 1
+    if h == 1:
+        first = _cells(content[0])
+        return {
+            "header": [None if is_missing(c) else str(c) for c in first],
+            "data": list(content[1:]),
+        }
+    hdr_rows = [_cells(r) for r in content[:h]]
+    ncols = max((len(r) for r in hdr_rows), default=0)
+    header: list[str] = []
+    for k in range(ncols):
+        parts: list[str] = []
+        for r in hdr_rows:
+            if k < len(r) and not is_missing(r[k]):
+                s = str(r[k]).strip()
+                if s and (not parts or parts[-1] != s):
+                    parts.append(s)
+        header.append(" / ".join(parts))
+    return {"header": header, "data": list(content[h:])}
+
+
 def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.DataFrame | None:
     """The p-values in the cells of a paper's tables (port of ``.p_table_cells()``, #736).
 

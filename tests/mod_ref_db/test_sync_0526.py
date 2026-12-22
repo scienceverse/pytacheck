@@ -101,17 +101,18 @@ def test_ref_replication_counts_a_replication_cited_by_any_of_its_dois(
 ) -> None:
     fl = FLoRA()
     rpp = fl[
-        (fl["doi_r"] == "10.1126/science.aac4716") & fl["url_r"].str.contains("doi.org/", na=False)
+        (fl["doi_r"] == "10.1126/science.aac4716")
+        & fl["alt_identifier_r"].str.match(r"^10\.17605/[^,]+$", na=False)
     ]
     counts = rpp["doi_o"].value_counts()
     orig = sorted(counts[counts >= 2].index)[0]
     rows = rpp[rpp["doi_o"] == orig]
-    report_doi = re.sub(r"^https?://doi.org/", "", rows["url_r"].iloc[0])
+    report_doi = str(rows["alt_identifier_r"].iloc[0])
     p = pc.test_paper("x")
     mo = _run(monkeypatch, p, [orig, report_doi.lower()], ["original", "report"])
-    urls = mo.table["replication_url"].dropna().tolist()
-    assert rows["url_r"].iloc[0] not in urls
-    assert rows["url_r"].iloc[1] in urls
+    alts = mo.table["replication_alt"].dropna().tolist()
+    assert rows["alt_identifier_r"].iloc[0] not in alts
+    assert rows["alt_identifier_r"].iloc[1] in alts
 
     # the citing paper is a preprint listed in alt_identifier_r
     alt = fl["alt_identifier_r"]
@@ -206,7 +207,10 @@ def test_reference_modules_run_on_a_paper_whose_reference_list_could_not_be_read
     assert pc.module_run(p, "ref_replication").traffic_light == "na"
 
 
-def test_ref_accuracy_compares_dois_without_their_link() -> None:
+def test_ref_accuracy_compares_dois_without_their_link(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
     p = pc.demopaper()
     bib = p["bib"]
     has_doi = [not pd.isna(d) and d != "" for d in bib["doi"]]

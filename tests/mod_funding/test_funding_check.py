@@ -733,3 +733,30 @@ def test_bibr_classified_notice_is_na_by_default() -> None:
     )
     mo_low = pc.module_run(p_low, "funding_check")
     assert mo_low.traffic_light == "red"
+
+
+def test_funding_from_info_match_funder_and_funder_doi_fallback() -> None:
+    p = pc.test_paper(["We conducted a study."])
+    p["funding"] = p["funding"].iloc[0:0]
+    p["info_match"] = pd.DataFrame(
+        {
+            "service": ["crossref"],
+            "doi": ["10.1234/x"],
+            "funder": [
+                [
+                    {
+                        "funder": "Wellcome Trust",
+                        "funder_doi": "10.13039/100010269",
+                        "award": ["WT-99"],
+                    }
+                ]
+            ],
+        }
+    )
+    mo = pc.module_run(p, "funding_check")
+    assert mo.traffic_light == "green"
+    funders = mo.get("funders")
+    assert funders is not None
+    assert funders["funder"].iloc[0] == "Wellcome Trust"
+    assert funders["funder_doi"].iloc[0] == "10.13039/100010269"
+    assert funders["award_ids"].iloc[0] == ["WT-99"]

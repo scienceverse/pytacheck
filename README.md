@@ -97,7 +97,7 @@ Install the `llm` extra above, start [Ollama](https://ollama.com/) and run
 Use the demo to check connectivity. In a [small pilot](docs/design/LOCAL_MODELS_PILOT.md#accuracy-on-known-answers),
 the 2B model made at least one error on each of five synthetic passages
 containing power analyses. Check each extracted value against the paper,
-including rows marked complete. The [module review](docs/design/MODULE_REVIEW.md)
+including rows marked complete. The [review of local models](docs/design/LOCAL_MODELS_REVIEW.md#model-settings-reach-several-checks)
 explains the limits of these results.
 
 ```python

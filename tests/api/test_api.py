@@ -441,12 +441,25 @@ def test_api_upload_preserves_filename_batches_chew_and_remote_fallback(
     assert remote_calls[0].name == "remote_doc.pdf"
 
 
+SERVER_LLM = {
+    "metacheck.llm.use": False,
+    "metacheck.llm.model": None,
+    "metacheck.llm_max_calls": 30,
+    "metacheck.llm.vllm.base_url": None,
+}
+
+
+def _llm_env(monkeypatch: pytest.MonkeyPatch, **env: str) -> None:
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "VLLM_BASE_URL", "METACHECK_LLM_MAX_CALLS"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+
+
 @pytest.mark.parametrize(
     "model,key,expected",
     [
         ("", "", None),
-        ("ollama/", "", None),
-        ("ollama/   ", "", None),
         ("ollama-cloud/m", "", None),
         ("openai/m", "", None),
         ("ollama/qwen3.5:2b", "", "ollama/qwen3.5:2b"),
@@ -459,39 +472,58 @@ def test_api_upload_preserves_filename_batches_chew_and_remote_fallback(
 def test_server_model_selection(
     monkeypatch: pytest.MonkeyPatch, model: str, key: str, expected: str | None
 ) -> None:
-    from metacheck.utils import get_option, local_options
+    from metacheck.utils import local_options
 
-    for var in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
-        monkeypatch.delenv(var, raising=False)
+    _llm_env(monkeypatch, METACHECK_LLM_MODEL=model, METACHECK_LLM_MAX_CALLS="7")
+    monkeypatch.setenv("VLLM_BASE_URL", "http://localhost:8001/v1")
     if key:
         monkeypatch.setenv(key, "test-key")
-    monkeypatch.setenv("METACHECK_LLM_MODEL", model)
-    monkeypatch.setenv("METACHECK_LLM_MAX_CALLS", "7")
-    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    monkeypatch.setenv("VLLM_BASE_URL", "http://localhost:8001/v1")
-    with local_options(
-        {
-            "metacheck.llm.use": False,
-            "metacheck.llm.model": None,
-            "metacheck.llm_max_calls": 30,
-            "metacheck.llm.vllm.base_url": None,
-        }
-    ):
+    with local_options(SERVER_LLM):
         create_app()
         assert pc.llm_use() is (expected is not None)
         assert pc.llm_model() == expected
         assert pc.llm_max_calls() == (7 if expected else 30)
-        if model.startswith("vllm/"):
-            assert get_option("metacheck.llm.vllm.base_url") == "http://localhost:8001/v1"
 
 
-def test_vllm_needs_an_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("key", ["", "test-key"])
+@pytest.mark.parametrize(
+    "env,named",
+    [
+        ({"METACHECK_LLM_MODEL": "ollama/"}, "METACHECK_LLM_MODEL"),
+        ({"METACHECK_LLM_MODEL": "vllm/  ", "VLLM_BASE_URL": "http://h/v1"}, "METACHECK_LLM_MODEL"),
+        ({"METACHECK_LLM_MODEL": "lmstudio/my model"}, "METACHECK_LLM_MODEL"),
+        ({"METACHECK_LLM_MODEL": "vllm/org/model"}, "VLLM_BASE_URL"),
+        ({"METACHECK_LLM_MODEL": "vllm/org/model", "VLLM_BASE_URL": " "}, "VLLM_BASE_URL"),
+        *(
+            ({"METACHECK_LLM_MODEL": "ollama/m", "METACHECK_LLM_MAX_CALLS": n}, "LLM_MAX_CALLS")
+            for n in ("many", "0", "-3", "2.5", "99999999999")
+        ),
+    ],
+)
+def test_a_model_setting_that_cannot_work_stops_the_server_and_changes_nothing(
+    monkeypatch: pytest.MonkeyPatch, env: dict[str, str], named: str, key: str
+) -> None:
     from metacheck.api.app import ApiConfigError
+    from metacheck.utils import get_option, local_options
+
+    _llm_env(monkeypatch, **env, **({"GEMINI_API_KEY": key} if key else {}))
+    with local_options(SERVER_LLM):
+        with pytest.raises(ApiConfigError, match=named):
+            create_app()
+        assert {name: get_option(name) for name in SERVER_LLM} == SERVER_LLM
+
+
+def test_a_bad_call_limit_is_ignored_when_no_model_is_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.api.app import llm_settings
+
+    _llm_env(monkeypatch, METACHECK_LLM_MODEL="", METACHECK_LLM_MAX_CALLS="many")
+    assert llm_settings() is None
+
+
+def test_the_vllm_endpoint_may_come_from_the_option(monkeypatch: pytest.MonkeyPatch) -> None:
+    from metacheck.api.app import llm_settings
     from metacheck.utils import local_options
 
-    monkeypatch.setenv("METACHECK_LLM_MODEL", "vllm/org/model")
-    monkeypatch.delenv("VLLM_BASE_URL", raising=False)
-    with local_options({"metacheck.llm.vllm.base_url": None, "metacheck.llm.use": False}):
-        with pytest.raises(ApiConfigError, match="VLLM_BASE_URL"):
-            create_app()
-        assert not pc.llm_use()
+    _llm_env(monkeypatch, METACHECK_LLM_MODEL="vllm/org/model")
+    with local_options({"metacheck.llm.vllm.base_url": "http://gpu.test:8000/v1"}):
+        assert llm_settings() == ("vllm/org/model", 200)

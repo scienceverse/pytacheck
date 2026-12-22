@@ -1,5 +1,5 @@
 {
-"figure_table_refs.demo": {"r": "09341e7039dfd94c", "py": "244fb4c2547ff6d5", "diff": ["completeness", "extra_elements", "table"]},
-"figure_table_refs.psychsci": {"r": "59fbf118e2046cd2", "py": "9869e918d3d7e73a", "diff": ["completeness", "extra_elements", "table"]},
-"figure_table_refs.test_paper": {"r": "91cc09bd41802fc2", "py": "648f92c5e474087d", "diff": ["completeness", "extra_elements", "table"]}
+"figure_table_refs.demo": {"r": "40bf12c8bfb6e77d", "py": "ba103861a6f20c5d", "diff": ["completeness", "extra_elements", "table"]},
+"figure_table_refs.psychsci": {"r": "8108047c38ceec17", "py": "a60cdb6c52a487eb", "diff": ["completeness", "extra_elements", "table"]},
+"figure_table_refs.test_paper": {"r": "d74e7b2e1c063892", "py": "2d5ef7eae0c92297", "diff": ["completeness", "extra_elements", "table"]}
 }

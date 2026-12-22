@@ -145,6 +145,7 @@ def test_group_llm_uses_mocked_assignments(monkeypatch: pytest.MonkeyPatch) -> N
 
     monkeypatch.setattr(F, "_llm", fake_llm)
     monkeypatch.setattr(F, "_llm_use", lambda: True)
+    monkeypatch.setattr(F, "_data_llm_classify", lambda: True)
     f = pd.DataFrame({
         "file_name": ["first_raw.csv", "second_raw.csv", "analysis.R"],
         "file_path": ["first_raw.csv", "second_raw.csv", "analysis.R"],

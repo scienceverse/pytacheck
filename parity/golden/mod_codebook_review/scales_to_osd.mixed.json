@@ -886,7 +886,7 @@
                   {
                     "t": "chr",
                     "v": [
-                      "A coherent block of same-prefix rating columns detected in the data, but NOT named: neither a known instrument nor a construct metacheck could infer from the available text. Recorded for its structure (items + response scale) only."
+                      "A set of columns detected in the data as the items of one scale, but NOT named: neither a known instrument nor a construct metacheck could infer from the available text. Recorded for its structure (items + response scale) only."
                     ]
                   },
                   {
@@ -1504,10 +1504,7 @@
             ],
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  true
-                ]
+                "t": "null"
               },
               {
                 "t": "chr",
@@ -1546,10 +1543,7 @@
             ],
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  false
-                ]
+                "t": "null"
               },
               {
                 "t": "chr",
@@ -1588,10 +1582,7 @@
             ],
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  false
-                ]
+                "t": "null"
               },
               {
                 "t": "chr",
@@ -1630,10 +1621,7 @@
             ],
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  false
-                ]
+                "t": "null"
               },
               {
                 "t": "chr",
@@ -1672,10 +1660,7 @@
             ],
             "v": [
               {
-                "t": "lgl",
-                "v": [
-                  true
-                ]
+                "t": "null"
               },
               {
                 "t": "chr",
@@ -1707,6 +1692,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

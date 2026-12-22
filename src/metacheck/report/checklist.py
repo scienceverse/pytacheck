@@ -567,6 +567,8 @@ def checklist_qmd(
             more.append(works)
     more_section = "## More detail\n\n::: {.more}\n" + "\n\n".join(more) + "\n:::" if more else None
 
+    from metacheck.report.blocks import _report_inert_code
+
     body = [
         *(["::: {.mc-intro}\n" + "\n\n".join(intro) + "\n:::"] if intro else []),
         _counts(checks),
@@ -575,7 +577,16 @@ def checklist_qmd(
         *([tree] if (tree := _file_tree_section(outputs, table)) else []),
         *([more_section] if more_section else []),
     ]
-    return "\n\n".join([head, "::: {.mc-main}\n\n" + "\n\n".join(body) + "\n\n:::", _FOOTER, "\n"])
+    # No R setup chunk, and nothing quoted from the paper or its files is run
+    # when the page is built (#854, _report_inert_code()).
+    return str(
+        _report_inert_code(
+            "\n\n".join(
+                [head, "::: {.mc-main}\n\n" + "\n\n".join(body) + "\n\n:::", _FOOTER, "\n"]
+            ),
+            quarto=False,
+        )
+    )
 
 
 def checklist_html(

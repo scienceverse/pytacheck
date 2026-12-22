@@ -99,9 +99,12 @@ def _full_join(x: pd.DataFrame, y: pd.DataFrame, by: str) -> pd.DataFrame:
         "Lisa DeBruine (\\email{lisa.debruine@glasgow.ac.uk}) and "
         "Daniel Lakens (\\email{D.Lakens@tue.nl})"
     ],
-    params={"paper": "a paper object or paperlist object"},
+    params={
+        "paper": "a paper object or paperlist object",
+        "llm": "whether this check may use the language model (TRUE or FALSE); the default copies the global setting `llm_use()`. This check calls no model itself, so the value has no effect yet",
+    },
 )
-def stat_p_exact(paper: Any) -> dict[str, Any]:
+def stat_p_exact(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of ``inst/modules/stat_p_exact.R::stat_p_exact()``."""
     from metacheck.stats.helpers import (
         _P_LOST_POWER,

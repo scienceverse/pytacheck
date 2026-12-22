@@ -18,7 +18,9 @@
       "report",
       "traffic_light",
       "summary_text",
-      "summary_table"
+      "summary_table",
+      "llm",
+      "na_replace"
     ],
     "v": [
       {
@@ -40,12 +42,923 @@
         ]
       },
       {
-        "t": "null"
+        "t": "df",
+        "nrow": 15,
+        "names": [
+          "paper_id",
+          "bib_id",
+          "doi.orig",
+          "title.orig",
+          "year.orig",
+          "authors.orig",
+          "container.orig",
+          "bib_type.orig",
+          "doi.match",
+          "title.match",
+          "year.match",
+          "authors.match",
+          "container.match",
+          "bib_type.match",
+          "score",
+          "service",
+          "text",
+          "doi_exists",
+          "doi_ra",
+          "read_problem",
+          "doi_alias",
+          "doi_mismatch",
+          "year_mismatch",
+          "container_mismatch",
+          "title_mismatch",
+          "title_starts_same",
+          "title_agrees",
+          "year_note",
+          "published_doi",
+          "preprint_only",
+          "author_note",
+          "name_note",
+          "author_mismatch",
+          "tier",
+          "no_match",
+          "record_note",
+          "incoherent",
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "search_failed",
+          "record_source",
+          "record_url"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "review_urls.tei",
+              "review_urls.tei",
+              "review_urls.tei",
+              "review_noapp.tei",
+              "review_noapp.tei",
+              "review_noapp.tei",
+              "review_noapp.tei",
+              "review_noapp.tei",
+              "review_inline.tei",
+              "review_sentences.tei",
+              "v12_edges.tei",
+              "v12_edges.tei",
+              "v12_edges.tei",
+              "v12_edges.tei",
+              "v12_edges.tei"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              1,
+              2,
+              3,
+              1,
+              2,
+              3,
+              4,
+              5,
+              1,
+              1,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              "10.1234/ok",
+              null,
+              null,
+              null,
+              null,
+              "10.1234/abc(1)x",
+              null,
+              "10.5555/abc",
+              null,
+              null,
+              "10.1234/fine",
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "First",
+              "B",
+              "Dup",
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "Doe",
+              "A",
+              "First",
+              "Second",
+              "A Book",
+              "Another Book",
+              "Fourth"
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              2020,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              2020,
+              2020,
+              2021,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "Smith, J",
+              "Smith, J",
+              "Jones, K",
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "J",
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              "J",
+              "J",
+              "Journal",
+              "Journal",
+              null,
+              null,
+              "Journal"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "journal_article",
+              "book",
+              "book",
+              "book",
+              "book",
+              "book",
+              "book",
+              "book",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "journal_article",
+              "book",
+              "book",
+              "journal_article"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "int",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "Smith (2020). First. osf https://osf.io/q2 x.org/y",
+              "Jones (n.d.). B.",
+              "Duplicate id.",
+              "A (2001a).",
+              "B.",
+              "C.",
+              "D.",
+              "E.",
+              "Doe (2019). \"Doe\". J.",
+              "Smith (2020). A. J.",
+              "Smith, J. (2020). First. Journal.",
+              "Jones, K. (2021b). Second. Journal.",
+              "A Book (999).",
+              "Another Book.",
+              "Fourth (3001)."
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "none",
+              "none",
+              "none",
+              "not_checked",
+              "none",
+              "none",
+              "none",
+              "none",
+              "not_checked",
+              "none",
+              "not_checked",
+              "none",
+              "none",
+              "not_checked",
+              "none"
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "lgl",
+            "v": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        ]
       },
       {
         "t": "chr",
         "v": [
-          "The references were not looked up at Crossref, so their accuracy was not checked."
+          "",
+          "### Other references without a DOI\n",
+          "These references have no DOI, and no record found for them matches the reference closely enough for its DOI to be suggested; the table gives the reason. Where the closest record is linked, check whether it is the cited work before using its DOI; one marked (?) is Crossref's best guess and is more likely to be another work.\n",
+          "\n```{=html}\n<div class=\"datatables\" data-page-length=\"5\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"5\" selected>5<\/option><option value=\"10\">10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><colgroup><col style=\"width:55%\"/><col style=\"width:30%\"/><col style=\"width:15%\"/><\/colgroup><thead><tr><th>Reference as printed<\/th><th>Why not suggested<\/th><th>Closest record<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>Smith (2020). First. osf https://osf.io/q2 x.org/y<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"even\"><td>Jones (n.d.). B.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"odd\"><td>Duplicate id.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"even\"><td>B.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"odd\"><td>C.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"even\"><td>D.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"odd\"><td>E.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"even\"><td>Smith (2020). A. J.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"odd\"><td>Jones, K. (2021b). Second. Journal.<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"even\"><td>A Book (999).<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><tr class=\"odd\"><td>Fourth (3001).<\/td><td>Not searched: this paper's references were not looked up in Crossref.<\/td><td><\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n"
         ]
       },
       {
@@ -57,14 +970,20 @@
       {
         "t": "chr",
         "v": [
-          "The references were not looked up at Crossref, so their accuracy was not checked."
+          "The references were not looked up at Crossref, so their accuracy was not checked. 4 include a DOI and 11 do not."
         ]
       },
       {
         "t": "df",
         "nrow": 6,
         "names": [
-          "paper_id"
+          "paper_id",
+          "refs_checked",
+          "incoherent",
+          "no_doi",
+          "doi_suggested",
+          "not_found",
+          "unreadable"
         ],
         "v": [
           {
@@ -77,11 +996,89 @@
               "review_sentences.tei",
               "v12_edges.tei"
             ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              3,
+              0,
+              4,
+              0,
+              1,
+              3
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "t": "dbl",
+            "v": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "dbl",
+        "v": [
+          0
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

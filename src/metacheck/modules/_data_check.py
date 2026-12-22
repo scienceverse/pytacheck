@@ -1330,6 +1330,141 @@ def dv_rds_workspace_summary_text(findings_df: pd.DataFrame) -> str:
     )
 
 
+def r_object_what(k: Mapping[str, Any]) -> str:
+    """What an R file's object is (port of ``.r_object_what()``, #826)."""
+    if k.get("workspace") is True:
+        return "an R workspace"
+    cls = k.get("class")
+    if cls is not None and not _na(cls):
+        pkg = k.get("package")
+        missing = list(k.get("missing") or ())
+        pkg_txt = ""
+        if pkg is not None and not _na(pkg):
+            pkg_txt = f" from the R package {pkg}"
+            if pkg in missing:
+                pkg_txt += ", which was not installed where the check ran"
+        return f"an object of class {cls}{pkg_txt}"
+    if k.get("kind") == "matrix" and k.get("where") == "":
+        return "a matrix"
+    return "an R list"
+
+
+def r_packages_text(pkgs: Sequence[str]) -> str:
+    """The R packages of *pkgs* as text (port of ``.r_packages_text()``)."""
+    items = list(pkgs)
+    prefix = "the R package " if len(items) == 1 else "the R packages "
+    if len(items) <= 2:
+        body = " and ".join(items)
+    else:
+        body = f"{', '.join(items[:-1])} and {items[-1]}"
+    return prefix + body
+
+
+def r_object_missing_text(k: Mapping[str, Any]) -> str:
+    """Missing packages beyond the outer class's package (port of ``.r_object_missing_text()``)."""
+    cls = k.get("class")
+    has_cls = cls is not None and not _na(cls)
+    pkg = k.get("package")
+    missing = list(k.get("missing") or ())
+    exclude = [pkg] if (has_cls and pkg is not None and not _na(pkg)) else []
+    other = _setdiff(missing, exclude)
+    if not other:
+        return ""
+    lead = (
+        "; it also needs "
+        if (has_cls and pkg is not None and not _na(pkg) and pkg in missing)
+        else "; it needs "
+    )
+    verb = "was" if len(other) == 1 else "were"
+    return f"{lead}{r_packages_text(other)}, which {verb} not installed where the check ran"
+
+
+def r_object_not_read(k: Mapping[str, Any]) -> str:
+    """Why an R file gave no table, for ``not_read_reason`` (port of ``.r_object_not_read()``)."""
+    if k.get("missing"):
+        return (
+            f"it holds {r_object_what(k)}{r_object_missing_text(k)}, "
+            "and no table was found inside it"
+        )
+    return f"it holds no table, only {r_object_what(k)}"
+
+
+def dv_r_object_findings(files: Mapping[str, Mapping[str, Any]]) -> pd.DataFrame:
+    """One finding per .rds/.RData file whose R object is not a data frame (``.dv_r_object_findings()``)."""
+    rows: list[dict[str, Any]] = []
+    for sf, k in files.items():
+        miss = r_object_missing_text(k)
+        where = k.get("where")
+        if where is None or _na(where):
+            if not k.get("missing"):
+                continue
+            # No "." before the first full stop: dv_issue_cell() shows the text up
+            # to the first "." as the short description.
+            rows.append(
+                {
+                    "source_file": sf,
+                    "check": "File needs an R package",
+                    "detail": (
+                        "This file holds an R object that cannot be opened without an R package. "
+                        f"It is {r_object_what(k)}{miss}."
+                        " metacheck found no table inside it, so the file was not checked. "
+                        "Share the data in an open format such as CSV."
+                    ),
+                }
+            )
+            continue
+        if k.get("inside") is not True:
+            continue
+        place = "the object itself, as a table" if where == "" else f"the table at `{where}`"
+        n_tables = int(k.get("n_tables") or 0)
+        extra = f" (one of {n_tables:d} tables found in the file)" if n_tables > 1 else ""
+        rows.append(
+            {
+                "source_file": sf,
+                "check": "Table inside an R object",
+                "detail": (
+                    "This file holds an R object, not a table that can be read without R. "
+                    f"It is {r_object_what(k)}{miss}."
+                    f" metacheck read {place}{extra}"
+                    "; nothing else in the file was checked. "
+                    "Share the data in an open format such as CSV."
+                ),
+            }
+        )
+    return _findings_frame(rows)
+
+
+def dv_r_object_summary_text(findings_df: pd.DataFrame) -> str:
+    """Roll-up of R-object findings (port of ``.dv_r_object_summary_text()``)."""
+    src = _col(findings_df, "source_file") or []
+    chk = _col(findings_df, "check") or []
+
+    def files_of(check_name: str) -> list[str]:
+        return _unique(
+            [str(s) for s, c in zip(src, chk, strict=True) if c == check_name and s is not None]
+        )
+
+    inside = files_of("Table inside an R object")
+    need = files_of("File needs an R package")
+    parts: list[str] = []
+    if inside:
+        n = len(inside)
+        parts.append(
+            f"{n:d} R file{plural(n)} {'holds' if n == 1 else 'hold'} an R object, not a "
+            f"table, so metacheck read a table it found inside {'it' if n == 1 else 'them'}; "
+            f"share the data as CSV: {', '.join(inside)}."
+        )
+    if need:
+        n = len(need)
+        parts.append(
+            f"{n:d} R file{plural(n)} could not be checked, because "
+            f"{'it holds' if n == 1 else 'they hold'} an R object that needs an R package "
+            "that was not installed, and no table was found inside "
+            f"{'it' if n == 1 else 'them'}: {', '.join(need)}."
+        )
+    return " ".join(parts)
+
+
 def dv_space_csv_summary_text(findings_df: pd.DataFrame) -> str:
     """Roll-up of the space-separated ``.csv`` findings (``.dv_space_csv_summary_text()``)."""
     files = _unique(_col(findings_df, "source_file") or [])

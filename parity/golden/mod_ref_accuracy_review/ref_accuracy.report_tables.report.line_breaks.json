@@ -11,30 +11,30 @@
         "t": "df",
         "nrow": 2,
         "names": [
-          "Reference",
-          "What is wrong (cited → record)",
+          "Reference as printed",
+          "Printed → record",
           "Record"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
-              "Gino, F.<br>Evil genius.<br>"
+              "Gino, F. Evil genius.",
+              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70."
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<b>DOI:<\/b> the cited DOI <span style=\"color:#c00;text-decoration:line-through\">10.32614/10.5281/zenodo.2669586<\/span> could not be found in CrossRef",
-              "<b>title:<\/b> <span style=\"color:#c00;text-decoration:line-through\">Zzz<\/span> &rarr; Retracted: Evil Genius? How Dishonesty Can Lead to Greater Creativity"
+              "<b>title:<\/b> <del style=\"color:#c00\">Zzz<\/del> <ins style=\"color:#1a7f37\">Retracted: Evil Genius? How Dishonesty Can Lead to Greater Creativity<\/ins>",
+              "No DOI cited. The work found by its title in Crossref differs:<br><b>authors:<\/b> Scheel is in the record but not in the reference; Isager is in the record but not in the reference"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a>",
-              "<a href='https://doi.org/10.1177/0956797614520714' target='_blank'>10.1177/0956797614520714<\/a>"
+              "<a href='https://doi.org/10.1177/0956797614520714' target='_blank'>10.1177/0956797614520714<\/a>",
+              "<a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a>"
             ]
           }
         ]
@@ -44,13 +44,49 @@
         "nrow": 1,
         "names": [
           "Reference",
-          "Suggested DOI"
+          "DOI",
+          "Registered with"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "Line one<br>line two"
+              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a>"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown (no answer from doi.org)"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Reference as printed",
+          "Why not suggested",
+          "Closest record"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Line one line two"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "The title search failed: run the module again."
             ]
           },
           {
@@ -63,6 +99,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

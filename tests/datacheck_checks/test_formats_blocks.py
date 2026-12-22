@@ -369,7 +369,7 @@ def test_tabular_usable() -> None:
 def test_scales_data() -> None:
     s = scales()
     assert list(s.columns) == ["name", "acronym", "code", "source"]
-    assert len(s) == 791
+    assert len(s) == 1601
     assert set(s["source"]) <= {"openscales", "curated"}
     assert all(str(dt) == "string" for dt in s.dtypes)
     s.loc[0, "name"] = "changed"

@@ -211,6 +211,7 @@
                   "name",
                   "description",
                   "datePublished",
+                  "dateModified",
                   "author",
                   "license",
                   "hasPart",
@@ -246,6 +247,12 @@
                     "t": "chr",
                     "v": [
                       "<date>"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "<datetime>"
                     ]
                   },
                   {
@@ -947,7 +954,8 @@
                   "encodingFormat",
                   "contentSize",
                   "sha256",
-                  "metacheck:dataType"
+                  "metacheck:dataType",
+                  "metacheck:notRead"
                 ],
                 "v": [
                   {
@@ -990,6 +998,12 @@
                     "t": "chr",
                     "v": [
                       "data"
+                    ]
+                  },
+                  {
+                    "t": "chr",
+                    "v": [
+                      "it holds no table, only an R list"
                     ]
                   }
                 ]
@@ -2309,6 +2323,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

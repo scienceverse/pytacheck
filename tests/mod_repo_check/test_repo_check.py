@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -1370,3 +1371,90 @@ def test_a_record_without_a_type_is_ignored_only_when_it_lists_files_but_no_data
     assert set(mo.table["repo_url"]) == {with_data}
     # the pdf-only record is gone from the metadata too; the empty one is kept
     assert set(mo["repo_metadata"]["repo_url"]) == {empty, with_data}
+
+
+def test_osf_license_from_license_id_with_registration_parent_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from metacheck.archives import osf, osf_metadata
+    from metacheck.module import ModuleError, module_run
+
+    parent_lic: list[str | None] = ["cc-by"]
+    reg_lic: list[str | None] = [None]
+    asked: list[str] = []
+
+    def fake_osf_info(osf_url: Any, **_: Any) -> pd.DataFrame:
+        url = osf_url if isinstance(osf_url, str) else next(iter(osf_url))
+        if "tp78a" in url.lower():
+            return pd.DataFrame(
+                {
+                    "osf_url": [url],
+                    "osf_id": ["tp78a"],
+                    "osf_type": ["registrations"],
+                    "parent": ["qw685"],
+                    "license_id": [reg_lic[0]],
+                    "kind": [None],
+                    "public": [True],
+                    "name": [None],
+                    "path": [None],
+                    "download_url": [None],
+                    "size": [None],
+                    "filetype": [None],
+                    "provider": [None],
+                }
+            )
+        return pd.DataFrame(
+            {
+                "osf_url": [url, url],
+                "osf_id": ["qw685", "f1"],
+                "osf_type": ["nodes", "files"],
+                "parent": [None, None],
+                "license_id": [parent_lic[0], None],
+                "kind": [None, "file"],
+                "public": [True, True],
+                "name": [None, "data.csv"],
+                "path": [None, "/data.csv"],
+                "download_url": [None, "https://osf.io/download/abcde"],
+                "size": [None, 10.0],
+                "filetype": [None, "data"],
+                "provider": [None, "osfstorage"],
+            }
+        )
+
+    def fake_license_name(ids: Any) -> Any:
+        if isinstance(ids, str) or ids is None:
+            if ids is not None:
+                asked.append(ids)
+            return "CC-By Attribution 4.0 International" if ids == "cc-by" else None
+        out = []
+        for x in ids:
+            if x is not None:
+                asked.append(str(x))
+            out.append("CC-By Attribution 4.0 International" if x == "cc-by" else None)
+        return out
+
+    monkeypatch.setattr("metacheck.utils.online", lambda *a, **k: True)
+    monkeypatch.setattr(osf, "osf_info", fake_osf_info)
+    monkeypatch.setattr(osf_metadata, "_osf_license_name", fake_license_name)
+
+    paper = pc.test_paper(["Data: https://doi.org/10.17605/OSF.IO/TP78A"])
+    mo = module_run(paper, "repo_check", peek_zips=False)
+    assert mo["repo_metadata"]["repo_url"].tolist() == ["https://osf.io/qw685"]
+    assert mo["repo_metadata"]["license"].tolist() == ["CC-By Attribution 4.0 International"]
+    assert pd.notna(mo["repo_metadata"]["paper_id"].iloc[0])
+    assert asked == ["cc-by"]
+
+    # a parent without a licence takes the registration's
+    parent_lic[0] = None
+    reg_lic[0] = "cc-by"
+    mo2 = module_run(paper, "repo_check", peek_zips=False)
+    assert mo2["repo_metadata"]["license"].tolist() == ["CC-By Attribution 4.0 International"]
+
+    # neither has one: no licence
+    reg_lic[0] = None
+    mo3 = module_run(paper, "repo_check", peek_zips=False)
+    assert pd.isna(mo3["repo_metadata"]["license"].iloc[0])
+
+    # removed parameter osf_license is rejected as an unused argument
+    with pytest.raises(ModuleError, match="osf_license"):
+        module_run(paper, "repo_check", peek_zips=False, osf_license=True)

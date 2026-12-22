@@ -906,7 +906,10 @@ def _xml2bib(ref: Any) -> dict[str, Any]:
         b["bib_type"] = "article"
         b["container"] = b["journal"]
         if b.get("year") is None or b["year"] == "":
-            b["year"] = xml_text(xml_find_first(ref, ".//note"))
+            # skip raw_reference notes, which contain DOIs ("10.1007/...") and other
+            # numbers that are not publication years
+            note = xml_text(xml_find_first(ref, ".//note[not(@type='raw_reference')]"))
+            b["year"] = note if note else "no year"
     elif b["booktitle"] != "":
         if b.get("title") is None or b["title"] == "":
             b["bib_type"] = "book"
@@ -994,8 +997,10 @@ def _tei_bib_columns(xml: Any) -> dict[str, list[Any]]:
     raw = [sub("[\t\r\n ]+$", "", sub("^[\t\r\n ]+", "", t)) for t in gsub(r"\s+", " ", raw)]
     cols["bib_text"] = [_join_doi(t, d) for t, d in zip(raw, cols["doi"], strict=True)]
 
-    # extract first occurrence of year from string
-    year = regextract(r"\b[12]\d{3}[a-z]?\b", cols["year"])
+    # extract first plausible publication year from string, ignoring DOI
+    # prefixes such as "10.1007/..."
+    cleaned_years = gsub(r"10\.\d{3,9}/\S+", " ", cols["year"], perl=True)
+    year = regextract(r"\b(1[5-9]\d{2}|20\d{2})[a-z]?\b", cleaned_years, perl=True)
     digits = gsub(r"\D", "", year)
     cols["year"] = list(coerce_column(pd.Series(digits, dtype=object), "integer"))
     cols["year_suffix"] = gsub(r"\d", "", year)

@@ -14,6 +14,9 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
+      "download_failed",
+      "download_oversize",
       "findings",
       "careless",
       "demographics",
@@ -1548,11 +1551,11 @@
           "#### Data Tree",
           "Where the files sit within each repository. Each file is followed by how it was classified, which study it belongs to; junk files, hidden files and empty folders are marked.",
           "**Repository: https://osf.io/trial**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    ├── demographics.csv  📊 data ex1\n    ├── sub-01.csv        📊 data ex1\n    └── sub-02.csv        📊 data ex1\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n└── data/\n    ├── demographics.csv  📊 data repo 1\n    ├── sub-01.csv        📊 data repo 1\n    └── sub-02.csv        📊 data repo 1\n```\n:::",
           "**Repository: https://osf.io/manif**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── analysis.R  💻 code          ex2\n├── data.csv    📊 data          ex2\n├── files.csv   📖 documentation ex2\n└── paper.pdf   📖 documentation ex2\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── analysis.R  💻 code          repo 2\n├── data.csv    📊 data          repo 2\n├── files.csv   📖 documentation repo 2\n└── paper.pdf   📖 documentation repo 2\n```\n:::",
           "**Repository: https://osf.io/abcde**",
-          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── data/\n│   └── study.csv     📊 data      ex3\n├── materials/\n│   └── stimulus.png  📁 materials ex3\n├── analysis.R        💻 code      ex3\n└── README.md         📄 readme\n```\n:::",
+          "::: {style=\"max-height: 40em; overflow: auto;\"}\n```\n├── data/\n│   └── study.csv     📊 data      repo 3\n├── materials/\n│   └── stimulus.png  📁 materials repo 3\n├── analysis.R        💻 code      repo 3\n└── README.md         📄 readme\n```\n:::",
           "#### Data Files",
           "::: {.panel-tabset}\n\n## demographics.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">21<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">34<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">28<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">45<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-01.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## sub-02.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">rt<\/th><th>stimulus<\/th><th>response<\/th><th>trial_<wbr>type<\/th><th class=\"dt-right\">trial_<wbr>index<\/th><th class=\"dt-right\">time_<wbr>elapsed<\/th><th>internal_<wbr>node_<wbr>id<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">812<\/td><td>&lt;p>A&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">0<\/td><td class=\"dt-right\">900<\/td><td>0.0-0.0<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">640<\/td><td>&lt;p>B&lt;/p><\/td><td>j<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">1<\/td><td class=\"dt-right\">1600<\/td><td>0.0-1.0<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">702<\/td><td>&lt;p>C&lt;/p><\/td><td>f<\/td><td>html-keyboard-response<\/td><td class=\"dt-right\">2<\/td><td class=\"dt-right\">2400<\/td><td>0.0-2.0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## data.csv\n\n\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">y<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">2.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">3.5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">1.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n## study.csv\n\n\n```{=html}\n<div class=\"datatables\" data-page-length=\"10\"><div class=\"dt-top\"><label class=\"dt-length\">Show <select aria-label=\"rows per page\"><option value=\"10\" selected>10<\/option><option value=\"25\">25<\/option><option value=\"50\">50<\/option><option value=\"-1\">All<\/option><\/select> rows<\/label><nav class=\"dt-paging\" aria-label=\"pages\"><\/nav><\/div><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th class=\"dt-right\">id<\/th><th class=\"dt-right\">age<\/th><th>gender<\/th><th class=\"dt-right\">score<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td class=\"dt-right\">1<\/td><td class=\"dt-right\">23<\/td><td>Male<\/td><td class=\"dt-right\">0.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">2<\/td><td class=\"dt-right\">35<\/td><td>Female<\/td><td class=\"dt-right\">1<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">3<\/td><td class=\"dt-right\">41<\/td><td>Male<\/td><td class=\"dt-right\">1.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">4<\/td><td class=\"dt-right\">29<\/td><td>Female<\/td><td class=\"dt-right\">2<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">5<\/td><td class=\"dt-right\">30<\/td><td>Male<\/td><td class=\"dt-right\">2.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">6<\/td><td class=\"dt-right\">22<\/td><td>Female<\/td><td class=\"dt-right\">3<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">7<\/td><td class=\"dt-right\">19<\/td><td>Male<\/td><td class=\"dt-right\">3.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">8<\/td><td class=\"dt-right\">55<\/td><td>Female<\/td><td class=\"dt-right\">4<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">9<\/td><td class=\"dt-right\">61<\/td><td>Male<\/td><td class=\"dt-right\">4.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">10<\/td><td class=\"dt-right\">44<\/td><td>Female<\/td><td class=\"dt-right\">5<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">11<\/td><td class=\"dt-right\">38<\/td><td>Male<\/td><td class=\"dt-right\">5.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">12<\/td><td class=\"dt-right\">27<\/td><td>Female<\/td><td class=\"dt-right\">6<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">13<\/td><td class=\"dt-right\">33<\/td><td>Male<\/td><td class=\"dt-right\">6.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">14<\/td><td class=\"dt-right\">25<\/td><td>Female<\/td><td class=\"dt-right\">7<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">15<\/td><td class=\"dt-right\">48<\/td><td>Male<\/td><td class=\"dt-right\">7.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">16<\/td><td class=\"dt-right\">52<\/td><td>Female<\/td><td class=\"dt-right\">8<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">17<\/td><td class=\"dt-right\">36<\/td><td>Male<\/td><td class=\"dt-right\">8.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">18<\/td><td class=\"dt-right\">40<\/td><td>Female<\/td><td class=\"dt-right\">9<\/td><\/tr><tr class=\"odd\"><td class=\"dt-right\">19<\/td><td class=\"dt-right\">21<\/td><td>Male<\/td><td class=\"dt-right\">9.5<\/td><\/tr><tr class=\"even\"><td class=\"dt-right\">20<\/td><td class=\"dt-right\">26<\/td><td>Female<\/td><td class=\"dt-right\">10<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n\n\n:::",
           "#### Descriptives Overview\n\nWe found 0 columns with at least one missing value.",
@@ -1671,6 +1674,18 @@
             ]
           }
         ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
+        ]
+      },
+      {
+        "t": "null"
+      },
+      {
+        "t": "null"
       },
       {
         "t": "df",
@@ -1816,9 +1831,11 @@
           "data_format",
           "group",
           "referenced_by",
+          "group_by_repo",
           "source_file",
           "tabular_usable",
-          "non_tabular_reason"
+          "non_tabular_reason",
+          "not_read_reason"
         ],
         "v": [
           {
@@ -2053,6 +2070,22 @@
             ]
           },
           {
+            "t": "lgl",
+            "v": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              false,
+              true,
+              true,
+              true
+            ]
+          },
+          {
             "t": "chr",
             "v": [
               "demographics.csv",
@@ -2082,6 +2115,22 @@
               true,
               true,
               true
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
             ]
           },
           {
@@ -2612,6 +2661,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

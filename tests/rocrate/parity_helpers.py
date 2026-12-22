@@ -167,6 +167,7 @@ def rc_clean(x: Any, base: Path) -> Any:
     if isinstance(x, str):
         for r in dict.fromkeys([os.path.realpath(base), str(base)]):
             x = x.replace(r, "<tmp>")
+        x = re.sub(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "<datetime>", x)
         x = x.replace(time.strftime("%Y-%m-%d"), "<date>")
         return re.sub(r"described by metacheck [^ ]+[.]$", "described by metacheck <version>.", x)
     if isinstance(x, dict):

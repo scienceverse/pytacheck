@@ -122,11 +122,20 @@ def psychsci3() -> Any:
 
 def chain(paper: Any, modules: Sequence[str]) -> Any:
     """Run modules one after another (``module_run(module_run(paper, m1), m2)`` ...)."""
+    from metacheck import utils
     from metacheck.module import module_run
 
     out = paper
     for m in modules:
-        out = module_run(out, m)
+        if m == "ref_accuracy":
+            saved = utils.online
+            utils.online = lambda *a, **k: False  # type: ignore[assignment]
+            try:
+                out = module_run(out, m)
+            finally:
+                utils.online = saved
+        else:
+            out = module_run(out, m)
     return out
 
 

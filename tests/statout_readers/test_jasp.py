@@ -343,3 +343,20 @@ def test_import_jasp_recovers_numbers_via_labels_and_keeps_explicit_neg1_key(
     assert df.attrs["col_attrs"]["mapped"]["labels"] == [("low", 10.0), ("high", 20.0)]
     assert df["neg"].tolist() == [-1.0, 0.0, -1.0]
     assert df.attrs["col_attrs"]["neg"]["labels"] == [("Missing", -1.0), ("Valid", 0.0)]
+
+
+def test_read_archive_json_drops_truncated_utf8(tmp_path: Path) -> None:
+    """Port of test-jasp.R: .read_archive_json drops a character JASP cut in half."""
+    from metacheck.statout.jasp import _read_archive_json
+
+    f = tmp_path / "cut.json"
+    f.write_bytes(b'{"a": "dok\xc5\x82adnie", "b": "najbli\xc5"}')
+    with pytest.raises(UnicodeDecodeError):
+        f.read_text(encoding="utf-8")
+    j = _read_archive_json(f)
+    assert j["a"] == "dokładnie"
+    assert j["b"] == "najbli"
+    # also works from raw bytes and binary streams (e.g. zipfile.ZipFile.open)
+    with open(f, "rb") as fh:
+        assert _read_archive_json(fh) == j
+    assert _read_archive_json(f.read_bytes()) == j

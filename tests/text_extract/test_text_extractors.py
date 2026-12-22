@@ -76,6 +76,7 @@ def test_extract_urls_demo(demo) -> None:
         "section_id",
         "page_number",
         "formatted",
+        "kind",
         "paper_id",
         "header",
         "section_type",

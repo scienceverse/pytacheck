@@ -179,8 +179,8 @@ def test_scales_described_with_items_unassigned_and_osd_files(tmp_path: Path) ->
     ]
     assert sp["metacheck:reliability"]["alpha"] > 0.7
     assert sp["metacheck:reversedItems"] == ["panas_3"]
-    assert sp["metacheck:grim"]["testable"] == "yes"
-    assert sp["metacheck:grim"]["scoreStep"] == pytest.approx(0.25)
+    assert sp["metacheck:scoredAs"] == "mean"
+    assert "metacheck:grim" not in sp
     assert sp["metacheck:selectionProbability"] >= 0.3
 
     sb = scales[b_idx]

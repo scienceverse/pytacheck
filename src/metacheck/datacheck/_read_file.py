@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import os
 import warnings
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 
@@ -77,11 +77,11 @@ def _file_scan_put(path: str | os.PathLike[str], sheet: str | int, raw: pd.DataF
 
 def _file_scan_get(path: str | os.PathLike[str], sheet: str | int = 1) -> pd.DataFrame | None:
     """Retrieve the cached first text rows of *sheet*, or ``None``."""
-    return _file_cache_entry(path).get("scan", {}).get(str(sheet))
+    return cast(pd.DataFrame | None, _file_cache_entry(path).get("scan", {}).get(str(sheet)))
 
 
 def _file_facts_put(path: str | os.PathLike[str], name: str, facts: dict[str, Any]) -> None:
-    """Cache the spreadsheet inspection findings for sheet *name*."""
+    """Cache per-file facts (spreadsheet inspection findings or R object metadata)."""
     entry = _file_cache_entry(path)
     facts_map = dict(entry.get("facts") or {})
     facts_map[name] = facts
@@ -89,8 +89,8 @@ def _file_facts_put(path: str | os.PathLike[str], name: str, facts: dict[str, An
 
 
 def _file_facts_get(path: str | os.PathLike[str], name: str) -> dict[str, Any] | None:
-    """Retrieve cached spreadsheet inspection findings for sheet *name*, or ``None``."""
-    return _file_cache_entry(path).get("facts", {}).get(name)
+    """Retrieve cached per-file facts for *name*, or ``None``."""
+    return cast(dict[str, Any] | None, _file_cache_entry(path).get("facts", {}).get(name))
 
 
 def _data_read_file(path: str | os.PathLike[str]) -> dict[str, Any]:

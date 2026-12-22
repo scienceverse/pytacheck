@@ -306,15 +306,72 @@ def _stat_bound_or_variance_fits(table: pd.DataFrame) -> list[bool | None]:
     return out
 
 
+def _non_ref_text_rows(paper: Any) -> pd.DataFrame:
+    """Port of ``.non_ref_text_rows()`` of ``R/stats.R``.
+
+    Manuscript text rows excluding the reference list (``section_type == "references"``
+    or ``text.kind == "reference"`` in bibr 13.x). Used where cited paper titles in
+    the bibliography should not count as statements by the paper itself.
+    """
+    from metacheck._values import is_missing
+    from metacheck.papers.tables import paper_table
+
+    tx = paper_table(paper, "text")
+    if not isinstance(tx, pd.DataFrame) or len(tx) == 0:
+        return tx
+    is_ref = [False] * len(tx)
+    if "kind" in tx.columns:
+        for i, k in enumerate(tx["kind"].tolist()):
+            if not is_missing(k) and str(k).lower() == "reference":
+                is_ref[i] = True
+    if "section_id" in tx.columns:
+        try:
+            sec = paper_table(paper, "section", cols=["section_id", "section_type"])
+        except Exception:
+            sec = None
+        if (
+            isinstance(sec, pd.DataFrame)
+            and len(sec)
+            and {"section_id", "section_type"} <= set(sec.columns)
+        ):
+            ref_sections: set[tuple[str, str]] = set()
+            for pid, sid, stype in zip(
+                sec["paper_id"].tolist(),
+                sec["section_id"].tolist(),
+                sec["section_type"].tolist(),
+                strict=True,
+            ):
+                if not is_missing(stype) and str(stype).lower() == "references":
+                    ref_sections.add(
+                        (
+                            "NA" if is_missing(pid) else str(pid),
+                            "NA" if is_missing(sid) else str(sid),
+                        )
+                    )
+            if ref_sections:
+                for i, (pid, sid) in enumerate(
+                    zip(tx["paper_id"].tolist(), tx["section_id"].tolist(), strict=True)
+                ):
+                    key = (
+                        "NA" if is_missing(pid) else str(pid),
+                        "NA" if is_missing(sid) else str(sid),
+                    )
+                    if key in ref_sections:
+                        is_ref[i] = True
+    if not any(is_ref):
+        return tx
+    return tx.loc[[not r for r in is_ref]].reset_index(drop=True)
+
+
 def _paper_says_one_sided(paper: Any) -> pd.Series:
     """Port of ``.paper_says_one_sided()`` of ``R/stats.R``.
 
-    Whether a paper says its tests are one-sided anywhere in its text, as a
-    boolean Series by ``paper_id``: statcheck reads one sentence at a time.
+    Whether a paper says its tests are one-sided anywhere in its text (excluding
+    the reference list), as a boolean Series by ``paper_id``: statcheck reads one
+    sentence at a time.
     """
     from metacheck.core.doc import Doc
     from metacheck.papers.model import Paper
-    from metacheck.papers.tables import paper_table
 
     rx = compile_r(_ONE_SIDED_RX, ignore_case=True, perl=True)
     scanner = _one_sided_scanner()
@@ -325,40 +382,39 @@ def _paper_says_one_sided(paper: Any) -> pd.Series:
             if "text" not in doc.missing:
                 if doc.n == 0:
                     return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
-                cand = scanner.row_hits(doc.text)
                 sec_types = doc.section_type
+                kinds = doc.values("kind") if "kind" in doc.columns else None
+
+                def _is_ref_row(idx: int) -> bool:
+                    st = sec_types[idx]
+                    if isinstance(st, str) and st.lower() == "references":
+                        return True
+                    if kinds is not None:
+                        kv = kinds[idx]
+                        if isinstance(kv, str) and kv.lower() == "reference":
+                            return True
+                    return False
+
+                if all(_is_ref_row(i) for i in range(doc.n)):
+                    return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
+                cand = scanner.row_hits(doc.text)
                 hit = any(
                     rx.search(doc.text[i]) is not None
                     for i in cand
-                    if doc.text[i] is not None and sec_types[i] != "references"
+                    if doc.text[i] is not None and not _is_ref_row(i)
                 )
                 pid = doc.paper_id
                 if pid is None or pd.isna(pid):
                     return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
                 return pd.Series([hit], index=pd.Index([pid], name="paper_id"), dtype=bool)
-    tx = paper_table(paper, "text", cols=["text", "section_id"])
-    if len(tx) == 0:
+    tx = _non_ref_text_rows(paper)
+    if not isinstance(tx, pd.DataFrame) or len(tx) == 0 or "text" not in tx.columns:
         return pd.Series([], dtype=bool, index=pd.Index([], dtype=object))
     raw_texts = [None if pd.isna(t) else str(t) for t in tx["text"].tolist()]
     cand = scanner.row_hits(raw_texts)
-    ref_sections: set[tuple[Any, Any]] = set()
-    if cand and "section_id" in tx.columns:
-        sec = paper_table(paper, "section", cols=["section_id", "section_type"])
-        if len(sec) and {"paper_id", "section_id", "section_type"} <= set(sec.columns):
-            is_ref = (sec["section_type"].astype("string") == "references").fillna(False)
-            for pid, sid in zip(
-                sec.loc[is_ref, "paper_id"].tolist(),
-                sec.loc[is_ref, "section_id"].tolist(),
-                strict=True,
-            ):
-                if not pd.isna(pid) and not pd.isna(sid):
-                    ref_sections.add((pid, sid))
     pids = tx["paper_id"].tolist()
-    sids = tx["section_id"].tolist() if "section_id" in tx.columns else None
     says = [False] * len(raw_texts)
     for i in cand:
-        if ref_sections and sids is not None and (pids[i], sids[i]) in ref_sections:
-            continue
         t = raw_texts[i]
         if t is not None and rx.search(t) is not None:
             says[i] = True

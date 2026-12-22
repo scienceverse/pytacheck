@@ -449,6 +449,7 @@ def _match_sandbox(sandbox: Any) -> str:
         "results_dir": "when `paper` is a paperlist and `workers > 1`, an\n"
         "optional directory to write each paper's full result to as soon as it\n"
         "finishes.",
+        "llm": "whether this check may use the language model (TRUE or FALSE). The default copies the global setting `llm_use()`; give TRUE or FALSE to set it for this check only. A check that this check starts itself gets the same value",
     },
 )
 def reproducibility_check(
@@ -478,6 +479,7 @@ def reproducibility_check(
     tables_dir: str | os.PathLike[str] | None = None,
     workers: int = 1,
     results_dir: str | os.PathLike[str] | None = None,
+    llm: bool | None = None,
 ) -> dict[str, Any]:
     """Port of inst/modules/reproducibility_check.R::reproducibility_check().
 
@@ -538,6 +540,7 @@ def reproducibility_check(
             local_only=local_only,
             model=model,
             params=params,
+            llm=llm,
             execute=execute,
             sandbox=sandbox,
             docker_use_declared_version=docker_use_declared_version,
@@ -576,6 +579,7 @@ def reproducibility_check(
             local_only=local_only,
             model=model,
             params=params,
+            llm=llm,
             execute=execute,
             sandbox=sandbox,
             docker_use_declared_version=docker_use_declared_version,

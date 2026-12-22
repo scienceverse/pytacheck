@@ -111,9 +111,13 @@ def _rows_frame(rows: Sequence[Mapping[str, str | None]]) -> pd.DataFrame:
 
         When the article links an OSF project and not the registration, the registrations made from that project are read, and the report says that the article links the project. When the sentence with the link says the study was registered, and no registration was made from the project, the report says so and the check is yellow: a project can be changed after the fact. An Open-Ended Registration, the OSF's free-text template that is also used to store a fixed copy of files, counts as a preregistration only when the article says, without denying it, that the study was preregistered, or the sentence with the link says it was registered; otherwise it is named in the report and not counted (`open_ended_not_counted`). The OSF is asked once per linked id, and the answers are kept for the session (`osf_cache_clear()`).
 
+        The module also finds the registration numbers of other study registries in the text and links of the article (`registration_ids()`): ClinicalTrials.gov, ISRCTN, the EU registers (EudraCT, CTIS), the WHO's primary clinical trial registries (ANZCTR, ChiCTR, DRKS, CTRI, jRCT and UMIN, PACTR, IRCT, the Netherlands Trial Register, ReBEC, CRiS, TCTR and others), PROSPERO and INPLASY, the AEA RCT Registry, EGAP, RIDIE, PreclinicalTrials.eu and the Animal Study Registry. These are named in the report with a link to the record where one can be made, and returned as `registrations`; they are not counted in `preregistration`. The summary table gives their number (`registrations_other`) and the numbers themselves (`registration_ids`). The study's own registrations on ClinicalTrials.gov (`ctgov_info()`, up to 100 in one request), ISRCTN (`isrctn_info()`, up to 40 in one request), DRKS (`drks_info()`, one request every 10 seconds), the EU Clinical Trials Register (`euctr_info()`, up to 5 in one request), CTIS (`ctis_info()`, one request each), the AEA RCT Registry (`aea_info()`, one request each), PreclinicalTrials.eu (`pcte_info()`, all in one request), the Animal Study Registry (`asr_info()`, its DataCite metadata), INPLASY (`inplasy_info()`, the protocol's PDF) , PROSPERO (`prospero_info()`, one request each) and, from a snapshot of the WHO ICTRP when there is one (`ictrp_info()`, no requests), the other registries of the WHO network (ANZCTR, ChiCTR, CRiS, CTRI, jRCT and UMIN, IRCT, PACTR, the Dutch register and others) are read. For ClinicalTrials.gov the report gives when each was registered and the study started, the sample size and the primary outcomes; ClinicalTrials.gov gives the current version of a registration, which may have been changed since the study started. For ISRCTN, which keeps the earlier text of a changed item, it gives when the trial was registered and recruitment started, which items have changed, and the primary outcomes as registered. For PROSPERO, which keeps every version, it gives when the review was registered and started, how far the review was when it was registered, which items have changed since, and the main outcomes as registered. They are returned as `registration_info`, and `registered_after_start` in the summary table counts those registered after the study started (for a review on PROSPERO: after data extraction had started), which makes the check yellow. The content of the other registries is not read yet.
+
         The summary table also says what the article itself states: `not_preregistered` (with the sentence in `not_preregistered_statement`) when it says the study was not preregistered, and `registered_report` when the article type or the title names a Registered Report.
 
-        If you want to extend the package to be able to download information from other preregistration sites, reach out to the Metacheck development team.
+        In the table, `sample_size_text` is the answer about the sample size as it was written, and `sample_size` the sample size as a whole number only when the whole answer is one ("120", "1,200"; not "14 people"), as the other registries give it.
+
+        If you want to extend the package to be able to download information from other registries, reach out to the Metacheck development team.
     """,
     keywords=["method"],
     requires=["network"],
@@ -123,13 +127,18 @@ def _rows_frame(rows: Sequence[Mapping[str, str | None]]) -> pd.DataFrame:
             "if TRUE, reuse a previously cached AsPredicted preregistration (see "
             "`aspredicted_info()` and `repo_info_cache_clear()`) instead of asking again"
         ),
+        "llm": (
+            "whether this check may use the language model (TRUE or FALSE); the default "
+            "copies the global setting `llm_use()`. This check calls no model itself, so "
+            "the value has no effect yet"
+        ),
     },
     author=[
         "Daniel Lakens <D.Lakens@tue.nl>",
         "Lisa DeBruine <lisa.debruine@glasgow.ac.uk>",
     ],
 )
-def prereg_check(paper: Any, cache: bool = False) -> dict[str, Any]:
+def prereg_check(paper: Any, cache: bool = False, llm: bool | None = None) -> dict[str, Any]:  # noqa: ARG001
     """Port of inst/modules/prereg_check.R::prereg_check().
 
     Finds OSF and AsPredicted links, keeps the OSF links that are
@@ -180,9 +189,14 @@ def _prereg_check_body(
     suppress_messages: Any,
 ) -> dict[str, Any]:
 
+    from metacheck.prereg.registries import registration_ids
+
     # table ----
     links_ap = aspredicted_links(paper)
     links_osf = osf_links(paper)
+    # registration numbers of the other registries (ClinicalTrials.gov, ISRCTN,
+    # the WHO's primary registries, PROSPERO, ...): found and named, and read where supported
+    regs_other = registration_ids(paper)
 
     # what the article itself says ----
     # Whether it says the study was (not) preregistered, and whether it is a Registered Report
@@ -199,6 +213,8 @@ def _prereg_check_body(
                 "summary_table": _no_prereg_summary(paper),
             },
             said,
+            regs_other=regs_other,
+            cache=cache,
         )
 
     ## AsPredicted & OSF preregs ----
@@ -326,7 +342,7 @@ def _prereg_check_body(
         }
         if project_only:
             resp["report"] = [summary_text, project_only_text]
-        return _finish(resp, said, flagged)
+        return _finish(resp, said, flagged, regs_other=regs_other, cache=cache)
 
     inaccessible_regs = href_of(inaccessible_ids)
     unreachable_regs = href_of(unreachable_ids)
@@ -369,6 +385,14 @@ def _prereg_check_body(
 
     # make sure all items are not lists
     prereg_info = _rows_frame([*ps, *ap_rows])
+    # collapse_field() made every field text; the sample size is a number, as
+    # in the other registries, and the answer is in sample_size_text (#889)
+    if "sample_size_text" in prereg_info.columns:
+        prereg_info["sample_size"] = pd.Series(
+            _prereg._prereg_sample_count(prereg_info["sample_size_text"]),
+            dtype="Int64",
+            index=prereg_info.index,
+        )
     n_inacc = len(inaccessible_regs)
     n_unreach = len(unreachable_regs)
     n_inacc_ap = len(inaccessible_ap)
@@ -439,6 +463,8 @@ def _prereg_check_body(
             },
             said,
             flagged,
+            regs_other=regs_other,
+            cache=cache,
         )
 
     if "via_project" not in prereg_info.columns:
@@ -557,10 +583,12 @@ def _prereg_check_body(
             },
             said,
             flagged,
+            regs_other=regs_other,
+            cache=cache,
         )
 
     # report ----
-    has_sample_size = "sample_size" in counted.columns
+    has_sample_size = "sample_size_text" in counted.columns
     report_text = (
         "Meta-scientific research has shown that deviations from preregistrations are often "
         "not reported or checked, and that the most common deviations concern the sample "
@@ -578,7 +606,16 @@ def _prereg_check_body(
         link_cols["template"] = counted["template_name"].reset_index(drop=True)
     prereg_link_table = pd.DataFrame(link_cols)
 
-    samplesize_table = counted.loc[:, ["id", "sample_size"]] if has_sample_size else None
+    samplesize_table = (
+        pd.DataFrame(
+            {
+                "id": counted["id"].reset_index(drop=True),
+                "sample_size": counted["sample_size_text"].reset_index(drop=True),
+            }
+        )
+        if has_sample_size
+        else None
+    )
 
     ## prereg table ----
     # Remove columns where all values are NA, and the two that say how the registration was
@@ -592,7 +629,11 @@ def _prereg_check_body(
         {
             "Field": pd.Series(keep, dtype="string"),
             **{
-                f"Preregistration {i + 1}": pd.Series(cells[:, i], dtype="string") for i in range(n)
+                f"Preregistration {i + 1}": pd.Series(
+                    [None if is_missing(v) else str(v) for v in cells[:, i]],
+                    dtype="string",
+                )
+                for i in range(n)
             },
         }
     )
@@ -635,6 +676,8 @@ def _prereg_check_body(
         },
         said,
         flagged,
+        regs_other=regs_other,
+        cache=cache,
     )
 
 
@@ -670,9 +713,19 @@ def _finish(
     resp: dict[str, Any],
     said: Mapping[str, Any],
     flagged: Mapping[str, Mapping[str, int]] | None = None,
+    *,
+    regs_other: pd.DataFrame | None = None,
+    cache: bool = False,
 ) -> dict[str, Any]:
     """Every result leaves through here: the summary table gets the columns for what the article
-    says (and the flagged counts), and the report the sentences about it."""
+    says (and the flagged counts and other registries), and the report the sentences about it."""
+    from metacheck._r.frames import bind_rows
+    from metacheck.prereg.readers import _prereg_readers
+    from metacheck.prereg.registries import _empty_result
+
+    if regs_other is None:
+        regs_other = _empty_result()
+
     st = resp["summary_table"].copy()
     ids = [str(p) for p in st["paper_id"].tolist()]
     for col in ("project_without_registration", "open_ended_not_counted"):
@@ -689,7 +742,158 @@ def _finish(
         [bool(said["registered_report"][pos[p]]) if p in pos else False for p in ids],
         dtype="boolean",
     )
-    resp = {**resp, "summary_table": st}
+
+    # the registrations of the study in other registries, per paper ("" and
+    # not NA); a trial the article only mentions is not counted
+    own_mask = (regs_other["role"] == "registration").fillna(False).to_numpy(dtype=bool)
+    own = regs_other.loc[own_mask].reset_index(drop=True)
+    mentioned = regs_other.loc[~own_mask].reset_index(drop=True)
+
+    n_other = _table(own["paper_id"].tolist())
+    st["registrations_other"] = pd.Series([int(n_other.get(p, 0)) for p in ids], dtype="Int64")
+    own_ids_by_paper: dict[str, list[str]] = {}
+    for pid_v, rid_v in zip(own["paper_id"].tolist(), own["id"].tolist(), strict=True):
+        if not is_missing(pid_v) and not is_missing(rid_v):
+            own_ids_by_paper.setdefault(str(pid_v), []).append(str(rid_v))
+    st["registration_ids"] = pd.Series(
+        ["; ".join(own_ids_by_paper.get(p, [])) for p in ids], dtype="string"
+    )
+
+    # the study's own registrations in the registries metacheck reads
+    readers = _prereg_readers()
+    own_read_vias = {str(v) for v in own["read_via"].tolist() if not is_missing(v)}
+    info_by: dict[str, pd.DataFrame] = {}
+    read_pairs: set[tuple[str, str]] = set()
+    for rv in readers:
+        if rv not in own_read_vias:
+            continue
+        sub_own = own.loc[(own["read_via"] == rv).fillna(False)].reset_index(drop=True)
+        x = readers[rv]["info"](sub_own, cache=cache)
+        x = x.loc[x["error"].isna()].reset_index(drop=True)
+        for pid_v, rid_v in zip(x["paper_id"].tolist(), x["id"].tolist(), strict=True):
+            read_pairs.add((_paste1(pid_v), _paste1(rid_v)))
+        # one row per registration of a paper ("CRD42018089581" and its record
+        # link "PROSPERO record 89581" are one)
+        if len(x) > 0:
+            seen_pu: set[tuple[str, str]] = set()
+            keep_x: list[bool] = []
+            for pid_v, url_v in zip(x["paper_id"].tolist(), x["url"].tolist(), strict=True):
+                pu = (_paste1(pid_v), _paste1(url_v))
+                if pu in seen_pu:
+                    keep_x.append(False)
+                else:
+                    seen_pu.add(pu)
+                    keep_x.append(True)
+            x = x.loc[keep_x].reset_index(drop=True)
+        if len(x) > 0:
+            info_by[rv] = x
+
+    late_rows: list[tuple[str | None, str | None]] = []
+    for df_r in info_by.values():
+        mask_l = (df_r["registered_prospectively"] == False).fillna(False).to_numpy(dtype=bool)  # noqa: E712
+        for pid_v, rid_v in zip(
+            df_r.loc[mask_l, "paper_id"].tolist(),
+            df_r.loc[mask_l, "id"].tolist(),
+            strict=True,
+        ):
+            late_rows.append(
+                (
+                    None if is_missing(pid_v) else str(pid_v),
+                    None if is_missing(rid_v) else str(rid_v),
+                )
+            )
+    n_late = _table([p for p, _ in late_rows])
+    st["registered_after_start"] = pd.Series([int(n_late.get(p, 0)) for p in ids], dtype="Int64")
+
+    resp = {**resp, "summary_table": st, "registrations": regs_other}
+    if info_by:
+        resp["registration_info"] = bind_rows(list(info_by.values())).reset_index(drop=True)
+
+    def as_table(x: pd.DataFrame) -> pd.DataFrame:
+        reg_col = [
+            str(rid) if is_missing(u) else link(str(u), str(rid))
+            for u, rid in zip(x["url"].tolist(), x["id"].tolist(), strict=True)
+        ]
+        cols_t: dict[str, Any] = {}
+        if len(st) > 1:
+            cols_t["paper_id"] = x["paper_id"].reset_index(drop=True)
+        cols_t["registry"] = x["registry_name"].reset_index(drop=True)
+        cols_t["registration"] = pd.Series(reg_col, dtype="string")
+        return pd.DataFrame(cols_t)
+
+    if len(regs_other) > 0:
+        old_summary = resp.get("summary_text")
+        other_text: list[Any] = []
+        if len(own) > 0:
+            reg_names = _unique(str(v) for v in own["registry_name"].tolist() if not is_missing(v))
+            if resp.get("summary_text") == "No preregistration links were found.":
+                resp["summary_text"] = "No OSF or AsPredicted preregistration links were found."
+            resp["summary_text"] = (
+                f"{resp['summary_text']} We found {len(own)} registration{plural(len(own))} "
+                f"in other registries ({', '.join(reg_names)})."
+            )
+            if late_rows:
+                prospero_ids = (
+                    {str(v) for v in info_by["prospero"]["id"].tolist() if not is_missing(v)}
+                    if "prospero" in info_by
+                    else set()
+                )
+                prospero_note = (
+                    " (for a review: after data extraction had started)"
+                    if any(rid in prospero_ids for _, rid in late_rows if rid is not None)
+                    else ""
+                )
+                resp["summary_text"] = (
+                    f"{resp['summary_text']} {len(late_rows)} "
+                    f"{plural(len(late_rows), 'was', 'were')} registered after the study "
+                    f"started{prospero_note}."
+                )
+            for rv, df_r in info_by.items():
+                other_text.extend(readers[rv]["report"](df_r, len(st) > 1))
+            read_mask = [
+                (_paste1(p), _paste1(rid)) in read_pairs
+                for p, rid in zip(own["paper_id"].tolist(), own["id"].tolist(), strict=True)
+            ]
+            unread = own.loc[[not r for r in read_mask]].reset_index(drop=True)
+            if len(unread) > 0:
+                unread_names = _unique(
+                    str(v) for v in unread["registry_name"].tolist() if not is_missing(v)
+                )
+                n_u = len(unread)
+                other_text.extend(
+                    [
+                        f"The article names {n_u} registration{plural(n_u)} in "
+                        f"{plural(len(unread_names), 'a registry', 'registries')} that metacheck "
+                        f"cannot read yet. Check {plural(n_u, 'it', 'them')} by hand, and compare "
+                        f"{plural(n_u, 'it', 'them')} with the article:",
+                        scroll_table(as_table(unread)),
+                    ]
+                )
+        if len(mentioned) > 0:
+            n_m = len(mentioned)
+            sec = collapse_section(
+                [
+                    f"The article also names {n_m} registered "
+                    f"stud{plural(n_m, 'y', 'ies')} without saying "
+                    f"{plural(n_m, 'it is', 'they are')} the study's own registration:",
+                    scroll_table(as_table(mentioned)),
+                ],
+                "Other registered studies named in the article",
+            )
+            other_text.extend(sec if isinstance(sec, list) else [sec])
+
+        cur_report = resp.get("report")
+        if cur_report is None:
+            rep_list: list[Any] = [resp["summary_text"]]
+        else:
+            rep_list = list(cur_report) if isinstance(cur_report, list) else [cur_report]
+            if rep_list and rep_list[0] == old_summary:
+                rep_list[0] = resp["summary_text"]
+        resp["report"] = [*rep_list, *other_text]
+        if len(own) > 0 and resp.get("traffic_light") == "na":
+            resp["traffic_light"] = "info"
+        if late_rows and resp.get("traffic_light") in ("na", "info"):
+            resp["traffic_light"] = "yellow"
 
     said_text: list[str] = []
     if len(st) == 1:

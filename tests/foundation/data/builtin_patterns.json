@@ -1,6 +1,11 @@
 {
 "triples": [
 [
+"(?-i:\\bPDB\\b)",
+false,
+true
+],
+[
 "(?:[ηƞȠɳ]\\s*[²2₂]?\\s*|(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+|²\\s*|[Δ∆])?\\b[pP]-?(values?|s|['’]s)?(?:[\\s_-]?(?i:adj(?:usted)?|corr(?:ected)?|uncorr(?:ected)?|unc|fwer?|fdr|bonf(?:erroni)?|holm|tukey|perm(?:uted|utation)?|boot|mcmc|int(?:eraction)?|trend|het(?:erogeneity)?|cluster|svc|anova|mantel|wilcox(?:on)?|mann.?whitney|mwu?|kruskal(?:.?wallis)?|kw|kolmogorov(?:.?smirnov)?|ks|fisher|binom(?:ial)?|chi.?(?:2|sq(?:uared?)?)|χ²?2?|lrt|wald|log.?rank|t.?test|welch|dunn|games.?howell|spearman|pearson)(?![\\w]))?\\s*(?:\\(?\\s*(?i:one|two|1|2)[\\s-]?(?i:sided|tailed)\\s*\\)?\\s*)?[=<>~≈≠≤≥≪≫]{1,2}\\s*([-−–À]\\s*\\d?\\.\\d+)",
 false,
 true
@@ -91,7 +96,7 @@ true,
 true
 ],
 [
-"(?:https?://)?(?:www\\.)?data\\.4tu\\.nl/(?:articles|datasets)/[A-Za-z0-9/_.-]*|(?:https?://)?(?:doi\\.org/)?10\\.4121/(?:uuid:)?[A-Za-z0-9-]+(?:\\.v[0-9]+)?",
+"(?:https?://)?(?:www\\.)?data\\.4tu\\.nl/(?:articles|datasets)/[A-Za-z0-9/_.-]*|(?:https?://)?(?:doi\\.org/)?10\\.4121/(?:uuid:)?(?>[A-Za-z0-9-]+)(?>\\.v[0-9]+)?(?![A-Za-z0-9_-])(?!\\.v)",
 true,
 true
 ],
@@ -621,6 +626,11 @@ true,
 true
 ],
 [
+"\\bPDB\\b",
+true,
+true
+],
+[
 "\\bR\\b",
 false,
 false
@@ -1027,11 +1037,6 @@ false
 ],
 [
 "^1(|\\.)\\s+[A-Z]",
-false,
-false
-],
-[
-"^10\\.[0-9]{4,9}/\\S+$",
 false,
 false
 ],

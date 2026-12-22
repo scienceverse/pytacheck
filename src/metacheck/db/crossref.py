@@ -30,6 +30,9 @@ __all__ = [
     "crossref_doi",
     "crossref_query",
     "datacite_doi",
+    "datacite_query",
+    "doi_csl",
+    "doi_ra",
     "openalex_doi",
     "openalex_query",
 ]
@@ -252,8 +255,11 @@ def _nzchar(s: str) -> bool:
 
 
 #: Minimum number of unique valid batchable DOIs before using multi-DOI
-#: filter endpoints (keeps 1-2 DOI calls at 1 RTT via single-record URLs).
+#: filter endpoints (DataCite / OpenAlex). Crossref uses ``_CROSSREF_BATCH_MIN = 5``.
 _MULTI_DOI_MIN = 3
+_CROSSREF_BATCH_MIN = 5
+_CROSSREF_BATCH_MAX = 40
+_CROSSREF_URL_MAX = 1800
 _MAX_BATCH_URL_LEN = 1800
 
 #: Official Crossref ``/works`` ``select=`` field names (verified against live Crossref API).
@@ -276,7 +282,6 @@ _CROSSREF_SELECTABLE = frozenset(
         "container-title",
         "content-created",
         "content-domain",
-        "contributor",
         "created",
         "degree",
         "deposited",
@@ -327,6 +332,26 @@ def _is_batchable_doi(doi: str, forbidden: str) -> bool:
     return bool(doi) and not any(ch in forbidden or ch.isspace() for ch in doi)
 
 
+def _chunk_by_length(x: Sequence[str], max_items: int, max_bytes: int) -> list[int]:
+    """Port of ``.chunk_by_length()``: 1-based chunk index per item bounded by count & UTF-8 bytes."""
+    chunk: list[int] = []
+    k = 1
+    n = 0
+    total_bytes = 0
+    for item in x:
+        item_bytes = len(item.encode("utf-8"))
+        add = item_bytes + (1 if n > 0 else 0)
+        if n > 0 and (n >= max_items or total_bytes + add > max_bytes):
+            k += 1
+            n = 0
+            total_bytes = 0
+            add = item_bytes
+        chunk.append(k)
+        n += 1
+        total_bytes += add
+    return chunk
+
+
 def _chunk_items(
     items: Sequence[str],
     *,
@@ -356,23 +381,11 @@ def _chunk_items(
 
 
 def _crossref_api_select(select: Sequence[str]) -> list[str] | None:
-    """Map *select* to Crossref API ``select=`` fields, or ``None`` if full records are needed.
-
-    Crossref's ``/works`` route rejects ``journal-issue`` in ``select=`` (HTTP 400),
-    while :func:`_parse_crossref_item` prefers ``journal-issue.published-print`` over
-    ``published`` for ``year``. Returning ``None`` whenever ``year`` is requested
-    omits ``select=`` and guarantees identical results to ``/works/{doi}``.
-    """
-    api_fields: list[str] = ["DOI"]
-    for name in select:
-        if name == "error":
-            continue
-        if name == "year":
-            return None
-        if name not in _CROSSREF_SELECTABLE:
-            return None
-        api_fields.append(name)
-    return list(dict.fromkeys(api_fields))
+    """Port of ``.crossref_api_select()``: fields for ``/works?select=``, or ``None`` for full records."""
+    sel = [name for name in select if name != "error"]
+    if not sel or not all(name in _CROSSREF_SELECTABLE for name in sel):
+        return None
+    return list(dict.fromkeys(["DOI", *sel]))
 
 
 def _batch_unique(urls: Sequence[str], **kwargs: Any) -> list[Any]:
@@ -412,34 +425,81 @@ def _datacite_title(x: Any) -> Any:
 
 
 def _datacite_row(bd: Any) -> dict[str, Any]:
-    att = field(field(bd, "data"), "attributes")
-    authors: list[dict[str, Any]] = []
-    creators = field(att, "creators")
-    for a in creators.values() if isinstance(creators, Mapping) else creators or []:
-        if a is None or _r_length(a) == 0:
-            continue
-        authors.append({"given": field(a, "givenName"), "family": field(a, "familyName")})
+    import pandas as pd
+
+    from metacheck.db.doi import _json_chr, _json_int, _typed_value
+
+    data_obj = bd.get("data") if isinstance(bd, Mapping) else None
+    att = data_obj.get("attributes") if isinstance(data_obj, Mapping) else None
+    if not isinstance(att, Mapping):
+        att = {}
+
+    # authors (preserve position and name-only organisation creators)
+    creators = att.get("creators")
+    authors: Any
+    if isinstance(creators, list) and creators:
+        author_rows: list[dict[str, Any]] = []
+        for a in creators:
+            if not isinstance(a, Mapping) or len(a) == 0:
+                author_rows.append({"given": None, "family": None})
+            else:
+                fam = _json_chr(a.get("familyName"))
+                giv = _json_chr(a.get("givenName"))
+                if fam is None:
+                    fam = _json_chr(a.get("name"))
+                author_rows.append({"given": giv, "family": fam})
+        authors = author_rows
+    elif isinstance(creators, Mapping) and creators:
+        author_rows = []
+        for a in creators.values():
+            if not isinstance(a, Mapping) or len(a) == 0:
+                author_rows.append({"given": None, "family": None})
+            else:
+                fam = _json_chr(a.get("familyName"))
+                giv = _json_chr(a.get("givenName"))
+                if fam is None:
+                    fam = _json_chr(a.get("name"))
+                author_rows.append({"given": giv, "family": fam})
+        authors = author_rows
+    else:
+        authors = pd.DataFrame(
+            {"given": pd.Series([], dtype="string"), "family": pd.Series([], dtype="string")}
+        )
+
+    titles = att.get("titles")
+    if isinstance(titles, list) and titles and isinstance(titles[0], Mapping):
+        title_val = _json_chr(titles[0].get("title"))
+    else:
+        title_val = _json_chr(titles)
+
+    cont = att.get("container")
+    cont_val = _json_chr(cont.get("title")) if isinstance(cont, Mapping) else _json_chr(cont)
+
+    dates = att.get("dates")
+    if isinstance(dates, list) and dates and isinstance(dates[0], Mapping):
+        date_val = _json_chr(dates[0].get("date"))
+    else:
+        date_val = _json_chr(dates)
+
+    raw_types = att.get("types")
+    types: Mapping[str, Any] = raw_types if isinstance(raw_types, Mapping) else {}
+    pub_year = _json_int(att.get("publicationYear"))
 
     info = {
         "service": "datacite",
-        "service_id": field(field(bd, "data"), "id"),
+        "service_id": _json_chr(data_obj.get("id")) if isinstance(data_obj, Mapping) else None,
         "score": None,
-        "doi": field(att, "doi"),
-        "bib_type": field(field(att, "types"), "bibtex"),
-        "title": _datacite_title(field(att, "titles")),
+        "doi": _json_chr(att.get("doi")),
+        "bib_type": _json_chr(types.get("bibtex")),
+        "title": title_val,
         "authors": None,
-        "container": _datacite_title(field(att, "container")),
-        "publisher": att.get("publisher") if isinstance(att, Mapping) else None,
-        "year": field(att, "publicationYear"),
-        "date": _unlist_first(field(att, "dates")),
-        "url": att.get("url") if isinstance(att, Mapping) else None,
-        "version": att.get("version") if isinstance(att, Mapping) else None,
+        "container": cont_val,
+        "publisher": _json_chr(att.get("publisher")),
+        "year": float(pub_year) if pub_year is not None else None,
+        "date": date_val,
+        "url": _json_chr(att.get("url")),
+        "version": _json_chr(att.get("version")),
     }
-    # `%||% NA_character_` / `NA_real_`: typed missing values for bind_rows();
-    # values are text and the year a number (a numeric field next to a text
-    # one failed metacheck's bind_rows(); U12)
-    from metacheck.db.doi import _typed_value
-
     row = {
         k: (NA_real if k == "year" else NA_character) if v is None else _typed_value(k, v)
         for k, v in info.items()
@@ -447,6 +507,12 @@ def _datacite_row(bd: Any) -> dict[str, Any]:
     row["score"] = float("nan")
     row["authors"] = authors
     return row
+
+
+def _encode_datacite_path(s: str) -> str:
+    if not s:
+        return ""
+    return "/".join(url_encode(p, reserved=True) for p in s.split("/"))
 
 
 def datacite_doi(doi: Any) -> pd.DataFrame | None:
@@ -550,7 +616,9 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
             else [d for d in todo if d.lower() not in found_by_lower]
         )
         if fallback_dois:
-            urls = ["https://api.datacite.org/dois/" + d for d in fallback_dois]
+            urls = [
+                "https://api.datacite.org/dois/" + _encode_datacite_path(d) for d in fallback_dois
+            ]
             resps = _batch_unique(
                 urls,
                 msg="Querying DataCite",
@@ -583,6 +651,346 @@ def datacite_doi(doi: Any) -> pd.DataFrame | None:
         except (IndexError, TypeError, ValueError):  # a malformed record
             rows.append(_datacite_row(None))
     return records_frame(rows)
+
+
+# ---------------------------------------------------------------------------
+# doi_ra, doi_csl, datacite_query
+# ---------------------------------------------------------------------------
+
+
+def doi_ra(doi: Any) -> pd.DataFrame:
+    """Registration agency of DOIs from doi.org (port of ``doi_ra()``).
+
+    Returns a DataFrame with columns ``doi``, ``ra`` (e.g. ``"Crossref"``,
+    ``"DataCite"``) and ``exists`` (``True`` when registered, ``False`` when
+    doi.org reports ``"DOI does not exist"`` or ``"Invalid DOI"``, NA when
+    missing or lookup failed).
+    """
+    import pandas as pd
+
+    from metacheck import http
+    from metacheck.db.doi import _json_chr, doi_clean
+
+    raw_dois = [None if is_missing(v) else as_character(v) for v in as_vector(doi)]
+    n = len(raw_dois)
+    cleaned = doi_clean(list(raw_dois)) if n else []
+    todo = list(dict.fromkeys(str(c) for c in cleaned if c is not None and str(c) != ""))
+
+    if not todo or not _utils.online("doi.org"):
+        return pd.DataFrame(
+            {
+                "doi": pd.array(raw_dois, dtype="string"),
+                "ra": pd.array([None] * n, dtype="string"),
+                "exists": pd.array([None] * n, dtype="boolean"),
+            }
+        )
+
+    by_lower: dict[str, tuple[str | None, str | None]] = {}
+    for start in range(0, len(todo), 20):
+        chunk = todo[start : start + 20]
+        url = "https://doi.org/ra/" + ",".join(url_encode(d, reserved=True) for d in chunk)
+        try:
+            resp = http.request("GET", url, timeout=30.0, max_tries=2)
+            j = resp_body_json(resp) if (resp is not None and resp.status_code < 400) else None
+        except Exception:
+            j = None
+        if not isinstance(j, list) or not j:
+            continue
+        for entry in j:
+            if not isinstance(entry, Mapping):
+                continue
+            r_doi = _json_chr(entry.get("DOI"))
+            if r_doi is None:
+                continue
+            by_lower[r_doi.lower()] = (
+                _json_chr(entry.get("RA")),
+                _json_chr(entry.get("status")),
+            )
+
+    ra_vals: list[str | None] = []
+    exists_vals: list[bool | None] = []
+    for c in cleaned:
+        if c is None or str(c) == "":
+            ra_vals.append(None)
+            exists_vals.append(None)
+            continue
+        ra_v, st_v = by_lower.get(str(c).lower(), (None, None))
+        ra_vals.append(ra_v)
+        if ra_v is not None:
+            exists_vals.append(True)
+        elif st_v in ("DOI does not exist", "Invalid DOI"):
+            exists_vals.append(False)
+        else:
+            exists_vals.append(None)
+
+    return pd.DataFrame(
+        {
+            "doi": pd.array(raw_dois, dtype="string"),
+            "ra": pd.array(ra_vals, dtype="string"),
+            "exists": pd.array(exists_vals, dtype="boolean"),
+        }
+    )
+
+
+_CSL_TYPES: dict[str, str] = {
+    "article-journal": "article",
+    "book": "book",
+    "chapter": "incollection",
+    "paper-conference": "inproceedings",
+    "report": "techreport",
+    "thesis": "phdthesis",
+    "entry-encyclopedia": "incollection",
+    "entry-dictionary": "incollection",
+}
+_VALID_BIB_TYPES = frozenset(_CSL_TYPES.values()) | {"inbook", "proceedings"}
+
+
+def doi_csl(doi: Any) -> pd.DataFrame:
+    """CSL JSON record of DOIs from doi.org (port of ``doi_csl()``).
+
+    Returns a DataFrame with columns ``doi``, ``title``, ``year``, ``container``,
+    ``bib_type`` and ``authors`` (each cell a DataFrame with ``given`` and
+    ``family`` string columns).
+    """
+    import pandas as pd
+
+    from metacheck import _json, http
+    from metacheck.db.doi import _json_chr, _json_int, doi_clean
+
+    raw_dois = as_vector(doi)
+    n = len(raw_dois)
+    empty_authors = lambda: pd.DataFrame(  # noqa: E731
+        {"given": pd.Series([], dtype="string"), "family": pd.Series([], dtype="string")}
+    )
+
+    out_doi: list[str | None] = [None] * n
+    out_title: list[str | None] = [None] * n
+    out_year: list[int | None] = [None] * n
+    out_container: list[str | None] = [None] * n
+    out_bib_type: list[str | None] = [None] * n
+    out_authors: list[pd.DataFrame] = [empty_authors() for _ in range(n)]
+
+    cleaned = doi_clean(list(raw_dois)) if n else []
+    todo = [i for i, c in enumerate(cleaned) if c is not None and str(c) != ""]
+
+    if todo and _utils.online("doi.org"):
+        urls = ["https://doi.org/" + url_encode(str(cleaned[i]), reserved=True) for i in todo]
+        resps = http.batch_query(
+            urls,
+            msg=None,
+            accept="application/vnd.citationstyles.csl+json",
+            max_tries=2,
+            timeout_s=30,
+        )
+        for j, i in enumerate(todo):
+            resp = resps[j]
+            if resp is None or resp.status_code >= 400:
+                continue
+            try:
+                rec = _json.loads(resp.content)
+            except Exception:  # noqa: S112 - malformed JSON body skipped like R's tryCatch
+                continue
+            if not isinstance(rec, Mapping):
+                continue
+            title_val = _json_chr(rec.get("title"))
+            if title_val is None or title_val == "":
+                continue
+            out_doi[i] = _json_chr(rec.get("DOI"))
+            out_title[i] = title_val
+            issued = rec.get("issued")
+            dp = issued.get("date-parts") if isinstance(issued, Mapping) else None
+            if isinstance(dp, list) and dp and isinstance(dp[0], list) and dp[0]:
+                out_year[i] = _json_int(dp[0][0])
+            out_container[i] = _json_chr(rec.get("container-title"))
+            raw_type = _json_chr(rec.get("type"))
+            if raw_type is not None and raw_type in _CSL_TYPES:
+                conv_type: str | None = _CSL_TYPES[raw_type]
+            else:
+                conv_type = _bibtype_convert(raw_type) if raw_type is not None else None
+            out_bib_type[i] = conv_type if conv_type in _VALID_BIB_TYPES else "misc"
+
+            raw_authors = rec.get("author")
+            if isinstance(raw_authors, list) and raw_authors:
+                givs: list[str | None] = []
+                fams: list[str | None] = []
+                for a in raw_authors:
+                    if not isinstance(a, Mapping):
+                        givs.append(None)
+                        fams.append(None)
+                    else:
+                        givs.append(_json_chr(a.get("given")))
+                        fam = _json_chr(a.get("family"))
+                        if fam is None:
+                            fam = _json_chr(a.get("literal"))
+                        if fam is None:
+                            fam = _json_chr(a.get("name"))
+                        fams.append(fam)
+                out_authors[i] = pd.DataFrame(
+                    {
+                        "given": pd.array(givs, dtype="string"),
+                        "family": pd.array(fams, dtype="string"),
+                    }
+                )
+
+    import numpy as np
+
+    arr = np.empty(n, dtype=object)
+    for i, df_a in enumerate(out_authors):
+        arr[i] = df_a
+    return pd.DataFrame(
+        {
+            "doi": pd.array(out_doi, dtype="string"),
+            "title": pd.array(out_title, dtype="string"),
+            "year": pd.array(out_year, dtype="Int64"),
+            "container": pd.array(out_container, dtype="string"),
+            "bib_type": pd.array(out_bib_type, dtype="string"),
+            "authors": pd.Series(arr, dtype=object).array,
+        }
+    )
+
+
+def datacite_query(title: Any, n: int = 5) -> pd.DataFrame:
+    """Search DataCite by title (port of ``datacite_query()``).
+
+    Returns a DataFrame with columns ``query`` (1-based index into *title*),
+    ``doi``, ``title``, ``year``, ``authors`` (``"Family, Given; ..."``),
+    ``type`` (``resourceTypeGeneral``) and ``error``.
+    """
+    import pandas as pd
+    import regex
+
+    from metacheck import http
+    from metacheck.db.doi import _json_chr, _json_int
+
+    def empty_df() -> pd.DataFrame:
+        return pd.DataFrame(
+            {
+                "query": pd.Series([], dtype="Int64"),
+                "doi": pd.Series([], dtype="string"),
+                "title": pd.Series([], dtype="string"),
+                "year": pd.Series([], dtype="Int64"),
+                "authors": pd.Series([], dtype="string"),
+                "type": pd.Series([], dtype="string"),
+                "error": pd.Series([], dtype="boolean"),
+            }
+        )
+
+    titles = as_vector(title)
+    non_alnum = regex.compile(r"[^\p{L}\p{N} ]")
+    words: list[list[str]] = []
+    for x in titles:
+        if is_missing(x):
+            words.append([])
+            continue
+        cleaned = non_alnum.sub(" ", str(x).lower())
+        words.append([w for w in cleaned.split() if len(w) >= 2])
+
+    todo = [i for i, ws in enumerate(words) if ws]
+    if not todo:
+        return empty_df()
+
+    if not _utils.online("api.datacite.org"):
+        return pd.DataFrame(
+            {
+                "query": pd.array([i + 1 for i in todo], dtype="Int64"),
+                "doi": pd.array([None] * len(todo), dtype="string"),
+                "title": pd.array([None] * len(todo), dtype="string"),
+                "year": pd.array([None] * len(todo), dtype="Int64"),
+                "authors": pd.array([None] * len(todo), dtype="string"),
+                "type": pd.array([None] * len(todo), dtype="string"),
+                "error": pd.array([True] * len(todo), dtype="boolean"),
+            }
+        )
+
+    urls = [
+        f"https://api.datacite.org/dois?sort=relevance&page[size]={int(n)}"
+        "&fields[dois]=titles,publicationYear,creators,types&query="
+        + url_encode(f"titles.title:({' OR '.join(words[i])})", reserved=True)
+        for i in todo
+    ]
+    resps = http.batch_query(urls, msg=None)
+
+    rows: list[dict[str, Any]] = []
+    for j, orig_i in enumerate(todo):
+        q_idx = orig_i + 1
+        resp = resps[j]
+        failed = resp is None or resp.status_code >= 400
+        data: Any = None
+        if not failed:
+            try:
+                body = resp_body_json(resp)
+                data = body.get("data") if isinstance(body, Mapping) else None
+            except Exception:
+                data = None
+        if failed or not isinstance(data, list):
+            rows.append(
+                {
+                    "query": q_idx,
+                    "doi": None,
+                    "title": None,
+                    "year": None,
+                    "authors": None,
+                    "type": None,
+                    "error": True,
+                }
+            )
+            continue
+        valid_hits = [d for d in data if isinstance(d, Mapping)]
+        if not valid_hits:
+            continue
+        for d in valid_hits:
+            raw_att = d.get("attributes")
+            att: Mapping[str, Any] = raw_att if isinstance(raw_att, Mapping) else {}
+            t_list = att.get("titles")
+            t_val = (
+                _json_chr(t_list[0].get("title"))
+                if (isinstance(t_list, list) and t_list and isinstance(t_list[0], Mapping))
+                else None
+            )
+            y_val = _json_int(att.get("publicationYear"))
+            creators = att.get("creators")
+            if isinstance(creators, list) and creators:
+                c_parts: list[str] = []
+                for a in creators:
+                    if not isinstance(a, Mapping):
+                        c_parts.append("")
+                        continue
+                    fam = _json_chr(a.get("familyName"), "") or ""
+                    if not fam:
+                        c_parts.append(_json_chr(a.get("name"), "") or "")
+                        continue
+                    giv = _json_chr(a.get("givenName"), "") or ""
+                    c_parts.append(f"{fam}, {giv}" if giv else fam)
+                auth_str = "; ".join(c_parts)
+            else:
+                auth_str = ""
+            raw_types = att.get("types")
+            types: Mapping[str, Any] = raw_types if isinstance(raw_types, Mapping) else {}
+            rows.append(
+                {
+                    "query": q_idx,
+                    "doi": _json_chr(d.get("id")),
+                    "title": t_val,
+                    "year": y_val,
+                    "authors": auth_str,
+                    "type": _json_chr(types.get("resourceTypeGeneral")),
+                    "error": False,
+                }
+            )
+
+    if not rows:
+        return empty_df()
+    return pd.DataFrame(
+        {
+            "query": pd.array([r["query"] for r in rows], dtype="Int64"),
+            "doi": pd.array([r["doi"] for r in rows], dtype="string"),
+            "title": pd.array([r["title"] for r in rows], dtype="string"),
+            "year": pd.array([r["year"] for r in rows], dtype="Int64"),
+            "authors": pd.array([r["authors"] for r in rows], dtype="string"),
+            "type": pd.array([r["type"] for r in rows], dtype="string"),
+            "error": pd.array([r["error"] for r in rows], dtype="boolean"),
+        }
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -630,21 +1038,20 @@ def _date_year(parts: Any) -> tuple[bool, Any]:
 
 
 def _author_records(authors: Any) -> list[dict[str, Any]]:
-    """``lapply(item$author, \\(a) a[c("given", "family", "ORCID")]) |> bind_rows()``."""
+    """Extract author rows with ``given``, ``family``, ``ORCID`` (matching R/db-crossref.R)."""
+    from metacheck.db.doi import _json_chr
+
     cols = ("given", "family", "ORCID")
+    if not isinstance(authors, list | tuple | Mapping) or not authors:
+        return []
+    items = list(authors.values()) if isinstance(authors, Mapping) else list(authors)
     rows: list[dict[str, Any]] = []
-    items = authors.values() if isinstance(authors, Mapping) else (authors or [])
     for a in items:
         if not isinstance(a, Mapping):
-            continue
-        rec = {c: a.get(c) for c in cols if a.get(c) is not None}
-        if rec:  # a record with no values adds no row
-            rows.append(rec)
-    names: dict[str, None] = {}
-    for r in rows:
-        for k in r:
-            names.setdefault(k, None)
-    return [{k: r.get(k) for k in names} for r in rows]
+            rows.append({"given": None, "family": None, "ORCID": None})
+        else:
+            rows.append({c: _json_chr(a.get(c)) for c in cols})
+    return rows
 
 
 # ---------------------------------------------------------------------------
@@ -814,12 +1221,42 @@ def _crossref_parse_item(
 def _query_parse_records(
     items: Any, min_score: float, select: Sequence[str]
 ) -> list[dict[str, Any]]:
-    items = list(items.values()) if isinstance(items, Mapping) else list(items or [])
-    scores = [i.get("score") if isinstance(i, Mapping) else None for i in items]
-    if len(items) == 0 or all(s is not None and s < min_score for s in scores):
+    if not isinstance(items, list | tuple | Mapping) or not items:
         return [{"DOI": NA_character}]
-    kept = [i for i, s in zip(items, scores, strict=True) if s is None or s >= min_score]
-    records = [r for i in kept if (r := _frame_record(_parse_item(i, list(select)))) is not None]
+    item_list = list(items.values()) if isinstance(items, Mapping) else list(items)
+    scores: list[float | None] = []
+    for it in item_list:
+        if not isinstance(it, Mapping):
+            scores.append(None)
+            continue
+        s = it.get("score")
+        if isinstance(s, list | tuple):
+            s = s[0] if s else None
+        if s is None or isinstance(s, bool | Mapping | list | tuple):
+            scores.append(None)
+            continue
+        try:
+            scores.append(float(s))
+        except (TypeError, ValueError):
+            scores.append(None)
+
+    kept = [
+        it for it, sc in zip(item_list, scores, strict=True) if sc is not None and sc >= min_score
+    ]
+    if not kept:
+        return [{"DOI": NA_character}]
+
+    records: list[dict[str, Any]] = []
+    for it in kept:
+        try:
+            rec = _frame_record(_parse_item(it, list(select)))
+        except Exception:
+            rec = None
+        if rec is not None:
+            records.append(rec)
+    if not records:
+        return [{"DOI": NA_character}]
+
     names: dict[str, None] = {}
     for r in records:
         for k in r:
@@ -848,10 +1285,7 @@ def _crossref_doi_one(
     """One DOI's row of ``crossref_doi()`` (``None``: a 0-row result, dropped by ``bind_rows()``)."""
     try:
         if resp is None:
-            # metacheck's dead inherits(resp, "error") branch gave "`resp` must
-            # be an HTTP response object", which add_bib_match() never counted
-            # as a network error (U13)
-            return {"DOI": doi, "error": "connection failed"}
+            return {"DOI": doi, "error": "connection error"}
         if resp.status_code >= 400:
             return {"DOI": doi, "error": f"HTTP {resp.status_code}"}
         item = resp_body_json(resp)
@@ -963,28 +1397,24 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
                     results[i] = {"DOI": NA_character}
             return records_frame([r for r in results if r is not None])
 
-        # Crossref's /works?filter=doi:d1,doi:d2,... endpoint returns up to 40 works
-        # per request with the exact same schema as /works/<doi>. Any DOI not found
-        # in the batch response (or containing filter-special characters) falls back
-        # to the single-record endpoint so error messages and edge cases stay identical.
-        batchable = [d for d in todo if _is_batchable_doi(d, ",:?&#%<>;")]
-        non_batchable = [d for d in todo if not _is_batchable_doi(d, ",:?&#%<>;")]
+        # 5 or more DOIs are asked for together, up to 40 in one request and
+        # at most 1800 bytes (/works?filter=doi:a,doi:b), unless "score" is
+        # requested (Crossref returns 0 on the list route vs 1 on single-DOI).
         all_conn_failed = False
 
-        if len(batchable) >= _MULTI_DOI_MIN:
+        if len(todo) >= _CROSSREF_BATCH_MIN and "score" not in select:
             sel_qs = f"&select={','.join(api_select)}" if api_select is not None else ""
-            base_len = len(f"https://api.crossref.org/works?filter=&rows=40&mailto={email}{sel_qs}")
-            chunks = _chunk_items(
-                batchable,
-                max_items=40,
-                base_len=base_len,
-                token_fn=lambda d: f"doi:{d}",
+            enc_tokens = [f"doi:{url_encode(d, reserved=True)}" for d in todo]
+            prefix = f"https://api.crossref.org/works?filter=&rows={_CROSSREF_BATCH_MAX}&mailto={email}{sel_qs}"
+            chunk_ids = _chunk_by_length(
+                enc_tokens, _CROSSREF_BATCH_MAX, _CROSSREF_URL_MAX - len(prefix.encode("utf-8"))
             )
+            grouped: dict[int, list[str]] = {}
+            for cid, tok in zip(chunk_ids, enc_tokens, strict=True):
+                grouped.setdefault(cid, []).append(tok)
             batch_urls = [
-                "https://api.crossref.org/works?filter="
-                + ",".join(f"doi:{d}" for d in chunk)
-                + f"&rows={len(chunk)}&mailto={email}{sel_qs}"
-                for chunk in chunks
+                f"https://api.crossref.org/works?filter={','.join(ch)}&rows={len(ch)}&mailto={email}{sel_qs}"
+                for ch in grouped.values()
             ]
             batch_resps = http.batch_query(
                 batch_urls,
@@ -994,7 +1424,7 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
             )
             all_conn_failed = all(r is None for r in batch_resps)
             for resp in batch_resps:
-                if resp is None or resp.status_code != 200:
+                if resp is None or resp.status_code >= 400:
                     continue
                 try:
                     body = resp_body_json(resp)
@@ -1014,9 +1444,7 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
                         found_items[item_doi.lower()] = rec
                         doi_cache_put("crossref", item_doi.lower(), rec, fields=api_select)
 
-        fallback_dois = (
-            non_batchable if all_conn_failed else [d for d in todo if d.lower() not in found_items]
-        )
+        fallback_dois = [] if all_conn_failed else [d for d in todo if d.lower() not in found_items]
         fallback_by_lower: dict[str, Any] = {}
         if fallback_dois:
             urls = [
@@ -1054,7 +1482,7 @@ def crossref_doi(doi: Any, select: Sequence[str] = CROSSREF_DOI_SELECT) -> pd.Da
                 except Exception as exc:
                     results[i] = {"DOI": values[i], "error": str(exc)}
             elif all_conn_failed and key not in fallback_by_lower:
-                results[i] = {"DOI": values[i], "error": "connection failed"}
+                results[i] = {"DOI": values[i], "error": "connection error"}
             else:
                 results[i] = _crossref_doi_one(values[i], fallback_by_lower.get(key), select)
     for i, v in enumerate(values):
@@ -1325,7 +1753,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
     """
     import pandas as pd
 
-    from metacheck.db.doi import doi_valid_format
+    from metacheck.db.doi import doi_clean, doi_valid_format
     from metacheck.log import logger
     from metacheck.papers.model import Paper, PaperList, is_paper_list
     from metacheck.papers.tables import paper_table
@@ -1343,7 +1771,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         ]
 
     dois = col("doi")
-    has_doi = [v is True for v in doi_valid_format(dois)]
+    has_doi = [v is True for v in doi_valid_format(doi_clean(dois))]
     paper_ids = col("paper_id")
     bib_ids = col("bib_id")
 
@@ -1371,7 +1799,7 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         return cr_doi
 
     def _run_query() -> pd.DataFrame:
-        cr_no = crossref_query(bib.loc[no_mask].reset_index(drop=True), min_score=min_score)
+        cr_no = crossref_query(bib.loc[no_mask].reset_index(drop=True), min_score=min_score, rows=1)
         cr_no = cr_no.drop(columns=["ref"], errors="ignore").copy()
         cr_no["paper_id"] = [p for p, n in zip(paper_ids, no_mask, strict=True) if n]
         cr_no["bib_id"] = [b for b, n in zip(bib_ids, no_mask, strict=True) if n]
@@ -1407,11 +1835,14 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         errors = get("error")
         from metacheck._r.regex import grepl
 
-        net = grepl(
-            "offline|connection|timeout|failed|http 5",
-            [None if e is None else str(e).lower() for e in errors],
-        )
-        n_net = sum(bool(x) for x in net)
+        net_err_vec = [
+            bool(x)
+            for x in grepl(
+                "offline|connection|timeout|failed|http 5",
+                [None if e is None else str(e).lower() for e in errors],
+            )
+        ]
+        n_net = sum(net_err_vec)
         if n_net > 0:
             msg = (
                 f"{n_net} of {n} reference lookups did not complete (network error); "
@@ -1422,6 +1853,8 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
 
             warnings.warn(msg, stacklevel=2)
             logger("add_bib_match", {"network_errors": n_net, "total": n, "msg": msg})
+    else:
+        net_err_vec = [False] * n
 
     if "page" in cr_data.columns:
         pages = [_separate_page(p) for p in get("page")]
@@ -1481,17 +1914,35 @@ def add_bib_match(paper: Any, min_score: float = 50) -> Any:
         ["paper_id", "bib_id"], kind="stable", na_position="last"
     ).reset_index(drop=True)
 
+    cr_pids = get("paper_id")
+
+    def _paper_looked_up(pid: Any) -> bool:
+        idxs = [i for i, p_i in enumerate(cr_pids) if p_i == pid]
+        return bool(idxs) and not all(net_err_vec[i] for i in idxs)
+
+    def _attach_meta(df_sub: pd.DataFrame, pid: Any) -> pd.DataFrame:
+        if _paper_looked_up(pid):
+            df_sub.attrs["looked_up"] = True
+            df_sub.attrs["doi_bib_ids"] = [
+                b for p_i, b, h in zip(paper_ids, bib_ids, has_doi, strict=True) if p_i == pid and h
+            ]
+        return df_sub
+
     if isinstance(paper, Paper):
         out = paper.copy(deep=False)
-        out.bib_match = table.drop(columns=["paper_id"])
+        out.bib_match = _attach_meta(table.drop(columns=["paper_id"]), paper.paper_id)
         return out
     if is_paper_list(paper):
         papers = paper.values() if isinstance(paper, Mapping) else paper
         new = []
         for p in papers:
-            sub = table[table["paper_id"] == p.paper_id].drop(columns=["paper_id"])
+            sub = (
+                table[table["paper_id"] == p.paper_id]
+                .drop(columns=["paper_id"])
+                .reset_index(drop=True)
+            )
             q = p.copy(deep=False)
-            q.bib_match = sub.reset_index(drop=True)
+            q.bib_match = _attach_meta(sub, p.paper_id)
             new.append(q)
         return PaperList(new)
     return paper

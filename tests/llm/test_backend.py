@@ -156,7 +156,8 @@ class Wire:
 
 @pytest.fixture
 def wire(monkeypatch: pytest.MonkeyPatch) -> Iterator[Wire]:
-    for name in (*KEYS, "GOOGLE_API_KEY", "ANTHROPIC_BASE_URL", "OLLAMA_BASE_URL"):
+    urls = [f"{name}_BASE_URL" for name in ("ANTHROPIC", "OLLAMA", "LMSTUDIO", "VLLM")]
+    for name in (*KEYS, "GOOGLE_API_KEY", *urls):
         monkeypatch.delenv(name, raising=False)
     for name in KEYS:
         monkeypatch.setenv(name, "test-key")
@@ -656,9 +657,29 @@ def test_a_missing_key_is_named(wire: Wire, monkeypatch: pytest.MonkeyPatch) -> 
 def test_local_servers_need_no_key(wire: Wire, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("VLLM_API_KEY")
     wire.serve(chat_reply("TRUE"))
+    monkeypatch.setenv("VLLM_BASE_URL", "http://other.test/v1")  # the option comes first
     with local_options({"metacheck.llm.vllm.base_url": "http://gpu.test:8000/v1"}):
         assert complete("vllm/some-model", "s", "u", None, PARAMS) == "TRUE"
     assert wire.url == "http://gpu.test:8000/v1/chat/completions"
+
+
+@pytest.mark.parametrize(
+    ("model", "name", "value", "url"),
+    [
+        ("vllm/m", "VLLM_BASE_URL", "http://gpu.test:8000/v1/", "http://gpu.test:8000/v1"),
+        ("ollama/m", "OLLAMA_BASE_URL", "http://gpu.test:11434", "http://gpu.test:11434/v1"),
+        ("ollama/m", "OLLAMA_BASE_URL", "", "http://localhost:11434/v1"),
+        ("lmstudio/m", "LMSTUDIO_BASE_URL", " ", "http://localhost:1234/v1"),
+    ],
+)
+def test_a_local_servers_address_comes_from_the_environment(
+    wire: Wire, monkeypatch: pytest.MonkeyPatch, model: str, name: str, value: str, url: str
+) -> None:
+    monkeypatch.setenv(name, value)
+    wire.serve(chat_reply("TRUE"))
+    with local_options({"metacheck.llm.vllm.base_url": None}):
+        assert complete(model, "s", "u", None, PARAMS) == "TRUE"
+    assert wire.url == url + "/chat/completions"
 
 
 @pytest.mark.parametrize(
@@ -724,9 +745,13 @@ def test_malformed_structured_json_is_an_error_that_llm_retries(wire: Wire) -> N
     assert core._llm_json_retryable(exc.value)
 
 
+@pytest.mark.parametrize("content", ['{"items":[', json.dumps(ITEMS_REPLY)])
 @pytest.mark.parametrize("provider", ["ollama", "lmstudio", "vllm"])
-def test_local_structured_output_limit_is_not_retried(wire: Wire, provider: str) -> None:
-    wire.serve(chat_reply('{"items":[', finish_reason="length"))
+def test_local_structured_output_limit_is_not_retried(
+    wire: Wire, provider: str, content: str
+) -> None:
+    # complete JSON is refused too, as in ellmer: the limit ended the reply, not the model
+    wire.serve(chat_reply(content, finish_reason="length"))
     options = {
         "metacheck.llm.use": True,
         "metacheck.llm.cache": False,
@@ -736,6 +761,21 @@ def test_local_structured_output_limit_is_not_retried(wire: Wire, provider: str)
         out = L.llm("two vars", "Extract", type=ITEMS, model=f"{provider}/qwen3.5:2b")
     assert out[".error"].iloc[0]
     assert len(wire.requests) == 1
+
+
+def test_a_local_batch_cut_off_at_the_limit_is_asked_again_with_a_larger_one(wire: Wire) -> None:
+    from metacheck.datacheck.files import _llm_classify_batched
+
+    wire.serve(
+        chat_reply('{"results":[', finish_reason="length"),
+        chat_reply('{"results":[{"index":1,"value":"text"}]}'),
+    )
+    with local_options({"metacheck.llm.use": True, "metacheck.llm.cache": False}):
+        out = _llm_classify_batched(
+            ["item"], system_prompt="p", value_desc="v", valid=["text"], model="ollama/m"
+        )
+    assert out.tolist() == ["text"]
+    assert [json.loads(r.content)["max_tokens"] for r in wire.requests] == [4096, 4 * 4096]
 
 
 def test_local_malformed_reply_without_a_length_stop_still_retries(wire: Wire) -> None:

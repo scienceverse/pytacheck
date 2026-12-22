@@ -447,7 +447,7 @@ def test_totals_only_block_is_detected_and_reported() -> None:
     # IERQ_pos / IERQ_persp / ... differ by a word, not an item number, so they
     # form no prefix group; the Scales section still appears (as in R)
     assert "#### Scales" in report_text(cc)
-    assert "needs an LLM" in report_text(cc)
+    assert "No set of columns in the data files was recognised as a scale." in report_text(cc)
 
 
 # ── Paradata exclusion feeding scale detection ───────────────────────────────
@@ -577,7 +577,10 @@ def test_llm_tiers_merge_match_and_parse() -> None:
     assert "parsed 1 file," in report_text(parsed)
 
 
-def test_llm_scale_tiers_name_groups_and_report_manuscript_scales() -> None:
+def test_llm_scale_tiers_name_groups_and_report_manuscript_scales(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cbc, "_scale_llm_find", lambda: True)
     cc = cbc_llm_run("scales_mixed", "scales", extract_scales=True)
     sources = set(cc.table["scale_source"].dropna())
     assert sources == {"manuscript", "matched", "self_generated"}
@@ -660,16 +663,15 @@ def test_scales_are_exported_as_openscales_osd() -> None:
     assert o["_metacheck"]["response_source"] == "codebook"
     assert o["_metacheck"]["confidence"] == "high"
     assert o["translations"]["default"]["PANAS1"] == "Affect item 1"
-    assert o.attrs["write"] is True
+    assert "write" not in o.attrs
     assert cbc._osd_problems(o) == []
 
 
 def test_unnamed_rating_like_blocks_are_written_but_not_other_groups() -> None:
     cc = cbc_run("loop", extract_scales=True)
-    writes = {
-        o["definition"]["scale_info"]["abbreviation"]: o.attrs["write"] for o in cc.scales_osd
-    }
-    assert writes == {"POWER": True, "slider": True}
+    abbrevs = {o["definition"]["scale_info"]["abbreviation"] for o in cc.scales_osd}
+    assert abbrevs == {"POWER", "slider"}
+    assert all("write" not in o.attrs for o in cc.scales_osd)
 
 
 # ── Paper lists ──────────────────────────────────────────────────────────────
@@ -853,16 +855,17 @@ def test_osd_attributes_mark_redundant_and_orphan_totals() -> None:
 
     res = rv_scales_to_osd()
     got = [
-        (a["code"], a["write"], a["orphan_total"], o["_metacheck"]["source_files"])
+        (a["code"], a["orphan_total"], o["_metacheck"]["source_files"])
         for o, a in zip(res["osd"], res["attrs"], strict=True)
     ]
     assert got == [
-        ("autism_quotient", True, False, ["s.csv", "t.csv"]),  # same items in 2 files: merged
-        ("autism_quotient", False, False, ["s.csv"]),  # totals of a scale with items: redundant
-        ("zz", False, False, ["s.csv", "t.csv"]),  # unnamed, not rating-like: report only
-        ("made_up", False, False, ["s.csv"]),  # self-generated, 2 items: too small
-        ("orphan_total", True, True, ["s.csv"]),  # totals with no items anywhere: flagged
+        ("autism_quotient", False, ["s.csv", "t.csv"]),  # same items in 2 files: merged
+        ("autism_quotient", False, ["s.csv"]),  # totals of a scale with items: redundant
+        ("zz", False, ["s.csv", "t.csv"]),  # unnamed block
+        ("made_up", False, ["s.csv"]),  # self-generated
+        ("orphan_total", True, ["s.csv"]),  # totals with no items anywhere: flagged
     ]
+    assert all(a["write"] is None for a in res["attrs"])
 
 
 # ── U92: scale inventory ─────────────────────────────────────────────────────
@@ -928,6 +931,7 @@ def test_prefix_llm_gets_the_sentences_of_the_files_own_paper(
         return "x"
 
     monkeypatch.setattr(cbc, "_prefix_llm_text", fake_text)
+    monkeypatch.setattr(cbc, "_scale_llm_find", lambda: True)
     monkeypatch.setattr(cbc, "_llm_use", lambda: True)
     monkeypatch.setattr(cbc, "_llm_try", lambda **_: None)
     p1, p2 = pc.test_paper(["The AQ was used."]), pc.test_paper(["We used the PSS."])
@@ -1109,6 +1113,12 @@ def test_llm_scale_names_uses_llm_only_to_name_scales(
         assert phases == []
 
     phases.clear()
+    finding = {
+        "Identifying scales in the manuscript",
+        "Matching scales to text",
+        "Identifying scales",
+        "Labelling scales",
+    }
     with local_options({"metacheck.llm.use": True, "metacheck.llm.scale_names": False}):
         module_run(
             p,
@@ -1118,7 +1128,21 @@ def test_llm_scale_names_uses_llm_only_to_name_scales(
             extract_scales=True,
         )
         assert "Naming scales" in phases
-        assert any(ph != "Naming scales" for ph in phases)
+        assert not any(ph in finding for ph in phases)
+
+    # With _scale_llm_find() unblocked, finding steps run too
+    phases.clear()
+    monkeypatch.setattr(cbc, "_scale_llm_find", lambda: True)
+    with local_options({"metacheck.llm.use": True, "metacheck.llm.scale_names": False}):
+        module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+        assert "Naming scales" in phases
+        assert any(ph in finding for ph in phases)
 
 
 def test_rating_answers_stored_as_numbered_text_are_read_as_numbers(tmp_path: Path) -> None:
@@ -1300,3 +1324,129 @@ def test_parse_codebook_warns_and_returns_none_on_out_of_memory(
     with pytest.warns(OutOfMemoryWarning, match="huge.xlsx"):
         res = parse_codebook(p)
     assert res is None
+
+
+def test_paper_name_takes_instrument_list_spelling(tmp_path: Path) -> None:
+    """Port of test-module-codebook_check.R (#850)."""
+    import numpy as np
+
+    rng = np.random.default_rng(5)
+    n = 80
+    f = rng.standard_normal(n)
+    dat: dict[str, Any] = {"id": list(range(1, n + 1))}
+    for i in range(1, 6):
+        dat[f"sdos_{i}"] = np.clip(np.rint(4 + f + rng.normal(0, 0.6, n)), 1, 7).astype(int)
+    pd.DataFrame(dat).to_csv(tmp_path / "study.csv", index=False)
+    p = pc.test_paper(
+        ["We measured social dominance orientations (SDOS; Pratto et al., 1994) with eight items."]
+    )
+    with local_options({"metacheck.llm.use": False}):
+        mo = module_run(
+            p,
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+    assert mo["scale_groups"]["scale"].tolist() == ["Social Dominance Orientation"]
+    assert mo.scales_osd[0]["definition"]["scale_info"]["name"] == "Social Dominance Orientation"
+    assert mo.scales_osd[0]["_metacheck"]["scale_source"] == "dictionary"
+
+
+def test_missing_value_codes_as_bare_list_are_not_answer_options() -> None:
+    """Port of test-module-codebook_check.R: bare-list missing_values in _osd_likert_options."""
+    labels = pd.DataFrame(
+        {
+            "source_file": ["d.csv", "d.csv"],
+            "column_name": ["q1", "q2"],
+            "value_labels": ['{"1":"never","2":"sometimes","3":"often","99":"refused"}'] * 2,
+            "missing_values": ['["99"]'] * 2,
+        }
+    )
+    got = cbc._osd_likert_options(["q1", "q2"], "d.csv", None, labels)
+    assert got["source"] == "codebook"
+    assert (got["options"]["points"], got["options"]["min"], got["options"]["max"]) == (3, 1, 3)
+    assert list(got["text"].values()) == ["never", "sometimes", "often"]
+
+    labels["missing_values"] = ['{"99":"Refused"}'] * 2
+    got = cbc._osd_likert_options(["q1", "q2"], "d.csv", None, labels)
+    assert got["options"]["max"] == 3
+
+    labels["missing_values"] = ["[99.0]"] * 2
+    got = cbc._osd_likert_options(["q1", "q2"], "d.csv", None, labels)
+    assert got["options"]["max"] == 3
+
+
+def test_scale_without_name_recorded_as_unnamed() -> None:
+    """Port of test-module-codebook_check.R: unnamed groups get source 'unnamed_block'."""
+    from metacheck.datacheck.columns import _osd_code_and_provenance
+
+    def cols(prefix: str, n: int) -> list[str]:
+        return [f"{prefix}{i}" for i in range(1, n + 1)]
+
+    groups = pd.DataFrame(
+        {
+            "source_file": ["d.csv"] * 3,
+            "prefix": ["Agg", "Know", "Warm"],
+            "scale": [pd.NA, "", "Warmth Scale"],
+            "confidence": [pd.NA, pd.NA, pd.NA],
+            "scale_source": [pd.NA, pd.NA, pd.NA],
+            "n_columns": [3, 4, 3],
+            "max_item": [3, 4, 3],
+            "totals_only": [False, False, False],
+            "columns": [cols("Agg", 3), cols("Know", 4), cols("Warm", 3)],
+        }
+    )
+    columns_df = pd.DataFrame(
+        {
+            "source_file": ["d.csv"] * 10,
+            "column_name": [*cols("Agg", 3), *cols("Know", 4), *cols("Warm", 3)],
+            "min": [-2] * 3 + [0] * 4 + [1] * 3,
+            "max": [2] * 3 + [1] * 4 + [7] * 3,
+            "whole": [True] * 10,
+        }
+    )
+    empty_dict = pd.DataFrame({"name": pd.Series([], dtype="string")})
+    osd = cbc._scales_to_osd(groups, columns_df, dict_df=empty_dict)
+    src = [o["_metacheck"]["scale_source"] for o in osd]
+    assert src == ["unnamed_block", "unnamed_block", "manuscript"]
+    assert "NOT named" in osd[0]["_metacheck"]["provenance"]
+    assert "write" not in osd[0].attrs
+    assert osd[2]["definition"]["scale_info"]["name"] == "Warmth Scale"
+    assert _osd_code_and_provenance(None, "agg", None, empty_dict)["source"] == "unnamed_block"
+
+
+def test_subscale_totals_scored_in_script_are_scale_total_only(tmp_path: Path) -> None:
+    """Port of test-module-codebook_check.R (#850)."""
+    import numpy as np
+
+    rng = np.random.default_rng(4)
+    n = 120
+    f = rng.standard_normal(n)
+
+    def tot(k: int) -> Any:
+        return np.rint(3 * k + 4 * f + rng.normal(0, 3, n)).astype(int)
+
+    pd.DataFrame(
+        {
+            "id": list(range(1, n + 1)),
+            "parent_distress": tot(12),
+            "child_interaction": tot(12),
+            "difficult_child": tot(12),
+        }
+    ).to_csv(tmp_path / "study.csv", index=False)
+    (tmp_path / "analysis.R").write_text(
+        'd <- read.csv("study.csv")\n'
+        'd$psi_total <- rowSums(d[, c("parent_distress", "child_interaction", "difficult_child")])\n',
+        encoding="utf-8",
+    )
+    with local_options({"metacheck.llm.use": False}):
+        mo = module_run(
+            pc.test_paper(["x"]),
+            "codebook_check",
+            local_path=str(tmp_path),
+            local_only=True,
+            extract_scales=True,
+        )
+    assert all(bool(v) for v in mo["scale_groups"]["totals_only"].tolist())
+    assert mo.scales_osd[0]["_metacheck"]["kind"] == "scale_total_only"

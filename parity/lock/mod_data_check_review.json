@@ -1,4 +1,4 @@
 {
-"review.text": {"r": "5b47744f5d9002d9", "py": "75b766160e34d37e", "diff": ["previews.utf16_table.txt", "report[]", "structure.data_format[]", "structure.data_type[]", "summary_table.col_numeric[]", "summary_table.col_text[]", "summary_table.column_n[]", "summary_table.data_file_n[]", "summary_text[]", "table"]},
+"review.text": {"r": "c9ec4d5c428861b2", "py": "c98b326d8ece9621", "diff": ["previews.utf16_table.txt", "report[]", "structure.data_format[]", "structure.data_type[]", "summary_table.col_numeric[]", "summary_table.col_text[]", "summary_table.column_n[]", "summary_table.data_file_n[]", "summary_text[]", "table"]},
 "review_tables.text": {"r": "281d47e8cf2086ca", "py": "66844cdccda6cb31", "diff": ["<root>"]}
 }

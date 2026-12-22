@@ -776,6 +776,7 @@ def batch_query(
     throttle_capacity: float | None = None,
     throttle_fill_time_s: float = 1.0,
     timeout_s: float = 60,
+    max_tries: int = 5,
 ) -> list[httpx.Response | None]:
     """``.batch_query()``: GET many URLs politely; results align with *urls*.
 
@@ -799,6 +800,7 @@ def batch_query(
             "url": str(url),
             "headers": {"Accept": accept},
             "timeout": timeout_s,
+            "max_tries": max_tries,
         }
         specs.append(req_func(spec) if req_func else spec)
 

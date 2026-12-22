@@ -8,6 +8,7 @@ readers when extraction quality was degraded.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -20,6 +21,7 @@ __all__ = [
     "extraction_banner_md",
     "extraction_issues",
     "extraction_meta",
+    "extraction_quality",
     "field_state",
     "field_unreliable",
     "is_non_english",
@@ -300,3 +302,129 @@ def extraction_banner_md(paper: Any) -> str:
         lines.extend(f"- {item['message']}" for item in issues)
     lines.append(":::")
     return "\n".join(lines)
+
+
+_ABSTAIN_STATUSES = frozenset({"abstain", "abstained", "rejected", "failed"})
+_INCOMPLETE_STATUSES = frozenset({"partial", "incomplete", "degraded"})
+_INCOMPLETE_WARN_RE = re.compile(r"incomplete|truncat|partial_extraction|missing_pages")
+
+
+def _scalar_str(val: Any) -> str | None:
+    if val is None or isinstance(val, bool | list | tuple | dict):
+        return None
+    try:
+        if pd.isna(val):
+            return None
+    except (TypeError, ValueError):
+        return None
+    return str(val)
+
+
+def _extraction_quality_one(paper: Paper) -> dict[str, Any]:
+    """Port of ``R/paper-extraction.R::.extraction_quality_one()``."""
+    pid = _scalar_str(paper.paper_id)
+    info = paper.get("info")
+    sv: str | None = None
+    if isinstance(info, pd.DataFrame) and len(info) and "schema_version" in info.columns:
+        sv = _scalar_str(info["schema_version"].iloc[0])
+
+    ext = extraction_meta(paper)
+    prod_obj = ext.get("producer")
+    producer = _scalar_str(prod_obj.get("name")) if isinstance(prod_obj, Mapping) else None
+
+    raw_warns = ext.get("warnings")
+    warn_strs: list[str] = []
+    if isinstance(raw_warns, list | tuple):
+        for w in raw_warns:
+            if isinstance(w, Mapping):
+                code = _scalar_str(w.get("code")) or ""
+                msg = _scalar_str(w.get("message")) or ""
+                if code and msg:
+                    entry = f"{code}: {msg}"
+                elif code:
+                    entry = code
+                else:
+                    entry = msg
+            else:
+                entry = _scalar_str(w) or ""
+            if entry.strip():
+                warn_strs.append(entry)
+
+    abstained = False
+    incomplete = False
+
+    qual = ext.get("qualification")
+    if isinstance(qual, Mapping):
+        q_status = (_scalar_str(qual.get("status")) or "").lower()
+        if q_status in _ABSTAIN_STATUSES:
+            abstained = True
+        elif q_status in _INCOMPLETE_STATUSES:
+            incomplete = True
+        if qual.get("abstained") is True:
+            abstained = True
+
+    diag = ext.get("diagnostics")
+    if isinstance(diag, Mapping):
+        if diag.get("abstained") is True or diag.get("front_matter_abstained") is True:
+            abstained = True
+        if diag.get("incomplete") is True or diag.get("truncated") is True:
+            incomplete = True
+
+    val = ext.get("validation")
+    if isinstance(val, Mapping) and val.get("valid") is False:
+        incomplete = True
+
+    if warn_strs:
+        low = [s.lower() for s in warn_strs]
+        if any("abstain" in s for s in low):
+            abstained = True
+        if any(_INCOMPLETE_WARN_RE.search(s) is not None for s in low):
+            incomplete = True
+
+    return {
+        "paper_id": pid,
+        "producer": producer,
+        "schema_version": sv,
+        "abstained": abstained,
+        "incomplete": incomplete,
+        "n_warnings": len(warn_strs),
+        "warnings": "; ".join(warn_strs),
+    }
+
+
+def extraction_quality(paper: Any) -> pd.DataFrame:
+    """Summarise bibr extraction quality diagnostics (port of ``R/paper-extraction.R::extraction_quality()``).
+
+    Reads the ``extraction`` metadata block of one or more paper objects
+    (populated by bibr schema 12.x / 13.x exports) and reports whether extraction
+    recorded abstentions, incomplete-extraction signals, or warnings.
+
+    Returns a DataFrame with one row per paper and columns ``paper_id``,
+    ``producer``, ``schema_version``, ``abstained``, ``incomplete``,
+    ``n_warnings``, and ``warnings``.
+    """
+    papers = _papers(paper)
+    if not papers:
+        return pd.DataFrame(
+            {
+                "paper_id": pd.Series([], dtype="string"),
+                "producer": pd.Series([], dtype="string"),
+                "schema_version": pd.Series([], dtype="string"),
+                "abstained": pd.Series([], dtype="boolean"),
+                "incomplete": pd.Series([], dtype="boolean"),
+                "n_warnings": pd.Series([], dtype="Int64"),
+                "warnings": pd.Series([], dtype="string"),
+            }
+        )
+    rows = [_extraction_quality_one(p) for p in papers]
+    return pd.DataFrame(
+        {
+            "paper_id": pd.Series([r["paper_id"] for r in rows], dtype="string"),
+            "producer": pd.Series([r["producer"] for r in rows], dtype="string"),
+            "schema_version": pd.Series([r["schema_version"] for r in rows], dtype="string"),
+            "abstained": pd.Series([r["abstained"] for r in rows], dtype="boolean"),
+            "incomplete": pd.Series([r["incomplete"] for r in rows], dtype="boolean"),
+            "n_warnings": pd.Series([r["n_warnings"] for r in rows], dtype="Int64"),
+            "warnings": pd.Series([r["warnings"] for r in rows], dtype="string"),
+        }
+    )

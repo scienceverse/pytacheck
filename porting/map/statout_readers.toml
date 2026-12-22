@@ -13,6 +13,7 @@
 ".read_jasp_binary" = "metacheck.statout.jasp:_read_jasp_binary"
 ".jasp_binary_labels" = "metacheck.statout.jasp:_jasp_binary_labels"
 ".pad_to" = "metacheck.statout.jasp:_pad"  # also used by the omv reader, through _frame_from_columns(n=rowCount)
+".read_archive_json" = "metacheck.statout.jasp:_read_archive_json"
 ".read_jasp_sqlite" = "metacheck.statout.jasp:_read_jasp_sqlite"
 ".jasp_analyses_summary" = "metacheck.statout.jasp:_jasp_analyses_summary"
 "export_jasp_html" = "metacheck.statout.jasp:export_jasp_html"
@@ -36,6 +37,7 @@
 ".mplus_export_syntax" = "metacheck.statout.mplus:_mplus_export_syntax"
 "export_mplus_html" = "metacheck.statout.mplus:export_mplus_html"
 "import_omv" = "metacheck.statout.omv:import_omv"
+".omv_strings_at" = "metacheck.statout.omv:_omv_strings_at"
 ".omv_analyses_summary" = "metacheck.statout.omv:_omv_analyses_summary"
 ".omv_extract_syntax" = "metacheck.statout.omv:_omv_extract_syntax"
 "export_omv_html" = "metacheck.statout.omv:export_omv_html"

@@ -30,32 +30,35 @@
         "v": [
           {
             "t": "df",
-            "nrow": 2,
+            "nrow": 3,
             "names": [
-              "family",
               "given",
+              "family",
               "ORCID"
             ],
             "v": [
               {
                 "t": "chr",
                 "v": [
+                  null,
+                  "A.",
+                  null
+                ]
+              },
+              {
+                "t": "chr",
+                "v": [
                   "Solo",
-                  "B"
+                  "B",
+                  null
                 ]
               },
               {
                 "t": "chr",
                 "v": [
                   null,
-                  "A."
-                ]
-              },
-              {
-                "t": "chr",
-                "v": [
-                  null,
-                  "https://orcid.org/0000-0002-7523-5539"
+                  "https://orcid.org/0000-0002-7523-5539",
+                  null
                 ]
               }
             ]
@@ -64,6 +67,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

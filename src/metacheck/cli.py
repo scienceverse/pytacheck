@@ -400,7 +400,7 @@ def _parse_parallel(value: str | None) -> bool | int | str | None:
 
 
 def cmd_run(ns: argparse.Namespace) -> int:
-    from metacheck.module import run_session
+    from metacheck.module import run_session, use
     from metacheck.packs.ui import console
     from metacheck.provenance import run_modules
 
@@ -410,7 +410,7 @@ def cmd_run(ns: argparse.Namespace) -> int:
     parallel = (
         False if getattr(ns, "serial", False) else _parse_parallel(getattr(ns, "parallel", None))
     )
-    with run_session():
+    with use(offline=True if sel.offline else None), run_session():
         chain = run_modules(papers, sel, parallel=parallel)
     if ns.record and chain.run_record is not None:
         path = chain.run_record.write(ns.record)
@@ -442,7 +442,7 @@ def cmd_report(ns: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
-    from metacheck.module import run_session
+    from metacheck.module import run_session, use
     from metacheck.packs.ui import console
     from metacheck.presets import label
     from metacheck.provenance import RunRecord
@@ -462,7 +462,7 @@ def cmd_report(ns: argparse.Namespace) -> int:
     }
     if parallel is not None:
         kwargs["parallel"] = parallel
-    with run_session():
+    with use(offline=True if sel.offline else None), run_session():
         result = report(papers, modules=modules, args=args or None, **kwargs)
     if ns.record:
         outputs: Any = result
@@ -643,7 +643,14 @@ def cmd_serve(ns: argparse.Namespace) -> int:
     import os
 
     from metacheck._env import env_name
-    from metacheck.api.app import API_KEY_ENV, ApiConfigError, api_key, default_engine, is_loopback
+    from metacheck.api.app import (
+        API_KEY_ENV,
+        ApiConfigError,
+        api_key,
+        default_engine,
+        is_loopback,
+        llm_settings,
+    )
 
     if ns.engine:
         # the app is built by uvicorn from a factory: the engine reaches it through the variable
@@ -651,6 +658,7 @@ def cmd_serve(ns: argparse.Namespace) -> int:
     try:
         key = api_key()
         default_engine()
+        llm_settings()
     except ApiConfigError as exc:
         raise _Failure(str(exc)) from exc
     if key is None and not is_loopback(ns.host):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from typing import Any
 
 import pandas as pd
 import pytest
@@ -158,7 +159,8 @@ def test_the_real_list_holds_the_repositories_755_missed() -> None:
     assert len(reg) > 1000
     assert {"id", "name", "url", "host", "path", "names", "access"} <= set(reg.columns)
     names = [n for v in reg["names"].dropna() for n in str(v).split("|")]
-    one_word = [n for n in names if " " not in n]
+    # (PDB, three letters, is added by hand, #857)
+    one_word = [n for n in names if " " not in n and n != "PDB"]
     # an abbreviation has two capitals or a digit, and four characters or more
     assert all(len(n) >= 4 for n in one_word)
     assert all(len(re.sub("[^A-Z]", "", n)) >= 2 or re.search("[0-9]", n) for n in one_word)
@@ -178,3 +180,32 @@ def test_the_real_list_holds_the_repositories_755_missed() -> None:
     )
     # a name such as "NA" is a name, not a missing value
     assert reg["id"].notna().all()
+
+
+def test_protein_data_bank_and_pdb_count_as_repository_sharing() -> None:
+    """Port of upstream #857 test in test-archive-registry.R."""
+    from metacheck.module import module_run
+
+    def shared(text: str) -> Any:
+        return (
+            module_run(make_paper([text]), "open_practices").summary_table["data_sharing"].iloc[0]
+        )
+
+    for sentence in (
+        "The data have been deposited in the Protein Data Bank.",
+        "All data are available at the Protein Data Bank under accession 7XYZ.",
+        "The data have been deposited in the PDB under accession code 7XYZ.",
+    ):
+        assert shared(sentence) == "repository", sentence
+        assert registry_links(make_paper([sentence]))["registry_name"].tolist() == [
+            "Worldwide Protein Data Bank"
+        ]
+    # a longer name still gives its own repository, and only that one
+    r = registry_links(make_paper(["The data have been deposited in the RCSB Protein Data Bank."]))
+    assert r["registry_name"].tolist() == ["RCSB Protein Data Bank"]
+    # reusing a structure is not sharing, and lowercase "pdb" is no name
+    assert pd.isna(shared("Structures were downloaded from the Protein Data Bank."))
+    assert (
+        len(registry_links(make_paper(["Models were saved in the pdb file format and deposited."])))
+        == 0
+    )

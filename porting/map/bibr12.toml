@@ -2,6 +2,9 @@
 # see docs/PORTING.md). bibr export schema 12.0 is the schema pytacheck targets.
 [files]
 "R/import-bibr12.R" = ["src/metacheck/io/bibr12.py", "src/metacheck/papers/schema.py"]
+"R/paper-extraction.R" = ["src/metacheck/papers/extraction.py"]
+"R/export-bibr.R" = ["src/metacheck/papers/citations.py", "src/metacheck/io/bibr_corpus.py"]
+"R/import-bibr-corpus.R" = ["src/metacheck/io/bibr_corpus.py"]
 "inst/schema/paper-bibr12.json" = ["src/metacheck/resources/schema/paper-bibr12.json"]
 "R/import-bibr10.R" = ["src/metacheck/io/bibr10.py"]
 # the 12.x parts of shared files
@@ -11,23 +14,86 @@
 "inst/modules/ref_accuracy.R" = ["src/metacheck/modules/ref_accuracy.py"]
 "inst/modules/ref_consistency.R" = ["src/metacheck/modules/ref_consistency.py"]
 "inst/modules/ref_miscitation.R" = ["src/metacheck/modules/ref_miscitation.py"]
-"tests/testthat/test-import-bibr12.R" = ["tests/bibr12/test_import_bibr12.py"]
+"tests/testthat/test-import-bibr12.R" = ["tests/bibr12/test_import_bibr12.py", "tests/bibr12/test_sync_0612.py"]
 "tests/testthat/helper-bibr12.R" = ["tests/bibr12/test_import_bibr12.py"]
+"tests/testthat/test-bibr-corpus-and-export.R" = ["tests/io/test_bibr_corpus.py", "tests/io/test_sync_0612.py", "tests/bibr12/test_sync_0612.py"]
+"tests/testthat/test-bibr-integration.R" = ["tests/bibr12/test_wave3_integration.py", "tests/bibr12/test_sync_0612.py"]
 
 [functions]
 # R/import-bibr12.R
 ".paper_schema_bibr12" = "metacheck.papers.schema:load_schema_bibr12"
 ".is_bibr12" = "metacheck.io.bibr12:is_bibr12"
+".is_bibr13" = "metacheck.io.bibr12:is_bibr13"
 ".bibr12_paper_ids" = "metacheck.io.bibr12:_bibr12_paper_ids"
 ".bibr12_df" = "metacheck.io.bibr12:_bibr12_df"
 ".bibr12_rows" = "metacheck.io.bibr12:_bibr12_rows"
 ".bibr12_info" = "metacheck.io.bibr12:_bibr12_info"
 ".bibr12_paper" = "metacheck.io.bibr12:_bibr12_paper"
 ".read_bibr12" = "metacheck.io.bibr12:read_bibr12"
+".read_bibr12_from_list" = "metacheck.io.bibr12:_read_bibr12_from_list"
+".bibr13_fill_text_kind" = "metacheck.io.bibr12:_fill_v13_text_kind"
 ".paper_to_bibr12" = "metacheck.io.bibr12:paper_to_bibr12"
 ".bibr12_doi" = "metacheck.io.bibr12:_bibr12_doi"
 ".bibr12_bib_type" = "metacheck.io.bibr12:_bibr12_bib_type"
 ".bibr12_sha256" = "metacheck.io.bibr12:_bibr12_sha256"
+# R/paper-extraction.R
+extraction_quality = "metacheck.papers.extraction:extraction_quality"
+".extraction_quality_one" = "metacheck.papers.extraction:_extraction_quality_one"
+# R/export-bibr.R
+paper_to_bibtex = "metacheck.papers.citations:paper_to_bibtex"
+paper_to_ris = "metacheck.papers.citations:paper_to_ris"
+paper_to_csl_json = "metacheck.papers.citations:paper_to_csl_json"
+export_references = "metacheck.papers.citations:export_references"
+write_bibr_jsonl = "metacheck.io.bibr_corpus:write_bibr_jsonl"
+".bibr_normalize_ref_format" = "metacheck.papers.citations:_normalize_format"
+".bibr_ref_str" = "metacheck.papers.citations:_str"
+".bibr_ref_clean_doi" = "metacheck.papers.citations:_clean_doi"
+".bibr_ref_date_parts" = "metacheck.papers.citations:_date_parts"
+".bibr_expand_page_range" = "metacheck.papers.citations:expand_page_range"
+".bibr_parse_ref_authors" = "metacheck.papers.citations:_parse_author_records"
+".bibr_best_bib_matches" = "metacheck.papers.citations:_best_bib_matches"
+".bibr_v13_bib_authors_map" = "metacheck.papers.citations:_v13_bib_authors"
+".bibr_bib_checks_map" = "metacheck.papers.citations:_bib_checks"
+".bibr_check_notes" = "metacheck.papers.citations:_check_notes"
+".bibr_ascii_slug" = "metacheck.papers.citations:_ascii_slug"
+".bibr_cite_key" = "metacheck.papers.citations:_cite_key"
+".bibr_resolve_ref_type" = "metacheck.papers.citations:_resolve_type"
+".bibr_collect_ref_entries" = "metacheck.papers.citations:_collect_entries"
+".bibr_bibtex_escape" = "metacheck.papers.citations:_bibtex_escape"
+".bibr_bibtex_verbatim" = "metacheck.papers.citations:_bibtex_verbatim"
+".bibr_bibtex_names" = "metacheck.papers.citations:_bibtex_author_str"
+".bibr_format_bibtex_entry" = "metacheck.papers.citations:paper_to_bibtex"
+".bibr_format_ris_entry" = "metacheck.papers.citations:paper_to_ris"
+".bibr_format_csl_item" = "metacheck.papers.citations:paper_to_csl_json"
+# R/import-bibr-corpus.R
+read_bibr_corpus = "metacheck.io.bibr_corpus:read_bibr_corpus"
+list_bibr_corpus = "metacheck.io.bibr_corpus:list_bibr_corpus"
+".bibr_has_plain_paper_files" = "metacheck.io.bibr_corpus:_has_plain_paper_files"
+".bibr_is_batch_run_info" = "metacheck.io.read:_is_batch_run_info"
+".bibr_table_source_path" = "metacheck.io.bibr_corpus:_table_source_path"
+".bibr_sorted_parquet_parts" = "metacheck.io.bibr_corpus:_sorted_parts"
+".bibr_sorted_jsonl_shards" = "metacheck.io.bibr_corpus:_jsonl_shard_files"
+".bibr_resolve_corpus_source" = "metacheck.io.bibr_corpus:resolve_corpus_source"
+".bibr_is_corpus_dir_for_read" = "metacheck.io.bibr_corpus:resolve_corpus_source"
+".bibr_is_corpus_file" = "metacheck.io.read:_is_corpus_archive"
+".bibr_is_zstd_file" = "metacheck.io.bibr_corpus:is_zstd"
+".bibr_read_lines_maybe_zst" = "metacheck.io.bibr_corpus:_iter_jsonl_dicts"
+".bibr_write_bytes_zst" = "metacheck.io.bibr_corpus:zstd_compress"
+".bibr_read_jsonl_payloads" = "metacheck.io.bibr_corpus:_iter_jsonl_payloads"
+".bibr_select_payloads" = "metacheck.io.bibr_corpus:_select_payloads"
+".bibr_payload_to_paper" = "metacheck.io.bibr12:_read_bibr12_from_list"
+".bibr_read_jsonl_corpus" = "metacheck.io.bibr_corpus:read_jsonl"
+".bibr_require_arrow" = "metacheck.io.bibr_corpus:_import_pyarrow"
+".bibr_arrow_val" = "metacheck.io.bibr_corpus:_format_timestamp"
+".bibr_df_to_records" = "metacheck.io.bibr_corpus:_read_table_by_paper"
+".bibr_clean_match_row" = "metacheck.io.bibr_corpus:_clean_match_row"
+".bibr_read_parquet_file" = "metacheck.io.bibr_corpus:_read_table_by_paper"
+".bibr_list_parquet_ids" = "metacheck.io.bibr_corpus:list_parquet_paper_ids"
+".bibr_read_table_by_paper" = "metacheck.io.bibr_corpus:_read_table_by_paper"
+".bibr_reconstruct_paper_list" = "metacheck.io.bibr_corpus:_reconstruct_paper_dict"
+".bibr_read_parquet_corpus" = "metacheck.io.bibr_corpus:read_parquet_corpus"
+".bibr_normalize_nested_row" = "metacheck.io.bibr_corpus:_normalize_nested_row"
+".bibr_read_nested_parquet" = "metacheck.io.bibr_corpus:read_nested_parquet"
 # R/import-bibr10.R
 ".bibr12_section_type" = "metacheck.io.bibr10:_bibr12_section_type"
 ".bibr10_to_bibr12" = "metacheck.io.bibr10:_bibr10_to_bibr12"

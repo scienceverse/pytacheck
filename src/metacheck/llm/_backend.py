@@ -372,19 +372,29 @@ def _missing_extra(exc: ImportError) -> LLMError:
     )
 
 
-def _openai_client(spec: _Provider) -> Any:
+def _server_url(name: str) -> str:
+    """A server's address in environment variable *name*, no slash at its end; blank is unset."""
+    return os.environ.get(name, "").strip().rstrip("/")
+
+
+def vllm_url() -> str:
+    """The vLLM endpoint: metacheck's option, else ``VLLM_BASE_URL``, else ``""``."""
     from metacheck.utils import get_option
 
+    return str(get_option("metacheck.llm.vllm.base_url") or _server_url("VLLM_BASE_URL"))
+
+
+def _openai_client(spec: _Provider) -> Any:
     key = _key(spec.key_env, spec.key_required)
     base = spec.base_url
     headers: dict[str, str] = {}
     azure = spec.name == "azure_openai"
     if spec.name == "ollama":
-        base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/") + "/v1"
+        base = (_server_url("OLLAMA_BASE_URL") or "http://localhost:11434") + "/v1"
     elif spec.name == "lmstudio":
-        base = os.environ.get("LMSTUDIO_BASE_URL", "http://localhost:1234").rstrip("/") + "/v1"
+        base = (_server_url("LMSTUDIO_BASE_URL") or "http://localhost:1234") + "/v1"
     elif spec.name == "vllm":
-        base = get_option("metacheck.llm.vllm.base_url")
+        base = vllm_url()
         if not base:
             raise LLMError(
                 "Set options(metacheck.llm.vllm.base_url = '<vllm-endpoint>/v1') to use vllm models"
@@ -528,8 +538,11 @@ def _chat(
         raise LLMError(str(error.get("message") if isinstance(error, dict) else error))
     if not r.choices:
         raise LLMError("The reply has no choices.")
-    # As in ellmer, a known output limit isn't a transient JSON parse error.
-    # Retrying the same structured request with the same cap wastes local inference.
+    # As in ellmer, a structured reply that reached the output limit is an error before it is
+    # parsed, also when what arrived happens to be complete JSON. It is not a malformed reply,
+    # so llm() does not repeat the same request at the same limit. Cloud providers still repeat it.
+    # The message has to keep the word "max_tokens": datacheck.files._llm_classify_batched()
+    # looks for it, as metacheck does in ellmer's message, to ask again with a larger limit.
     if (
         type is not None
         and spec.name in ("ollama", "lmstudio", "vllm")

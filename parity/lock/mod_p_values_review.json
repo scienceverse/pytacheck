@@ -1,7 +1,8 @@
 {
-"all_p_values.real_papers": {"r": "21d04b91ea1dcb0d", "py": "9ad62d77f6ba1901", "diff": ["report[]", "summary_table.p_values[]", "summary_text[]", "table"]},
-"report_tables.stat_p_nonsig.real": {"r": "2b5c60d07bcc0d13", "py": "091f6f03520eca8c", "diff": ["[].table.Sentence[]"]},
-"stat_p_exact.real_papers": {"r": "a5cb8a2852ea0f9a", "py": "8fa91f7432711f75", "diff": ["summary_text[]", "table"]},
-"stat_p_nonsig.real_papers": {"r": "53083df4e96ed41c", "py": "68efa09781530be2", "diff": ["table.expanded[]"]},
-"stat_p_nonsig.real_single": {"r": "0f4945599dda51c7", "py": "16b87040a962a11f", "diff": ["report[]", "table.expanded[]"]}
+"all_p_values.real_papers": {"r": "62a4de6c42dedc9a", "py": "5937c9c403015933", "diff": ["report[]", "summary_table.p_values[]", "summary_text[]", "table"]},
+"report_tables.stat_p_nonsig.real": {"r": "57c6efee63872079", "py": "fa9361f21c2fb985", "diff": ["[].table.Sentence[]"]},
+"stat_check.review.text_table_no_tests": {"r": "ac5146cf65ca52a8", "py": "90c71b6c53798afa", "diff": ["<R error, Python value>"]},
+"stat_p_exact.real_papers": {"r": "fa9ddd648cbd7c85", "py": "7d7c64f08c52a925", "diff": ["summary_table.n_imprecise[]", "summary_text[]", "table"]},
+"stat_p_nonsig.real_papers": {"r": "d44e9a61548b4fc0", "py": "23c271e2a6babeae", "diff": ["summary_table.n_nonsignificant[]", "summary_text[]", "table"]},
+"stat_p_nonsig.real_single": {"r": "6f662cbdb08accde", "py": "f7fd672dea799bd2", "diff": ["report[]", "table.expanded[]"]}
 }

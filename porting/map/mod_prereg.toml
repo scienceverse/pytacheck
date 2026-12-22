@@ -1,6 +1,7 @@
 # R source -> Python location for the prereg_check module (see docs/PORTING.md).
 [files]
 "inst/modules/prereg_check.R" = ["src/metacheck/modules/prereg_check.py", "src/metacheck/modules/_prereg.py"]
+"R/mod-prereg_check.R" = ["src/metacheck/modules/_prereg.py", "src/metacheck/modules/prereg_check.py"]
 
 [functions]
 "module:prereg_check" = "metacheck.modules.prereg_check:prereg_check"
@@ -23,3 +24,6 @@ Lakens2024 = "metacheck.modules.prereg_check:_LAKENS_2024"
 # metacheck 0.5 (#749, #324): what the article says, and the wrapper every result leaves through
 ".prereg_statements" = "metacheck.modules.prereg_check:_prereg_statements"
 "prereg_check.R::finish" = "metacheck.modules.prereg_check:_finish"
+# metacheck 0.6 (#889): numeric sample_size + sample_size_text
+".prereg_sample_count" = "metacheck.modules._prereg:_prereg_sample_count"
+".prereg_split_sample_size" = "metacheck.modules._prereg:_prereg_split_sample_size"

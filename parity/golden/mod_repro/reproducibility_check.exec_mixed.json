@@ -16,6 +16,7 @@
       "traffic_light",
       "summary_text",
       "summary_table",
+      "llm",
       "na_replace",
       "brief",
       "run_results",
@@ -389,7 +390,7 @@
           "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Detected<\/th><th>Detail<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>json_dump.R<\/td><td>not_r_content<\/td><td>file content does not appear to be R (detected: JSON)<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "#### Execution",
           "**The code was run.** Each script ran in an isolated subprocess against a throwaway copy of the repository, in the run order above, with a 60-second per-script timeout. Of 4 scripts: 2 ran without error, 1 errored, 0 timed out, 0 could not run because one of its own dependencies is unavailable, 1 did not parse. Running against current package versions: a break can reflect version drift, which argues for pinning versions.",
-          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>json_dump.R<\/td><td>not_r_content<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>missing_input.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td>parse_error.R<\/td><td>not_parsed<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>writes_then_reads.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.4<\/td><\/tr><tr class=\"odd\"><td>reads_written.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0.5<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
+          "\n```{=html}\n<div class=\"datatables\"><div class=\"dt-scroll\"><table class=\"dataTable display\"><thead><tr><th>File<\/th><th>Outcome<\/th><th>Detail<\/th><th class=\"dt-right\">Time (s)<\/th><\/tr><\/thead><tbody><tr class=\"odd\"><td>json_dump.R<\/td><td>not_r_content<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>missing_input.R<\/td><td>errored<\/td><td>runtime<\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td>parse_error.R<\/td><td>not_parsed<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"even\"><td>writes_then_reads.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><tr class=\"odd\"><td>reads_written.R<\/td><td>ran_ok<\/td><td><\/td><td class=\"dt-right\">0<\/td><\/tr><\/tbody><\/table><\/div><\/div>\n```\n",
           "*Expand a row below to see the output each script produced.*",
           "::: {.callout-tip title=\"Output — missing_input.R (errored)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"not_in_repo.csv\")<\/pre>\n**Messages / errors (stderr):**\n<pre class=\"repro-output\">Error in file(file, \"rt\") : cannot open the connection\nIn addition: Warning message:\nIn file(file, \"rt\") :\n  cannot open file 'not_in_repo.csv': No such file or directory<\/pre>\n\n:::\n",
           "::: {.callout-tip title=\"Output — writes_then_reads.R (ran_ok)\" collapse=\"true\"}\n\n**Output (stdout):**\n<pre class=\"repro-output\">&gt; dat &lt;- read.csv(\"data.csv\")\n&gt; summ &lt;- data.frame(mean_x = mean(dat$x))\n&gt; write.csv(summ, \"intermediate.csv\", row.names = FALSE)<\/pre>\n\n:::\n",
@@ -631,6 +632,12 @@
               0
             ]
           }
+        ]
+      },
+      {
+        "t": "lgl",
+        "v": [
+          false
         ]
       },
       {
@@ -1040,7 +1047,7 @@
           {
             "t": "chr",
             "v": [
-              "0.5.2.39"
+              "0.6.1.2"
             ]
           },
           {
@@ -1135,6 +1142,6 @@
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

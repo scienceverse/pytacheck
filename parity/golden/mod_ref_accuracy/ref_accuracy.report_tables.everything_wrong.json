@@ -9,44 +9,70 @@
     "v": [
       {
         "t": "df",
-        "nrow": 4,
+        "nrow": 2,
         "names": [
-          "Reference",
-          "What is wrong (cited → record)",
+          "Reference as printed",
+          "Printed → record",
           "Record"
         ],
         "v": [
           {
             "t": "chr",
             "v": [
-              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
-              "Eagly, Alice H., and Wendy Wood. 1999. \"The Origins of Sex Differences in Human Behavior: Evolved Dispositions Versus Social Roles.\" American Psychologist 54 (6): 408-23. https://doi.org/10.1037/0003-066x.54.6.408.",
               "Gino, Francesca, and Scott S. Wiltermuth. 2014. \"Evil Genius? How Dishonesty Can Lead to Greater Creativity.\" Psychological Science 25 (4): 973-81. https://doi.org/10.1177/0956797614520714.",
+              "Lakens, Daniël. 2018. \"Equivalence Testing for Psychological Research.\" Ad- vances in Methods and Practices in Psychological Science 1: 259-70."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<b>title:<\/b> <del style=\"color:#c00\">Zzz<\/del> <ins style=\"color:#1a7f37\">Retracted: Evil Genius? How Dishonesty Can Lead to Greater Creativity<\/ins><br><b>authors:<\/b> Gino is in the record but not in the reference; Wiltermuth is in the record but not in the reference<br><b>journal:<\/b> <del style=\"color:#c00\">Journal of Nothing<\/del> <ins style=\"color:#1a7f37\">Psychological Science<\/ins><br><b>year:<\/b> <del style=\"color:#c00\">1990<\/del> <ins style=\"color:#1a7f37\">2014<\/ins><br><b>DOI:<\/b> 10.<del style=\"color:#c00\">1177/0<\/del><ins style=\"color:#1a7f37\">99<\/ins>9<del style=\"color:#c00\">567<\/del>9<del style=\"color:#c00\">7614520714<\/del><ins style=\"color:#1a7f37\">/other<\/ins>",
+              "No DOI cited. The work found by its title in Crossref differs:<br><b>authors:<\/b> Scheel is in the record but not in the reference; Isager is in the record but not in the reference"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.9999/other' target='_blank'>10.9999/other<\/a>",
+              "<a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a>"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "Reference",
+          "DOI",
+          "Registered with"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "DeBruine, Lisa. 2025. Faux: Simulation for Factorial Designs. Zenodo. https://doi.org/10.5281/10.5281/zenodo.2669586.",
               "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<b>DOI:<\/b> the cited DOI <span style=\"color:#c00;text-decoration:line-through\">10.32614/10.5281/zenodo.2669586<\/span> could not be found in CrossRef",
-              "<b>authors:<\/b> <span style=\"color:#c00;text-decoration:line-through\">(missing)<\/span> &rarr; Eagly, Wood",
-              "<b>title:<\/b> <span style=\"color:#c00;text-decoration:line-through\">Zzz<\/span> &rarr; Retracted: Evil Genius? How Dishonesty Can Lead to Greater Creativity<br><b>authors:<\/b> <span style=\"color:#c00;text-decoration:line-through\">Nobody, X<\/span> &rarr; Gino, Wiltermuth<br><b>journal:<\/b> <span style…",
-              "<b>DOI:<\/b> the cited DOI <span style=\"color:#c00;text-decoration:line-through\">10.0000/0123456789<\/span> could not be found in CrossRef"
+              "<a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a>",
+              "<a href='https://doi.org/10.0000/0123456789' target='_blank'>10.0000/0123456789<\/a>"
             ]
           },
           {
             "t": "chr",
             "v": [
-              "<a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a>",
-              "<a href='https://doi.org/10.1037/0003-066x.54.6.408' target='_blank'>10.1037/0003-066x.54.6.408<\/a>",
-              "<a href='https://doi.org/10.9999/other' target='_blank'>10.9999/other<\/a>",
-              "<a href='https://doi.org/10.0000/0123456789' target='_blank'>10.0000/0123456789<\/a>"
+              "unknown (no answer from doi.org)",
+              "unknown (no answer from doi.org)"
             ]
           }
         ]
       }
     ]
   },
-  "metacheck_version": "0.5.2.39",
+  "metacheck_version": "0.6.1.2",
   "r_version": "R version 4.5.3 (2026-03-11)"
 }

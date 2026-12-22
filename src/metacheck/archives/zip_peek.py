@@ -32,6 +32,7 @@ import os
 import re
 import shutil
 import threading
+import time
 import warnings
 import zipfile
 import zlib
@@ -1226,6 +1227,12 @@ def _held_tail(url: str) -> tuple[float, float]:
     return max(0.0, total - len(tail)), total
 
 
+def _zip_tail_cache_drop(url: str) -> None:
+    """Drop the cached tail bytes for *url*, keeping its parsed listing."""
+    with _CACHE_LOCK:
+        _ZIP_PEEK_CACHE.pop((url, "tail"), None)
+
+
 def _zip_fetch_members(
     url: str,
     names: Sequence[str | None] | str | None = None,
@@ -1238,6 +1245,8 @@ def _zip_fetch_members(
     min_whole_members: int = 3,
     request_bytes: float = _REQUEST_BYTES,
     size: Any = None,
+    deadline: Any = None,
+    priority: Sequence[Any] | None = None,
 ) -> pd.DataFrame | None:
     """Port of ``R/zip-peek.R::.zip_fetch_members()``: download selected zip members.
 
@@ -1259,6 +1268,12 @@ def _zip_fetch_members(
     fetched by range. *url* may also be the path of a zip on disk, whose
     members are then extracted with no request.
 
+    *deadline* (a POSIX timestamp or datetime, or ``None``): no HTTP request is
+    started after it; members not asked for by then are returned with
+    :data:`metacheck.archives.download._DOWNLOAD_TIME_ERROR` (#839).
+    *priority* (one number per element of *names*, or ``None``): byte ranges
+    are requested in order of the lowest priority number among their members.
+
     Returns ``name``, ``path`` (on disk, ``NA`` when not fetched), ``size``,
     ``ok`` and ``error`` (``NA`` when fetched, else why not) per wanted
     member; a 0-row ``name``/``size`` table when nothing is wanted; or
@@ -1266,6 +1281,15 @@ def _zip_fetch_members(
     whole instead.
     """
     import pandas as pd
+
+    deadline_ts: float | None = None
+    if deadline is not None:
+        deadline_ts = (
+            float(deadline.timestamp()) if hasattr(deadline, "timestamp") else float(deadline)
+        )
+
+    def out_of_time() -> bool:
+        return deadline_ts is not None and time.time() >= deadline_ts
 
     if isinstance(url, str):
         url = _url_encoded(url)
@@ -1356,7 +1380,7 @@ def _zip_fetch_members(
         )
         return table()
 
-    if todo and max_whole_bytes is not None and _num(max_whole_bytes) > 0:
+    if todo and max_whole_bytes is not None and _num(max_whole_bytes) > 0 and not out_of_time():
         tail_start, held_total = _held_tail(url)
         need = [i for i in todo if not offsets[i] >= tail_start]  # the rest is in hand
         spans = [
@@ -1401,6 +1425,18 @@ def _zip_fetch_members(
     if not fetch:
         return table()
 
+    # If the deadline has already passed and no wanted member lies in the
+    # cached tail, return immediately without opening the archive over HTTP (#839).
+    tail_start, _ = _held_tail(url)
+    if out_of_time() and not (
+        math.isfinite(tail_start) and any(offsets[i] >= tail_start for i in fetch)
+    ):
+        from metacheck.archives.download import _DOWNLOAD_TIME_ERROR
+
+        for i in fetch:
+            error[i] = _DOWNLOAD_TIME_ERROR
+        return table()
+
     opened = _open_zip(url, skip_on_api_limit=skip_on_api_limit, size=size)
     if opened is None:
         for i in fetch:
@@ -1430,7 +1466,38 @@ def _zip_fetch_members(
             for i, info in found.items()
         ]
         bounds = [info.header_offset for info in infos] + [zf.start_dir]
-        for keys, start, end in _range_plan(spans, bounds):
+        ranges = _range_plan(spans, bounds)
+        if priority is not None and names is not None and len(ranges) > 1:
+            from metacheck._values import as_float
+
+            names_list = _chr_list(names)
+            prio_list = list(priority)
+            name_pos: dict[str | None, int] = {}
+            for pos_idx, nm in enumerate(names_list):
+                name_pos.setdefault(nm, pos_idx)
+            ranks: list[float] = []
+            for nm in member_names:
+                prio_pos = name_pos.get(nm)
+                val = (
+                    as_float(prio_list[prio_pos])
+                    if prio_pos is not None and prio_pos < len(prio_list)
+                    else None
+                )
+                ranks.append(math.inf if val is None or math.isnan(val) else val)
+            ranges = sorted(ranges, key=lambda g: min(ranks[i] for i in g[0]))
+        for keys, start, end in ranges:
+            if out_of_time():
+                in_cache = False
+                if hasattr(rf, "size") and hasattr(rf, "_tail_start"):
+                    need_end = min(end + 1, rf.size, rf._tail_start)
+                    held_end = rf._start + len(rf._buf)
+                    in_cache = start >= need_end or (rf._start <= start and need_end <= held_end)
+                if not in_cache:
+                    from metacheck.archives.download import _DOWNLOAD_TIME_ERROR
+
+                    for i in keys:
+                        error[i] = _DOWNLOAD_TIME_ERROR
+                    continue
             try:
                 rf.prefetch(start, end + 1)
             except OSError as e:

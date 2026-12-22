@@ -7,7 +7,7 @@ from metacheck.utils import local_options
 
 openai = pytest.importorskip("openai")
 
-from benchmarks.power_local import PROBES, run, score  # noqa: E402 (optional OpenAI SDK)
+from benchmarks.power_local import PROBES, run, score
 
 
 def test_score_pairs_analyses_by_content_and_counts_extra_and_missing_fields() -> None:

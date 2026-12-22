@@ -494,6 +494,8 @@ def data_classify_files(
         path_for_kw = list(names)
     path_lc = [None if p is None else _tolower(p) for p in path_for_kw]
 
+    coarse = _filetype(names)
+    coarse_first = [None if ci is None else ci.split(";", 1)[0] for ci in coarse]
     types = list(locked)
     claimed = [t is not None for t in locked]
     for rtype, pattern in _KEYWORD_RULES:
@@ -504,6 +506,16 @@ def data_classify_files(
             # deposit's README (#487), and a PDF in "Data/" is not a dataset. It falls
             # through to the crosswalk below, which makes it documentation.
             if rtype == "data" and ext[i] in _DOCUMENT_EXTS:
+                continue
+            # Media files are never code; "data" can still claim them. Five extensions
+            # that file_types lists with the media are not media in a code folder:
+            # OpenSCAD programs, machine instructions, module files, subtitles and
+            # GPS tracks.
+            if (
+                rtype == "code"
+                and coarse_first[i] in ("image", "audio", "video", "3D", "font")
+                and ext[i] not in ("scad", "gcode", "mod", "srt", "gpx")
+            ):
                 continue
             if hit and fixed[i] is None and not claimed[i]:
                 types[i] = rtype
@@ -524,11 +536,9 @@ def data_classify_files(
         if aux:
             types[i] = "data"
 
-    coarse = _filetype(names)
     for i, t in enumerate(types):
         if t is None:
-            ci = coarse[i]
-            first = None if ci is None else ci.split(";", 1)[0]
+            first = coarse_first[i]
             types[i] = _FILE_TYPE_CROSSWALK.get(first) if first is not None else None
     # metadata files: ro-crate-metadata.json (as metacheck) and Psych-DS's
     # dataset_description.json, which file_types' .json -> "data" (metacheck
@@ -1068,7 +1078,7 @@ def _provenance(
 
     llm = (
         {"used": True, "model": model if model is not None else _llm_model()}
-        if _llm_use()
+        if _data_llm_classify()
         else {"used": False}
     )
     out: dict[str, Any] = {
@@ -1163,6 +1173,7 @@ def _data_check_write_manifest(
     archive_url = _col(files, "archive_url") or [None] * n
     in_archive = [not is_missing(u) and str(u) != "" for u in archive_url]
     restricted = [_as_logical(v) is True for v in (_col(files, "file_restricted") or [None] * n)]
+    similar = _col(files, "similar_to") or [None] * n
 
     reason: list[str | None] = [None] * n
     intentional: list[bool | None] = [None] * n
@@ -1181,6 +1192,10 @@ def _data_check_write_manifest(
             intentional[i] = True
         elif zp[i]:
             reason[i], intentional[i] = zp[i], True
+        elif not want_b[i] and similar[i] is not None:
+            # many files of one kind, of which a sample was read (#864)
+            reason[i] = "like the files sampled from its group, which had the same columns (#864)"
+            intentional[i] = True
         elif not want_b[i]:
             reason[i] = 'not a data/codebook/README file (use download = "all")'
             intentional[i] = True
@@ -1347,6 +1362,16 @@ def _llm_response_model(resp: Any) -> str | None:
         model = info.get("model")
         return None if is_missing(model) else model
     return None
+
+
+def _data_llm_classify() -> bool:
+    """Whether repo_check / data_check LLM classification steps run (#893).
+
+    Port of ``R/data-study-grouping.R::.data_llm_classify()``: blocked for now
+    (returns ``False`` regardless of ``llm_use()`` or a module's ``llm``
+    argument). To re-enable them, return ``_llm_use()`` here.
+    """
+    return False
 
 
 def _llm_classify_batched(
@@ -1517,24 +1542,162 @@ def data_group_llm(
 ) -> pd.DataFrame | None:
     """Assign a study group (``ex1``, ``ex2a``, ``pilot1``, ...) to each file.
 
-    Port of ``R/data_check_helpers.R::data_group_llm()``: deterministic passes
+    Port of ``R/data-study-grouping.R::data_group_llm()``: deterministic passes
     (source repository, study names in paths, data files referenced by
     scripts) first, the LLM only for what they leave unresolved, then fallbacks
     so every placeable file gets a real study, and relabelling from the
-    manuscript's study roster. Returns a frame with ``group`` and
-    ``referenced_by`` (one row per file) whose ``attrs`` hold ``model``,
+    manuscript's study roster. Returns a frame with ``group``, ``referenced_by``
+    and ``by_repo`` (one row per file; ``by_repo`` is ``True`` when the group
+    rests on the repository split alone) whose ``attrs`` hold ``model``,
     ``roster``, ``roster_check``, ``no_evidence`` and ``unresolved``; ``None``
     for empty input. *model* defaults to ``llm_model()``.
     """
     return _data_group_llm_impl(files, model, params, batch_size, paper)
 
 
+_STUDY_ONE = "[0-9]{1,2}[a-z]?"
+_STUDY_SEP = r"\s*(?:,|;|&|\band\b|\bor\b|-|\u2013|\u2014|\bto\b|\bthrough\b)\s*(?:(?:and|or)\s+)?"
+_STUDY_MENTION_RX = re.compile(
+    rf"(?i)\b(?:(?:study|experiment|pilot)[ ._-]?{_STUDY_ONE}"
+    rf"|(?:studies|experiments|pilots)[ ._-]?{_STUDY_ONE}(?:{_STUDY_SEP}{_STUDY_ONE})+)\b"
+)
+_STUDY_ONE_RX = re.compile(_STUDY_ONE)
+_STUDY_OPENED_RX = re.compile(r"\([^()]*$")
+_STUDY_AFTER_PCT_OR_DEC_RX = re.compile(r"^\s?%|^[.,][0-9]")
+_STUDY_AFTER_CITED_RX = re.compile(
+    r"^\s*,?\s*(?i:of|in|from|by)\s+(?i:the\s+)?[A-Z][^.;()]{0,60}?(?:\bet al|\(?(?:19|20)[0-9]{2})"
+)
+_STUDY_BEFORE_CITED_RX = re.compile(
+    r"(?i)(?:\bet al\.?|\b(?:19|20)[0-9]{2}[a-z]?\)?)\s*[,;:]?\s*\(?\s*$|\b(?:their|his|her)\s+$"
+)
+_STUDY_BEFORE_PILOT_RX = re.compile(r"(?i)\bpilot\s+$")
+_STUDY_RANGE_RX = re.compile(r"^[0-9]+\s*(?:-|\u2013|\u2014|to\b|through\b)")
+
+
+def _data_study_mentions(text: Sequence[str | None] | str) -> pd.DataFrame:
+    """Every mention of a numbered study in *text* (port of ``.data_study_mentions()``).
+
+    Returns a DataFrame with columns ``word`` (``"study"``/``"experiment"``/``"pilot"``),
+    ``num`` (int > 0), ``letter`` (sub-study suffix) and ``capital`` (bool).
+    """
+    empty = pd.DataFrame(
+        {
+            "word": pd.Series([], dtype="string"),
+            "num": pd.Series([], dtype="int64"),
+            "letter": pd.Series([], dtype="string"),
+            "capital": pd.Series([], dtype="boolean"),
+        }
+    )
+    items = [str(t) for t in _as_list(text) if t is not None and str(t) != ""]
+    if not items:
+        return empty
+    words_out: list[str] = []
+    nums_out: list[int] = []
+    letters_out: list[str] = []
+    caps_out: list[bool] = []
+    for s in items:
+        for m in _STUDY_MENTION_RX.finditer(s):
+            start, end = m.start(), m.end()
+            hit = s[start:end]
+            before = s[max(0, start - 40) : start]
+            after = s[end : end + 91]
+            opened = bool(_STUDY_OPENED_RX.search(before))
+            if (
+                _STUDY_AFTER_PCT_OR_DEC_RX.search(after)
+                or (after.startswith(")") and not opened)
+                or _STUDY_AFTER_CITED_RX.search(after)
+                or _STUDY_BEFORE_CITED_RX.search(before)
+            ):
+                continue
+            capital = bool(hit and "A" <= hit[0] <= "Z")
+            is_pilot = bool(_STUDY_BEFORE_PILOT_RX.search(before))
+            hit_lc = _tolower(hit)
+            word = sub("^(stud|experiment|pilot).*$", r"\1", hit_lc)
+            if word == "stud":
+                word = "study"
+            if is_pilot:
+                word = "pilot"
+            is_plural = bool(re.match(r"^(studies|experiments|pilots)", hit_lc))
+            rest = sub("^[a-z]+[ ._-]?", "", hit_lc)
+            nums_raw = _STUDY_ONE_RX.findall(rest)
+            ns = [int(sub("[a-z]$", "", x)) for x in nums_raw]
+            ls = [sub("^[0-9]+", "", x) for x in nums_raw]
+            if (
+                is_plural
+                and len(nums_raw) == 2
+                and all(lv == "" for lv in ls)
+                and ns[1] > ns[0]
+                and ns[1] - ns[0] <= 8
+                and _STUDY_RANGE_RX.search(rest)
+            ):
+                ns = list(range(ns[0], ns[1] + 1))
+                ls = [""] * len(ns)
+            for n_val, l_val in zip(ns, ls, strict=True):
+                if n_val > 0:
+                    words_out.append(word)
+                    nums_out.append(n_val)
+                    letters_out.append(l_val)
+                    caps_out.append(capital)
+    if not words_out:
+        return empty
+    return pd.DataFrame(
+        {
+            "word": pd.Series(words_out, dtype="string"),
+            "num": pd.Series(nums_out, dtype="int64"),
+            "letter": pd.Series(letters_out, dtype="string"),
+            "capital": pd.Series(caps_out, dtype="boolean"),
+        }
+    )
+
+
+def _data_study_roster_text(
+    text: Sequence[str | None] | str,
+    words: Sequence[str] | str = ("study", "experiment", "pilot"),
+) -> list[str]:
+    """The study roster for *words* extracted from *text* (``.data_study_roster_text()``)."""
+    m = _data_study_mentions(text)
+    if len(m) == 0:
+        return []
+    if isinstance(words, str):
+        words = (words,)
+    want_words = {_tolower(str(w)) for w in words}
+    m_words = m["word"].tolist()
+    m_nums = m["num"].tolist()
+    m_letters = m["letter"].tolist()
+    m_caps = [bool(c) for c in m["capital"].tolist()]
+    n_rows = len(m_words)
+    keep = [False] * n_rows
+    for want_pilot in (True, False):
+        idx = [i for i in range(n_rows) if (m_words[i] == "pilot") == want_pilot]
+        have = {m_nums[i] for i in idx}
+        last = 0
+        while (last + 1) in have:
+            last += 1
+        counts: dict[int, int] = {}
+        for i in idx:
+            if m_caps[i] and m_nums[i] < 10:
+                counts[m_nums[i]] = counts.get(m_nums[i], 0) + 1
+        often = {num for num, cnt in counts.items() if cnt >= 2}
+        for i in idx:
+            if m_nums[i] <= last or (last > 0 and m_nums[i] in often):
+                keep[i] = True
+    codes: list[str] = []
+    for i in range(n_rows):
+        if keep[i] and m_words[i] in want_words:
+            prefix = "pilot" if m_words[i] == "pilot" else "ex"
+            codes.append(f"{prefix}{m_nums[i]}{m_letters[i]}")
+    codes = list(dict.fromkeys(codes))
+    if not codes:
+        return []
+    return _data_group_sort(codes)
+
+
 def data_study_roster(
-    paper: Any, words: Sequence[str] = ("study", "experiment", "pilot")
+    paper: Any, words: Sequence[str] | str = ("study", "experiment", "pilot")
 ) -> list[str]:
     """The studies a paper names (``Experiment 1`` -> ``ex1``), as group codes.
 
-    Port of ``R/data_check_helpers.R::data_study_roster()``. *words* are the words that name a
+    Port of ``R/data-study-grouping.R::data_study_roster()``. *words* are the words that name a
     study (study, experiment and pilot by default); give one word to learn which numbers the
     paper uses for that word only (used to read short labels such as ``E1A`` in file names).
     """
@@ -1542,15 +1705,15 @@ def data_study_roster(
 
     if not is_paper(paper):
         return []
-    if isinstance(words, str):  # R: paste(words, collapse = "|") takes a bare string too
+    if isinstance(words, str):
         words = (words,)
     try:
         from metacheck.text.search import text_search
 
         hits = text_search(
             paper,
-            "\\b(?:" + "|".join(words) + ")[ ._-]?[0-9]{1,2}[a-z]?\\b",
-            return_="match",
+            r"\b(?:stud(?:y|ies)|experiments?|pilots?)[ ._-]?[0-9]",
+            return_="sentence",
             ignore_case=True,
             perl=True,
         )
@@ -1558,14 +1721,7 @@ def data_study_roster(
         return []
     if hits is None or len(hits) == 0:
         return []
-    m = [
-        None if t is None else _tolower(gsub("[ ._-]", "", str(t))) for t in _as_list(hits["text"])
-    ]
-    codes = [c for c in _data_group_normalize(m) if c is not None]
-    codes = list(dict.fromkeys(codes))
-    if not codes:
-        return []
-    return _data_group_sort(codes)
+    return _data_study_roster_text(_as_list(hits["text"]), words)
 
 
 def _data_group_sort(codes: Sequence[str]) -> list[str]:
@@ -1844,6 +2000,36 @@ def _data_group_from_repo(
     return [None if r is None else f"ex{slot_of[r]}" for r in repos]
 
 
+def _data_group_label(
+    group: Sequence[str | None] | pd.Series | str | None,
+    by_repo: Sequence[Any] | pd.Series | bool | None = None,
+) -> Any:
+    """Report label for a group: ``"repo N"`` when it rests on the repository alone.
+
+    Port of ``R/data-study-grouping.R::.data_group_label()``. Accepts either a
+    sequence/Series of group codes (returning a list of ``str | None``) or a
+    single group code string (returning ``str | None``).
+    """
+    if isinstance(group, str) or group is None:
+        if by_repo is True and isinstance(group, str):
+            return sub("^ex", "repo ", group)
+        return group
+    grps = _as_list(group)
+    if by_repo is None:
+        return grps
+    if isinstance(by_repo, bool):
+        flags = [by_repo] * len(grps)
+    else:
+        raw = _as_list(by_repo)
+        flags = [_as_logical(v) is True for v in raw]
+        if len(flags) == 1 and len(grps) > 1:
+            flags = flags * len(grps)
+    return [
+        sub("^ex", "repo ", str(g)) if (br and g is not None) else g
+        for g, br in zip(grps, flags, strict=True)
+    ]
+
+
 _GROUP_PROMPT = " ".join(
     (
         "You are grouping the files of a psychology research repository by study.",
@@ -1907,8 +2093,9 @@ def _data_group_llm_impl(
     # confirm it (see _data_group_from_short_label()).
     short = _data_group_from_short_label(paths, paper)
     pre = [p if p is not None else sh for p, sh in zip(pre, short, strict=True)]
+    fixed = [send[i] and pre[i] is not None for i in range(n)]
     for i in range(n):
-        if send[i] and pre[i] is not None:
+        if fixed[i]:
             group[i] = pre[i]
 
     loc = _col(files, "file_location") if "file_location" in files.columns else [None] * n
@@ -1994,10 +2181,10 @@ def _data_group_llm_impl(
             left = new_left
         return updates, left, bmodel
 
-    # With LLM use off, llm() refuses, and that refusal was caught above like a
-    # failed request, so every file came back unanswered. Nothing is sent; the
-    # files go straight to the fallback rules below (metacheck 98105f6; U241).
-    send_rows = [i for i in range(n) if send[i]] if _llm_use() else []
+    # With LLM use switched off (or while LLM classifications are blocked, see
+    # _data_llm_classify(), #893), nothing is sent; the files go straight to the
+    # fallback rules below.
+    send_rows = [i for i in range(n) if send[i]] if _data_llm_classify() else []
     unresolved: list[int] = []
     if send_rows:
         from metacheck.archives._parallel import map_ordered
@@ -2052,11 +2239,28 @@ def _data_group_llm_impl(
                 None if r is None else [mapping.get(x, x) for x in r] for r in referenced_by
             ]
 
+    # Per group: "repo N" when a repository placed the group and no file's own
+    # path named its study. Files without a repository don't count.
+    repo_only = {
+        g for g, rg in zip(group, repo_grp, strict=True) if rg is not None and g is not None
+    } - {g for g, fx in zip(group, fixed, strict=True) if fx}
+    by_repo = [g is not None and g in repo_only for g in group]
+
     out = pd.DataFrame({"group": pd.Series(group, dtype="string")})
     out["referenced_by"] = pd.Series(referenced_by, dtype=object)
+    out["by_repo"] = pd.Series(by_repo, dtype="boolean")
     out.attrs["model"] = used_model
     out.attrs["roster"] = list(roster)
-    out.attrs["roster_check"] = _data_group_check_roster(group, roster)
+    # A group that rests on the repository alone names no study, so it is left
+    # out of the comparison with the paper. With one present, no study of the
+    # paper is reported as without files.
+    roster_check = _data_group_check_roster(
+        [g for g, br in zip(group, by_repo, strict=True) if not br], roster
+    )
+    if any(by_repo):
+        roster_check["missing"] = []
+        roster_check["agrees"] = False
+    out.attrs["roster_check"] = roster_check
     out.attrs["no_evidence"] = no_evidence
     out.attrs["unresolved"] = [paths[i] for i in sorted(set(unresolved))]
     return out
@@ -2917,11 +3121,24 @@ def data_read_head(
         elif ext == "rds":
             # made with save(), not saveRDS(): readRDS() refuses it ("unknown input
             # format"), load() opens it (Lakens/tue_datamanager_check#5, item 3)
-            df = (
-                _read_rdata_isolated(path, n_rows)
-                if _rds_is_workspace(path)
-                else readers.read_rds_head(path, n_rows)
-            )
+            if _rds_is_workspace(path):
+                df = _read_rdata_isolated(path, n_rows)
+            else:
+                from metacheck.datacheck._files_rdata import (
+                    RObject,
+                    is_data_frame,
+                    r_frame_to_pandas,
+                    read_rds,
+                )
+
+                namespaces: list[str] = []
+                obj = read_rds(path, namespaces=namespaces)
+                # is_s4 first: an S4 class built on data.frame goes through
+                # _rds_object_table() so data_check records its class/package (#826)
+                if isinstance(obj, RObject) and not obj.is_s4 and is_data_frame(obj):
+                    df = r_frame_to_pandas(obj, n_rows, subset=False, plain=True)
+                else:
+                    df = _rds_object_table(obj, path, namespaces, n_rows=n_rows)
         elif ext in ("rda", "rdata"):
             df = _read_rdata_isolated(path, n_rows)
         else:
@@ -3094,20 +3311,442 @@ def _sheet_is_notes(sheet: Sequence[str | None]) -> list[bool]:
     )
 
 
-def _read_rdata_isolated(path: str | os.PathLike[str], n_rows: float = 5) -> pd.DataFrame | None:
-    """The first data frame in an ``.RData``/``.rda`` workspace (head of *n_rows*).
+_R_MODEL_CLASSES: frozenset[str] = frozenset(
+    {
+        "lm",
+        "glm",
+        "mlm",
+        "merMod",
+        "lmerMod",
+        "glmerMod",
+        "nlmerMod",
+        "brmsfit",
+        "stanfit",
+        "stanreg",
+        "gam",
+        "lavaan",
+        "rfsrc",
+        "randomForest",
+        "train",
+        "nls",
+        "coxph",
+        "survreg",
+        "MCMCglmm",
+        "glmmTMB",
+        "betareg",
+        "polr",
+        "clm",
+        "clmm",
+        "htest",
+        "aov",
+        "Arima",
+        "mira",
+        "mipo",
+    }
+)
 
-    Port of ``.read_rdata_isolated()``. R restores the workspace in a separate
-    process because loading model objects can crash it; pytacheck parses the
-    serialization format itself (nothing is evaluated), so no subprocess is
-    needed. ``None`` when the workspace holds no data frame or cannot be read.
+
+def _r_object_tables(
+    obj: Any,
+    where: str = "",
+    top: int = 0,
+    max_nodes: int = 10000,
+    max_depth: int = 8,
+) -> dict[str, list[dict[str, Any]]]:
+    """Tables, classes and fitted models inside a deserialized R object (``#826``).
+
+    Port of ``R/data-read.R::.r_object_tables()`` operating directly on
+    :class:`~metacheck.datacheck._files_rdata.RObject` trees (or a Python
+    list/dict of them) without invoking R. Returns ``{"tables": [...],
+    "classes": [...], "models": [...]}`` with ``tables`` ranked best-first.
     """
-    from metacheck.datacheck._files_readers import read_rdata_first_df
+    from metacheck._r.base import r_sort_key
+    from metacheck.datacheck._files_rdata import (
+        BCODESXP,
+        BUILTINSXP,
+        CHARSXP,
+        CLOSXP,
+        DOTSXP,
+        ENVSXP,
+        EXPRSXP,
+        EXTPTRSXP,
+        INTSXP,
+        LANGSXP,
+        LGLSXP,
+        MISSINGARG_SXP,
+        NILSXP,
+        PERSISTSXP,
+        PROMSXP,
+        REALSXP,
+        SPECIALSXP,
+        STRSXP,
+        SYMSXP,
+        UNBOUNDVALUE_SXP,
+        VECSXP,
+        WEAKREFSXP,
+        RObject,
+        _row_names_len,
+        _strvec,
+    )
 
+    skip_types = frozenset(
+        {
+            NILSXP,
+            ENVSXP,
+            CLOSXP,
+            BUILTINSXP,
+            SPECIALSXP,
+            SYMSXP,
+            LANGSXP,
+            EXPRSXP,
+            EXTPTRSXP,
+            WEAKREFSXP,
+            BCODESXP,
+            PROMSXP,
+            CHARSXP,
+            DOTSXP,
+            UNBOUNDVALUE_SXP,
+            MISSINGARG_SXP,
+            PERSISTSXP,
+        }
+    )
+    matrix_types = frozenset({LGLSXP, INTSXP, REALSXP, STRSXP})
+
+    tables: list[dict[str, Any]] = []
+    classes: list[dict[str, Any]] = []
+    models: list[dict[str, Any]] = []
+    n = 0
+
+    def visit(x: Any, where_: str, depth: int) -> None:
+        nonlocal n
+        n += 1
+        if n > max_nodes or depth > max_depth:
+            return
+        if isinstance(x, dict):
+            x = RObject(
+                VECSXP,
+                list(x.values()),
+                {"names": RObject(STRSXP, [str(k) for k in x])},
+            )
+        elif isinstance(x, list | tuple):
+            x = RObject(VECSXP, list(x))
+        if not isinstance(x, RObject) or x.type in skip_types:
+            return
+        att = x.attrs
+        cls_obj = att.get("class")
+        cls_names: list[str] = []
+        if isinstance(cls_obj, RObject) and cls_obj.type == STRSXP:
+            cls_names = [c for c in (cls_obj.value or []) if c is not None]
+        if cls_names:
+            pkg_obj = cls_obj.attrs.get("package") if isinstance(cls_obj, RObject) else None
+            pkg_vec = _strvec(pkg_obj) if pkg_obj is not None else []
+            pkg = pkg_vec[0] if pkg_vec and pkg_vec[0] is not None else None
+            classes.append({"class": cls_names[0], "package": pkg, "where": where_})
+
+        # fitted model: a class in _R_MODEL_CLASSES, or a call in a "call" slot/element
+        calls: list[Any] = [v for k, v in att.items() if k.lower() == "call"]
+        if x.type == VECSXP and "names" in att:
+            nm_vec = _strvec(att["names"])
+            for j, nm in enumerate(nm_vec):
+                if nm is not None and nm.lower() == "call":
+                    if j < len(x.value or []):
+                        calls.append(x.value[j])
+                    break
+        if any(c in _R_MODEL_CLASSES for c in cls_names) or any(
+            isinstance(c, RObject) and c.type == LANGSXP for c in calls
+        ):
+            models.append({"where": where_, "depth": depth})
+            return
+
+        dim_obj = att.get("dim")
+        dim_vals = (
+            [int(v) for v in dim_obj.value]
+            if isinstance(dim_obj, RObject) and dim_obj.type == INTSXP and dim_obj.value is not None
+            else None
+        )
+        if (
+            x.type == VECSXP
+            and "row.names" in att
+            and "names" in att
+            and (dim_vals is None or len(dim_vals) != 2)
+        ):
+            nr = _row_names_len(att["row.names"])
+            nc = len(_strvec(att["names"]))
+            if nr > 0 and nc > 0:
+                tables.append(
+                    {
+                        "value": x,
+                        "where": where_,
+                        "kind": "data frame",
+                        "depth": depth,
+                        "rows": nr,
+                        "cols": nc,
+                    }
+                )
+            return
+
+        if x.type in matrix_types and dim_vals is not None and len(dim_vals) == 2:
+            if dim_vals[0] > 0 and dim_vals[1] > 0:
+                tables.append(
+                    {
+                        "value": x,
+                        "where": where_,
+                        "kind": "matrix",
+                        "depth": depth,
+                        "rows": dim_vals[0],
+                        "cols": dim_vals[1],
+                    }
+                )
+            return
+
+        if x.is_s4:
+            for slot in att:
+                if slot != "class":
+                    visit(att[slot], f"{where_}@{slot}", depth + 1)
+        if x.type == VECSXP:
+            nm_obj = att.get("names")
+            elt_names = _strvec(nm_obj) if nm_obj is not None else None
+            for j, elt in enumerate(x.value or []):
+                part = (
+                    f"${elt_names[j]}"
+                    if (
+                        elt_names is not None
+                        and j < len(elt_names)
+                        and elt_names[j] is not None
+                        and elt_names[j] != ""
+                    )
+                    else f"[[{j + 1}]]"
+                )
+                visit(elt, f"{where_}{part}", depth + 1)
+
+    visit(obj, where, 0)
+    if tables:
+        tables.sort(
+            key=lambda t: (
+                t["kind"] != "data frame",
+                t["depth"] > top,
+                -float(t["rows"]) * float(t["cols"]),
+                r_sort_key(t["where"]),
+            )
+        )
+    return {"tables": tables, "classes": classes, "models": models}
+
+
+def _r_object_table(found: Mapping[str, Any], *, n_rows: float = math.inf) -> pd.DataFrame | None:
+    """Convert one table found by :func:`_r_object_tables` to a plain DataFrame.
+
+    Port of ``R/data-read.R::.r_object_table()``: data frames drop columns whose
+    row count disagrees with ``row.names`` (counting S4 columns from their stored
+    structure); matrices become data frames of their columns (``V1``, ``V2``, ...
+    when unnamed). Returns ``None`` when no valid columns remain.
+    """
+    from metacheck.datacheck._files_rdata import (
+        INTSXP,
+        NA_INTEGER,
+        STRSXP,
+        VECSXP,
+        RObject,
+        _row_names_len,
+        _strvec,
+        r_frame_to_pandas,
+    )
+
+    x = found.get("value")
+    if not isinstance(x, RObject):
+        return None
+    att = x.attrs
+    if found.get("kind") == "matrix":
+        dim_obj = att.get("dim")
+        if not isinstance(dim_obj, RObject) or dim_obj.value is None or len(dim_obj.value) != 2:
+            return None
+        nr, nc = int(dim_obj.value[0]), int(dim_obj.value[1])
+        if nr <= 0 or nc <= 0 or x.value is None or len(x.value) < nr * nc:
+            return None
+        dn = att.get("dimnames")
+        col_names: list[str] = []
+        if isinstance(dn, RObject) and dn.type == VECSXP and dn.value and len(dn.value) >= 2:
+            cn = _strvec(dn.value[1])
+            if len(cn) == nc:
+                col_names = [f"V{j + 1}" if (c is None or c == "") else c for j, c in enumerate(cn)]
+        if not col_names:
+            col_names = [f"V{j + 1}" for j in range(nc)]
+        cols = [RObject(x.type, x.value[j * nr : (j + 1) * nr]) for j in range(nc)]
+        df_robj = RObject(
+            VECSXP,
+            cols,
+            {
+                "names": RObject(STRSXP, col_names),
+                "row.names": RObject(INTSXP, np.array([NA_INTEGER, -nr], dtype=np.int32)),
+                "class": RObject(STRSXP, ["data.frame"]),
+            },
+        )
+        return r_frame_to_pandas(df_robj, n_rows, subset=False, plain=True)
+
+    y = list(x.value or [])
+    rn = att.get("row.names")
+    nr = _row_names_len(rn)
+
+    def col_rows(v: Any) -> int:
+        if not isinstance(v, RObject):
+            return 0
+        dim = v.attrs.get("dim")
+        if (
+            isinstance(dim, RObject)
+            and dim.type == INTSXP
+            and dim.value is not None
+            and len(dim.value) >= 1
+        ):
+            return int(dim.value[0])
+        v_rn = v.attrs.get("row.names")
+        if v_rn is not None and (v.is_s4 or "data.frame" in v.classes):
+            return _row_names_len(v_rn)
+        return len(v)
+
+    keep_idx = [j for j, v in enumerate(y) if col_rows(v) == nr]
+    if not keep_idx:
+        return None
+    nm_all = _strvec(att.get("names"))
+    nm_padded: list[str | None] = (nm_all + [None] * len(y))[: len(y)]
+    kept_names = [
+        f"V{j + 1}" if (nm_padded[j] is None or nm_padded[j] == "") else str(nm_padded[j])
+        for j in keep_idx
+    ]
+    plain_df = RObject(
+        VECSXP,
+        [y[j] for j in keep_idx],
+        {
+            "names": RObject(STRSXP, kept_names),
+            "row.names": rn,
+            "class": RObject(STRSXP, ["data.frame"]),
+        },
+    )
+    return r_frame_to_pandas(plain_df, n_rows, subset=False, plain=True)
+
+
+_MISSING_NS_RX = re.compile(r"(?<=namespace .)[A-Za-z0-9.]+(?=. is not available)")
+_BARE_PKG_RX = re.compile(r"^[A-Za-z0-9.]+$")
+
+
+def _r_object_info(
+    found: Mapping[str, Any],
+    warnings: Sequence[str] = (),
+    chosen: Mapping[str, Any] | None = None,
+    workspace: bool = False,
+) -> dict[str, Any]:
+    """Metadata ``data_check`` records for a non-data-frame R object (``#826``, ``#843``).
+
+    Port of ``R/data-read.R::.r_object_info()``. Computes missing packages
+    without invoking R by treating any package outside
+    :data:`~metacheck.datacheck._files_rdata._STANDARD_R_PACKAGES` as missing.
+    """
+    from metacheck.datacheck._files_rdata import _STANDARD_R_PACKAGES
+
+    classes = list(found.get("classes") or ())
+    root = [k for k in classes if k.get("where") == ""]
+    outer = root[0] if (root and not workspace) else {"class": None, "package": None}
+
+    pkgs: list[str] = []
+    for k in classes:
+        p = k.get("package")
+        if p is not None and str(p) != "":
+            pkgs.append(str(p))
+    for w in warnings:
+        if not w:
+            continue
+        m = _MISSING_NS_RX.search(str(w))
+        if m:
+            pkgs.append(m.group(0))
+        elif _BARE_PKG_RX.match(str(w)):
+            pkgs.append(str(w))
+
+    missing = list(dict.fromkeys(p for p in pkgs if p not in _STANDARD_R_PACKAGES))
+    inside = chosen is not None and (
+        not workspace or chosen.get("kind") == "matrix" or int(chosen.get("depth") or 0) > 1
+    )
+    where_val = None if chosen is None else re.sub(r"^\$", "", str(chosen.get("where") or ""))
+    return {
+        "class": outer.get("class"),
+        "package": outer.get("package"),
+        "where": where_val,
+        "kind": None if chosen is None else chosen.get("kind"),
+        "n_tables": len(found.get("tables") or ()),
+        "missing": missing,
+        "inside": inside,
+        "workspace": bool(workspace),
+    }
+
+
+def _rds_object_table(
+    obj: Any,
+    path: str | os.PathLike[str],
+    warnings: Sequence[str] = (),
+    *,
+    n_rows: float = math.inf,
+) -> pd.DataFrame | None:
+    """Best table inside an ``.rds`` object that is not a plain data frame (``#826``).
+
+    Port of ``R/data-read.R::.rds_object_table()``: records what was found via
+    :func:`~metacheck.datacheck._read_file._file_facts_put` under ``"r_object"``.
+    """
+    from metacheck.datacheck._read_file import _file_facts_put
+
+    found = _r_object_tables(obj)
+    chosen: dict[str, Any] | None = None
+    df: pd.DataFrame | None = None
+    for t in found["tables"]:
+        df = _r_object_table(t, n_rows=n_rows)
+        if df is not None:
+            chosen = t
+            break
+    _file_facts_put(path, "r_object", _r_object_info(found, warnings, chosen))
+    return df
+
+
+def _read_rdata_isolated(path: str | os.PathLike[str], n_rows: float = 5) -> pd.DataFrame | None:
+    """The best table in an ``.RData``/``.rda`` workspace (head of *n_rows*).
+
+    Port of ``R/data-read.R::.read_rdata_isolated()``: searches every top-level
+    workspace object with :func:`_r_object_tables` (``top = 1``, so a workspace
+    data frame always beats a table nested inside another object, and the largest
+    wins ties) and stores the R-object metadata in per-file facts (``#826``).
+    Nothing is evaluated because the serialization format is parsed directly.
+    """
+    from metacheck._r.base import r_sort_key
+    from metacheck.datacheck._files_rdata import STRSXP, VECSXP, RObject, read_rdata
+    from metacheck.datacheck._read_file import _file_facts_put
+
+    found: dict[str, list[dict[str, Any]]] = {"tables": [], "classes": [], "models": []}
+    chosen: dict[str, Any] | None = None
+    df: pd.DataFrame | None = None
     try:
-        return read_rdata_first_df(path, n_rows)
+        pairs = read_rdata(os.fspath(path))
+        # load() into an environment overwrites duplicate names; as.list() drops
+        # dot-prefixed hidden objects and orders by name
+        bindings = {k: v for k, v in pairs if not k.startswith(".")}
+        ordered_names = sorted(bindings, key=r_sort_key)
+        objs = RObject(
+            VECSXP,
+            [bindings[k] for k in ordered_names],
+            {"names": RObject(STRSXP, ordered_names)},
+        )
+        found = _r_object_tables(objs, top=1)
+        for t in found["tables"]:
+            try:
+                cand = _r_object_table(t, n_rows=n_rows)
+            except Exception:
+                cand = None
+            if cand is not None:
+                chosen = t
+                df = cand
+                break
     except Exception:
         return None
+    _file_facts_put(
+        path,
+        "r_object",
+        _r_object_info(found, chosen=chosen, workspace=True),
+    )
+    return df
 
 
 def rscript_path() -> str | None:

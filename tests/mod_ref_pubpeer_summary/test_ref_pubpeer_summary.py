@@ -18,6 +18,12 @@ from metacheck.modules.ref_summary import _accuracy_mismatches, _join
 from metacheck.report.blocks import ReportTable
 from tests.mod_ref_pubpeer_summary import helpers as H
 
+
+@pytest.fixture(autouse=True)
+def _offline_online(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
+
+
 # -- registration -------------------------------------------------------------------
 
 
@@ -176,14 +182,22 @@ def test_ref_summary_chaining(demo: pc.Paper) -> None:
     assert "accuracy_mismatch" in out.table.columns
     assert "retractionwatch" not in out.table.columns
     assert out.table["accuracy_mismatch"].tolist() == [
-        "no match",
+        "not checked",
         pd.NA,
         pd.NA,
         "author",
-        "no match",
+        "not checked",
     ]
     # ref_summary has no summary_table: the chain's is kept
-    assert list(out.summary_table.columns) == ["paper_id", "refs_checked", "incoherent", "no_doi"]
+    assert list(out.summary_table.columns) == [
+        "paper_id",
+        "refs_checked",
+        "incoherent",
+        "no_doi",
+        "doi_suggested",
+        "not_found",
+        "unreadable",
+    ]
 
 
 @pytest.mark.usefixtures("apis")
@@ -233,15 +247,15 @@ def test_ref_summary_extra_arguments(demo: pc.Paper) -> None:
 @pytest.mark.usefixtures("mock_pubpeer")
 def test_ref_summary_duplicate_rows() -> None:
     # FLoRA has two replications of 10.1002/bdm.586: metacheck's left_join() repeats
-    # the reference (7 rows); U119: one row per reference
+    # the reference (7 rows); U119 + U278: full chain including ref_accuracy works on
+    # sparse bibliographies and keeps one row per reference
     out = H.chain(
         H.pp_mixed(),
         ["ref_accuracy", "ref_pubpeer", "ref_replication", "ref_retraction", "ref_summary"],
     )
     assert out.table["bib_id"].tolist() == [0, 1, 2, 3, 4, 5]
     assert out.table["replication_type"].tolist()[0] == "replication"
-    # ref_accuracy failed (no bib_match), so there is no accuracy column
-    assert "accuracy_mismatch" not in out.table.columns
+    assert "accuracy_mismatch" in out.table.columns
     assert out.summary_text == "Summary information provided for 6 references"
 
 
@@ -307,6 +321,45 @@ def test_accuracy_mismatches() -> None:
     assert out["bib_id"].tolist() == [0, 2, 0]
     assert out["paper_id"].tolist() == ["p", "p", "q"]
     assert out["accuracy_mismatch"].tolist() == ["doi, title", "no match", "no match"]
+
+
+def test_accuracy_mismatches_tier_labels() -> None:
+    acc = pd.DataFrame(
+        {
+            "paper_id": pd.array(["p"] * 7, dtype="string"),
+            "bib_id": pd.array(list(range(7)), dtype="Int64"),
+            "doi_mismatch": pd.array([False] * 7, dtype="boolean"),
+            "no_match": pd.array([True] * 7, dtype="boolean"),
+            "not_found": pd.array(
+                [True, False, False, False, False, False, False], dtype="boolean"
+            ),
+            "search_failed": pd.array(
+                [False, True, False, False, False, False, False], dtype="boolean"
+            ),
+            "tier": pd.array(
+                [
+                    "none",
+                    "none",
+                    "unresolved",
+                    "registered",
+                    "unconfirmed",
+                    "not_checked",
+                    "unreadable",
+                ],
+                dtype="string",
+            ),
+        }
+    )
+    out = _accuracy_mismatches(acc)
+    assert out["accuracy_mismatch"].tolist() == [
+        "not found",
+        "not checked",
+        "DOI not found",
+        "not checked",
+        "not checked",
+        "not looked up",
+        "not read",
+    ]
 
 
 def test_accuracy_mismatches_without_no_match() -> None:
