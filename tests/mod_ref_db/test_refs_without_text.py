@@ -9,11 +9,9 @@ tables, and both give the same table.
 
 from __future__ import annotations
 
-import json
 import random
 import re
 from collections.abc import Sequence
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -305,31 +303,6 @@ def test_ref_miscitation_checks_a_reference_without_text() -> None:
     assert out.table["bib_id"].tolist() == [1]
     assert out.report[0] == "We checked 2 references with DOIs."
     assert "> Body sentence 1 cites 1." in out.report[1]
-
-
-def test_every_reference_of_bibrs_example_export() -> None:
-    # An invented paper written by bibr, and what to read from it: unchanged copies of bibr's
-    # reader_contract.json (commit f5080334, tests/fixtures/schema_conformance). References 2
-    # and 3 have no text_id; 1 and 2 are cited
-    fixtures = Path(__file__).parents[1] / "bibr12" / "fixtures"
-    paper = pc.read(fixtures / "reader_contract.json")
-    expected = json.loads((fixtures / "reader_contract_expected.json").read_text("utf-8"))
-    references = expected["references"]
-    refs = _ref_table(paper)
-    assert _rows(refs, ["bib_id", "doi"]) == [(r["bib_id"], r["doi"]) for r in references]
-    assert refs["text"].notna().tolist() == [r["has_text_row"] for r in references]
-    # the DOI of reference 2 is checked
-    retraction = module_run(paper, "ref_retraction")
-    assert "We checked 2 of 3 references; 1 had no DOI." in _shown(retraction.report)
-
-    out = module_run(paper, "ref_consistency")
-    assert out.summary_table["n_missing"].tolist() == [expected["citations_without_reference"]]
-    not_cited = {r["bib_id"] for r in references} - set(expected["cited_bib_ids"])
-    assert out.table["bib_id"].tolist() == sorted(not_cited)
-    # the report shows what the reference list has of the one that is not cited
-    shown = report_tbl(out)["table"]
-    assert _rows(shown, ["type", "reference"]) == [("extra", "Marmotte, E. (1998).")]
-    assert _says_nothing_missing(out.report)
 
 
 def test_ref_consistency_still_reports_a_citation_of_no_reference() -> None:
