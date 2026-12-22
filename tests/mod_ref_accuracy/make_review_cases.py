@@ -190,6 +190,15 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
         {},
         True,
     ),
+    # references without a text_id are shown by their details (U281)
+    (
+        "ref_accuracy.without_text",
+        "ref_accuracy",
+        'ra_demo(list(list("bib", 1L, "text_id", NA), list("bib", 4L, "text_id", NA)))',
+        "E.ra_demo([('bib', 1, 'text_id', None), ('bib', 4, 'text_id', None)])",
+        {},
+        True,
+    ),
     (
         "ref_accuracy.paperlist.unsorted",
         "ref_accuracy",

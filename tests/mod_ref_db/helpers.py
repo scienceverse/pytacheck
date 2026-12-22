@@ -128,6 +128,20 @@ def set_col(p: Any, table: str, col: str, values: Sequence[Any]) -> Any:
     return p
 
 
+def demos_without_text() -> Any:
+    """The demo paper twice, as "a" and "b"; references 1 to 3 of "a" have no ``text_id``.
+
+    That is how a bibr export gives a reference it could not match to the text.
+    """
+    import metacheck as pc
+
+    a = set_col(pc.demopaper(), "bib", "text_id", [None, None, None, 33, 34])
+    a.paper_id = "a"
+    b = pc.demopaper()
+    b.paper_id = "b"
+    return pc.PaperList([a, b])
+
+
 def stress_papers() -> Any:
     """A deterministic paper list with many miscitation hits (see :func:`stress_db`)."""
     import metacheck as pc

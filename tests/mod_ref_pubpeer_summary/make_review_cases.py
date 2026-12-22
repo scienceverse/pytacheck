@@ -42,6 +42,8 @@ CASES: list[tuple[str, str, str, str, str | None, dict[str, Any]]] = [
     ("ref_pubpeer.case_list", "ref_pubpeer", "pp_case_list()", "H.pp_case_list()", MOCK, {}),
     # SICI and non-ASCII DOIs (tolower() for the request, original case for the join)
     ("ref_pubpeer.sici", "ref_pubpeer", "pp_sici()", "H.pp_sici()", MOCK, {}),
+    # a reference without a text_id: metacheck's ref_table() drops it (U281)
+    ("ref_pubpeer.without_text", "ref_pubpeer", "pp_without_text()", "H.pp_without_text()", MOCK, {}),
     # run twice: module_run() suffixes the second pubpeer_comments column
     ("ref_pubpeer.twice", "ref_pubpeer", *_chain("pp_single()", "H.pp_single()",
      ["ref_pubpeer"]), MOCK, {}),
@@ -113,6 +115,8 @@ REPORT_TABLES: list[tuple[str, str, str, str | None]] = [
      "H.chain(H.pp_odd(), ['ref_pubpeer'])", MOCK),
     ("ref_pubpeer.case_list.report_table", 'chain(pp_case_list(), "ref_pubpeer")',
      "H.chain(H.pp_case_list(), ['ref_pubpeer'])", MOCK),
+    ("ref_pubpeer.without_text.report_table", 'chain(pp_without_text(), "ref_pubpeer")',
+     "H.chain(H.pp_without_text(), ['ref_pubpeer'])", MOCK),
     ("ref_summary.ret_collide.report_table", 'module_run(rv_ret_collide(), "ref_summary")',
      "H.chain(H.rv_ret_collide(), ['ref_summary'])", APIS),
     ("ref_summary.acc_dup.report_table", 'module_run(rv_acc_dup(), "ref_summary")',

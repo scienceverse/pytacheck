@@ -187,6 +187,15 @@ def main() -> None:
             _fb("10.9999/pp.zero", 0, "Nobody"),
         ],
     )
+    # a reference without a text_id is asked about too (metacheck asks about the first one only,
+    # as for pp_single())
+    _write_json(
+        _module_dois(H.pp_without_text()),
+        [
+            _fb("10.9999/pp.one", 2, "Jane Doe, John Roe"),
+            _fb("10.9999/pp.many", 12, ["Alpha", " Beta ", "Gamma"]),
+        ],
+    )
 
 
 if __name__ == "__main__":

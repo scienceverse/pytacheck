@@ -74,6 +74,15 @@
 "bibr12/module.ref_summary.list": *u281_summary
 "bibr12/module.ref_summary.mixed": *u281_summary
 "mod_ref_pubpeer_summary_review/ref_summary.bibr12.full": *u281_summary
+"mod_ref_pubpeer_summary_review/ref_pubpeer.without_text": &u281_pubpeer
+  kind: r_bug_fixed
+  ref: U281
+  reason: the DOI of the reference without a text_id is looked up on PubPeer too, and the report shows the reference by its DOI (its bib row has nothing else); metacheck drops the reference
+"mod_ref_pubpeer_summary_review/ref_pubpeer.without_text.report_table": *u281_pubpeer
+"mod_ref_accuracy_review/ref_accuracy.report_tables.without_text":
+  kind: r_bug_fixed
+  ref: U281
+  reason: 'the report shows a reference without a text_id by the details its bib row has, with its DOI; metacheck writes "NA" for a missing one ("Faux: Simulation for Factorial Designs. NA") and leaves the DOI out'
 
 # power ---------------------------------------------------------------------------
 

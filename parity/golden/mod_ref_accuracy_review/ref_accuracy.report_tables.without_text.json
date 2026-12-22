@@ -1,0 +1,75 @@
+{
+  "id": "ref_accuracy.report_tables.without_text",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "list",
+    "names": null,
+    "v": [
+      {
+        "t": "df",
+        "nrow": 1,
+        "names": [
+          "Reference as printed",
+          "Printed → record",
+          "Record"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Lakens, Daniël (2018). Equivalence Testing for Psychological Research. Psychological Science"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "No DOI cited. The work found by its title in Crossref differs:<br><b>authors:<\/b> Scheel is in the record but not in the reference; Isager is in the record but not in the reference<br><b>journal:<\/b> <ins style=\"color:#1a7f37\">Advances in Methods and Practices in<\/ins> Psychological Science"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.1177/2515245918770963' target='_blank'>10.1177/2515245918770963<\/a>"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "df",
+        "nrow": 2,
+        "names": [
+          "Reference",
+          "DOI",
+          "Registered with"
+        ],
+        "v": [
+          {
+            "t": "chr",
+            "v": [
+              "Debruine, Lisa (2025). Faux: Simulation for Factorial Designs. NA",
+              "Smith, F. 2021. \"Human Error Is a Symptom of a Poor Design.\" Journal of Journals. https://doi.org/10.0000/0123456789."
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "<a href='https://doi.org/10.32614/10.5281/zenodo.2669586' target='_blank'>10.32614/10.5281/zenodo.2669586<\/a>",
+              "<a href='https://doi.org/10.0000/0123456789' target='_blank'>10.0000/0123456789<\/a>"
+            ]
+          },
+          {
+            "t": "chr",
+            "v": [
+              "unknown (no answer from doi.org)",
+              "unknown (no answer from doi.org)"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
