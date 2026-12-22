@@ -1,3 +1,4 @@
 {
+"ref_summary.bibr12.full": {"r": "18b183b75eda0c86", "py": "ac6bbb661a68ca95", "diff": ["report[]", "summary_text[]", "table", "traffic_light[]"]},
 "ref_summary.list_empty.chain_all": {"r": "ac5146cf65ca52a8", "py": "37936f99098a33cf", "diff": ["<R error, Python value>"]}
 }

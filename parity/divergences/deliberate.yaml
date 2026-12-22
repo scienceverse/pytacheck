@@ -122,8 +122,11 @@
   ref: D177
   reason: ref_consistency surfaces bibr extraction.diagnostics.citation_linking rejection counts in its report; metacheck ignores extraction diagnostics
 "bibr12/module.ref_consistency.PMC4383902": *d177
-"bibr12/module.ref_consistency.list": *d177
-"bibr12/module.ref_consistency.mixed": *d177
+"bibr12/module.ref_consistency.list": &d177_u281
+  kind: deliberate
+  ref: D177
+  reason: ref_consistency surfaces bibr extraction.diagnostics.citation_linking rejection counts in its report, which metacheck ignores; and the reference of full.json, which has no text_id, is in the bibliography, so its citation is not reported as missing from it (U281)
+"bibr12/module.ref_consistency.mixed": *d177_u281
 # figure_table_refs adds page_number, has_alt_text, extra_elements, and completeness (D178)
 "mod_bibr_extras/figure_table_refs.demo": &d178
   kind: deliberate

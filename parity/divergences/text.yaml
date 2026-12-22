@@ -37,6 +37,44 @@
 
 # ref_consistency -----------------------------------------------------------------
 
+# a reference without a row in the text (U281) ------------------------------------
+# metacheck's ref_table() drops it. The one reference of metacheck's bibr 12 example (full.json,
+# also in the lists "list" and "mixed") has no text_id; the marks of module.ref_consistency.list
+# and .mixed are in deliberate.yaml, because these cases also differ by D177.
+"bibr12/ref_table.full": &u281_table
+  kind: r_bug_fixed
+  ref: U281
+  reason: the reference of full.json, which has no text_id, is in ref_table() with a missing text; metacheck's ref_table() drops it
+"bibr12/ref_table.pyfull": *u281_table
+"bibr12/ref_table.publisher_xml_full_12_6": *u281_table
+"bibr12/ref_table.list": *u281_table
+"bibr12/ref_table.mixed": *u281_table
+"bibr12/module.ref_consistency.full":
+  kind: r_bug_fixed
+  ref: U281
+  reason: the reference of full.json, which has no text_id, is in the bibliography, so its citation is not reported as missing from it; metacheck drops the reference and says that no bibliography entries were detected
+"bibr12/module.ref_miscitation.full": &u281_doi
+  kind: r_bug_fixed
+  ref: U281
+  reason: the DOI of the reference of full.json, which has no text_id, is checked and counted; metacheck drops the reference
+"bibr12/module.ref_miscitation.list": *u281_doi
+"bibr12/module.ref_miscitation.mixed": *u281_doi
+"bibr12/module.ref_miscitation.full.db": *u281_doi
+"bibr12/module.ref_miscitation.mixed.db": *u281_doi
+"bibr12/module.ref_replication.full": *u281_doi
+"bibr12/module.ref_replication.list": *u281_doi
+"bibr12/module.ref_replication.mixed": *u281_doi
+"bibr12/module.ref_retraction.full": *u281_doi
+"bibr12/module.ref_retraction.list": *u281_doi
+"bibr12/module.ref_retraction.mixed": *u281_doi
+"bibr12/module.ref_summary.full": &u281_summary
+  kind: r_bug_fixed
+  ref: U281
+  reason: the reference of full.json, which has no text_id, is in the summary; metacheck drops it
+"bibr12/module.ref_summary.list": *u281_summary
+"bibr12/module.ref_summary.mixed": *u281_summary
+"mod_ref_pubpeer_summary_review/ref_summary.bibr12.full": *u281_summary
+
 # power ---------------------------------------------------------------------------
 
 # prereg_check --------------------------------------------------------------------
