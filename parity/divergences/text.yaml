@@ -39,16 +39,20 @@
 
 # a reference without a row in the text (U282) ------------------------------------
 # metacheck's ref_table() drops it. The one reference of metacheck's bibr 12 example (full.json,
-# also in the lists "list" and "mixed") has no text_id; the marks of module.ref_consistency.list
-# and .mixed are in deliberate.yaml, because these cases also differ by D177.
+# also in the lists "list" and "mixed") has no text_id, and neither has the one of
+# publisher_xml_full_12_6.json; the marks of module.ref_consistency.list and .mixed are in
+# deliberate.yaml, because these cases also differ by D177.
 "bibr12/ref_table.full": &u282_table
   kind: r_bug_fixed
   ref: U282
   reason: the reference of full.json, which has no text_id, is in ref_table() with a missing text; metacheck's ref_table() drops it
 "bibr12/ref_table.pyfull": *u282_table
-"bibr12/ref_table.publisher_xml_full_12_6": *u282_table
 "bibr12/ref_table.list": *u282_table
 "bibr12/ref_table.mixed": *u282_table
+"bibr12/ref_table.publisher_xml_full_12_6":
+  kind: r_bug_fixed
+  ref: U282
+  reason: the reference of publisher_xml_full_12_6.json, which has no text_id, is in ref_table() with a missing text; metacheck's ref_table() drops it
 "bibr12/module.ref_consistency.full":
   kind: r_bug_fixed
   ref: U282

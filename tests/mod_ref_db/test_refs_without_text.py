@@ -173,6 +173,14 @@ def test_ref_table_with_matched_dois() -> None:
     ]
 
 
+def test_ref_table_keeps_the_rows_of_a_reference_together() -> None:
+    p = _with_text_ids([3, 1], [1, 2, 1, 3])
+    p.bib = p.bib.assign(bib_id=pd.array([3, 1], dtype="Int64"))
+    _match(p, [4, 3], ["10.1/stray", "10.1/match"])
+    # with an inner merge, pandas gives the second text of reference 1 after reference 3
+    assert _rows(_ref_table(p)) == [(1, "line 0"), (1, "line 2"), (3, "line 3")]
+
+
 def test_ref_table_with_repeated_ids() -> None:
     # an ID that two references have says of neither which text is its own: as in metacheck,
     # each of them has the rows of both
@@ -296,6 +304,20 @@ def test_ref_accuracy_names_a_reference_without_text(monkeypatch: pytest.MonkeyP
     assert _says_nothing_missing(out.report)
 
 
+def test_ref_accuracy_shows_no_na_for_a_reference_without_details(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
+    paper = _without_text(pc.demopaper(), 4)
+    bib = paper["bib"].copy()
+    bib.loc[bib["bib_id"] == 4, bib.columns.difference(["paper_id", "bib_id"])] = pd.NA
+    paper.bib = bib
+    out = module_run(paper, "ref_accuracy")
+    _, not_searched = (b.data for b in out.report if isinstance(b, ReportTable))
+    # an empty cell, not "NA"
+    assert not_searched["Reference as printed"].isna().tolist() == [True]
+
+
 def test_ref_miscitation_checks_a_reference_without_text() -> None:
     db = pd.DataFrame({"doi": ["10.1/b"], "reftext": ["Reference B"], "warning": ["Misread."]})
     paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[1]]), 1)
@@ -362,6 +384,20 @@ def test_ref_shown_gives_what_the_bib_table_has() -> None:
         _ref_shown(text, some, p),
         pd.Series(["As printed", shown[2], shown[0]], index=some.index, dtype="string"),
     )
+
+
+def test_ref_shown_paper_list() -> None:
+    # both papers have a reference 1 without text: each is shown by its own details
+    a, b = _bib_paper(), _bib_paper()
+    a.paper_id, b.paper_id = "a", "b"
+    b.bib = b.bib.assign(authors=pd.array(["Jones, K."] * len(b.bib), dtype="string"))
+    papers = pc.PaperList([a, b])
+    refs = ref_table(papers)
+    first = refs.loc[refs["bib_id"] == 1]
+    assert _ref_shown(first["text"], first, papers).tolist() == [
+        "Smith, J. (2016). A title? Journal. https://doi.org/10.1/a",
+        "Jones, K. (2016). A title? Journal. https://doi.org/10.1/a",
+    ]
 
 
 def test_ref_shown_without_details() -> None:
