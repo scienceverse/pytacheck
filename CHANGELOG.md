@@ -7,6 +7,10 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: signs that Grobid misreads in APA's journals
+
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+
 ### Upstream sync: metacheck 0.5.2.39 → 0.6.1.2 (`dev` at 163b0a4)
 
 - **Changed:** the parity checks compare metacheck with upstream `dev` at `163b0a4f` (0.6.1.2) instead of `017a89a` (0.5.2.39). Every parity golden, accuracy golden, and the R reference image were regenerated, and `FLoRA`, `retractionwatch`, `miscite`, `scales` (1,601 instruments), `journal_names`, `journal_successions`, `spelling_variants`, `repo_registry.tsv`, `prereg_registries.tsv`, `prereg_registry_fields.tsv`, `_report.qmd`, `paper-bibr12.json`, and `key_patterns.COPYRIGHT` were refreshed.
@@ -21,7 +25,7 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: references without a row in the text are checked too
 
-- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U281).
+- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U282).
 - **Changed:** the reports of the reference checks show such a reference by what the reference list has of its authors, year, title, journal and DOI. `ref_accuracy`, which did check it, wrote "NA" for a detail the list does not have.
 
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)

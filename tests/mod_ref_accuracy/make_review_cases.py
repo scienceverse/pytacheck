@@ -190,7 +190,7 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
         {},
         True,
     ),
-    # references without a text_id are shown by their details (U281)
+    # references without a text_id are shown by their details (U282)
     (
         "ref_accuracy.without_text",
         "ref_accuracy",

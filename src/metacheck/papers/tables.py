@@ -525,7 +525,7 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
     Every reference of the bib table is kept. One without a row in the text (its ``text_id``
     is missing, or no text row has it) gets a missing text: metacheck's ``inner_join()``
     drops it, so its DOI is never checked and its citations are reported as missing from the
-    bibliography (U281).
+    bibliography (U282).
     """
     if len(as_paper_list(paper)) == 0:
         # an empty paper list has no references; metacheck's inner_join() stops

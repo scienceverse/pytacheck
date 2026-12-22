@@ -1,4 +1,4 @@
-"""References without a row in the text table (U281).
+"""References without a row in the text table (U282).
 
 A bibr export has no ``text_id`` for a reference that bibr could not match to the text.
 ``ref_table()`` keeps such a reference with a missing text, so its DOI is checked and its
