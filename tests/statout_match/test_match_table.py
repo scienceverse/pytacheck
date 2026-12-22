@@ -8,10 +8,13 @@ five typing tiers. Exhaustive agreement with R is in the parity cases.
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 import metacheck as pc
 from metacheck.statout.match_reported import match_reported_output
 from metacheck.statout.match_table import (
+    _row_effective_header_depth,
+    _split_table_header,
     _table_caption,
     _table_caption_family,
     _table_header_ambiguous,
@@ -19,6 +22,7 @@ from metacheck.statout.match_table import (
     _table_tests,
     _table_tests_one,
     _table_typed_cells,
+    _thead_rows,
 )
 
 CORR = [
@@ -132,3 +136,28 @@ def test_include_tables_matches_table_rows() -> None:
     assert found["text_id"].tolist() == [-3002001, -3003002]
     assert found["reported"].tolist() == ["r=0.45", "r=0.52"]
     assert on["n_matched"].iloc[0] == 1
+
+
+@pytest.mark.parametrize(
+    ("html", "rows"),
+    [
+        ("<table><THEAD class='a'><tr><th>p</th></tr><TR></TR></THEAD><tr></tr></table>", 2),
+        ("<table><thead><tr></tr></thead><thead><tr></tr><tr></tr></thead></table>", 1),
+        ("<table><thead></thead><tr></tr></table>", 0),
+        ("<table><thead><tr></tr></table>", 0),
+        ("<table><thead", 0),
+        ("<table><theader><tr></tr></theader></table>", 0),
+        ("</thead><table><tr></tr></table>", 0),
+    ],
+)
+def test_header_rows_are_the_rows_of_the_first_closed_thead(html: str, rows: int) -> None:
+    assert _thead_rows(html) == rows
+
+
+@pytest.mark.parametrize("tag", ["<thead>", "<thead", "<thead><tr>"])
+def test_unclosed_thead_tags_are_read_once(tag: str) -> None:
+    # looking for the closing tag again from each of them would take hours
+    html = "<table><tr>" + tag * 200_000 + "</table>"
+    rows = [["b", "p"], ["1", ".02"], ["2", ".03"]]
+    assert _row_effective_header_depth(rows, None, html, True) is None
+    assert _split_table_header(rows, html=html) == (rows[0], rows[1:])
