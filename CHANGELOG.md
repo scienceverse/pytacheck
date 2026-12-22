@@ -11,6 +11,19 @@ package's. The R commit each release is compared against is in
 
 - **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001` is read as `p < .001` in some later ones (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
 
+### Added: self-hosted models
+
+- The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
+  without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
+  `lmstudio/` or `vllm/`. When one of these servers reports that structured
+  output reached the token limit, Python skips repeated attempts at the same limit.
+  Check existing model and endpoint settings before upgrading. An existing
+  local model setting can enable processing of uploaded papers on startup.
+- `serve` stops with a message, before it changes anything, when `METACHECK_LLM_MODEL` has no model
+  after the slash or `METACHECK_LLM_MAX_CALLS` is not a whole number of 1 or more.
+- `VLLM_BASE_URL` works everywhere, as `OLLAMA_BASE_URL` and `LMSTUDIO_BASE_URL` do. A blank
+  address counts as unset.
+
 ### Upstream sync: metacheck 0.5.2.39 → 0.6.1.2 (`dev` at 163b0a4)
 
 - **Changed:** the parity checks compare metacheck with upstream `dev` at `163b0a4f` (0.6.1.2) instead of `017a89a` (0.5.2.39). Every parity golden, accuracy golden, and the R reference image were regenerated, and `FLoRA`, `retractionwatch`, `miscite`, `scales` (1,601 instruments), `journal_names`, `journal_successions`, `spelling_variants`, `repo_registry.tsv`, `prereg_registries.tsv`, `prereg_registry_fields.tsv`, `_report.qmd`, `paper-bibr12.json`, and `key_patterns.COPYRIGHT` were refreshed.
