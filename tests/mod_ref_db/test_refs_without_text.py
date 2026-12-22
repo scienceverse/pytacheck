@@ -1,23 +1,50 @@
 """References without a row in the text table (U281).
 
 A bibr export has no ``text_id`` for a reference that bibr could not match to the text.
-``ref_table()`` keeps such a reference with a missing text. It finds the texts by a lookup or
-by joins, whichever fits the tables, and both give the same table.
+``ref_table()`` keeps such a reference with a missing text, so its DOI is checked and its
+citations are not reported as missing from the bibliography, and the reports say which
+reference it is. ``ref_table()`` finds the texts by a lookup or by joins, whichever fits the
+tables, and both give the same table.
 """
 
 from __future__ import annotations
 
+import json
 import random
+import re
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import pytest
 
 import metacheck as pc
+from metacheck.module import module_run
 from metacheck.papers import tables
 from metacheck.papers.tables import paper_table, ref_table
-from tests.mod_ref_db.helpers import set_col
+from metacheck.report.blocks import ReportTable, _ref_shown
+from metacheck.report.render import table_gfm
+from tests.mod_ref_db.helpers import ref_paper, report_tbl, set_col
+
+RETRACTED = "10.1177/0956797614520714"
+#: what the demo paper's bib table has of its third reference, the retracted one
+DETAILS = (
+    "Gino, Francesca; Wiltermuth, Scott S (2014). Evil Genius? How Dishonesty Can Lead to "
+    f"Greater Creativity. Psychological Science. https://doi.org/{RETRACTED}"
+)
+
+
+def _without_text(paper: Any, *bib_ids: int) -> Any:
+    """*paper* with no ``text_id`` for these references."""
+    ids = paper["bib"]["bib_id"].tolist()
+    text_ids = paper["bib"]["text_id"].tolist()
+    return set_col(
+        paper,
+        "bib",
+        "text_id",
+        [None if b in bib_ids else t for b, t in zip(ids, text_ids, strict=True)],
+    )
 
 
 def _with_text_ids(
@@ -172,3 +199,213 @@ def test_ref_table_still_needs_a_text_id_column() -> None:
     p.bib = p.bib.drop(columns="text_id")
     with pytest.raises(ValueError, match="Join columns in `x` must be present in the data"):
         ref_table(p)
+
+
+# -- the reference checks -----------------------------------------------------------------
+
+
+def _shown(report: Any) -> str:
+    """A report as text, its tables as Markdown (as a reader of the report sees them)."""
+    blocks = report if isinstance(report, list) else [report]
+    return "\n".join(table_gfm(b) if isinstance(b, ReportTable) else str(b) for b in blocks)
+
+
+def _says_nothing_missing(report: Any) -> bool:
+    return re.search(r"<NA>|\b(NA|nan|None)\b", _shown(report)) is None
+
+
+def test_ref_retraction_checks_a_reference_without_text() -> None:
+    out = module_run(_without_text(pc.demopaper(), 3), "ref_retraction")
+    assert out.table["bib_id"].tolist() == [3]
+    assert out.table["text"].isna().all()
+    assert out.table["retractionwatch"].tolist() == ["Retraction"]
+    assert report_tbl(out)["table"]["Reference"].tolist() == [DETAILS]
+    assert "We checked 5 references with DOIs." in out.report[0]
+    assert _says_nothing_missing(out.report)
+
+
+def test_ref_retraction_paper_list_with_a_reference_without_text() -> None:
+    a, b = _without_text(pc.demopaper(), 3), pc.demopaper()
+    a.paper_id, b.paper_id = "a", "b"
+    out = module_run(pc.PaperList([a, b]), "ref_retraction")
+    assert out.table["paper_id"].tolist() == ["a", "b"]
+    assert out.table["text"].isna().tolist() == [True, False]
+    assert out.summary_table["retractionwatch"].tolist() == [1, 1]
+    assert report_tbl(out)["table"]["Reference"].tolist() == [DETAILS, out.table["text"][1]]
+
+
+def test_ref_pubpeer_asks_about_a_reference_without_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[list[Any]] = []
+
+    def comments(dois: list[Any]) -> pd.DataFrame:
+        asked.append(dois)
+        return pd.DataFrame(
+            {
+                "doi": pd.array(dois, dtype="string"),
+                "total_comments": [1.0 if d == RETRACTED else 0.0 for d in dois],
+                "url": pd.array(["https://pubpeer.com/x"] * len(dois), dtype="string"),
+                "users": pd.array(["Someone"] * len(dois), dtype="string"),
+            }
+        )
+
+    monkeypatch.setattr("metacheck.db.pubpeer.pubpeer_comments", comments)
+    paper = _without_text(pc.demopaper(), 3)
+    out = module_run(paper, "ref_pubpeer")
+    # every DOI is asked about, and no missing one
+    assert asked == [ref_table(pc.demopaper())["doi"].tolist()]
+    assert all(isinstance(d, str) and d for d in asked[0])
+    assert out.table["bib_id"].tolist() == [3]
+    assert report_tbl(out)["table"]["Reference"].tolist() == [DETAILS]
+    assert _says_nothing_missing(out.report)
+
+    # a reference without text and without a DOI is not asked about
+    asked.clear()
+    module_run(_without_text(ref_paper(["10.1/a", None, ""]), 0, 1, 2), "ref_pubpeer")
+    assert asked == [["10.1/a"]]
+
+
+def test_ref_replication_checks_a_reference_without_text() -> None:
+    out = module_run(_without_text(pc.demopaper(), 2), "ref_replication")
+    assert out.table["bib_id"].tolist() == [2]
+    (reference,) = report_tbl(out)["table"]["Reference"].tolist()
+    assert reference.startswith(
+        "Eagly, Alice H; Wood, Wendy (1999). The Origins of Sex Differences in Human Behavior: "
+    )
+    assert _says_nothing_missing(out.report)
+
+
+def test_ref_replication_sees_a_cited_replication_without_text() -> None:
+    # the paper cites the replication too: by its DOI, in a reference without text
+    original, replication = "10.1037/0003-066x.54.6.408", "10.1177/1474704919852921"
+    paper = _without_text(ref_paper([original, replication]), 1)
+    assert module_run(paper, "ref_replication").traffic_light == "na"
+
+
+def test_ref_accuracy_names_a_reference_without_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("metacheck.utils.online", lambda *_a, **_k: False)
+    out = module_run(_without_text(pc.demopaper(), 1, 4), "ref_accuracy")
+    wrong, unchecked = (b.data for b in out.report if isinstance(b, ReportTable))
+    assert wrong["Reference as printed"].tolist() == [
+        "Lakens, Daniël (2018). Equivalence Testing for Psychological Research. "
+        "Psychological Science."
+    ]
+    # not "Debruine, Lisa (2025). ... NA": this reference has no journal
+    assert unchecked["Reference"].tolist() == [
+        "Debruine, Lisa (2025). Faux: Simulation for Factorial Designs. "
+        "https://doi.org/10.32614/10.5281/zenodo.2669586",
+        out.table["text"][4],
+    ]
+    assert _says_nothing_missing(out.report)
+
+
+def test_ref_miscitation_checks_a_reference_without_text() -> None:
+    db = pd.DataFrame({"doi": ["10.1/b"], "reftext": ["Reference B"], "warning": ["Misread."]})
+    paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[1]]), 1)
+    out = module_run(paper, "ref_miscitation", db=db)
+    assert out.table["bib_id"].tolist() == [1]
+    assert out.report[0] == "We checked 2 references with DOIs."
+    assert "> Body sentence 1 cites 1." in out.report[1]
+
+
+def test_every_reference_of_bibrs_example_export() -> None:
+    # An invented paper written by bibr, and what to read from it: unchanged copies of bibr's
+    # reader_contract.json (commit f5080334, tests/fixtures/schema_conformance). References 2
+    # and 3 have no text_id; 1 and 2 are cited
+    fixtures = Path(__file__).parents[1] / "bibr12" / "fixtures"
+    paper = pc.read(fixtures / "reader_contract.json")
+    expected = json.loads((fixtures / "reader_contract_expected.json").read_text("utf-8"))
+    references = expected["references"]
+    refs = _ref_table(paper)
+    assert _rows(refs, ["bib_id", "doi"]) == [(r["bib_id"], r["doi"]) for r in references]
+    assert refs["text"].notna().tolist() == [r["has_text_row"] for r in references]
+    # the DOI of reference 2 is checked
+    retraction = module_run(paper, "ref_retraction")
+    assert "We checked 2 of 3 references; 1 had no DOI." in _shown(retraction.report)
+
+    out = module_run(paper, "ref_consistency")
+    assert out.summary_table["n_missing"].tolist() == [expected["citations_without_reference"]]
+    not_cited = {r["bib_id"] for r in references} - set(expected["cited_bib_ids"])
+    assert out.table["bib_id"].tolist() == sorted(not_cited)
+    # the report shows what the reference list has of the one that is not cited
+    shown = report_tbl(out)["table"]
+    assert _rows(shown, ["type", "reference"]) == [("extra", "Marmotte, E. (1998).")]
+    assert _says_nothing_missing(out.report)
+
+
+def test_ref_consistency_still_reports_a_citation_of_no_reference() -> None:
+    paper = _without_text(ref_paper(["10.1/a", "10.1/b"], cites=[[0, 1], [7]]), 0)
+    out = module_run(paper, "ref_consistency")
+    assert _rows(out.table, ["bib_id", "reference", "text"]) == [
+        (7, None, "Body sentence 2 cites 7.")
+    ]
+    assert report_tbl(out)["table"]["reference"].tolist() == ["Body sentence 2 cites 7."]
+
+
+def test_ref_summary_lists_a_reference_without_text() -> None:
+    paper = _without_text(pc.demopaper(), 3)
+    out = module_run(module_run(paper, "ref_retraction"), "ref_summary")
+    assert out.table["bib_id"].tolist() == [1, 2, 3, 4, 5]
+    assert out.table["text"].isna().tolist() == [False, False, True, False, False]
+    assert out.summary_text == "Summary information provided for 5 references"
+    shown = report_tbl(out)["table"]
+    assert shown["text"].tolist()[2] == DETAILS
+    assert shown["retractionwatch"].isna().tolist() == [True, True, False, True, True]
+    assert _says_nothing_missing(out.report)
+
+
+# -- how a report shows a reference without text ------------------------------------------
+
+
+def _bib_paper() -> Any:
+    p = _with_text_ids([None] * 6, [1])
+    p.bib = p.bib.assign(
+        doi=pd.array(["10.1/a", "https://doi.org/10.1/b", None, None, "10.1/e", None], "string"),
+        authors=pd.array(["Smith, J.", "Smith, J.", "The Archive", None, "", None], "string"),
+        year=pd.array([2016, None, 2015, 2014, None, None], "Int64"),
+        title=pd.array(["A title?", "Another\n title.", None, None, None, None], "string"),
+        container=pd.array(["Journal", None, None, "Book", None, None], "string"),
+    )
+    return p
+
+
+def test_ref_shown_gives_what_the_bib_table_has() -> None:
+    p = _bib_paper()
+    refs = ref_table(p)
+    shown = [
+        "Smith, J. (2016). A title? Journal. https://doi.org/10.1/a",
+        "Smith, J. Another title. https://doi.org/10.1/b",
+        "The Archive (2015).",
+        "(2014). Book.",
+        "https://doi.org/10.1/e",
+        None,
+    ]
+    out = _ref_shown(refs["text"], refs, p)
+    assert [None if pd.isna(v) else v for v in out] == shown
+    assert out.dtype == refs["text"].dtype
+    # only a reference without text is changed, whatever the order and the index of the rows
+    some = refs.iloc[[1, 2, 0]]
+    text = pd.Series(["As printed", " ", None], index=some.index, dtype="string")
+    pd.testing.assert_series_equal(
+        _ref_shown(text, some, p),
+        pd.Series(["As printed", shown[2], shown[0]], index=some.index, dtype="string"),
+    )
+
+
+def test_ref_shown_without_details() -> None:
+    p = _bib_paper()
+    refs = ref_table(p)
+    # a table without the columns with the details
+    p.bib = p.bib.loc[:, ["bib_id", "text_id", "doi"]]
+    out = _ref_shown(refs["text"], refs, p)
+    assert out.fillna("").tolist() == [
+        "https://doi.org/10.1/a",
+        "https://doi.org/10.1/b",
+        "",
+        "",
+        "https://doi.org/10.1/e",
+        "",
+    ]
+    # a bib_id that is not in the table, and one written as text
+    ids = pd.DataFrame({"paper_id": [p.paper_id] * 2, "bib_id": ["99", "1"]})
+    text = pd.Series([None, None], dtype="string")
+    assert _ref_shown(text, ids, p).fillna("").tolist() == ["", "https://doi.org/10.1/a"]

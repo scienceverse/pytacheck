@@ -149,6 +149,7 @@ def ref_consistency(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # n
         ref_table,
     )
     from metacheck.report import scroll_table
+    from metacheck.report.blocks import _ref_shown
 
     # detailed table of results ----
     refs = ref_table(paper)
@@ -287,6 +288,7 @@ def ref_consistency(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # n
         tl = "green"
 
     # report ----
+    reference = _ref_shown(table["reference"], table, paper)
     report_table = pd.DataFrame(
         {
             "bib_id": table["bib_id"],
@@ -296,7 +298,7 @@ def ref_consistency(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # n
                 dtype="string",
             ),
             "contents": table["contents"],
-            "reference": table["reference"].where(table["reference"].notna(), table["text"]),
+            "reference": reference.where(reference.notna(), table["text"]),
         }
     )
     notes: list[str] = []

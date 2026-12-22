@@ -22,6 +22,7 @@ package's. The R commit each release is compared against is in
 ### Fixed: references without a row in the text are checked too
 
 - **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U281).
+- **Changed:** the reports of the reference checks show such a reference by what the reference list has of its authors, year, title, journal and DOI. `ref_accuracy`, which did check it, wrote "NA" for a detail the list does not have.
 
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)
 

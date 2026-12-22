@@ -336,6 +336,7 @@ def ref_summary(
     from metacheck.module import get_prev_outputs
     from metacheck.papers.tables import ref_table
     from metacheck.report import link, scroll_table
+    from metacheck.report.blocks import _ref_shown
 
     # if all tables null, quit here
     table = ref_table(paper)
@@ -389,6 +390,7 @@ def ref_summary(
     ## report ----
     cols = ["text", *grep(_REPORT_COLS, [str(c) for c in table.columns], value=True)]
     report_table = _select(table, cols)
+    report_table["text"] = _ref_shown(report_table["text"], table, paper)
     colwidths = [0.75, *([None] * (len(cols) - 1))]
     report = [
         "See the specific reports above for details.",
