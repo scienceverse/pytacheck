@@ -96,7 +96,15 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
             "r \u03ed .25\u0621\u0621, p \u0545 .01, n \u0546 30, M \u03ee SD",
             "r = .25**, p ≤ .01, n ≥ 30, M ± SD",
         ),
-        # letters that Grobid leaves out, where only chi or eta can stand
+        # a star is an Arabic letter for Grobid, with marks of right-to-left text around it
+        (
+            "\u202b\u0621\u202c p \u03fd .05. \u202b\u0621\u0621\u202c p \u202b\u03ed\u202c .01",
+            "* p < .05. ** p = .01",
+        ),
+        ("\u202b\u0621\u202c p \u202b\u03fd\u202c .05", "* p < .05"),
+        # angle brackets have the numbers of the glyphs Alpha and Beta
+        ("p \u03fd .01, \u2329a\u232a", "p < .01, \u2329a\u232a"),
+        # letters that Grobid leaves out: chi and eta squared
         (
             "fit, 2 (1, N \u03ed 120) \u03ed 4.0, \u232c 2 (2) \u03ed 5.1",
             "fit, χ2 (1, N = 120) = 4.0, Δχ2 (2) = 5.1",
@@ -106,15 +114,47 @@ def test_xml_read_grobid_number_fixes(tmp_path, body: str, expected: str) -> Non
             "p \u03fd .001, p 2 \u03ed .11, and p \u03ed .02, 2 \u03ed .04",
             "p < .001, ηp² = .11, and p = .02, η² = .04",
         ),
+        # printed without a comma: the 2 is no digit of the p-value
+        ("p \u03ed .001 2 \u03ed .11", "p = .001 η² = .11"),
+        # two p-values
+        (
+            "p 1 \u03ed .002, p 2 \u03ed .004, G 2 \u03ed .04",
+            "p1 = .002, p2 = .004, ηG² = .04",
+        ),
+        ("p 1 \u03ed 1.00, p 2 \u03ed .004", "p1 = 1.00, p2 = .004"),
+        ("p 1 \u03ed 1.50, p 2 \u03ed .16", "p1 = 1.50, ηp² = .16"),
         # not where another letter is printed, or chi could be meant
         ("G 2 (1) \u03ed 12.34, t 2 (15) \u03ed 2.9", "G 2 (1) = 12.34, t 2 (15) = 2.9"),
         ("fit, 2 \u03ed .50, p \u03ed .48", "fit,2 = .50, p = .48"),
-        # some later APA articles
+        # some later articles
         ("t(60) = 5.5, p , .001, and ps . .05", "t(60) = 5.5, p < .001, and ps > .05"),
-        ("t(60) = \u00c05.5, p , .001, h G 2 = .06", "t(60) = \u22125.5, p < .001, ηG² = .06"),
-        # the same characters in a text without the font, and commas that are commas
+        ("p # .002, P , 0.05 and P 5 0.035", "p ≤ .002, P < 0.05 and P = 0.035"),
+        (
+            "p = .02, h p 2 = .16, h 2 p = .25; cis-h 2 p&lt;0.01, cis\u2010h 2 p = 0.03",
+            "p = .02, ηp² = .16, ηp² = .25; cis-h 2 p<0.01, cis\u2010h 2 p = 0.03",
+        ),
+        (
+            "t(60) = \u00c05.5, p , .001, h G 2 = .06, h p 2 , .001",
+            "t(60) = \u22125.5, p < .001, ηG² = .06, ηp² < .001",
+        ),
+        (
+            "p , .05, F , 1, F(1, 66) , 1.2, ts[20] , 2, 4.2 ,.001",
+            "p < .05, F < 1, F(1, 66) < 1.2, ts[20] < 2, 4.2 <.001",
+        ),
+        # the same characters in a text without the font
         ("Յ and Ն are Armenian, ϭ is Coptic", "Յ and Ն are Armenian, ϭ is Coptic"),
+        # the fifth of several participants
+        ("P 4 0.12, P 5 0.48", "P 4 0.12, P 5 0.48"),
+        # commas that are commas, and a heritability
         ("the value of p, .05 or lower", "the value of p, .05 or lower"),
+        (
+            "p , .05. By <ref>Cohen (1988)</ref>, .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
+            "p < .05. By Cohen (1988), .20 is small. Miller F , 2010; F , 2nd; F , 50.5%",
+        ),
+        (
+            "CaCl 2 , 0.5 mol, in 85% N 2 ,10% H 2 (P value , 0.05; 2015 , 2016), h 2 = .45",
+            "CaCl 2 , 0.5 mol, in 85% N 2 ,10% H 2 (P value < 0.05; 2015 , 2016), h2 = .45",
+        ),
         ("À 18 mois", "À 18 mois"),
     ],
 )
