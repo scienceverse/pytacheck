@@ -23,7 +23,6 @@ Column indices (``col``, :func:`_table_matrix_cols`) are 1-based, as in R.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
 from itertools import groupby
 from typing import Any
 
@@ -149,6 +148,7 @@ def _last_segment(h: Any, trim: bool = False) -> str | None:
     return parts[-1] if parts else ""
 
 
+_PLAIN_COMPARISON = str.maketrans({"≤": "<", "≥": ">", "=": None})
 _THEAD_RX = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.IGNORECASE | re.DOTALL)
 _TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
 _SCHEMA_VER_RX = re.compile(r"^\s*(\d+)(?:\.(\d+))?")
@@ -299,83 +299,115 @@ def _split_table_header(
     return combined, rows[n_hdr:]
 
 
-_P_PARENT = re.compile(r"(?:^| / )(?:(?:[a-z0-9-]+ )?test )?p[- ]values?$")
-_GROUP_LABEL = re.compile(r"(?:[a-z]{3,} group|group [a-z0-9])")
 _ADJUSTED_P = r"(?:adj(?:\. ?| )|adjusted[- ])p(?:[- .]values?)?"
-_CI_P_HEADER = re.compile(r"(?:(?:90|95|99) ?% )?ci " + _ADJUSTED_P)
-_BOUND = r"(-?[0-9]*\.[0-9]+)"
-_CI_P_CELL = re.compile(rf"{_BOUND}\s*[-–—]\s*{_BOUND}\s+([<>]?\s*(?:0?\.[0-9]+|1\.0+))\s*[*†‡]*")
+_P_LABEL = rf"(?:valor(?:es)?(?: de)?[- ]p|p[- ]values?|{_ADJUSTED_P})"
+_P_LEAF = re.compile(_P_LABEL)
+_P_PARENT = re.compile(rf"p|(?:(?:[a-z0-9-]+ )?test )?{_P_LABEL}")
+_GROUP_LABEL = re.compile(r"[a-z]{3,} group|group (?:[0-9]{1,3}[a-z]?|[a-z][0-9]{0,2}|[ivx]{1,4})")
+_CI_P_HEADER = re.compile(rf"(?:(?:90|95|99) ?% ?)?ci(?:[,;]| and| &)? (?:p|{_P_LABEL})")
+_BOUND = r"([-–]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))"
+_CI_P_CELL = re.compile(
+    rf"{_BOUND}\s*[-–—]\s*{_BOUND}\s+((?:[<>=≤≥]\s*)?(?:0?\.[0-9]+|1\.0+"
+    r"|[0-9](?:\.[0-9]+)?\s*(?:[eE]|[x×]\s*10\s*\^?)\s*-\s*[0-9]+))\s*[*∗†‡]*"
+)
 
 
 def _ci_p_parts(cell: str) -> tuple[str, str, str] | None:
-    """Split only a complete interval and a distinct adjusted p-value."""
+    """Split only a complete interval and a separate p-value, as printed."""
     m = _CI_P_CELL.fullmatch(cell.replace("\u2212", "-"))
-    if not m or float(m[1]) > float(m[2]):
+    if m is None:
         return None
-    return m[1], m[2], m[3]
+    lower, upper = (bound.replace("–", "-") for bound in m.group(1, 2))
+    return (lower, upper, m[3]) if float(lower) <= float(upper) else None
+
+
+def _heading_keys(heading: Any) -> list[str]:
+    """The parts of a " / "-joined heading for comparing: lower case, single spaces, plain hyphens.
+
+    The parts come first: the hyphen that ends "Pre- / Adj.p" does not belong to the slash.
+    """
+    parts = " ".join((as_str(heading) or "").lower().split()).split(" / ")
+    return [re.sub(r" *[-\u2010-\u2015\u2212] *", "-", part) for part in parts]
 
 
 def _table_header_families(header: list[Any]) -> list[str | None]:
     """Keep general statistic matching on the leaf. Parent labels may contain prose.
 
-    Only inherit an explicit p-value heading when it spans adjacent, distinct
-    group labels and neither label already names a statistic. Preserve the
-    original header for display and matching.
+    Only inherit an explicit p-value heading when it spans adjacent group columns with at
+    least two different labels, none of which names a statistic itself. Preserve the original
+    header for display and matching.
     """
     from metacheck.statout.match_reported import _stat_family_one
 
     families: list[str | None] = []
-    previous: tuple[str, str] | None = None
+    labels: list[str] = []
+    shared: list[tuple[str, ...] | None] = []  # the p-value heading a group column stands under
     for cell in header:
-        raw = as_str(cell) or ""
-        family = _stat_family_one(raw.rpartition(" / ")[2])
-        norm = re.sub(r" *[-\u2010\u2011\u2013] *", "-", " ".join(raw.lower().split()))
-        parent, _, label = norm.rpartition(" / ")
+        family = _stat_family_one((as_str(cell) or "").rpartition(" / ")[2])
+        *parents, label = _heading_keys(cell)
         if _CI_P_HEADER.fullmatch(label):
             family = "ci_p"  # Internal only. The cell must confirm both statistics.
-        elif re.fullmatch(r"valor p|p[- ]values?|" + _ADJUSTED_P, label):
+        elif _P_LEAF.fullmatch(label):
             family = "p"
-        if family is None and _GROUP_LABEL.fullmatch(label) and _P_PARENT.search(parent):
-            if previous and previous[0] == parent and previous[1] != label:
-                families[-1] = family = "p"
-            previous = parent, label
-        else:
-            previous = None
+        group = family is None and parents and _GROUP_LABEL.fullmatch(label)
         families.append(family)
+        labels.append(label)
+        shared.append(tuple(parents) if group and _P_PARENT.fullmatch(parents[-1]) else None)
+    start = 0
+    for parent, run in groupby(shared):
+        end = start + len(list(run))
+        if parent and len(set(labels[start:end])) > 1:
+            families[start:end] = ["p"] * (end - start)
+        start = end
     return families
+
+
+def _panel_header(header: list[Any], spanners: list[Any], leaves: list[Any]) -> list[Any] | None:
+    """The header of a later panel whose *leaves* repeat every label of *header*, in any order.
+
+    *spanners* is the row above. A column without a spanner has a blank or its own label there.
+    At least two different spanners must cover two or more columns each.
+    """
+    if not len(spanners) == len(leaves) == len(header):
+        return None
+    keys = [_heading_keys(leaf)[-1] for leaf in leaves[1:]]
+    if sorted(keys) != sorted(_heading_keys(h)[-1] for h in header[1:]):
+        return None
+    above = [" / ".join(_heading_keys(s)) for s in spanners[1:]]
+    above = ["" if s == key else s for s, key in zip(above, keys, strict=True)]
+    runs = [(s, len(list(run))) for s, run in groupby(above) if s]
+    if not all(any(ch.isalpha() for ch in s) for s, _ in runs):
+        return None
+    if len({s for s, columns in runs if columns > 1}) < 2:
+        return None
+    names = [(as_str(leaf) or "").strip() for leaf in leaves[1:]]
+    groups = [
+        (as_str(s) or "").strip() if key else "" for s, key in zip(spanners[1:], above, strict=True)
+    ]
+    # a blank first heading keeps the row labels' own: blank would be typed by the caption
+    first = leaves[0] if _heading_keys(leaves[0]) != [""] else header[0]
+    return [first, *(f"{g} / {n}" if g else n for g, n in zip(groups, names, strict=True))]
 
 
 def _table_row_headers(
     header: list[Any], data: list[list[Any]]
-) -> Iterator[tuple[list[Any], list[str | None]]]:
-    """Keep row positions while a later panel changes the order of the same statistics."""
+) -> list[tuple[list[Any], list[str | None]] | None]:
+    """The header in force at each data row, or None for a row that is itself a heading.
+
+    A later panel can print the same statistics in another order under new spanners. Its two
+    heading rows hold no values. Row positions stay as printed.
+    """
     families = _table_header_families(header)
-    labels = [(as_str(h) or "").rpartition(" / ")[2].strip().lower() for h in header[1:]]
-    if families[1:].count("p") < 2 or not all(labels):
-        for _ in data:
-            yield header, families
-        return
-    expected = sorted(labels)
+    repeats = sum(family in ("p", "ci_p") for family in families[1:]) > 1
+    out: list[tuple[list[Any], list[str | None]] | None] = []
     for i, row in enumerate(data):
-        if (
-            i >= 2
-            and len(data[i - 1]) == len(row) == len(header)
-            and (as_str(row[1]) or "").strip().lower() in labels
-        ):
-            leaves = [(as_str(h) or "").strip() for h in row[1:]]
-            groups = [(as_str(h) or "").strip() for h in data[i - 1][1:]]
-            # A full repeat of the statistic names under two or more spanners.
-            if (
-                sorted(h.lower() for h in leaves) == expected
-                and len(set(groups)) >= 2
-                and all(
-                    any(ch.isalpha() for ch in g) and len(list(run)) >= 2
-                    for g, run in groupby(groups)
-                )
-            ):
-                header = [row[0], *(f"{g} / {h}" for g, h in zip(groups, leaves, strict=True))]
-                families = _table_header_families(header)
-        yield header, families
+        panel = _panel_header(header, data[i - 1], row) if repeats and i else None
+        if panel is None:
+            out.append((header, families))
+        else:
+            header, families = panel, _table_header_families(panel)
+            out[-1:] = [None, None]
+    return out
 
 
 def _table_typed_cells(
@@ -408,9 +440,12 @@ def _table_typed_cells(
     cap_fam = _table_caption_family(caption)
 
     out_rows: list[list[dict[str, Any]]] = []
-    headers = _table_row_headers(header, data_rows)
     previous = None
-    for cells, (header, hdr_fam) in zip(data_rows, headers, strict=True):
+    for cells, current in zip(data_rows, _table_row_headers(header, data_rows), strict=True):
+        if current is None:  # a later panel's heading
+            out_rows.append([])
+            continue
+        header, hdr_fam = current
         if header is not previous:
             hdr_last = [_last_segment(h) for h in header]
             ambiguous = [h is not None and _table_header_ambiguous(h) for h in hdr_last]
@@ -425,7 +460,8 @@ def _table_typed_cells(
                 continue
             if hdr_fam[i] == "ci_p" and (parts := _ci_p_parts(val)):
                 for family, token in zip(("ci_lower", "ci_upper", "p"), parts, strict=True):
-                    number = _norm_value(token)
+                    # _norm_value() reads "<" and ">" only
+                    number = _norm_value(token.translate(_PLAIN_COMPARISON))
                     out.append(
                         {
                             "col": ci,

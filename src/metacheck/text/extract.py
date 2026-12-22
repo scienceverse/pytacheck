@@ -690,7 +690,10 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         if not data_rows:
             continue
         headers = _table_row_headers(hdr_cells, data_rows)
-        for row, (_, families) in zip(data_rows, headers, strict=True):
+        for row, current in zip(data_rows, headers, strict=True):
+            if current is None:  # a later panel's heading
+                continue
+            families = current[1]
             for k, value in enumerate(row):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")
                 if not cell:
