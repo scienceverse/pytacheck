@@ -168,7 +168,7 @@ def _not_applicable(doc: Doc, found: pd.DataFrame) -> pd.DataFrame:
     applicable."). Papers that already have a statement in *found* are left out, and the text
     of a row starts with its heading.
     """
-    rows = text_search(doc, _NOT_APPLICABLE)
+    rows: pd.DataFrame = text_search(doc, _NOT_APPLICABLE)
     if not len(rows) or "header" not in rows.columns or "text" not in rows.columns:
         return rows.iloc[0:0]
     have = set(found["paper_id"].tolist()) if len(found) and "paper_id" in found.columns else set()
