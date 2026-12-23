@@ -77,6 +77,16 @@ set_col <- function(p, table, col, values) {
   p
 }
 
+# The demo paper twice, as "a" and "b". References 1 to 3 of "a" have no text_id,
+# which is how a bibr export gives a reference it could not match to the text.
+demos_without_text <- function() {
+  a <- set_col(demopaper(), "bib", "text_id", c(NA, NA, NA, 33L, 34L))
+  a$paper_id <- "a"
+  b <- demopaper()
+  b$paper_id <- "b"
+  paperlist(a, b)
+}
+
 # A deterministic paper list with many miscitation hits (see stress_db()).
 stress_papers <- function() {
   pool <- sprintf("10.1000/s%02d", 0:14)

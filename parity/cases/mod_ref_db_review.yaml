@@ -370,3 +370,143 @@
         "$expr":
           "r": "paperlist()"
           "py": "pc.PaperList([])"
+  # U282: metacheck's ref_table() drops a reference without a row in the text: one without a
+  # text_id (a bibr export has none for a reference it could not match to the text), or whose
+  # text_id no text row has. The DOI is then not checked, and its citations are "missing"
+  - "id": "ref_table.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "The references without a text_id (1) or with one that is not in the text (3) are kept, with a missing text (metacheck drops them)."}
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\", NA, \"10.1000/d\")), \"bib\", \"text_id\", c(1L, NA, 3L, 99L))"
+          "py": "(lambda H: H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\", None, \"10.1000/d\"]), \"bib\", \"text_id\", [1, None, 3, 99]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_table.without_text.bib_match"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "The references without a text_id (1, and 3 with its matched DOI) are kept, with a missing text (metacheck drops them)."}
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(demopaper(), \"bib\", \"text_id\", c(NA, 31L, NA, 33L, 34L))"
+          "py": "(lambda H: H.set_col(pc.demopaper(), \"bib\", \"text_id\", [None, 31, None, 33, 34]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_table.without_text.no_text_id_in_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "A missing text_id matches nothing, so reference 0 has a missing text (dplyr joins NA with NA: metacheck gives it the body sentence that has no text_id)."}
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\"), cites = list(0L)), \"bib\", \"text_id\", c(NA, 3L)), \"text\", \"text_id\", c(NA, 2L, 3L))"
+          "py": "(lambda H: H.set_col(H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\"], cites=[0]), \"bib\", \"text_id\", [None, 3]), \"text\", \"text_id\", [None, 2, 3]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_table.without_text.paperlist"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "References 1 to 3 of paper a are kept, with a missing text (metacheck drops them)."}
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demos_without_text()"
+          "py": "(lambda H: H.demos_without_text())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  # a reference with several text rows is repeated, in the order of the text; a matched DOI
+  # for a bib_id that is not in the reference list adds no reference
+  - "id": "ref_table.several_rows"
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\"), cites = list(0L)), \"text\", \"text_id\", c(2L, 2L, 3L))"
+          "py": "(lambda H: H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\"], cites=[0]), \"text\", \"text_id\", [2, 2, 3]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_table.several_rows.bib_match"
+    "r": "ref_table"
+    "py": "metacheck.ref_table"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); local({p <- set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\"), cites = list(0L)), \"text\", \"text_id\", c(2L, 2L, 3L)); p$bib_match <- data.frame(bib_id = c(1L, 7L), doi = c(\"10.1000/match\", \"10.1000/stray\")); p})"
+          "py": "(lambda H: (lambda p: (p.__setitem__(\"bib_match\", pd.DataFrame({\"bib_id\": [1, 7], \"doi\": [\"10.1000/match\", \"10.1000/stray\"]})), p)[1])(H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\"], cites=[0]), \"text\", \"text_id\", [2, 2, 3])))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  # the reference checks: the DOIs are checked, and the report shows what the bib table has
+  # of the reference
+  - "id": "ref_retraction.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "The retracted reference 3 of paper a has no text_id: its DOI is checked too (metacheck finds only paper b's)."}
+    "module": "ref_retraction"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demos_without_text()"
+          "py": "(lambda H: H.demos_without_text())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_retraction.without_text.report_table"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "Reference 3 of paper a is in the report, by its authors, year, title, journal and DOI (metacheck leaves it out)."}
+    "r": "identity"
+    "py": "copy.copy"
+    "args":
+      "x":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); report_tbl(module_run(demos_without_text(), \"ref_retraction\"))"
+          "py": "(lambda H: H.report_tbl(pc.module_run(H.demos_without_text(), \"ref_retraction\")))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_replication.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "Reference 2 of paper a, which FLoRA has a replication of, has no text_id: its DOI is checked too (metacheck finds only paper b's)."}
+    "module": "ref_replication"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demos_without_text()"
+          "py": "(lambda H: H.demos_without_text())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_replication.without_text.report_table"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "Reference 2 of paper a is in the report, by its authors, year, title, journal and DOI (metacheck leaves it out)."}
+    "r": "identity"
+    "py": "copy.copy"
+    "args":
+      "x":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); report_tbl(module_run(demos_without_text(), \"ref_replication\"))"
+          "py": "(lambda H: H.report_tbl(pc.module_run(H.demos_without_text(), \"ref_replication\")))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_miscitation.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "The cited reference 1 has no text_id: its DOI is checked too (metacheck finds no miscited paper)."}
+    "module": "ref_miscitation"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); set_col(ref_paper(c(\"10.1000/a\", \"10.1000/b\"), cites = list(1L)), \"bib\", \"text_id\", c(2L, NA))"
+          "py": "(lambda H: H.set_col(H.ref_paper([\"10.1000/a\", \"10.1000/b\"], cites=[1]), \"bib\", \"text_id\", [2, None]))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+      "db":
+        "$df":
+          "doi": ["10.1000/b"]
+          "reftext": ["Ref B"]
+          "warning": ["Warn B"]
+  - "id": "ref_consistency.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "Reference 3 of paper a is in the bibliography, so its citation is not reported as missing from it; references 1 and 2 of paper a are not cited (metacheck reports the citation and not these references)."}
+    "module": "ref_consistency"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demos_without_text()"
+          "py": "(lambda H: H.demos_without_text())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_consistency.without_text.report_table"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "References 1 and 2 of paper a are shown by their authors, year, title, journal and DOI, and the citation of reference 3 is not in the table (metacheck lists that citation and not these references)."}
+    "r": "identity"
+    "py": "copy.copy"
+    "args":
+      "x":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); report_tbl(module_run(demos_without_text(), \"ref_consistency\"))"
+          "py": "(lambda H: H.report_tbl(pc.module_run(H.demos_without_text(), \"ref_consistency\")))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_summary.without_text"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "References 1 to 3 of paper a are in the summary (metacheck leaves them out)."}
+    "module": "ref_summary"
+    "args":
+      "paper":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); demos_without_text()"
+          "py": "(lambda H: H.demos_without_text())(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"
+  - "id": "ref_summary.without_text.report_table"
+    "known_divergence": {"kind": "r_bug_fixed", "ref": "U282", "reason": "References 1 to 3 of paper a are in the report, by their authors, year, title, journal and DOI (metacheck leaves them out)."}
+    "r": "identity"
+    "py": "copy.copy"
+    "args":
+      "x":
+        "$expr":
+          "r": "source(file.path(root, \"tests/mod_ref_db/helpers.R\")); report_tbl(module_run(module_run(demos_without_text(), \"ref_retraction\"), \"ref_summary\"))"
+          "py": "(lambda H: H.report_tbl(pc.module_run(pc.module_run(H.demos_without_text(), \"ref_retraction\"), \"ref_summary\")))(__import__(\"tests.mod_ref_db.helpers\", fromlist=[\"x\"]))"

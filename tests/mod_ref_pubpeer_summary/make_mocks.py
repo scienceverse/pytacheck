@@ -40,7 +40,7 @@ def _module_dois(paper: Any) -> list[str]:
     """The DOIs ref_pubpeer sends to pubpeer_comments() for *paper*."""
     from metacheck.modules.ref_pubpeer import _refs_with_doi
 
-    return _refs_with_doi(paper)["doi"].tolist()
+    return _refs_with_doi(paper)[0]["doi"].tolist()
 
 
 def _path(dois: list[str]) -> str:
@@ -185,6 +185,15 @@ def main() -> None:
             _fb("10.9999/pp.stat", 1, "Statcheck "),
             _fb("10.9999/pp.dup", 1, "Dup Checker"),
             _fb("10.9999/pp.zero", 0, "Nobody"),
+        ],
+    )
+    # a reference without a text_id is asked about too (metacheck asks about the first one only,
+    # as for pp_single())
+    _write_json(
+        _module_dois(H.pp_without_text()),
+        [
+            _fb("10.9999/pp.one", 2, "Jane Doe, John Roe"),
+            _fb("10.9999/pp.many", 12, ["Alpha", " Beta ", "Gamma"]),
         ],
     )
 

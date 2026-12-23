@@ -10,6 +10,7 @@ from typing import Any, cast
 import pandas as pd
 
 from metacheck._r.frames import bind_rows
+from metacheck._values import is_missing
 from metacheck.core.known_hosts import unbreak_known_hosts as _unbreak_known_hosts
 from metacheck.papers.ids import resolve
 from metacheck.papers.model import Paper, PaperList, is_paper_list
@@ -464,10 +465,16 @@ def _empty_ref_table() -> pd.DataFrame:
 
 
 _REF_TABLE_LOCK = threading.RLock()
+_REF_KEYS = ["paper_id", "bib_id"]
 
 
 def ref_table(paper: Any) -> pd.DataFrame:
     """``ref_table()``: references with their (possibly matched) DOIs and text.
+
+    Every reference in the paper's bib table is kept. The ``text`` is missing for one
+    without a row in the paper's text: a bibr export has no ``text_id`` for a reference
+    that bibr could not match to the text. A reference with several records in
+    ``bib_match``, or several rows in the text, has a row for each.
 
     Internal runners reuse the joined table within their trusted scope. Outside
     a run, tables may have been edited in place, so every call rebuilds it.
@@ -513,7 +520,13 @@ def _ref_key(paper: Paper, token: int | None) -> tuple[Any, ...]:
 
 
 def _build_ref_table(paper: Any) -> pd.DataFrame:
-    """Build the references in their original row order and column types."""
+    """Build the references in their original row order and column types.
+
+    Every reference of the bib table is kept. One without a row in the text (its ``text_id``
+    is missing, or no text row has it) gets a missing text: metacheck's ``inner_join()``
+    drops it, so its DOI is never checked and its citations are reported as missing from the
+    bibliography (U282).
+    """
     if len(as_paper_list(paper)) == 0:
         # an empty paper list has no references; metacheck's inner_join() stops
         # because its empty tables have no paper_id or text_id column (U79)
@@ -546,65 +559,68 @@ def _build_ref_table(paper: Any) -> pd.DataFrame:
             raise ValueError(
                 f"Join columns in `{side}` must be present in the data.\n✖ Problem with {problem}."
             )
-    # Fast direct lookup when bib_match is empty and (paper_id, bib_id) keys are unique
-    # and compatible dtypes — avoids two full pandas merges.
-    if (
-        len(bib_match) == 0
-        and {"paper_id", "bib_id", "doi"} <= set(bib_orig.columns)
-        and bib_all["text_id"].dtype == text_all["text_id"].dtype
-        and bib_all["paper_id"].dtype == text_all["paper_id"].dtype
+    table = _ref_table_by_lookup(bib, bib_all, text_all)
+    return _ref_table_by_join(bib, bib_all, text_all) if table is None else table
+
+
+def _ref_table_by_lookup(
+    bib: pd.DataFrame, bib_all: pd.DataFrame, text_all: pd.DataFrame
+) -> pd.DataFrame | None:
+    """The table of :func:`_ref_table_by_join` without its pandas merges.
+
+    For tables whose IDs have the same type, when every reference has an ID; ``None`` for
+    any other input.
+    """
+    if not (
+        "bib_id" in bib.columns
         and "text" in text_all.columns
+        and isinstance(text_all["text"].dtype, pd.StringDtype)
+        and bib["paper_id"].dtype == bib_all["paper_id"].dtype == text_all["paper_id"].dtype
+        and bib["bib_id"].dtype == bib_all["bib_id"].dtype
+        and bib_all["text_id"].dtype == text_all["text_id"].dtype
     ):
-        b_pids = bib_all["paper_id"].tolist()
-        b_bids = bib_all["bib_id"].tolist()
-        b_tids = bib_all["text_id"].tolist()
-        b_dois = bib_all["doi"].tolist()
-        if not any(
-            v is pd.NA or v is None or (isinstance(v, float) and v != v) for v in (*b_pids, *b_bids)
-        ):
-            seen_bib = set(zip(b_pids, b_bids, strict=True))
-            if len(seen_bib) == len(b_pids):
-                text_map: dict[tuple[Any, Any], list[Any]] = {}
-                for tp, tt, tx in zip(
-                    text_all["paper_id"].tolist(),
-                    text_all["text_id"].tolist(),
-                    text_all["text"].tolist(),
-                    strict=True,
-                ):
-                    if (
-                        tp is pd.NA
-                        or tt is pd.NA
-                        or tp is None
-                        or tt is None
-                        or (isinstance(tt, float) and tt != tt)
-                    ):
-                        continue
-                    text_map.setdefault((tp, tt), []).append(tx)
-                out_p: list[Any] = []
-                out_b: list[Any] = []
-                out_d: list[Any] = []
-                out_t: list[Any] = []
-                for p_v, b_v, t_v, d_v in zip(b_pids, b_bids, b_tids, b_dois, strict=True):
-                    if t_v is pd.NA or t_v is None or (isinstance(t_v, float) and t_v != t_v):
-                        continue
-                    matches = text_map.get((p_v, t_v))
-                    if not matches:
-                        continue
-                    for tx in matches:
-                        out_p.append(p_v)
-                        out_b.append(b_v)
-                        out_d.append(d_v)
-                        out_t.append(tx)
-                return pd.DataFrame(
-                    {
-                        "paper_id": pd.Series(out_p, dtype=bib_orig["paper_id"].dtype),
-                        "bib_id": pd.Series(out_b, dtype=bib_orig["bib_id"].dtype),
-                        "doi": pd.Series(out_d, dtype=bib_orig["doi"].dtype),
-                        "text": pd.Series(out_t, dtype=text_all["text"].dtype),
-                    }
-                )
-    ref_text = bib_all.merge(
-        text_all, on=["paper_id", "text_id"], how="inner", suffixes=(".x", ".y")
-    )
-    ref_text = ref_text.loc[:, ["paper_id", "bib_id", "text"]]
-    return bib.merge(ref_text, on=["paper_id", "bib_id"], how="inner").reset_index(drop=True)
+        return None
+    refs = list(zip(bib_all["paper_id"].tolist(), bib_all["bib_id"].tolist(), strict=True))
+    if any(is_missing(v) for ref in refs for v in ref):
+        return None
+    lines: dict[tuple[Any, Any], list[Any]] = {}
+    for pid, tid, line in zip(
+        text_all["paper_id"].tolist(),
+        text_all["text_id"].tolist(),
+        text_all["text"].tolist(),
+        strict=True,
+    ):
+        lines.setdefault((pid, tid), []).append(line)
+    ref_text: dict[tuple[Any, Any], list[Any]] = {}
+    for ref, tid in zip(refs, bib_all["text_id"].tolist(), strict=True):
+        found = [] if is_missing(tid) else lines.get((ref[0], tid), [])
+        ref_text.setdefault(ref, []).extend(found or [pd.NA])
+    rows: list[int] = []
+    texts: list[Any] = []
+    for i, ref in enumerate(zip(bib["paper_id"].tolist(), bib["bib_id"].tolist(), strict=True)):
+        # nothing for the matched DOI of a bib_id that is not in the reference list
+        of_ref = ref_text.get(ref, [])
+        rows += [i] * len(of_ref)
+        texts += of_ref
+    table = bib.iloc[rows].reset_index(drop=True)
+    table["text"] = pd.Series(texts, dtype=text_all["text"].dtype)
+    return table
+
+
+def _ref_table_by_join(
+    bib: pd.DataFrame, bib_all: pd.DataFrame, text_all: pd.DataFrame
+) -> pd.DataFrame:
+    """The references of *bib*, once for each of their rows in the text or with a missing text."""
+    # a row of the text without a text_id is no reference's text, but a join matches NA with NA
+    lines = text_all.dropna(subset=["text_id"]).loc[:, ["paper_id", "text_id", "text"]]
+    refs = bib_all.loc[:, [*_REF_KEYS, "text_id"]]
+    if refs["text_id"].isna().all():
+        # a column made by hand without any value has a type that pandas does not join
+        refs = refs.assign(text_id=lines["text_id"].iloc[:0].reindex(refs.index))
+    # a left join keeps a reference without a row in the text
+    ref_text = refs.merge(lines, on=["paper_id", "text_id"], how="left")
+    # dplyr::inner_join(bib, ref_text): the matched DOI of a bib_id that is not in the reference
+    # list adds no reference. pandas' own inner merge can turn the rows of a reference round
+    table = bib.merge(ref_text.drop(columns="text_id"), on=_REF_KEYS, how="left", indicator=True)
+    table = table.loc[(table["_merge"] == "both").to_numpy(dtype=bool)]
+    return table.drop(columns="_merge").reset_index(drop=True)

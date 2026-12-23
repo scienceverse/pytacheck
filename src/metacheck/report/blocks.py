@@ -600,6 +600,64 @@ def _ref_checked_text(n_doi: int, n_all: int) -> str:
     return f"We checked {n_doi_i:d} of {n_all_i:d} references; {n_all_i - n_doi_i:d} had no DOI."
 
 
+def _ref_shown(text: pd.Series, refs: pd.DataFrame, paper: Any) -> pd.Series:
+    """The references as the report of a reference check shows them.
+
+    *text* has the text of each row of *refs* (whose ``paper_id`` and ``bib_id`` say which
+    reference it is). A reference without text (see :func:`~metacheck.papers.tables.ref_table`)
+    is shown by what the paper's bib table has of "Authors (year). Title. Container.
+    https://doi.org/...": an empty cell would not say which reference the row is about. It
+    stays missing when the bib table has none of these.
+    """
+    from metacheck._r.base import as_character, trimws
+    from metacheck._r.regex import gsub
+    from metacheck.db.doi import doi_clean
+    from metacheck.papers.tables import paper_table
+
+    shown = text.tolist()
+    gaps = [i for i, t in enumerate(shown) if is_missing(t) or not trimws(t)]
+    if not gaps:
+        return text
+    bib = paper_table(paper, "bib")
+    if len(bib) == 0:  # without columns when the reference list could not be read
+        return text
+
+    def keys(df: pd.DataFrame) -> list[tuple[Any, Any]]:
+        # an ID can be a number in one table and text in the other
+        return [
+            (as_character(p), as_character(b))
+            for p, b in zip(df["paper_id"].tolist(), df["bib_id"].tolist(), strict=True)
+        ]
+
+    row_of: dict[tuple[Any, Any], int] = {}
+    for j, key in enumerate(keys(bib)):
+        row_of.setdefault(key, j)
+    ref_keys = keys(refs)
+
+    def known(col: str, row: int) -> str:
+        value = as_character(bib[col].iloc[row]) if col in bib.columns else None
+        return "" if value is None else str(trimws(value))
+
+    def ended(part: str) -> str:
+        return part if not part or part[-1] in ".?!" else f"{part}."
+
+    for i in gaps:
+        row = row_of.get(ref_keys[i])
+        if row is None:
+            continue
+        year, doi = known("year", row), doi_clean(known("doi", row))
+        parts = [
+            ended(trimws(f"{known('authors', row)} {f'({year})' if year else ''}")),
+            ended(known("title", row)),
+            ended(known("container", row)),
+            f"https://doi.org/{doi}" if doi else "",
+        ]
+        details = trimws(gsub(r"\s+", " ", " ".join(parts)))
+        if details:
+            shown[i] = details
+    return pd.Series(shown, index=text.index, dtype=text.dtype)
+
+
 def report_table(
     table: Any,
     colwidths: Any = "auto",

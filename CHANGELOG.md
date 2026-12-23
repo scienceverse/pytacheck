@@ -36,6 +36,11 @@ package's. The R commit each release is compared against is in
 - **Changed:** merged bibr v13 `text.kind` and `bib_author`/`equation`/`stat` tables into `BIBR12_COLS`/`BIBR12_TABLES` (stripping on v12 write) matching upstream `10bea4ce`; ported DOCX `#858` `?`/`!` reference split, GROBID DOI-strip/raw-reference filter, 4TU UUID repair, `funding_check` `funder`/`funder_doi` fallback, and JASP/OMV reliability/CFA/SEM item sets.
 - **Changed:** upstream adopted 27 previously marked divergences (`D90`, `D173`, `D174`, `D175`, `U12`, `D81`, `U119`, `U271`); their stale marks were removed. Re-marked `U265` and `U269` (reverted upstream in 0.6.1.2) and recorded `U276`–`U280` and `D179`.
 
+### Fixed: references without a row in the text are checked too
+
+- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U282).
+- **Changed:** the reports of the reference checks show such a reference by what the reference list has of its authors, year, title, journal and DOI. `ref_accuracy`, which did check it, wrote "NA" for a detail the list does not have.
+
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)
 
 - **Changed:** the parity checks compare pytacheck with metacheck `dev` at `017a89a` (0.5.2.39) instead of `3b373fb` (0.5.2.26). Every golden (including accuracy goldens) and the R reference image were regenerated, and `retractionwatch`, `scale_meta`, `scale_items`, `scale_scoring`, and `en_us_words` resources were updated.
