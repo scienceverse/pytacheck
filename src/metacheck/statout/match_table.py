@@ -147,6 +147,27 @@ def _last_segment(h: Any, trim: bool = False) -> str | None:
     return parts[-1] if parts else ""
 
 
+_P_TITLE_RX = re.compile(r"(?:p|p[-. ]?values?|sig\.?)", re.IGNORECASE)
+
+
+def _table_header_family(header: list[Any]) -> list[str | None]:
+    """The family of each column of a table, read from its header.
+
+    Port of ``R/stat_helpers.R::.table_header_family()``. A header of several rows is one text,
+    "title / name". The last part, the column's own name, decides; where that name is no
+    statistic, a title that is nothing but the name of a p-value does ("P-value" printed over
+    the columns "Cut", "Linear" and "Quad").
+    """
+    from metacheck.statout.match_reported import _stat_family_one
+
+    families = [_stat_family_one(_last_segment(h)) for h in header]
+    for i, h in enumerate(header):
+        titles = strsplit(as_str(h) or "", " / ", fixed=True)[:-1]
+        if families[i] is None and any(_P_TITLE_RX.fullmatch(trimws(t)) for t in titles):
+            families[i] = "p"
+    return families
+
+
 _THEAD_OPEN_RX = re.compile(r"<thead\b", re.IGNORECASE)
 _THEAD_CLOSE_RX = re.compile(r"</thead>", re.IGNORECASE)
 _TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
@@ -317,11 +338,7 @@ def _table_typed_cells(
     dicts, one per cell that resolved to SOME family; untyped cells (a genuine
     label column) are dropped.
     """
-    from metacheck.statout.match_reported import (
-        _norm_interval,
-        _norm_value,
-        _stat_family_one,
-    )
+    from metacheck.statout.match_reported import _norm_interval, _norm_value
 
     rows = _as_rows(content)
     if rows is None or len(rows) < 2:
@@ -332,7 +349,7 @@ def _table_typed_cells(
     w = len(header)
 
     hdr_last = [_last_segment(h) for h in header]
-    hdr_fam = [_stat_family_one(h) for h in hdr_last]
+    hdr_fam = _table_header_family(header)
     # an NA header segment is NOT ambiguous (nzchar(NA) is TRUE in R)
     ambiguous = [False if h is None else _table_header_ambiguous(h) for h in hdr_last]
     cap_fam = _table_caption_family(caption)

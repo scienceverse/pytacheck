@@ -1178,6 +1178,35 @@ def test_flattened_bibr_header_keeps_first_result_in_every_module() -> None:
         assert p.table["header_rows"].tolist() == [2]
 
 
+def test_the_columns_below_the_title_p_value_hold_p_values() -> None:
+    p = _make_paper(
+        ["Table 1. Effect of cutting height."],
+        info_extra={"schema_version": "13.0"},
+        tables={
+            "table": pd.DataFrame(
+                [
+                    {
+                        "table_id": 1,
+                        "section_id": 1,
+                        "text_id": 1,
+                        "caption": "Effect of cutting height",
+                        "header_rows": 2,
+                        "contents": [
+                            ["Item", "Height / 1", "P-value / Cut", "P-value / Linear"],
+                            ["Dry matter", "249.3", "0.017", "<0.001"],
+                            ["Protein", "89.6", "0.405", "0.003"],
+                        ],
+                    }
+                ]
+            )
+        },
+    )
+    x = extract_p_values(p)
+    assert x["p_value"].tolist() == [0.017, 0.001, 0.405, 0.003]
+    assert x["p_comp"].tolist() == ["=", "<", "=", "="]
+    assert len(_table_tests(p)) == 2
+
+
 def test_contents_header_rows_handles_int_ids_duplicate_ids_and_unflattened_jats() -> None:
     from metacheck.papers.model import PaperList
 

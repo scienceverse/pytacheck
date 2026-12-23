@@ -655,8 +655,11 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
     """
     from metacheck.papers.model import Paper, PaperList
     from metacheck.papers.tables import paper_table
-    from metacheck.statout.match_reported import _stat_family
-    from metacheck.statout.match_table import _contents_header_rows, _split_table_header
+    from metacheck.statout.match_table import (
+        _contents_header_rows,
+        _split_table_header,
+        _table_header_family,
+    )
 
     if not isinstance(paper, Paper | PaperList):
         return None
@@ -685,8 +688,7 @@ def _p_table_cells(paper: Any, pattern: str, *, negative: bool = False) -> pd.Da
         hdr_cells, data_rows = _split_table_header(raw_rows, header_rows=hdr_n, html=tbl_html)
         if not data_rows:
             continue
-        header = [sub("^.* / ", "", h) if isinstance(h, str) else h for h in hdr_cells]
-        p_col = {k for k, fam in enumerate(_stat_family(header)) if fam == "p"}
+        p_col = {k for k, fam in enumerate(_table_header_family(hdr_cells)) if fam == "p"}
         for row in data_rows:
             for k, value in enumerate(row):
                 cell = "" if is_missing(value) else str(value).strip(" \t\r\n")

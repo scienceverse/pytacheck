@@ -7,6 +7,10 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: tables with "P-value" as a title over several columns
+
+- **Fixed:** the p-values of a table are read when "P-value" is printed once, over several columns such as the contrasts "Cut", "Linear" and "Quad". What a column holds was read from the last part of its header ("P-value / Linear"), so these columns counted as unknown and their values were lost. A title that is nothing but the name of a p-value ("P-value", "p", "Sig.") now decides for a column whose own name is no statistic. In 420 papers read by bibr, `extract_p_values()` finds 3,588 p-values in tables instead of 3,572. The same change is in metacheck.
+
 ### Fixed: deposits by an institute below the authors' university
 
 - **Fixed:** `repo_check` recognises a deposit by an institute, hospital or lab below the authors' university in papers read with bibr. When bibr fills the `institution` of an affiliation ("Radboud University"), only that name was compared with the organisation that made the deposit, and "Donders Institute", which bibr keeps in `department`, was taken for someone else's. The department is now compared as well. Of 482 such institutes in 1,783 affiliations, 468 are found instead of 15. bibr fills the institution in its XL mode today, and will in its Standard mode.

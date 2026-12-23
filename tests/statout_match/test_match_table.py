@@ -18,6 +18,7 @@ from metacheck.statout.match_table import (
     _table_caption,
     _table_caption_family,
     _table_header_ambiguous,
+    _table_header_family,
     _table_matrix_cols,
     _table_tests,
     _table_tests_one,
@@ -87,6 +88,31 @@ def test_typed_cells_tiers() -> None:
     assert gender == [(4, "b", 1.2), (5, "ci", 0.3)]
     assert _table_typed_cells([["only header"]], None) == []
     assert _table_typed_cells(None, None) == []
+
+
+def test_the_columns_below_the_title_p_value_hold_p_values() -> None:
+    names = {
+        "P-value / Linear": "p",
+        "p / Block 1 / Age": "p",
+        "Sig. / 1": "p",
+        "P values / T": "t",  # the column's own name decides
+        "P-value / F": "F",
+        "Mean / Linear": None,
+        "P-value of the slope / Age": None,
+        "Group p / Age": None,
+        "P-value": "p",
+        "Linear": None,
+        "": None,
+    }
+    assert _table_header_family([*names, None]) == [*names.values(), None]
+    rows = _table_typed_cells(
+        [
+            ["Item", "Height / 1", "P-value / Cut", "P-value / Linear"],
+            ["Dry matter", "249.3", "0.017", "<0.001"],
+        ],
+        "Table 3",
+    )
+    assert [(c["family"], c["value"]) for c in rows[0]] == [("p", 0.017), ("p", 0.001)]
 
 
 def test_matrix_columns_use_the_last_header_segment() -> None:
