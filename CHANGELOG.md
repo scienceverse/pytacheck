@@ -7,6 +7,10 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: tables with "P-value" as a title over several columns
+
+- **Fixed:** the p-values of a table are read when "P-value" is printed once, over several columns such as the contrasts "Cut", "Linear" and "Quad". What a column holds was read from the last part of its header ("P-value / Linear"), so these columns counted as unknown and their values were lost. A title that is nothing but the name of a p-value ("P-value", "p", "Sig.") now decides for a column whose own name is no statistic. In 420 papers read by bibr, `extract_p_values()` finds 3,588 p-values in tables instead of 3,572. The same change is in metacheck.
+
 ### Fixed: signs that Grobid misreads in APA's journals
 
 - **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
