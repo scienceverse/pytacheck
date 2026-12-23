@@ -24,6 +24,7 @@ from metacheck.archives.ownership import (
     _own_mark_publications,
     _own_names_author,
     _own_not_this,
+    _own_org_match,
     _own_paper_facts,
     _own_people_author,
     _own_preprint_link,
@@ -187,6 +188,45 @@ def test_paper_without_title_or_doi() -> None:
             repo_type="zenodo",
             context="Data are on Zenodo.",
             dep_related="isSupplementTo:10.1/x",
+        ),
+        f,
+    )
+    assert x["ownership_group"].tolist() == ["own"]
+
+
+def test_an_institute_below_the_university_is_an_affiliation() -> None:
+    p = empty_paper("p1")
+    p["author"] = frame(author_id=[1, 2], given=["Anna", "Ben"], family=["Smith", "Wonder"])
+    p["affiliation"] = pd.DataFrame(
+        {
+            "affiliation_id": [1, 2],
+            "text": [
+                "Donders Institute, Radboud University, Nijmegen, The Netherlands",
+                "Karolinska Institutet, Stockholm, Sweden",
+            ],
+            "institution": ["Radboud University", "Karolinska Institutet"],
+            "department": ["Donders Institute", None],
+            "author_ids": [[1], [2]],
+        }
+    )
+    f = _own_paper_facts(p)
+    assert f["affiliations"] == [
+        "Radboud University",
+        "Karolinska Institutet",
+        "Donders Institute",
+    ]
+    assert _own_org_match("Donders Institute", f["affiliations"]) is True
+    # the city is no affiliation: this is another university
+    assert _own_org_match("Stockholm University", f["affiliations"]) is False
+    # a record that names only the institute that submitted it
+    x = _repo_ownership(
+        frame(
+            source="text",
+            repo_url="https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1",
+            repo_type="sra",
+            context="The sequences are in PRJNA1.",
+            dep_type="Dataset",
+            dep_org="Donders Institute",
         ),
         f,
     )
