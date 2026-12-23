@@ -190,6 +190,15 @@ CASES: list[tuple[str, str, str, str, dict[str, Any], bool]] = [
         {},
         True,
     ),
+    # references without a text_id are shown by their details (U282)
+    (
+        "ref_accuracy.without_text",
+        "ref_accuracy",
+        'ra_demo(list(list("bib", 1L, "text_id", NA), list("bib", 4L, "text_id", NA)))',
+        "E.ra_demo([('bib', 1, 'text_id', None), ('bib', 4, 'text_id', None)])",
+        {},
+        True,
+    ),
     (
         "ref_accuracy.paperlist.unsorted",
         "ref_accuracy",
@@ -470,6 +479,10 @@ def _yaml_value(v: Any) -> Any:
     return v
 
 
+# cases of which only the report tables are compared: what ref_accuracy finds for references
+# without text is compared in mod_ref_accuracy (ref_accuracy.green.no_report)
+TABLES_ONLY = {"ref_accuracy.without_text"}
+
 # a note on a case, written after its id
 NOTES: dict[str, str] = {
     "ref_consistency.error.character_target_id": (
@@ -513,6 +526,7 @@ def build() -> dict[str, Any]:
                     },
                 }
             )
+    cases = [case for case in cases if case["id"] not in TABLES_ONLY]
     return {"area": "mod_ref_accuracy_review", "cases": cases + PLAIN_CASES}
 
 

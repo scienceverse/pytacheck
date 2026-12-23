@@ -126,5 +126,23 @@ differences:
       probe_docx.json has a captionless table (text_id=NA, section_id=2) inside the Introduction
       prose section; metacheck's .p_place() falls back by section_id for any section and
       mislabels the prose p-value as 'table_note', whereas pytacheck keeps it 'body'
+  # a reference without a row in the text --------------------------------------
+  - module: [ref_consistency, ref_miscitation, ref_replication, ref_retraction, ref_summary]
+    input: bibr12/full.json
+    field:
+      - traffic_light
+      - summary_text
+      - report
+      - summary_table
+      - summary_table.n_bib
+      - summary_table.n_missing
+      - table
+    match: values
+    kind: r_bug_fixed
+    ref: U282
+    reason: >-
+      the paper's one reference has no text_id: pytacheck checks its DOI, counts it as cited
+      and lists it in the summary; metacheck's ref_table() drops it, so there are no references
+      to check and its citation is reported as missing from the bibliography
 
 floors: []  # every module agrees with metacheck on 90% of its inputs or more

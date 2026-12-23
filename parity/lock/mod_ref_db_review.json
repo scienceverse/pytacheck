@@ -1,7 +1,20 @@
 {
+"ref_consistency.without_text": {"r": "e1131d1ca4d520a6", "py": "71f39d06118e4e4a", "diff": ["summary_table.n_bib[]", "summary_table.n_extra[]", "summary_table.n_missing[]", "table"]},
+"ref_consistency.without_text.report_table": {"r": "ce61142103abac10", "py": "ff81d380c98555d7", "diff": ["table"]},
 "ref_miscitation.bib_id_order": {"r": "a03cc760df436990", "py": "1708c9aab6d526da", "diff": ["report[]"]},
 "ref_miscitation.dup_bib_multi": {"r": "25c8b1093d04d6a0", "py": "fdd76a5f90a9f0dd", "diff": ["report[]"]},
 "ref_miscitation.paperlist_order": {"r": "e3277ed7841e72eb", "py": "9e1695891a3ba79b", "diff": ["report[]"]},
 "ref_miscitation.stress": {"r": "15aea43d6769dbd3", "py": "f5c13f83400de84a", "diff": ["report[]"]},
-"ref_miscitation.xref_quirks": {"r": "b53e5407a40652b4", "py": "a5bd210b6107e023", "diff": ["report[]"]}
+"ref_miscitation.without_text": {"r": "716374e192b3cf09", "py": "163ea011a66facbd", "diff": ["report[]", "summary_table", "summary_text[]", "table", "traffic_light[]"]},
+"ref_miscitation.xref_quirks": {"r": "b53e5407a40652b4", "py": "a5bd210b6107e023", "diff": ["report[]"]},
+"ref_replication.without_text": {"r": "46ea882fa0248fd2", "py": "403a529b941722f8", "diff": ["report[]", "summary_table.replications[]", "summary_text[]", "table"]},
+"ref_replication.without_text.report_table": {"r": "9f4778ea5a8fefdf", "py": "2c17902006ad5a66", "diff": ["table"]},
+"ref_retraction.without_text": {"r": "0b63502a46599ed8", "py": "c81fc37d607c92dd", "diff": ["report[]", "summary_table.retractionwatch[]", "summary_text[]", "table"]},
+"ref_retraction.without_text.report_table": {"r": "3be3ded1c7772fd3", "py": "71ef2f16100f725c", "diff": ["table"]},
+"ref_summary.without_text": {"r": "6f777d01ee30e3e8", "py": "1eedd1fc0c037af5", "diff": ["summary_text[]", "table"]},
+"ref_summary.without_text.report_table": {"r": "3e684ef2f16532a9", "py": "8474d61d37c618c3", "diff": ["table"]},
+"ref_table.without_text": {"r": "53f0f6163d2efe69", "py": "93e48f139b90e8c4", "diff": ["<root>"]},
+"ref_table.without_text.bib_match": {"r": "fbc0ab00a53701b0", "py": "49002291352c7433", "diff": ["<root>"]},
+"ref_table.without_text.no_text_id_in_text": {"r": "a9109825d245e2c9", "py": "9d4f6c6984336e6b", "diff": ["text[]"]},
+"ref_table.without_text.paperlist": {"r": "fe067f603a6a0fa5", "py": "14718b07dcea2cad", "diff": ["<root>"]}
 }

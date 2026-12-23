@@ -127,7 +127,7 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
     from metacheck.db.pubpeer import pubpeer_comments
     from metacheck.modules.ref_summary import _join
     from metacheck.report import link, scroll_table
-    from metacheck.report.blocks import _ref_checked_text
+    from metacheck.report.blocks import _ref_checked_text, _ref_shown
 
     # create table ----
     bib, n_refs = _refs_with_doi(paper)
@@ -182,6 +182,7 @@ def ref_pubpeer(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # noqa:
         report_table = table.loc[:, ["text", "total_comments", "users", "url"]].reset_index(
             drop=True
         )
+        report_table["text"] = _ref_shown(report_table["text"], table, paper)
         urls = report_table["url"].tolist()
         links = [x if isinstance(x, str) else "" for x in (link(urls, "link") if urls else [])]
         report_table["url"] = pd.array(links, dtype="string")
