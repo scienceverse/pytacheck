@@ -2330,17 +2330,6 @@ def _record_link(doi: Any, url: Any) -> str:
     return ""
 
 
-def _ref_text_row(r: Mapping[str, Any]) -> str:
-    txt = r.get("text")
-    if not _na(txt):
-        return str(txt)
-
-    def _s(v: Any) -> str:
-        return "NA" if _na(v) else str(v)
-
-    return f"{_s(r.get('authors.orig'))} ({_s(r.get('year.orig'))}). {_s(r.get('title.orig'))}. {_s(r.get('container.orig'))}"
-
-
 # ---------------------------------------------------------------------------
 # Module
 # ---------------------------------------------------------------------------
@@ -2561,6 +2550,7 @@ def ref_accuracy(
     from metacheck.io.bibr12 import _bibr12_paper_ids
     from metacheck.papers.tables import as_paper_list, paper_table, ref_table
     from metacheck.report import link, scroll_table
+    from metacheck.report.blocks import _ref_shown
 
     if min_mismatches != 1:
         warnings.warn(
@@ -4522,10 +4512,13 @@ def ref_accuracy(
         guidance = ""
 
     # 17. Report tables & sections
+    refs_shown = _ref_shown(table["text"], table, paper).tolist()
+
+    def _shown(i: int) -> str | None:
+        return None if _na(refs_shown[i]) else _esc(refs_shown[i])
+
     def _row_dict(i: int) -> dict[str, Any]:
         return {
-            "text": texts[i],
-            "authors.orig": authors_orig[i],
             "year.orig": year_orig_raw[i],
             "title.orig": title_orig[i],
             "container.orig": container_orig[i],
@@ -4608,9 +4601,7 @@ def ref_accuracy(
     if inc_idx:
         inc_df = pd.DataFrame(
             {
-                "Reference as printed": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in inc_idx], dtype="string"
-                ),
+                "Reference as printed": pd.array([_shown(i) for i in inc_idx], dtype="string"),
                 "Printed \u2192 record": pd.array(
                     [_discrepancies(_row_dict(i)) for i in inc_idx], dtype="string"
                 ),
@@ -4633,9 +4624,7 @@ def ref_accuracy(
     if alias_idx:
         alias_df = pd.DataFrame(
             {
-                "Reference": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in alias_idx], dtype="string"
-                ),
+                "Reference": pd.array([_shown(i) for i in alias_idx], dtype="string"),
                 "Cited DOI": pd.array([_esc(doi_orig[i]) for i in alias_idx], dtype="string"),
                 "Current DOI": pd.array(
                     [link(_doi_href(doi_match[i]), _esc(doi_match[i])) for i in alias_idx],
@@ -4650,9 +4639,7 @@ def ref_accuracy(
     if reg_idx_rep:
         reg_df = pd.DataFrame(
             {
-                "Reference": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in reg_idx_rep], dtype="string"
-                ),
+                "Reference": pd.array([_shown(i) for i in reg_idx_rep], dtype="string"),
                 "DOI": pd.array(
                     [link(_doi_href(doi_orig[i]), _esc(doi_orig[i])) for i in reg_idx_rep],
                     dtype="string",
@@ -4675,9 +4662,7 @@ def ref_accuracy(
     if unread_idx:
         unread_df = pd.DataFrame(
             {
-                "Entry": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in unread_idx], dtype="string"
-                ),
+                "Entry": pd.array([_shown(i) for i in unread_idx], dtype="string"),
                 "Problem": pd.array([_esc(read_problem[i]) for i in unread_idx], dtype="string"),
             }
         )
@@ -4690,7 +4675,7 @@ def ref_accuracy(
             {
                 "Reference": pd.array(
                     [
-                        _esc(_ref_text_row(_row_dict(i)))
+                        (_shown(i) or "")
                         + (
                             "<br><i>The cited DOI is not registered at doi.org.</i>"
                             if tier[i] == "unresolved"
@@ -4731,9 +4716,7 @@ def ref_accuracy(
             note_links.append(_record_link(rec_d, record_url[i]))
         notes_df = pd.DataFrame(
             {
-                "Reference": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in note_idx], dtype="string"
-                ),
+                "Reference": pd.array([_shown(i) for i in note_idx], dtype="string"),
                 "Note": pd.array(note_texts, dtype="string"),
                 "Record": pd.array(note_links, dtype="string"),
             }
@@ -4762,9 +4745,7 @@ def ref_accuracy(
             sugg_cells.append(f"{lnk}<br>{rec_desc}")
         sugg_df = pd.DataFrame(
             {
-                "Reference as printed": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in sugg_idx], dtype="string"
-                ),
+                "Reference as printed": pd.array([_shown(i) for i in sugg_idx], dtype="string"),
                 "Suggested DOI": pd.array(sugg_cells, dtype="string"),
             }
         )
@@ -4823,9 +4804,7 @@ def ref_accuracy(
 
         other_df = pd.DataFrame(
             {
-                "Reference as printed": pd.array(
-                    [_esc(_ref_text_row(_row_dict(i))) for i in rest_idx], dtype="string"
-                ),
+                "Reference as printed": pd.array([_shown(i) for i in rest_idx], dtype="string"),
                 "Why not suggested": pd.array(why_list, dtype="string"),
                 "Closest record": pd.array(rec_cells, dtype="string"),
             }

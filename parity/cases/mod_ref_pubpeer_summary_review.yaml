@@ -50,6 +50,14 @@
         "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); pp_sici()"
         "py": "(lambda H: H.pp_sici())(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
   "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
+- "id": "ref_pubpeer.without_text"
+  "module": "ref_pubpeer"
+  "args":
+    "paper":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); pp_without_text()"
+        "py": "(lambda H: H.pp_without_text())(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
+  "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
 - "id": "ref_pubpeer.twice"
   "module": "ref_pubpeer"
   "args":
@@ -297,6 +305,15 @@
       "$expr":
         "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); report_tbl(chain(pp_case_list(), \"ref_pubpeer\"))"
         "py": "(lambda H: H.report_tbl(H.chain(H.pp_case_list(), ['ref_pubpeer'])))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
+  "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
+- "id": "ref_pubpeer.without_text.report_table"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_pubpeer_summary/helpers.R\")); report_tbl(chain(pp_without_text(), \"ref_pubpeer\"))"
+        "py": "(lambda H: H.report_tbl(H.chain(H.pp_without_text(), ['ref_pubpeer'])))(__import__(\"tests.mod_ref_pubpeer_summary.helpers\", fromlist=[\"x\"]))"
   "mock_dir": "tests/mod_ref_pubpeer_summary/mock"
 - "id": "ref_summary.ret_collide.report_table"
   "r": "identity"

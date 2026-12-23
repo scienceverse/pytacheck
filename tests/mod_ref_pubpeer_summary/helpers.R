@@ -151,6 +151,14 @@ pp_case_list <- function() {
   paperlist(b, A, a)
 }
 
+# A paper whose second reference has no text_id, which is how a bibr export gives
+# a reference it could not match to the text.
+pp_without_text <- function() {
+  p <- pp_paper(c("10.9999/pp.one", "10.9999/pp.many"), "without_text")
+  p$bib$text_id[2] <- NA
+  p
+}
+
 # Append copies of rows `idx` (1-based) of a module output's table, with the
 # columns in `values` replaced.
 add_rows <- function(out, idx, values) {
