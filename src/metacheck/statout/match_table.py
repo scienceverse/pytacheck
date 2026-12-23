@@ -168,9 +168,22 @@ def _table_header_family(header: list[Any]) -> list[str | None]:
     return families
 
 
-_THEAD_RX = re.compile(r"<thead\b[^>]*>(.*?)</thead>", re.IGNORECASE | re.DOTALL)
+_THEAD_OPEN_RX = re.compile(r"<thead\b", re.IGNORECASE)
+_THEAD_CLOSE_RX = re.compile(r"</thead>", re.IGNORECASE)
 _TR_RX = re.compile(r"<tr\b", re.IGNORECASE)
 _SCHEMA_VER_RX = re.compile(r"^\s*(\d+)(?:\.(\d+))?")
+
+
+def _thead_rows(html: str) -> int:
+    """How many rows the first ``<thead>`` of *html* has (0 when it is never closed).
+
+    One pattern for both tags would look for the closing tag again from every opening
+    tag, which takes minutes for thousands of tags that never close.
+    """
+    opened = _THEAD_OPEN_RX.search(html)
+    start = html.find(">", opened.end()) + 1 if opened else 0
+    closed = _THEAD_CLOSE_RX.search(html, start) if start else None
+    return len(_TR_RX.findall(html, start, closed.start())) if closed else 0
 
 
 def _schema_ge_126(paper: Any) -> bool:
@@ -211,12 +224,7 @@ def _row_effective_header_depth(content: Any, depth: Any, html: Any, schema_flat
     n_tr = 0
     if isinstance(html, str) and "<tr" in html.lower():
         n_tr = len(_TR_RX.findall(html))
-        if "<thead" in html.lower():
-            m = _THEAD_RX.search(html)
-            if m is not None:
-                c = len(_TR_RX.findall(m.group(1)))
-                if c >= 1:
-                    html_thead_h = c
+        html_thead_h = _thead_rows(html) or None
 
     effective_raw = raw_h if raw_h is not None else (html_thead_h or 1)
     if effective_raw <= 1:
@@ -276,12 +284,10 @@ def _header_row_count(n_rows: int, header_rows: Any = None, html: Any = None) ->
                     return n
         except (TypeError, ValueError):
             pass
-    if isinstance(html, str) and "<thead" in html.lower():
-        m = _THEAD_RX.search(html)
-        if m is not None:
-            n = len(_TR_RX.findall(m.group(1)))
-            if 1 <= n < n_rows:
-                return n
+    if isinstance(html, str):
+        n = _thead_rows(html)
+        if 1 <= n < n_rows:
+            return n
     return 1
 
 
