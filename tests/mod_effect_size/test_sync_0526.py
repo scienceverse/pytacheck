@@ -84,3 +84,26 @@ def test_adjusted_r_squared_thousands_separator_and_t_below_1() -> None:
     assert b["eta_coherence"].iloc[:2].tolist() == ["indeterminate", "match_under_assumptions"]
     assert b["test_text"].iloc[1] == "F(1, 473) = 3193"
     assert b["test_text"].iloc[2] == "t < 1"
+
+
+def test_adjusted_r2_and_partial_eta2_keep_modifier_with_formatted_superscripts() -> None:
+    """Plain text with ASCII '2' and formatted text with '<sup>2</sup>' keep 'adjusted'/'partial'."""
+    p = pc.test_paper(
+        [
+            "Model 1: R2 = 0.2270; Adjusted R2 = 0.2262; F(1, 1006) = 295.351, p < .001.",
+            "Model 2: F(11, 67) = 9.31, p < 0.001, Adjusted R2 = 0.54.",
+            "Interaction: F(1, 48) = 5.68, p = .021, partial \u03b72 = .11.",
+        ]
+    )
+    p.text["formatted"] = [
+        "Model 1: R<sup>2</sup> = 0.2270; Adjusted R<sup>2</sup> = 0.2262; "
+        "<i>F</i>(1, 1006) = 295.351, <i>p</i> &lt; .001.",
+        "Model 2: <i>F</i>(11, 67) = 9.31, <i>p</i> &lt; 0.001, Adjusted R<sup>2</sup> = 0.54.",
+        "Interaction: <i>F</i>(1, 48) = 5.68, <i>p</i> = .021, partial \u03b7<sup>2</sup> = .11.",
+    ]
+    b = module_run(p, "stat_effect_size")["table"]
+    assert b["es"].iloc[0] == "R\u00b2 = 0.2270; adjusted R\u00b2 = 0.2262"
+    assert b["es"].iloc[1] == "adjusted R\u00b2 = 0.54"
+    assert b["eta_coherence"].iloc[1] == "indeterminate"
+    assert b["es"].iloc[2] == "partial \u03b7\u00b2 = .11"
+    assert b["eta_coherence"].iloc[2] == "match_under_assumptions"

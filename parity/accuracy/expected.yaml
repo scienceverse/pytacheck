@@ -84,6 +84,17 @@ differences:
       Grobid reads 'p < 0.05' as 'p Ͻ 0.05' in this article (Proc. R. Soc. Lond. B, 2002) and
       a minus as 'Ϫ'. With the signs put back pytacheck finds 11 p-values (metacheck 6), five
       of them imprecise (0), and one t-test without an effect size (0)
+  # chi-squared tests printed with the sign (U285) ----------------------------
+  - module: stat_check
+    input: psychsci/0956797614527830.json
+    field: [summary_text, report]
+    match: wording
+    kind: r_bug_fixed
+    ref: U285
+    reason: >-
+      the paper reports one test, 'χ² (1, N = 32) = 5.24, p = .022', which statcheck reads only
+      with a plain 2; pytacheck finds it and says that there is no t- or F-test, metacheck says
+      that it finds no test at all
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"

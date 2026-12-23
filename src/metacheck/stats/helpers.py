@@ -194,7 +194,7 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
     Preserves scientific exponents (``10<sup>-4</sup>`` -> ``10^-4``), squared
     statistic/effect-size symbols (``η<sub>p</sub><sup>2</sup>``,
     ``η<sup>2</sup><sub>p</sub>``, ``ηp<sup>2</sup>`` -> ``ηp²``,
-    ``χ<sup>2</sup>`` -> ``χ²``, ``R<sup>2</sup>`` -> ``R²``), and subscripted
+    ``χ<sup>2</sup>`` -> ``χ2``, ``R<sup>2</sup>`` -> ``R²``), and subscripted
     effect sizes / adjusted p-values (``g<sub>av</sub>`` -> ``g_av``,
     ``p<sub>adj</sub>`` -> ``p_adj``). Leaves *plain* unchanged when *formatted*
     contains none of those statistical markup patterns (e.g. footnote markers).
@@ -227,6 +227,9 @@ def _normalize_formatted_stat_str(plain: str, formatted: str) -> str:
         sym = m.group(1)
         sub_txt = m.group(2) or m.group(3)
         if not sub_txt:
+            # Keep chi-squared with ASCII "2" so statcheck's RGX_CHI2 still matches it.
+            if sym in ("χ", "Χ"):
+                return f"{sym}2"
             return f"{sym}\u00b2"
         low = sub_txt.lower()
         if sym in ("η", "Η", "ω", "Ω") and low == "p":

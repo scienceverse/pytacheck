@@ -195,6 +195,17 @@ def test_extract_eq_unicode_minus() -> None:
     assert eq["rhs"].tolist() == ["-2.15", ".04", "-0.80", "-0.12", "-.32", "-2.1"]
 
 
+def test_extract_eq_leading_en_dash_is_a_minus() -> None:
+    # U290: the Journal of Cognition prints its negative numbers so, and bibr keeps the sign
+    eq = extract_eq(
+        ["They differed, t(92) = \u20135.33, p < .001, d = \u2013 0.40, r(614) = \u2013.07."]
+    )
+    assert eq["lhs"].tolist() == ["t", "p", "d", "r"]
+    assert eq["rhs"].tolist() == ["-5.33", ".001", "-0.40", "-.07"]
+    # the en dash of a range is none
+    assert extract_eq(["with k = 4\u20136 trials"])["rhs"].tolist() == ["4"]
+
+
 def test_extract_p_values_empty() -> None:
     p = extract_p_values(pc.test_paper(["No p-values here.", "The p-value is 0.03."]))
     assert len(p) == 0

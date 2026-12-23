@@ -71,6 +71,12 @@ def test_xml_read_grobid_fixes(tmp_path) -> None:
         ),
         ("in Study 2", "in Study 2"),
         ("t(168) = 1.11, p = .27.", "t(168) = 1.11, p = .27."),
+        # stray space before a full stop preceding either an opening or closing tag
+        (
+            'adsorption capacity exceeding 300 mg g -1 . <ref type="bibr">[53]</ref>',
+            "adsorption capacity exceeding 300 mg g -1. [53]",
+        ),
+        ("in Fig 1 .", "in Fig 1."),
         # a number before a text operator is still glued to it
         ("η G 2 = .20 and t 10 = 2.63", "ηG² = .20 and t10 = 2.63"),
         # omega and Hedges' g_z (metacheck: "\u03C" is "<", "\\g" matches a "g")

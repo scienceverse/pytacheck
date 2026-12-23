@@ -478,3 +478,40 @@ def test_no_data_counts_in_a_paper_list() -> None:
         "0 papers shared both data and code, 1 only data, 0 only code, and 1 neither."
     )
     assert mo.summary_table["data_statement_kind"].tolist() == ["no_data", "none"]
+
+
+# -- fixed in pytacheck (U286): data that were "analysed", and accession codes ------------------
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The datasets generated and/or analysed during the current study are available in the OSF "
+        "repository, https://osf.io/abcde.",
+        "The datasets used and analyzed during the current study are available at "
+        "https://osf.io/abcde.",
+        "All data generated or analysed during this study are available at https://osf.io/abcde.",
+        "The structure is available in the Protein Data Bank under accession code 9X0E, data at "
+        "https://osf.io/abcde.",
+    ],
+)
+def test_analysed_data_and_accession_codes_are_no_code(sentence: str) -> None:
+    mo = run(pc.test_paper([sentence]))
+    assert mo.summary_table["data_open"].tolist() == [True]
+    assert mo.summary_table["code_open"].tolist() == [False]
+    assert mo.summary_table["code_sharing"].isna().tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "All data and analysis files are available at https://osf.io/abcde.",
+        "The analyses are available at https://osf.io/abcde.",
+        "The analytic syntax is available at https://osf.io/abcde.",
+        "The data were analysed in R, and the scripts are available at https://osf.io/abcde.",
+        "Data are available in GEO under accession code GSE1234, and the code is available at "
+        "https://github.com/user/repo.",
+    ],
+)
+def test_analysis_files_and_code_beside_an_accession_code_are_code(sentence: str) -> None:
+    assert run(pc.test_paper([sentence])).summary_table["code_open"].tolist() == [True]

@@ -61,9 +61,6 @@ def stats(
             {"text": pd.Series(list(text), dtype="object"), "text_id": range(1, len(text) + 1)}
         )
 
-    # repair statistical superscripts/subscripts from bibr's text.formatted when present
-    text = _stat_formatted_text(text)
-
     # lines with stats must have at least one number
     table: pd.DataFrame = text_search(text, "[0-9]")
 
@@ -75,12 +72,24 @@ def stats(
 
             table = bind_rows([table, cell_rows]).reset_index(drop=True)
 
-    texts = [None if pd.isna(t) else str(t) for t in table["text"].tolist()]
+    # Repair statistical superscripts/subscripts from bibr's text.formatted for
+    # statcheck scanning only, leaving table["text"] as the paper's original text.
+    scan_table = _stat_formatted_text(table)
+    texts = [None if pd.isna(t) else _statcheck_text(str(t)) for t in scan_table["text"].tolist()]
     sources, columns = _statcheck_quiet(
         texts, stat, OneTailedTests, alpha, pEqualAlphaSig, pZeroError, OneTailedTxt, AllPValues
     )
     if not sources:
         return pd.DataFrame()
+    if "raw" in columns:
+        # the test as the paper prints it
+        printed = table["text"].tolist()
+        raw = columns["raw"]
+        columns["raw"] = pd.Series(
+            [_statcheck_raw(r, printed[i]) for r, i in zip(raw.tolist(), sources, strict=True)],
+            index=raw.index,
+            dtype=raw.dtype,
+        )
 
     # dplyr::left_join(checks, text, by = "source"), then drop `source`
     right = table.drop(columns=["source"], errors="ignore")
@@ -91,6 +100,36 @@ def stats(
         left = left.rename(columns={c: f"{c}.x" for c in dupes})
         right = right.rename(columns={c: f"{c}.y" for c in dupes})
     return pd.concat([left, right], axis=1)
+
+
+_CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
+_CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
+_CHI_SQUARED_PLAIN = re.compile(_CHI_LETTER + r"(\s?)2")
+_ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])\s?([2\u00b2])\s?_?[pP](?=\s?[<>=\u2264\u2265])")
+
+
+def _statcheck_text(text: str) -> str:
+    """A sentence in the form statcheck reads (U285).
+
+    * The 2 of a chi-squared as a plain "2": statcheck does not know the sign for it, so
+      "\u03c7\u00b2(1) = 3.20, p = .07" was no test.
+    * The p of a partial eta (or omega) squared before its 2: statcheck takes every "p = .11"
+      for a p-value, also the end of "\u03b72 p = .11", so a sentence with one test and its effect
+      size had two p-values and an ``apa_factor`` of 0.5.
+    """
+    if "\u00b2" in text:
+        text = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", text)
+    if "\u03b7" in text or "\u03c9" in text:
+        text = _ETA_SQUARED_P.sub(r"\1p\2", text)
+    return text
+
+
+def _statcheck_raw(raw: Any, printed: Any) -> Any:
+    """statcheck's ``raw`` with the sign for the 2 of chi-squared where the paper prints it."""
+    if not isinstance(raw, str) or not isinstance(printed, str) or raw in printed:
+        return raw
+    back = _CHI_SQUARED_PLAIN.sub("\\1\\2\u00b2", raw)
+    return back if back in printed else raw
 
 
 _INLINE_STAT_CELL = re.compile(r"[=<>\u2264\u2265]")

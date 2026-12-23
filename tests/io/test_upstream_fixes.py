@@ -156,6 +156,40 @@ def test_back_matter_outside_an_inner_div(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])
+def test_only_a_heading_that_names_the_reference_list_makes_a_section_one(
+    tmp_path: Path, schema_version: str | None
+) -> None:
+    # U289, metacheck#939: "Leadership style preferences" ends with "references", so its text, and
+    # that of the sections after it without a type of their own, was left out of text_search()
+    def types(*headings: str) -> list[str]:
+        divs = "".join(
+            f"<div><head>{h}</head><p>The groups differed, t(20) = 2.50, p = .021.</p></div>"
+            for h in headings
+        )
+        section = convert(tei(tmp_path, divs), schema_version).section
+        found = dict(zip(section["header"].tolist(), section["section_type"].tolist(), strict=True))
+        return [found[h] for h in headings]
+
+    for h in (
+        "Leadership style preferences.",
+        "Reference group",
+        "Reference genome",
+        "Frames of reference",
+        "Number of studies References",
+    ):
+        assert types("Results", h, "Time perspective") == ["results"] * 3, h
+    assert types("Method", "Reference standard method") == ["method"] * 2
+    for h in (
+        "References",
+        "7. REFERENCES",
+        "R E FE R E N C E S",
+        "Reference list",
+        "Bibliography",
+    ):
+        assert types("Results", h) == ["results", "references"], h
+
+
+@pytest.mark.parametrize("schema_version", [None, "12.0"])
 def test_typed_div_inside_a_typed_div_is_read_once(
     tmp_path: Path, schema_version: str | None
 ) -> None:
@@ -279,6 +313,25 @@ def test_print_hrefs_does_not_print_a_url_twice() -> None:
         ["At osf.io/abcdef now."], [1], ["osf.io/abcdef now"], ["https://osf.io/abc"], [1]
     )
     assert out == ["At osf.io/abcdef now https://osf.io/abc."]
+
+
+def test_printed_url_with_linebreak_hyphen_is_not_duplicated(tmp_path: Path) -> None:
+    # A PDF line wrap inside a printed URL can leave a discretionary hyphen ("Sup- plementary")
+    # alongside a real hyphen at another break; the link text prints the href and is replaced
+    # by it once rather than duplicated.
+    body = (
+        "<div><head>Methods</head><p>Material is available at ("
+        '<ref type="url" target="https://example.org/files/2026-Supplementary-Material.docx">'
+        "https://example. org/files/2026- Sup- plementary-Material.docx</ref>), and tools at "
+        '<ref type="url" target="https://3billion.io/">https://3bil- lion.io/</ref>.</p></div>'
+    )
+    p = convert(tei(tmp_path, body), "12.0")
+    assert texts(p) == [
+        "Material is available at (https://example.org/files/2026-Supplementary-Material.docx), "
+        "and tools at https://3billion.io/."
+    ]
+    assert p.url["start"].tolist() == [26, 100]
+    assert p.url["end"].tolist() == [84, 120]
 
 
 @pytest.mark.parametrize("schema_version", [None, "12.0"])

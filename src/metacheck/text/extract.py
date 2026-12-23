@@ -120,7 +120,7 @@ _P_NUMBER = (
 # contingency ("Δp = .33"), whatever the comparison. Port of ``.p_symbol_prefix``.
 _P_SYMBOL_PREFIX = (
     "(?<![\\w.'’-])[rRΑ-Ωα-ω]\\s+"  # a standing letter
-    "|²\\s*|[Δ∆]"  # against the p
+    "|(?<![\\w\u0370-\u03ff])²\\s*|[Δ∆]"  # against the p (standing ², not χ²/R²/I²)
 )
 # a p-value with a minus: the minus (also an en dash, or GROBID's A with a grave accent) and a
 # number with a decimal point (#351)
@@ -180,9 +180,9 @@ _EQ_PATTERN = (
     r"\s*"
     f"(?:\\({_DF_INNER}\\))?\\s*"  # optional df-shaped parentheses
     f"[{_OPS}]{{1,3}}\\s*"  # 1-3 operators
-    # numbers (a Unicode minus may have a space after it: "r = − 0.12"),
-    # anything in [], or NS
-    f"((?:{_MINUS_SIGN}\\s)?[0-9\\.,+\\-{_MINUS_SIGN}]*[0-9]|\\[[^\\]]+\\]|n\\.?\\s*s\\.?)"
+    # numbers (a Unicode minus may have a space after it: "r = − 0.12"; a leading
+    # en dash is a minus too: "t(92) = –5.33"), anything in [], or NS
+    f"((?:{_MINUS_SIGN}\\s|\u2013\\s?)?[0-9\\.,+\\-{_MINUS_SIGN}]*[0-9]|\\[[^\\]]+\\]|n\\.?\\s*s\\.?)"
     # 10 to a power with nothing before it, "p < 10 -15", was "10": kept below only for a
     # p-value, as elsewhere "10 -15" can be a range (#642)
     f"((?<=(?<![\\d.])10)\\s*\\^?\\s*{_SCI_MINUS}\\s*{_SCI_DIGITS})?"
@@ -914,8 +914,9 @@ def _eq_frame(
     lhs = trimws(lhs)
     rhs = trimws(rhs)
     # a Unicode minus becomes "-", without the space a leading one may have
-    # ("− 0.12" gives "-0.12"); metacheck matched no such value (U205)
-    rhs = gsub(f"^{_MINUS_SIGN}\\s?", "-", rhs, perl=True)
+    # ("− 0.12" gives "-0.12"); metacheck matched no such value (U205). So does a
+    # leading en dash (U290)
+    rhs = gsub(f"^[{_MINUS_SIGN}\u2013]\\s?", "-", rhs, perl=True)
     rhs = gsub(_MINUS_SIGN, "-", rhs, fixed=True)
     # "10 -15" is 10 to a power only for a p-value; for another statistic the value stays "10",
     # as before (#642)

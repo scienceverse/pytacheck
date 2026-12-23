@@ -7,6 +7,30 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: analysed data taken for shared code
+
+- **Fixed:** `open_practices` no longer takes "The datasets analysed during the current study are available on request", the standard sentence of BioMed Central and other publishers, for shared code, nor the accession code of a database (`U286`). Every word that starts with "analy" stood for code; now only "analysis", "analyses" and "analytic" do. In 1,000 papers of *BMC Oral Health*, metacheck's `code_sharing` is wrong for this reason in 437.
+
+### Fixed: ethics and conflict-of-interest statements
+
+- **Fixed:** `ethics_check` counts "Not applicable" below a heading that names the ethics approval, statement or review, as it did with heading and answer in one sentence (`U288`).
+- **Fixed:** `coi_check` shows "The authors report no relevant disclosures" below the heading "Disclosure", the statement of *Neurology* and its sister journals, instead of another sentence with the word "disclosure" (`U287`). Sections that Grobid or bibr marks as a conflict of interest but that have another heading, such as "Consent to participate", "Abbreviations" or "Financial Disclosure", are no longer shown as the statement. In 112 recent papers this gave another statement than metacheck in 51 results.
+
+### Fixed: chi-squared tests, eta squared and effect sizes
+
+- **Fixed:** `stats()` finds chi-squared tests that are printed with the sign "²" (`χ²(1) = 5.24, p = .022`), and a partial eta squared with the 2 before the p (`η2 p = .11`) no longer lowers the `apa_factor` of the test before it (`U285`). In 447 papers of the *Journal of Cognition*, R finds 30 more chi-squared tests with the same change, and the `apa_factor` is below 1 for 15 tests instead of 404. In papers read by bibr, `stats()` and `stat_check` show the sentence as the paper prints it, no longer with signs of their own such as `d_z`.
+- **Fixed:** `extract_eq()` reads negative numbers printed with an en dash (`t(92) = –5.33`), as the *Journal of Cognition* prints them (`U290`). They were lost in papers read by bibr, which keeps the printed sign: 48 statistics in 8 of 112 recent papers.
+- **Fixed:** `stat_effect_size` lists an effect size once when bibr gives it in the text and as a structured result in two spellings (`ηp²` and `η2 p`, or `1.0` and `1.0 × 107`), and keeps "adjusted" before R² and "partial" before η².
+- **Fixed:** the p-value directly after a statistic with a square, such as `χ² P = 0.0037`, is read in papers from bibr. It was taken for an eta squared that had lost its letter.
+
+### Fixed: sections taken for the reference list
+
+- **Fixed:** in papers read from Grobid's files or a publisher's XML, a heading such as "Leadership style preferences", "Reference group" or "Reference genome" no longer makes its section, and the sections after it, the reference list (`U289`). The modules leave the reference list out, so they missed the statistics in this text: in one of 112 recent papers, 9 of 20 p-values. The same change is in metacheck (#939).
+
+### Fixed: links and full stops in papers read by Grobid
+
+- **Fixed:** a printed link that was divided at the end of a line ("Sup- plementary") is replaced by its address once; until now both were in the text. A space between a word and its full stop is removed also when a citation follows.
+
 ### Fixed: tables with "P-value" as a title over several columns
 
 - **Fixed:** the p-values of a table are read when "P-value" is printed once, over several columns such as the contrasts "Cut", "Linear" and "Quad". What a column holds was read from the last part of its header ("P-value / Linear"), so these columns counted as unknown and their values were lost. A title that is nothing but the name of a p-value ("P-value", "p", "Sig.") now decides for a column whose own name is no statistic. In 420 papers read by bibr, `extract_p_values()` finds 3,588 p-values in tables instead of 3,572. The same change is in metacheck.

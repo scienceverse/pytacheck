@@ -895,6 +895,30 @@ def test_dash_variants_df_and_repeated_tests_in_structured_merge() -> None:
     assert len(res_single) == 1
 
 
+def test_structured_merge_deduplicates_truncated_rhs_extensions() -> None:
+    """Structured rows whose RHS extends extract_eq()'s truncated prefix are not duplicated."""
+    p = pc.test_paper(
+        [
+            "The perturbation occurred between t = 1.0 × 107 and 1.5 × 107 generations.",
+            "Across regions, t(40) = 2.50, p = .017, d = 0.55–1.13.",
+            "Comparison A yielded t(20) = 1.0, p = .33.",
+        ]
+    )
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "t", "df": None, "comp": "=", "rhs": "1.0 × 107"},
+            {"text_id": 2, "lhs": "t", "df": "(40)", "comp": "=", "rhs": "2.50"},
+            {"text_id": 2, "lhs": "d", "df": None, "comp": "=", "rhs": "0.55–1.13"},
+            # Distinct numeric value sharing prefix digits ("1.05" vs "1.0") is not a duplicate.
+            {"text_id": 3, "lhs": "t", "df": "(20)", "comp": "=", "rhs": "1.05"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert res[res["text_id"] == 1]["test_text"].tolist() == ["t = 1.0"]
+    assert res[res["text_id"] == 2]["es"].tolist() == ["d = 0.55"]
+    assert res[res["text_id"] == 3]["test_text"].tolist() == ["t(20) = 1.0", "t(20) = 1.05"]
+
+
 def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_superscripts() -> None:
     # 1. Modular arithmetic / pseudocode stat[] row (e.g. t (mod 10) == 0) is rejected.
     p_mod = pc.test_paper("16: if t (mod 10) == 0 then update centroids.")
@@ -928,6 +952,35 @@ def test_structured_merge_rejects_pseudocode_df_and_deduplicates_formatted_super
     res_sup = module_run(p_sup, MODULE).table
     assert len(res_sup) == 3
     assert res_sup["es"].tolist() == ["ηp² = 0.10", "ηp² = .240", "ηp² = .23"]
+
+
+def test_structured_merge_deduplicates_eta_sup2_sub_p() -> None:
+    """Formatted ``η<sup>2</sup> <sub>p</sub>`` (``ηp²``) deduplicates against plain ``stat[]`` ``η2 p``."""
+    p = pc.test_paper(
+        [
+            "Accuracy decreased, F(4, 192) = 693.76, p < .001, η2 p = .93.",
+            "Speed differed, F(1, 48) = 43.08, p < .001, η2 p = .47, "
+            "and duration differed, F(2, 96) = 19.21, p < .001, η2 p = .29.",
+        ]
+    )
+    p.text["formatted"] = [
+        "Accuracy decreased, <i>F</i>(4, 192) = 693.76, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .93.",
+        "Speed differed, <i>F</i>(1, 48) = 43.08, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .47, "
+        "and duration differed, <i>F</i>(2, 96) = 19.21, <i>p</i> &lt; .001, "
+        "<i>η<sup>2</sup> <sub>p</sub></i> = .29.",
+    ]
+    p["stat"] = pd.DataFrame(
+        [
+            {"text_id": 1, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".93"},
+            {"text_id": 2, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".47"},
+            {"text_id": 2, "lhs": "η2 p", "df": None, "comp": "=", "rhs": ".29"},
+        ]
+    )
+    res = module_run(p, MODULE).table
+    assert len(res) == 3
+    assert res["es"].tolist() == ["ηp² = .93", "ηp² = .47", "ηp² = .29"]
 
 
 def test_captionless_table_in_results_section_does_not_relabel_prose_as_table_note() -> None:

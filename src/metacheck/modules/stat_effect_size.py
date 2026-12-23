@@ -586,9 +586,10 @@ def _after_partial(sentence: str | None, lhs: str, comp: str, value: str) -> boo
 
     if not isinstance(sentence, str) or not lhs or not value:
         return False
+    lhs_pat = re.escape(lhs).replace("\u00b2", r"\s*(?:\^?2|\u00b2)")
     pattern = (
         r"partial[\s\-\u00a0]*"
-        + re.escape(lhs)
+        + lhs_pat
         + r"\s*"
         + re.escape(comp)
         + r"\s*"
@@ -1212,7 +1213,8 @@ def _word_before(
         return False
     if word.startswith("adj") and "adj" not in sentence.lower():
         return False
-    pattern = f"(?i)\\b{word}\\s+{re.escape(lhs)}\\s*{re.escape(comp or 'NA')}\\s*{re.escape(rhs or 'NA')}"
+    lhs_pat = re.escape(lhs).replace("\u00b2", r"\s*(?:\^?2|\u00b2)")
+    pattern = f"(?i)\\b{word}\\s+{lhs_pat}\\s*{re.escape(comp or 'NA')}\\s*{re.escape(rhs or 'NA')}"
     return re.search(pattern, sentence) is not None
 
 
@@ -1538,12 +1540,13 @@ def stat_effect_size(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # 
 _DASH_VARIANTS_RE = re.compile(r"[\u2010-\u2015\u2212\ufe63\uff0d]")
 _VALID_TF_DF_RE = re.compile(r"\d+(?:\.\d+)?(?:,\d+(?:\.\d+)?)?")
 _MOD_DF_RE = re.compile(r"\bmod\b", re.IGNORECASE)
+_ETA_OMEGA_2_SUB_RE = re.compile(r"^([ηω])2([pg])$")
 
 
 def _norm_stat_lhs(val: Any) -> str:
     """Canonical dedup key for LHS names across plain ``stat[]`` and formatted ``extract_eq()``.
 
-    Folds Unicode superscripts/subscripts (e.g. ``ηp²`` vs ``ηp2``, ``R²`` vs ``R2``,
+    Folds Unicode superscripts/subscripts (e.g. ``ηp²`` vs ``ηp2`` vs ``η2 p``, ``R²`` vs ``R2``,
     ``g_av`` vs ``gav``) so bibr's plain ``stat[]`` never duplicates an effect size
     already extracted with superscripts from ``text.formatted``.
     """
@@ -1552,7 +1555,8 @@ def _norm_stat_lhs(val: Any) -> str:
     import unicodedata
 
     s = unicodedata.normalize("NFKC", str(val)).strip().lower()
-    return re.sub(r"[\s_]+", "", s)
+    s = re.sub(r"[\s_^]+", "", s)
+    return _ETA_OMEGA_2_SUB_RE.sub(r"\g<1>\g<2>2", s)
 
 
 def _norm_stat_rhs(val: Any) -> str:
@@ -1570,6 +1574,16 @@ def _norm_stat_df(val: Any) -> str:
     if s.startswith("(") and s.endswith(")"):
         s = s[1:-1]
     return re.sub(r"\s+", "", s)
+
+
+def _rhs_extends(short: str, long: str) -> bool:
+    """Whether *long* extends *short* at a non-numeric boundary (e.g. ``1.0`` vs ``1.0 × 107``)."""
+    return (
+        bool(short)
+        and len(long) > len(short)
+        and long.startswith(short)
+        and long[len(short)] not in "0123456789."
+    )
 
 
 def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame) -> pd.DataFrame:
@@ -1593,6 +1607,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
     }
     eq_counts: Counter[tuple[Any, Any, str, str, str, str]] = Counter()
     eq_nodf_counts: Counter[tuple[Any, Any, str, str, str]] = Counter()
+    eq_rhs_by_key: dict[tuple[Any, Any, str, str, str], list[str]] = {}
     if len(eq):
         eq_dfs = eq["df"].tolist() if "df" in eq.columns else [None] * len(eq)
         for pid, tid, l_v, d_v, c_v, r_v in zip(
@@ -1602,7 +1617,12 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             df_n = _norm_stat_df(d_v)
             comp_n = "" if is_missing(c_v) else str(c_v).strip()
             rhs_n = _norm_stat_rhs(r_v)
-            eq_counts[(_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)] += 1
+            sig = (_key(pid), _key(tid), lhs_n, df_n, comp_n, rhs_n)
+            eq_counts[sig] += 1
+            if eq_counts[sig] == 1:
+                eq_rhs_by_key.setdefault((_key(pid), _key(tid), lhs_n, df_n, comp_n), []).append(
+                    rhs_n
+                )
             if not df_n:
                 eq_nodf_counts[(_key(pid), _key(tid), lhs_n, comp_n, rhs_n)] += 1
     extra_rows: list[dict[str, Any]] = []
@@ -1626,6 +1646,7 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
         grps = src[grp_col].tolist() if grp_col is not None else [1] * len(src)
         starts = src["start"].tolist() if "start" in src.columns else [None] * len(src)
         seen_src_offsets: set[tuple[Any, Any, int, str, str, str]] = set()
+        candidates: list[tuple[Any, Any, Any, Any, str, Any, Any, str, str, str, str]] = []
         for tid, l_v, d_v, c_v, r_v, g_v, st_v in zip(
             src["text_id"].tolist(),
             src["lhs"].tolist(),
@@ -1668,6 +1689,29 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
             # still consume an unmatched df-less eq entry before adding.
             if not df_n and eq_nodf_counts[sig_nodf] > 0:
                 eq_nodf_counts[sig_nodf] -= 1
+                continue
+            candidates.append(
+                (tid, l_v, d_v, c_v, rhs_clean, g_v, st_v, lhs_n, df_n, comp_n, rhs_n)
+            )
+        for tid, l_v, d_v, c_v, rhs_clean, g_v, st_v, lhs_n, df_n, comp_n, rhs_n in candidates:
+            # Deduplicate when extract_eq() stopped at a numeric prefix of the same equation
+            # (e.g. positive-exponent scientific notation "t = 1.0 × 107" vs "t = 1.0", or a
+            # range "d = 0.55–1.13" vs "d = 0.55").
+            key_no_rhs = (_key(pid), _key(tid), lhs_n, df_n, comp_n)
+            matched_prefix = False
+            for eq_rhs in eq_rhs_by_key.get(key_no_rhs, ()):
+                eq_sig = (*key_no_rhs, eq_rhs)
+                if eq_counts[eq_sig] > 0 and (
+                    _rhs_extends(eq_rhs, rhs_n) or _rhs_extends(rhs_n, eq_rhs)
+                ):
+                    eq_counts[eq_sig] -= 1
+                    if not df_n:
+                        nodf_sig = (_key(pid), _key(tid), lhs_n, comp_n, eq_rhs)
+                        if eq_nodf_counts[nodf_sig] > 0:
+                            eq_nodf_counts[nodf_sig] -= 1
+                    matched_prefix = True
+                    break
+            if matched_prefix:
                 continue
             if not is_missing(st_v):
                 off_key = (_key(pid), _key(tid), int(st_v), lhs_n, comp_n, rhs_n)

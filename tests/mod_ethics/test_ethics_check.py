@@ -736,3 +736,45 @@ def test_a_statement_of_no_participants_does_not_hide_a_participants_part() -> N
         assert mo.summary_table["needs_ethics"].tolist() == [True], s
         approved = mo.summary_table["ethics_approved"].iloc[0]
         assert mo.traffic_light == ("green" if approved else "yellow"), s
+
+
+# -- fixed in pytacheck (U288): "Not applicable." under an ethics heading ----------------------
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "Ethics approval and consent to participate",
+        "ETHICS APPROVAL STATEMENT",
+        "Institutional Review Board Statement",
+        "Ethics and Consent",
+        "Ethics",
+    ],
+)
+@pytest.mark.parametrize("answer", ["Not applicable.", "N/A", "None."])
+def test_not_applicable_under_an_ethics_heading_is_a_statement(header: str, answer: str) -> None:
+    mo = run(ds_paper(body=[answer], header=header))
+    assert mo.summary_table["ethics_approved"].tolist() == [True]
+    assert mo.summary_table["ethics_source"].tolist() == ["text"]
+    assert mo.summary_table["ethics_statements"].iloc[0] == [f"{header}: {answer}"]
+
+
+@pytest.mark.parametrize(
+    ("header", "answer"),
+    [
+        ("Consent for publication", "Not applicable."),
+        ("Ethical considerations in artificial intelligence", "Not applicable."),
+        ("Funding", "None."),
+        ("Ethical statement", "None of the participants withdrew."),
+        ("Ethical statement", "The authors have no conflicts of interest to disclose."),
+    ],
+)
+def test_other_headings_and_sentences_are_no_ethics_statement(header: str, answer: str) -> None:
+    mo = run(ds_paper(body=[answer], header=header))
+    assert mo.summary_table["ethics_approved"].tolist() == [False]
+
+
+def test_not_applicable_is_not_added_to_a_statement_in_the_text() -> None:
+    statement = "This study was approved by the institutional review board."
+    mo = run(ds_paper(abstract=[statement], body=["Not applicable."], header="Ethics approval"))
+    assert mo.summary_table["ethics_statements"].iloc[0] == [statement]
