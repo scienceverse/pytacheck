@@ -7,6 +7,23 @@ package's. The R commit each release is compared against is in
 
 ## Unreleased
 
+### Fixed: signs that Grobid misreads in APA's journals
+
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+
+### Added: self-hosted models
+
+- The Python API now accepts a [self-hosted model](docs/ENVIRONMENT.md#self-hosted-models)
+  without a cloud key. Set `METACHECK_LLM_MODEL` to a model under `ollama/`,
+  `lmstudio/` or `vllm/`. When one of these servers reports that structured
+  output reached the token limit, Python skips repeated attempts at the same limit.
+  Check existing model and endpoint settings before upgrading. An existing
+  local model setting can enable processing of uploaded papers on startup.
+- `serve` stops with a message, before it changes anything, when `METACHECK_LLM_MODEL` has no model
+  after the slash or `METACHECK_LLM_MAX_CALLS` is not a whole number of 1 or more.
+- `VLLM_BASE_URL` works everywhere, as `OLLAMA_BASE_URL` and `LMSTUDIO_BASE_URL` do. A blank
+  address counts as unset.
+
 ### Upstream sync: metacheck 0.5.2.39 → 0.6.1.2 (`dev` at 163b0a4)
 
 - **Changed:** the parity checks compare metacheck with upstream `dev` at `163b0a4f` (0.6.1.2) instead of `017a89a` (0.5.2.39). Every parity golden, accuracy golden, and the R reference image were regenerated, and `FLoRA`, `retractionwatch`, `miscite`, `scales` (1,601 instruments), `journal_names`, `journal_successions`, `spelling_variants`, `repo_registry.tsv`, `prereg_registries.tsv`, `prereg_registry_fields.tsv`, `_report.qmd`, `paper-bibr12.json`, and `key_patterns.COPYRIGHT` were refreshed.
@@ -18,6 +35,11 @@ package's. The R commit each release is compared against is in
 - **Changed:** `repo_check` removes `osf_license` (using zero-request `license_id`), adds `check_ownership=True` with standalone wording, `group_by_repo`, and similar-zip sampling (`metacheck.archives.similar_files`); `download.py` and `zip_peek.py` add per-run download/read time limits, priority chunking, and sequential timed throttling; `data_check` adds `.rds`/`.RData` non-tabular object summaries (Python + C readers, without invoking R), similar-file/zip/gz sampling, `max_read_time`, `memory_guard_min_gb` (default 1 GB), and overhauled `data_study_roster`; `report_qmd()`/`checklist_qmd()` defang knitr code and Quarto shortcodes (`#854`) and `scroll_table()` adds key-centred and HTML-aware cell truncation (`#846`).
 - **Changed:** merged bibr v13 `text.kind` and `bib_author`/`equation`/`stat` tables into `BIBR12_COLS`/`BIBR12_TABLES` (stripping on v12 write) matching upstream `10bea4ce`; ported DOCX `#858` `?`/`!` reference split, GROBID DOI-strip/raw-reference filter, 4TU UUID repair, `funding_check` `funder`/`funder_doi` fallback, and JASP/OMV reliability/CFA/SEM item sets.
 - **Changed:** upstream adopted 27 previously marked divergences (`D90`, `D173`, `D174`, `D175`, `U12`, `D81`, `U119`, `U271`); their stale marks were removed. Re-marked `U265` and `U269` (reverted upstream in 0.6.1.2) and recorded `U276`–`U280` and `D179`.
+
+### Fixed: references without a row in the text are checked too
+
+- **Fixed:** `ref_table()` left out each reference without a row in the paper's text, which is what a bibr export has when bibr could not match a reference to the text. `ref_retraction`, `ref_replication`, `ref_pubpeer` and `ref_miscitation` never checked the DOI of such a reference, `ref_summary` did not list it, and `ref_consistency` reported its citations as missing from the bibliography. `ref_table()` now has every reference, with a missing `text` for these. In 420 bibr exports of open papers they are 126 of 23,124 references (in 86 papers), 59 of them with a DOI, and all 189 citations that were reported as missing cited one of them. metacheck 0.6.1.2 still leaves them out (U282).
+- **Changed:** the reports of the reference checks show such a reference by what the reference list has of its authors, year, title, journal and DOI. `ref_accuracy`, which did check it, wrote "NA" for a detail the list does not have.
 
 ### Upstream sync: metacheck 0.5.2.26 → 0.5.2.39 (`dev` at 017a89a)
 
@@ -334,8 +356,10 @@ package's. The R commit each release is compared against is in
 
 - **Changed:** `uv.lock` and `install/constraints-app.txt` take the releases that fix the 78 advisories `pip-audit` reports against the locked versions: aiohttp 3.14.5, brotli 1.2.1, certifi 2026.10.23, filelock 4.2.4, msgpack 1.2.4, pillow 13.0.0 and pypdf 6.21.4.
 - **Changed:** `uv.lock` and `install/constraints-app.txt` take pyasn1 0.6.5, for 4 advisories published after those updates.
-- **Changed:** gradio (6.31 and earlier) caps pillow below 13, so `pyproject.toml` lifts the cap (`override-dependencies`), and `install.sh`, `install.ps1` and the Hugging Face Space's `Dockerfile` pass the constraints file with `--overrides` too, so the app gets pillow 13. `pip install "metacheck[app]"` still gets pillow 12 through gradio's cap.
-- **Changed:** CI's dependency audit reads the exported lock as it stands (`pip-audit --no-deps --disable-pip`). It used to resolve the export again with pip, which knows nothing of the override and failed on gradio's cap.
+- **Changed:** the app needs gradio 6.32.0 or later. It fixes an authentication bypass (CVE-2026-134825) that only works with gradio's server-side rendering on; the app turns that off. It also accepts pillow 13, so `pip install "metacheck[app]"` gets pillow 13 as well.
+- **Changed:** `install.sh`, `install.ps1` and the Hugging Face Space's `Dockerfile` pass the constraints file with `--overrides` too, because gradio 6.31 and earlier cap pillow below 13.
+- **Changed:** CI's dependency audit reads the exported lock as it stands (`pip-audit --no-deps --disable-pip`). It used to resolve the export again with pip, which failed on gradio's cap.
+- **Known:** pillow 13.0.0 has one advisory without a fix (CVE-2026-137940): `ImageMath` crashes when it divides a 32-bit integer image by -1. metacheck does not use `ImageMath`. The audit accepts it until 10 January 2027 (`ci/vulnerability-exceptions.toml`).
 
 ### Performance: a C reader of `.rds` and `.RData` files
 

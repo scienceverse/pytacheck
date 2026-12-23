@@ -446,6 +446,110 @@ _GROBID_FIXES: tuple[tuple[str, str], ...] = (
 )
 
 
+# Until March 2021 APA's journals, and some others, print operators, stars and Greek letters in the
+# font "Mathematical Pi", which names its glyphs by number: "H11021" is "<". Grobid takes the last
+# four digits of the name for the code of a character, so "p < .001" is read as "p \u03fd .001"
+# (U+03FD is 1021) and no check sees the p-value (U281). The numbers below give the printed sign
+# back. Each was looked up on printed pages. Of the capital Greek letters eight were; the others
+# follow from their order, which is the alphabet's. Alpha and Beta are left out, as their numbers
+# are those of angle brackets. "<" and ">" are written as in raw XML.
+_PI_GLYPHS = {
+    **{9000 + n: letter for n, letter in enumerate("ΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", 3)},
+    **dict(zip((9251, 9252, 9253, 9254, 9280), "αβγδϵ", strict=True)),
+    **dict(
+        zip((11001, 11002, 11003, 11004, 11005, 11006), "+\u2212\u00d7\u00f7=\u00b1", strict=True)
+    ),
+    **dict(zip((11009, 11011, 11015, 11032, 11033), "\u221e~\u2248\u2032\u2033", strict=True)),
+    **{11021: "&lt;", 11022: "&gt;", 11341: "|", 11349: "\u2264", 11350: "\u2265"},
+    **{11545: "+", 11546: "\u2212", 11549: "=", 11569: "*", 18546: "\u25a0", 20678: "\u2208"},
+    **dict(zip((20844, 20848, 20857, 20858), "\u221a\u222b\u221a\u2211", strict=True)),
+    **dict(zip((20849, 20850, 20851, 20852, 20873, 20874, 20875, 20876), "()[]()[]", strict=True)),
+}
+_PI_CHARACTERS: dict[int, str | None] = {
+    number % 10000: sign for number, sign in _PI_GLYPHS.items()
+}
+# A star's number is that of an Arabic letter, so Grobid writes marks of right-to-left text around
+# it. They hid the star of a note ("* p < .05").
+_PI_CHARACTERS |= dict.fromkeys((0x202A, 0x202B, 0x202C))
+# a file has the font when "=", "<" or ">" from it stands before a number
+_GAP = "[\\s\u202a-\u202c]*"
+_PI_FONT = re.compile("[\u03ed\u03fd\u03fe]" + _GAP + "(?:[\u03ea-]" + _GAP + ")?\\.?\\d")
+
+# The other lower-case letters of the font have numbers that are no character, so Grobid leaves them
+# out: "partial \u03b72 = .11" is read as "partial 2 = .11". Chi and eta squared are put back where
+# they nearly always stand: before degrees of freedom, and after "partial" or a p-value. In 893
+# articles compared with their PDFs, 12 of about 3,900 are another letter in print (omega, rho or G
+# squared, in three articles).
+_COMPARE = "\\s*(?:=|&lt;|&gt;|\u2264|\u2265)\\s*"
+_ALONE = r"(?<!G\s)(?<!\b[^\W\d_]\s)(?<![\w.)\]])"  # no letter before it, as in "G 2 (1) = 5.1"
+_DF = r"(?=\s*\(\s*\d+(?:\s*,\s*[Nn]\s*=\s*[\d,]+)?\s*\)" + _COMPARE + r"\.?\d)"
+_SHARE = "(?=" + _COMPARE + r"0?\.\d)"  # a share of variance is below 1
+_PI_DROPPED = tuple(
+    (re.compile(pattern), replacement)
+    for pattern, replacement in (
+        (_ALONE + "2" + _DF, "\u03c72"),
+        ("\u0394\\s*2" + _DF, "\u0394\u03c72"),
+        (_ALONE + r"2(?=\s*/\s*df\b)", "\u03c72"),
+        (r"(\b[Pp]artial\s+)2" + _SHARE, "\\1\u03b72"),
+        (_ALONE + r"G\s?2" + _SHARE, "\u03b7G2"),
+        # also without a comma, or the 2 would become a digit of the p-value
+        (r"(\bp" + _COMPARE + r"0?\.\d+(?:\s*[,;]\s*|\s+))2" + _SHARE, "\\1\u03b72"),
+    )
+)
+# "p 2 = .11" is partial eta squared, unless the file has "p1 = .002, p2 = .004": two p-values
+_PI_PARTIAL = (re.compile(_ALONE + r"p\s?2" + _SHARE), "\u03b7p2")
+_P1 = re.compile(r"\bp\s?1" + _COMPARE + r"(?:0?\.\d|1\.0+(?!\d))")
+
+# In some later articles Grobid reads the keys of the signs instead: "<" is on the comma, ">" on the
+# full stop, "\u2264" on "#" and "=" on "5". They are put back next to p-values and, for "<", after F
+# and t. In other fonts a minus is read as "\u00c0" (the French word has a space after it), and the
+# eta of a partial or generalized eta squared as "h". "h 2 p < 0.01" and "cis-h 2 p = 0.03" can be a
+# heritability with its p-value, so this form counts only with "=" and without a hyphen before it.
+_P = r"(\b[Pp]s?(?:[\s-]values?)?\s+)"
+_LATER_SIGNS = tuple(
+    (re.compile(pattern), replacement)
+    for pattern, replacement in (
+        (_P + r"\.(?=\s*0?\.\d)", "\\1&gt;"),
+        (_P + r"#(?=\s*0?\.\d)", "\\1\u2264"),
+        (r"\u00c0(?=\.?\d)", "\u2212"),
+        (r"\bh\s*([pG])\s*2" + _SHARE, "\u03b7\\g<1>2"),
+        (r"(?<![-\u2010])\bh\s*2\s*([pG])(?=\s*=\s*0?\.\d)", "\u03b7\\g<1>2"),
+    )
+)
+# If a file has "p , .05", a comma after a space or at the start of a cell is a "<" before every
+# number that starts with its point (".001"), and after p, F and t. Before other numbers it can be a
+# comma, as in "CaCl 2 , 0.5 mol" or "2015 , 2016". In such a file "P 5 0.04" is "P = 0.04"; in
+# others it can be a row or a participant with this number.
+_LATER_COMMA = re.compile(_P + r",\s*0?\.\d")
+_LATER_COMMAS = tuple(
+    (re.compile(pattern), replacement)
+    for pattern, replacement in (
+        (_P + r",(?=\s*0?\.\d)", "\\1&lt;"),
+        (r"(\s|<cell[^>]*>),(?=\s*\.\d)", "\\1&lt;"),
+        (
+            r"(\b[Ft]s?(?:\s*[(\[][\d\s.,]+[)\]])?\s+),(?=\s*\d{1,3}(?![\w%]|\.\d+%))",
+            "\\1&lt;",
+        ),
+        (_P + r"5(?=\s+0?\.\d)", "\\1="),
+    )
+)
+
+
+def _repair_signs(text: str) -> str:
+    """The raw TEI *text* with the signs that Grobid misreads, mostly in APA's journals (U281)."""
+    has_font = _PI_FONT.search(text) is not None
+    if has_font:
+        text = text.translate(_PI_CHARACTERS)
+    commas = _LATER_COMMAS if _LATER_COMMA.search(text) else ()
+    for pattern, replacement in (*commas, *_LATER_SIGNS):
+        text = pattern.sub(replacement, text)
+    if has_font:
+        partial = () if _P1.search(text) else (_PI_PARTIAL,)
+        for pattern, replacement in (*_PI_DROPPED, *partial):
+            text = pattern.sub(replacement, text)
+    return text
+
+
 def _read_lines_joined(path: Path) -> str:
     """``paste(readLines(path, warn = FALSE), collapse = "\\n")``."""
     text = path.read_bytes().decode("utf-8", "surrogateescape")
@@ -504,12 +608,13 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
     Web addresses are set aside while the text is repaired, so that a repair meant for a
     statistic does not change an address ("github.com/ajrp2/..." got a superscript two). With
     *pdf_repairs* false (TEI translated from a publisher's XML) the repairs of numbers a PDF
-    split are left out.
+    split, and of signs it misreads, are left out.
 
     Differences from metacheck (bug fixes): a number printed before a tag is
     not glued to the word before it, the omega and Hedges' g_z fixes do what
-    their comments say (U16), and Grobid's sentence tags (``<s>``) are
-    unwrapped (U28, see :func:`_unwrap_sentences`).
+    their comments say (U16), Grobid's sentence tags (``<s>``) are
+    unwrapped (U28, see :func:`_unwrap_sentences`), and signs from the symbol
+    font are put back (U281, see :func:`_repair_signs`).
     """
     p = Path(path)
     if not p.exists():
@@ -522,6 +627,8 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
         return f"{_MARK[0]}{len(addresses)}{_MARK[1]}"
 
     text = compile_r(_ADDRESS_RX, perl=True).sub(set_aside, text)
+    if pdf_repairs:
+        text = _repair_signs(text)
     for pattern, replacement in _GROBID_FIXES:
         if pdf_repairs or pattern not in _PDF_REPAIRS:
             text = gsub(pattern, replacement, text)

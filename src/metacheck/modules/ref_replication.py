@@ -267,7 +267,7 @@ def ref_replication(
     """
     from metacheck.db.replications import FLoRA, _ref_replication_year
     from metacheck.papers.tables import paper_table, ref_table
-    from metacheck.report.blocks import _ref_checked_text
+    from metacheck.report.blocks import _ref_checked_text, _ref_shown
 
     # create table ----
     refs = ref_table(paper)
@@ -576,7 +576,7 @@ def ref_replication(
             ]
         report_table = pd.DataFrame(
             {
-                "Reference": table["text"].to_numpy(),
+                "Reference": _ref_shown(table["text"], table, paper).to_numpy(),
                 col_header: pd.array(rep_col, dtype="string"),
             }
         )

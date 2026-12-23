@@ -249,6 +249,13 @@ def _column(values: Sequence[Any], n: int) -> Any:
     return pd.array([float("nan") if v is None else float(v) for v in vals], dtype="float64")
 
 
+def pp_without_text() -> Any:
+    """A paper whose second reference has no ``text_id`` (see helpers.R)."""
+    p = pp_paper(["10.9999/pp.one", "10.9999/pp.many"], "without_text")
+    p.bib = p.bib.assign(text_id=pd.array([2, None], dtype="Int64"))
+    return p
+
+
 def add_rows(out: Any, idx: Sequence[int], values: dict[str, Sequence[Any]]) -> Any:
     """Append copies of rows *idx* (0-based) of a module output's table, with *values* set."""
     table = out.table

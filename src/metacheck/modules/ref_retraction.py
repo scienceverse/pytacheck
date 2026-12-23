@@ -142,7 +142,7 @@ def ref_retraction(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
     """
     from metacheck.modules.ref_summary import _join_doi
     from metacheck.papers.tables import paper_table
-    from metacheck.report.blocks import _ref_checked_text
+    from metacheck.report.blocks import _ref_checked_text, _ref_shown
 
     # table ----
     bib, n_refs = _refs_with_doi(paper)
@@ -250,6 +250,7 @@ def ref_retraction(paper: Any, llm: bool | None = None) -> dict[str, Any]:  # no
                 "was published. A notice dated after your paper could not have been known to you."
             )
         report_table = table.loc[:, ["text", "retractionwatch", "retraction_date"]].copy()
+        report_table["text"] = _ref_shown(table["text"], table, paper)
         report_table["retraction_date"] = report_table["retraction_date"].str.replace(
             ";", "; ", regex=False
         )

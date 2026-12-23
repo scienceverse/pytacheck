@@ -229,6 +229,15 @@ def test_serve_opt_out_allows_a_public_host_without_a_key(
     assert "without an API key" in output(capsys)
 
 
+def test_serve_refuses_a_model_setting_that_cannot_work(
+    served: list[dict], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("METACHECK_LLM_MODEL", "ollama/")
+    assert main(["serve"]) == 1
+    assert served == []
+    assert "METACHECK_LLM_MODEL" in output(capsys)
+
+
 def test_serve_refuses_a_short_key_even_with_the_opt_out(
     served: list[dict], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

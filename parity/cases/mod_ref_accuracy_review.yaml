@@ -283,6 +283,14 @@
       "$expr":
         "r": "source(file.path(root, \"tests/mod_ref_accuracy/edits.R\")); ra_report_tables(module_run(ra_demo(list(list(\"bib\", 2L, \"authors\", NA), list(\"bib\", 3L, \"authors\", \"   \"))), \"ref_accuracy\"))"
         "py": "(lambda E: E.ra_report_tables(pc.module_run(E.ra_demo([('bib', 2, 'authors', None), ('bib', 3, 'authors', '   ')]), 'ref_accuracy')))(__import__(\"tests.mod_ref_accuracy.edits\", fromlist=[\"x\"]))"
+- "id": "ref_accuracy.report_tables.without_text"
+  "r": "identity"
+  "py": "copy.copy"
+  "args":
+    "x":
+      "$expr":
+        "r": "source(file.path(root, \"tests/mod_ref_accuracy/edits.R\")); ra_report_tables(module_run(ra_demo(list(list(\"bib\", 1L, \"text_id\", NA), list(\"bib\", 4L, \"text_id\", NA))), \"ref_accuracy\"))"
+        "py": "(lambda E: E.ra_report_tables(pc.module_run(E.ra_demo([('bib', 1, 'text_id', None), ('bib', 4, 'text_id', None)]), 'ref_accuracy')))(__import__(\"tests.mod_ref_accuracy.edits\", fromlist=[\"x\"]))"
 - "id": "ref_accuracy.paperlist.unsorted"
   "module": "ref_accuracy"
   "args":

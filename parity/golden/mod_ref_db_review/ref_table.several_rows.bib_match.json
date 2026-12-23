@@ -1,0 +1,52 @@
+{
+  "id": "ref_table.several_rows.bib_match",
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "value": {
+    "t": "df",
+    "nrow": 3,
+    "names": [
+      "paper_id",
+      "bib_id",
+      "doi",
+      "text"
+    ],
+    "v": [
+      {
+        "t": "chr",
+        "v": [
+          "synthetic",
+          "synthetic",
+          "synthetic"
+        ]
+      },
+      {
+        "t": "int",
+        "v": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "10.1000/a",
+          "10.1000/a",
+          "10.1000/match"
+        ]
+      },
+      {
+        "t": "chr",
+        "v": [
+          "Body sentence 1 cites 0.",
+          "Reference 0. https://doi.org/10.1000/a",
+          "Reference 1. https://doi.org/10.1000/b"
+        ]
+      }
+    ]
+  },
+  "metacheck_version": "0.6.1.2",
+  "r_version": "R version 4.5.3 (2026-03-11)"
+}
