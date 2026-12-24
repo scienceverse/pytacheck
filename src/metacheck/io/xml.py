@@ -33,6 +33,8 @@ import regex
 from metacheck._r.regex import compile_r, gsub
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lxml import etree
 
 __all__ = [
@@ -472,8 +474,9 @@ _PI_CHARACTERS: dict[int, str | None] = {
 # A star's number is that of an Arabic letter, so Grobid writes marks of right-to-left text around
 # it. They hid the star of a note ("* p < .05").
 _PI_CHARACTERS |= dict.fromkeys((0x202A, 0x202B, 0x202C))
-# PCRE2 (*UCP) character classes: \w includes superscripts/fractions (No) and combining marks (Mn)
-# that Python's regex module leaves out of \w, and \s includes U+180E.
+# PCRE2 (*UCP) character classes: \w has superscripts and fractions (No), which regex's \w leaves out,
+# and leaves out spacing and enclosing marks (Mc, Me) and some symbols, which regex's \w has. \s
+# includes U+180E.
 _W_INNER = r"\p{L}\p{N}\p{Mn}\p{Pc}"
 _W = rf"[{_W_INNER}]"
 _WB_L = rf"(?<!{_W})"  # \b before a word character
@@ -519,13 +522,24 @@ _PI_AFTER_P = (
 _P1 = regex.compile(rf"{_WB_L}p{_WS}?1{_COMPARE}(?:0?\.\d|1\.0++(?!\d))")
 
 # In some articles (mostly Elsevier's), "=" is read as one quarter ("p \u00bc .81"). It is put
-# back in the whole file when it stands between a statistic and a number somewhere in it; "6 \u00bc"
-# stays, as that is how "\u2260" is read. This runs before the rules below, which look for "=".
+# back in the whole file when it stands between a statistic and a number somewhere in it. "6 \u00bc"
+# stays, as that is how "\u2260" is read, but not when the 6 ends a longer number and a number follows
+# ("F 1, 106 \u00bc 20.9"). "\u00bc of" stays too. This runs before the rules below, which look for "=".
 _QUARTER_STAT = regex.compile(
     rf"(?:{_WB_L}(?:[pPtTFrRnNdMbBzZ]|S[DE]|df)|[\u03b1-\u03c9]|\))"
     rf"{_WS}*+\u00bc{_WS}*+(?:[\u00c0\u2212-]{_WS}*+)?[.:]?\d"
 )
-_QUARTER_EQ = regex.compile(rf"(?<!6)(?<!6{_WS})\u00bc")
+_QUARTER_EQ = regex.compile(
+    rf"(?<!6)(?<!6{_WS})\u00bc(?!{_WS}++of{_WB_R})"
+    rf"|(?<=[\d.,]6{_WS}?)\u00bc(?={_WS}*+(?:[\u00c0\u2212-]{_WS}*+)?[.:]?\d)"
+)
+# In some of these files the decimal point is read as a colon ("p \u00bc 0:042"). It is put back in
+# numbers after a comparison when the file has such a p-value or "= 0:8"; in other files "= 2:1" can
+# be a ratio and "= 12:30" a time.
+_COLON_POINT = regex.compile(rf"{_WB_L}[pP]{_COMPARE}0?:\d|={_WS}*+0:\d")
+_COLON_NUMBER = regex.compile(
+    rf"({_COMPARE}(?:[\u00c0\u2212-]{_WS}*+)?\d++|{_WB_L}[pP]{_COMPARE}):(?=\d)"
+)
 
 # In some later articles Grobid reads the keys of the signs instead: "<" is on the comma, ">" on the
 # full stop, "\u2264" on "#" and "=" on "5". They are put back next to p-values and, for "<", after F
@@ -552,42 +566,21 @@ _LATER_SIGNS = tuple(
 # comma, as in "CaCl 2 , 0.5 mol" or "2015 , 2016". In such a file "P 5 0.04" is "P = 0.04"; in
 # others it can be a row or a participant with this number.
 _LATER_COMMA = regex.compile(rf"{_P},{_WS}*+0?\.\d")
-_CELL_COMMA = regex.compile(rf">,(?={_WS}*+\.\d)")
 _LATER_COMMA_P = regex.compile(rf"{_P},(?={_WS}*+0?\.\d)")
-_LATER_COMMA_SPACE = regex.compile(rf"({_WS}),(?={_WS}*+\.\d)")
+# metacheck's <cell[^>]*> takes quadratic time on unclosed tags, the only ones where the two differ
+_LATER_COMMA_SPACE = regex.compile(rf"({_WS}|<cell[^<>]*+>),(?={_WS}*+\.\d)")
 _LATER_COMMA_FT = regex.compile(
     rf"([Ft](?<!{_W}[Ft])s?(?:{_WS}*+[(\[][\d{_WS_INNER}.,]++[)\]])?{_WS}++),"
     rf"(?={_WS}*+\d{{1,3}}(?![{_W_INNER}%]|\.\d++%))"
 )
 _LATER_COMMA_EQ = regex.compile(rf"{_P}5(?={_WS}++0?\.\d)")
 
-
-def _replace_later_comma(text: str) -> str:
-    """Replace ``(\\s|<cell[^>]*>),(?=\\s*\\.\\d)`` in linear time (avoids O(N^2) on unclosed tags)."""
-    if "<cell" not in text:
-        return _LATER_COMMA_SPACE.sub("\\1&lt;", text)
-    out: list[str] = []
-    pos = 0
-    for m in _CELL_COMMA.finditer(text):
-        gt = m.start()
-        prev_gt = text.rfind(">", pos, gt)
-        cell = text.find("<cell", prev_gt + 1 if prev_gt >= 0 else pos, gt)
-        if cell >= 0:
-            out.append(_LATER_COMMA_SPACE.sub("\\1&lt;", text[pos:cell]))
-            out.append(text[cell : gt + 1])
-            out.append("&lt;")
-            pos = gt + 2
-    if not out:
-        return _LATER_COMMA_SPACE.sub("\\1&lt;", text)
-    out.append(_LATER_COMMA_SPACE.sub("\\1&lt;", text[pos:]))
-    return "".join(out)
-
-
 # Squared statistics whose Greek letter Grobid misreads or leaves out (.repair_squared()).
-# Mathematical-alphabet eta/chi and letters that look like eta (as in .stat_eta_lookalike()).
-_ETA_CHARS = "[\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\u019e\u0220\u0273\u014b]"
-_CHI_CHARS = "[\U0001d6d8\U0001d712\U0001d74c\U0001d786\U0001d7c0]"
-_SUB_P = "([pPG]|\U0001d45d)"
+# Mathematical-alphabet eta/chi, those of the Symbol font (U+F068, U+F063) and letters that look like
+# eta (as in .stat_eta_lookalike(), and \u014b). Mathematical letters can arrive doubled.
+_ETA_CHARS = "[\U0001d6c8\U0001d702\U0001d73c\U0001d776\U0001d7b0\uf068\u019e\u0220\u0273\u014b]"
+_CHI_CHARS = "[\U0001d6d8\U0001d712\U0001d74c\U0001d786\U0001d7c0\uf063]"
+_SUB_P = "([pPG]|\U0001d45d++)"
 # The eta of an APA font arrives as the symbol for a tab (U+2429); put back first so later rules
 # do not add a second eta.
 _TAB_ETA_2P = regex.compile(rf"\u2429{_WS}*+2{_WS}*+([pPG]){_SHARE}")
@@ -615,29 +608,31 @@ _MATH_GREEK = tuple(
         ),
     )
 )
+_ETA_MATH_P = regex.compile(rf"\u03b7{_WS}*+\U0001d45d++(?={_WS}*+[2\u00b2]{_SHARE})")
 # the letter after its marks: "2 p \u03b7 = .47"
 _ETA_REVERSED = regex.compile(rf"(?<![{_W_INNER}.)])2{_WS}*+([pPG]){_WS}*+\u03b7{_SHARE}")
 
 # Eta or omega after an F-test. \K leaves what stands before it untouched.
 _SEP = rf"{_WS}*+(?:[,;]{_WS}*+)?"
 _P_VALUE = rf"[pP](?<!{_W}[pP]){_COMPARE}[01]?\.\d++"
-_F_TEST = (
-    rf"F(?<!{_W}F){_WS}*+[(\[]{_WS}*+\d[\d.]*+{_WS}*+,{_WS}*+\d[\d.,{_WS_INNER}]*+[)\]]"
-    rf"{_COMPARE}\d[\d,]*+(?:\.\d*+)?{_SEP}"
-    rf"(?:MS[Ee]{_COMPARE}(?:[.,]*+\d)++{_SEP})?"
+_MSE = rf"(?:MS[Ee]{_COMPARE}(?:[.,]*+\d)++{_SEP})?"
+_NUMBER = r"(?:\d[\d,]*+(?:\.\d*+)?|\.\d++)"
+# "F(1, 40)", "F 1 (1, 40)" (by participants, F 2 by items) and "F 1,40"
+_F_DF = (
+    rf"{_WS}*+(?:(?:[12]{_WS}*+)?[(\[]{_WS}*+\d[\d.]*+{_WS}*+,{_WS}*+\d[\d.,{_WS_INNER}]*+[)\]]"
+    rf"|\d[\d.]*+{_WS}*+,{_WS}*+\d[\d.]*+)"
 )
-_HAS_F_TEST = regex.compile(
-    rf"F(?={_WS}*+[(\[]{_WS}*+\d[\d.]*+{_WS}*+,{_WS}*+\d[\d.,{_WS_INNER}]*+[)\]]{_COMPARE}\d)"
-    rf"(?<!{_W}F)"
-)
-_AFTER_F = rf"{_F_TEST}(?:{_P_VALUE}{_SEP})?\K"
+_F_TEST = rf"F(?<!{_W}F){_F_DF}{_COMPARE}{_NUMBER}{_SEP}{_MSE}"
+_HAS_F_TEST = regex.compile(rf"F(?={_F_DF}{_COMPARE}\.?\d)(?<!{_W}F)")
+_PARTIAL = rf"(?:[(\[]{_WS}*+)?(?:[Pp]artial{_WS}++)?"
+_AFTER_F = rf"{_F_TEST}(?:{_P_VALUE}{_SEP}{_MSE})?{_PARTIAL}\K"
 _AFTER_F_ANY_LETTER = regex.compile(
-    rf"{_F_TEST}(?:{_P_VALUE}{_SEP})?[gZ\u1e90hvn]{_WS}*+(?:2{_WS}*+[pPG]|[pPG]{_WS}*+2|2){_SHARE}"
+    rf"{_AFTER_F}[gZ\u1e90hvn]{_WS}*+(?:2{_WS}*+[pPG]|[pPG]{_WS}*+2|2){_SHARE}"
 )
 # Fonts that print chi as "v" print omega as "v" too; "n 2" can be a second group's size and "h2"
 # a heritability, so those two are put back only right after an F-test, not elsewhere in the file.
-_SQUARED_LETTERS: tuple[tuple[regex.Pattern[str], regex.Pattern[str] | None, str], ...] = tuple(
-    (
+_SQUARED_LETTERS: dict[str, tuple[regex.Pattern[str], regex.Pattern[str] | None, str]] = {
+    letter: (
         regex.compile(rf"{_AFTER_F}{letter}{_WS}*+(?:2{_WS}*+([pPG])|([pPG]){_WS}*+2|2){_SHARE}"),
         None
         if letter in ("n", "h")
@@ -648,7 +643,7 @@ _SQUARED_LETTERS: tuple[tuple[regex.Pattern[str], regex.Pattern[str] | None, str
         ("\u03c9" if letter == "v" else "\u03b7") + r"\g<1>\g<2>2",
     )
     for letter in ("g", "Z", "\u1e90", "h", "v", "n")
-)
+}
 # Without a letter, omega squared looks like eta squared, so skip files that mention omega squared,
 # and put back a bare "2" only in a file that already mentions eta.
 _HAS_OMEGA = regex.compile(
@@ -656,33 +651,64 @@ _HAS_OMEGA = regex.compile(
 )
 _HAS_ETA = regex.compile(rf"\u03b7|(?i:{_WB_L}eta[{_WS_INNER}-]squared)")
 # only after the p-value: right after F the 2 can belong to F's value
-_AFTER_P = rf"{_F_TEST}{_P_VALUE}{_WS}*+[,;]{_WS}*+\K"
+_AFTER_P = rf"{_F_TEST}{_P_VALUE}{_WS}*+(?:[,;]{_WS}*+{_MSE}|(?=[(\[])){_PARTIAL}\K"
 _AFTER_P_SUB = regex.compile(rf"{_AFTER_P}(?:2{_WS}*+([pPG])|([pPG]){_WS}*+2){_SHARE}")
 _AFTER_P_BARE = regex.compile(rf"{_AFTER_P}2{_SHARE}")
+# or before it. Without a p-value after it, "2p = .036" can be a two-sided p-value.
+_BEFORE_P_SUB = regex.compile(
+    rf"{_F_TEST}(?<=[,;]{_WS}*+){_PARTIAL}\K2{_WS}*+([pPG])"
+    rf"(?={_COMPARE}0?\.\d++{_WS}*+[,;]{_WS}*+{_MSE}{_P_VALUE})"
+)
+# A letter that also stands with a 1 or a 3 in the file numbers something: two paths or variables
+# ("c1 = 0.35, c2 = 0.21"), or Hedges' g of two groups.
+_NUMBERED = regex.compile(rf"[cvxgZ\u1e90](?={_WS}?[13]{_WS}*+=)(?<![{_W_INNER}-][cvxgZ\u1e90])")
+_NUMBERED_DF = regex.compile(
+    rf"[cvx](?={_WS}?1{_WS}*+\({_WS}*+\d++{_WS}*+\){_WS}*+=)(?<![{_W_INNER}-][cvx])"
+)
 
 # Chi-squared: "R 2 (1) =" and "G 2 (1) =" keep their letter. Without degrees of freedom in
 # brackets, put back a missing letter only before "df =", or before a value of 1 or more and a
-# p-value (a value below 1 can be eta or R squared).
+# p-value (a value below 1 can be eta or R squared). A 2 in a list of groups stays ("1 = 12, 2 = 18,
+# p = .40" and "2 = 1.8, p = .03; 3 = 2.4").
 _CHI_DF = (
-    rf"{_WS}*+\({_WS}*+\d++(?:{_WS}*+[,;]{_WS}*+[Nn]{_WS}*+={_WS}*+[\d,{_WS_INNER}]++)?{_WS}*+\)"
+    rf"{_WS}*+\({_WS}*+(?!0)\d++"
+    rf"(?:{_WS}*+[,;]{_WS}*+[Nn]{_WS}*+={_WS}*+[\d,{_WS_INNER}]++)?{_WS}*+\)"
 )
+_DF_EQUALS = rf"{_SEP}df{_WS}*+={_WS}*+\d"
 _CHI_VALUE = rf"{_COMPARE}\d[\d,]*+(?:\.\d*+)?"
 _CHI_RULES = (
-    regex.compile(rf"[cvx](?={_WS}*+2{_CHI_DF}{_COMPARE}\d)(?<![{_W_INNER}-][cvx]){_WS}*+2"),
+    regex.compile(rf"[cvx](?={_WS}*+2{_CHI_DF}{_COMPARE}\.?\d)(?<![{_W_INNER}-][cvx]){_WS}*+2"),
     regex.compile(
-        rf"[cvx](?={_WS}*+2{_CHI_VALUE}{_SEP}[pP]{_COMPARE}[01]?\.\d)"
+        rf"[cvx](?={_WS}*+2(?:{_CHI_VALUE}{_SEP}[pP]{_COMPARE}[01]?\.\d|{_COMPARE}{_NUMBER}{_DF_EQUALS}))"
         rf"(?<![{_W_INNER}-][cvx]){_WS}*+2"
     ),
-    regex.compile(rf"2(?={_CHI_DF}{_CHI_VALUE}{_SEP}[pP]{_COMPARE}[01]?\.\d)(?<=[,;:(\[]{_WS}*+2)"),
     regex.compile(
-        rf"2(?={_WS}*+={_WS}*+(?:\d[\d,]*+(?:\.\d*+)?{_SEP}df{_WS}*+={_WS}*+\d|"
-        rf"[1-9][\d,]*+(?:\.\d*+)?{_SEP}[pP]{_COMPARE}[01]?\.\d))(?<=[,;:(\[]{_WS}*+2)"
+        rf"2(?={_CHI_DF}{_COMPARE}{_NUMBER}{_SEP}[pP]{_COMPARE}[01]?\.\d)(?<=[,;:(\[]{_WS}*+2)"
+    ),
+    regex.compile(
+        rf"2(?={_WS}*+={_WS}*+(?:{_NUMBER}{_DF_EQUALS}|[1-9][\d,]*+(?:\.\d*+)?{_SEP}"
+        rf"[pP]{_COMPARE}[01]?\.\d++(?!{_WS}*+[,;]{_WS}*+3{_WS}*+=)))"
+        rf"(?<=[,;:(\[]{_WS}*+2)(?<!{_WB_L}1{_WS}*+={_WS}*+[\d.]++{_WS}*+[,;]{_WS}*+2)"
     ),
 )
+
+
+def _unless_numbered(letters: set[str], replacement: str) -> Callable[[regex.Match[str]], str]:
+    """Put back a sign, but leave a letter that numbers something in the file.
+
+    A letter after "partial" or before a p (the two groups of the eta patterns) numbers nothing.
+    """
+
+    def put_back(m: regex.Match[str]) -> str:
+        if m[0][0] in letters and not any(m.groups()):
+            return str(m[0])
+        return str(m.expand(replacement))
+
+    return put_back
 
 
 def _repair_squared(text: str) -> str:
-    """Port of ``R/svutils-xml.R::.repair_squared()``: put back misread eta, omega and chi."""
+    """Put back misread eta, omega and chi (U281): ``R/svutils-xml.R::.repair_squared()`` and more."""
     if "\u2429" in text:
         text = _TAB_ETA_2P.sub("\u03b7\\g<1>2", text).replace("\u2429", "\u03b7")
     if "\u03b7" in text:
@@ -692,32 +718,40 @@ def _repair_squared(text: str) -> str:
         for pattern, replacement in _MATH_GREEK:
             text = pattern.sub(replacement, text)
     if "\u03b7" in text:
+        text = _ETA_MATH_P.sub("\u03b7p", text)
         text = _ETA_REVERSED.sub("\u03b7\\g<1>2", text)
+    numbered = set(_NUMBERED.findall(text))
     if _HAS_F_TEST.search(text):
         if _AFTER_F_ANY_LETTER.search(text):
-            for after_pat, anywhere_pat, replacement in _SQUARED_LETTERS:
+            for letter, (after_pat, anywhere_pat, replacement) in _SQUARED_LETTERS.items():
+                if letter == "h" and "heritab" in text.lower():
+                    continue
                 text, n = after_pat.subn(replacement, text)
                 if n and anywhere_pat is not None:
-                    text = anywhere_pat.sub(replacement, text)
+                    text = anywhere_pat.sub(_unless_numbered(numbered, replacement), text)
         if not _HAS_OMEGA.search(text):
             text = _AFTER_P_SUB.sub("\u03b7\\g<1>\\g<2>2", text)
+            text = _BEFORE_P_SUB.sub("\u03b7\\g<1>2", text)
             if _HAS_ETA.search(text):
                 text = _AFTER_P_BARE.sub("\u03b72", text)
-    for pattern in _CHI_RULES:
-        text = pattern.sub("\u03c72", text)
+    numbered_df = set(_NUMBERED_DF.findall(text))
+    for pattern, keep in zip(_CHI_RULES, (numbered_df, numbered, set(), set()), strict=True):
+        text = pattern.sub(_unless_numbered(keep, "\u03c72"), text)
     return text
 
 
 def _repair_signs(text: str) -> str:
-    """Port of ``R/svutils-xml.R::.repair_signs()``: put back signs Grobid misreads (U281)."""
+    """Put back signs Grobid misreads (U281): ``R/svutils-xml.R::.repair_signs()`` and more."""
     has_font = _PI_FONT.search(text) is not None
     if has_font:
         text = text.translate(_PI_CHARACTERS)
     if "\u00bc" in text and _QUARTER_STAT.search(text):
         text = _QUARTER_EQ.sub("=", text)
+        if _COLON_POINT.search(text):
+            text = _COLON_NUMBER.sub("\\1.", text)
     if _LATER_COMMA.search(text):
         text = _LATER_COMMA_P.sub("\\1&lt;", text)
-        text = _replace_later_comma(text)
+        text = _LATER_COMMA_SPACE.sub("\\1&lt;", text)
         text = _LATER_COMMA_FT.sub("\\1&lt;", text)
         text = _LATER_COMMA_EQ.sub("\\1=", text)
     for pattern, replacement in _LATER_SIGNS:
@@ -794,8 +828,8 @@ def _xml_read_grobid(path: str | PathLike[str], pdf_repairs: bool = True) -> etr
     Differences from metacheck (bug fixes): a number printed before a tag is
     not glued to the word before it, the omega and Hedges' g_z fixes do what
     their comments say (U16), Grobid's sentence tags (``<s>``) are
-    unwrapped (U28, see :func:`_unwrap_sentences`), and signs from the symbol
-    font are put back (U281, see :func:`_repair_signs`).
+    unwrapped (U28, see :func:`_unwrap_sentences`), and signs that Grobid
+    misreads are put back (U281, see :func:`_repair_signs`).
     """
     p = Path(path)
     if not p.exists():

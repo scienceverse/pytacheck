@@ -73,7 +73,7 @@
 "grobid12/paper_table.upstream.eq": &u28_upstream
   kind: r_bug_fixed
   ref: U28
-  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ; also the signs of a symbol font and '=' read as '\u00bc' are put back in debruine-fret, debruine-sex and published.pdf.tei (U281), so their text rows differ and more eq rows are found"
+  reason: "in 0956797615569889 and 0956797617737129 the link words Grobid drew a URL around are kept with the href printed after them (metacheck replaces the words with the href), link texts Grobid printed with spaces are replaced by the href and a ';' inside a link is kept (U28), so those text rows, the url and xref offsets and the eq rows of the statistics in the kept words (2651 -> 2655) differ; also the signs of a symbol font, '=' read as '\u00bc' and the decimal point read as ':' are put back in debruine-fret, debruine-sex and published.pdf.tei (U281), so their text rows differ and more eq rows are found"
 "grobid12/paper_table.upstream.text": *u28_upstream
 "grobid12/paper_table.upstream.url": *u28_upstream
 "grobid12/paper_table.upstream.xref": *u28_upstream
@@ -111,7 +111,7 @@
 "grobid12/written.apis.tue.1181af": &d64_signs
   kind: deliberate
   ref: D64
-  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the signs Grobid misread are put back ('p \u03fd 0.05' -> 'p < 0.05', 'p , .001' -> 'p < .001', 'p \u00bc 0:92' -> 'p = 0:92'; U281)"
+  reason: "orjson writes the file: one array value per line, 100000.0 and 1e-5, no '<\\/' (jsonlite: inline arrays, 100000, 1e-05); also the signs Grobid misread are put back ('p \u03fd 0.05' -> 'p < 0.05', 'p , .001' -> 'p < .001', 'p \u00bc 0:92' -> 'p = 0.92'; U281)"
 "grobid12/written.apis.tue.479883": *d64
 "grobid12/written.apis.tue.4b4691": *d64
 "grobid12/written.apis.tue.619fd9": *d64
@@ -210,7 +210,7 @@
 "grobid12/.grobid_to_bibr.debruine-fret": &signs
   kind: r_bug_fixed
   ref: U281
-  reason: "signs Grobid misread are put back in three articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'mean age \u00bc 19:2' -> 'mean age = 19:2' and 'p \u00bc 0:92' -> 'p = 0:92' in debruine-sex; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
+  reason: "signs Grobid misread are put back in three articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'mean age \u00bc 19:2' -> 'mean age = 19.2' and 'p \u00bc 0:92' -> 'p = 0.92' in debruine-sex; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts and the places of links in them differ and the checks find more results"
 "grobid12/.grobid_to_bibr.debruine-sex": *signs
 "grobid12/.grobid_to_bibr.published": *signs
 "grobid12/.grobid_to_bibr.apis.tue.1181af": *signs

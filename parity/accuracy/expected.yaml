@@ -62,7 +62,7 @@ differences:
       replaced 'Supplemental Material' with the URL in every row; in the data availability
       statement (summary_table.data_statement, metacheck 0.5.1) the link 'osf.io/zmf4c/...'
       is printed as its target with the '; ' before it kept
-  # Signs of a symbol font that Grobid misread (U281). With the signs put back in the two files,
+  # Signs of a symbol font that Grobid misread (U281). With the signs put back in these files,
   # metacheck gives the same rows, summary tables and traffic lights as pytacheck.
   - module: [all_p_values, marginal, stat_check, stat_effect_size, stat_p_exact, stat_p_nonsig]
     input: formats/published.pdf.tei.xml
@@ -84,16 +84,25 @@ differences:
       Grobid reads 'p < 0.05' as 'p Ͻ 0.05' in this article (Proc. R. Soc. Lond. B, 2002) and
       a minus as 'Ϫ'. With the signs put back pytacheck finds 11 p-values (metacheck 6), five
       of them imprecise (0), and one t-test without an effect size (0)
-  - module: ethics_check
+  - module: [all_p_values, stat_p_exact, stat_p_nonsig]
     input: debruine/debruine-sex.xml
-    field: [report, summary_table.data_source_statements, table.text]
-    match: wording
+    field: [traffic_light, summary_text, report, summary_table.*, table]
+    match: values
     kind: r_bug_fixed
     ref: U281
     reason: >-
-      Grobid reads '=' as '¼' in this article (Proc. R. Soc. Lond. B, 2004). With '=' put back,
-      the participant statements in ethics_check read 'mean age = 19:2 years, s:d: = 1:6' and
-      'mean age = 19:7 years, s:d: = 1:2' instead of '¼'
+      Grobid reads 'p = 0.92' as 'p ¼ 0:92' in this article (Proc. R. Soc. Lond. B, 2004). With '='
+      and the decimal point put back pytacheck finds 14 p-values (metacheck 0), two of them
+      imprecise (0) and six not significant (0)
+  - module: ethics_check
+    input: debruine/debruine-sex.xml
+    field: [report, summary_table.data_source_statements, table.text]
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
+      'mean age = 19.7 years, s:d: = 1.2' instead of '¼ 19:2', '¼ 1:6', '¼ 19:7' and '¼ 1:2'
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"
@@ -155,4 +164,9 @@ differences:
       and lists it in the summary; metacheck's ref_table() drops it, so there are no references
       to check and its citation is reported as missing from the bibliography
 
-floors: []  # every module agrees with metacheck on 90% of its inputs or more
+floors:
+  - module: stat_p_exact
+    traffic_light: 0.85
+    kind: r_bug_fixed
+    ref: U281
+    reason: 3 of the 21 papers have p-values whose signs Grobid misread

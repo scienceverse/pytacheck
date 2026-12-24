@@ -145,4 +145,4 @@
 "mod_ethics/ethics_check.debruine_list":
   kind: r_bug_fixed
   ref: U281
-  reason: "'=' read as '\u00bc' is put back in debruine-sex ('mean age \u00bc 19:2 years, s:d: \u00bc 1:6' -> 'mean age = 19:2 years, s:d: = 1:6'), so the participant statements reported by ethics_check differ in text"
+  reason: "'=' read as '\u00bc' and the decimal point read as ':' are put back in debruine-sex ('mean age \u00bc 19:2 years, s:d: \u00bc 1:6' -> 'mean age = 19.2 years, s:d: = 1.6'), so the participant statements reported by ethics_check differ in text"

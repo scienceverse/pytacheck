@@ -9,8 +9,8 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: more signs and Greek letters that Grobid misreads
 
-- **Fixed:** statistics are read when Grobid reads `=` as the fraction one quarter (`F(1,13) ¼ 0.06, p ¼ .811`), mostly in Elsevier's journals, while leaving real quarters ("within ¼ of the diameter") and `6 ¼` (`≠`) alone (`U281`).
-- **Fixed:** eta, omega and chi squared are read when Grobid reads the Greek letter as another letter (`g 2 p = .21`, `Z 2 p = .21`, `v 2 = .21`, `c 2 (1) = 4.1`, `␩ 2 = .23`, mathematical letters) or leaves it out (`2 p = .21`, `2 (1) = 4.1, p = .043`, `GLMM: 2 = 44, p < .001`) (`U281`). `stat_effect_size` finds these effect sizes again, and `all_p_values` no longer mistakes a mangled partial eta squared such as `g 2 p = .21` for a p-value. Papers saved after reading have to be read again from their TEI file to gain the signs. The same changes are in metacheck (0.6.1.18–0.6.1.20).
+- **Fixed:** statistics are read when Grobid reads `=` as the fraction one quarter (`F(1,13) ¼ 0.06, p ¼ .811`), mostly in Elsevier's journals (`U281`). A real quarter stays in files where `=` is read correctly, and "¼ of" stays in every file. `6 ¼` stays as well, as that is how `≠` is read, unless the 6 ends a longer number and another number follows (`F 1, 106 ¼ 20.9`). When the decimal point of such a file is read as a colon (`p ¼ 0:042`), it is put back in numbers after a comparison.
+- **Fixed:** eta, omega and chi squared are read when Grobid reads the Greek letter as another letter (`g 2 p = .21`, `Z 2 p = .21`, `v 2 = .21`, `c 2 (1) = 4.1`, `␩ 2 = .23`, mathematical letters, characters of the Symbol font) or leaves it out (`2 p = .21`, `2 (1) = 4.1, p = .043`, `GLMM: 2 = 44, p < .001`) (`U281`). `stat_effect_size` finds these effect sizes again, and `all_p_values` no longer takes a partial eta squared such as `g 2 p = .21` for a p-value. `g`, `Z` and `v` are read as eta or omega after an F-test, for a value below 1, and then also in the rest of the file. A missing eta is put back only next to the p-value of an F-test (in APA's journals, see below, also in other places). In a file without such an F-test, `g 2 p = .21` after a t-test still counts as a p-value. Papers saved after reading have to be read again from their TEI file to gain the signs. metacheck has most of these repairs since 0.6.1.18–0.6.1.20; `U281` lists what pytacheck adds.
 
 ### Fixed: tables with "P-value" as a title over several columns
 
@@ -22,7 +22,7 @@ package's. The R commit each release is compared against is in
 
 ### Fixed: signs that Grobid misreads in APA's journals
 
-- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same problem.
+- **Fixed:** `=`, `<`, `>`, minus, significance stars and Greek letters are put back when Grobid read them as other characters, as it does in APA's journals until March 2021, and `p , .001`, `p # .002` and `P 5 0.04` are read as `p < .001`, `p ≤ .002` and `P = 0.04` in some later articles, also of other journals (`U281`). Until now `all_p_values`, `stat_p_exact`, `stat_p_nonsig`, `stat_check` and `stat_effect_size` missed most results in these articles. metacheck has the same repair now.
 
 ### Added: self-hosted models
 
