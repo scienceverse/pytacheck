@@ -141,6 +141,15 @@ def test_p_value_after_squared_statistic_is_not_dropped_as_lost_eta() -> None:
     )
 
 
+def test_the_p_of_a_squared_effect_size_is_not_a_p_value() -> None:
+    for es in ("ω²p", "ω² p", "ε²p", "ε² p", "η²p", "R²p", "r²p", "n²p", "σ²p"):
+        pv = extract_p_values([f"It differed, F(1, 48) = 5.68, p = .021, {es} = .11."])
+        assert pv["text"].tolist() == ["p = .021"], es
+    # a statistic with a p-value of its own (U291)
+    for stat in ("χ²", "I²", "τ²", "G²", "R²"):
+        assert extract_p_values([f"It differed ({stat} p = .021)."])["p_value"].tolist() == [0.021]
+
+
 def test_a_value_above_1_with_a_unit_a_logarithm_or_in_a_ratio_is_not_a_p_value() -> None:
     x = [
         "The depth was constant for P = 2.9 μm.",

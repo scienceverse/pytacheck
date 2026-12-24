@@ -515,3 +515,47 @@ def test_analysed_data_and_accession_codes_are_no_code(sentence: str) -> None:
 )
 def test_analysis_files_and_code_beside_an_accession_code_are_code(sentence: str) -> None:
     assert run(pc.test_paper([sentence])).summary_table["code_open"].tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The data and codes used to analyze the data are available at https://github.com/lab/study.",
+        "The SPSS syntax used to analyse the data can be found at https://osf.io/abcde.",
+        "The Stata do-files used to analyze the data are available at https://osf.io/abcde.",
+        "The Jupyter notebooks used to analyze the data are available on GitHub.",
+        "Data analytics workflows are available at https://osf.io/abcde.",
+        "The open access code for this study is available at https://github.com/lab/study.",
+        "The open-access code for this study is available at https://github.com/lab/study.",
+        "The diagnostic code (Stan) can be found at https://osf.io/abcde.",
+        "The stimulation procedure code is available on GitHub.",
+    ],
+)
+def test_other_names_of_shared_code_are_code(sentence: str) -> None:
+    assert run(pc.test_paper([sentence])).summary_table["code_open"].tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "accession code",
+        "access code",
+        "PDB code",
+        "ICD-10 code",
+        "diagnosis code",
+        "ICD-10 diagnosis codes",
+        "diagnostic codes for the patients",
+        "postal code",
+        "zip code",
+        "QR code",
+    ],
+)
+def test_codes_of_databases_and_classifications_are_no_code(code: str) -> None:
+    mo = run(pc.test_paper([f"The data and the {code} are available at https://osf.io/abcde."]))
+    assert mo.summary_table["data_open"].tolist() == [True]
+    assert mo.summary_table["code_open"].tolist() == [False]
+
+
+def test_analytical_tools_are_no_code() -> None:
+    mo = run(pc.test_paper(["Reagents and analytical tools are available on request."]))
+    assert mo.summary_table["code_sharing"].isna().tolist() == [True]

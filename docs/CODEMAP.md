@@ -185,7 +185,7 @@ modules is covered in [MODULES.md](MODULES.md).
 | `repo_check`<br>Repository Check | `inst/modules/repo_check.R` | [modules/repo_check.py](../src/metacheck/modules/repo_check.py)<br>[modules/_repo_check.py](../src/metacheck/modules/_repo_check.py) | [tests/mod_repo_check](../tests/mod_repo_check) | mod_repo_check | experimental | — |
 | `reproducibility_check`<br>Reproducibility Check | `inst/modules/reproducibility_check.R` | [modules/reproducibility_check.py](../src/metacheck/modules/reproducibility_check.py)<br>[modules/_reproducibility.py](../src/metacheck/modules/_reproducibility.py)<br>[modules/_reproducibility_py.py](../src/metacheck/modules/_reproducibility_py.py)<br>[modules/_reproducibility_exec.py](../src/metacheck/modules/_reproducibility_exec.py) | [tests/mod_repro](../tests/mod_repro) | mod_repro | experimental | — |
 | `scale_check`<br>Scale Check | `inst/modules/scale_check.R` | [modules/scale_check.py](../src/metacheck/modules/scale_check.py)<br>[modules/_scale_check.py](../src/metacheck/modules/_scale_check.py) | [tests/mod_codebook](../tests/mod_codebook) | sync_0612, sync_06124_scales | experimental | U370, U376 |
-| `stat_check`<br>StatCheck | `inst/modules/stat_check.R` | [modules/stat_check.py](../src/metacheck/modules/stat_check.py) | [tests/stats](../tests/stats) | stats, bibr12, grobid12, mod_p_values | experimental | U4, U28, U269 |
+| `stat_check`<br>StatCheck | `inst/modules/stat_check.R` | [modules/stat_check.py](../src/metacheck/modules/stat_check.py) | [tests/stats](../tests/stats) | stats, bibr12, grobid12, mod_p_values | experimental | U4, U28, U269, U292 |
 | `stat_effect_size`<br>Effect Sizes in t-tests and F-tests | `inst/modules/stat_effect_size.R` | [modules/stat_effect_size.py](../src/metacheck/modules/stat_effect_size.py) | [tests/mod_effect_size](../tests/mod_effect_size) | mod_effect_size, bibr12, grobid12 | validated | D176, U126, U269 |
 | `stat_p_exact`<br>Exact P-Values | `inst/modules/stat_p_exact.R` | [modules/stat_p_exact.py](../src/metacheck/modules/stat_p_exact.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12, sync_06124_reading | validated | D60, U28, U281 |
 | `stat_p_nonsig`<br>Non-Significant P Value Check | `inst/modules/stat_p_nonsig.R` | [modules/stat_p_nonsig.py](../src/metacheck/modules/stat_p_nonsig.py) | [tests/mod_p_values](../tests/mod_p_values) | mod_p_values, bibr12, grobid12, sync_06124_reading | validated | D60, U28, U281 |
@@ -1376,7 +1376,7 @@ Python: [text/extract.py](../src/metacheck/text/extract.py). Tests: [tests/text_
 | R function | Python | Parity | Differences | Notes |
 |---|---|---|---|---|
 | `extract_urls()` | [`metacheck.text.extract:extract_urls`](../src/metacheck/text/extract.py) | yes | — |  |
-| `extract_p_values()` | [`metacheck.text.extract:extract_p_values`](../src/metacheck/text/extract.py) | yes | U378 |  |
+| `extract_p_values()` | [`metacheck.text.extract:extract_p_values`](../src/metacheck/text/extract.py) | yes | U291, U378 |  |
 | `extract_eq()` | [`metacheck.text.extract:extract_eq`](../src/metacheck/text/extract.py) | yes | — |  |
 
 ### `R/text-json_expand.R`

@@ -90,3 +90,10 @@
   kind: r_bug_fixed
   ref: U281
   reason: "the decimal point read as ':' is put back in debruine-sex ('mean age = 19:2 years, s:d: = 1:6' -> 'mean age = 19.2 years, s:d: = 1.6'), so the participant statements reported by ethics_check differ in text"
+
+# stats() reads a minus with a space after it (U292) -----------------------------------------
+"bibr12/module.stat_check.preprint": &u292_spaced_minus
+  kind: r_bug_fixed
+  ref: U292
+  reason: "two more t-tests in preprint.json, printed with a space after the minus ('t(97) = - 3.37', 't(491) = - 2.79'); statcheck reads the number only when the minus stands against it"
+"bibr12/module.stat_check.mixed": *u292_spaced_minus

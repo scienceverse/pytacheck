@@ -7,6 +7,8 @@
 "module.ref_consistency.list": {"r": "b4444f973d8c979f", "py": "ede5bd687bbe486a", "diff": ["report[]"]},
 "module.ref_consistency.mixed": {"r": "48a9440fef967ddf", "py": "6a03cbd2e73e8010", "diff": ["report[]"]},
 "module.ref_consistency.preprint": {"r": "9377d4c0ba46ecf0", "py": "2cd28f6a9e14dda3", "diff": ["report[]"]},
+"module.stat_check.mixed": {"r": "e043024091b69247", "py": "b7f9a9eb0bc99022", "diff": ["summary_table.statcheck_found[]", "table"]},
+"module.stat_check.preprint": {"r": "73bf2d896014cbf8", "py": "a1645bdab5613097", "diff": ["summary_table.statcheck_found[]", "table"]},
 "module.stat_effect_size.mixed": {"r": "deb617db908b2571", "py": "73878c21145ef3ea", "diff": ["report[]", "summary_table.ttests_with_es[]", "table"]},
 "module.stat_effect_size.preprint": {"r": "4be29d5e13bc6f85", "py": "3f7c458342c40b23", "diff": ["report[]", "summary_table.ttests_with_es[]", "table"]},
 "paper_write.text.PMC4383902": {"r": "abe5d7e0dce3fab0", "py": "6722fe2134ef7e7e", "diff": ["<root>"]},

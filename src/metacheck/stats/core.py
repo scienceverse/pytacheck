@@ -104,7 +104,8 @@ def stats(
 
 _CHI_LETTER = "([\u03c7\u03a7Xx\uab53\U0001d712\U0001d6d8\U0001d74c])"
 _CHI_SQUARED_SIGN = re.compile(_CHI_LETTER + r"(\s?)\u00b2")
-_CHI_SQUARED_PLAIN = re.compile(_CHI_LETTER + r"(\s?)2")
+_CHI_SQUARED_RAW = re.compile("(^|" + _CHI_LETTER + r"(?:\\\s)?)2")
+_SPACED_MINUS = re.compile("(?<=[=<>])(\\s?)[-\u2212\u2013]\\s+(?=\\.?[0-9])")
 _ETA_SQUARED_P = re.compile(r"([\u03b7\u03c9])\s?([2\u00b2])\s?_?[pP](?=\s?[<>=\u2264\u2265])")
 
 
@@ -116,20 +117,24 @@ def _statcheck_text(text: str) -> str:
     * The p of a partial eta (or omega) squared before its 2: statcheck takes every "p = .11"
       for a p-value, also the end of "\u03b72 p = .11", so a sentence with one test and its effect
       size had two p-values and an ``apa_factor`` of 0.5.
+    * A minus without the space that some papers print after it ("t(28) = \u2212 2.20"): statcheck
+      does not read such a test (U292).
     """
     if "\u00b2" in text:
         text = _CHI_SQUARED_SIGN.sub(r"\1\g<2>2", text)
     if "\u03b7" in text or "\u03c9" in text:
         text = _ETA_SQUARED_P.sub(r"\1p\2", text)
-    return text
+    return _SPACED_MINUS.sub(r"\1-", text)
 
 
 def _statcheck_raw(raw: Any, printed: Any) -> Any:
-    """statcheck's ``raw`` with the sign for the 2 of chi-squared where the paper prints it."""
+    """statcheck's ``raw`` as the paper prints it: with its sign for the 2 of chi-squared (``raw``
+    can start with that 2, as in "(\u03c7 \u00b2 (1) = ...") and with its minus."""
     if not isinstance(raw, str) or not isinstance(printed, str) or raw in printed:
         return raw
-    back = _CHI_SQUARED_PLAIN.sub("\\1\\2\u00b2", raw)
-    return back if back in printed else raw
+    pattern = _CHI_SQUARED_RAW.sub("\\1[2\u00b2]", re.escape(raw))
+    m = re.search(pattern.replace("\\-", "[-\u2212\u2013]\\s*"), printed)
+    return raw if m is None else m.group()
 
 
 _INLINE_STAT_CELL = re.compile(r"[=<>\u2264\u2265]")

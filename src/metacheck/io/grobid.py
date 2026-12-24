@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from os import PathLike
 from pathlib import Path
 from typing import Any, cast
+from urllib.parse import unquote
 
 import pandas as pd
 import regex
@@ -231,17 +232,18 @@ def _drop_bom(s: str) -> str:
 _REF_RX = r"<ref[^>]*>(?:(?!</ref>).)*</ref>"
 _TOKEN_RX = regex.compile(r"\{\{ref(\d+)-(\d+)\}\}")
 _COLORDER = ("text", "section", "header", "div", "p", "formatted")
-# a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S"),
-# without its tags and spaces: metacheck's .ref_list_header_rx (U289), which does not know
-# "References cited", "Cited references", "List of references" and a "." or ":" after the name
+# a heading that names the reference list ("References", "7. REFERENCES", "R E F E R E N C E S",
+# "6 | References"), without its tags and spaces: metacheck's .ref_list_header_rx (U289) with more
+# names ("References cited", "Notes and references", ...) and a closing "." or ":" (U351)
 _REF_LIST_HEADING = (
-    r"^([0-9]+|[ivx]+)?[.:]?((cited|listof)?references?|references?(list|cited|andnotes)|"
-    r"bibliography|literaturecited|citedliterature|workscited)[.:]?$"
+    r"^([0-9]+|[ivx]+)?[.:|]?(references?(list|cited|andnotes)?|notesandreferences|"
+    r"(cited|listof|selected|bibliographic(al)?)references?|bibliography|"
+    r"literaturecited|citedliterature|workscited)[.:]?$"
 )
 # headings that come after the reference list, not in it: "Appendix A", "Supplementary analyses",
 # "Study 2", "Funding", "Figure captions"
 _AFTER_REF_LIST_HEADING = (
-    r"^([0-9]+|[ivx]+)?[.:]?(appendi(x|ces)|annex|(online|electronic)?supp(lement|orting)|"
+    r"^([0-9]+|[ivx]+)?[.:|]?(appendi(x|ces)|annex|(online|electronic)?supp(lement|orting)|"
     r"additional(analys|material|file|result|information)|(study|experiment)[0-9]|"
     r"(figure|table)s?([0-9]|captions?|legends?|$)|(foot)?notes?$|funding|acknowledge?ments?|"
     r"(data|code|materials?)(and\w+)?availability|availabilityof|authors?.?contributions?|"
@@ -749,6 +751,12 @@ def _printed_url(link_text: str, href: str) -> tuple[str, int, int] | None:
         return f"{lead}{stripped}{trail}", len(lead), len(lead) + len(stripped)
     target = regex.sub(r"(?i)^https?://", "", href).lower()
     at = target.find(printed) if url_like else -1
+    if at < 0 and url_like and "%" in target:
+        # the link can encode a sign that the paper prints ("%26" for "&")
+        plain, printed_plain = unquote(target), unquote(printed)
+        if printed_plain in plain:
+            target, printed = plain, printed_plain
+            at = target.find(printed)
     after = target[at + len(printed) :] if at >= 0 else ""
     if at < 0 and url_like and regex.search(r"(?<=\S)[-\u2010]\s|\u00ad", link_text):
         # PDF line breaks can insert a discretionary hyphen ("Sup- plementary", "3bil- lion"):

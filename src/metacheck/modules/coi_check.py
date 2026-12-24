@@ -20,7 +20,7 @@ import functools
 import itertools
 import math
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any, cast
 
 import pandas as pd
@@ -218,7 +218,9 @@ _PRECEDING = (
 _NONE_STOP = (
     r"(^.+None\.).*$|(^.+None disclosed\.).*$|(^.+None reported\.).*$|(^.+None declared\.).*$"
     r"|(^.+None mentioned\.).*$|(^.+None aired\.).*$|(^.+None communicated\.).*$"
-    r"|(^.+None revealed\.).*$|(^.+Nothing to declare\.).*$|(^.+No\.).*$|(^.+Nil\.).*$"
+    # the "No." of a number is no end ("patent No. 123", "Application No. US10123456")
+    r"|(^.+None revealed\.).*$|(^.+Nothing to declare\.).*$|(^.+No\.)(?!\s*[A-Z/]{0,8}\d).*$"
+    r"|(^.+Nil\.).*$"
 )
 _AUTHORS_NO = "|".join(
     [
@@ -410,17 +412,32 @@ def rtransparent_coi(splitted: Sequence[Any]) -> str:
 # ---------------------------------------------------------------------------
 
 _COI_HEADING = re.compile(
-    r"conflicts?of(?:competing)?interests?|competinginterests?|"
+    # the ligature "fl" is often read as "f" or lost: "Conficts of Interest"
+    r"con(?:fl|f|l)?icts?of(?:competing)?interests?|competinginterests?|"
     r"declarationsof(?:conflicting)?interests?|declarationof(?:conflicting)?interests?|"
-    r"dualit(?:y|ies)ofinterests?|^disclosures?(?:statement)?$"
+    r"dualit(?:y|ies)ofinterests?|^disclosures?(?:statement)?$|^statementofinterests?$|"
+    r"^authors?disclosures?(?:statement)?$|^potentialconflicts$|^relationshipsandactivities$|"
+    r"^interessenkonflikte?$"
 )
 _COI_DISCLOSURE = re.compile(r"^disclosures?(?:statement)?$")
 # about interests, or that there is nothing to disclose ("The authors report no relevant
-# disclosures.", in Neurology and its sister journals; "None.") (U287)
+# disclosures.", in Neurology and its sister journals; "None."; not "None of the experiments was
+# preregistered.") (U287)
 _COI_ABOUT_INTERESTS = re.compile(
     r"conflict|competing|interest|financial|funding|funded|honorari|consult|employ|shares|stock|"
     r"\bno (?:\w+ ){0,3}disclosures?\b|\b(?:nothing|none) to (?:disclose|declare|report)\b|"
-    r"^\W*(?:none|nil|nothing)\b",
+    r"^\W*(?:none|nil|nothing)(?: (?:declared|disclosed|reported|stated))?\s*(?:$|[.;,(]|for\b|by\b)|"
+    r"\bnone of (?:us\b|(?:the |these )?(?:\w+ )?authors?\b)",
+    re.IGNORECASE,
+)
+# more words of such a statement, for a section whose heading does not say what it is
+_COI_MORE_INTERESTS = re.compile(
+    r"patent|royalt|\bfees?\b|advisory|speaker|inventor", re.IGNORECASE
+)
+# the words of a heading at the start of a paragraph
+_COI_RUN_IN = re.compile(
+    r"^\W*(?:declarations? of interests?|(?:declarations? of )?(?:potential )?"
+    r"(?:con(?:fl|f|l)?icts? of|competing|conflicting)\s+(?:financial )?interests?)\b",
     re.IGNORECASE,
 )
 
@@ -432,7 +449,11 @@ def _flat_heading(h: Any) -> str | None:
     return re.sub(r"[^a-z]", "", str(h).lower())
 
 
-def _coi_section_rows(paper: Any, sec: pd.DataFrame) -> pd.DataFrame:
+def _coi_section_rows(
+    paper: Any, sec: pd.DataFrame, counts: Callable[[str, str], bool]
+) -> pd.DataFrame:
+    """The heading and the first paragraph of each section of *sec* that *counts* (called with the
+    heading as :func:`_flat_heading` gives it, and the paragraph), one row per paper."""
     none = pd.DataFrame(
         {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
     )
@@ -469,11 +490,8 @@ def _coi_section_rows(paper: Any, sec: pd.DataFrame) -> pd.DataFrame:
                 rows = [i for i in rows if not is_missing(tx_par[i]) and tx_par[i] == first]
         body = [tx_text[i] for i in rows]
         head = "" if is_missing(header) else str(header).strip()
-        # a heading of only "Disclosure(s)" holds other statements too ("Statement of
-        # Inclusion", "Benefit Sharing" in Ecology and Evolution): it counts only when its
-        # paragraph is about interests, or says that there is nothing to disclose
-        if _COI_DISCLOSURE.search(_flat_heading(head) or "") and not _COI_ABOUT_INTERESTS.search(
-            " ".join("NA" if is_missing(b) else str(b) for b in body)
+        if not counts(
+            _flat_heading(head) or "", " ".join("NA" if is_missing(b) else str(b) for b in body)
         ):
             continue
         txt = " ".join(([head] if head else []) + [str(b) for b in body if not is_missing(b)])
@@ -517,11 +535,37 @@ def _coi_section_statement(paper: Any) -> pd.DataFrame:
     if sec is None or len(sec) == 0 or not {"header", "section_id"} <= set(sec.columns):
         return none
     flat = [_flat_heading(h) for h in sec["header"].tolist()]
-    named = [
-        f is not None and _COI_HEADING.search(f) is not None and "financialdisclosure" not in f
-        for f in flat
+    named = [f is not None and _COI_HEADING.search(f) is not None for f in flat]
+
+    def counts(flat: str, body: str) -> bool:
+        # a heading of only "Disclosure(s)" holds other statements too ("Statement of
+        # Inclusion", "Benefit Sharing" in Ecology and Evolution): it counts only when its
+        # paragraph is about interests, or says that there is nothing to disclose
+        return not _COI_DISCLOSURE.search(flat) or _COI_ABOUT_INTERESTS.search(body) is not None
+
+    return _coi_section_rows(paper, sec[named], counts)
+
+
+def _coi_marked_sections(paper: Any) -> pd.DataFrame:
+    """The sections that Grobid or bibr marks as a conflict of interest, at times wrongly."""
+    need = ["paper_id", "header", "section_id", "section_type"]
+    try:
+        sec = paper_table(paper, "section")
+    except Exception:
+        return pd.DataFrame(columns=need)
+    if sec is None or not set(need) <= set(sec.columns):
+        return pd.DataFrame(columns=need)
+    return sec.loc[
+        [isinstance(st, str) and st.lower() == "coi" for st in sec["section_type"].tolist()]
     ]
-    return _coi_section_rows(paper, sec[named])
+
+
+def _coi_run_in_statement(paper: Any) -> pd.DataFrame:
+    """The paragraph of a marked section without a heading that starts with the words of one
+    ("Competing interests A.B. has ..."), as Grobid gives a heading printed in the same line."""
+    sec = _coi_marked_sections(paper)
+    sec = sec.loc[[not _flat_heading(h) for h in sec["header"].tolist()]]
+    return _coi_section_rows(paper, sec, lambda _, body: _COI_RUN_IN.search(body) is not None)
 
 
 def _grobid_paper_ids(paper: Any) -> set[str]:
@@ -554,33 +598,18 @@ def _grobid_paper_ids(paper: Any) -> set[str]:
 def _coi_section_fallback(paper: Any, skip: set[str]) -> pd.DataFrame:
     """Fallback to ``section_type == 'coi'`` for non-GROBID papers where text search,
     COI headings and declared ``info.coi_statement`` found nothing."""
-    none = pd.DataFrame(
-        {"paper_id": pd.Series([], dtype="string"), "text": pd.Series([], dtype="string")}
-    )
-    try:
-        sec = paper_table(paper, "section")
-    except Exception:
-        return none
-    if (
-        sec is None
-        or len(sec) == 0
-        or not {"paper_id", "header", "section_id", "section_type"} <= set(sec.columns)
-    ):
-        return none
+    sec = _coi_marked_sections(paper)
     skip_all = skip | _grobid_paper_ids(paper)
-    keep = [
-        str(pid) not in skip_all
-        and isinstance(st, str)
-        and st.lower() == "coi"
-        and "financialdisclosure" not in (_flat_heading(h) or "")
-        for pid, st, h in zip(
-            sec["paper_id"].tolist(),
-            sec["section_type"].tolist(),
-            sec["header"].tolist(),
-            strict=True,
-        )
-    ]
-    return _coi_section_rows(paper, sec[keep])
+    sec = sec.loc[[str(pid) not in skip_all for pid in sec["paper_id"].tolist()]]
+
+    def counts(flat: str, body: str) -> bool:
+        # bibr also marks other sections ("Abbreviations", "Consent to participate"), so the
+        # text decides. A "Financial Disclosure" can say who paid for the study instead
+        if "financialdisclosure" in flat and re.search("(?i)fund|sponsor|grant|support", body):
+            return False
+        return bool(_COI_ABOUT_INTERESTS.search(body) or _COI_MORE_INTERESTS.search(body))
+
+    return _coi_section_rows(paper, sec, counts)
 
 
 def _coi_short_text(x: Sequence[Any], max_sentences: int = 5, max_chars: int = 1000) -> list[Any]:
@@ -705,6 +734,23 @@ def coi_check(paper: Any, overinclusive: bool = False, llm: bool | None = None) 
                 "text": pd.Series([c for c, k in zip(coi, keep, strict=True) if k], dtype="string"),
             }
         )
+        # The search can leave out the end of a statement ("Others: None stated."; U293). When
+        # Grobid marks its paragraph, the whole paragraph is shown if it holds what the search
+        # found, or if the search found nothing. A sentence of another paragraph ("All other
+        # authors report no conflicts of interest") stays.
+        run_in = _coi_run_in_statement(paper)
+        found_text = dict(zip(table["paper_id"].tolist(), table["text"].tolist(), strict=True))
+        run_in = run_in.loc[
+            [
+                found_text.get(pid, "") in txt
+                for pid, txt in zip(
+                    run_in["paper_id"].tolist(), run_in["text"].tolist(), strict=True
+                )
+            ]
+        ]
+        if len(run_in):
+            table = bind_rows([table[~table["paper_id"].isin(run_in["paper_id"])], run_in])
+            table = table.reset_index(drop=True)
     # A section whose heading names a conflict of interest is the statement, with its heading
     # (see _coi_section_statement()): the words "conflict of interest" are often only in the
     # heading, above "None." or "All three authors worked at Code Ocean", which the sentence

@@ -71,18 +71,29 @@ _DATA_WORDS = ("data",)
 # a capital R only (searched separately): ignoring case, the statistic "r(68) = .58" counted
 # as code (U107). Of "analy..." only the nouns ("the analysis files"), not the verb: "The
 # datasets generated and/or analysed during the current study are available ..." is the sentence
-# many publishers give their authors for the data, and says nothing about code (U286)
-_CODE_WORDS = (r"\bcode\b", r"\bsoftware\b", r"\bscript", r"\banaly(sis|ses|tic)", r"\bpython\b")
+# many publishers give their authors for the data, and says nothing about code (U286). So other
+# names of code are words of their own ("the syntax used to analyse the data"); "codes" alone can
+# be the codes of interviews
+_CODE_WORDS = (
+    r"\bcode\b",
+    r"\bcodes (?:used|needed|for|to)\b",
+    r"\bsyntax\b",
+    r"\bdo-?files?\b",
+    r"\bnotebooks?\b",
+    r"\bsoftware\b",
+    r"\bscript",
+    r"\banaly(?:sis|ses|tics?)\b",
+    r"\bpython\b",
+)
 # a code that names an entry of a database ("in the Protein Data Bank under accession code
-# 9X0E") or of a classification ("ICD-10 code") is no analysis code (U286)
+# 9X0E") or of a classification ("ICD-10 code") is no analysis code (U286). "Open access code"
+# is, and so is a "diagnostic code" or "procedure code" in the singular
 _OTHER_CODE = re.compile(
-    r"\b(?:accession|access|entry|PDB|identification|ICD(?:-?[0-9]+)?|diagnos(?:is|tic)|"
-    r"procedure|billing|CPT|postal|zip|QR)\s+codes?\b",
+    r"\b(?:accession|(?<!open[ -])access|entry|PDB|identification|ICD(?:-?[0-9]+)?|diagnosis|"
+    r"billing|CPT|postal|zip|QR)\s+codes?\b|\b(?:diagnostic|procedure)\s+codes\b",
     re.IGNORECASE,
 )
-_NAMES_CODE = re.compile(
-    r"\bcode\b|\bsoftware\b|\bscript|\banaly(?:sis|ses|tic)|\bpython\b", re.IGNORECASE
-)
+_NAMES_CODE = re.compile("|".join(_CODE_WORDS), re.IGNORECASE)
 _MATERIALS_WORDS = (
     r"\bmaterials?\b",
     r"\bquestionnaires?\b",

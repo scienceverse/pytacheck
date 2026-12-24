@@ -778,3 +778,46 @@ def test_not_applicable_is_not_added_to_a_statement_in_the_text() -> None:
     statement = "This study was approved by the institutional review board."
     mo = run(ds_paper(abstract=[statement], body=["Not applicable."], header="Ethics approval"))
     assert mo.summary_table["ethics_statements"].iloc[0] == [statement]
+
+
+@pytest.mark.parametrize(
+    ("header", "answer"),
+    [
+        ("Ethics approval", "Not required by the journal."),
+        ("Ethics approval", "Not needed."),
+        ("Ethics approval", "Not necessary."),
+        ("IRB approval", "Not applicable."),
+        ("Ethics and consent", "n / a"),
+        ("Ethics Committee Approval", "Not applicable."),
+        ("Statement of Ethics", "Not applicable."),
+        ("Ethics approvals", "Not applicable."),
+        ("7. Ethics", "Not applicable."),
+        ("Ethics, Consent to Participate, and Consent to Publish declarations", "Not applicable."),
+    ],
+)
+def test_other_answers_and_headings_are_a_statement(header: str, answer: str) -> None:
+    mo = run(ds_paper(body=[answer], header=header))
+    assert mo.summary_table["ethics_statements"].iloc[0] == [f"{header}: {answer}"]
+
+
+def test_a_paper_gets_one_such_statement() -> None:
+    p = ds_paper(body=["Not applicable."], header="Ethics approval")
+    p.text = pd.concat([p.text, p.text], ignore_index=True)
+    p.text["text"] = ["Not applicable.", "None."]
+    p.text["text_id"] = [1, 2]
+    p.text["section_id"] = [1.0, 2.0]
+    p.section = pd.concat([p.section, p.section.iloc[[1]]], ignore_index=True)
+    p.section["section_id"] = [0.0, 1.0, 2.0]
+    assert run(p).summary_table["ethics_statements"].iloc[0] == ["Ethics approval: Not applicable."]
+
+
+def test_not_applicable_has_to_be_the_first_sentence_of_its_section() -> None:
+    # two parts read as one section: the answer is that of "Consent for publication"
+    p = ds_paper(
+        abstract=["We recruited 40 participants, who were paid 10 euros."],
+        body=["All participants gave consent.", "Consent for publication", "Not applicable."],
+        header="Ethics approval and consent to participate",
+    )
+    mo = run(p)
+    assert mo.traffic_light == "yellow"
+    assert mo.summary_table["ethics_approved"].tolist() == [False]

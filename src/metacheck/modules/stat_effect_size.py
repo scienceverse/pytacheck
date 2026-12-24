@@ -1214,7 +1214,9 @@ def _word_before(
     if word.startswith("adj") and "adj" not in sentence.lower():
         return False
     lhs_pat = re.escape(lhs).replace("\u00b2", r"\s*(?:\^?2|\u00b2)")
-    pattern = f"(?i)\\b{word}\\s+{lhs_pat}\\s*{re.escape(comp or 'NA')}\\s*{re.escape(rhs or 'NA')}"
+    # extract_eq() gives "-.02" for a value printed with another minus ("= \u2013.02")
+    rhs_pat = re.sub(r"^\\-", "[-\u2212\u2013]\\\\s?", re.escape(rhs or "NA"))
+    pattern = f"(?i)\\b{word}\\s+{lhs_pat}\\s*{re.escape(comp or 'NA')}\\s*{rhs_pat}"
     return re.search(pattern, sentence) is not None
 
 
@@ -1715,10 +1717,6 @@ def _merge_structured_stats(paper: Any, eq: pd.DataFrame, text_tbl: pd.DataFrame
                     _rhs_extends(eq_rhs, rhs_n) or _rhs_extends(rhs_n, eq_rhs)
                 ):
                     eq_counts[eq_sig] -= 1
-                    if not df_n:
-                        nodf_sig = (_key(pid), _key(tid), lhs_n, comp_n, eq_rhs)
-                        if eq_nodf_counts[nodf_sig] > 0:
-                            eq_nodf_counts[nodf_sig] -= 1
                     matched_prefix = True
                     break
             if matched_prefix:

@@ -93,6 +93,16 @@ differences:
     reason: >-
       in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
       'mean age = 19.7 years, s:d: = 1.2' instead of '= 19:2', '= 1:6', '= 19:7' and '= 1:2'
+  # tests whose minus has a space after it (U292) ------------------------------
+  - module: stat_check
+    input: bibr12/preprint.json
+    field: [summary_table.statcheck_found, table]
+    match: values
+    kind: r_bug_fixed
+    ref: U292
+    reason: >-
+      two more t-tests (121 instead of 119), printed with a space after the minus: 't(97) = - 3.37'
+      and 't(491) = - 2.79'; statcheck reads the number only when the minus stands against it
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"
