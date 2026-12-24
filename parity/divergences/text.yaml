@@ -84,3 +84,9 @@
   ref: U269
   reason: "a text_search() table with no tests returns traffic light 'na' and zero counts per paper_id instead of stopping in .per_paper_table() (reverted upstream in 0.6.1.2)"
 "mod_p_values_review/stat_check.review.text_table_no_tests": *u269
+
+# signs Grobid misread and metacheck leaves (U281), in metacheck's debruine-sex
+"mod_ethics/ethics_check.debruine_list":
+  kind: r_bug_fixed
+  ref: U281
+  reason: "the decimal point read as ':' is put back in debruine-sex ('mean age = 19:2 years, s:d: = 1:6' -> 'mean age = 19.2 years, s:d: = 1.6'), so the participant statements reported by ethics_check differ in text"

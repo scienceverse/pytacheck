@@ -73,6 +73,26 @@ differences:
       the paper reports one test, 'χ² (1, N = 32) = 5.24, p = .022', which statcheck reads only
       with a plain 2; pytacheck finds it and says that there is no t- or F-test, metacheck says
       that it finds no test at all
+  # signs that Grobid misreads and metacheck leaves (U281) ----------------------
+  - module: [all_p_values, stat_p_exact, stat_p_nonsig]
+    input: debruine/debruine-sex.xml
+    field: [traffic_light, summary_text, report, summary_table.*, table]
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      Grobid reads 'p = 0.92' as 'p ¼ 0:92' in this article (Proc. R. Soc. Lond. B, 2004).
+      metacheck puts '=' back but not the decimal point. With both put back pytacheck finds 14
+      p-values (metacheck 0), two of them imprecise (0) and six not significant (0)
+  - module: ethics_check
+    input: debruine/debruine-sex.xml
+    field: [report, summary_table.data_source_statements, table.text]
+    match: values
+    kind: r_bug_fixed
+    ref: U281
+    reason: >-
+      in the same article the participant statements read 'mean age = 19.2 years, s:d: = 1.6' and
+      'mean age = 19.7 years, s:d: = 1.2' instead of '= 19:2', '= 1:6', '= 19:7' and '= 1:2'
   # all_urls on bibr's links (D82) -------------------------------------------
   - module: all_urls
     input: "*"
