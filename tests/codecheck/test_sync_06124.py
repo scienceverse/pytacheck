@@ -57,7 +57,12 @@ def asked(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         paths.extend(files["file_path"].tolist())
         return files
 
+    def download_one(url: str, *_: Any, **__: Any) -> tuple[str, bool, int]:
+        paths.append(url.partition("/HEAD/")[2])
+        return "HTTP 404", False, 0
+
     monkeypatch.setattr(dl, "download_repo_files", download_repo_files)
+    monkeypatch.setattr(dl, "_download_capped", download_one)
     return paths
 
 
