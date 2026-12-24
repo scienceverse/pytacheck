@@ -136,9 +136,13 @@
   reason: "a text_search() table with no tests returns traffic light 'na' and zero counts per paper_id instead of stopping in .per_paper_table() (reverted upstream in 0.6.1.2)"
 "mod_p_values_review/stat_check.review.text_table_no_tests": *u269
 
-# signs of a symbol font put back (U281): metacheck's debruine-fret and published.pdf.tei -----------
+# signs Grobid misread put back (U281): metacheck's debruine-fret, debruine-sex and published.pdf.tei
 "mod_effect_size/stat_effect_size.xml_unsorted": &signs_effect_size
   kind: r_bug_fixed
   ref: U281
   reason: "signs of a symbol font that Grobid misread are put back in two articles of metacheck's own test data ('p \u03fd 0.05' -> 'p < 0.05' and '\u03ea0.53' -> '\u22120.53' in debruine-fret; 'p , .001' -> 'p < .001', '\u00c01.33' -> '\u22121.33' and 'h G2' -> '\u03b7G\u00b2' in published.pdf.tei), so their texts differ and the checks find more results"
 "mod_effect_size/stat_effect_size.published_tei": *signs_effect_size
+"mod_ethics/ethics_check.debruine_list":
+  kind: r_bug_fixed
+  ref: U281
+  reason: "'=' read as '\u00bc' is put back in debruine-sex ('mean age \u00bc 19:2 years, s:d: \u00bc 1:6' -> 'mean age = 19:2 years, s:d: = 1:6'), so the participant statements reported by ethics_check differ in text"
